@@ -1,0 +1,79 @@
+# 17 — Diretrizes do Produto (decisões do dono do produto)
+
+> Registradas em 08/10/2026, após análise do histórico (doc 15) e da referência Gamer Clube (doc 16).
+> Estas diretrizes complementam os docs 00–14. Onde detalharem algo, valem como direção aprovada; a implementação ainda passa pelas decisões D1–D20 e ADRs.
+
+## 1. Foco do produto
+
+Ordem de importância:
+
+1. **Biblioteca e análise de dados** — registrar a jornada e *exibir informação útil* sobre ela: estatísticas, histórico, padrões, marcos, tempo, conclusões, comparativos ao longo do tempo.
+2. **Gamificação pessoal** — conquistas, níveis e recompensas que dão sensação de progresso.
+3. **Social** — interação leve: ver a jornada e as conquistas dos amigos, reagir, comentar.
+
+O social existe e é desejado, mas não é o motor. Telas de análise e biblioteca têm prioridade sobre feed.
+
+## 2. Referências externas são só referência
+
+O Gamer Clube (doc 16) e qualquer outro site servem como inspiração pontual. Nenhuma funcionalidade entra por ter sido vista lá; entra só se respeitar os docs 00–14 e for aprovada.
+
+## 3. O usuário é a fonte da verdade sobre o próprio status
+
+Problema real observado no Gamer Clube com a biblioteca do próprio dono:
+
+| Jogo | O site diz | A verdade |
+|---|---|---|
+| Green Hell | Dropado | Zerado |
+| Just Cause 3 | Dropado | Zerado |
+| The Crew Motorfest | Finalizado | Não zerado |
+| Borderlands 2 | Dropado | Pausado, aguardando a squad |
+
+Regras que decorrem disso:
+
+- Status e conclusões são **declarados pelo usuário**. Nada é inferido por inatividade, horas jogadas ou % de conquistas (reforça ADR-005).
+- Integrações podem **sugerir** ("A Steam indica que você desbloqueou a conquista final — marcar como concluído?"), nunca alterar sozinhas.
+- Conclusão ≠ 100% de conquistas. São coisas independentes: um jogo pode estar zerado com 30% de conquistas, ou com 100% sem estar "zerado" no sentido do usuário.
+- Deve existir um estado/motivo para pausa com contexto, por exemplo "aguardando grupo/squad", distinto de abandono.
+- Importações nunca sobrescrevem status, conclusões ou notas definidos manualmente.
+
+## 4. Gamificação e recompensas
+
+Quer-se:
+
+- **Conquistas da plataforma** (badges/medalhas próprias do sistema), no estilo da medalha "Anfitrião Bronze — Trouxe 1 amigo": ícone, nome, tier (bronze/prata/ouro…), descrição curta.
+- **Níveis** por XP vindo de eventos verificáveis (doc 11).
+- **Recompensas desbloqueáveis**, ao menos:
+  - títulos exibidos no perfil;
+  - bordas/molduras para a foto de perfil;
+  - medalhas exibíveis no perfil (vitrine).
+- Conquistas e desbloqueios podem gerar atividade no feed, se o usuário permitir.
+
+Não se quer (até decisão contrária):
+
+- moeda virtual comprável, loja paga ou Premium;
+- ligas com rebaixamento ou ranking competitivo como centro da experiência;
+- limitar funções básicas para empurrar monetização.
+
+Regras: o cliente nunca concede conquista, XP ou recompensa a si mesmo; desbloqueios são idempotentes e auditáveis; tiers devem ser alcançáveis sem grind.
+
+## 5. Social desejado
+
+- Ver perfil, biblioteca (conforme privacidade) e conquistas de amigos.
+- Feed com eventos reais: conclusão, replay, conquista da plataforma, nível, captura, momento.
+- Reações e comentários.
+- Privado por padrão (doc 05 / D8).
+
+## 6. Requisitos herdados da v1 (ainda válidos)
+
+- Jogo principal / "missão atual" em destaque, com jogos secundários.
+- Wishlist com **menor preço histórico** e **preço que aceito pagar** (fonte de preços a definir).
+- Capturas: somente as enviadas pelo usuário, nunca importadas de terceiros.
+- Capas e banners por URL externa, com enriquecimento opcional (IGDB).
+
+## 7. Ideias da referência aprovadas como direção (a detalhar)
+
+- Listas pessoais com nomes humanos (ex.: "No radar", "Dando uma pausa"), separadas do status de domínio.
+- Perfil com marcos (linha do tempo) e mapa de atividade.
+- Resumo anual.
+- Página do jogo organizada em abas.
+- Indicador de saúde das integrações.

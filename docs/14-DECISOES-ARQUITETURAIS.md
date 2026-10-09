@@ -1,0 +1,43 @@
+# 14 — Decisões Arquiteturais (índice)
+
+Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consideradas, consequências, status e data. Mudanças de decisão criam nova ADR e marcam a anterior como `SUBSTITUÍDA POR ADR-XXX` (ADR-010).
+
+| ADR | Título | Status | Origem |
+|---|---|---|---|
+| [001](adr/ADR-001-produto-pessoal-social-complementar.md) | Produto pessoal com social complementar | APROVADA | — |
+| [002](adr/ADR-002-multiusuario-desde-o-inicio.md) | Multiusuário desde o início | APROVADA | — |
+| [003](adr/ADR-003-entrada-manual-obrigatoria.md) | Entrada manual obrigatória | APROVADA | — |
+| [004](adr/ADR-004-integracoes-nao-sao-donas-dos-dados.md) | Integrações não são donas dos dados | APROVADA | — |
+| [005](adr/ADR-005-nao-inferir-abandono.md) | Não inferir abandono | APROVADA | — |
+| [006](adr/ADR-006-multiplas-conclusoes.md) | Múltiplas conclusões | APROVADA | — |
+| [007](adr/ADR-007-jogos-recorrentes.md) | Jogos recorrentes | APROVADA | — |
+| [008](adr/ADR-008-seguranca-no-backend.md) | Segurança no backend | APROVADA | — |
+| [009](adr/ADR-009-documentacao-como-contexto-de-ia.md) | Documentação como contexto de IA | APROVADA | — |
+| [010](adr/ADR-010-mudancas-futuras.md) | Mudanças futuras | APROVADA | — |
+| [011](adr/ADR-011-catalogo-unico-com-escopo-e-fusao.md) | Catálogo único com escopo, refs externas e fusão auditada | APROVADA | D1, R8 |
+| [012](adr/ADR-012-status-declarado-e-eventos-de-status.md) | Status declarado, `ON_HOLD` com motivo e eventos de status | APROVADA | D2, R1 |
+| [013](adr/ADR-013-conclusoes-como-eventos.md) | Conclusões como eventos, datas parciais e ordinal derivado | APROVADA | D3, R1, R3 |
+| [014](adr/ADR-014-participantes-com-consentimento.md) | Participantes com consentimento | APROVADA | D4 |
+| [015](adr/ADR-015-tracking-mode-jogos-recorrentes.md) | `tracking_mode` para jogos recorrentes | APROVADA | D5, R1 |
+| [016](adr/ADR-016-playtime-por-fonte.md) | Playtime por fonte e política de total (soma) | APROVADA | D6, R2 |
+| [017](adr/ADR-017-integracoes-staging-e-sugestoes.md) | Integrações via staging e sugestões | APROVADA | D7, R12 |
+| [018](adr/ADR-018-visibilidade-e-rls.md) | Visibilidade PRIVATE/FRIENDS/PUBLIC e RLS | APROVADA | D8, R13 |
+| [019](adr/ADR-019-ciclo-de-vida-dos-dados-lgpd.md) | Ciclo de vida dos dados e LGPD | APROVADA | D9, R4 |
+| [020](adr/ADR-020-uuid-v7-gerado-no-cliente.md) | UUID v7 gerado no cliente | APROVADA | D10, R6 |
+| [021](adr/ADR-021-stack-e-regras-no-postgres.md) | Stack confirmada; regras transacionais em Postgres | APROVADA | D11 |
+| [022](adr/ADR-022-pnpm.md) | pnpm | APROVADA | D12 |
+| [023](adr/ADR-023-react-router.md) | React Router | APROVADA | D13 |
+| [024](adr/ADR-024-ambiente-local-e-ambientes.md) | Supabase local, pgTAP no CI e ambientes | APROVADA | D14, R9 |
+| [025](adr/ADR-025-git-e-github.md) | Git trunk-based, PR obrigatório, repositório privado | APROVADA | D15 |
+| [026](adr/ADR-026-camadas-portas-e-adaptadores.md) | Camadas, portas e adaptadores | APROVADA | D16 |
+| [027](adr/ADR-027-dominio-hibrido-e-familias-de-conquistas.md) | Domínio híbrido; duas famílias de conquistas | APROVADA | D17 |
+| [028](adr/ADR-028-gamificacao.md) | Gamificação: ledger, medalhas em tiers, recompensas | APROVADA | D18, R12 |
+| [029](adr/ADR-029-offline-seletivo.md) | Offline seletivo e schema pronto para sync | APROVADA | D19, R10 |
+| [030](adr/ADR-030-baseline-de-seguranca.md) | Baseline de segurança | APROVADA | D20, R14 |
+| [031](adr/ADR-031-analise-de-dados.md) | Análise de dados da biblioteca | APROVADA | D21, ajuste 2.2 |
+| [032](adr/ADR-032-nome-do-produto.md) | Nome do produto: Biblioteca dos Guardiões | APROVADA | R11 |
+| [033](adr/ADR-033-escopo-incremental-por-fase.md) | Escopo incremental por fase | APROVADA | ajuste 2.3 |
+| [034](adr/ADR-034-wishlist-e-precos.md) | Wishlist com preços manuais; integração de preços futura | APROVADA | R7 |
+| [035](adr/ADR-035-politica-padrao-do-feed.md) | Política padrão do feed e onboarding social | APROVADA | R13 |
+
+As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

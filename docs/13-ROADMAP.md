@@ -1,0 +1,95 @@
+# 13 — Roadmap
+
+> ADR-033: a arquitetura D1–D21 é o mapa completo, mas **cada fase constrói só o necessário** e entrega uma fatia funcional ponta a ponta, testada, antes da próxima. Tabelas entram por migrations na fase que as usa (doc 04 indica a fase de cada tabela).
+>
+> Nenhuma fase começa sem autorização explícita do dono do produto.
+
+## Ações manuais antes da Fase 1 (dono do produto)
+
+- [ ] **Rotacionar a secret key do Supabase** do projeto existente (pode ter aparecido em prints/chats).
+- [ ] **Rotacionar o Client Secret do Google** OAuth (mesmo motivo).
+- [ ] Atualizar o nome do app na tela de consentimento do Google para "Biblioteca dos Guardiões".
+
+## Fase 0 — Fundação
+
+Git (repositório privado `biblioteca-dos-guardioes`), pnpm via corepack, Vite + React + TS strict + Tailwind v4, ESLint + Prettier + lint de fronteiras, Vitest, GitHub Actions, Docker Desktop (WSL2) + Supabase CLI com stack local.
+
+**Pronto quando:** CI verde com lint, typecheck, teste de exemplo e `supabase start` local funcionando.
+
+## Fase 1 — Banco (núcleo + jornada)
+
+Uma migration inicial (ou poucas) com:
+- enums da Fase 1; sequência `sync_seq`; triggers de colunas padrão;
+- catálogo: `platforms` (seed: Steam, Epic, GOG, PlayStation, Xbox, Nintendo, Outra), `genres` (seed baseado no IGDB), `games`, `game_external_refs`, `game_relations`, `game_genres`, `game_platforms`;
+- conta: `profiles`, `user_settings`, `user_roles` + trigger de criação de perfil;
+- jornada: `user_games`, `user_game_private_notes`, `user_game_platforms`, `user_game_status_events`, `game_sessions`, `playtime_snapshots`, `game_completions`, `completion_participants` (só `GUEST`), `game_moments`, `captures`, `user_game_achievements`, `game_merges`;
+- funções: `can_view`, `are_friends` (retorna falso até a fase Social), `has_role`, `set_status`, `complete_game`, `merge_game`, exclusão/restauração da lixeira;
+- Storage: bucket de capturas e avatares com políticas `{user_id}/…`;
+- **todas as colunas exigidas pelas ADR-029 e ADR-031**;
+- verificação da versão do Postgres para `uuidv7()` (ADR-020).
+
+**Testes:** pgTAP A×B em todas as tabelas, inventário de RLS/views, invariantes de status e conclusões, idempotência das RPCs.
+
+## Fase 2 — Conta
+
+Cadastro, login (e-mail/senha e Google), sessão, recuperação, onboarding (nome, fuso, visibilidade padrão com "Amigos" pré-selecionado), perfil, `data_requests`, exportação, exclusão de conta, lixeira.
+
+## Fase 3 — Landing
+
+Landing, páginas públicas (perfil público mínimo) e entrada na aplicação.
+
+## Fase 4 — Núcleo da biblioteca
+
+Busca no catálogo + cadastro manual, fusão, biblioteca com filtros, status com motivo de pausa, `tracking_mode`, jogo principal/secundários, favoritos, progresso, avaliação, review, notas privadas, plataformas, playtime (total declarado e detalhamento).
+
+## Fase 5 — Jornada
+
+Sessões, conclusões e replays (datas parciais), participantes por nome, momentos, capturas (upload), conquistas do jogo manuais, página do jogo em abas, Hall da Fama básico.
+
+## Fase 6 — Estatísticas
+
+Testes dourados (doc 18 §8) → RPCs e `v_journey_events` → Início em estilo crônica → área Estatísticas (filtros, comparativos, rankings, distribuições, linha do tempo, mapa de atividade, marcos) → Resumo anual. Avaliação e ADR da biblioteca de gráficos. `user_stats_daily` apenas se as medições justificarem.
+
+## Fase 7 — Coleção
+
+Coleções/listas pessoais, wishlist com preços manuais (ADR-034), Hall da Fama completo.
+
+## Fase 8 — Gamificação
+
+`xp_rules`, `xp_events`, níveis, medalhas em tiers, recompensas (títulos, bordas, vitrine). Definição da curva de níveis e dos limiares.
+
+## Fase 9 — Social
+
+Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `feed_preferences` e etapa de feed no onboarding, reações, comentários.
+
+## Fase 10 — Offline
+
+Dexie, fila de mutações, retry, conflitos por entidade (doc 09).
+
+## Fase 11 — Integrações
+
+IGDB (busca e metadados) → Steam → GOG/Epic/Playnite. Staging, sugestões, saúde das conexões. Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`.
+
+## Fase 12 — Mobile
+
+PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
+
+## Regras do roadmap
+
+- Nenhuma fase ignora dependências críticas anteriores.
+- Cada fase termina com testes, documentação atualizada e, quando houver decisão nova, ADR.
+- Migrations entram apenas por PR e passam pelos testes de RLS no CI.
+
+## Pendências registradas
+
+| Item | Quando decidir |
+|---|---|
+| Escala de avaliação (proposta 1–10) | Fase 1 |
+| Tamanho máximo de captura e de avatar | Fase 1 |
+| Limites de `statement_timeout`/intervalo das RPCs de estatística | Fase 6 |
+| Biblioteca de gráficos | Fase 6 |
+| Curva de níveis, valores de XP e limiares de medalhas | Fase 8 |
+| Antecipar a busca no IGDB para antes da Fase 11 | a critério do dono do produto |
+| Fonte de preços | Fase 11 |
+| Tecnologia mobile | Fase 12 |
+| Política de privacidade e termos de uso (LGPD) | antes de abrir para outros usuários |

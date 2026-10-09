@@ -1,0 +1,49 @@
+# Biblioteca dos Guardiões
+
+Sistema pessoal para registrar, organizar e **analisar** a jornada em jogos, projetado desde o início para múltiplos usuários, segurança, escalabilidade e operação híbrida (manual + integrações).
+
+> A experiência individual é o núcleo. A comunidade é uma extensão.
+
+Identificador técnico: `biblioteca-dos-guardioes`.
+
+## Estado atual
+
+Arquitetura e domínio aprovados (D1–D21, ADR-001 a ADR-035). **Ainda não há código.** A Fase 0 (fundação técnica) só começa com autorização explícita. Ver `docs/13-ROADMAP.md`.
+
+## Stack (ADR-021)
+
+- **Frontend:** React, TypeScript strict, Vite, Tailwind CSS v4, React Router, TanStack Query, Zustand (estado de UI), Zod.
+- **Backend:** Supabase — PostgreSQL com RLS, funções (RPC), Auth (e-mail/senha e Google), Storage, Edge Functions.
+- **Offline (fase própria):** IndexedDB com Dexie.
+- **Testes:** Vitest, Testing Library, pgTAP; Playwright depois.
+- **Qualidade e entrega:** ESLint, Prettier, GitHub Actions, pnpm, Vercel.
+- **Ambiente local:** Docker Desktop + Supabase CLI.
+
+## Documentação
+
+- `CLAUDE.md` — contexto operacional obrigatório para o agente de IA.
+- `docs/00-VISAO-DO-PROJETO.md` — visão, foco e princípios.
+- `docs/01-REQUISITOS.md` — requisitos funcionais e não funcionais.
+- `docs/02-ARQUITETURA.md` — camadas, onde cada regra vive, ambientes.
+- `docs/03-UX-E-NAVEGACAO.md` — áreas, Início × Estatísticas, página do jogo, onboarding.
+- `docs/04-MODELO-DE-DADOS.md` — schema completo: tabelas, colunas, FKs com `ON DELETE`, enums, visibilidade, colunas de sync.
+- `docs/05-AUTENTICACAO-E-SEGURANCA.md` — autenticação, papéis, RLS, matriz de riscos.
+- `docs/06-REGRAS-DE-NEGOCIO.md` — regras normativas.
+- `docs/07-BIBLIOTECA-E-JORNADA.md` — biblioteca, status, conclusões, replays, recorrentes.
+- `docs/08-INTEGRACOES.md` — manual, IGDB, futuras fontes, sugestões.
+- `docs/09-SINCRONIZACAO-E-OFFLINE.md` — offline seletivo e conflitos.
+- `docs/10-SOCIAL.md` — amigos, feed e padrões de atividade.
+- `docs/11-GAMIFICACAO.md` — XP, níveis, medalhas e recompensas.
+- `docs/12-DESIGN-SYSTEM.md` — direção visual, dados e gráficos.
+- `docs/13-ROADMAP.md` — fases e escopo por fase.
+- `docs/14-DECISOES-ARQUITETURAIS.md` — índice de ADRs.
+- `docs/adr/` — uma ADR por arquivo.
+- `docs/15-CONTEXTO-HISTORICO.md` — histórico do projeto (contexto, não especificação).
+- `docs/16-REFERENCIA-GAMERCLUBE.md` — referência externa (inspiração, não requisito).
+- `docs/17-DIRETRIZES-DO-PRODUTO.md` — diretrizes do dono do produto.
+- `docs/18-ANALISE-DE-DADOS.md` — estatísticas, regras de correção, RPCs e estratégia de custo.
+- `docs/PROMPT-*.md` — prompts históricos das etapas de definição e aprovação.
+
+## Regra de ouro
+
+Não implemente uma funcionalidade importante apenas porque parece intuitiva. Primeiro confira a documentação, as ADRs e as regras existentes. Se uma decisão nova for necessária, registre-a antes de criar uma implementação que possa entrar em conflito com o sistema.

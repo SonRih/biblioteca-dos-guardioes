@@ -1,0 +1,76 @@
+# 11 — Gamificação
+
+> ADR-028. Tabelas no doc 04 §10. Implementação na fase de Gamificação (doc 13).
+
+## Objetivo
+
+Dar sensação de progresso sem criar grind excessivo e sem economia virtual.
+
+## XP
+
+### Fontes possíveis
+
+Adicionar jogo, iniciar jogo, sessão, conclusão, replay concluído, conquista do jogo, captura, momento, coleção, medalha e interação social válida. Valores e tetos são definidos em `xp_rules` na fase de Gamificação.
+
+### Ledger
+
+```text
+xp_events
+- user_id
+- rule_key       (→ xp_rules)
+- source_type
+- source_id
+- amount         (vem da regra; negativo em compensação)
+- voids_event_id
+- created_at
+```
+
+Nunca `profile.xp += 10`.
+
+### Anti-abuso
+
+- O cliente nunca informa a quantidade nem insere eventos.
+- Concessão apenas por `grant_xp(rule_key, source_type, source_id)` chamada pelas RPCs de domínio.
+- Idempotência: `UNIQUE(user_id, rule_key, source_id)`.
+- Tetos por período contados pela **data de registro**, não pela data do fato (cadastrar 100 conclusões retroativas não gera 100× XP no dia).
+- Edições nunca geram XP.
+- Excluir a fonte gera evento compensatório.
+- **Importação nunca gera XP.**
+- Sessões com duração mínima e teto diário.
+
+## Níveis
+
+`levels(level, xp_required)`; `user_levels` é cache reconstruível. A curva é definida na fase de Gamificação, depois de mapear as fontes. A progressão deve ser acessível.
+
+## Medalhas da plataforma
+
+No estilo "**Anfitrião Bronze** — Trouxe 1 amigo": ícone, nome, tier, descrição curta.
+
+- `platform_achievements` (definição, categoria, `criteria_key`) + `achievement_tiers` (`BRONZE`, `SILVER`, `GOLD`, com limiar).
+- Avaliadas no servidor, de forma idempotente, usando as agregações do doc 18.
+- Critérios **cumulativos** (1/5/10 conclusões, 3 jogos em co-op, 10 momentos…); sem sequência diária obrigatória nem prazo.
+- **Podem considerar dados importados** (a origem fica registrada em `evidence`).
+- Limiares definidos na fase de Gamificação; devem ser alcançáveis sem grind.
+
+Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
+
+## Recompensas
+
+| Tipo | Uso |
+|---|---|
+| `TITLE` | título exibido no perfil |
+| `AVATAR_BORDER` | borda/moldura da foto de perfil |
+| `BADGE` | medalha exibível na vitrine do perfil |
+
+- Desbloqueadas por nível ou por tier de medalha.
+- Equipar (título, borda, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
+- Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.
+
+## Fora de escopo (até nova ADR)
+
+- moeda virtual, compra ou loja;
+- Premium ou limitação de funções básicas para monetizar;
+- ligas com rebaixamento e rankings competitivos;
+- missões diárias com pressão de retorno.
+
+Missões leves (ex.: desafio pessoal do mês, escolha 1 de 3) podem ser avaliadas no futuro por ADR própria.

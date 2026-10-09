@@ -1,0 +1,178 @@
+# 18 — Análise de Dados da Biblioteca
+
+> Base: ADR-031 (D21 + ajuste 2.2), ADR-012, ADR-013, ADR-016, ADR-018, ADR-029.
+> Biblioteca e análise de dados são o foco principal do produto (doc 17).
+
+---
+
+## 1. Princípio
+
+**Estatística é derivada e reconstruível.** A verdade está nas tabelas de eventos da jornada, com data do fato e precisão. Nenhuma estatística é editada à mão; qualquer número precisa poder ser recalculado do zero a partir das fontes.
+
+**Fontes de verdade:** `user_games`, `user_game_status_events`, `game_sessions`, `playtime_snapshots`, `game_completions`, `completion_participants`, `game_moments`, `captures`, `user_game_achievements`, `user_platform_achievements` e dimensões (`games`, `genres`, `platforms`).
+
+**Nunca são fonte:** `activities` (filtradas, limitadas por anti-spam, apagáveis) e `xp_events` (refletem regras, não fatos).
+
+---
+
+## 2. Dois níveis de apresentação
+
+| Onde | Estilo | Conteúdo |
+|---|---|---|
+| **Início / Grande Salão** | leve, crônica | jogo principal e secundários; frases ("Em 2026 você concluiu 12 jogos, 3 em co-op"); capas em destaque; últimos zerados; marcos recentes; no máximo um elemento gráfico (ex.: mapa de atividade compacto) |
+| **Estatísticas** (rota própria) | análise rica e explícita | gráficos, filtros, comparativos, rankings pessoais, distribuições, linha do tempo, mapa de atividade, resumo anual |
+
+O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul dominante, cards de KPI genéricos, aparência administrativa), não a densidade de informação. A área Estatísticas usa a paleta preto/grafite/âmbar, capas dos jogos e linguagem pessoal ("seus gêneros", "você jogou").
+
+---
+
+## 3. Visões da área Estatísticas
+
+### 3.1 Filtros globais (search params validados com Zod)
+
+- **Período:** ano, mês, intervalo livre, "toda a vida".
+- **Plataforma**, **gênero**, **status**, **modo de acompanhamento** (`STORY`/`OPEN_ENDED`).
+- **Comparar com:** período anterior equivalente ou período escolhido.
+- **Incluir importados** (padrão: sim nos totais; não no mapa de atividade).
+
+### 3.2 Visões
+
+| Visão | Conteúdo | Fontes |
+|---|---|---|
+| **Panorama** | jogos na biblioteca por status; adicionados no período; tempo total (registrado × declarado); conclusões totais, jogos únicos concluídos, replays | `user_games`, eventos, sessões, snapshots, conclusões |
+| **Tempo** | série por dia/semana/mês/ano; média por sessão; nº de sessões; distribuição por dia da semana e horário (quando houver `started_at`); tempo por plataforma e gênero | **apenas** sessões e deltas de snapshot (datados) |
+| **Conclusões** | série por mês/ano; linha do tempo com capas; primeiras × replays; solo × co-op; tipo (`kind`); tempo médio até concluir; nota média; plataforma | `game_completions` |
+| **Companhia** | com quem mais concluiu jogos; jogos em co-op | `completion_participants` |
+| **Gêneros e plataformas** | distribuição na biblioteca, nos jogados, nos concluídos e no tempo; gênero principal opcional | dimensões |
+| **Lançamentos** | distribuição por década/ano de lançamento dos jogos jogados e concluídos | `games.first_release_on` |
+| **Backlog e pausas** | tamanho do backlog ao longo do tempo; idade média do backlog; funil declarado BACKLOG → PLAYING → COMPLETED; pausados por motivo (`hold_reason`) e há quanto tempo; DROPPED por período | `user_game_status_events` |
+| **Rankings pessoais** | top jogos por tempo; gêneros e plataformas mais jogados; jogos mais rejogados | agregações acima |
+| **Marcos** | primeira conclusão registrada, 10ª, 50ª…; primeiro co-op; maior sessão; primeiro jogo de cada plataforma; marcos de jogos recorrentes (`MILESTONE`) | stream de eventos + momentos |
+| **Mapa de atividade** | calendário anual de dias ativos; intensidade = nº de eventos de jornada no dia; camada opcional de minutos jogados | `v_journey_events` |
+| **Resumo anual** | composição das visões acima para o ano Y + comparação com Y−1; compartilhável apenas por escolha | todas |
+
+### 3.3 Fora de escopo
+
+- Rank por letra a partir de % de conquistas (conclusão ≠ conquistas — doc 17).
+- Rankings entre usuários. Comparação com amigos: futuro, só opt-in.
+- Sequência diária com punição. "Maior sequência de dias ativos" pode aparecer como informação, sem XP.
+
+---
+
+## 4. Regras de correção (contrato)
+
+1. **Data do fato ≠ data do registro.** Toda agregação por período usa a coluna do fato (`completed_on`, `local_date`, `occurred_on`, `taken_on`), nunca `created_at`. Uma conclusão de 2024 cadastrada em 2026 conta em 2024.
+2. **Datas parciais** definem onde o evento aparece:
+
+   | Precisão | Totais do ano | Gráficos mensais | Mapa / dia da semana | Indicador |
+   |---|---|---|---|---|
+   | `DAY` | ✔ | ✔ | ✔ | — |
+   | `MONTH` | ✔ | ✔ | ✘ | "dia desconhecido" |
+   | `YEAR` | ✔ | ✘ | ✘ | "mês desconhecido" |
+   | `UNKNOWN` | ✘ (só totais da vida) | ✘ | ✘ | "sem data" |
+
+   A UI sempre informa quantos itens ficaram de fora de uma visão ("+4 conclusões sem data").
+3. **Fuso horário.** Sessões gravam `local_date` e `tz` na criação. Mudar de fuso depois não move jogadas antigas. Mapa e resumo anual usam `local_date`.
+4. **Tempo sem data nunca é rateado.** O total `MANUAL` e o primeiro snapshot de uma integração (que pode trazer anos de histórico) entram apenas no total da vida. Deltas entre snapshots consecutivos são atribuídos ao intervalo entre eles e marcados como "aproximado".
+5. **Primeira conclusão × replay é calculado na consulta** (`row_number` por data, desempate por `created_at`), nunca armazenado.
+6. **Estados históricos vêm de `user_game_status_events`**, não do status atual ("quantos jogos no backlog em 1º de janeiro").
+7. **Relações N:N de gênero e plataforma:** o jogo conta uma vez em cada gênero; a soma pode passar de 100% e a UI explica. Existe a opção "gênero principal". Jogos sem metadados aparecem como "Sem gênero" / "Plataforma desconhecida", nunca somem.
+8. **Plataforma "mais jogada"** usa a plataforma da sessão ou da conclusão; na ausência, a plataforma principal do `user_game`.
+9. **Fusão de jogos não altera estatísticas**, pois eventos apontam para `user_game_id`.
+10. **Metadado do catálogo é a verdade atual.** Se o IGDB reclassificar gêneros, os gráficos de gênero mudam retroativamente. Comportamento aceito e documentado; não há snapshot de metadado por usuário.
+11. **Itens excluídos saem de tudo**, inclusive filhos de agregados na lixeira. Itens com `origin = IMPORT` são filtráveis e, por padrão, não entram no mapa de atividade (o dia da importação não vira pico falso).
+12. **Visibilidade.** Estatísticas de outra pessoa são calculadas **apenas sobre o que o visitante pode ver** (RPCs `SECURITY INVOKER`; RLS filtra). Um total público nunca inclui horas de jogos privados. A seção "estatísticas" do perfil obedece `stats_visibility`.
+13. **Fontes proibidas:** `activities` e `xp_events` nunca alimentam estatística.
+
+---
+
+## 5. Stream virtual de eventos
+
+View `v_journey_events` (`security_invoker = true`): `UNION ALL` normalizado de sessões, conclusões, eventos de status, momentos, capturas, conquistas do jogo e medalhas da plataforma.
+
+| Coluna | Significado |
+|---|---|
+| `user_id`, `user_game_id` | dono e jogo |
+| `event_type` | `SESSION`, `COMPLETION`, `STATUS_CHANGE`, `MOMENT`, `CAPTURE`, `GAME_ACHIEVEMENT`, `PLATFORM_ACHIEVEMENT` |
+| `local_date`, `date_precision` | data do fato |
+| `origin`, `effective_visibility` | filtros |
+| `source_id` | id da linha de origem |
+
+É um stream **virtual**: não há tabela duplicada que possa divergir.
+
+**Dia ativo** = dia com ao menos um evento de jornada com precisão `DAY` dos tipos `SESSION`, `COMPLETION`, `MOMENT`, `CAPTURE`, `GAME_ACHIEVEMENT`, `PLATFORM_ACHIEVEMENT` ou `STATUS_CHANGE` para `PLAYING`. Exclui edições e, por padrão, importações. A definição vive só no SQL.
+
+---
+
+## 6. RPCs de estatística
+
+Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devolvem **agregados em JSON** (nunca linhas brutas), validam parâmetros e têm intervalo máximo e `statement_timeout` (valores iniciais definidos na Fase 6).
+
+| RPC | Parâmetros principais | Retorno |
+|---|---|---|
+| `stats_overview` | período, filtros | contagens por status, totais de tempo e conclusões, itens fora de período por precisão |
+| `stats_playtime` | período, `bucket` (`day`/`week`/`month`/`year`), filtros | série de tempo + marcação de valores aproximados |
+| `stats_completions` | período, `bucket`, filtros | série; primeiras × replays; por `kind`, `mode`, plataforma |
+| `stats_distribution` | `dimension` (`genre`, `platform`, `release_decade`, `status`, `tracking_mode`), `measure` (`games`, `completions`, `playtime`), período, filtros | distribuição |
+| `stats_rankings` | `kind` (`top_games_by_time`, `top_genres_by_time`, `top_platforms_by_time`, `top_companions`, `most_replayed`), período, `limit` ≤ 50 | ranking |
+| `stats_backlog` | período | série do tamanho do backlog, idade, pausas por motivo, DROPPED |
+| `activity_heatmap` | ano, `include_imports` | dias com contagem de eventos e minutos |
+| `journey_milestones` | — | marcos derivados |
+| `year_recap` | ano | composição do resumo anual + comparação com o ano anterior |
+
+Comparativos entre períodos são feitos com duas chamadas da mesma RPC. Semanas seguem ISO-8601 (início na segunda-feira).
+
+**Filtros:** plataforma aplica-se à plataforma da sessão/conclusão (com fallback da regra 8); gênero e status aplicam-se ao jogo/`user_game`.
+
+---
+
+## 7. Estratégia de custo
+
+1. **Fase 6 (início):** RPCs e views sobre as tabelas-fonte, com os índices do doc 04 §15. O volume típico (centenas a poucos milhares de linhas por usuário) torna isso barato.
+2. **Rollup quando medido:** se o p95 de uma RPC passar de **300 ms** ou um usuário tiver mais de **20 mil eventos** (valores iniciais, a calibrar com dados reais), criar `user_stats_daily` (doc 04 §8):
+   - tabela comum com RLS, **somente o dono**;
+   - mantida por trigger ou job a partir das fontes;
+   - reconstruível por `rebuild_user_stats(user_id)`;
+   - teste obrigatório: rollup reconstruído == consulta direta.
+   - Estatísticas de terceiros continuam calculadas direto nas fontes (regra 12).
+3. **Materialized views** só para agregados globais e anônimos (ex.: gêneros mais jogados na plataforma), com limite mínimo de usuários por grupo. Nunca para dados pessoais (não respeitam RLS e o refresh é global).
+4. **Resumo anual:** ao vivo para o ano corrente. Anos encerrados podem ser cacheados com invalidação por `stats_dirty_at` (marcado em qualquer edição retroativa). Compartilhar gera uma atividade com cópia de publicação, que não é fonte.
+5. **Cliente:** TanStack Query com chave `['stats', viewerId, userId, rpc, params]`, invalidada por mutações de sessão, conclusão, status, momento e captura; cache persistido para visualização offline do último resultado. **Sem estatísticas offline no MVP** (ADR-029).
+
+---
+
+## 8. Testes dourados (pré-requisito das telas)
+
+Fixtures compartilhadas entre pgTAP e Vitest:
+
+1. conclusão retroativa (fato em 2024, registro em 2026);
+2. conclusões com precisão `MONTH`, `YEAR` e `UNKNOWN`;
+3. replay e, depois, cadastro de conclusão mais antiga (muda a "primeira");
+4. sessão às 23h30 em fusos diferentes;
+5. fusão de jogo manual com o catálogo;
+6. item na lixeira e filhos de agregado excluído;
+7. importação em massa (não gera pico no mapa por padrão);
+8. dono × amigo × anônimo vendo totais diferentes;
+9. rollup reconstruído == consulta direta (quando existir);
+10. jogo sem gênero e sem plataforma;
+11. jogo em duas lojas (tempo somado) e Playnite + Steam (Playnite excluído).
+
+---
+
+## 9. Biblioteca de gráficos
+
+Não escolhida. Será avaliada no início da Fase 6 e registrada em ADR, com critérios:
+
+- **leve** (impacto no bundle; preferência por SVG);
+- **acessível** (rótulos, alternativa textual/tabela, não depender só de cor, navegação por teclado);
+- **tematizável** (paleta preto/grafite/âmbar, modo escuro, tipografia do design system);
+- suporte a: barras, linhas/áreas, distribuição, linha do tempo e mapa de calor (este pode ser componente próprio).
+
+---
+
+## 10. Segurança
+
+- RPCs `SECURITY INVOKER`: a RLS filtra o que o visitante vê.
+- Validação de parâmetros (enums, intervalo máximo, `limit`).
+- `statement_timeout` e rate limit contra consultas abusivas.
+- Notas privadas nunca entram em nenhuma agregação ou texto gerado.

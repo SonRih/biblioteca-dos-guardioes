@@ -1,0 +1,529 @@
+# 04 — Modelo de Dados
+
+> Contrato do schema da Biblioteca dos Guardiões. Baseado nas ADR-011 a ADR-035.
+> Mudanças estruturais exigem ADR (ADR-010). Cada tabela indica a **fase** em que é criada (ADR-033).
+> Tipos e nomes são normativos; tamanhos máximos de texto são valores iniciais e podem ser ajustados por migration.
+
+---
+
+## 1. Princípios
+
+1. **Global × pessoal.** Catálogo (`games`, `platforms`, `genres`…) é separado dos dados do usuário.
+2. **`user_id` direto em toda tabela pessoal**, mesmo quando derivável por join, para RLS simples e barata. A coerência com o pai é garantida por constraint/trigger.
+3. **Jornada ancorada em `user_game_id`**, nunca em `game_id` (ADR-027). Fusões de jogos não movem histórico.
+4. **Histórico em eventos**; estado atual em agregados mutáveis (ADR-012, ADR-013).
+5. **Data do fato ≠ data do registro**: toda tabela de evento tem a coluna do fato com precisão, separada de `created_at` (ADR-031).
+6. **Tabelas legíveis por terceiros não têm colunas privadas** (ADR-018). Dado privado vai para tabela própria do dono.
+7. **Nada de tabela para resolver tela.** Estatísticas são derivadas (doc 18).
+8. Enums são extensíveis apenas por migration.
+
+---
+
+## 2. Convenções
+
+### 2.1 Nomes
+
+- Tabelas `snake_case` no plural; colunas `snake_case`; enums `snake_case` com valores em `UPPER_CASE`.
+- Datas do fato: `*_on date` + `*_precision date_precision`. Instantes: `*_at timestamptz`.
+
+### 2.2 Colunas padrão de sincronização — marcadas **[S]**
+
+Toda tabela pessoal mutável e sincronizável possui:
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `uuid` PK | UUID v7; pode ser gerado no cliente; servidor valida versão (ADR-020) |
+| `user_id` | `uuid` NOT NULL | → `profiles(id)` **ON DELETE CASCADE** |
+| `created_at` | `timestamptz` NOT NULL | `now()` do servidor; cliente não define |
+| `updated_at` | `timestamptz` NOT NULL | trigger |
+| `client_created_at` | `timestamptz` NULL | informativo |
+| `row_version` | `integer` NOT NULL default 1 | trigger incrementa a cada UPDATE |
+| `server_seq` | `bigint` NOT NULL | sequência global `sync_seq`, atribuída por trigger em INSERT/UPDATE (pull incremental) |
+| `deleted_at` | `timestamptz` NULL | lixeira (30 dias), depois expurgo físico (ADR-019) |
+| `deleted_batch_id` | `uuid` NULL | agrupa exclusões propagadas para desfazer em conjunto |
+| `origin` | `data_origin` NOT NULL default `MANUAL` | proveniência |
+
+### 2.3 Eventos imutáveis — marcados **[E]**
+
+Possuem `id`, `user_id`, `created_at`, `server_seq`, `origin`. O cliente não tem UPDATE nem DELETE; são removidos apenas por cascata (expurgo ou exclusão de conta).
+
+### 2.4 Datas parciais
+
+`*_precision` ∈ `DAY | MONTH | YEAR | UNKNOWN`:
+
+- `UNKNOWN` ⇔ data NULL (CHECK);
+- `MONTH` armazena o dia 1 do mês; `YEAR` armazena 1º de janeiro (CHECK de normalização).
+
+---
+
+## 3. Enums
+
+| Enum | Valores | ADR |
+|---|---|---|
+| `visibility` | `PRIVATE`, `FRIENDS`, `PUBLIC` | 018 |
+| `data_origin` | `MANUAL`, `IMPORT`, `SUGGESTION_ACCEPTED`, `SYSTEM` | 017 |
+| `date_precision` | `DAY`, `MONTH`, `YEAR`, `UNKNOWN` | 013 |
+| `user_game_status` | `BACKLOG`, `PLAYING`, `ON_HOLD`, `DROPPED`, `COMPLETED` | 012 |
+| `hold_reason` | `WAITING_GROUP`, `WAITING_CONTENT`, `TAKING_BREAK`, `OTHER` | 012 |
+| `tracking_mode` | `STORY`, `OPEN_ENDED` | 015 |
+| `completion_kind` | `MAIN`, `MAIN_PLUS_EXTRAS`, `FULL`, `CHALLENGE`, `OTHER` | 013 |
+| `play_mode` | `SOLO`, `COOP_LOCAL`, `COOP_ONLINE` | 013 |
+| `participant_kind` | `USER`, `GUEST`, `REMOVED` | 014 |
+| `participant_status` | `PENDING`, `ACCEPTED`, `DECLINED` | 014 |
+| `moment_type` | `MOMENT`, `MILESTONE`, `FUNNY`, `OTHER` | 015 |
+| `playtime_source` | `MANUAL`, `STEAM`, `GOG`, `EPIC`, `PLAYNITE`, `OTHER` | 016 |
+| `session_source` | `MANUAL`, `IMPORT` | 016 |
+| `external_source` | `IGDB`, `STEAM`, `GOG`, `EPIC`, `PLAYNITE`, `OTHER` | 011 |
+| `game_relation_type` | `REMAKE_OF`, `REMASTER_OF`, `PORT_OF`, `EDITION_OF`, `SEQUEL_OF` | 011 |
+| `platform_kind` | `PC_STORE`, `CONSOLE`, `MOBILE`, `OTHER` | 011 |
+| `app_role` | `CURATOR`, `ADMIN` | 030 |
+| `data_request_type` | `EXPORT`, `DELETE_ACCOUNT` | 019 |
+| `data_request_status` | `PENDING`, `PROCESSING`, `DONE`, `FAILED` | 019 |
+| `achievement_tier` | `BRONZE`, `SILVER`, `GOLD` | 028 |
+| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE` | 028 |
+| `friendship_status` | `PENDING`, `ACCEPTED`, `DECLINED`, `BLOCKED` | 035 |
+| `activity_type` | `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY`, `GAME_STARTED`, `GAME_ADDED`, `MOMENT`, `CAPTURE` | 035 |
+| `reaction_kind` | `LIKE` | 035 |
+| `integration_status` | `CONNECTED`, `ERROR`, `DISCONNECTED` | 017 |
+| `suggestion_kind` | `ADD_GAME`, `LINK_GAME`, `MARK_COMPLETED`, `OTHER` | 017 |
+| `suggestion_status` | `PENDING`, `ACCEPTED`, `DISMISSED` | 017 |
+
+---
+
+## 4. Fase 1 — Catálogo (dados globais)
+
+Escrita: apenas service role (Edge) ou `CURATOR` via RPC; exceção para jogos manuais (abaixo). Leitura: `anon` e `authenticated`, exceto jogos manuais.
+
+### `platforms`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | uuid PK | |
+| `slug` | text UNIQUE NOT NULL | |
+| `name` | text NOT NULL | |
+| `kind` | `platform_kind` NOT NULL | |
+| `parent_id` | uuid NULL | → `platforms` **RESTRICT** (ex.: PS5 → PlayStation) |
+| `igdb_id` | int UNIQUE NULL | mapeamento de dimensão, não identidade |
+| `sort_order` | smallint | |
+| `created_at` | timestamptz | |
+
+**Seed inicial:** Steam, Epic Games Store, GOG (`PC_STORE`); PlayStation, Xbox, Nintendo (`CONSOLE`); Outra (`OTHER`). Plataformas do IGDB entram como filhas das famílias.
+
+### `genres`
+
+`id` PK · `slug` UNIQUE · `name` · `igdb_id` int UNIQUE NULL · `created_at`. Taxonomia baseada no IGDB.
+
+### `games`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | uuid PK | |
+| `owner_user_id` | uuid NULL | NULL = catálogo; preenchido = jogo manual. → `profiles` **CASCADE** |
+| `title` | text NOT NULL | 1–300 |
+| `normalized_title` | text NOT NULL | gerado: minúsculas, sem acento e pontuação; índice trigram |
+| `first_release_on` | date NULL | |
+| `first_release_precision` | `date_precision` NOT NULL default `UNKNOWN` | |
+| `summary` | text NULL | |
+| `cover_url`, `banner_url` | text NULL | CHECK `https://` |
+| `tracking_hint` | `tracking_mode` NULL | sugestão (ADR-015) |
+| `merged_into_game_id` | uuid NULL | → `games` **RESTRICT**; CHECK ≠ `id` |
+| `created_by` | uuid NULL | curador; → `profiles` **SET NULL** |
+| `created_at`, `updated_at` | timestamptz | |
+
+RLS: catálogo legível por todos; manual legível pelo dono e por quem puder ver um `user_game` que o referencia; usuário insere/edita apenas manual próprio.
+
+### `game_external_refs`
+
+`id` PK · `game_id` → `games` **CASCADE** · `source external_source` · `external_id text` · `url text NULL` · `created_at`.
+`UNIQUE(source, external_id)`. Somente jogos de catálogo (trigger).
+
+### `game_relations`
+
+`from_game_id` → `games` **CASCADE** · `to_game_id` → `games` **CASCADE** · `relation_type` · `created_at`.
+PK `(from_game_id, to_game_id, relation_type)`; CHECK `from ≠ to`.
+
+### `game_genres` / `game_platforms`
+
+- `game_genres`: `game_id` → `games` **CASCADE**, `genre_id` → `genres` **RESTRICT**, `is_primary bool`. PK composta; no máximo um primário por jogo.
+- `game_platforms`: `game_id` → **CASCADE**, `platform_id` → **RESTRICT**. PK composta.
+- O dono de um jogo manual pode definir os gêneros e plataformas do próprio jogo.
+
+---
+
+## 5. Fase 1 — Conta
+
+### `profiles`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | uuid PK | = `auth.users.id`; → `auth.users` **CASCADE** |
+| `username` | citext UNIQUE NOT NULL | 3–30, `[a-z0-9_]` |
+| `display_name` | text NOT NULL | ≤ 60 |
+| `avatar_path` | text NULL | Storage `{user_id}/avatar/…` |
+| `bio` | text NULL | ≤ 500, texto puro |
+| `created_at`, `updated_at` | timestamptz | |
+
+Sem e-mail (fica em `auth.users`). Cartão mínimo (`username`, `display_name`, avatar) visível a autenticados; bio conforme `profile_visibility` (ADR-018). A fase de Gamificação adiciona `equipped_title_reward_id` e `equipped_border_reward_id` → `rewards` **SET NULL**.
+
+### `user_settings` (somente o dono)
+
+| Coluna | Tipo | Default |
+|---|---|---|
+| `user_id` | uuid PK → `profiles` **CASCADE** | |
+| `timezone` | text NOT NULL (IANA, validado) | `America/Sao_Paulo` |
+| `locale` | text | `pt-BR` |
+| `currency` | char(3) | `BRL` |
+| `profile_visibility` | `visibility` | `PRIVATE` |
+| `library_visibility` | `visibility` | `PRIVATE` |
+| `default_game_visibility` | `visibility` | `PRIVATE` |
+| `default_completion_visibility` | `visibility` | `PRIVATE` |
+| `default_moment_visibility` | `visibility` | `PRIVATE` |
+| `default_capture_visibility` | `visibility` | `PRIVATE` |
+| `stats_visibility` | `visibility` | `PRIVATE` |
+| `achievements_visibility` | `visibility` | `PRIVATE` (usada a partir da Gamificação) |
+| `wishlist_visibility` | `visibility` | `PRIVATE` (usada a partir da Coleção) |
+| `onboarding_completed_at` | timestamptz NULL | |
+| + `updated_at`, `row_version`, `server_seq` | | |
+
+O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e medalhas; só grava se o usuário confirmar (ADR-035).
+
+### `user_roles`
+
+`user_id` → `profiles` **CASCADE** · `role app_role` · `granted_at` · `granted_by` uuid NULL → `profiles` **SET NULL**. PK `(user_id, role)`. Escrita apenas por service role. Função `has_role(role)`.
+
+---
+
+## 6. Fase 1 — Biblioteca e jornada
+
+### `user_games` [S]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `game_id` | uuid NOT NULL | → `games` **RESTRICT** |
+| `status` | `user_game_status` NOT NULL default `BACKLOG` | só via RPC |
+| `hold_reason` | `hold_reason` NULL | CHECK: só com `ON_HOLD` |
+| `status_note` | text NULL | ≤ 280; visível com o jogo |
+| `status_changed_at` | timestamptz NOT NULL | |
+| `tracking_mode` | `tracking_mode` NOT NULL default `STORY` | |
+| `added_on` | date NULL | data em que entrou na coleção (editável) |
+| `added_precision` | `date_precision` NOT NULL default `DAY` | |
+| `featured_slot` | smallint NULL | 1 = jogo principal; 2–4 secundários; UNIQUE `(user_id, featured_slot)` entre ativos |
+| `favorite` | boolean NOT NULL default false | |
+| `progress_percent` | smallint NULL | 0–100, declarado |
+| `rating` | smallint NULL | 1–10 (escala proposta, ver doc 13 — pendências) |
+| `review` | text NULL | ≤ 5000, texto puro; segue a visibilidade do jogo |
+| `primary_platform_id` | uuid NULL | → `platforms` **SET NULL** |
+| `excluded_playtime_sources` | `playtime_source[]` NOT NULL default `{}` | ADR-016 |
+| `forced_playtime_sources` | `playtime_source[]` NOT NULL default `{}` | ADR-016 |
+| `visibility` | `visibility` NOT NULL | default de `user_settings.default_game_visibility` |
+
+`UNIQUE(user_id, game_id) WHERE deleted_at IS NULL`. Invariante "`COMPLETED` exige conclusão ativa": constraint trigger diferida + RPC.
+
+### `user_game_private_notes` [S] — somente o dono
+
+`user_game_id` → `user_games` **CASCADE** (UNIQUE) · `body text` ≤ 10000, texto puro. Nunca exposta a terceiros, ao feed ou a estatísticas.
+
+### `user_game_platforms` [S]
+
+`user_game_id` → `user_games` **CASCADE** · `platform_id` → `platforms` **RESTRICT**. `UNIQUE(user_game_id, platform_id) WHERE deleted_at IS NULL`. Plataformas/lojas em que o usuário tem ou joga o jogo.
+
+### `user_game_status_events` [E]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `from_status` | `user_game_status` NULL | NULL no evento inicial |
+| `to_status` | `user_game_status` NOT NULL | |
+| `hold_reason` | `hold_reason` NULL | |
+| `note` | text NULL | ≤ 280 |
+| `occurred_at` | timestamptz NOT NULL | |
+| `local_date` | date NULL | data local do fato |
+| `date_precision` | `date_precision` NOT NULL default `DAY` | permite registrar "comecei em 2024" |
+
+Índices: `(user_id, local_date)`, `(user_game_id, occurred_at)`.
+
+### `game_sessions` [S]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `local_date` | date NOT NULL | data local da jogada, gravada na criação |
+| `tz` | text NOT NULL | fuso IANA usado para `local_date` |
+| `started_at`, `ended_at` | timestamptz NULL | CHECK `ended_at ≥ started_at` |
+| `duration_seconds` | integer NOT NULL | CHECK 1–86400 |
+| `platform_id` | uuid NULL | → `platforms` **SET NULL** |
+| `note` | text NULL | ≤ 1000 |
+| `source` | `session_source` NOT NULL default `MANUAL` | |
+
+Índices: `(user_id, local_date)`, `(user_game_id, local_date)`.
+
+### `playtime_snapshots` [E]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `source` | `playtime_source` NOT NULL | `MANUAL` = total declarado |
+| `total_seconds` | bigint NOT NULL | ≥ 0 |
+| `as_of` | timestamptz NOT NULL | |
+| `as_of_date` | date NOT NULL | gerada (UTC) |
+
+`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado).
+
+### `game_completions` [S]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `completed_on` | date NULL | |
+| `date_precision` | `date_precision` NOT NULL | `UNKNOWN` ⇔ NULL |
+| `started_on` | date NULL | |
+| `started_precision` | `date_precision` NOT NULL default `UNKNOWN` | CHECK `started_on ≤ completed_on` quando ambos `DAY` |
+| `kind` | `completion_kind` NOT NULL default `MAIN` | |
+| `mode` | `play_mode` NOT NULL default `SOLO` | |
+| `platform_id` | uuid NULL | → `platforms` **SET NULL** |
+| `duration_seconds` | integer NULL | > 0, declarada |
+| `rating` | smallint NULL | 1–10 |
+| `notes` | text NULL | ≤ 5000, texto puro; **visível junto com a conclusão** |
+| `visibility` | `visibility` NOT NULL | default de `default_completion_visibility` |
+
+Índices: `(user_id, completed_on)`, `(user_game_id, completed_on)`. Ordinal não armazenado (ADR-013).
+
+### `completion_participants` [S]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `completion_id` | uuid NOT NULL | → `game_completions` **CASCADE** |
+| `kind` | `participant_kind` NOT NULL | |
+| `participant_user_id` | uuid NULL | → `profiles` **SET NULL** |
+| `display_name` | text NULL | ≤ 80 |
+| `invite_status` | `participant_status` NULL | só para `USER` |
+| `responded_at` | timestamptz NULL | |
+
+CHECK:
+- `USER` ⇒ `participant_user_id` NOT NULL e `invite_status` NOT NULL;
+- `GUEST` ⇒ `display_name` NOT NULL e `participant_user_id` NULL;
+- `REMOVED` ⇒ ambos NULL.
+
+O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de exclusão de conta a anonimizar (`REMOVED`) antes de apagar o perfil (ADR-019). `UNIQUE(completion_id, participant_user_id)`. `user_id` é o dono da conclusão. **Fase 1 aceita apenas `GUEST`.**
+
+### `game_moments` [S]
+
+`user_game_id` → `user_games` **CASCADE** · `type moment_type` default `MOMENT` · `title` ≤ 120 NULL · `body` ≤ 5000 NULL (texto puro) · `occurred_on date NULL` + `date_precision` · `visibility`. CHECK `title` ou `body` não nulos. Índice `(user_id, occurred_on)`.
+
+### `captures` [S]
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `completion_id` | uuid NULL | → `game_completions` **SET NULL** |
+| `moment_id` | uuid NULL | → `game_moments` **SET NULL** |
+| `storage_path` | text UNIQUE NOT NULL | `{user_id}/captures/{id}.{ext}`; nome gerado pelo servidor |
+| `mime_type` | text NOT NULL | `image/jpeg`, `image/png`, `image/webp` |
+| `size_bytes` | integer NOT NULL | limite definido na Fase 1 |
+| `width`, `height` | integer NULL | |
+| `caption` | text NULL | ≤ 500 |
+| `taken_on` | date NULL + `date_precision` | |
+| `visibility` | `visibility` NOT NULL | |
+
+Somente capturas enviadas pelo usuário; nunca importadas. A linha é criada após o upload; o expurgo apaga o objeto.
+
+### `user_game_achievements` [S] — conquistas **do jogo**
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
+| `custom_name` | text NULL | ≤ 200; conquista registrada manualmente |
+| `description` | text NULL | ≤ 1000 |
+| `unlocked_on` | date NULL + `date_precision` | |
+
+A fase de Integrações adiciona `game_achievement_id` → `game_achievements` **RESTRICT**, com CHECK "`custom_name` ou `game_achievement_id`" e `UNIQUE(user_game_id, game_achievement_id)`. Independente de conclusão.
+
+### `game_merges`
+
+`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`.
+
+---
+
+## 7. Fase 2 — Conta (LGPD)
+
+### `data_requests`
+
+`id` PK · `user_id uuid` **sem FK** (o registro sobrevive à exclusão como prova de atendimento) · `type data_request_type` · `status data_request_status` · `requested_at` · `completed_at` NULL · `export_path` NULL (expira). Sem conteúdo pessoal.
+
+---
+
+## 8. Fase 6 — Estatísticas (condicional)
+
+### `user_stats_daily` — somente se as medições justificarem (ADR-031)
+
+PK `(user_id, local_date)` · `user_id` → `profiles` **CASCADE** · `active_events`, `sessions`, `session_seconds`, `completions`, `moments`, `captures` (int) · `rebuilt_at`.
+**Somente o dono** (mistura itens privados e visíveis). Reconstruível por `rebuild_user_stats(user_id)`.
+
+---
+
+## 9. Fase 7 — Coleção
+
+### `collections` [S]
+
+`name` ≤ 80 · `description` ≤ 500 NULL · `sort_order` · `visibility`. Listas com nomes humanos ("No radar", "Dando uma pausa").
+
+### `collection_games` [S]
+
+`collection_id` → `collections` **CASCADE** · `user_game_id` → `user_games` **CASCADE** · `position int`. `UNIQUE(collection_id, user_game_id) WHERE deleted_at IS NULL`.
+
+### `wishlist_items` [S] (ADR-034)
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `game_id` | uuid NOT NULL | → `games` **RESTRICT** |
+| `priority` | smallint NULL | |
+| `note` | text NULL | ≤ 1000 |
+| `lowest_price_amount` | numeric(10,2) NULL | ≥ 0 |
+| `lowest_price_on` | date NULL | |
+| `lowest_price_store` | text NULL | ≤ 80 |
+| `accept_price_min` | numeric(10,2) NULL | ≥ 0 |
+| `accept_price_max` | numeric(10,2) NULL | ≥ `accept_price_min` |
+| `current_price_amount` | numeric(10,2) NULL | |
+| `current_price_checked_at` | timestamptz NULL | |
+| `currency` | char(3) NOT NULL default `BRL` | |
+| `converted_user_game_id` | uuid NULL | → `user_games` **SET NULL** |
+| `converted_at` | timestamptz NULL | |
+| `visibility` | `visibility` NOT NULL | |
+
+`UNIQUE(user_id, game_id) WHERE deleted_at IS NULL AND converted_at IS NULL`.
+
+---
+
+## 10. Fase 8 — Gamificação (ADR-028)
+
+Escrita apenas por funções do servidor; cliente só lê.
+
+| Tabela | Colunas principais | FKs / regras |
+|---|---|---|
+| `xp_rules` | `rule_key` PK, `amount` > 0, `daily_cap` NULL, `uniqueness` (`PER_SOURCE`/`PER_USER`/`NONE`), `active`, `version`, `description` | nunca apagada; desativada |
+| `xp_events` [E] | `rule_key`, `source_type`, `source_id`, `amount` (negativo em compensação), `voids_event_id` NULL | `rule_key` → `xp_rules` **RESTRICT**; `voids_event_id` → `xp_events` **RESTRICT**; `UNIQUE(user_id, rule_key, source_id) WHERE amount > 0` |
+| `levels` | `level` PK, `xp_required` UNIQUE | |
+| `user_levels` | `user_id` PK, `total_xp`, `level`, `updated_at` | → `profiles` **CASCADE**; cache reconstruível |
+| `platform_achievements` | `id`, `key` UNIQUE, `category`, `name`, `description`, `icon`, `criteria_key`, `active` | |
+| `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
+| `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |
+| `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; CHECK uma regra de desbloqueio |
+| `user_rewards` [E] | `reward_id`, `unlocked_at` | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
+| `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
+
+`profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`.
+
+---
+
+## 11. Fase 9 — Social (ADR-035)
+
+| Tabela | Colunas principais | FKs / regras |
+|---|---|---|
+| `friendships` | `id`, `requester_id`, `addressee_id`, `status`, `blocked_by` NULL, `created_at`, `responded_at` | ambos → `profiles` **CASCADE**; CHECK `requester ≠ addressee`; UNIQUE no par não ordenado |
+| `feed_preferences` | `user_id` PK; um boolean por `activity_type` | → `profiles` **CASCADE**; defaults: `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY` = true; demais = false |
+| `activities` | `id`, `user_id`, `type`, `user_game_id` NULL, `source_type`, `source_id`, `aggregate_key` NULL, `payload jsonb` (só ids e contagens), `visibility`, `occurred_at`, `created_at`, `deleted_at` | `user_id` → `profiles` **CASCADE**; `user_game_id` → `user_games` **CASCADE**; UNIQUE `(user_id, type, source_id)` e `aggregate_key` |
+| `reactions` | `activity_id`, `user_id`, `kind`, `created_at` | → `activities` **CASCADE**; → `profiles` **CASCADE**; PK `(activity_id, user_id)` |
+| `comments` | `id`, `activity_id`, `author_id`, `body` (≤ 1000, texto puro), `created_at`, `edited_at`, `deleted_at` | → `activities` **CASCADE**; `author_id` → `profiles` **CASCADE** |
+
+Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amizade aceita).
+
+---
+
+## 12. Fase 11 — Integrações (ADR-017, ADR-034)
+
+| Tabela | Colunas principais | FKs / regras |
+|---|---|---|
+| `integration_accounts` | `id`, `user_id`, `source`, `external_account_id`, `display_name`, `status`, `last_sync_at`, `last_error_code` | → `profiles` **CASCADE**; `UNIQUE(user_id, source)` |
+| `integration_credentials` | `integration_account_id` PK, `vault_secret_id` | → `integration_accounts` **CASCADE**; **sem grants ao cliente** |
+| `external_library_entries` | `id`, `user_id`, `integration_account_id`, `external_game_id`, `title`, `playtime_seconds`, `last_played_at`, `raw jsonb` (minimizado), `matched_game_id` NULL, `fetched_at` | → `integration_accounts` **CASCADE**; `matched_game_id` → `games` **SET NULL**; `UNIQUE(integration_account_id, external_game_id)` |
+| `import_suggestions` | `id`, `user_id`, `integration_account_id` NULL, `kind`, `target_user_game_id` NULL, `payload jsonb`, `status`, `created_at`, `resolved_at` | → `integration_accounts` **SET NULL**; → `user_games` **CASCADE** |
+| `game_achievements` (catálogo) | `id`, `game_id`, `source`, `external_id`, `name`, `description`, `icon_url`, `hidden` | → `games` **CASCADE**; `UNIQUE(game_id, source, external_id)` |
+| `price_observations` (global) | `id`, `game_id`, `source`, `store`, `price_amount`, `currency`, `observed_at`, `is_historical_low` | → `games` **CASCADE** |
+
+Também nesta fase: `playtime_snapshots.integration_account_id` e `user_game_achievements.game_achievement_id`.
+
+---
+
+## 13. Regras de `ON DELETE` (resumo)
+
+| Situação | Regra | Motivo |
+|---|---|---|
+| `auth.users` → `profiles` → dados pessoais | **CASCADE** | exclusão de conta apaga tudo do usuário |
+| Agregado pessoal → filhos (`user_games` → sessões, conclusões…) | **CASCADE** | só dispara no expurgo físico |
+| Dado pessoal → catálogo (`user_games.game_id`, `wishlist_items.game_id`) | **RESTRICT** | jogo de catálogo não some; "remoção" é fusão |
+| Dado → dimensões (`platforms`, `genres`) | **RESTRICT** (obrigatória) / **SET NULL** (opcional) | |
+| Vínculos opcionais (`captures.completion_id`, `moment_id`, `primary_platform_id`) | **SET NULL** | o item continua existindo |
+| Referência a outro usuário em conclusões (`participant_user_id`) | **SET NULL** + CHECK que força anonimização prévia | ADR-014/019 |
+| Amizades, reações e comentários do usuário excluído | **CASCADE** | conteúdo do próprio usuário |
+| Ledger → regras (`xp_events.rule_key`) | **RESTRICT** | regras são desativadas, nunca apagadas |
+| `data_requests.user_id` | sem FK | prova de atendimento |
+
+Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_batch_id` aos filhos.
+
+---
+
+## 14. Visibilidade
+
+| Entidade | Coluna própria | Herda de |
+|---|---|---|
+| perfil (bio, seções) | `user_settings.*_visibility` | — |
+| `user_games` | sim | biblioteca |
+| `game_completions`, `game_moments`, `captures` | sim | `user_game` |
+| `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `completion_participants`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
+| `user_game_private_notes` | — | **nunca** visível a terceiros |
+| `collections` | sim | — |
+| `wishlist_items` | sim | `wishlist_visibility` |
+| `activities` | sim | fonte (nunca maior) |
+| `user_platform_achievements`, `profile_showcase` | não | `achievements_visibility` |
+
+**Visibilidade efetiva = a mais restritiva da cadeia.** Função `effective_visibility(...)` + `can_view(owner, visibility, viewer)` nas políticas (ADR-018).
+
+---
+
+## 15. Índices principais (Fase 1)
+
+- `games`: GIN trigram em `normalized_title`; `(owner_user_id)`.
+- `user_games`: `(user_id, status)`, `(user_id, server_seq)`, únicos parciais citados.
+- `user_game_status_events`: `(user_id, local_date)`, `(user_game_id, occurred_at)`.
+- `game_sessions`: `(user_id, local_date)`, `(user_game_id, local_date)`.
+- `game_completions`: `(user_id, completed_on)`, `(user_game_id, completed_on)`.
+- `game_moments`: `(user_id, occurred_on)`. `captures`: `(user_id, taken_on)`, `(user_game_id)`.
+- Toda tabela [S]: `(user_id, server_seq)` para pull incremental.
+
+---
+
+## 16. Diagrama (Fase 1)
+
+```mermaid
+erDiagram
+    profiles ||--|| user_settings : configura
+    profiles ||--o{ user_roles : papeis
+    profiles ||--o{ games : "jogos manuais"
+    games ||--o{ game_external_refs : refs
+    games ||--o{ game_relations : relaciona
+    games }o--o{ genres : game_genres
+    games }o--o{ platforms : game_platforms
+    profiles ||--o{ user_games : possui
+    games ||--o{ user_games : referenciado
+    user_games ||--o| user_game_private_notes : notas
+    user_games }o--o{ platforms : user_game_platforms
+    user_games ||--o{ user_game_status_events : historico
+    user_games ||--o{ game_sessions : sessoes
+    user_games ||--o{ playtime_snapshots : "tempo por fonte"
+    user_games ||--o{ game_completions : conclusoes
+    game_completions ||--o{ completion_participants : participantes
+    user_games ||--o{ game_moments : momentos
+    user_games ||--o{ captures : capturas
+    game_completions |o--o{ captures : opcional
+    game_moments |o--o{ captures : opcional
+    user_games ||--o{ user_game_achievements : "conquistas do jogo"
+    profiles ||--o{ game_merges : fusoes
+```
+
+---
+
+## 17. O que **não** existe no banco
+
+- `sync_queue`: é estrutura do cliente (Dexie), fase Offline.
+- Totais de playtime, ordinal de conclusão, "rejogando", estatísticas: **derivados**.
+- Tokens de integração fora do Vault.
