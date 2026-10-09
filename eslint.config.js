@@ -1,0 +1,144 @@
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import boundaries from 'eslint-plugin-boundaries';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+/**
+ * Fronteiras entre camadas (ADR-026).
+ *
+ * | Camada         | Pode importar                                   |
+ * |----------------|-------------------------------------------------|
+ * | app (UI)       | app, features, application, domain, shared      |
+ * | features (UI)  | features, application, domain, shared           |
+ * | application    | application, domain, shared                     |
+ * | domain         | domain, shared                                  |
+ * | infrastructure | infrastructure, application, domain, shared     |
+ * | shared         | shared                                          |
+ *
+ * - Nenhuma camada de UI importa `infrastructure`.
+ * - SDKs de dados (`@supabase/*`, `dexie`) só em `infrastructure`.
+ * - `domain` e `application` não importam React nem usam `fetch` / I/O de rede.
+ */
+const LAYERS = ['app', 'features', 'application', 'domain', 'infrastructure', 'shared'];
+
+const allowLayers = (from, to) => ({
+  from: { element: { type: from } },
+  allow: { to: { element: { types: { anyOf: to } } } },
+});
+
+const INFRASTRUCTURE_ONLY_MODULES = ['@supabase/**', 'dexie', 'dexie/**'];
+const UI_MODULES = ['react', 'react/**', 'react-dom', 'react-dom/**'];
+const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
+
+export default defineConfig([
+  globalIgnores(['dist', 'coverage', 'supabase/.temp', 'supabase/.branches']),
+
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    extends: [js.configs.recommended],
+  },
+
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+
+  {
+    files: ['eslint.config.js', 'vite.config.ts'],
+    languageOptions: { globals: globals.node },
+  },
+
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite],
+    languageOptions: { globals: globals.browser },
+  },
+
+  // Lint de fronteiras (ADR-026).
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { boundaries },
+    settings: {
+      'boundaries/elements': LAYERS.map((layer) => ({
+        type: layer,
+        pattern: `src/${layer}`,
+        partialMatch: false,
+      })),
+      'import/resolver': {
+        typescript: { project: ['tsconfig.app.json'] },
+      },
+    },
+    rules: {
+      // Todo arquivo em src/ pertence a uma camada.
+      'boundaries/no-unknown-files': 'error',
+      'boundaries/no-unknown-dependencies': 'error',
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          // Avalia também pacotes externos (por padrão só dependências locais).
+          checkAllOrigins: true,
+          message:
+            'Fronteira de camadas (ADR-026): {{from.element.types}} não pode importar "{{dependency.source}}".',
+          policies: [
+            allowLayers('app', ['app', 'features', 'application', 'domain', 'shared']),
+            allowLayers('features', ['features', 'application', 'domain', 'shared']),
+            allowLayers('application', ['application', 'domain', 'shared']),
+            allowLayers('domain', ['domain', 'shared']),
+            allowLayers('infrastructure', ['infrastructure', 'application', 'domain', 'shared']),
+            allowLayers('shared', ['shared']),
+
+            // Pacotes externos: permitidos por padrão, com as exceções abaixo.
+            { allow: { to: { module: { origin: 'external' } } } },
+            {
+              from: { element: { type: '!infrastructure' } },
+              disallow: {
+                to: { module: { origin: 'external', source: INFRASTRUCTURE_ONLY_MODULES } },
+              },
+            },
+            {
+              from: { element: { types: { anyOf: ['domain', 'application'] } } },
+              disallow: { to: { module: { origin: 'external', source: UI_MODULES } } },
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // domain e application não fazem I/O de rede (ADR-026).
+  {
+    files: ['src/domain/**/*.{ts,tsx}', 'src/application/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...NETWORK_GLOBALS.map((name) => ({
+          name,
+          message:
+            'domain/application não fazem I/O de rede; use uma porta implementada em infrastructure (ADR-026).',
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].map((object) => ({
+          object,
+          property: 'fetch',
+          message:
+            'domain/application não fazem I/O de rede; use uma porta implementada em infrastructure (ADR-026).',
+        })),
+      ],
+    },
+  },
+
+  prettier,
+]);

@@ -1,0 +1,15 @@
+# Gerados / dependências
+dist/
+coverage/
+node_modules/
+pnpm-lock.yaml
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Documentação mantida à mão (não reformatar automaticamente)
+docs/
+README.md
+CLAUDE.md
+PROMPT-INICIAL-CLAUDE.md
