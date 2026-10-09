@@ -1,0 +1,8 @@
+# Scripts de instalação de dependências (ADR-022).
+# No pnpm 12, `allowBuilds` substitui `onlyBuiltDependencies`: todo pacote com
+# script de instalação precisa ser explicitamente permitido (true) ou negado
+# (false); qualquer outro faz a instalação falhar.
+allowBuilds:
+  # Postinstall só baixa o binário nativo como fallback; o binário já vem pelo
+  # pacote opcional da plataforma (@unrs/resolver-binding-*).
+  unrs-resolver: false
