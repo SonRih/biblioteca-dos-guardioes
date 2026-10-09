@@ -10,11 +10,18 @@
 - [ ] **Rotacionar o Client Secret do Google** OAuth (mesmo motivo).
 - [ ] Atualizar o nome do app na tela de consentimento do Google para "Biblioteca dos Guardiões".
 
-## Fase 0 — Fundação
+## Fase 0 — Fundação ✅ concluída localmente (2026-10-09)
 
 Git (repositório privado `biblioteca-dos-guardioes`), pnpm via corepack, Vite + React + TS strict + Tailwind v4, ESLint + Prettier + lint de fronteiras, Vitest, GitHub Actions, Docker Desktop (WSL2) + Supabase CLI com stack local.
 
 **Pronto quando:** CI verde com lint, typecheck, teste de exemplo e `supabase start` local funcionando.
+
+**Resultado:**
+- Lint, typecheck, Vitest, build e `supabase test db` verdes localmente; `supabase start` funcionando no Docker. O workflow `.github/workflows/ci.yml` está pronto, mas **ainda não rodou**: depende da criação do repositório remoto.
+- Versões: Node 24, pnpm 12.10.1 (corepack), Vite 8, React 19, TypeScript 6.0 (o TS 7 nativo ainda não é suportado pelo typescript-eslint), Tailwind 4.3, Vitest 5, ESLint 10, Supabase CLI 2.120.
+- **Postgres local: 17.11. `uuidv7()` nativo não existe** (só no PG 18+), nem a extensão `pg_uuidv7`. Pela ADR-020, a Fase 1 precisa de uma função própria versionada em migration, salvo se o projeto de staging estiver em PG 18 (o `major_version` local deve ser igual ao remoto).
+- No pnpm 12, a restrição de scripts de instalação (ADR-022) usa `allowBuilds` em `pnpm-workspace.yaml`; `onlyBuiltDependencies` é ignorado.
+- Testes pgTAP de inventário (tabela sem RLS, view sem `security_invoker`, materialized view em `public`) existem e se autoverificam com sondas.
 
 ## Fase 1 — Banco (núcleo + jornada)
 
