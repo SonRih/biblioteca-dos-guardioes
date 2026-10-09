@@ -1,0 +1,13 @@
+# Normaliza fim de linha para LF no repositório e no checkout (projeto em Windows,
+# evita problemas em SQL, shell e CI).
+* text=auto eol=lf
+
+# Binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
