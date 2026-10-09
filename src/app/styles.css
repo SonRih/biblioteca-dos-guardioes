@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Varre só src/ (sem isso a detecção automática inclui docs/ e configs). */
+@import 'tailwindcss' source('..');
 
 /* Tokens base do doc 12: preto, grafite, cinza e âmbar como destaque. */
 @theme {
