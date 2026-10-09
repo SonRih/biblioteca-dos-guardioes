@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/* Tokens base do doc 12: preto, grafite, cinza e âmbar como destaque. */
+@theme {
+  --color-background: #0c0c0e;
+  --color-surface: #18181b;
+  --color-border: #2c2c31;
+  --color-text: #ececee;
+  --color-muted: #9b9ba3;
+  --color-accent: #f0a63a;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }
+}
