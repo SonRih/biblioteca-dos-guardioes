@@ -28,3 +28,7 @@ Projeto conduzido por uma pessoa com apoio de IA, com necessidade de histórico 
 
 - `main` sempre verde.
 - Previews da Vercel por PR, sem segredos de produção.
+
+## Notas
+
+- **2026-10-09 — Secret scanning no CI.** Secret scanning e push protection do GitHub podem não estar disponíveis em repositório privado no plano gratuito. O item 4 passa a ser garantido pelo job `secrets` do CI: **gitleaks** (binário oficial fixado por versão e SHA-256) varre todo o histórico do Git, com `--redact`, em todo push na `main` e em todo PR. Se os recursos nativos estiverem disponíveis, eles se somam ao gitleaks; não o substituem.

@@ -58,7 +58,7 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 | `SECURITY DEFINER` mal escrita | escalada | `search_path` vazio, checa `auth.uid()`, `REVOKE` | funções | pgTAP como B/anon |
 | Mass assignment | fraude, inconsistência | grants por coluna; escrita sensível por RPC | grants | pgTAP: UPDATE direto falha |
 | XP/medalha forjados | gamificação corrompida | só funções do servidor; idempotência; tetos | fase 8 | pgTAP |
-| Service role no cliente | comprometimento total | só em Edge/CI; frontend só com URL + publishable key | Vercel/CI | secret scanning; busca no bundle |
+| Service role no cliente | comprometimento total | só em Edge/CI; frontend só com URL + publishable key | Vercel/CI | secret scanning (gitleaks no CI, ADR-025); busca no bundle |
 | Tokens de integração vazados | sequestro de contas externas | Vault; `integration_credentials` sem grants; nunca em logs | Edge + banco | pgTAP: cliente não lê |
 | Upload malicioso | XSS, abuso | JPEG/PNG/WebP; tamanho máximo; caminho `{user_id}/…`; nome gerado; sem SVG | Storage policies + Edge | testes de política |
 | XSS em textos e URLs | sequestro de sessão | **texto puro** no MVP; escape do React; URLs só `https`; CSP | front + headers | Vitest com payloads |
