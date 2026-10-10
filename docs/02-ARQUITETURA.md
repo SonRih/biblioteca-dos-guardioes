@@ -37,7 +37,7 @@ Domínio da Biblioteca dos Guardiões
 
 | Camada | Pasta | Contém | Não pode |
 |---|---|---|---|
-| UI | `src/app`, `src/features/*/components` | apresentação, formulários, hooks de tela | importar `infrastructure`; conter regra crítica |
+| UI | `src/app`, `src/features/*/components` | apresentação, formulários, hooks de tela; `src/app/composition.ts` liga adaptadores às portas (ADR-036) | importar `infrastructure` (exceto a raiz de composição); conter regra crítica |
 | Application | `src/application` | casos de uso que orquestram portas | conhecer SDKs |
 | Domain | `src/domain` | tipos, enums, invariantes, cálculos puros, portas (`domain/ports`) | importar React, Supabase, `fetch` |
 | Infrastructure | `src/infrastructure` | Supabase, Dexie, adaptadores externos | ser importada pela UI |
@@ -45,7 +45,7 @@ Domínio da Biblioteca dos Guardiões
 
 Banco e funções: `supabase/migrations`, `supabase/tests` (pgTAP), `supabase/functions` (Edge), `supabase/seed.sql`.
 
-Um lint de fronteiras no CI proíbe `@supabase/supabase-js` fora de `infrastructure`.
+Um lint de fronteiras no CI proíbe `@supabase/supabase-js` fora de `infrastructure` e a UI importando `infrastructure`, exceto a raiz de composição `src/app/composition.ts` (ADR-036).
 
 ## Onde cada regra vive
 

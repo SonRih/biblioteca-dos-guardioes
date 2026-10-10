@@ -39,5 +39,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [033](adr/ADR-033-escopo-incremental-por-fase.md) | Escopo incremental por fase | APROVADA | ajuste 2.3 |
 | [034](adr/ADR-034-wishlist-e-precos.md) | Wishlist com preços manuais; integração de preços futura | APROVADA | R7 |
 | [035](adr/ADR-035-politica-padrao-do-feed.md) | Política padrão do feed e onboarding social | APROVADA | R13 |
+| [036](adr/ADR-036-raiz-de-composicao.md) | Raiz de composição única em `src/app` | APROVADA | fechamento da Fase 0 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

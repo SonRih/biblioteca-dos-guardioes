@@ -3,7 +3,7 @@
 - **Status:** APROVADA
 - **Data:** 2026-10-08
 - **Decisão de origem:** D16
-- **Relacionadas:** ADR-021
+- **Relacionadas:** ADR-021, ADR-036 (raiz de composição: única exceção ao item 1)
 
 ## Contexto
 

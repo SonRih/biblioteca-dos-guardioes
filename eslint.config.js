@@ -20,10 +20,15 @@ import tseslint from 'typescript-eslint';
  * | shared         | shared                                          |
  *
  * - Nenhuma camada de UI importa `infrastructure`.
+ * - Única exceção: a raiz de composição `src/app/composition.ts` (ADR-036), que
+ *   liga adaptadores às portas. Como pertence a `app`, só `app` pode importá-la.
  * - SDKs de dados (`@supabase/*`, `dexie`) só em `infrastructure`.
  * - `domain` e `application` não importam React nem usam `fetch` / I/O de rede.
  */
 const LAYERS = ['app', 'features', 'application', 'domain', 'infrastructure', 'shared'];
+
+// Raiz de composição (ADR-036). Caminho exato: nenhum outro arquivo herda a exceção.
+const COMPOSITION_FILE = 'src/app/composition.ts';
 
 const allowLayers = (from, to) => ({
   from: { element: { type: from } },
@@ -74,6 +79,8 @@ export default defineConfig([
         pattern: `src/${layer}`,
         partialMatch: false,
       })),
+      // Categoria por arquivo; o padrão casa com o caminho completo a partir da raiz.
+      'boundaries/files': [{ category: 'composition', pattern: COMPOSITION_FILE }],
       'import/resolver': {
         typescript: { project: ['tsconfig.app.json'] },
       },
@@ -92,6 +99,10 @@ export default defineConfig([
             'Fronteira de camadas (ADR-026): {{from.element.types}} não pode importar "{{dependency.source}}".',
           policies: [
             allowLayers('app', ['app', 'features', 'application', 'domain', 'shared']),
+            {
+              from: { element: { type: 'app' }, file: { categories: 'composition' } },
+              allow: { to: { element: { type: 'infrastructure' } } },
+            },
             allowLayers('features', ['features', 'application', 'domain', 'shared']),
             allowLayers('application', ['application', 'domain', 'shared']),
             allowLayers('domain', ['domain', 'shared']),
