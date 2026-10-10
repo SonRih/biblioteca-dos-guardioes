@@ -30,3 +30,7 @@ O sistema terá criação local de entidades, funcionamento offline e fila de si
 
 - O UUID v7 revela o instante de criação, aceitável neste domínio.
 - O ID funciona como chave de idempotência em reenvios.
+
+## Notas
+
+- **2026-10-09 — Postgres 17 e função própria (item 4 resolvido).** Por enquanto, **todos os ambientes usam PostgreSQL 17** (local `major_version = 17` em `supabase/config.toml`, CI e staging; produção nasce na mesma versão). O PG 17 não tem `uuidv7()` nativo nem a extensão `pg_uuidv7` disponível no Supabase local, então **a Fase 1 cria uma função própria de UUID v7, versionada em migration** e coberta por pgTAP (versão 7, variante RFC 9562 e ordenação temporal). A mesma migration provê a validação de versão do item 2. Migrar para `uuidv7()` nativo exige subir todos os ambientes para PG 18+ e uma nova ADR.

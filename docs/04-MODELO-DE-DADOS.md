@@ -43,6 +43,8 @@ Toda tabela pessoal mutável e sincronizável possui:
 | `deleted_batch_id` | `uuid` NULL | agrupa exclusões propagadas para desfazer em conjunto |
 | `origin` | `data_origin` NOT NULL default `MANUAL` | proveniência |
 
+**Geração de UUID v7 no servidor (ADR-020):** todos os ambientes usam **PostgreSQL 17** por enquanto, que não tem `uuidv7()` nativo. A Fase 1 cria uma **função própria de UUID v7 em migration** (usada como `DEFAULT` de `id` em catálogo e registros de sistema) e a validação de versão dos IDs recebidos do cliente, ambas cobertas por pgTAP.
+
 ### 2.3 Eventos imutáveis — marcados **[E]**
 
 Possuem `id`, `user_id`, `created_at`, `server_seq`, `origin`. O cliente não tem UPDATE nem DELETE; são removidos apenas por cascata (expurgo ou exclusão de conta).

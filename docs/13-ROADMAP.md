@@ -19,9 +19,14 @@ Git (repositório privado `biblioteca-dos-guardioes`), pnpm via corepack, Vite +
 **Resultado:**
 - Lint, typecheck, Vitest, build e `supabase test db` verdes localmente; `supabase start` funcionando no Docker. O workflow `.github/workflows/ci.yml` está pronto, mas **ainda não rodou**: depende da criação do repositório remoto.
 - Versões: Node 24, pnpm 12.10.1 (corepack), Vite 8, React 19, TypeScript 6.0 (o TS 7 nativo ainda não é suportado pelo typescript-eslint), Tailwind 4.3, Vitest 5, ESLint 10, Supabase CLI 2.120.
-- **Postgres local: 17.11. `uuidv7()` nativo não existe** (só no PG 18+), nem a extensão `pg_uuidv7`. Pela ADR-020, a Fase 1 precisa de uma função própria versionada em migration, salvo se o projeto de staging estiver em PG 18 (o `major_version` local deve ser igual ao remoto).
+- **Postgres local: 17.11. `uuidv7()` nativo não existe** (só no PG 18+), nem a extensão `pg_uuidv7`. Decidido no fechamento: PG 17 em todos os ambientes por enquanto; a Fase 1 cria uma função própria de UUID v7 em migration (nota na ADR-020, doc 04 §2.2).
 - No pnpm 12, a restrição de scripts de instalação (ADR-022) usa `allowBuilds` em `pnpm-workspace.yaml`; `onlyBuiltDependencies` é ignorado.
 - Testes pgTAP de inventário (tabela sem RLS, view sem `security_invoker`, materialized view em `public`) existem e se autoverificam com sondas.
+
+**Fechamento (2026-10-09):**
+- ADR-036: `src/app/composition.ts` é a única exceção da UI que pode importar `infrastructure`; o lint aplica a regra pelo caminho exato.
+- CI ganhou o job `secrets` (gitleaks 8.30.1, fixado por SHA-256) varrendo todo o histórico do Git (nota na ADR-025).
+- Notas registradas na ADR-022 (`allowBuilds`) e na ADR-020 / doc 04 (PG 17 e função própria de UUID v7).
 
 ## Fase 1 — Banco (núcleo + jornada)
 
@@ -33,7 +38,7 @@ Uma migration inicial (ou poucas) com:
 - funções: `can_view`, `are_friends` (retorna falso até a fase Social), `has_role`, `set_status`, `complete_game`, `merge_game`, exclusão/restauração da lixeira;
 - Storage: bucket de capturas e avatares com políticas `{user_id}/…`;
 - **todas as colunas exigidas pelas ADR-029 e ADR-031**;
-- verificação da versão do Postgres para `uuidv7()` (ADR-020).
+- função própria de UUID v7 e validação de versão dos IDs recebidos (PG 17 em todos os ambientes; ADR-020).
 
 **Testes:** pgTAP A×B em todas as tabelas, inventário de RLS/views, invariantes de status e conclusões, idempotência das RPCs.
 
