@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/components/RouteGuards';
@@ -8,8 +9,18 @@ import { SignInPage } from '../features/auth/pages/SignInPage';
 import { SignUpPage } from '../features/auth/pages/SignUpPage';
 import { AppLayout } from '../features/shell/AppLayout';
 import { APP_AREAS } from '../features/shell/navigation';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
+import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
+import { ProfilePage } from '../features/profile/ProfilePage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 import { NotFoundPage, PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
+
+/** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
+const AREA_PAGES: Partial<Record<string, ReactNode>> = {
+  '/perfil': <ProfilePage />,
+  '/configuracoes': <SettingsPage />,
+};
 
 /**
  * Rotas (ADR-023, data router). Públicas: entrar, cadastrar, recuperar e
@@ -35,12 +46,24 @@ export const appRoutes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      // Primeiro login (doc 03): fora do shell, sem navegação.
       {
-        element: <AppLayout />,
-        children: APP_AREAS.map((area) => ({
-          path: area.path,
-          element: <PlaceholderPage title={area.label} description={area.description} />,
-        })),
+        element: <PublicLayout />,
+        children: [{ path: ONBOARDING_PATH, element: <OnboardingPage /> }],
+      },
+      {
+        element: <RequireOnboarding />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: APP_AREAS.map((area) => ({
+              path: area.path,
+              element: AREA_PAGES[area.path] ?? (
+                <PlaceholderPage title={area.label} description={area.description} />
+              ),
+            })),
+          },
+        ],
       },
     ],
   },

@@ -9,7 +9,8 @@ import { TextField } from '../../../shared/ui/Field';
 import { Spinner } from '../../../shared/ui/Spinner';
 import { useToast } from '../../../shared/ui/toast-context';
 import { useDependencies } from '../../core/dependencies-context';
-import { AuthCard, FormError } from '../components/AuthCard';
+import { AuthCard } from '../components/AuthCard';
+import { FormError } from '../../../shared/ui/FormError';
 import { authErrorMessage } from '../messages';
 import { useSessionState } from '../session-context';
 

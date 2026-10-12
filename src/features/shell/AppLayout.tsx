@@ -4,8 +4,9 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { useToast } from '../../shared/ui/toast-context';
+import { useAccount } from '../account/account-queries';
+import { Avatar } from '../account/components/Avatar';
 import { authErrorMessage } from '../auth/messages';
-import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
 import { APP_AREAS } from './navigation';
 import { Brand } from './PublicLayout';
@@ -13,7 +14,7 @@ import { Brand } from './PublicLayout';
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
   const { auth } = useDependencies();
-  const session = useSessionState();
+  const account = useAccount();
   const toast = useToast();
   const signOut = useMutation({
     mutationFn: () => auth.signOut(),
@@ -26,7 +27,7 @@ export function AppLayout() {
     },
   });
 
-  const email = session.status === 'authenticated' ? session.session.email : null;
+  const profile = account.data?.profile;
 
   return (
     <div className="min-h-dvh">
@@ -42,7 +43,15 @@ export function AppLayout() {
             <Brand />
           </Link>
           <div className="ml-auto flex items-center gap-3">
-            {email && <span className="hidden text-sm text-muted sm:inline">{email}</span>}
+            {profile && (
+              <Link
+                to="/perfil"
+                className="flex items-center gap-2 rounded-md px-1 text-sm text-muted hover:text-text"
+              >
+                <Avatar displayName={profile.displayName} path={profile.avatarPath} />
+                <span className="hidden sm:inline">{profile.displayName}</span>
+              </Link>
+            )}
             <Button
               variant="ghost"
               size="sm"

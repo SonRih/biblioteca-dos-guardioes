@@ -4,9 +4,12 @@
  */
 import { z } from 'zod';
 
+import { AVATAR_SIZE_PX } from '../domain/account/types';
 import type { AppDependencies } from '../features/core/dependencies-context';
+import { createSupabaseAccountAdapter } from '../infrastructure/supabase/account-adapter';
 import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
 import { createSupabaseBrowserClient } from '../infrastructure/supabase/client';
+import { cropSquare } from '../shared/image';
 
 const envSchema = z.object({
   VITE_SUPABASE_URL: z.url(),
@@ -53,6 +56,8 @@ export function createDependencies(
 
   return {
     auth: createSupabaseAuthAdapter(client),
+    account: createSupabaseAccountAdapter(client),
+    media: { cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX) },
     features: { googleAuth: parsed.data.VITE_AUTH_GOOGLE_ENABLED === 'true' },
   };
 }

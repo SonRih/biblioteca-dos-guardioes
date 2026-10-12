@@ -1440,6 +1440,47 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      complete_onboarding: {
+        Args: {
+          p_achievements_visibility: Database['public']['Enums']['visibility'];
+          p_default_capture_visibility: Database['public']['Enums']['visibility'];
+          p_default_completion_visibility: Database['public']['Enums']['visibility'];
+          p_default_game_visibility: Database['public']['Enums']['visibility'];
+          p_default_moment_visibility: Database['public']['Enums']['visibility'];
+          p_display_name: string;
+          p_library_visibility: Database['public']['Enums']['visibility'];
+          p_profile_visibility: Database['public']['Enums']['visibility'];
+          p_stats_visibility: Database['public']['Enums']['visibility'];
+          p_timezone: string;
+          p_username: string;
+        };
+        Returns: {
+          achievements_visibility: Database['public']['Enums']['visibility'];
+          currency: string;
+          default_capture_visibility: Database['public']['Enums']['visibility'];
+          default_completion_visibility: Database['public']['Enums']['visibility'];
+          default_game_visibility: Database['public']['Enums']['visibility'];
+          default_moment_visibility: Database['public']['Enums']['visibility'];
+          library_visibility: Database['public']['Enums']['visibility'];
+          locale: string;
+          onboarding_completed_at: string | null;
+          profile_visibility: Database['public']['Enums']['visibility'];
+          row_version: number;
+          server_seq: number;
+          stats_visibility: Database['public']['Enums']['visibility'];
+          timezone: string;
+          updated_at: string;
+          user_id: string;
+          wishlist_visibility: Database['public']['Enums']['visibility'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'user_settings';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      is_username_available: { Args: { p_username: string }; Returns: string };
       merge_game: {
         Args: {
           p_from_game_id: string;

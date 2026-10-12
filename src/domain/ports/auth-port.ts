@@ -27,8 +27,15 @@ export interface AuthPort {
   signInWithPassword(email: string, password: string): Promise<void>;
   /** Redireciona o navegador para o provedor. */
   signInWithGoogle(redirectTo: string): Promise<void>;
-  signOut(): Promise<void>;
+  /** `global` encerra a sessão em todos os dispositivos. */
+  signOut(scope?: 'local' | 'global'): Promise<void>;
   /** Sempre resolve igual, exista ou não a conta (sem enumeração). */
   requestPasswordReset(email: string, redirectTo: string): Promise<void>;
-  updatePassword(newPassword: string): Promise<void>;
+  /**
+   * Troca a senha. Com login antigo, o Auth exige reautenticação
+   * (`reauthentication_needed`): peça o código e reenvie com `nonce`.
+   */
+  updatePassword(newPassword: string, nonce?: string): Promise<void>;
+  /** Envia ao e-mail do usuário o código de reautenticação. */
+  requestReauthentication(): Promise<void>;
 }

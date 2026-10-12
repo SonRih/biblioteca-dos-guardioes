@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 
+import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
 
 /**
@@ -8,6 +9,11 @@ import type { AuthPort } from '../../domain/ports/auth-port';
  */
 export interface AppDependencies {
   auth: AuthPort;
+  account: AccountPort;
+  media: {
+    /** Recorte quadrado centralizado do avatar (canvas no navegador). */
+    cropAvatar(file: Blob): Promise<Blob>;
+  };
   features: {
     /** Login com Google só aparece quando o provedor está configurado no ambiente. */
     googleAuth: boolean;

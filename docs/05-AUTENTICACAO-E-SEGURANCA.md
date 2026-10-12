@@ -24,6 +24,8 @@
 | Google | `[auth.external.google]` lido de `env()`; padrões sem segredo em `supabase/.env.example`; credenciais em `supabase/.env.local` (ignorado) | nenhuma credencial no repositório |
 | E-mails | templates PT-BR em `supabase/templates/` (confirmação e recuperação) | interface em PT-BR |
 
+Usernames reservados (equipe, sistema, rotas e prefixos como `admin_`/`suporte1`) são barrados no banco por trigger e validados no formulário pela RPC `is_username_available` (doc 04 §5), sem lista duplicada no frontend.
+
 Respostas sem enumeração: login inválido mostra "E-mail ou senha incorretos"; cadastro e recuperação respondem igual exista ou não a conta.
 
 ## Papéis e autorização

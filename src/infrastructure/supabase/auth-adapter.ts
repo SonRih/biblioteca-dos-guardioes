@@ -132,16 +132,24 @@ export function createSupabaseAuthAdapter(client: AppSupabaseClient): AuthPort {
       );
     },
 
-    async signOut() {
-      await run(() => client.auth.signOut());
+    async signOut(scope = 'local') {
+      await run(() => client.auth.signOut({ scope }));
     },
 
     async requestPasswordReset(email, redirectTo) {
       await run(() => client.auth.resetPasswordForEmail(email, { redirectTo }));
     },
 
-    async updatePassword(newPassword) {
-      await run(() => client.auth.updateUser({ password: newPassword }));
+    async updatePassword(newPassword, nonce) {
+      await run(() =>
+        client.auth.updateUser(
+          nonce ? { password: newPassword, nonce } : { password: newPassword },
+        ),
+      );
+    },
+
+    async requestReauthentication() {
+      await run(() => client.auth.reauthenticate());
     },
   };
 }

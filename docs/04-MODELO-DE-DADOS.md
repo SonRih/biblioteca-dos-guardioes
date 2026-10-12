@@ -203,6 +203,14 @@ Linha criada no cadastro. Leitura: dono ou `can_view(user_id, profile_visibility
 
 O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e medalhas; só grava se o usuário confirmar (ADR-035).
 
+**Onboarding e usernames (Fase 2B):**
+- `private.reserved_usernames` (`username citext` PK, sem grants a clientes) lista nomes de equipe, sistema e rotas.
+- `private.is_reserved_username` considera reservado também o prefixo de impersonação `^(admin|adm|root|suporte|support|moderador|moderator|staff|equipe|oficial|official|sistema|system)(_|[0-9])`.
+- O trigger `profiles_reserved_username` barra INSERT/UPDATE com `23514` e `hint = 'username_reserved'`. O cadastro trata reservado como inválido e usa placeholder (ADR-037).
+- RPC `is_username_available(username)` → `available | current | taken | reserved | invalid`. `SECURITY DEFINER` (lê a lista privada), só `authenticated`.
+- RPC `complete_onboarding(username, display_name, timezone, 8 visibilidades)`: `SECURITY INVOKER` (usa os grants por coluna e a RLS do próprio usuário). Grava perfil e configurações na mesma transação e preenche `onboarding_completed_at`. É o único caminho do onboarding; nada é gravado antes da confirmação.
+- A pré-seleção segue este documento (biblioteca, **jogos**, conclusões e medalhas em `FRIENDS`), e não só a lista do doc 03/ADR-018 (biblioteca, conclusões e medalhas). Sem `default_game_visibility` em `FRIENDS`, a biblioteca "Amigos" ficaria vazia para amigos, porque vale a visibilidade mais restritiva.
+
 ### `user_roles`
 
 `user_id` → `profiles` **CASCADE** · `role app_role` · `granted_at` · `granted_by` uuid NULL → `profiles` **SET NULL**. PK `(user_id, role)`. Escrita apenas por service role; o dono lê os próprios papéis. Função `has_role(role)`.
