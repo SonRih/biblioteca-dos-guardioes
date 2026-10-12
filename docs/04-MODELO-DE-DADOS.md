@@ -1,6 +1,6 @@
 # 04 — Modelo de Dados
 
-> Contrato do schema da Biblioteca dos Guardiões. Baseado nas ADR-011 a ADR-035.
+> Contrato do schema da Biblioteca dos Guardiões. Baseado nas ADR-011 a ADR-038.
 > Mudanças estruturais exigem ADR (ADR-010). Cada tabela indica a **fase** em que é criada (ADR-033).
 > Tipos e nomes são normativos; tamanhos máximos de texto são valores iniciais e podem ser ajustados por migration.
 
@@ -25,6 +25,9 @@
 
 - Tabelas `snake_case` no plural; colunas `snake_case`; enums `snake_case` com valores em `UPPER_CASE`.
 - Datas do fato: `*_on date` + `*_precision date_precision`. Instantes: `*_at timestamptz`.
+- **Schemas (ADR-038):** tabelas, enums e RPCs de domínio em `public`; funções internas (triggers, UUID v7, validadores, `can_view`, `are_friends`, `has_role`, `profile_visibility`) e a sequência `sync_seq` em `private`, fora da API. Nenhuma função é executável por `PUBLIC`.
+- **Grants explícitos (ADR-038):** toda tabela começa com `revoke all from anon, authenticated` e recebe só o necessário, por coluna onde há escrita. O teste `002_grants` guarda o retrato exato.
+- IDs com UUID v7 têm `CHECK (private.uuid_is_v7(id))`; tabelas [S]/[E] também validam no trigger.
 
 ### 2.2 Colunas padrão de sincronização — marcadas **[S]**
 
@@ -125,14 +128,14 @@ Escrita: apenas service role (Edge) ou `CURATOR` via RPC; exceção para jogos m
 | `normalized_title` | text NOT NULL | gerado: minúsculas, sem acento e pontuação; índice trigram |
 | `first_release_on` | date NULL | |
 | `first_release_precision` | `date_precision` NOT NULL default `UNKNOWN` | |
-| `summary` | text NULL | |
-| `cover_url`, `banner_url` | text NULL | CHECK `https://` |
+| `summary` | text NULL | ≤ 5000 |
+| `cover_url`, `banner_url` | text NULL | CHECK `https://`, ≤ 2048 |
 | `tracking_hint` | `tracking_mode` NULL | sugestão (ADR-015) |
 | `merged_into_game_id` | uuid NULL | → `games` **RESTRICT**; CHECK ≠ `id` |
 | `created_by` | uuid NULL | curador; → `profiles` **SET NULL** |
 | `created_at`, `updated_at` | timestamptz | |
 
-RLS: catálogo legível por todos; manual legível pelo dono e por quem puder ver um `user_game` que o referencia; usuário insere/edita apenas manual próprio.
+RLS: catálogo legível por todos; manual legível pelo dono e por quem puder ver um `user_game` que o referencia; usuário insere/edita apenas manual próprio (pode enviar o `id` v7, ADR-020) e não apaga jogos. `id` e `owner_user_id` são imutáveis (trigger): um jogo não migra entre catálogo e manual; a promoção é a fusão.
 
 ### `game_external_refs`
 
@@ -162,10 +165,21 @@ PK `(from_game_id, to_game_id, relation_type)`; CHECK `from ≠ to`.
 | `username` | citext UNIQUE NOT NULL | 3–30, `[a-z0-9_]` |
 | `display_name` | text NOT NULL | ≤ 60 |
 | `avatar_path` | text NULL | Storage `{user_id}/avatar/…` |
+| `created_at`, `updated_at` | timestamptz | |
+
+Sem e-mail (fica em `auth.users`) e **sem colunas privadas** (ADR-037): é só o cartão mínimo, visível a autenticados; anônimos só o veem com `profile_visibility = PUBLIC`. O dono edita `username`, `display_name` e `avatar_path`. A fase de Gamificação adiciona `equipped_title_reward_id` e `equipped_border_reward_id` → `rewards` **SET NULL**.
+
+**Cadastro (ADR-037):** trigger em `auth.users` cria `profiles`, `profile_bios` e `user_settings`. `username`/`display_name` vêm de `raw_user_meta_data` quando válidos; senão, placeholder (`guardiao_` + 8 hex; `Guardião`). Nunca do e-mail nem do nome do provedor OAuth. Username indisponível não falha o cadastro.
+
+### `profile_bios` (ADR-037)
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_id` | uuid PK | → `profiles` **CASCADE** |
 | `bio` | text NULL | ≤ 500, texto puro |
 | `created_at`, `updated_at` | timestamptz | |
 
-Sem e-mail (fica em `auth.users`). Cartão mínimo (`username`, `display_name`, avatar) visível a autenticados; bio conforme `profile_visibility` (ADR-018). A fase de Gamificação adiciona `equipped_title_reward_id` e `equipped_border_reward_id` → `rewards` **SET NULL**.
+Linha criada no cadastro. Leitura: dono ou `can_view(user_id, profile_visibility, viewer)`. O dono só edita `bio`.
 
 ### `user_settings` (somente o dono)
 
@@ -173,8 +187,8 @@ Sem e-mail (fica em `auth.users`). Cartão mínimo (`username`, `display_name`, 
 |---|---|---|
 | `user_id` | uuid PK → `profiles` **CASCADE** | |
 | `timezone` | text NOT NULL (IANA, validado) | `America/Sao_Paulo` |
-| `locale` | text | `pt-BR` |
-| `currency` | char(3) | `BRL` |
+| `locale` | text NOT NULL (`ll` ou `ll-RR`) | `pt-BR` |
+| `currency` | char(3) NOT NULL (`[A-Z]{3}`) | `BRL` |
 | `profile_visibility` | `visibility` | `PRIVATE` |
 | `library_visibility` | `visibility` | `PRIVATE` |
 | `default_game_visibility` | `visibility` | `PRIVATE` |
@@ -191,7 +205,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 
 ### `user_roles`
 
-`user_id` → `profiles` **CASCADE** · `role app_role` · `granted_at` · `granted_by` uuid NULL → `profiles` **SET NULL**. PK `(user_id, role)`. Escrita apenas por service role. Função `has_role(role)`.
+`user_id` → `profiles` **CASCADE** · `role app_role` · `granted_at` · `granted_by` uuid NULL → `profiles` **SET NULL**. PK `(user_id, role)`. Escrita apenas por service role; o dono lê os próprios papéis. Função `has_role(role)`.
 
 ---
 
@@ -212,7 +226,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `featured_slot` | smallint NULL | 1 = jogo principal; 2–4 secundários; UNIQUE `(user_id, featured_slot)` entre ativos |
 | `favorite` | boolean NOT NULL default false | |
 | `progress_percent` | smallint NULL | 0–100, declarado |
-| `rating` | smallint NULL | 1–10 (escala proposta, ver doc 13 — pendências) |
+| `rating` | smallint NULL | 1–10 (decidido na Fase 1); NULL = sem nota |
 | `review` | text NULL | ≤ 5000, texto puro; segue a visibilidade do jogo |
 | `primary_platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `excluded_playtime_sources` | `playtime_source[]` NOT NULL default `{}` | ADR-016 |
@@ -468,7 +482,7 @@ Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_b
 
 | Entidade | Coluna própria | Herda de |
 |---|---|---|
-| perfil (bio, seções) | `user_settings.*_visibility` | — |
+| perfil (`profile_bios`, seções) | `user_settings.*_visibility` | — |
 | `user_games` | sim | biblioteca |
 | `game_completions`, `game_moments`, `captures` | sim | `user_game` |
 | `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `completion_participants`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
@@ -499,6 +513,7 @@ Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_b
 ```mermaid
 erDiagram
     profiles ||--|| user_settings : configura
+    profiles ||--|| profile_bios : bio
     profiles ||--o{ user_roles : papeis
     profiles ||--o{ games : "jogos manuais"
     games ||--o{ game_external_refs : refs

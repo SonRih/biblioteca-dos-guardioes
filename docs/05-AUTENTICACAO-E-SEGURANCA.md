@@ -7,7 +7,7 @@
 - Supabase Auth: e-mail/senha e Google (escopos `openid email profile`).
 - Sessão: JWT de curta duração + refresh token rotativo; "sair de todos os dispositivos".
 - Recuperação de senha com allowlist de Redirect URLs por ambiente.
-- Ao criar a conta, um trigger cria `profiles` e `user_settings` (tudo `PRIVATE`).
+- Ao criar a conta, um trigger cria `profiles`, `profile_bios` e `user_settings` (tudo `PRIVATE`). `username`/`display_name` vêm da metadata do formulário de cadastro quando válidos; senão, placeholder. Nada vem do e-mail nem do nome do Google (ADR-037).
 - Autenticação responde "quem é você?". Perfil responde "quem você é na Biblioteca dos Guardiões?".
 
 ## Papéis e autorização
@@ -34,7 +34,8 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 
 - RLS habilitada em **toda** tabela do schema público.
 - `USING` e `WITH CHECK` com `user_id = auth.uid()` em escrita.
-- Funções auxiliares `can_view`, `are_friends`, `has_role`: `SECURITY DEFINER`, `SET search_path = ''`, `REVOKE ALL FROM PUBLIC`.
+- Funções auxiliares `can_view`, `are_friends`, `has_role`: `SECURITY DEFINER`, `SET search_path = ''`, `REVOKE ALL FROM PUBLIC`, no schema `private`, fora da API (ADR-038).
+- Grants explícitos: toda tabela começa sem privilégios para `anon`/`authenticated` e recebe só o necessário, por coluna onde há escrita (ADR-038).
 - Toda view com `security_invoker = true`. Materialized views nunca expostas.
 - Tabelas legíveis por terceiros não têm colunas privadas (notas privadas em tabela própria).
 - Colunas sensíveis (`status`, `user_id`, `created_at`, `row_version`, `server_seq`, `origin`) sem grant de UPDATE ao cliente; alteradas por RPC/trigger.

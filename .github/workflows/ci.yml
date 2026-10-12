@@ -85,5 +85,11 @@ jobs:
       - run: pnpm exec supabase db start
       - run: pnpm db:test
 
+      # Os tipos do banco (src/infrastructure, ADR-026) precisam refletir as migrations.
+      - name: Tipos gerados estão atualizados
+        run: |
+          pnpm db:types
+          git diff --exit-code -- src/infrastructure/supabase/database.types.ts
+
       - if: always()
         run: pnpm exec supabase stop --no-backup
