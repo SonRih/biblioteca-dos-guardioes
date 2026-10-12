@@ -217,7 +217,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 |---|---|---|
 | `game_id` | uuid NOT NULL | → `games` **RESTRICT** |
 | `status` | `user_game_status` NOT NULL default `BACKLOG` | só via RPC |
-| `hold_reason` | `hold_reason` NULL | CHECK: só com `ON_HOLD` |
+| `hold_reason` | `hold_reason` NULL | CHECK: `ON_HOLD` ⇔ motivo preenchido (pausa sempre tem contexto; `OTHER` existe) |
 | `status_note` | text NULL | ≤ 280; visível com o jogo |
 | `status_changed_at` | timestamptz NOT NULL | |
 | `tracking_mode` | `tracking_mode` NOT NULL default `STORY` | |
@@ -234,6 +234,13 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `visibility` | `visibility` NOT NULL | default de `user_settings.default_game_visibility` |
 
 `UNIQUE(user_id, game_id) WHERE deleted_at IS NULL`. Invariante "`COMPLETED` exige conclusão ativa": constraint trigger diferida + RPC.
+
+**Regras de escrita (Fase 1):**
+- O status **inicial** (e `hold_reason`/`status_note`) é declarado no INSERT; um trigger grava o evento inicial em `user_game_status_events` com a data local do usuário. **Mudanças** de status só por RPC (sem grant de UPDATE).
+- O servidor preenche `status_changed_at`, `visibility` (de `default_game_visibility`, se omitida) e `added_on` (hoje, na data local, se omitido com precisão `DAY`).
+- Não se adiciona jogo fundido (`merged_into_game_id` preenchido) nem jogo manual de outro usuário.
+- Em toda tabela pessoal, `user_id` tem default `auth.uid()`. O cliente nunca faz DELETE físico: exclusão é lógica, pela RPC da lixeira. Item na lixeira não é editável, e filho não nasce sob pai na lixeira.
+- **Coerência dono × pai** (trigger): o `user_id` do filho é o mesmo do `user_game` (ou da conclusão, para participantes); a captura só se vincula a conclusão e momento do mesmo `user_game`.
 
 ### `user_game_private_notes` [S] — somente o dono
 
@@ -256,7 +263,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `local_date` | date NULL | data local do fato |
 | `date_precision` | `date_precision` NOT NULL default `DAY` | permite registrar "comecei em 2024" |
 
-Índices: `(user_id, local_date)`, `(user_game_id, occurred_at)`.
+Índices: `(user_id, local_date)`, `(user_game_id, occurred_at)`. Escrita só pelo servidor (trigger de criação e RPCs); o cliente só lê. CHECK `to_status = ON_HOLD` ⇔ `hold_reason` preenchido; data parcial validada.
 
 ### `game_sessions` [S]
 
@@ -271,7 +278,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `note` | text NULL | ≤ 1000 |
 | `source` | `session_source` NOT NULL default `MANUAL` | |
 
-Índices: `(user_id, local_date)`, `(user_game_id, local_date)`.
+Índices: `(user_id, local_date)`, `(user_game_id, local_date)`. Se o cliente omitir `tz`/`local_date`, o servidor usa o fuso atual de `user_settings` e `started_at` (ou agora). O cliente não declara `source = IMPORT`.
 
 ### `playtime_snapshots` [E]
 
@@ -283,7 +290,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `as_of` | timestamptz NOT NULL | |
 | `as_of_date` | date NOT NULL | gerada (UTC) |
 
-`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado).
+`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado). O cliente só insere `source = MANUAL`; as demais fontes são do servidor. **Lacuna aberta:** com um snapshot por dia e eventos imutáveis, um total `MANUAL` digitado errado não pode ser corrigido no mesmo dia (registrado em `docs/relatorios/FASE-1.md`).
 
 ### `game_completions` [S]
 
@@ -320,7 +327,9 @@ CHECK:
 - `GUEST` ⇒ `display_name` NOT NULL e `participant_user_id` NULL;
 - `REMOVED` ⇒ ambos NULL.
 
-O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de exclusão de conta a anonimizar (`REMOVED`) antes de apagar o perfil (ADR-019). `UNIQUE(completion_id, participant_user_id)`. `user_id` é o dono da conclusão. **Fase 1 aceita apenas `GUEST`.**
+O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de exclusão de conta a anonimizar (`REMOVED`) antes de apagar o perfil (ADR-019). `UNIQUE(completion_id, participant_user_id)`. `user_id` é o dono da conclusão. **Fase 1 aceita apenas `GUEST`** (política de INSERT `kind = GUEST`; sem grant em `participant_user_id`/`invite_status`).
+
+**Leitura:** somente o dono. Participante por nome é "dado privado do dono da conclusão" (ADR-014, doc 06 §3.1), o que prevalece sobre "herda de `user_game`" (§14), por ser o mais restritivo. A Fase Social revê isso para `USER`.
 
 ### `game_moments` [S]
 
@@ -333,9 +342,9 @@ O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de excl
 | `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE** |
 | `completion_id` | uuid NULL | → `game_completions` **SET NULL** |
 | `moment_id` | uuid NULL | → `game_moments` **SET NULL** |
-| `storage_path` | text UNIQUE NOT NULL | `{user_id}/captures/{id}.{ext}`; nome gerado pelo servidor |
+| `storage_path` | text UNIQUE NOT NULL | `{user_id}/captures/{id}.{ext}`; gerado por trigger a partir de `id` e `mime_type` (`jpg`/`png`/`webp`); imutável |
 | `mime_type` | text NOT NULL | `image/jpeg`, `image/png`, `image/webp` |
-| `size_bytes` | integer NOT NULL | limite definido na Fase 1 |
+| `size_bytes` | integer NOT NULL | 1 B a 10 MB (10485760), decidido na Fase 1 |
 | `width`, `height` | integer NULL | |
 | `caption` | text NULL | ≤ 500 |
 | `taken_on` | date NULL + `date_precision` | |
@@ -352,11 +361,13 @@ Somente capturas enviadas pelo usuário; nunca importadas. A linha é criada ap�
 | `description` | text NULL | ≤ 1000 |
 | `unlocked_on` | date NULL + `date_precision` | |
 
-A fase de Integrações adiciona `game_achievement_id` → `game_achievements` **RESTRICT**, com CHECK "`custom_name` ou `game_achievement_id`" e `UNIQUE(user_game_id, game_achievement_id)`. Independente de conclusão.
+A fase de Integrações adiciona `game_achievement_id` → `game_achievements` **RESTRICT**, com CHECK "`custom_name` ou `game_achievement_id`" e `UNIQUE(user_game_id, game_achievement_id)`. Até lá, `custom_name` é obrigatório (CHECK). Independente de conclusão.
+
+**Datas parciais sem default:** `game_completions.date_precision`, `game_moments.date_precision`, `captures.date_precision` e `user_game_achievements.date_precision` não têm default; o cliente envia a precisão explicitamente (`UNKNOWN` quando não houver data).
 
 ### `game_merges`
 
-`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`.
+`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`; o dono lê as próprias fusões.
 
 ---
 
@@ -485,7 +496,8 @@ Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_b
 | perfil (`profile_bios`, seções) | `user_settings.*_visibility` | — |
 | `user_games` | sim | biblioteca |
 | `game_completions`, `game_moments`, `captures` | sim | `user_game` |
-| `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `completion_participants`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
+| `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
+| `completion_participants` (`GUEST`) | — | somente o dono (ADR-014) |
 | `user_game_private_notes` | — | **nunca** visível a terceiros |
 | `collections` | sim | — |
 | `wishlist_items` | sim | `wishlist_visibility` |

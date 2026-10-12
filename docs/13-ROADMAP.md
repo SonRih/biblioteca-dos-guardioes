@@ -44,7 +44,7 @@ Uma migration inicial (ou poucas) com:
 
 **Andamento** (em 3 etapas, uma PR cada — `docs/PROMPT-FASE-1.md`):
 - **1A — base, catálogo e conta:** extensões, schema `private` (ADR-038), enums, UUID v7 próprio + validação, `sync_seq` e triggers [S]/[E]; catálogo com seed (7 plataformas, 23 gêneros do IGDB); `profiles` + `profile_bios` (ADR-037), `user_settings`, `user_roles`, trigger de cadastro; `has_role`, `can_view`, `are_friends`, `profile_visibility`; RLS e grants por coluna. Tipos gerados em `src/infrastructure/supabase/database.types.ts` (`pnpm db:types`; o CI verifica se estão atualizados).
-- 1B — biblioteca e jornada: pendente.
+- **1B — biblioteca e jornada:** 12 tabelas (9 [S], 2 [E], `game_merges`), evento inicial de status por trigger, invariante `COMPLETED` (constraint trigger diferida), coerência dono × pai, visibilidade efetiva (`effective_visibility`, `can_view_user_game`), padrões do servidor (visibilidade, data local, caminho da captura), RLS e grants por coluna; jogo manual legível por quem vê um `user_game` que o referencia.
 - 1C — RPCs e Storage: pendente.
 
 ## Fase 2 — Conta
