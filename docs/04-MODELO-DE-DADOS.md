@@ -369,6 +369,31 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 
 `id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`; o dono lê as próprias fusões.
 
+### RPCs da Fase 1 (Etapa 1C)
+
+Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só para `authenticated`. Checam `auth.uid()` e só tocam dados do próprio usuário. Item inexistente, de outro usuário ou na lixeira recebe a mesma resposta (`P0002`), sem revelar que existe. Chave de idempotência reaproveitada por outro usuário ou em outra mutação → `23505`.
+
+| RPC | Idempotência | Regras |
+|---|---|---|
+| `set_status(user_game, status, event_id, hold_reason?, note?, local_date?, date_precision='DAY')` | `event_id` (v7) | Qualquer transição declarada. `COMPLETED` só com conclusão ativa. Sem mudança de status/motivo: só atualiza a nota, sem evento. O evento tem `occurred_at` = instante do registro e `local_date`/`date_precision` = data do fato (padrão: hoje, na data local). |
+| `complete_game(user_game, completion_id, date_precision, completed_on?, …)` | `completion_id` | Cria a conclusão e, se o status não for `COMPLETED`, muda para `COMPLETED` com evento datado pela conclusão. Conclusão antiga sem mudar o status: INSERT direto em `game_completions`. |
+| `trash_item(entidade, id, new_status?, hold_reason?)` → lote | item já na lixeira devolve o lote existente | Entidades: `user_game`, `private_note`, `user_game_platform`, `session`, `completion`, `participant`, `moment`, `capture`, `achievement`. `user_game` leva os filhos ativos no mesmo lote (quem já estava na lixeira mantém o próprio lote); `completion` leva os participantes; capturas vinculadas continuam. A última conclusão de um jogo `COMPLETED` exige `new_status` ≠ `COMPLETED` na mesma chamada. |
+| `restore_trash(lote)` → linhas restauradas | restaurar de novo devolve 0 | Só até 30 dias. Filho não volta com o pai na lixeira. Conflito com jogo readicionado → `23505`. |
+| `merge_game(merge_id, from_game, to_game, keep_user_game?)` | `merge_id` | `from` = jogo manual próprio, ainda não fundido; `to` = catálogo, não fundido. Reaponta o `user_game`; a jornada não se move. Se o usuário tiver os dois jogos, `keep_user_game` é obrigatório e os registros do descartado vão para o mantido. Eventos [E] mudam só `user_game_id`, sob a flag local `app.merge_reassign`, ligada e desligada dentro da RPC (exceção auditada, ADR-011). O descartado vai para a lixeira. Em conflitos de unicidade, o mantido prevalece: plataforma duplicada e snapshot da mesma fonte e dia ficam com o descartado; a nota privada do descartado é anexada à do mantido. Registra `game_merges`. |
+
+**Pendências registradas:** reversão de fusão (`reverted_at`) e expurgo físico após 30 dias (inclui apagar objetos pelo Storage API) ficam para a fase que os usa (Conta/Fase 2 para o job de expurgo; Fase 4 para a UI de fusão).
+
+### Storage (Etapa 1C)
+
+| Bucket | Caminho | Limite | Tipos |
+|---|---|---|---|
+| `captures` (privado) | `{user_id}/captures/{id v7}.{jpg\|png\|webp}` (igual a `captures.storage_path`) | 10 MB | JPEG, PNG, WebP |
+| `avatars` (privado) | `{user_id}/avatar/{nome}.{jpg\|jpeg\|png\|webp}` (igual a `profiles.avatar_path`) | 2 MB | JPEG, PNG, WebP |
+
+- O limite e os tipos valem no bucket, aplicados pelo storage-api, e também nas políticas de INSERT, pelos metadados (`size`, `mimetype`, extensão coerente).
+- **Leitura:** o dono lê a própria pasta. Terceiros leem o arquivo só se puderem ver a linha correspondente: a captura, pela RLS de `public.captures` (ou seja, pela visibilidade efetiva), e o avatar atual, pela RLS de `public.profiles`.
+- **Escrita:** só na própria pasta. Captura não é sobrescrita. O cliente só apaga arquivo de captura órfão (sem linha em `public.captures`); o expurgo apaga os demais.
+
 ---
 
 ## 7. Fase 2 — Conta (LGPD)
