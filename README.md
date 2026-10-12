@@ -8,7 +8,23 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Arquitetura e domínio aprovados (D1–D21, ADR-001 a ADR-035). **Ainda não há código.** A Fase 0 (fundação técnica) só começa com autorização explícita. Ver `docs/13-ROADMAP.md`.
+Fase 0 (fundação) e Fase 1 (banco) concluídas; Fase 2 (conta) em andamento. Ver `docs/13-ROADMAP.md`.
+
+## Rodando localmente
+
+Pré-requisitos: Node 24, pnpm (via corepack), Docker Desktop.
+
+```bash
+pnpm install
+cp supabase/.env.example supabase/.env   # variáveis do Supabase CLI (sem segredos)
+pnpm exec supabase start                  # Postgres, Auth, Storage, Mailpit…
+cp .env.example .env.local                # preencha com `pnpm exec supabase status`
+pnpm dev                                  # http://127.0.0.1:3000
+```
+
+- E-mails de confirmação e recuperação de senha chegam no Mailpit: http://127.0.0.1:54324.
+- Login com Google: credenciais em `supabase/.env.local` (nunca versionado) e `VITE_AUTH_GOOGLE_ENABLED=true` no `.env.local`; ver `supabase/.env.example`.
+- Verificações: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`.
 
 ## Stack (ADR-021)
 

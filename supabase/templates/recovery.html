@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <body
+    style="
+      margin: 0;
+      background: #0c0c0e;
+      color: #ececee;
+      font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
+    "
+  >
+    <div style="max-width: 480px; margin: 0 auto; padding: 32px 24px">
+      <h1
+        style="font-family: Georgia, serif; font-weight: normal; font-size: 22px; margin: 0 0 16px"
+      >
+        Biblioteca dos <span style="color: #f0a63a">Guardiões</span>
+      </h1>
+      <p>Recebemos um pedido para criar uma nova senha. O link vale por uma hora:</p>
+      <p style="margin: 24px 0">
+        <a
+          href="{{ .ConfirmationURL }}"
+          style="
+            background: #f0a63a;
+            color: #1a1204;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+          "
+          >Criar nova senha</a
+        >
+      </p>
+      <p style="color: #a1a1aa; font-size: 14px">
+        Se não foi você, ignore esta mensagem: sua senha continua a mesma.
+      </p>
+    </div>
+  </body>
+</html>

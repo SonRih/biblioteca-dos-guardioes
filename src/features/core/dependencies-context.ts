@@ -1,0 +1,25 @@
+import { createContext, useContext } from 'react';
+
+import type { AuthPort } from '../../domain/ports/auth-port';
+
+/**
+ * Dependências montadas pela raiz de composição (`src/app/composition.ts`,
+ * ADR-036) e entregues à UI por provider. Testes injetam fakes aqui.
+ */
+export interface AppDependencies {
+  auth: AuthPort;
+  features: {
+    /** Login com Google só aparece quando o provedor está configurado no ambiente. */
+    googleAuth: boolean;
+  };
+}
+
+export const DependenciesContext = createContext<AppDependencies | null>(null);
+
+export function useDependencies(): AppDependencies {
+  const dependencies = useContext(DependenciesContext);
+  if (!dependencies) {
+    throw new Error('useDependencies precisa estar dentro de <DependenciesProvider>.');
+  }
+  return dependencies;
+}

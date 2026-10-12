@@ -10,6 +10,22 @@
 - Ao criar a conta, um trigger cria `profiles`, `profile_bios` e `user_settings` (tudo `PRIVATE`). `username`/`display_name` vêm da metadata do formulário de cadastro quando válidos; senão, placeholder. Nada vem do e-mail nem do nome do Google (ADR-037).
 - Autenticação responde "quem é você?". Perfil responde "quem você é na Biblioteca dos Guardiões?".
 
+### Configuração do Auth (`supabase/config.toml`, Fase 2)
+
+| Item | Valor | Motivo |
+|---|---|---|
+| Senha | mínimo 8, `letters_digits`; o formulário também limita a 72 (bcrypt) | complexidade razoável sem fricção excessiva |
+| Confirmação de e-mail | ligada | conta só entra depois de provar o e-mail |
+| Troca de senha | `secure_password_change = true` | exige login recente (ou reautenticação) |
+| Reenvio de e-mail | `max_frequency = 60s` | limita spam de confirmação/recuperação |
+| Rate limits | padrões do Supabase (`sign_in_sign_ups` 30/5 min por IP, `token_refresh` 150/5 min, `token_verifications` 30/5 min; `email_sent` vale com SMTP próprio) | revisados e mantidos; staging/produção ajustam com SMTP real |
+| Redirect URLs | só `http://127.0.0.1:3000/**` e `http://localhost:3000/**` no local; cada ambiente tem a sua allowlist | destino fora da lista cai no `site_url` (sem redirect aberto) |
+| Fluxo | PKCE no cliente | o `code` só vale no navegador que iniciou o fluxo |
+| Google | `[auth.external.google]` lido de `env()`; padrões sem segredo em `supabase/.env.example`; credenciais em `supabase/.env.local` (ignorado) | nenhuma credencial no repositório |
+| E-mails | templates PT-BR em `supabase/templates/` (confirmação e recuperação) | interface em PT-BR |
+
+Respostas sem enumeração: login inválido mostra "E-mail ou senha incorretos"; cadastro e recuperação respondem igual exista ou não a conta.
+
 ## Papéis e autorização
 
 | Papel | Definição | Pode | Não pode |

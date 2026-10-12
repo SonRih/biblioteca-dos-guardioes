@@ -81,6 +81,9 @@ jobs:
       # Supabase CLI vem do devDependency do projeto (mesma versão local e no CI).
       - run: pnpm install --frozen-lockfile
 
+      # config.toml lê variáveis via env(); o exemplo traz padrões sem segredo (Google desligado).
+      - run: cp supabase/.env.example supabase/.env
+
       # Só o Postgres: aplica as migrations do zero; Auth/Storage não são necessários aos testes.
       - run: pnpm exec supabase db start
       - run: pnpm db:test
