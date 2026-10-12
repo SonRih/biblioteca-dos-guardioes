@@ -25,6 +25,7 @@ pnpm dev                                  # http://127.0.0.1:3000
 - E-mails de confirmação e recuperação de senha chegam no Mailpit: http://127.0.0.1:54324.
 - Login com Google: credenciais em `supabase/.env.local` (nunca versionado) e `VITE_AUTH_GOOGLE_ENABLED=true` no `.env.local`; ver `supabase/.env.example`.
 - Verificações: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`.
+- Edge Functions: `pnpm test:integration` (com o `supabase start` rodando e `PURGE_TRASH_SECRET` preenchido em `supabase/.env`).
 
 ## Stack (ADR-021)
 

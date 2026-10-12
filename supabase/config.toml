@@ -405,8 +405,14 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# Segredos das Edge Functions, lidos de supabase/.env (ver supabase/.env.example).
+[edge_runtime.secrets]
+PURGE_TRASH_SECRET = "env(PURGE_TRASH_SECRET)"
+APP_ORIGINS = "env(APP_ORIGINS)"
+
+# Expurgo diário: chamado pelo pg_cron/pg_net com o segredo x-purge-secret, sem JWT.
+[functions.purge-trash]
+verify_jwt = false
 
 [analytics]
 enabled = true

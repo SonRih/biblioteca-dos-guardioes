@@ -2,6 +2,8 @@
 export interface AuthSession {
   userId: string;
   email: string | null;
+  /** Provedores de login da conta (ex.: "email", "google"). "email" = tem senha. */
+  providers: string[];
 }
 
 /**

@@ -188,6 +188,37 @@ export type Database = {
           },
         ];
       };
+      data_requests: {
+        Row: {
+          completed_at: string | null;
+          export_path: string | null;
+          id: string;
+          requested_at: string;
+          status: Database['public']['Enums']['data_request_status'];
+          type: Database['public']['Enums']['data_request_type'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          export_path?: string | null;
+          id?: string;
+          requested_at?: string;
+          status?: Database['public']['Enums']['data_request_status'];
+          type: Database['public']['Enums']['data_request_type'];
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          export_path?: string | null;
+          id?: string;
+          requested_at?: string;
+          status?: Database['public']['Enums']['data_request_status'];
+          type?: Database['public']['Enums']['data_request_type'];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       game_completions: {
         Row: {
           client_created_at: string | null;
@@ -1393,6 +1424,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       complete_game: {
         Args: {
           p_completed_on?: string;
@@ -1480,7 +1512,33 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      export_user_data: { Args: { p_user_id: string }; Returns: Json };
       is_username_available: { Args: { p_username: string }; Returns: string };
+      list_expired_exports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          path: string;
+          request_id: string;
+        }[];
+      };
+      list_expired_trash_objects: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bucket: string;
+          path: string;
+        }[];
+      };
+      list_trash: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          batch_id: string;
+          deleted_at: string;
+          entity: string;
+          expires_at: string;
+          game_title: string;
+          item_count: number;
+        }[];
+      };
       merge_game: {
         Args: {
           p_from_game_id: string;
@@ -1505,6 +1563,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
+      purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
       set_status: {
         Args: {
@@ -1566,6 +1626,8 @@ export type Database = {
       app_role: 'CURATOR' | 'ADMIN';
       completion_kind: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
       data_origin: 'MANUAL' | 'IMPORT' | 'SUGGESTION_ACCEPTED' | 'SYSTEM';
+      data_request_status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED';
+      data_request_type: 'EXPORT' | 'DELETE_ACCOUNT';
       date_precision: 'DAY' | 'MONTH' | 'YEAR' | 'UNKNOWN';
       external_source: 'IGDB' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
       game_relation_type: 'REMAKE_OF' | 'REMASTER_OF' | 'PORT_OF' | 'EDITION_OF' | 'SEQUEL_OF';
@@ -1694,6 +1756,8 @@ export const Constants = {
       app_role: ['CURATOR', 'ADMIN'],
       completion_kind: ['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER'],
       data_origin: ['MANUAL', 'IMPORT', 'SUGGESTION_ACCEPTED', 'SYSTEM'],
+      data_request_status: ['PENDING', 'PROCESSING', 'DONE', 'FAILED'],
+      data_request_type: ['EXPORT', 'DELETE_ACCOUNT'],
       date_precision: ['DAY', 'MONTH', 'YEAR', 'UNKNOWN'],
       external_source: ['IGDB', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
       game_relation_type: ['REMAKE_OF', 'REMASTER_OF', 'PORT_OF', 'EDITION_OF', 'SEQUEL_OF'],

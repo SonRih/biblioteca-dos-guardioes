@@ -54,7 +54,7 @@ Uma migration inicial (ou poucas) com:
 - **Fase 4:** reversão de fusão (`reverted_at`); RPC `set_manual_playtime` (correção no mesmo dia do total `MANUAL`, aprovada).
 - Teste de upload real pelo storage-api.
 
-## Fase 2 — Conta
+## Fase 2 — Conta (em andamento)
 
 Cadastro, login (e-mail/senha e Google), sessão, recuperação, onboarding (nome, fuso, visibilidade padrão com "Amigos" pré-selecionado), perfil, `data_requests`, exportação, exclusão de conta, lixeira.
 

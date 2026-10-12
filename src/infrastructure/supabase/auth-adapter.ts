@@ -52,7 +52,14 @@ function toSession(session: Session | null): AuthSession | null {
   if (!session) {
     return null;
   }
-  return { userId: session.user.id, email: session.user.email ?? null };
+  const providers: unknown = session.user.app_metadata.providers;
+  return {
+    userId: session.user.id,
+    email: session.user.email ?? null,
+    providers: Array.isArray(providers)
+      ? providers.filter((item): item is string => typeof item === 'string')
+      : [],
+  };
 }
 
 function toEvent(event: AuthChangeEvent): AuthEvent | null {

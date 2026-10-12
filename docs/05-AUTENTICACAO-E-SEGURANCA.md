@@ -99,6 +99,20 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 - `.env.local` no `.gitignore`; `.env.example` sem valores.
 - **Antes da Fase 1:** o dono do produto rotaciona a secret key do Supabase e o Client Secret do Google.
 
+## Dados e LGPD (Fase 2C, ADR-039)
+
+| Fluxo | Onde | Proteções |
+|---|---|---|
+| Exportação | Edge Function `export-data` | usuário só do token; zip no bucket privado `exports`; link assinado de 10 min; arquivo apagado em 24 h; 1 a cada 5 min; CSV sem fórmulas |
+| Exclusão de conta | Edge Function `delete-account` | digitar o username; senha (ou login há ≤ 10 min, contas Google); ordem da ADR-019; `data_requests` como prova |
+| Lixeira | RPCs `list_trash`/`restore_trash` | 30 dias; restauração por lote |
+| Expurgo | Edge Function `purge-trash` + `pg_cron` | segredo `x-purge-secret` (Vault + secrets das funções), falha fechada; arquivos pela Storage API antes das linhas |
+
+**Agendar o expurgo em staging/produção** (uma vez por ambiente):
+1. `supabase secrets set PURGE_TRASH_SECRET=<openssl rand -hex 32> APP_ORIGINS=<origens do app>`;
+2. no SQL: `select vault.create_secret('https://<projeto>.supabase.co/functions/v1/purge-trash', 'purge_trash_url'); select vault.create_secret('<mesmo segredo>', 'purge_trash_secret');`
+3. conferir `select * from cron.job where jobname = 'purge-trash-daily';` e, no dia seguinte, `net._http_response`.
+
 ## Perfil público
 
 Somente campos explicitamente públicos são expostos, por views com allowlist de colunas.

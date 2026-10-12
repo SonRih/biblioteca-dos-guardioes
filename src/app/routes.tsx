@@ -3,6 +3,8 @@ import type { RouteObject } from 'react-router';
 
 import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/components/RouteGuards';
 import { AuthCallbackPage } from '../features/auth/pages/AuthCallbackPage';
+import { AccountDeletedPage } from '../features/data/AccountDeletedPage';
+import { ACCOUNT_DELETED_PATH } from '../features/data/DeleteAccountSection';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '../features/auth/pages/SignInPage';
@@ -41,6 +43,7 @@ export const appRoutes: RouteObject[] = [
       // Precisam funcionar com a sessão vinda do link do e-mail.
       { path: '/redefinir-senha', element: <ResetPasswordPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
+      { path: ACCOUNT_DELETED_PATH, element: <AccountDeletedPage /> },
     ],
   },
   {

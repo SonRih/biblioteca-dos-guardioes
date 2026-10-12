@@ -61,7 +61,9 @@ select set_eq(
     'game_moments|anon|SELECT', 'game_moments|authenticated|SELECT',
     'captures|anon|SELECT', 'captures|authenticated|SELECT',
     'user_game_achievements|anon|SELECT', 'user_game_achievements|authenticated|SELECT',
-    'game_merges|authenticated|SELECT'
+    'game_merges|authenticated|SELECT',
+    -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
+    'data_requests|authenticated|SELECT'
   ],
   'privilégios de tabela de anon/authenticated são exatamente os esperados'
 );
