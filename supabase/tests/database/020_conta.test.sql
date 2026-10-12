@@ -58,8 +58,8 @@ select is(
   'Dora',
   'display_name é aparado'
 );
-select is((select count(*) from public.profile_bios), 4::bigint, 'cadastro cria a linha de bio');
-select is((select count(*) from public.user_settings), 4::bigint, 'cadastro cria as configurações');
+select is((select count(*) from public.profile_bios where user_id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')), 4::bigint, 'cadastro cria a linha de bio');
+select is((select count(*) from public.user_settings where user_id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')), 4::bigint, 'cadastro cria as configurações');
 select ok(
   (select profile_visibility = 'PRIVATE'
       and library_visibility = 'PRIVATE'

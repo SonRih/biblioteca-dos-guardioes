@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Mesma origem de auth.site_url/additional_redirect_urls (supabase/config.toml).
+  server: { host: '127.0.0.1', port: 3000, strictPort: true },
+  preview: { host: '127.0.0.1', port: 3000, strictPort: true },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],

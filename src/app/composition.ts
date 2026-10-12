@@ -1,0 +1,58 @@
+/**
+ * Raiz de composição (ADR-036): único arquivo da UI que importa
+ * `infrastructure`. Instancia os adaptadores e os entrega como dependências.
+ */
+import { z } from 'zod';
+
+import type { AppDependencies } from '../features/core/dependencies-context';
+import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
+import { createSupabaseBrowserClient } from '../infrastructure/supabase/client';
+
+const envSchema = z.object({
+  VITE_SUPABASE_URL: z.url(),
+  VITE_SUPABASE_PUBLISHABLE_KEY: z
+    .string()
+    .min(1)
+    // Nunca a chave secreta/service role no cliente (ADR-030).
+    .refine((key) => !key.startsWith('sb_secret_'), 'Chave secreta não pode ir para o frontend.')
+    .refine(
+      (key) => !looksLikeServiceRoleJwt(key),
+      'Chave service_role não pode ir para o frontend.',
+    ),
+  VITE_AUTH_GOOGLE_ENABLED: z.enum(['true', 'false']).default('false'),
+});
+
+function looksLikeServiceRoleJwt(key: string): boolean {
+  const payload = key.split('.')[1];
+  if (!payload) {
+    return false;
+  }
+  try {
+    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      role?: unknown;
+    };
+    return decoded.role === 'service_role';
+  } catch {
+    return false;
+  }
+}
+
+export function createDependencies(
+  env: Record<string, unknown> = import.meta.env,
+): AppDependencies {
+  const parsed = envSchema.safeParse(env);
+  if (!parsed.success) {
+    const fields = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ');
+    throw new Error(`Configuração do frontend inválida (${fields}). Veja .env.example.`);
+  }
+
+  const client = createSupabaseBrowserClient({
+    url: parsed.data.VITE_SUPABASE_URL,
+    publishableKey: parsed.data.VITE_SUPABASE_PUBLISHABLE_KEY,
+  });
+
+  return {
+    auth: createSupabaseAuthAdapter(client),
+    features: { googleAuth: parsed.data.VITE_AUTH_GOOGLE_ENABLED === 'true' },
+  };
+}

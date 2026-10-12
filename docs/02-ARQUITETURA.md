@@ -47,6 +47,17 @@ Banco e funções: `supabase/migrations`, `supabase/tests` (pgTAP), `supabase/fu
 
 Um lint de fronteiras no CI proíbe `@supabase/supabase-js` fora de `infrastructure` e a UI importando `infrastructure`, exceto a raiz de composição `src/app/composition.ts` (ADR-036).
 
+### Convenções do frontend (Fase 2)
+
+- **Portas e adaptadores:** `domain/ports/*` define as portas (ex.: `AuthPort`). `infrastructure/supabase/*` as implementa e traduz erros do SDK para códigos do domínio (`AuthFailure`); mensagens do provedor nunca chegam à tela.
+- **Composição:** `app/composition.ts` valida o ambiente com Zod e recusa chave secreta ou service role no frontend. Ela monta `AppDependencies` (`features/core/dependencies-context.ts`), que a UI recebe por provider. Testes injetam fakes pelo mesmo provider (`features/testing/`).
+- **Casos de uso:** `application/*` valida com Zod e chama as portas. As telas os chamam via `useMutation`/`useQuery` (TanStack Query).
+- **Sessão:** `features/auth/AuthSessionProvider` ouve a porta e limpa o cache do TanStack Query quando o usuário muda (dados de uma conta nunca aparecem para outra).
+- **Rotas:** React Router v7, data router (ADR-023), em `app/routes.tsx`. Os guards (`RequireAuth`, `RedirectIfAuthenticated`) são só UX. O destino pós-login passa por `shared/navigation.safeRedirectPath` (sem redirecionamento aberto).
+- **Design system:** componentes base em `shared/ui` (sem regra de negócio); tokens em `app/styles.css` (doc 12).
+- **Supabase client:** fluxo PKCE com `detectSessionInUrl`. Links de e-mail e retorno do OAuth trazem um `code` trocado pela sessão no próprio navegador.
+- **Ambiente local:** o Vite serve em `http://127.0.0.1:3000`, a mesma origem de `auth.site_url`.
+
 ## Onde cada regra vive
 
 | Tipo de regra | Onde | Exemplo |
