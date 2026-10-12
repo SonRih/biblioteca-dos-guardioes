@@ -54,9 +54,20 @@ Uma migration inicial (ou poucas) com:
 - **Fase 4:** reversão de fusão (`reverted_at`); RPC `set_manual_playtime` (correção no mesmo dia do total `MANUAL`, aprovada).
 - Teste de upload real pelo storage-api.
 
-## Fase 2 — Conta (em andamento)
+## Fase 2 — Conta ✅ concluída (2026-10-13, CI verde)
 
 Cadastro, login (e-mail/senha e Google), sessão, recuperação, onboarding (nome, fuso, visibilidade padrão com "Amigos" pré-selecionado), perfil, `data_requests`, exportação, exclusão de conta, lixeira.
+
+Relatório completo: [`docs/relatorios/FASE-2.md`](relatorios/FASE-2.md).
+
+**Resultado** (3 etapas, um PR cada — `docs/PROMPT-FASE-2.md`; 482 pgTAP, 83 Vitest, 12 testes de integração das Edge Functions, CI verde em todos):
+- **2A — fundação do frontend e autenticação** ([#5](https://github.com/SonRih/biblioteca-dos-guardioes/pull/5)): design system base (doc 12), React Router v7, portas/adaptadores com composição (ADR-036), cadastro com metadata, login, sessão, recuperação/redefinição de senha, Google configurável por `env()`, Auth endurecido e e-mails em PT-BR.
+- **2B — onboarding, perfil e configurações** ([#6](https://github.com/SonRih/biblioteca-dos-guardioes/pull/6)): usernames reservados no banco, onboarding atômico com "Amigos" pré-selecionado, perfil com bio e avatar recortado, privacidade, fuso, troca de senha com reautenticação, sair de todos os dispositivos.
+- **2C — dados e LGPD** ([#7](https://github.com/SonRih/biblioteca-dos-guardioes/pull/7)): `data_requests`, registro de dados pessoais com teste de cobertura, Edge Functions de exportação, exclusão e expurgo, lixeira na UI, expurgo diário por `pg_cron` + Vault (ADR-039).
+
+**Pendências levadas adiante:**
+- **Dono:** liberar espaço em disco (Playwright não instalou), credenciais do Google, rotação de segredos.
+- **Técnicas:** Playwright e prints; tipos de INSERT exigindo colunas de trigger (rever na Fase 4); templates de e-mail restantes e SMTP; agendar o expurgo em staging/produção; CSP com o deploy (Fase 3).
 
 ## Fase 3 — Landing
 
