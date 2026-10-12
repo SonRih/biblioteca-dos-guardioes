@@ -8,7 +8,7 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Fase 0 (fundação) e Fase 1 (banco) concluídas; Fase 2 (conta) em andamento. Ver `docs/13-ROADMAP.md`.
+Fases 0 (fundação), 1 (banco) e 2 (conta) concluídas. Ver `docs/13-ROADMAP.md`.
 
 ## Rodando localmente
 
