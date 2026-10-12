@@ -290,7 +290,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `as_of` | timestamptz NOT NULL | |
 | `as_of_date` | date NOT NULL | gerada (UTC) |
 
-`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado). O cliente só insere `source = MANUAL`; as demais fontes são do servidor. **Lacuna aberta:** com um snapshot por dia e eventos imutáveis, um total `MANUAL` digitado errado não pode ser corrigido no mesmo dia (registrado em `docs/relatorios/FASE-1.md`).
+`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado). O cliente só insere `source = MANUAL`; as demais fontes são do servidor. **Correção no mesmo dia (decisão aprovada em 2026-10-12, implementação na Fase 4):** com um snapshot por dia e eventos imutáveis, um total `MANUAL` digitado errado não pode ser corrigido por INSERT no mesmo dia. A correção será feita pela RPC `set_manual_playtime`: se já existir snapshot `MANUAL` do `user_game` naquela `as_of_date`, ela o substitui como **exceção explícita e auditada** à imutabilidade [E], no mesmo molde da fusão (flag local da transação, só dentro da RPC). A unicidade diária continua, e o cliente segue sem UPDATE/DELETE em `playtime_snapshots`. A forma da auditoria (o que fica registrado da versão substituída) é definida junto com a RPC.
 
 ### `game_completions` [S]
 
