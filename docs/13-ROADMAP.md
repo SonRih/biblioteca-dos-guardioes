@@ -28,7 +28,9 @@ Git (repositório privado `biblioteca-dos-guardioes`), pnpm via corepack, Vite +
 - CI ganhou o job `secrets` (gitleaks 8.30.1, fixado por SHA-256) varrendo todo o histórico do Git (nota na ADR-025).
 - Notas registradas na ADR-022 (`allowBuilds`) e na ADR-020 / doc 04 (PG 17 e função própria de UUID v7).
 
-## Fase 1 — Banco (núcleo + jornada)
+## Fase 1 — Banco (núcleo + jornada) ✅ concluída (2026-10-12, CI verde)
+
+Relatório completo: [`docs/relatorios/FASE-1.md`](relatorios/FASE-1.md).
 
 Uma migration inicial (ou poucas) com:
 - enums da Fase 1; sequência `sync_seq`; triggers de colunas padrão;
@@ -42,10 +44,15 @@ Uma migration inicial (ou poucas) com:
 
 **Testes:** pgTAP A×B em todas as tabelas, inventário de RLS/views, invariantes de status e conclusões, idempotência das RPCs.
 
-**Andamento** (em 3 etapas, uma PR cada — `docs/PROMPT-FASE-1.md`):
-- **1A — base, catálogo e conta:** extensões, schema `private` (ADR-038), enums, UUID v7 próprio + validação, `sync_seq` e triggers [S]/[E]; catálogo com seed (7 plataformas, 23 gêneros do IGDB); `profiles` + `profile_bios` (ADR-037), `user_settings`, `user_roles`, trigger de cadastro; `has_role`, `can_view`, `are_friends`, `profile_visibility`; RLS e grants por coluna. Tipos gerados em `src/infrastructure/supabase/database.types.ts` (`pnpm db:types`; o CI verifica se estão atualizados).
-- **1B — biblioteca e jornada:** 12 tabelas (9 [S], 2 [E], `game_merges`), evento inicial de status por trigger, invariante `COMPLETED` (constraint trigger diferida), coerência dono × pai, visibilidade efetiva (`effective_visibility`, `can_view_user_game`), padrões do servidor (visibilidade, data local, caminho da captura), RLS e grants por coluna; jogo manual legível por quem vê um `user_game` que o referencia.
-- **1C — RPCs e Storage:** `set_status`, `complete_game`, `trash_item`, `restore_trash` (30 dias), `merge_game` (idempotentes, só `authenticated`); buckets `captures` (10 MB) e `avatars` (2 MB) privados, JPEG/PNG/WebP, políticas `{user_id}/…` e leitura de terceiros pela RLS da linha correspondente.
+**Resultado** (em 3 etapas, um PR cada — `docs/PROMPT-FASE-1.md`; 6 migrations, 23 tabelas, 422 testes pgTAP, CI verde nos três):
+- **1A — base, catálogo e conta** ([#1](https://github.com/SonRih/biblioteca-dos-guardioes/pull/1)): extensões, schema `private` (ADR-038), enums, UUID v7 próprio + validação, `sync_seq` e triggers [S]/[E]; catálogo com seed (7 plataformas, 23 gêneros do IGDB); `profiles` + `profile_bios` (ADR-037), `user_settings`, `user_roles`, trigger de cadastro; `has_role`, `can_view`, `are_friends`, `profile_visibility`; RLS e grants por coluna. Tipos gerados em `src/infrastructure/supabase/database.types.ts` (`pnpm db:types`; o CI verifica se estão atualizados).
+- **1B — biblioteca e jornada** ([#2](https://github.com/SonRih/biblioteca-dos-guardioes/pull/2)): 12 tabelas (9 [S], 2 [E], `game_merges`), evento inicial de status por trigger, invariante `COMPLETED` (constraint trigger diferida), coerência dono × pai, visibilidade efetiva (`effective_visibility`, `can_view_user_game`), padrões do servidor (visibilidade, data local, caminho da captura), RLS e grants por coluna; jogo manual legível por quem vê um `user_game` que o referencia.
+- **1C — RPCs e Storage** ([#3](https://github.com/SonRih/biblioteca-dos-guardioes/pull/3)): `set_status`, `complete_game`, `trash_item`, `restore_trash` (30 dias), `merge_game` (idempotentes, só `authenticated`); buckets `captures` (10 MB) e `avatars` (2 MB) privados, JPEG/PNG/WebP, políticas `{user_id}/…` e leitura de terceiros pela RLS da linha correspondente.
+
+**Pendências levadas adiante:**
+- **Fase 2:** expurgo físico após 30 dias (inclui objetos via Storage API); exclusão de conta ordenada (ADR-019); usernames reservados.
+- **Fase 4:** reversão de fusão (`reverted_at`); RPC `set_manual_playtime` (correção no mesmo dia do total `MANUAL`, aprovada).
+- Teste de upload real pelo storage-api.
 
 ## Fase 2 — Conta
 
