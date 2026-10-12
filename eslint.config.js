@@ -40,7 +40,14 @@ const UI_MODULES = ['react', 'react/**', 'react-dom', 'react-dom/**'];
 const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'supabase/.temp', 'supabase/.branches']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'supabase/.temp',
+    'supabase/.branches',
+    // Gerado por `pnpm db:types`; não é editado à mão (o CI verifica que está atualizado).
+    'src/infrastructure/supabase/database.types.ts',
+  ]),
 
   {
     files: ['**/*.{js,ts,tsx}'],

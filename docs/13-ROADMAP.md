@@ -42,6 +42,11 @@ Uma migration inicial (ou poucas) com:
 
 **Testes:** pgTAP A×B em todas as tabelas, inventário de RLS/views, invariantes de status e conclusões, idempotência das RPCs.
 
+**Andamento** (em 3 etapas, uma PR cada — `docs/PROMPT-FASE-1.md`):
+- **1A — base, catálogo e conta:** extensões, schema `private` (ADR-038), enums, UUID v7 próprio + validação, `sync_seq` e triggers [S]/[E]; catálogo com seed (7 plataformas, 23 gêneros do IGDB); `profiles` + `profile_bios` (ADR-037), `user_settings`, `user_roles`, trigger de cadastro; `has_role`, `can_view`, `are_friends`, `profile_visibility`; RLS e grants por coluna. Tipos gerados em `src/infrastructure/supabase/database.types.ts` (`pnpm db:types`; o CI verifica se estão atualizados).
+- 1B — biblioteca e jornada: pendente.
+- 1C — RPCs e Storage: pendente.
+
 ## Fase 2 — Conta
 
 Cadastro, login (e-mail/senha e Google), sessão, recuperação, onboarding (nome, fuso, visibilidade padrão com "Amigos" pré-selecionado), perfil, `data_requests`, exportação, exclusão de conta, lixeira.
@@ -96,8 +101,8 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 
 | Item | Quando decidir |
 |---|---|
-| Escala de avaliação (proposta 1–10) | Fase 1 |
-| Tamanho máximo de captura e de avatar | Fase 1 |
+| ~~Escala de avaliação~~ | **decidido (Fase 1):** inteiro 1–10, NULL = sem nota |
+| ~~Tamanho máximo de captura e de avatar~~ | **decidido (Fase 1):** captura 10 MB, avatar 2 MB; JPEG/PNG/WebP; limite no bucket |
 | Limites de `statement_timeout`/intervalo das RPCs de estatística | Fase 6 |
 | Biblioteca de gráficos | Fase 6 |
 | Curva de níveis, valores de XP e limiares de medalhas | Fase 8 |
