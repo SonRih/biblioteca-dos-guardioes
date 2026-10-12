@@ -3,6 +3,289 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      captures: {
+        Row: {
+          caption: string | null;
+          client_created_at: string | null;
+          completion_id: string | null;
+          created_at: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          height: number | null;
+          id: string;
+          mime_type: string;
+          moment_id: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          size_bytes: number;
+          storage_path: string;
+          taken_on: string | null;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption?: string | null;
+          client_created_at?: string | null;
+          completion_id?: string | null;
+          created_at?: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          height?: number | null;
+          id: string;
+          mime_type: string;
+          moment_id?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq: number;
+          size_bytes: number;
+          storage_path: string;
+          taken_on?: string | null;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+          visibility: Database['public']['Enums']['visibility'];
+          width?: number | null;
+        };
+        Update: {
+          caption?: string | null;
+          client_created_at?: string | null;
+          completion_id?: string | null;
+          created_at?: string;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          height?: number | null;
+          id?: string;
+          mime_type?: string;
+          moment_id?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          size_bytes?: number;
+          storage_path?: string;
+          taken_on?: string | null;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'captures_completion_id_fkey';
+            columns: ['completion_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_completions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'captures_moment_id_fkey';
+            columns: ['moment_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_moments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'captures_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'captures_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      completion_participants: {
+        Row: {
+          client_created_at: string | null;
+          completion_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          display_name: string | null;
+          id: string;
+          invite_status: Database['public']['Enums']['participant_status'] | null;
+          kind: Database['public']['Enums']['participant_kind'];
+          origin: Database['public']['Enums']['data_origin'];
+          participant_user_id: string | null;
+          responded_at: string | null;
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          completion_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          display_name?: string | null;
+          id: string;
+          invite_status?: Database['public']['Enums']['participant_status'] | null;
+          kind: Database['public']['Enums']['participant_kind'];
+          origin?: Database['public']['Enums']['data_origin'];
+          participant_user_id?: string | null;
+          responded_at?: string | null;
+          row_version?: number;
+          server_seq: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          completion_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          display_name?: string | null;
+          id?: string;
+          invite_status?: Database['public']['Enums']['participant_status'] | null;
+          kind?: Database['public']['Enums']['participant_kind'];
+          origin?: Database['public']['Enums']['data_origin'];
+          participant_user_id?: string | null;
+          responded_at?: string | null;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'completion_participants_completion_id_fkey';
+            columns: ['completion_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_completions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'completion_participants_participant_user_id_fkey';
+            columns: ['participant_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'completion_participants_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      game_completions: {
+        Row: {
+          client_created_at: string | null;
+          completed_on: string | null;
+          created_at: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          duration_seconds: number | null;
+          id: string;
+          kind: Database['public']['Enums']['completion_kind'];
+          mode: Database['public']['Enums']['play_mode'];
+          notes: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          platform_id: string | null;
+          rating: number | null;
+          row_version: number;
+          server_seq: number;
+          started_on: string | null;
+          started_precision: Database['public']['Enums']['date_precision'];
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          completed_on?: string | null;
+          created_at?: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          duration_seconds?: number | null;
+          id: string;
+          kind?: Database['public']['Enums']['completion_kind'];
+          mode?: Database['public']['Enums']['play_mode'];
+          notes?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          rating?: number | null;
+          row_version?: number;
+          server_seq: number;
+          started_on?: string | null;
+          started_precision?: Database['public']['Enums']['date_precision'];
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        Update: {
+          client_created_at?: string | null;
+          completed_on?: string | null;
+          created_at?: string;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          duration_seconds?: number | null;
+          id?: string;
+          kind?: Database['public']['Enums']['completion_kind'];
+          mode?: Database['public']['Enums']['play_mode'];
+          notes?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          rating?: number | null;
+          row_version?: number;
+          server_seq?: number;
+          started_on?: string | null;
+          started_precision?: Database['public']['Enums']['date_precision'];
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_completions_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_completions_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_completions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       game_external_refs: {
         Row: {
           created_at: string;
@@ -73,6 +356,145 @@ export type Database = {
           },
         ];
       };
+      game_merges: {
+        Row: {
+          discarded_user_game_id: string | null;
+          from_game_id: string;
+          id: string;
+          kept_user_game_id: string | null;
+          merged_at: string;
+          reverted_at: string | null;
+          to_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          discarded_user_game_id?: string | null;
+          from_game_id: string;
+          id?: string;
+          kept_user_game_id?: string | null;
+          merged_at?: string;
+          reverted_at?: string | null;
+          to_game_id: string;
+          user_id: string;
+        };
+        Update: {
+          discarded_user_game_id?: string | null;
+          from_game_id?: string;
+          id?: string;
+          kept_user_game_id?: string | null;
+          merged_at?: string;
+          reverted_at?: string | null;
+          to_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_merges_from_game_id_fkey';
+            columns: ['from_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_merges_kept_user_game_id_fkey';
+            columns: ['kept_user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_merges_to_game_id_fkey';
+            columns: ['to_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_merges_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      game_moments: {
+        Row: {
+          body: string | null;
+          client_created_at: string | null;
+          created_at: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          id: string;
+          occurred_on: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          title: string | null;
+          type: Database['public']['Enums']['moment_type'];
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          client_created_at?: string | null;
+          created_at?: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id: string;
+          occurred_on?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq: number;
+          title?: string | null;
+          type?: Database['public']['Enums']['moment_type'];
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        Update: {
+          body?: string | null;
+          client_created_at?: string | null;
+          created_at?: string;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id?: string;
+          occurred_on?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          title?: string | null;
+          type?: Database['public']['Enums']['moment_type'];
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_moments_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_moments_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       game_platforms: {
         Row: {
           game_id: string;
@@ -137,6 +559,95 @@ export type Database = {
             columns: ['to_game_id'];
             isOneToOne: false;
             referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      game_sessions: {
+        Row: {
+          client_created_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          duration_seconds: number;
+          ended_at: string | null;
+          id: string;
+          local_date: string;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          platform_id: string | null;
+          row_version: number;
+          server_seq: number;
+          source: Database['public']['Enums']['session_source'];
+          started_at: string | null;
+          tz: string;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          duration_seconds: number;
+          ended_at?: string | null;
+          id: string;
+          local_date: string;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          row_version?: number;
+          server_seq: number;
+          source?: Database['public']['Enums']['session_source'];
+          started_at?: string | null;
+          tz: string;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          duration_seconds?: number;
+          ended_at?: string | null;
+          id?: string;
+          local_date?: string;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          row_version?: number;
+          server_seq?: number;
+          source?: Database['public']['Enums']['session_source'];
+          started_at?: string | null;
+          tz?: string;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_sessions_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_sessions_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -282,6 +793,61 @@ export type Database = {
           },
         ];
       };
+      playtime_snapshots: {
+        Row: {
+          as_of: string;
+          as_of_date: string;
+          created_at: string;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          source: Database['public']['Enums']['playtime_source'];
+          total_seconds: number;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          as_of?: string;
+          as_of_date?: never;
+          created_at?: string;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          source: Database['public']['Enums']['playtime_source'];
+          total_seconds: number;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          as_of?: string;
+          as_of_date?: never;
+          created_at?: string;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          source?: Database['public']['Enums']['playtime_source'];
+          total_seconds?: number;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'playtime_snapshots_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'playtime_snapshots_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_bios: {
         Row: {
           bio: string | null;
@@ -339,6 +905,382 @@ export type Database = {
           username?: string;
         };
         Relationships: [];
+      };
+      user_game_achievements: {
+        Row: {
+          client_created_at: string | null;
+          created_at: string;
+          custom_name: string | null;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          description: string | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          unlocked_on: string | null;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          created_at?: string;
+          custom_name?: string | null;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          description?: string | null;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq: number;
+          unlocked_on?: string | null;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          created_at?: string;
+          custom_name?: string | null;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          description?: string | null;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          unlocked_on?: string | null;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_game_achievements_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_game_achievements_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_game_platforms: {
+        Row: {
+          client_created_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          platform_id: string;
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id: string;
+          row_version?: number;
+          server_seq: number;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_game_platforms_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_game_platforms_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_game_platforms_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_game_private_notes: {
+        Row: {
+          body: string;
+          client_created_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq: number;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          body?: string;
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_game_private_notes_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: true;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_game_private_notes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_game_status_events: {
+        Row: {
+          created_at: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          from_status: Database['public']['Enums']['user_game_status'] | null;
+          hold_reason: Database['public']['Enums']['hold_reason'] | null;
+          id: string;
+          local_date: string | null;
+          note: string | null;
+          occurred_at: string;
+          origin: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          to_status: Database['public']['Enums']['user_game_status'];
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          from_status?: Database['public']['Enums']['user_game_status'] | null;
+          hold_reason?: Database['public']['Enums']['hold_reason'] | null;
+          id?: string;
+          local_date?: string | null;
+          note?: string | null;
+          occurred_at?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          to_status: Database['public']['Enums']['user_game_status'];
+          user_game_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          date_precision?: Database['public']['Enums']['date_precision'];
+          from_status?: Database['public']['Enums']['user_game_status'] | null;
+          hold_reason?: Database['public']['Enums']['hold_reason'] | null;
+          id?: string;
+          local_date?: string | null;
+          note?: string | null;
+          occurred_at?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          to_status?: Database['public']['Enums']['user_game_status'];
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_game_status_events_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_game_status_events_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_games: {
+        Row: {
+          added_on: string | null;
+          added_precision: Database['public']['Enums']['date_precision'];
+          client_created_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          excluded_playtime_sources: Database['public']['Enums']['playtime_source'][];
+          favorite: boolean;
+          featured_slot: number | null;
+          forced_playtime_sources: Database['public']['Enums']['playtime_source'][];
+          game_id: string;
+          hold_reason: Database['public']['Enums']['hold_reason'] | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          primary_platform_id: string | null;
+          progress_percent: number | null;
+          rating: number | null;
+          review: string | null;
+          row_version: number;
+          server_seq: number;
+          status: Database['public']['Enums']['user_game_status'];
+          status_changed_at: string;
+          status_note: string | null;
+          tracking_mode: Database['public']['Enums']['tracking_mode'];
+          updated_at: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          added_on?: string | null;
+          added_precision?: Database['public']['Enums']['date_precision'];
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          excluded_playtime_sources?: Database['public']['Enums']['playtime_source'][];
+          favorite?: boolean;
+          featured_slot?: number | null;
+          forced_playtime_sources?: Database['public']['Enums']['playtime_source'][];
+          game_id: string;
+          hold_reason?: Database['public']['Enums']['hold_reason'] | null;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          primary_platform_id?: string | null;
+          progress_percent?: number | null;
+          rating?: number | null;
+          review?: string | null;
+          row_version?: number;
+          server_seq: number;
+          status?: Database['public']['Enums']['user_game_status'];
+          status_changed_at?: string;
+          status_note?: string | null;
+          tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          updated_at?: string;
+          user_id?: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        Update: {
+          added_on?: string | null;
+          added_precision?: Database['public']['Enums']['date_precision'];
+          client_created_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          excluded_playtime_sources?: Database['public']['Enums']['playtime_source'][];
+          favorite?: boolean;
+          featured_slot?: number | null;
+          forced_playtime_sources?: Database['public']['Enums']['playtime_source'][];
+          game_id?: string;
+          hold_reason?: Database['public']['Enums']['hold_reason'] | null;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          primary_platform_id?: string | null;
+          progress_percent?: number | null;
+          rating?: number | null;
+          review?: string | null;
+          row_version?: number;
+          server_seq?: number;
+          status?: Database['public']['Enums']['user_game_status'];
+          status_changed_at?: string;
+          status_note?: string | null;
+          tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_games_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_games_primary_platform_id_fkey';
+            columns: ['primary_platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_games_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       user_roles: {
         Row: {

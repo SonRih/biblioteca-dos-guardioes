@@ -1,4 +1,4 @@
--- Retrato exato dos privilégios de anon e authenticated em `public` (ADR-030).
+-- Retrato exato dos privilégios de anon e authenticated em `public` (ADR-030, ADR-038).
 --
 -- Mass assignment se previne por grants por coluna: este teste falha se
 -- qualquer privilégio for adicionado ou removido sem atualizar a lista abaixo.
@@ -19,9 +19,9 @@ prepare grants_tabela as
     and c.relkind in ('r', 'p', 'v', 'm', 'f')
     and r.rolname in ('anon', 'authenticated');
 
--- Privilégios de coluna: "tabela.coluna|papel|privilégio".
+-- Privilégios de coluna, agrupados: "tabela|papel|privilégio|col1,col2,…" (ordem das colunas na tabela).
 prepare grants_coluna as
-  select format('%s.%s|%s|%s', c.relname, att.attname, r.rolname, a.privilege_type)
+  select format('%s|%s|%s|%s', c.relname, r.rolname, a.privilege_type, string_agg(att.attname, ',' order by att.attnum))
   from pg_attribute att
   join pg_class c on c.oid = att.attrelid
   join pg_namespace n on n.oid = c.relnamespace
@@ -30,7 +30,8 @@ prepare grants_coluna as
   where n.nspname = 'public'
     and att.attnum > 0
     and not att.attisdropped
-    and r.rolname in ('anon', 'authenticated');
+    and r.rolname in ('anon', 'authenticated')
+  group by c.relname, r.rolname, a.privilege_type;
 
 select set_eq(
   'grants_tabela',
@@ -47,47 +48,60 @@ select set_eq(
     'profiles|anon|SELECT', 'profiles|authenticated|SELECT',
     'profile_bios|anon|SELECT', 'profile_bios|authenticated|SELECT',
     'user_settings|authenticated|SELECT',
-    'user_roles|authenticated|SELECT'
+    'user_roles|authenticated|SELECT',
+    -- jornada (anon lê só o que for PUBLIC, pela RLS)
+    'user_games|anon|SELECT', 'user_games|authenticated|SELECT',
+    'user_game_private_notes|authenticated|SELECT',
+    'user_game_platforms|anon|SELECT', 'user_game_platforms|authenticated|SELECT',
+    'user_game_status_events|anon|SELECT', 'user_game_status_events|authenticated|SELECT',
+    'game_sessions|anon|SELECT', 'game_sessions|authenticated|SELECT',
+    'playtime_snapshots|anon|SELECT', 'playtime_snapshots|authenticated|SELECT',
+    'game_completions|anon|SELECT', 'game_completions|authenticated|SELECT',
+    'completion_participants|authenticated|SELECT',
+    'game_moments|anon|SELECT', 'game_moments|authenticated|SELECT',
+    'captures|anon|SELECT', 'captures|authenticated|SELECT',
+    'user_game_achievements|anon|SELECT', 'user_game_achievements|authenticated|SELECT',
+    'game_merges|authenticated|SELECT'
   ],
   'privilégios de tabela de anon/authenticated são exatamente os esperados'
 );
 
+-- Nunca concedidas ao cliente: status/hold_reason/status_note em UPDATE (só RPC),
+-- user_id/game_id/user_game_id em UPDATE, colunas de sync (created_at, updated_at,
+-- row_version, server_seq, deleted_at, deleted_batch_id, origin), storage_path,
+-- participant_user_id/invite_status, merged_into_game_id, created_by.
 select set_eq(
   'grants_coluna',
   array[
-    -- games: jogo manual (id do cliente, ADR-020); nunca merged_into_game_id, created_by, timestamps.
-    'games.id|authenticated|INSERT',
-    'games.owner_user_id|authenticated|INSERT',
-    'games.title|authenticated|INSERT', 'games.title|authenticated|UPDATE',
-    'games.first_release_on|authenticated|INSERT', 'games.first_release_on|authenticated|UPDATE',
-    'games.first_release_precision|authenticated|INSERT', 'games.first_release_precision|authenticated|UPDATE',
-    'games.summary|authenticated|INSERT', 'games.summary|authenticated|UPDATE',
-    'games.cover_url|authenticated|INSERT', 'games.cover_url|authenticated|UPDATE',
-    'games.banner_url|authenticated|INSERT', 'games.banner_url|authenticated|UPDATE',
-    'games.tracking_hint|authenticated|INSERT', 'games.tracking_hint|authenticated|UPDATE',
-    'game_genres.game_id|authenticated|INSERT',
-    'game_genres.genre_id|authenticated|INSERT',
-    'game_genres.is_primary|authenticated|INSERT', 'game_genres.is_primary|authenticated|UPDATE',
-    'game_platforms.game_id|authenticated|INSERT',
-    'game_platforms.platform_id|authenticated|INSERT',
+    -- catálogo: jogo manual (id do cliente, ADR-020)
+    'games|authenticated|INSERT|id,owner_user_id,title,first_release_on,first_release_precision,summary,cover_url,banner_url,tracking_hint',
+    'games|authenticated|UPDATE|title,first_release_on,first_release_precision,summary,cover_url,banner_url,tracking_hint',
+    'game_genres|authenticated|INSERT|game_id,genre_id,is_primary',
+    'game_genres|authenticated|UPDATE|is_primary',
+    'game_platforms|authenticated|INSERT|game_id,platform_id',
     -- conta
-    'profiles.username|authenticated|UPDATE',
-    'profiles.display_name|authenticated|UPDATE',
-    'profiles.avatar_path|authenticated|UPDATE',
-    'profile_bios.bio|authenticated|UPDATE',
-    'user_settings.timezone|authenticated|UPDATE',
-    'user_settings.locale|authenticated|UPDATE',
-    'user_settings.currency|authenticated|UPDATE',
-    'user_settings.profile_visibility|authenticated|UPDATE',
-    'user_settings.library_visibility|authenticated|UPDATE',
-    'user_settings.default_game_visibility|authenticated|UPDATE',
-    'user_settings.default_completion_visibility|authenticated|UPDATE',
-    'user_settings.default_moment_visibility|authenticated|UPDATE',
-    'user_settings.default_capture_visibility|authenticated|UPDATE',
-    'user_settings.stats_visibility|authenticated|UPDATE',
-    'user_settings.achievements_visibility|authenticated|UPDATE',
-    'user_settings.wishlist_visibility|authenticated|UPDATE',
-    'user_settings.onboarding_completed_at|authenticated|UPDATE'
+    'profiles|authenticated|UPDATE|username,display_name,avatar_path',
+    'profile_bios|authenticated|UPDATE|bio',
+    'user_settings|authenticated|UPDATE|timezone,locale,currency,profile_visibility,library_visibility,default_game_visibility,default_completion_visibility,default_moment_visibility,default_capture_visibility,stats_visibility,achievements_visibility,wishlist_visibility,onboarding_completed_at',
+    -- jornada
+    'user_games|authenticated|INSERT|id,user_id,game_id,status,hold_reason,status_note,tracking_mode,added_on,added_precision,featured_slot,favorite,progress_percent,rating,review,primary_platform_id,excluded_playtime_sources,forced_playtime_sources,visibility,client_created_at',
+    'user_games|authenticated|UPDATE|tracking_mode,added_on,added_precision,featured_slot,favorite,progress_percent,rating,review,primary_platform_id,excluded_playtime_sources,forced_playtime_sources,visibility',
+    'user_game_private_notes|authenticated|INSERT|id,user_id,user_game_id,body,client_created_at',
+    'user_game_private_notes|authenticated|UPDATE|body',
+    'user_game_platforms|authenticated|INSERT|id,user_id,user_game_id,platform_id,client_created_at',
+    'game_sessions|authenticated|INSERT|id,user_id,user_game_id,local_date,tz,started_at,ended_at,duration_seconds,platform_id,note,client_created_at',
+    'game_sessions|authenticated|UPDATE|local_date,tz,started_at,ended_at,duration_seconds,platform_id,note',
+    'playtime_snapshots|authenticated|INSERT|id,user_id,user_game_id,source,total_seconds,as_of',
+    'game_completions|authenticated|INSERT|id,user_id,user_game_id,completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,notes,visibility,client_created_at',
+    'game_completions|authenticated|UPDATE|completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,notes,visibility',
+    'completion_participants|authenticated|INSERT|id,user_id,completion_id,kind,display_name,client_created_at',
+    'completion_participants|authenticated|UPDATE|display_name',
+    'game_moments|authenticated|INSERT|id,user_id,user_game_id,type,title,body,occurred_on,date_precision,visibility,client_created_at',
+    'game_moments|authenticated|UPDATE|type,title,body,occurred_on,date_precision,visibility',
+    'captures|authenticated|INSERT|id,user_id,user_game_id,completion_id,moment_id,mime_type,size_bytes,width,height,caption,taken_on,date_precision,visibility,client_created_at',
+    'captures|authenticated|UPDATE|completion_id,moment_id,caption,taken_on,date_precision,visibility',
+    'user_game_achievements|authenticated|INSERT|id,user_id,user_game_id,custom_name,description,unlocked_on,date_precision,client_created_at',
+    'user_game_achievements|authenticated|UPDATE|custom_name,description,unlocked_on,date_precision'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
 );
