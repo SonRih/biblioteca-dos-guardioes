@@ -47,6 +47,7 @@ export default defineConfig([
     'supabase/.branches',
     // Gerado por `pnpm db:types`; não é editado à mão (o CI verifica que está atualizado).
     'src/infrastructure/supabase/database.types.ts',
+    'supabase/functions/_shared/database.types.ts',
   ]),
 
   {

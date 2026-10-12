@@ -9,6 +9,7 @@ import type { AppDependencies } from '../features/core/dependencies-context';
 import { createSupabaseAccountAdapter } from '../infrastructure/supabase/account-adapter';
 import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
 import { createSupabaseBrowserClient } from '../infrastructure/supabase/client';
+import { createSupabaseDataAdapter } from '../infrastructure/supabase/data-adapter';
 import { cropSquare } from '../shared/image';
 
 const envSchema = z.object({
@@ -57,6 +58,7 @@ export function createDependencies(
   return {
     auth: createSupabaseAuthAdapter(client),
     account: createSupabaseAccountAdapter(client),
+    data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),
     media: { cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX) },
     features: { googleAuth: parsed.data.VITE_AUTH_GOOGLE_ENABLED === 'true' },
   };

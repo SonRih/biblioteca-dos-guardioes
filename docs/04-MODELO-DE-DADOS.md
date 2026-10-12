@@ -410,6 +410,13 @@ Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só par
 
 `id` PK · `user_id uuid` **sem FK** (o registro sobrevive à exclusão como prova de atendimento) · `type data_request_type` · `status data_request_status` · `requested_at` · `completed_at` NULL · `export_path` NULL (expira). Sem conteúdo pessoal.
 
+Implementado na Fase 2C (ADR-039):
+- **Regras:** CHECK `export_path` só em `EXPORT`; `completed_at` ⇔ status final. O dono lê os próprios pedidos; a escrita é só das Edge Functions (service role).
+- **`private.personal_data_registry`:** fonte única das tabelas com dado pessoal (dono, inclusão no export, regra de exclusão), com teste pgTAP de cobertura. **Toda tabela pessoal nova entra nele.**
+- **RPCs só para service role:** `export_user_data`, `prepare_account_deletion`, `list_expired_trash_objects`, `purge_expired_trash`, `list_expired_exports`, `clear_export_paths`.
+- **RPC `list_trash()`** (`SECURITY INVOKER`, `authenticated`): um item por lote nos últimos 30 dias, com o jogo para contexto.
+- **Bucket `exports`:** privado, zip até 50 MB, sem políticas para clientes. O expurgo diário é agendado por `pg_cron` + `pg_net` com URL e segredo do Vault.
+
 ---
 
 ## 8. Fase 6 — Estatísticas (condicional)

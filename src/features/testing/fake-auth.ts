@@ -4,12 +4,14 @@ import type { AuthEvent, AuthSession } from '../../domain/auth/types';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { AppDependencies } from '../core/dependencies-context';
 import { createFakeAccount } from './fake-account';
+import { createFakeData } from './fake-data';
 
 type Listener = (event: AuthEvent, session: AuthSession | null) => void;
 
 export const SESSION_A: AuthSession = {
   userId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   email: 'alice@teste.local',
+  providers: ['email'],
 };
 
 /**
@@ -37,7 +39,7 @@ export function createFakeAuth(initial: AuthSession | null = null) {
     }),
     signUp: vi.fn(() => Promise.resolve({ needsEmailConfirmation: true })),
     signInWithPassword: vi.fn((email: string) => {
-      emit('signed_in', { userId: SESSION_A.userId, email });
+      emit('signed_in', { userId: SESSION_A.userId, email, providers: ['email'] });
       return Promise.resolve();
     }),
     signInWithGoogle: vi.fn(() => Promise.resolve()),
@@ -58,12 +60,13 @@ export function createFakeAuth(initial: AuthSession | null = null) {
 export function createFakeDependencies(
   auth: AuthPort,
   overrides: Partial<AppDependencies['features']> = {},
-  extras: Partial<Pick<AppDependencies, 'account' | 'media'>> = {},
+  extras: Partial<Pick<AppDependencies, 'account' | 'media' | 'data'>> = {},
 ): AppDependencies {
   return {
     auth,
     // Conta já com onboarding concluído, salvo quando o teste passar outra.
     account: extras.account ?? createFakeAccount().account,
+    data: extras.data ?? createFakeData().data,
     media: extras.media ?? { cropAvatar: (file) => Promise.resolve(file) },
     features: { googleAuth: false, ...overrides },
   };

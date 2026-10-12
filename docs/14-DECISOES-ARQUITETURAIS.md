@@ -42,5 +42,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [036](adr/ADR-036-raiz-de-composicao.md) | Raiz de composição única em `src/app` | APROVADA | fechamento da Fase 0 |
 | [037](adr/ADR-037-perfil-cartao-bio-e-cadastro.md) | Perfil: cartão mínimo, bio em tabela própria e dados iniciais do cadastro | APROVADA | Fase 1, Etapa 1A |
 | [038](adr/ADR-038-schema-private-e-grants-explicitos.md) | Schema `private` para funções internas e grants explícitos | APROVADA | Fase 1, Etapa 1A |
+| [039](adr/ADR-039-lgpd-registro-edge-functions-expurgo.md) | LGPD: registro de dados pessoais, Edge Functions e agendamento do expurgo | APROVADA | Fase 2, Etapa 2C |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

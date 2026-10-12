@@ -1,6 +1,9 @@
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useAccount } from '../account/account-queries';
+import { DeleteAccountSection } from '../data/DeleteAccountSection';
+import { ExportSection } from '../data/ExportSection';
+import { TrashSection } from '../data/TrashSection';
 import { accountErrorMessage } from '../account/messages';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
@@ -31,6 +34,9 @@ export function SettingsPage() {
       )}
       <PasswordSection />
       <SessionSection />
+      <TrashSection />
+      <ExportSection />
+      {account.data && <DeleteAccountSection username={account.data.profile.username} />}
     </section>
   );
 }
