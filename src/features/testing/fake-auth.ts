@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import type { AuthEvent, AuthSession } from '../../domain/auth/types';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { AppDependencies } from '../core/dependencies-context';
+import { createFakeAccount } from './fake-account';
 
 type Listener = (event: AuthEvent, session: AuthSession | null) => void;
 
@@ -45,7 +46,10 @@ export function createFakeAuth(initial: AuthSession | null = null) {
       return Promise.resolve();
     }),
     requestPasswordReset: vi.fn(() => Promise.resolve()),
-    updatePassword: vi.fn(() => Promise.resolve()),
+    updatePassword: vi.fn<(password: string, nonce?: string) => Promise<void>>(() =>
+      Promise.resolve(),
+    ),
+    requestReauthentication: vi.fn(() => Promise.resolve()),
   } satisfies AuthPort;
 
   return { auth, emit };
@@ -54,6 +58,13 @@ export function createFakeAuth(initial: AuthSession | null = null) {
 export function createFakeDependencies(
   auth: AuthPort,
   overrides: Partial<AppDependencies['features']> = {},
+  extras: Partial<Pick<AppDependencies, 'account' | 'media'>> = {},
 ): AppDependencies {
-  return { auth, features: { googleAuth: false, ...overrides } };
+  return {
+    auth,
+    // Conta já com onboarding concluído, salvo quando o teste passar outra.
+    account: extras.account ?? createFakeAccount().account,
+    media: extras.media ?? { cropAvatar: (file) => Promise.resolve(file) },
+    features: { googleAuth: false, ...overrides },
+  };
 }
