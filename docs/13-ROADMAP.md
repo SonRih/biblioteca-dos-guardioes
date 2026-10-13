@@ -69,9 +69,18 @@ Relatório completo: [`docs/relatorios/FASE-2.md`](relatorios/FASE-2.md).
 - **Dono:** liberar espaço em disco (Playwright não instalou), credenciais do Google, rotação de segredos.
 - **Técnicas:** Playwright e prints; tipos de INSERT exigindo colunas de trigger (rever na Fase 4); templates de e-mail restantes e SMTP; agendar o expurgo em staging/produção; CSP com o deploy (Fase 3).
 
-## Fase 3 — Landing (em andamento)
+## Fase 3 — Landing ✅ concluída (2026-10-13, CI verde)
 
 Landing, páginas públicas (perfil público mínimo) e entrada na aplicação.
+
+Relatório completo (com prints): [`docs/relatorios/FASE-3.md`](relatorios/FASE-3.md). Deploy: [`docs/19-DEPLOY.md`](19-DEPLOY.md).
+
+**Resultado** (3 etapas, um PR cada — `docs/PROMPT-FASE-3.md`; 496 pgTAP, 117 Vitest, 12 integração, 4 E2E; CI verde):
+- **3A — landing e páginas públicas** ([#9](https://github.com/SonRih/biblioteca-dos-guardioes/pull/9)): landing para visitantes com "em breve" honesto, marca SVG própria, 404/erro, termos e privacidade **em rascunho**.
+- **3B — perfil público** ([#10](https://github.com/SonRih/biblioteca-dos-guardioes/pull/10)): `/u/:username` só com o que a RLS devolve; pré-visualização como visitante com cliente sem sessão.
+- **3C — headers, E2E e deploy** ([#11](https://github.com/SonRih/biblioteca-dos-guardioes/pull/11)): `vercel.json` com CSP estrita + CSP por ambiente no build; Playwright no CI (cadastro → Mailpit → onboarding → perfil → perfil público); prints; guia de deploy.
+
+**Pendências levadas adiante:** revisão jurídica dos termos/privacidade (antes de abrir), rotação de segredos, Google, SMTP e primeiro deploy (dono); divisão do bundle por rota, tipos de INSERT (Fase 4), imagem OG, deploy automático (ADR).
 
 ## Fase 4 — Núcleo da biblioteca
 
