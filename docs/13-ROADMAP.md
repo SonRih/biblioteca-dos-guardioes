@@ -69,7 +69,7 @@ Relatório completo: [`docs/relatorios/FASE-2.md`](relatorios/FASE-2.md).
 - **Dono:** liberar espaço em disco (Playwright não instalou), credenciais do Google, rotação de segredos.
 - **Técnicas:** Playwright e prints; tipos de INSERT exigindo colunas de trigger (rever na Fase 4); templates de e-mail restantes e SMTP; agendar o expurgo em staging/produção; CSP com o deploy (Fase 3).
 
-## Fase 3 — Landing
+## Fase 3 — Landing (em andamento)
 
 Landing, páginas públicas (perfil público mínimo) e entrada na aplicação.
 
@@ -127,4 +127,4 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | Antecipar a busca no IGDB para antes da Fase 11 | a critério do dono do produto |
 | Fonte de preços | Fase 11 |
 | Tecnologia mobile | Fase 12 |
-| Política de privacidade e termos de uso (LGPD) | antes de abrir para outros usuários |
+| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; precisam de revisão jurídica e de um canal de contato | antes de abrir para outros usuários |

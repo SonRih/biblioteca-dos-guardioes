@@ -15,6 +15,14 @@
 - **Feed**
 - **Configurações**
 
+## Landing e páginas públicas (Fase 3)
+
+- `/` mostra a **landing** para visitantes e o **Início** para quem está logado (o guard da área logada injeta a landing só na raiz; as demais rotas privadas levam ao login).
+- Mensagem (docs 00 e 17): biblioteca e análise da jornada em primeiro plano; progresso pessoal (medalhas, títulos) em segundo; amigos como complemento. Funciona 100% manual. O que ainda não existe aparece como **"em breve"**, com um aviso "em construção".
+- Seções: o que é (3 pilares, na ordem do foco), como funciona (3 passos), destaques, chamada final. Marca: emblema SVG próprio (escudo + livro aberto) e wordmark; favicon; `theme-color`; meta description e Open Graph.
+- Rodapé com **Termos de uso** e **Política de privacidade** (rascunhos, ADR-019).
+- 404 e erro genérico (sem detalhes técnicos) com a mesma identidade.
+
 ## Início / Grande Salão
 
 Leve, no estilo crônica, **sem excesso de gráficos**:

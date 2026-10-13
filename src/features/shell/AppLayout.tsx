@@ -9,7 +9,7 @@ import { Avatar } from '../account/components/Avatar';
 import { authErrorMessage } from '../auth/messages';
 import { useDependencies } from '../core/dependencies-context';
 import { APP_AREAS } from './navigation';
-import { Brand } from './PublicLayout';
+import { Logo } from '../../shared/ui/Logo';
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
@@ -40,7 +40,7 @@ export function AppLayout() {
       <header className="border-b border-border bg-surface/80">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link to="/" aria-label="Início">
-            <Brand />
+            <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-3">
             {profile && (
