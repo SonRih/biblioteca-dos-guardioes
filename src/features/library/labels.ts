@@ -31,3 +31,13 @@ export const RELATION_LABELS: Record<string, string> = {
   EDITION_OF: 'edição',
   SEQUEL_OF: 'sequência',
 };
+
+/** "Pausado · Aguardando o grupo" ou só o status. */
+export function statusText(item: {
+  status: UserGameStatus;
+  holdReason: HoldReason | null;
+}): string {
+  return item.holdReason
+    ? `${STATUS_LABELS[item.status]} · ${HOLD_REASON_LABELS[item.holdReason]}`
+    : STATUS_LABELS[item.status];
+}

@@ -1,11 +1,7 @@
 import { vi } from 'vitest';
 
-import type {
-  GameSearchResult,
-  Genre,
-  ManualGameInput,
-  Platform,
-} from '../../domain/library/types';
+import type { GameSearchResult, Genre, Platform } from '../../domain/library/types';
+import type { LibraryItem } from '../../domain/library/library';
 import type { LibraryPort } from '../../domain/ports/library-port';
 
 export const PLATFORMS: Platform[] = [
@@ -33,13 +29,52 @@ export function searchResult(overrides: Partial<GameSearchResult> = {}): GameSea
   };
 }
 
-/** LibraryPort em memória: a busca filtra por título (sem acento/caixa). */
-export function createFakeLibrary(catalog: GameSearchResult[] = [searchResult()]) {
+export function libraryItem(overrides: Partial<LibraryItem> = {}): LibraryItem {
+  return {
+    userGameId: 'ug-1',
+    gameId: 'game-1',
+    title: 'Hades',
+    coverUrl: null,
+    bannerUrl: null,
+    firstRelease: { date: '2020-01-01', precision: 'YEAR' },
+    isManual: false,
+    status: 'BACKLOG',
+    holdReason: null,
+    statusNote: null,
+    statusChangedAt: '2026-10-01T12:00:00Z',
+    trackingMode: 'STORY',
+    featuredSlot: null,
+    favorite: false,
+    rating: null,
+    visibility: 'PRIVATE',
+    platformIds: [],
+    genreIds: [],
+    completionCount: 0,
+    playtimeSeconds: 0,
+    lastSessionOn: null,
+    lastActivityAt: '2026-10-01T12:00:00Z',
+    createdAt: '2026-10-01T12:00:00Z',
+    ...overrides,
+  };
+}
+
+/**
+ * LibraryPort em memória: a busca filtra por título (sem acento/caixa) e as
+ * escritas alteram a biblioteca devolvida depois, como o banco faria.
+ */
+export function createFakeLibrary(
+  catalog: GameSearchResult[] = [searchResult()],
+  initialItems: LibraryItem[] = [],
+) {
+  let items = initialItems;
   const normalize = (value: string) =>
     value
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .toLowerCase();
+  const patch = (userGameId: string, changes: Partial<LibraryItem>) => {
+    items = items.map((item) => (item.userGameId === userGameId ? { ...item, ...changes } : item));
+  };
   const library = {
     searchGames: vi.fn((query: string) =>
       Promise.resolve(
@@ -48,10 +83,40 @@ export function createFakeLibrary(catalog: GameSearchResult[] = [searchResult()]
     ),
     listPlatforms: vi.fn(() => Promise.resolve(PLATFORMS)),
     listGenres: vi.fn(() => Promise.resolve(GENRES)),
-    createManualGame: vi.fn<(gameId: string, input: ManualGameInput) => Promise<void>>(() =>
-      Promise.resolve(),
-    ),
+    createManualGame: vi.fn<LibraryPort['createManualGame']>(() => Promise.resolve()),
     addToLibrary: vi.fn<LibraryPort['addToLibrary']>((userGameId) => Promise.resolve(userGameId)),
+    listMyLibrary: vi.fn(() => Promise.resolve(items)),
+    setStatus: vi.fn<LibraryPort['setStatus']>((userGameId, _eventId, status, holdReason) => {
+      patch(userGameId, { status, holdReason });
+      return Promise.resolve();
+    }),
+    completeGame: vi.fn<LibraryPort['completeGame']>((userGameId) => {
+      const current = items.find((item) => item.userGameId === userGameId);
+      patch(userGameId, {
+        status: 'COMPLETED',
+        holdReason: null,
+        completionCount: (current?.completionCount ?? 0) + 1,
+      });
+      return Promise.resolve();
+    }),
+    setFavorite: vi.fn<LibraryPort['setFavorite']>((userGameId, favorite) => {
+      patch(userGameId, { favorite });
+      return Promise.resolve();
+    }),
+    setFeatured: vi.fn<LibraryPort['setFeatured']>((userGameId, slot) => {
+      items = items.map((item) =>
+        item.userGameId === userGameId
+          ? { ...item, featuredSlot: slot }
+          : slot !== null && item.featuredSlot === slot
+            ? { ...item, featuredSlot: null }
+            : item,
+      );
+      return Promise.resolve();
+    }),
+    trash: vi.fn<LibraryPort['trash']>((userGameId) => {
+      items = items.filter((item) => item.userGameId !== userGameId);
+      return Promise.resolve('lote-1');
+    }),
   } satisfies LibraryPort;
-  return { library };
+  return { library, items: () => items };
 }

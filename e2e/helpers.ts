@@ -120,3 +120,37 @@ export async function capture(page: Page, testInfo: TestInfo, name: string): Pro
     animations: 'disabled',
   });
 }
+
+/**
+ * Usuário confirmado e com onboarding concluído, criado direto no Auth local
+ * (para fluxos que não testam o cadastro).
+ */
+export async function readyUser(prefix: string) {
+  const user = newUser(prefix);
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const created = await admin.auth.admin.createUser({
+    email: user.email,
+    password: user.password,
+    email_confirm: true,
+    user_metadata: { username: user.username, display_name: user.displayName },
+  });
+  if (created.error) {
+    throw new Error('falha ao criar o usuário');
+  }
+  const settings = await admin
+    .from('user_settings')
+    .update({ onboarding_completed_at: new Date().toISOString() })
+    .eq('user_id', created.data.user.id);
+  if (settings.error) {
+    throw new Error('falha ao concluir o onboarding');
+  }
+  return user;
+}
+
+export async function signIn(page: Page, user: { email: string; password: string }) {
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill(user.email);
+  await page.getByLabel('Senha').fill(user.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}

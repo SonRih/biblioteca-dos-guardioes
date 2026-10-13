@@ -1,26 +1,338 @@
-import { Link } from 'react-router';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router';
 
+import {
+  LIBRARY_SORTS,
+  applyNonStatusFilters,
+  countByStatus,
+  filterAndSort,
+  parseLibraryFilters,
+  type LibraryFilters,
+  type LibrarySort,
+} from '../../domain/library/library';
+import { USER_GAME_STATUSES } from '../../domain/library/types';
+import { cn } from '../../shared/cn';
+import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { Input } from '../../shared/ui/Input';
+import { SegmentedControl } from '../../shared/ui/SegmentedControl';
+import { Select } from '../../shared/ui/Select';
+import { Skeleton } from '../../shared/ui/Skeleton';
+import { GameCard, GameRow } from './components/GameCard';
+import { STATUS_LABELS, TRACKING_LABELS } from './labels';
+import { useGenres, usePlatforms } from './library-queries';
+import { useMyLibrary } from './use-library';
 
-/** Biblioteca: a grade de capas e os filtros chegam na Etapa 4B. */
+const SORT_LABELS: Record<LibrarySort, string> = {
+  adicionado: 'Adicionados recentemente',
+  titulo: 'Título (A–Z)',
+  atividade: 'Última atividade',
+  tempo: 'Tempo jogado',
+  nota: 'Nota',
+};
+
+const VIEW_OPTIONS = [
+  { value: 'grade', label: 'Grade' },
+  { value: 'lista', label: 'Lista' },
+] as const;
+
+const DEFAULTS: Partial<Record<keyof LibraryFilters, string>> = {
+  ordem: 'adicionado',
+  ver: 'grade',
+};
+
+function AddGameLink({ className }: { className?: string }) {
+  return (
+    <Link
+      to="/biblioteca/adicionar"
+      className={cn(
+        'inline-flex h-10 items-center rounded-md bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover',
+        className,
+      )}
+    >
+      Adicionar jogo
+    </Link>
+  );
+}
+
+/**
+ * Biblioteca (doc 03): grade de capas por padrão, lista opcional. Filtros,
+ * busca, ordem e visualização vivem na URL (dá para voltar e compartilhar o
+ * link com você mesmo).
+ */
 export function LibraryPage() {
+  const [params, setParams] = useSearchParams();
+  const filters = parseLibraryFilters(params);
+  const library = useMyLibrary();
+  const platforms = usePlatforms();
+  const genres = useGenres();
+
+  const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!value || DEFAULTS[key] === value) {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const items = useMemo(() => library.data ?? [], [library.data]);
+  const scoped = useMemo(() => applyNonStatusFilters(items, filters), [items, filters]);
+  const counts = useMemo(() => countByStatus(scoped), [scoped]);
+  const visible = useMemo(() => filterAndSort(items, filters), [items, filters]);
+  const platformNames = useMemo(
+    () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
+    [platforms.data],
+  );
+  const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
+
   return (
     <section aria-labelledby="titulo-biblioteca" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 id="titulo-biblioteca" className="font-display text-3xl">
           Biblioteca
         </h1>
-        <Link
-          to="/biblioteca/adicionar"
-          className="rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover"
-        >
-          Adicionar jogo
-        </Link>
+        <AddGameLink />
       </div>
-      <EmptyState
-        title="Sua estante está quase pronta"
-        description="Adicione seus jogos: a visualização da biblioteca chega em seguida."
-      />
+
+      {library.isPending ? (
+        <div
+          aria-busy="true"
+          aria-label="Carregando a biblioteca"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6"
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="aspect-[2/3]" />
+          ))}
+        </div>
+      ) : library.isError ? (
+        <EmptyState
+          title="Não foi possível carregar sua biblioteca"
+          description="Seus jogos estão seguros. Verifique a conexão e tente de novo."
+          action={
+            <Button variant="secondary" onClick={() => void library.refetch()}>
+              Tentar de novo
+            </Button>
+          }
+        />
+      ) : items.length === 0 ? (
+        <EmptyState
+          title="Sua estante está esperando"
+          description="Comece pelo jogo que você está jogando agora, ou pelo último que zerou. Dá para cadastrar à mão o que não estiver no catálogo."
+          action={<AddGameLink />}
+        />
+      ) : (
+        <>
+          <nav aria-label="Filtrar por status" className="flex flex-wrap gap-2">
+            <StatusChip
+              label="Todos"
+              count={scoped.length}
+              active={!filters.status}
+              onClick={() => {
+                setFilter('status', undefined);
+              }}
+            />
+            {USER_GAME_STATUSES.map((status) => (
+              <StatusChip
+                key={status}
+                label={STATUS_LABELS[status]}
+                count={counts[status]}
+                active={filters.status === status}
+                onClick={() => {
+                  setFilter('status', filters.status === status ? undefined : status);
+                }}
+              />
+            ))}
+          </nav>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Buscar na biblioteca</span>
+              <Input
+                type="search"
+                value={params.get('q') ?? ''}
+                placeholder="Título do jogo"
+                onChange={(event) => {
+                  setFilter('q', event.target.value);
+                }}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Plataforma</span>
+              <Select
+                value={filters.plataforma ?? ''}
+                onChange={(event) => {
+                  setFilter('plataforma', event.target.value);
+                }}
+              >
+                <option value="">Todas</option>
+                {(platforms.data ?? []).map((platform) => (
+                  <option key={platform.id} value={platform.id}>
+                    {platform.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Gênero</span>
+              <Select
+                value={filters.genero ?? ''}
+                onChange={(event) => {
+                  setFilter('genero', event.target.value);
+                }}
+              >
+                <option value="">Todos</option>
+                {(genres.data ?? []).map((genre) => (
+                  <option key={genre.id} value={genre.id}>
+                    {genre.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Modo</span>
+              <Select
+                value={filters.modo ?? ''}
+                onChange={(event) => {
+                  setFilter('modo', event.target.value);
+                }}
+              >
+                <option value="">Todos</option>
+                <option value="STORY">{TRACKING_LABELS.STORY.label}</option>
+                <option value="OPEN_ENDED">{TRACKING_LABELS.OPEN_ENDED.label}</option>
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Ordenar por</span>
+              <Select
+                value={filters.ordem}
+                onChange={(event) => {
+                  setFilter('ordem', event.target.value);
+                }}
+              >
+                {LIBRARY_SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {SORT_LABELS[sort]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-accent"
+                  checked={Boolean(filters.favoritos)}
+                  onChange={(event) => {
+                    setFilter('favoritos', event.target.checked ? '1' : undefined);
+                  }}
+                />
+                Só favoritos
+              </label>
+              {hasFilters && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setParams(
+                      (current) => {
+                        const next = new URLSearchParams();
+                        for (const key of ['ordem', 'ver']) {
+                          const value = current.get(key);
+                          if (value) {
+                            next.set(key, value);
+                          }
+                        }
+                        return next;
+                      },
+                      { replace: true },
+                    );
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              )}
+            </div>
+            <SegmentedControl
+              label="Visualização"
+              options={VIEW_OPTIONS}
+              value={filters.ver}
+              onChange={(value) => {
+                setFilter('ver', value);
+              }}
+            />
+          </div>
+
+          <p className="sr-only" aria-live="polite">
+            {visible.length === 1 ? '1 jogo' : `${String(visible.length)} jogos`}
+          </p>
+
+          {visible.length === 0 ? (
+            <EmptyState
+              title="Nenhum jogo com esses filtros"
+              description="Tente outro filtro, ou limpe a busca para ver a estante inteira."
+            />
+          ) : filters.ver === 'grade' ? (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {visible.map((item) => (
+                <li key={item.userGameId}>
+                  <GameCard item={item} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="divide-y divide-border rounded-xl border border-border px-4">
+              {visible.map((item) => (
+                <GameRow
+                  key={item.userGameId}
+                  item={item}
+                  platformNames={item.platformIds
+                    .map((id) => platformNames.get(id))
+                    .filter(Boolean)
+                    .join(', ')}
+                />
+              ))}
+            </ul>
+          )}
+        </>
+      )}
     </section>
+  );
+}
+
+function StatusChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'rounded-full border px-3 py-1 text-sm transition-colors',
+        active
+          ? 'border-accent bg-accent/15 text-text'
+          : 'border-border-strong text-muted hover:text-text',
+      )}
+    >
+      {label} <span className="tabular-nums text-muted">{count}</span>
+    </button>
   );
 }

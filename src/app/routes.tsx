@@ -20,12 +20,14 @@ import { LandingPage } from '../features/landing/LandingPage';
 import { PrivacyPage, TermsPage } from '../features/landing/LegalPages';
 import { AddGamePage } from '../features/library/AddGamePage';
 import { LibraryPage } from '../features/library/LibraryPage';
+import { HomePage } from '../features/home/HomePage';
 import { PublicProfilePage } from '../features/public-profile/PublicProfilePage';
 import { PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
 
 /** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
 const AREA_PAGES: Partial<Record<string, ReactNode>> = {
+  '/': <HomePage />,
   '/biblioteca': <LibraryPage />,
   '/perfil': <ProfilePage />,
   '/configuracoes': <SettingsPage />,

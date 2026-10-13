@@ -1,0 +1,283 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import type { LibraryItem } from '../domain/library/library';
+import { LibraryFailure } from '../domain/library/types';
+import { UUID_V7 } from '../shared/id';
+import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeData } from '../features/testing/fake-data';
+import { createFakeLibrary, libraryItem } from '../features/testing/fake-library';
+import { renderApp } from './test-utils';
+
+const ITEMS: LibraryItem[] = [
+  libraryItem({
+    userGameId: 'ug-div2',
+    title: 'The Division 2',
+    status: 'PLAYING',
+    platformIds: ['p-steam'],
+    playtimeSeconds: 40 * 3600,
+    createdAt: '2026-10-03T12:00:00Z',
+  }),
+  libraryItem({
+    userGameId: 'ug-bl2',
+    title: 'Borderlands 2',
+    status: 'ON_HOLD',
+    holdReason: 'WAITING_GROUP',
+    platformIds: ['p-steam'],
+    createdAt: '2026-10-02T12:00:00Z',
+  }),
+  libraryItem({
+    userGameId: 'ug-jc3',
+    title: 'Just Cause 3',
+    status: 'COMPLETED',
+    completionCount: 1,
+    favorite: true,
+    platformIds: ['p-epic'],
+    playtimeSeconds: 30 * 3600,
+    rating: 8,
+    createdAt: '2026-10-01T12:00:00Z',
+  }),
+  libraryItem({
+    userGameId: 'ug-cs2',
+    title: 'Counter-Strike 2',
+    status: 'PLAYING',
+    trackingMode: 'OPEN_ENDED',
+    createdAt: '2026-09-30T12:00:00Z',
+  }),
+];
+
+function setup(path = '/biblioteca', items = ITEMS) {
+  const { auth } = createFakeAuth(SESSION_A);
+  const fake = createFakeLibrary([], items);
+  const { data } = createFakeData();
+  const view = renderApp(path, createFakeDependencies(auth, {}, { library: fake.library, data }));
+  return { ...view, fake, data, user: userEvent.setup() };
+}
+
+const cardTitles = () =>
+  screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'));
+
+async function openActions(user: ReturnType<typeof userEvent.setup>, title: string) {
+  await user.click(await screen.findByRole('button', { name: `Ações de ${title}` }));
+  return screen.findByRole('dialog');
+}
+
+describe('biblioteca: visualização e filtros', () => {
+  it('mostra a grade de capas com contadores por status', async () => {
+    setup();
+    expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
+    expect(cardTitles()).toEqual([
+      'The Division 2',
+      'Borderlands 2',
+      'Just Cause 3',
+      'Counter-Strike 2',
+    ]);
+    const status = screen.getByRole('navigation', { name: 'Filtrar por status' });
+    expect(within(status).getByRole('button', { name: 'Todos 4' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(status).getByRole('button', { name: 'Jogando 2' })).toBeInTheDocument();
+    expect(within(status).getByRole('button', { name: 'Pausado 1' })).toBeInTheDocument();
+    expect(screen.getByText('Pausado · Aguardando o grupo')).toBeInTheDocument();
+  });
+
+  it('filtra por status e guarda o filtro na URL', async () => {
+    const { user, router } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Jogando 2' }));
+    expect(router.state.location.search).toBe('?status=PLAYING');
+    expect(cardTitles()).toEqual(['The Division 2', 'Counter-Strike 2']);
+  });
+
+  it('combina plataforma, modo, favoritos e busca sem acento', async () => {
+    const { user, router } = setup();
+    await user.selectOptions(await screen.findByLabelText('Plataforma'), 'p-steam');
+    expect(cardTitles()).toEqual(['The Division 2', 'Borderlands 2']);
+    // Os contadores respeitam os outros filtros.
+    expect(screen.getByRole('button', { name: 'Todos 2' })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Plataforma'), '');
+    await user.selectOptions(screen.getByLabelText('Modo'), 'OPEN_ENDED');
+    expect(cardTitles()).toEqual(['Counter-Strike 2']);
+
+    await user.selectOptions(screen.getByLabelText('Modo'), '');
+    await user.click(screen.getByLabelText('Só favoritos'));
+    expect(cardTitles()).toEqual(['Just Cause 3']);
+
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    await user.type(screen.getByLabelText('Buscar na biblioteca'), 'DIVISÃO');
+    expect(screen.queryAllByRole('article')).toHaveLength(0);
+    expect(screen.getByText('Nenhum jogo com esses filtros')).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('Buscar na biblioteca'));
+    await user.type(screen.getByLabelText('Buscar na biblioteca'), 'just cáuse');
+    expect(cardTitles()).toEqual(['Just Cause 3']);
+    expect(router.state.location.search).toContain('q=just');
+  });
+
+  it('ordena e alterna para a lista', async () => {
+    const { user } = setup('/biblioteca?ordem=tempo');
+    expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
+    expect(cardTitles().slice(0, 2)).toEqual(['The Division 2', 'Just Cause 3']);
+
+    await user.click(screen.getByRole('radio', { name: 'Lista' }));
+    expect(screen.queryAllByRole('article')).toHaveLength(0);
+    expect(screen.getByText('8/10')).toBeInTheDocument();
+  });
+
+  it('ignora parâmetros inválidos na URL', async () => {
+    setup('/biblioteca?status=QUALQUER&ordem=xyz&ver=mosaico');
+    expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
+    expect(cardTitles()).toHaveLength(4);
+  });
+
+  it('convida a adicionar quando a biblioteca está vazia', async () => {
+    setup('/biblioteca', []);
+    expect(await screen.findByText('Sua estante está esperando')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Adicionar jogo' }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('biblioteca: ações rápidas', () => {
+  it('pausar pede o motivo', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'The Division 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Pausar…' }));
+    await user.click(screen.getByRole('radio', { name: 'Dando um tempo' }));
+    await user.click(screen.getByRole('button', { name: 'Pausar' }));
+
+    expect(fake.library.setStatus).toHaveBeenCalledWith(
+      'ug-div2',
+      expect.stringMatching(UUID_V7),
+      'ON_HOLD',
+      'TAKING_BREAK',
+    );
+    const card = screen.getByRole('article', { name: 'The Division 2' });
+    expect(within(card).getByText('Pausado · Dando um tempo')).toBeInTheDocument();
+  });
+
+  it('abandonar exige confirmação explícita', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'Borderlands 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Abandonar…' }));
+    expect(screen.getByRole('dialog', { name: 'Abandonar Borderlands 2?' })).toBeInTheDocument();
+    expect(fake.library.setStatus).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Sim, abandonar' }));
+    expect(fake.library.setStatus).toHaveBeenCalledWith(
+      'ug-bl2',
+      expect.stringMatching(UUID_V7),
+      'DROPPED',
+      null,
+    );
+  });
+
+  it('abandonar pode virar pausa', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'Borderlands 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Abandonar…' }));
+    await user.click(screen.getByRole('button', { name: 'Na verdade, só pausar' }));
+    expect(screen.getByRole('dialog', { name: 'Pausar Borderlands 2' })).toBeInTheDocument();
+    expect(fake.library.setStatus).not.toHaveBeenCalled();
+  });
+
+  it('concluir abre o formulário mínimo e registra a conclusão', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'The Division 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Concluir…' }));
+    await user.type(screen.getByLabelText('Ano da conclusão (opcional)'), '25');
+    await user.click(screen.getByRole('button', { name: 'Registrar conclusão' }));
+    expect(await screen.findByText('Use um ano com 4 dígitos ou deixe em branco.')).toBeVisible();
+    expect(fake.library.completeGame).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Ano da conclusão (opcional)'), '25');
+    await user.click(screen.getByRole('button', { name: 'Registrar conclusão' }));
+    expect(fake.library.completeGame).toHaveBeenCalledWith(
+      'ug-div2',
+      expect.stringMatching(UUID_V7),
+      {
+        date: '2525-01-01',
+        precision: 'YEAR',
+      },
+    );
+    expect(await screen.findByText('The Division 2 concluído. Parabéns!')).toBeInTheDocument();
+  });
+
+  it('desfaz a mudança otimista se o servidor recusar', async () => {
+    const { user, fake } = setup();
+    fake.library.setStatus.mockRejectedValueOnce(new LibraryFailure('network'));
+    const dialog = await openActions(user, 'Borderlands 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Na fila' }));
+
+    expect(await screen.findByText('Não foi possível salvar.')).toBeInTheDocument();
+    const card = screen.getByRole('article', { name: 'Borderlands 2' });
+    expect(within(card).getByText('Pausado · Aguardando o grupo')).toBeInTheDocument();
+  });
+
+  it('favorita e define o jogo principal', async () => {
+    const { user, fake } = setup();
+    let dialog = await openActions(user, 'Borderlands 2');
+    await user.click(within(dialog).getByRole('button', { name: '☆ Favoritar' }));
+    expect(fake.library.setFavorite).toHaveBeenCalledWith('ug-bl2', true);
+
+    dialog = await openActions(user, 'The Division 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Definir como jogo principal' }));
+    expect(fake.library.setFeatured).toHaveBeenCalledWith('ug-div2', 1);
+    expect(await screen.findByText('The Division 2 é sua missão atual.')).toBeInTheDocument();
+    const card = screen.getByRole('article', { name: 'The Division 2' });
+    expect(within(card).getByText('Missão atual')).toBeInTheDocument();
+
+    dialog = await openActions(user, 'Counter-Strike 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Destacar como secundário' }));
+    expect(fake.library.setFeatured).toHaveBeenCalledWith('ug-cs2', 2);
+  });
+
+  it('lixeira com desfazer', async () => {
+    const { user, fake, data } = setup();
+    const dialog = await openActions(user, 'Counter-Strike 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Mover para a lixeira' }));
+    expect(fake.library.trash).toHaveBeenCalledWith('ug-cs2');
+    await waitFor(() => {
+      expect(screen.queryByRole('article', { name: 'Counter-Strike 2' })).toBeNull();
+    });
+    await user.click(await screen.findByRole('button', { name: 'Desfazer' }));
+    expect(data.restoreBatch).toHaveBeenCalledWith('lote-1');
+  });
+});
+
+describe('início: missão atual', () => {
+  it('destaca o jogo principal e lista os secundários', async () => {
+    setup('/', [
+      libraryItem({
+        userGameId: 'ug-div2',
+        title: 'The Division 2',
+        status: 'PLAYING',
+        featuredSlot: 1,
+        playtimeSeconds: 40 * 3600,
+        lastSessionOn: '2026-10-10',
+      }),
+      libraryItem({
+        userGameId: 'ug-sos',
+        title: 'SOS OPS!',
+        status: 'PLAYING',
+        featuredSlot: 2,
+      }),
+      libraryItem({ userGameId: 'ug-x', title: 'Fora do destaque' }),
+    ]);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    const main = await screen.findByRole('article', { name: 'Jogo principal: The Division 2' });
+    expect(within(main).getByText('40 h')).toBeInTheDocument();
+    expect(within(main).getByText('10 de out. de 2026')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Capa de SOS OPS!' })).toBeInTheDocument();
+    expect(screen.queryByText('Fora do destaque')).toBeNull();
+  });
+
+  it('sem destaques, explica como escolher a missão', async () => {
+    setup('/', [libraryItem()]);
+    expect(await screen.findByText('Qual é a missão de agora?')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir para a biblioteca' })).toHaveAttribute(
+      'href',
+      '/biblioteca',
+    );
+  });
+});

@@ -1,0 +1,117 @@
+import { z } from 'zod';
+
+import type { Visibility } from '../account/types';
+import {
+  TRACKING_MODES,
+  USER_GAME_STATUSES,
+  type DatePrecision,
+  type HoldReason,
+  type TrackingMode,
+  type UserGameStatus,
+} from './types';
+
+/** Um jogo da biblioteca, como a RPC my_library devolve. */
+export interface LibraryItem {
+  userGameId: string;
+  gameId: string;
+  title: string;
+  coverUrl: string | null;
+  bannerUrl: string | null;
+  firstRelease: { date: string | null; precision: DatePrecision };
+  isManual: boolean;
+  status: UserGameStatus;
+  holdReason: HoldReason | null;
+  statusNote: string | null;
+  statusChangedAt: string;
+  trackingMode: TrackingMode;
+  featuredSlot: number | null;
+  favorite: boolean;
+  rating: number | null;
+  visibility: Visibility;
+  platformIds: string[];
+  genreIds: string[];
+  completionCount: number;
+  playtimeSeconds: number;
+  lastSessionOn: string | null;
+  lastActivityAt: string;
+  createdAt: string;
+}
+
+export const LIBRARY_SORTS = ['adicionado', 'titulo', 'atividade', 'tempo', 'nota'] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
+/**
+ * Filtros da biblioteca na URL (ADR-023: search params validados com Zod).
+ * Valor inválido vira o padrão em vez de quebrar a página.
+ */
+export const libraryFiltersSchema = z.object({
+  status: z.enum(USER_GAME_STATUSES).optional().catch(undefined),
+  plataforma: z.string().max(64).optional().catch(undefined),
+  genero: z.string().max(64).optional().catch(undefined),
+  modo: z.enum(TRACKING_MODES).optional().catch(undefined),
+  favoritos: z.literal('1').optional().catch(undefined),
+  q: z.string().trim().max(100).optional().catch(undefined),
+  ordem: z.enum(LIBRARY_SORTS).default('adicionado').catch('adicionado'),
+  ver: z.enum(['grade', 'lista']).default('grade').catch('grade'),
+});
+
+export type LibraryFilters = z.output<typeof libraryFiltersSchema>;
+
+export function parseLibraryFilters(params: URLSearchParams): LibraryFilters {
+  return libraryFiltersSchema.parse(Object.fromEntries(params.entries()));
+}
+
+function normalize(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+/** Filtros que não são status (os contadores por status usam estes). */
+export function applyNonStatusFilters(
+  items: LibraryItem[],
+  filters: LibraryFilters,
+): LibraryItem[] {
+  const query = filters.q ? normalize(filters.q) : '';
+  return items.filter(
+    (item) =>
+      (!filters.plataforma || item.platformIds.includes(filters.plataforma)) &&
+      (!filters.genero || item.genreIds.includes(filters.genero)) &&
+      (!filters.modo || item.trackingMode === filters.modo) &&
+      (!filters.favoritos || item.favorite) &&
+      (!query || normalize(item.title).includes(query)),
+  );
+}
+
+const COMPARATORS: Record<LibrarySort, (a: LibraryItem, b: LibraryItem) => number> = {
+  adicionado: (a, b) => b.createdAt.localeCompare(a.createdAt),
+  titulo: (a, b) => a.title.localeCompare(b.title, 'pt-BR'),
+  atividade: (a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt),
+  tempo: (a, b) => b.playtimeSeconds - a.playtimeSeconds,
+  // Sem nota vai para o fim.
+  nota: (a, b) => (b.rating ?? -1) - (a.rating ?? -1),
+};
+
+export function filterAndSort(items: LibraryItem[], filters: LibraryFilters): LibraryItem[] {
+  return applyNonStatusFilters(items, filters)
+    .filter((item) => !filters.status || item.status === filters.status)
+    .sort((a, b) => COMPARATORS[filters.ordem](a, b) || a.title.localeCompare(b.title, 'pt-BR'));
+}
+
+export function countByStatus(items: LibraryItem[]): Record<UserGameStatus, number> {
+  const counts = Object.fromEntries(USER_GAME_STATUSES.map((status) => [status, 0])) as Record<
+    UserGameStatus,
+    number
+  >;
+  for (const item of items) {
+    counts[item.status] += 1;
+  }
+  return counts;
+}
+
+/** Primeira posição secundária livre (2–4); se todas ocupadas, a 4. */
+export function nextSecondarySlot(items: LibraryItem[]): number {
+  const taken = new Set(items.map((item) => item.featuredSlot));
+  return [2, 3, 4].find((slot) => !taken.has(slot)) ?? 4;
+}

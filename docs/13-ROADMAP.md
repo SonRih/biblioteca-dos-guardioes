@@ -86,6 +86,10 @@ Relatório completo (com prints): [`docs/relatorios/FASE-3.md`](relatorios/FASE-
 
 Busca no catálogo + cadastro manual, fusão, biblioteca com filtros, status com motivo de pausa, `tracking_mode`, jogo principal/secundários, favoritos, progresso, avaliação, review, notas privadas, plataformas, playtime (total declarado e detalhamento).
 
+Etapas (`docs/PROMPT-FASE-4.md`):
+- **4A — adicionar jogos** ([#13](https://github.com/SonRih/biblioteca-dos-guardioes/pull/13)): busca unificada, cadastro manual, adicionar à biblioteca, `set_manual_playtime`, defaults das colunas de trigger, capas por URL externa (ADR-040).
+- **4B — biblioteca e missão atual**: grade de capas e lista, filtros na URL, contadores por status, ações rápidas (pausa com motivo, conclusão mínima, abandono com confirmação, favorito, destaque, lixeira com desfazer), "Missão atual" no Início, `pnpm seed:demo`.
+
 ## Fase 5 — Jornada
 
 Sessões, conclusões e replays (datas parciais), participantes por nome, momentos, capturas (upload), conquistas do jogo manuais, página do jogo em abas, Hall da Fama básico.

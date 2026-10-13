@@ -1,0 +1,117 @@
+import { useState } from 'react';
+
+import type { LibraryItem } from '../../../domain/library/library';
+import { cn } from '../../../shared/cn';
+import { formatDuration } from '../../../shared/format';
+import { CoverImage } from '../../../shared/ui/CoverImage';
+import { statusText } from '../labels';
+import { GameActionsDialog } from './GameActionsDialog';
+
+const STATUS_TONES: Record<LibraryItem['status'], string> = {
+  PLAYING: 'text-accent',
+  COMPLETED: 'text-success',
+  ON_HOLD: 'text-text',
+  BACKLOG: 'text-muted',
+  DROPPED: 'text-muted line-through decoration-muted/60',
+};
+
+function FeaturedBadge({ slot }: { slot: number }) {
+  return (
+    <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-on-accent shadow">
+      {slot === 1 ? 'Missão atual' : 'Destaque'}
+    </span>
+  );
+}
+
+function ActionsButton({ item, className }: { item: LibraryItem; className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Ações de ${item.title}`}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true);
+        }}
+        className={cn(
+          'rounded-md border border-border-strong bg-background/80 px-2 py-1 text-sm text-muted hover:text-text',
+          className,
+        )}
+      >
+        •••
+      </button>
+      <GameActionsDialog
+        item={item}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+/** Cartão da grade: a capa é a protagonista (doc 12). */
+export function GameCard({ item }: { item: LibraryItem }) {
+  return (
+    <article aria-label={item.title} className="group flex flex-col gap-2">
+      <div className="relative">
+        <CoverImage title={item.title} url={item.coverUrl} />
+        {item.featuredSlot !== null && <FeaturedBadge slot={item.featuredSlot} />}
+        {item.favorite && (
+          <span
+            aria-label="Favorito"
+            role="img"
+            className="absolute right-2 top-2 rounded-full bg-background/80 px-1.5 text-accent"
+          >
+            ★
+          </span>
+        )}
+        <ActionsButton item={item} className="absolute bottom-2 right-2" />
+      </div>
+      <div className="min-w-0">
+        <h3 className="truncate font-medium" title={item.title}>
+          {item.title}
+        </h3>
+        <p className={cn('truncate text-sm', STATUS_TONES[item.status])}>{statusText(item)}</p>
+        {item.playtimeSeconds > 0 && (
+          <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)} jogadas</p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Linha da lista: mais informação por jogo. */
+export function GameRow({ item, platformNames }: { item: LibraryItem; platformNames: string }) {
+  return (
+    <li className="flex items-center gap-4 py-3">
+      <CoverImage title={item.title} url={item.coverUrl} className="w-12 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">
+          {item.favorite && (
+            <span aria-label="Favorito" role="img" className="mr-1 text-accent">
+              ★
+            </span>
+          )}
+          {item.title}
+          {item.featuredSlot !== null && (
+            <span className="ml-2 rounded-full border border-accent/60 px-2 text-xs text-accent">
+              {item.featuredSlot === 1 ? 'Missão atual' : 'Destaque'}
+            </span>
+          )}
+        </p>
+        <p className={cn('truncate text-sm', STATUS_TONES[item.status])}>{statusText(item)}</p>
+      </div>
+      <p className="hidden w-40 truncate text-sm text-muted md:block">{platformNames || '—'}</p>
+      <p className="hidden w-20 text-right text-sm text-muted sm:block">
+        {formatDuration(item.playtimeSeconds)}
+      </p>
+      <p className="hidden w-12 text-right text-sm text-muted sm:block">
+        {item.rating ? `${String(item.rating)}/10` : '—'}
+      </p>
+      <ActionsButton item={item} />
+    </li>
+  );
+}
