@@ -8,7 +8,7 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Fases 0 (fundação), 1 (banco), 2 (conta) e 3 (landing, perfil público e preparação de deploy) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
+Fases 0 (fundação), 1 (banco), 2 (conta), 3 (landing, perfil público e preparação de deploy) e 4 (núcleo da biblioteca: adicionar jogos, biblioteca, missão atual, página do jogo e tempo de jogo) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
 
 ## Rodando localmente
 
