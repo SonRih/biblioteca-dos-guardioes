@@ -43,14 +43,14 @@ export type Database = {
           moment_id?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           size_bytes: number;
-          storage_path: string;
+          storage_path?: string;
           taken_on?: string | null;
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
-          visibility: Database['public']['Enums']['visibility'];
+          visibility?: Database['public']['Enums']['visibility'];
           width?: number | null;
         };
         Update: {
@@ -142,7 +142,7 @@ export type Database = {
           participant_user_id?: string | null;
           responded_at?: string | null;
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           updated_at?: string;
           user_id?: string;
         };
@@ -261,13 +261,13 @@ export type Database = {
           platform_id?: string | null;
           rating?: number | null;
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           started_on?: string | null;
           started_precision?: Database['public']['Enums']['date_precision'];
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
-          visibility: Database['public']['Enums']['visibility'];
+          visibility?: Database['public']['Enums']['visibility'];
         };
         Update: {
           client_created_at?: string | null;
@@ -482,13 +482,13 @@ export type Database = {
           occurred_on?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           title?: string | null;
           type?: Database['public']['Enums']['moment_type'];
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
-          visibility: Database['public']['Enums']['visibility'];
+          visibility?: Database['public']['Enums']['visibility'];
         };
         Update: {
           body?: string | null;
@@ -630,7 +630,7 @@ export type Database = {
           origin?: Database['public']['Enums']['data_origin'];
           platform_id?: string | null;
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           source?: Database['public']['Enums']['session_source'];
           started_at?: string | null;
           tz: string;
@@ -824,6 +824,49 @@ export type Database = {
           },
         ];
       };
+      playtime_snapshot_corrections: {
+        Row: {
+          corrected_at: string;
+          id: string;
+          new_total_seconds: number;
+          previous_total_seconds: number;
+          snapshot_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          corrected_at?: string;
+          id?: string;
+          new_total_seconds: number;
+          previous_total_seconds: number;
+          snapshot_id: string;
+          user_id: string;
+        };
+        Update: {
+          corrected_at?: string;
+          id?: string;
+          new_total_seconds?: number;
+          previous_total_seconds?: number;
+          snapshot_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'playtime_snapshot_corrections_snapshot_id_fkey';
+            columns: ['snapshot_id'];
+            isOneToOne: false;
+            referencedRelation: 'playtime_snapshots';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'playtime_snapshot_corrections_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       playtime_snapshots: {
         Row: {
           as_of: string;
@@ -844,7 +887,7 @@ export type Database = {
           created_at?: string;
           id: string;
           origin?: Database['public']['Enums']['data_origin'];
-          server_seq: number;
+          server_seq?: number;
           source: Database['public']['Enums']['playtime_source'];
           total_seconds: number;
           user_game_id: string;
@@ -967,7 +1010,7 @@ export type Database = {
           id: string;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           unlocked_on?: string | null;
           updated_at?: string;
           user_game_id: string;
@@ -1032,7 +1075,7 @@ export type Database = {
           origin?: Database['public']['Enums']['data_origin'];
           platform_id: string;
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
@@ -1100,7 +1143,7 @@ export type Database = {
           id: string;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
@@ -1163,7 +1206,7 @@ export type Database = {
           note?: string | null;
           occurred_at?: string;
           origin?: Database['public']['Enums']['data_origin'];
-          server_seq: number;
+          server_seq?: number;
           to_status: Database['public']['Enums']['user_game_status'];
           user_game_id: string;
           user_id: string;
@@ -1251,14 +1294,14 @@ export type Database = {
           rating?: number | null;
           review?: string | null;
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           status?: Database['public']['Enums']['user_game_status'];
           status_changed_at?: string;
           status_note?: string | null;
           tracking_mode?: Database['public']['Enums']['tracking_mode'];
           updated_at?: string;
           user_id?: string;
-          visibility: Database['public']['Enums']['visibility'];
+          visibility?: Database['public']['Enums']['visibility'];
         };
         Update: {
           added_on?: string | null;
@@ -1383,7 +1426,7 @@ export type Database = {
           onboarding_completed_at?: string | null;
           profile_visibility?: Database['public']['Enums']['visibility'];
           row_version?: number;
-          server_seq: number;
+          server_seq?: number;
           stats_visibility?: Database['public']['Enums']['visibility'];
           timezone?: string;
           updated_at?: string;
@@ -1424,6 +1467,55 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_to_library: {
+        Args: {
+          p_completed_on?: string;
+          p_completed_precision?: Database['public']['Enums']['date_precision'];
+          p_completion_id?: string;
+          p_game_id: string;
+          p_hold_reason?: Database['public']['Enums']['hold_reason'];
+          p_platform_ids?: string[];
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_game_id: string;
+          p_visibility?: Database['public']['Enums']['visibility'];
+        };
+        Returns: {
+          added_on: string | null;
+          added_precision: Database['public']['Enums']['date_precision'];
+          client_created_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          excluded_playtime_sources: Database['public']['Enums']['playtime_source'][];
+          favorite: boolean;
+          featured_slot: number | null;
+          forced_playtime_sources: Database['public']['Enums']['playtime_source'][];
+          game_id: string;
+          hold_reason: Database['public']['Enums']['hold_reason'] | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          primary_platform_id: string | null;
+          progress_percent: number | null;
+          rating: number | null;
+          review: string | null;
+          row_version: number;
+          server_seq: number;
+          status: Database['public']['Enums']['user_game_status'];
+          status_changed_at: string;
+          status_note: string | null;
+          tracking_mode: Database['public']['Enums']['tracking_mode'];
+          updated_at: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'user_games';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       complete_game: {
         Args: {
@@ -1512,6 +1604,42 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_manual_game: {
+        Args: {
+          p_banner_url?: string;
+          p_cover_url?: string;
+          p_first_release_on?: string;
+          p_first_release_precision?: Database['public']['Enums']['date_precision'];
+          p_game_id: string;
+          p_genre_ids?: string[];
+          p_platform_ids?: string[];
+          p_primary_genre_id?: string;
+          p_title: string;
+          p_tracking_hint?: Database['public']['Enums']['tracking_mode'];
+        };
+        Returns: {
+          banner_url: string | null;
+          cover_url: string | null;
+          created_at: string;
+          created_by: string | null;
+          first_release_on: string | null;
+          first_release_precision: Database['public']['Enums']['date_precision'];
+          id: string;
+          merged_into_game_id: string | null;
+          normalized_title: string;
+          owner_user_id: string | null;
+          summary: string | null;
+          title: string;
+          tracking_hint: Database['public']['Enums']['tracking_mode'] | null;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'games';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       export_user_data: { Args: { p_user_id: string }; Returns: Json };
       is_username_available: { Args: { p_username: string }; Returns: string };
       list_expired_exports: {
@@ -1566,6 +1694,42 @@ export type Database = {
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
+      search_games: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          cover_url: string;
+          first_release_on: string;
+          first_release_precision: Database['public']['Enums']['date_precision'];
+          id: string;
+          is_manual: boolean;
+          related: Json;
+          score: number;
+          title: string;
+          tracking_hint: Database['public']['Enums']['tracking_mode'];
+          user_game_id: string;
+        }[];
+      };
+      set_manual_playtime: {
+        Args: { p_snapshot_id: string; p_total_seconds: number; p_user_game_id: string };
+        Returns: {
+          as_of: string;
+          as_of_date: string;
+          created_at: string;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          source: Database['public']['Enums']['playtime_source'];
+          total_seconds: number;
+          user_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'playtime_snapshots';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_status: {
         Args: {
           p_date_precision?: Database['public']['Enums']['date_precision'];

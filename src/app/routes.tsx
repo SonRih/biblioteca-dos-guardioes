@@ -18,12 +18,15 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
 import { LandingPage } from '../features/landing/LandingPage';
 import { PrivacyPage, TermsPage } from '../features/landing/LegalPages';
+import { AddGamePage } from '../features/library/AddGamePage';
+import { LibraryPage } from '../features/library/LibraryPage';
 import { PublicProfilePage } from '../features/public-profile/PublicProfilePage';
 import { PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
 
 /** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
 const AREA_PAGES: Partial<Record<string, ReactNode>> = {
+  '/biblioteca': <LibraryPage />,
   '/perfil': <ProfilePage />,
   '/configuracoes': <SettingsPage />,
 };
@@ -70,12 +73,15 @@ const routes: RouteObject[] = [
         children: [
           {
             element: <AppLayout />,
-            children: APP_AREAS.map((area) => ({
-              path: area.path,
-              element: AREA_PAGES[area.path] ?? (
-                <PlaceholderPage title={area.label} description={area.description} />
-              ),
-            })),
+            children: [
+              ...APP_AREAS.map((area) => ({
+                path: area.path,
+                element: AREA_PAGES[area.path] ?? (
+                  <PlaceholderPage title={area.label} description={area.description} />
+                ),
+              })),
+              { path: '/biblioteca/adicionar', element: <AddGamePage /> },
+            ],
           },
         ],
       },

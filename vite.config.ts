@@ -17,7 +17,8 @@ export function buildCsp(supabaseUrl: string): string {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
-    `img-src 'self' data: blob: ${origin}`,
+    // Capas por URL externa (ADR-040): qualquer imagem https; scripts e conexões seguem fechados.
+    `img-src 'self' data: blob: https: ${origin}`,
     `connect-src 'self' ${origin} ${websocket}`,
     "font-src 'self'",
     "object-src 'none'",

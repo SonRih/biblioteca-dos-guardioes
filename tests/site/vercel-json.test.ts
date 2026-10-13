@@ -41,7 +41,8 @@ describe('vercel.json', () => {
       'https://*.supabase.co',
       'wss://*.supabase.co',
     ]);
-    expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:', 'https://*.supabase.co']);
+    // Capas por URL externa (ADR-040): imagens https de qualquer host.
+    expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:', 'https:']);
     expect(csp.has('upgrade-insecure-requests')).toBe(true);
     // Nada de fontes inseguras.
     expect(header('Content-Security-Policy')).not.toMatch(/unsafe-inline|unsafe-eval|\*\s|'\*'/);
@@ -89,6 +90,7 @@ describe('CSP do build (meta)', () => {
       "'self'",
       'data:',
       'blob:',
+      'https:',
       'https://abcdefgh.supabase.co',
     ]);
     expect(csp.get('script-src')).toEqual(["'self'"]);

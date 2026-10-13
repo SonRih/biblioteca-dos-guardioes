@@ -82,7 +82,7 @@ Relatório completo (com prints): [`docs/relatorios/FASE-3.md`](relatorios/FASE-
 
 **Pendências levadas adiante:** revisão jurídica dos termos/privacidade (antes de abrir), rotação de segredos, Google, SMTP e primeiro deploy (dono); divisão do bundle por rota, tipos de INSERT (Fase 4), imagem OG, deploy automático (ADR).
 
-## Fase 4 — Núcleo da biblioteca
+## Fase 4 — Núcleo da biblioteca (em andamento)
 
 Busca no catálogo + cadastro manual, fusão, biblioteca com filtros, status com motivo de pausa, `tracking_mode`, jogo principal/secundários, favoritos, progresso, avaliação, review, notas privadas, plataformas, playtime (total declarado e detalhamento).
 
