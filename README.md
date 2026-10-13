@@ -8,7 +8,7 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Fases 0 (fundação), 1 (banco) e 2 (conta) concluídas. Ver `docs/13-ROADMAP.md`.
+Fases 0 (fundação), 1 (banco), 2 (conta) e 3 (landing, perfil público e preparação de deploy) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
 
 ## Rodando localmente
 
@@ -25,6 +25,7 @@ pnpm dev                                  # http://127.0.0.1:3000
 - E-mails de confirmação e recuperação de senha chegam no Mailpit: http://127.0.0.1:54324.
 - Login com Google: credenciais em `supabase/.env.local` (nunca versionado) e `VITE_AUTH_GOOGLE_ENABLED=true` no `.env.local`; ver `supabase/.env.example`.
 - Verificações: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`.
+- E2E: `pnpm test:e2e` (Playwright contra o build e o Supabase local; `E2E_SCREENSHOTS=1` grava os prints em `docs/relatorios/img/`).
 - Edge Functions: `pnpm test:integration` (com o `supabase start` rodando e `PURGE_TRASH_SECRET` preenchido em `supabase/.env`).
 
 ## Stack (ADR-021)
