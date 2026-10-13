@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router';
 
 import { Logo } from '../../shared/ui/Logo';
+import { useSessionState } from '../auth/session-context';
 
 export function SiteHeader() {
+  const session = useSessionState();
   return (
     <header className="border-b border-border/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4">
@@ -11,18 +13,29 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav aria-label="Conta" className="flex shrink-0 items-center gap-1 text-sm sm:gap-2">
-          <Link
-            to="/entrar"
-            className="whitespace-nowrap rounded-md px-2 py-2 text-muted sm:px-3 hover:bg-surface-raised hover:text-text"
-          >
-            Entrar
-          </Link>
-          <Link
-            to="/cadastrar"
-            className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
-          >
-            Criar conta
-          </Link>
+          {session.status === 'authenticated' ? (
+            <Link
+              to="/"
+              className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
+            >
+              Abrir minha biblioteca
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/entrar"
+                className="whitespace-nowrap rounded-md px-2 py-2 text-muted sm:px-3 hover:bg-surface-raised hover:text-text"
+              >
+                Entrar
+              </Link>
+              <Link
+                to="/cadastrar"
+                className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
+              >
+                Criar conta
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

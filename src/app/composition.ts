@@ -8,8 +8,12 @@ import { AVATAR_SIZE_PX } from '../domain/account/types';
 import type { AppDependencies } from '../features/core/dependencies-context';
 import { createSupabaseAccountAdapter } from '../infrastructure/supabase/account-adapter';
 import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
-import { createSupabaseBrowserClient } from '../infrastructure/supabase/client';
+import {
+  createSupabaseAnonymousClient,
+  createSupabaseBrowserClient,
+} from '../infrastructure/supabase/client';
 import { createSupabaseDataAdapter } from '../infrastructure/supabase/data-adapter';
+import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
 import { cropSquare } from '../shared/image';
 
 const envSchema = z.object({
@@ -59,6 +63,13 @@ export function createDependencies(
     auth: createSupabaseAuthAdapter(client),
     account: createSupabaseAccountAdapter(client),
     data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),
+    publicProfile: createSupabasePublicProfileAdapter(
+      client,
+      createSupabaseAnonymousClient({
+        url: parsed.data.VITE_SUPABASE_URL,
+        publishableKey: parsed.data.VITE_SUPABASE_PUBLISHABLE_KEY,
+      }),
+    ),
     media: { cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX) },
     features: { googleAuth: parsed.data.VITE_AUTH_GOOGLE_ENABLED === 'true' },
   };

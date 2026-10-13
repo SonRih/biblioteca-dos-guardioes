@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { DataPort } from '../../domain/ports/data-port';
+import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 
 /**
  * Dependências montadas pela raiz de composição (`src/app/composition.ts`,
@@ -12,6 +13,7 @@ export interface AppDependencies {
   auth: AuthPort;
   account: AccountPort;
   data: DataPort;
+  publicProfile: PublicProfilePort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

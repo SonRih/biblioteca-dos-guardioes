@@ -23,6 +23,15 @@
 - Rodapé com **Termos de uso** e **Política de privacidade** (rascunhos, ADR-019).
 - 404 e erro genérico (sem detalhes técnicos) com a mesma identidade.
 
+## Perfil público (Fase 3B)
+
+- **Rota:** `/u/:username`, pública, com ou sem sessão. Mostra só o que a RLS devolve para quem olha (ADR-018):
+  - cartão (avatar ou iniciais, nome, @) para quem tem conta, e para anônimos só se o perfil for `PUBLIC`;
+  - bio quando `can_view` permite.
+- **Privado:** o perfil privado mostra "Este perfil é privado" junto do cartão permitido. Para anônimos, inexistente e privado dão a mesma resposta ("Perfil não disponível").
+- **Seções futuras:** biblioteca, estatísticas e medalhas aparecem como espaço reservado discreto ("Nada para mostrar aqui ainda").
+- **No perfil do usuário:** painel "Seu perfil público" explica quem vê o quê (a partir das próprias configurações). Leva a `/u/:username` e à **pré-visualização** `/u/:username?como=visitante`, que consulta com um cliente Supabase **sem sessão**: é a RLS de um anônimo de verdade, não uma simulação no cliente.
+
 ## Início / Grande Salão
 
 Leve, no estilo crônica, **sem excesso de gráficos**:

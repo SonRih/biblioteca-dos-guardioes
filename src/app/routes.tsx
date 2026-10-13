@@ -18,6 +18,7 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
 import { LandingPage } from '../features/landing/LandingPage';
 import { PrivacyPage, TermsPage } from '../features/landing/LegalPages';
+import { PublicProfilePage } from '../features/public-profile/PublicProfilePage';
 import { PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
 
@@ -36,6 +37,8 @@ const AREA_PAGES: Partial<Record<string, ReactNode>> = {
 const routes: RouteObject[] = [
   { path: '/termos', element: <TermsPage /> },
   { path: '/privacidade', element: <PrivacyPage /> },
+  // Perfil público: o que a RLS devolver para quem olha (ADR-018).
+  { path: '/u/:username', element: <PublicProfilePage /> },
   {
     element: <PublicLayout />,
     children: [

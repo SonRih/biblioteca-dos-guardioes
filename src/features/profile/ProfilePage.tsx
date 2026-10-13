@@ -17,6 +17,7 @@ import { Avatar } from '../account/components/Avatar';
 import { UsernameField } from '../account/components/UsernameField';
 import { accountErrorMessage, usernameServerError } from '../account/messages';
 import { useDependencies } from '../core/dependencies-context';
+import { PublicVisibilityPanel } from './PublicVisibilityPanel';
 
 const BIO_MAX = 500;
 
@@ -205,6 +206,10 @@ export function ProfilePage() {
             </div>
             <AvatarSection account={account.data} />
           </Card>
+          <PublicVisibilityPanel
+            username={account.data.profile.username}
+            profileVisibility={account.data.settings.profileVisibility}
+          />
           <Card>
             <h2 className="mb-4 font-display text-xl">Editar perfil</h2>
             <ProfileForm key={account.data.profile.username} account={account.data} />
