@@ -24,3 +24,19 @@ export function createSupabaseBrowserClient(config: SupabaseConfig): AppSupabase
     },
   });
 }
+
+/**
+ * Cliente sem sessão: enxerga só o que um visitante anônimo enxerga (papel
+ * `anon` na RLS). Usado na pré-visualização "como visitante". Nunca persiste
+ * nem lê a sessão do app (armazenamento separado).
+ */
+export function createSupabaseAnonymousClient(config: SupabaseConfig): AppSupabaseClient {
+  return createClient<Database>(config.url, config.publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'bdg-anonymous-preview',
+    },
+  });
+}

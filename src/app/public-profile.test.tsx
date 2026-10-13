@@ -1,0 +1,123 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import type { PublicProfile } from '../domain/profile/types';
+import { createFakeAccount, makeAccount } from '../features/testing/fake-account';
+import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakePublicProfiles } from '../features/testing/fake-public-profile';
+import { renderApp } from './test-utils';
+
+const BRUNO_PUBLIC: PublicProfile = {
+  id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  username: 'bruno',
+  displayName: 'Bruno Lima',
+  avatarPath: null,
+  bio: { visible: true, text: 'Zero tudo da Soulsborne.' },
+};
+const BRUNO_PRIVATE_CARD: PublicProfile = { ...BRUNO_PUBLIC, bio: { visible: false } };
+
+describe('perfil público', () => {
+  it('perfil visível: cartão, bio e seções reservadas discretas', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('@bruno')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Avatar de Bruno Lima' })).toHaveTextContent('BL');
+    expect(screen.getByText('Zero tudo da Soulsborne.')).toBeInTheDocument();
+    const sections = screen.getByRole('list', { name: 'Outras seções' });
+    expect(within(sections).getAllByText('Nada para mostrar aqui ainda.')).toHaveLength(3);
+    expect(document.title).toContain('Bruno Lima (@bruno)');
+  });
+
+  it('perfil privado para quem tem conta: só o cartão e o aviso', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PRIVATE_CARD } });
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('Este perfil é privado.');
+    expect(screen.queryByText('Zero tudo da Soulsborne.')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Outras seções' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Abrir minha biblioteca' })).toBeInTheDocument();
+  });
+
+  it('sem retorno da RLS: mesma resposta para inexistente e privado', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles();
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Perfil não disponível' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Esse perfil não existe ou não está visível para você.'),
+    ).toBeInTheDocument();
+    expect(profiles.port.getProfile).toHaveBeenCalledWith('bruno', 'session');
+  });
+
+  it('username inválido nem consulta o servidor', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles();
+    renderApp('/u/a', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Perfil não disponível' }),
+    ).toBeInTheDocument();
+    expect(profiles.port.getProfile).not.toHaveBeenCalled();
+  });
+
+  it('pré-visualização consulta como visitante sem conta', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles({
+      session: { alice: { ...BRUNO_PUBLIC, id: SESSION_A.userId, username: 'alice' } },
+      anonymous: { alice: null },
+    });
+    renderApp(
+      '/u/alice?como=visitante',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Pré-visualização');
+    expect(
+      await screen.findByText('Visitantes sem conta não veem este perfil: ele não está público.'),
+    ).toBeInTheDocument();
+    expect(profiles.port.getProfile).toHaveBeenCalledWith('alice', 'anonymous');
+    expect(profiles.port.getProfile).not.toHaveBeenCalledWith('alice', 'session');
+  });
+
+  it('o dono vê um atalho para editar', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles({
+      session: { alice: { ...BRUNO_PUBLIC, id: SESSION_A.userId, username: 'alice' } },
+    });
+    renderApp('/u/alice', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    expect(await screen.findByText(/Este é o seu perfil/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute('href', '/perfil');
+  });
+});
+
+describe('painel "Seu perfil público"', () => {
+  it('explica quem vê o quê e leva ao perfil público e à pré-visualização', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const account = createFakeAccount(makeAccount());
+    renderApp('/perfil', createFakeDependencies(auth, {}, { account: account.account }));
+
+    expect(await screen.findByRole('heading', { name: 'Seu perfil público' })).toBeInTheDocument();
+    expect(screen.getByText('nada (o perfil não aparece)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver meu perfil público' })).toHaveAttribute(
+      'href',
+      '/u/alice',
+    );
+    expect(screen.getByRole('link', { name: 'Ver como visitante sem conta' })).toHaveAttribute(
+      'href',
+      '/u/alice?como=visitante',
+    );
+  });
+});

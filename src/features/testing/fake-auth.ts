@@ -5,6 +5,7 @@ import type { AuthPort } from '../../domain/ports/auth-port';
 import type { AppDependencies } from '../core/dependencies-context';
 import { createFakeAccount } from './fake-account';
 import { createFakeData } from './fake-data';
+import { createFakePublicProfiles } from './fake-public-profile';
 
 type Listener = (event: AuthEvent, session: AuthSession | null) => void;
 
@@ -60,13 +61,14 @@ export function createFakeAuth(initial: AuthSession | null = null) {
 export function createFakeDependencies(
   auth: AuthPort,
   overrides: Partial<AppDependencies['features']> = {},
-  extras: Partial<Pick<AppDependencies, 'account' | 'media' | 'data'>> = {},
+  extras: Partial<Pick<AppDependencies, 'account' | 'media' | 'data' | 'publicProfile'>> = {},
 ): AppDependencies {
   return {
     auth,
     // Conta já com onboarding concluído, salvo quando o teste passar outra.
     account: extras.account ?? createFakeAccount().account,
     data: extras.data ?? createFakeData().data,
+    publicProfile: extras.publicProfile ?? createFakePublicProfiles().port,
     media: extras.media ?? { cropAvatar: (file) => Promise.resolve(file) },
     features: { googleAuth: false, ...overrides },
   };

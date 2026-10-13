@@ -1,5 +1,6 @@
 -- Catálogo (doc 04 §4, ADR-011).
 --
+-- Contagens consideram só os jogos deste teste (o banco local pode ter outros).
 -- G1, G2: jogos de catálogo (owner_user_id nulo), criados pelo servidor.
 -- M1: jogo manual de A.
 
@@ -57,7 +58,7 @@ select has_index('public', 'games', 'games_normalized_title_trgm_idx', 'índice 
 set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 
-select is((select count(*) from public.games), 2::bigint, 'anônimo lê o catálogo');
+select is((select count(*) from public.games where id in ('01920000-0000-7000-8000-0000000000c1', '01920000-0000-7000-8000-0000000000c2', '01920000-0000-7000-8000-0000000000a1')), 2::bigint, 'anônimo lê o catálogo');
 select is((select count(*) from public.platforms), 7::bigint, 'anônimo lê plataformas');
 select is((select count(*) from public.game_genres), 1::bigint, 'anônimo lê gêneros de jogo do catálogo');
 select is((select count(*) from public.game_external_refs), 1::bigint, 'anônimo lê refs externas');
@@ -180,7 +181,7 @@ select is(
   0::bigint,
   'B não vê o jogo manual de A'
 );
-select is((select count(*) from public.games), 2::bigint, 'B vê só o catálogo');
+select is((select count(*) from public.games where id in ('01920000-0000-7000-8000-0000000000c1', '01920000-0000-7000-8000-0000000000c2', '01920000-0000-7000-8000-0000000000a1')), 2::bigint, 'B vê só o catálogo');
 select is(
   (select count(*) from public.game_genres where game_id = '01920000-0000-7000-8000-0000000000a1'),
   0::bigint,
@@ -318,7 +319,7 @@ select is(
   0::bigint,
   'gêneros e plataformas do jogo manual saem em cascata'
 );
-select is((select count(*) from public.games), 2::bigint, 'catálogo não é afetado');
+select is((select count(*) from public.games where id in ('01920000-0000-7000-8000-0000000000c1', '01920000-0000-7000-8000-0000000000c2', '01920000-0000-7000-8000-0000000000a1')), 2::bigint, 'catálogo não é afetado');
 
 select * from finish();
 
