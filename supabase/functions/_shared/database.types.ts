@@ -389,9 +389,11 @@ export type Database = {
       };
       game_merges: {
         Row: {
+          discard_batch_id: string | null;
           discarded_user_game_id: string | null;
           from_game_id: string;
           id: string;
+          kept_previous_game_id: string | null;
           kept_user_game_id: string | null;
           merged_at: string;
           reverted_at: string | null;
@@ -400,9 +402,11 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          discard_batch_id?: string | null;
           discarded_user_game_id?: string | null;
           from_game_id: string;
           id?: string;
+          kept_previous_game_id?: string | null;
           kept_user_game_id?: string | null;
           merged_at?: string;
           reverted_at?: string | null;
@@ -410,9 +414,11 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          discard_batch_id?: string | null;
           discarded_user_game_id?: string | null;
           from_game_id?: string;
           id?: string;
+          kept_previous_game_id?: string | null;
           kept_user_game_id?: string | null;
           merged_at?: string;
           reverted_at?: string | null;
@@ -423,6 +429,13 @@ export type Database = {
           {
             foreignKeyName: 'game_merges_from_game_id_fkey';
             columns: ['from_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_merges_kept_previous_game_id_fkey';
+            columns: ['kept_previous_game_id'];
             isOneToOne: false;
             referencedRelation: 'games';
             referencedColumns: ['id'];
@@ -1675,9 +1688,11 @@ export type Database = {
           p_to_game_id: string;
         };
         Returns: {
+          discard_batch_id: string | null;
           discarded_user_game_id: string | null;
           from_game_id: string;
           id: string;
+          kept_previous_game_id: string | null;
           kept_user_game_id: string | null;
           merged_at: string;
           reverted_at: string | null;
@@ -1736,6 +1751,27 @@ export type Database = {
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
+      revert_merge: {
+        Args: { p_merge_id: string };
+        Returns: {
+          discard_batch_id: string | null;
+          discarded_user_game_id: string | null;
+          from_game_id: string;
+          id: string;
+          kept_previous_game_id: string | null;
+          kept_user_game_id: string | null;
+          merged_at: string;
+          reverted_at: string | null;
+          to_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'game_merges';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       search_games: {
         Args: { p_limit?: number; p_query: string };
         Returns: {

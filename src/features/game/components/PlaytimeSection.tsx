@@ -1,0 +1,203 @@
+import { useId, useState } from 'react';
+
+import {
+  hasDoubleCountRisk,
+  parseDuration,
+  playtimeTotal,
+  toggleSource,
+} from '../../../domain/game/playtime';
+import type { GameDetail, PlaytimeEntry } from '../../../domain/game/types';
+import { formatDuration, formatInstantDate } from '../../../shared/format';
+import { Button } from '../../../shared/ui/Button';
+import { TextField } from '../../../shared/ui/Field';
+import { SOURCE_LABELS } from '../labels';
+import { useManualPlaytime, useUpdateGame } from '../use-game';
+
+const ORDER: PlaytimeEntry['source'][] = [
+  'MANUAL',
+  'SESSIONS',
+  'STEAM',
+  'EPIC',
+  'GOG',
+  'OTHER',
+  'PLAYNITE',
+];
+
+function ManualTotalForm({ userGameId, current }: { userGameId: string; current: number }) {
+  const [open, setOpen] = useState(false);
+  const [hours, setHours] = useState('');
+  const [minutes, setMinutes] = useState('');
+  const [error, setError] = useState<string>();
+  const save = useManualPlaytime(userGameId);
+
+  if (!open) {
+    return (
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => {
+          setHours(current > 0 ? String(Math.floor(current / 3600)) : '');
+          setMinutes(current > 0 ? String(Math.round((current % 3600) / 60)) : '');
+          setOpen(true);
+        }}
+      >
+        {current > 0 ? 'Editar total declarado' : 'Declarar total jogado'}
+      </Button>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-3 rounded-lg border border-border p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const total = parseDuration(hours, minutes);
+        if (total === null) {
+          setError('Use números inteiros: horas e minutos (0–59).');
+          return;
+        }
+        save.mutate(total, {
+          onSuccess: () => {
+            setOpen(false);
+          },
+        });
+      }}
+    >
+      <p className="text-sm text-muted">
+        Quanto você jogou no total, do seu jeito. Corrigir no mesmo dia substitui o valor; em outro
+        dia, fica no histórico.
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <TextField
+          label="Horas"
+          name="horas"
+          inputMode="numeric"
+          value={hours}
+          error={error}
+          onChange={(event) => {
+            setHours(event.target.value);
+            setError(undefined);
+          }}
+        />
+        <TextField
+          label="Minutos"
+          name="minutos"
+          inputMode="numeric"
+          value={minutes}
+          onChange={(event) => {
+            setMinutes(event.target.value);
+            setError(undefined);
+          }}
+        />
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setOpen(false);
+          }}
+        >
+          Cancelar
+        </Button>
+        <Button type="submit" loading={save.isPending}>
+          Salvar total
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Tempo de jogo (ADR-016): total somado com o detalhamento por fonte logo abaixo. */
+export function PlaytimeSection({ detail }: { detail: GameDetail }) {
+  const headingId = useId();
+  const update = useUpdateGame(detail.userGameId);
+  const entries = [...detail.playtime].sort(
+    (a, b) => ORDER.indexOf(a.source) - ORDER.indexOf(b.source),
+  );
+  const total = playtimeTotal(entries);
+  const manual = entries.find((entry) => entry.source === 'MANUAL')?.totalSeconds ?? 0;
+  const included = entries.filter((entry) => entry.included && entry.totalSeconds > 0);
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+      <h2 id={headingId} className="font-display text-xl">
+        Tempo de jogo
+      </h2>
+      <div>
+        <p className="font-display text-4xl" aria-label={`Total: ${formatDuration(total)}`}>
+          {formatDuration(total)}
+        </p>
+        {included.length > 1 && (
+          <p className="text-sm text-muted">
+            {included
+              .map(
+                (entry) => `${SOURCE_LABELS[entry.source]} ${formatDuration(entry.totalSeconds)}`,
+              )
+              .join(' · ')}
+          </p>
+        )}
+      </div>
+
+      {hasDoubleCountRisk(entries) && (
+        <p role="note" className="rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
+          Possível dupla contagem: uma loja e o seu total declarado (ou as sessões) podem estar
+          contando as mesmas horas. Se for o caso, desmarque uma das fontes. Nada é desmarcado
+          sozinho.
+        </p>
+      )}
+
+      {entries.length > 0 ? (
+        <ul aria-label="Fontes de tempo" className="flex flex-col divide-y divide-border">
+          {entries.map((entry) => (
+            <li key={entry.source} className="flex items-center justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className={entry.included ? '' : 'text-muted line-through'}>
+                  {SOURCE_LABELS[entry.source]}{' '}
+                  <span className="tabular-nums">{formatDuration(entry.totalSeconds)}</span>
+                </p>
+                <p className="text-xs text-muted">
+                  {entry.autoExcluded && !entry.included
+                    ? 'Fora do total: agrega outras lojas que já aparecem aqui.'
+                    : entry.asOf
+                      ? `Atualizado em ${formatInstantDate(entry.asOf)}`
+                      : ''}
+                </p>
+              </div>
+              {entry.source !== 'SESSIONS' && (
+                <label className="flex shrink-0 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-accent"
+                    checked={entry.included}
+                    disabled={update.isPending}
+                    onChange={() => {
+                      const next = toggleSource(
+                        entry,
+                        detail.excludedSources,
+                        detail.forcedSources,
+                      );
+                      update.mutate({
+                        changes: { excludedSources: next.excluded, forcedSources: next.forced },
+                        message: entry.included
+                          ? `${SOURCE_LABELS[entry.source]} fora do total.`
+                          : `${SOURCE_LABELS[entry.source]} no total.`,
+                      });
+                    }}
+                  />
+                  Contar no total
+                </label>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted">
+          Nenhum tempo registrado ainda. Declare um total, se quiser: não é obrigatório.
+        </p>
+      )}
+
+      <ManualTotalForm userGameId={detail.userGameId} current={manual} />
+    </section>
+  );
+}

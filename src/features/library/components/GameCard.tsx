@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import type { LibraryItem } from '../../../domain/library/library';
 import { cn } from '../../../shared/cn';
@@ -14,6 +15,8 @@ const STATUS_TONES: Record<LibraryItem['status'], string> = {
   BACKLOG: 'text-muted',
   DROPPED: 'text-muted line-through decoration-muted/60',
 };
+
+const gamePath = (item: LibraryItem) => `/biblioteca/jogo/${item.userGameId}`;
 
 function FeaturedBadge({ slot }: { slot: number }) {
   return (
@@ -57,7 +60,9 @@ export function GameCard({ item }: { item: LibraryItem }) {
   return (
     <article aria-label={item.title} className="group flex flex-col gap-2">
       <div className="relative">
-        <CoverImage title={item.title} url={item.coverUrl} />
+        <Link to={gamePath(item)} tabIndex={-1} aria-hidden="true">
+          <CoverImage title={item.title} url={item.coverUrl} />
+        </Link>
         {item.featuredSlot !== null && <FeaturedBadge slot={item.featuredSlot} />}
         {item.favorite && (
           <span
@@ -72,7 +77,9 @@ export function GameCard({ item }: { item: LibraryItem }) {
       </div>
       <div className="min-w-0">
         <h3 className="truncate font-medium" title={item.title}>
-          {item.title}
+          <Link to={gamePath(item)} className="hover:text-accent">
+            {item.title}
+          </Link>
         </h3>
         <p className={cn('truncate text-sm', STATUS_TONES[item.status])}>{statusText(item)}</p>
         {item.playtimeSeconds > 0 && (
@@ -95,7 +102,9 @@ export function GameRow({ item, platformNames }: { item: LibraryItem; platformNa
               ★
             </span>
           )}
-          {item.title}
+          <Link to={gamePath(item)} className="hover:text-accent">
+            {item.title}
+          </Link>
           {item.featuredSlot !== null && (
             <span className="ml-2 rounded-full border border-accent/60 px-2 text-xs text-accent">
               {item.featuredSlot === 1 ? 'Missão atual' : 'Destaque'}

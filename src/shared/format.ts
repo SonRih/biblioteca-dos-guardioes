@@ -27,3 +27,10 @@ export function formatLocalDate(date: string, style: 'short' | 'long' = 'short')
   const value = new Date(`${date}T00:00:00Z`);
   return (style === 'short' ? shortDate : longDate).format(value);
 }
+
+const instantDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
+
+/** Data de um instante (timestamptz) no fuso de quem está vendo. */
+export function formatInstantDate(iso: string): string {
+  return instantDate.format(new Date(iso));
+}

@@ -1,36 +1,48 @@
-import type { ReactNode } from 'react';
+import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/components/RouteGuards';
 import { AuthCallbackPage } from '../features/auth/pages/AuthCallbackPage';
-import { AccountDeletedPage } from '../features/data/AccountDeletedPage';
-import { ACCOUNT_DELETED_PATH } from '../features/data/DeleteAccountSection';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '../features/auth/pages/SignInPage';
 import { SignUpPage } from '../features/auth/pages/SignUpPage';
+import { ACCOUNT_DELETED_PATH } from '../features/data/DeleteAccountSection';
+import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
+import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
 import { AppLayout } from '../features/shell/AppLayout';
 import { APP_AREAS } from '../features/shell/navigation';
-import { OnboardingPage } from '../features/onboarding/OnboardingPage';
-import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
-import { ProfilePage } from '../features/profile/ProfilePage';
-import { SettingsPage } from '../features/settings/SettingsPage';
-import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
-import { LandingPage } from '../features/landing/LandingPage';
-import { PrivacyPage, TermsPage } from '../features/landing/LegalPages';
-import { AddGamePage } from '../features/library/AddGamePage';
-import { LibraryPage } from '../features/library/LibraryPage';
-import { HomePage } from '../features/home/HomePage';
-import { PublicProfilePage } from '../features/public-profile/PublicProfilePage';
 import { PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
+import { LazyLandingPage, PageLoading } from './LazyPages';
+
+/**
+ * Code splitting por rota: cada página vem num pedaço próprio, carregado na
+ * primeira visita. Shell, guards e páginas de entrada ficam no pacote inicial
+ * (são o caminho de quem chega).
+ */
+function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType): RouteObject['lazy'] {
+  return async () => ({ Component: pick(await load()) });
+}
 
 /** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
-const AREA_PAGES: Partial<Record<string, ReactNode>> = {
-  '/': <HomePage />,
-  '/biblioteca': <LibraryPage />,
-  '/perfil': <ProfilePage />,
-  '/configuracoes': <SettingsPage />,
+const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
+  '/': page(
+    () => import('../features/home/HomePage'),
+    (module) => module.HomePage,
+  ),
+  '/biblioteca': page(
+    () => import('../features/library/LibraryPage'),
+    (module) => module.LibraryPage,
+  ),
+  '/perfil': page(
+    () => import('../features/profile/ProfilePage'),
+    (module) => module.ProfilePage,
+  ),
+  '/configuracoes': page(
+    () => import('../features/settings/SettingsPage'),
+    (module) => module.SettingsPage,
+  ),
 };
 
 /**
@@ -40,10 +52,28 @@ const AREA_PAGES: Partial<Record<string, ReactNode>> = {
  * erro genérica, sem detalhes técnicos.
  */
 const routes: RouteObject[] = [
-  { path: '/termos', element: <TermsPage /> },
-  { path: '/privacidade', element: <PrivacyPage /> },
+  {
+    path: '/termos',
+    lazy: page(
+      () => import('../features/landing/LegalPages'),
+      (module) => module.TermsPage,
+    ),
+  },
+  {
+    path: '/privacidade',
+    lazy: page(
+      () => import('../features/landing/LegalPages'),
+      (module) => module.PrivacyPage,
+    ),
+  },
   // Perfil público: o que a RLS devolver para quem olha (ADR-018).
-  { path: '/u/:username', element: <PublicProfilePage /> },
+  {
+    path: '/u/:username',
+    lazy: page(
+      () => import('../features/public-profile/PublicProfilePage'),
+      (module) => module.PublicProfilePage,
+    ),
+  },
   {
     element: <PublicLayout />,
     children: [
@@ -58,17 +88,31 @@ const routes: RouteObject[] = [
       // Precisam funcionar com a sessão vinda do link do e-mail.
       { path: '/redefinir-senha', element: <ResetPasswordPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
-      { path: ACCOUNT_DELETED_PATH, element: <AccountDeletedPage /> },
+      {
+        path: ACCOUNT_DELETED_PATH,
+        lazy: page(
+          () => import('../features/data/AccountDeletedPage'),
+          (module) => module.AccountDeletedPage,
+        ),
+      },
     ],
   },
   {
     // Em `/`, o visitante vê a landing; quem está logado, o Início.
-    element: <RequireAuth anonymousRoot={<LandingPage />} />,
+    element: <RequireAuth anonymousRoot={<LazyLandingPage />} />,
     children: [
       // Primeiro login (doc 03): fora do shell, sem navegação.
       {
         element: <PublicLayout />,
-        children: [{ path: ONBOARDING_PATH, element: <OnboardingPage /> }],
+        children: [
+          {
+            path: ONBOARDING_PATH,
+            lazy: page(
+              () => import('../features/onboarding/OnboardingPage'),
+              (module) => module.OnboardingPage,
+            ),
+          },
+        ],
       },
       {
         element: <RequireOnboarding />,
@@ -76,13 +120,31 @@ const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              ...APP_AREAS.map((area) => ({
-                path: area.path,
-                element: AREA_PAGES[area.path] ?? (
-                  <PlaceholderPage title={area.label} description={area.description} />
+              ...APP_AREAS.map((area): RouteObject => {
+                const lazyPage = AREA_PAGES[area.path];
+                return lazyPage
+                  ? { path: area.path, lazy: lazyPage }
+                  : {
+                      path: area.path,
+                      element: (
+                        <PlaceholderPage title={area.label} description={area.description} />
+                      ),
+                    };
+              }),
+              {
+                path: '/biblioteca/adicionar',
+                lazy: page(
+                  () => import('../features/library/AddGamePage'),
+                  (module) => module.AddGamePage,
                 ),
-              })),
-              { path: '/biblioteca/adicionar', element: <AddGamePage /> },
+              },
+              {
+                path: '/biblioteca/jogo/:userGameId',
+                lazy: page(
+                  () => import('../features/game/GamePage'),
+                  (module) => module.GamePage,
+                ),
+              },
             ],
           },
         ],
@@ -92,4 +154,6 @@ const routes: RouteObject[] = [
   { path: '*', element: <NotFoundPage /> },
 ];
 
-export const appRoutes: RouteObject[] = [{ errorElement: <RouteErrorPage />, children: routes }];
+export const appRoutes: RouteObject[] = [
+  { errorElement: <RouteErrorPage />, hydrateFallbackElement: <PageLoading />, children: routes },
+];

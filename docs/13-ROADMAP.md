@@ -89,6 +89,7 @@ Busca no catálogo + cadastro manual, fusão, biblioteca com filtros, status com
 Etapas (`docs/PROMPT-FASE-4.md`):
 - **4A — adicionar jogos** ([#13](https://github.com/SonRih/biblioteca-dos-guardioes/pull/13)): busca unificada, cadastro manual, adicionar à biblioteca, `set_manual_playtime`, defaults das colunas de trigger, capas por URL externa (ADR-040).
 - **4B — biblioteca e missão atual**: grade de capas e lista, filtros na URL, contadores por status, ações rápidas (pausa com motivo, conclusão mínima, abandono com confirmação, favorito, destaque, lixeira com desfazer), "Missão atual" no Início, `pnpm seed:demo`.
+- **4C — página do jogo, tempo de jogo e fusão**: página do jogo em abas (Visão geral completa: histórico de status, nota 1–10, review, notas privadas "só você vê", modo, plataformas, visibilidade; demais abas como placeholders da Fase 5), tempo com detalhamento por fonte, aviso de dupla contagem, total manual e fontes incluídas, vínculo manual → catálogo com reversão (`revert_merge`), code splitting por rota.
 
 ## Fase 5 — Jornada
 

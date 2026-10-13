@@ -15,12 +15,15 @@ describe('guard de rota', () => {
     expect(router.state.location.search).toBe('?redirect=%2Fbiblioteca');
   });
 
-  it('enquanto a sessão carrega, mostra o carregamento e não redireciona', () => {
+  it('enquanto a sessão carrega, mostra o carregamento e não redireciona', async () => {
     const { auth } = createFakeAuth(null);
     auth.getSession.mockReturnValue(new Promise(() => undefined));
     const { router } = renderApp('/biblioteca', createFakeDependencies(auth));
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando sua sessão');
+    // Páginas carregam sob demanda (code splitting): espera o guard aparecer.
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Carregando sua sessão');
+    });
     expect(router.state.location.pathname).toBe('/biblioteca');
   });
 
