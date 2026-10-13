@@ -15,7 +15,10 @@ import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
-import { NotFoundPage, PlaceholderPage } from '../features/shell/PlaceholderPage';
+import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
+import { LandingPage } from '../features/landing/LandingPage';
+import { PrivacyPage, TermsPage } from '../features/landing/LegalPages';
+import { PlaceholderPage } from '../features/shell/PlaceholderPage';
 import { PublicLayout } from '../features/shell/PublicLayout';
 
 /** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
@@ -25,10 +28,14 @@ const AREA_PAGES: Partial<Record<string, ReactNode>> = {
 };
 
 /**
- * Rotas (ADR-023, data router). Públicas: entrar, cadastrar, recuperar e
- * redefinir senha, retorno do Auth. O resto exige sessão (guard só de UX).
+ * Rotas (ADR-023, data router). Públicas: landing (`/` para visitantes),
+ * páginas legais, entrar, cadastrar, recuperar e redefinir senha, retorno do
+ * Auth. O resto exige sessão (guard só de UX). Erros de rota caem na página de
+ * erro genérica, sem detalhes técnicos.
  */
-export const appRoutes: RouteObject[] = [
+const routes: RouteObject[] = [
+  { path: '/termos', element: <TermsPage /> },
+  { path: '/privacidade', element: <PrivacyPage /> },
   {
     element: <PublicLayout />,
     children: [
@@ -47,7 +54,8 @@ export const appRoutes: RouteObject[] = [
     ],
   },
   {
-    element: <RequireAuth />,
+    // Em `/`, o visitante vê a landing; quem está logado, o Início.
+    element: <RequireAuth anonymousRoot={<LandingPage />} />,
     children: [
       // Primeiro login (doc 03): fora do shell, sem navegação.
       {
@@ -72,3 +80,5 @@ export const appRoutes: RouteObject[] = [
   },
   { path: '*', element: <NotFoundPage /> },
 ];
+
+export const appRoutes: RouteObject[] = [{ errorElement: <RouteErrorPage />, children: routes }];

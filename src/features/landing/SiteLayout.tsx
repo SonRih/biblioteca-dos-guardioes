@@ -1,0 +1,67 @@
+import type { ReactNode } from 'react';
+import { Link, Outlet } from 'react-router';
+
+import { Logo } from '../../shared/ui/Logo';
+
+export function SiteHeader() {
+  return (
+    <header className="border-b border-border/60">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4">
+        <Link to="/" aria-label="Biblioteca dos Guardiões, página inicial">
+          <Logo />
+        </Link>
+        <nav aria-label="Conta" className="flex shrink-0 items-center gap-1 text-sm sm:gap-2">
+          <Link
+            to="/entrar"
+            className="whitespace-nowrap rounded-md px-2 py-2 text-muted sm:px-3 hover:bg-surface-raised hover:text-text"
+          >
+            Entrar
+          </Link>
+          <Link
+            to="/cadastrar"
+            className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
+          >
+            Criar conta
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-border/60">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>Biblioteca dos Guardiões — feita por quem joga, para quem joga.</p>
+        <nav aria-label="Informações legais" className="flex gap-4">
+          <Link to="/termos" className="hover:text-text">
+            Termos de uso
+          </Link>
+          <Link to="/privacidade" className="hover:text-text">
+            Privacidade
+          </Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+/** Páginas públicas do site: landing, páginas legais, 404 e erro. */
+export function SiteLayout({ children }: { children?: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-3 focus:py-2"
+      >
+        Ir para o conteúdo
+      </a>
+      <SiteHeader />
+      <main id="conteudo" className="flex-1">
+        {children ?? <Outlet />}
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 
 import { safeRedirectPath } from '../../../shared/navigation';
@@ -18,7 +19,7 @@ function FullPageLoading() {
  * Área autenticada. Só UX: quem decide o acesso aos dados é a RLS (ADR-023,
  * ADR-008). Sem sessão, leva ao login guardando o destino.
  */
-export function RequireAuth() {
+export function RequireAuth({ anonymousRoot }: { anonymousRoot?: ReactNode }) {
   const state = useSessionState();
   const location = useLocation();
 
@@ -26,6 +27,10 @@ export function RequireAuth() {
     return <FullPageLoading />;
   }
   if (state.status === 'anonymous') {
+    // A raiz pública (landing) é para visitantes: não redireciona ao login.
+    if (anonymousRoot && location.pathname === '/') {
+      return anonymousRoot;
+    }
     const redirect = `${location.pathname}${location.search}`;
     const search = redirect === '/' ? '' : `?redirect=${encodeURIComponent(redirect)}`;
     return <Navigate to={`${SIGN_IN_PATH}${search}`} replace />;

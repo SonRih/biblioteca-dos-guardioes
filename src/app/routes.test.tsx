@@ -68,9 +68,9 @@ describe('guard de rota', () => {
     });
   });
 
-  it('sair volta para o login', async () => {
+  it('sair de uma área leva ao login', async () => {
     const { auth } = createFakeAuth(SESSION_A);
-    const { router } = renderApp('/', createFakeDependencies(auth));
+    const { router } = renderApp('/biblioteca', createFakeDependencies(auth));
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: 'Sair' }));
@@ -78,6 +78,17 @@ describe('guard de rota', () => {
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/entrar');
     expect(auth.signOut).toHaveBeenCalledOnce();
+  });
+
+  it('sair estando no início mostra a landing', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const { router } = renderApp('/', createFakeDependencies(auth));
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findAllByRole('link', { name: 'Criar minha conta' })).not.toHaveLength(0);
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('rota desconhecida mostra página não encontrada', async () => {
