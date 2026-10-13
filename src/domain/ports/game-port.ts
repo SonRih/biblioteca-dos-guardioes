@@ -1,0 +1,37 @@
+import type { Visibility } from '../account/types';
+import type { GameDetail, PlaytimeSource } from '../game/types';
+import type { TrackingMode } from '../library/types';
+
+/** Campos do user_game que o próprio usuário edita direto (grants por coluna). */
+export interface GameUpdate {
+  trackingMode?: TrackingMode;
+  visibility?: Visibility;
+  /** 1–10; nulo remove a nota. */
+  rating?: number | null;
+  review?: string | null;
+  excludedSources?: PlaytimeSource[];
+  forcedSources?: PlaytimeSource[];
+}
+
+/**
+ * Página do jogo (ADR-026). Falhas são `LibraryFailure`. Escritas com regra
+ * (tempo manual, fusão) passam por RPC; ids de criação são UUID v7 do cliente.
+ */
+export interface GamePort {
+  getDetail(userGameId: string): Promise<GameDetail>;
+  update(userGameId: string, changes: GameUpdate): Promise<void>;
+  /** Cria (com `noteId`) ou atualiza a nota privada. */
+  saveNote(userGameId: string, noteId: string, body: string, exists: boolean): Promise<void>;
+  addPlatform(userGameId: string, linkId: string, platformId: string): Promise<void>;
+  /** Tira a plataforma (lixeira; devolve o lote). */
+  removePlatform(linkId: string): Promise<string>;
+  /** Total MANUAL declarado (RPC set_manual_playtime). */
+  setManualPlaytime(userGameId: string, snapshotId: string, totalSeconds: number): Promise<void>;
+  mergeIntoCatalog(
+    mergeId: string,
+    fromGameId: string,
+    toGameId: string,
+    keepUserGameId: string | null,
+  ): Promise<void>;
+  revertMerge(mergeId: string): Promise<void>;
+}

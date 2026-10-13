@@ -1,0 +1,263 @@
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+
+import type { LibraryItem } from '../../domain/library/library';
+import { cn } from '../../shared/cn';
+import { formatDuration } from '../../shared/format';
+import { Button } from '../../shared/ui/Button';
+import { CoverImage } from '../../shared/ui/CoverImage';
+import { EmptyState } from '../../shared/ui/EmptyState';
+import { Skeleton } from '../../shared/ui/Skeleton';
+import { GameActionsDialog } from '../library/components/GameActionsDialog';
+import { statusText, TRACKING_LABELS } from '../library/labels';
+import { useMyLibrary, useToggleFavorite } from '../library/use-library';
+import { MergeSection } from './components/MergeSection';
+import {
+  GameDetails,
+  PrivateNotes,
+  RatingReview,
+  StatusHistory,
+} from './components/OverviewSections';
+import { PlaytimeSection } from './components/PlaytimeSection';
+import { GAME_TABS, type GameTab } from './labels';
+import { useGameDetail } from './use-game';
+
+const PLACEHOLDERS: Record<
+  Exclude<GameTab, 'visao-geral'>,
+  { title: string; description: string }
+> = {
+  jornada: {
+    title: 'A jornada deste jogo chega em breve',
+    description: 'Sessões e momentos, com a data de cada um, ficam reunidos aqui.',
+  },
+  conclusoes: {
+    title: 'Suas conclusões vão morar aqui',
+    description: 'Cada vez que você zerou, com data, modo e quem jogou junto, inclusive replays.',
+  },
+  capturas: {
+    title: 'Capturas chegam em breve',
+    description: 'Prints e vídeos curtos da sua jornada neste jogo.',
+  },
+  conquistas: {
+    title: 'Conquistas chegam em breve',
+    description: 'As conquistas do jogo que você marcar, à mão ou importadas.',
+  },
+};
+
+function GameHeader({ item }: { item: LibraryItem }) {
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const favorite = useToggleFavorite();
+  const year = item.firstRelease.date?.slice(0, 4);
+  return (
+    <header className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface">
+      {item.bannerUrl && (
+        <img
+          src={item.bannerUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 size-full object-cover opacity-25"
+        />
+      )}
+      <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:p-6">
+        <CoverImage
+          title={item.title}
+          url={item.coverUrl}
+          eager
+          className="w-32 shrink-0 sm:w-44"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h1 className="font-display text-3xl sm:text-4xl">{item.title}</h1>
+          <p className="text-sm text-muted">
+            {[
+              year,
+              TRACKING_LABELS[item.trackingMode].label,
+              item.isManual ? 'Cadastrado por você' : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <p className="text-lg">{statusText(item)}</p>
+          <p className="text-sm text-muted">
+            {item.playtimeSeconds > 0
+              ? `${formatDuration(item.playtimeSeconds)} jogadas`
+              : 'Sem tempo registrado'}
+            {item.completionCount > 0 &&
+              ` · ${item.completionCount === 1 ? '1 conclusão' : `${String(item.completionCount)} conclusões`}`}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button
+              onClick={() => {
+                setActionsOpen(true);
+              }}
+            >
+              Mudar status e destaque
+            </Button>
+            <Button
+              variant="secondary"
+              aria-pressed={item.favorite}
+              onClick={() => {
+                favorite.mutate(item);
+              }}
+            >
+              {item.favorite ? '★ Favorito' : '☆ Favoritar'}
+            </Button>
+          </div>
+        </div>
+      </div>
+      <GameActionsDialog
+        item={item}
+        open={actionsOpen}
+        onClose={() => {
+          setActionsOpen(false);
+        }}
+      />
+    </header>
+  );
+}
+
+function Overview({ item }: { item: LibraryItem }) {
+  const detail = useGameDetail(item.userGameId);
+  if (detail.isPending) {
+    return (
+      <div aria-busy="true" aria-label="Carregando detalhes" className="grid gap-6 lg:grid-cols-2">
+        <Skeleton className="h-64" />
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+  if (detail.isError) {
+    return (
+      <EmptyState
+        title="Não foi possível carregar os detalhes"
+        description="Verifique a conexão e tente de novo."
+        action={
+          <Button variant="secondary" onClick={() => void detail.refetch()}>
+            Tentar de novo
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <div className="grid gap-10 lg:grid-cols-2">
+      <div className="flex flex-col gap-10">
+        <PlaytimeSection detail={detail.data} />
+        <StatusHistory history={detail.data.history} />
+      </div>
+      <div className="flex flex-col gap-10">
+        <RatingReview item={item} detail={detail.data} />
+        <PrivateNotes detail={detail.data} />
+        <GameDetails item={item} detail={detail.data} />
+        <MergeSection item={item} detail={detail.data} />
+      </div>
+    </div>
+  );
+}
+
+function Tabs({ active, onSelect }: { active: GameTab; onSelect: (tab: GameTab) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (delta === 0) {
+      return;
+    }
+    event.preventDefault();
+    const next = (index + delta + GAME_TABS.length) % GAME_TABS.length;
+    const tab = GAME_TABS[next];
+    if (tab) {
+      onSelect(tab.id);
+      refs.current[next]?.focus();
+    }
+  };
+  return (
+    <div
+      role="tablist"
+      aria-label="Seções do jogo"
+      className="flex gap-1 overflow-x-auto border-b border-border"
+    >
+      {GAME_TABS.map((tab, index) => (
+        <button
+          key={tab.id}
+          ref={(element) => {
+            refs.current[index] = element;
+          }}
+          id={`${id}-${tab.id}`}
+          type="button"
+          role="tab"
+          aria-selected={active === tab.id}
+          aria-controls="painel-jogo"
+          tabIndex={active === tab.id ? 0 : -1}
+          onKeyDown={(event) => {
+            onKeyDown(event, index);
+          }}
+          onClick={() => {
+            onSelect(tab.id);
+          }}
+          className={cn(
+            '-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors',
+            active === tab.id
+              ? 'border-accent text-text'
+              : 'border-transparent text-muted hover:text-text',
+          )}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Página do jogo (doc 03/17 §7): Visão geral completa; demais abas na Fase 5. */
+export function GamePage() {
+  const { userGameId = '' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const library = useMyLibrary();
+  const tab =
+    GAME_TABS.find((candidate) => candidate.id === params.get('aba'))?.id ?? 'visao-geral';
+  const item = library.data?.find((candidate) => candidate.userGameId === userGameId);
+
+  if (library.isPending) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+  if (!item) {
+    return (
+      <EmptyState
+        title="Este jogo não está na sua biblioteca"
+        description="Ele pode ter ido para a lixeira, ou o link está incompleto."
+        action={
+          <Link to="/biblioteca" className="text-accent hover:underline">
+            Voltar para a biblioteca
+          </Link>
+        }
+      />
+    );
+  }
+
+  const placeholder = tab === 'visao-geral' ? null : PLACEHOLDERS[tab];
+  return (
+    <div className="flex flex-col gap-6">
+      <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+        ← Biblioteca
+      </Link>
+      <GameHeader item={item} />
+      <Tabs
+        active={tab}
+        onSelect={(next) => {
+          setParams(next === 'visao-geral' ? {} : { aba: next }, { replace: true });
+        }}
+      />
+      <div
+        id="painel-jogo"
+        role="tabpanel"
+        aria-label={GAME_TABS.find((candidate) => candidate.id === tab)?.label}
+      >
+        {placeholder ? (
+          <EmptyState title={placeholder.title} description={placeholder.description} />
+        ) : (
+          <Overview item={item} />
+        )}
+      </div>
+    </div>
+  );
+}

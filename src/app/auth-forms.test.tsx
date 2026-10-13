@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -183,7 +183,9 @@ describe('Recuperar e redefinir senha', () => {
 
     expect(await screen.findByText('Senha atualizada.')).toBeInTheDocument();
     expect(auth.updatePassword).toHaveBeenCalledWith('novaSenha1');
-    expect(router.state.location.pathname).toBe('/');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
   });
 
   it('mostra erro quando a senha é igual à anterior', async () => {

@@ -1,0 +1,298 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import type { GameDetail } from '../domain/game/types';
+import type { LibraryItem } from '../domain/library/library';
+import { UUID_V7 } from '../shared/id';
+import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeGame, gameDetail } from '../features/testing/fake-game';
+import { createFakeLibrary, libraryItem, searchResult } from '../features/testing/fake-library';
+import { renderApp } from './test-utils';
+
+const JC3 = libraryItem({
+  userGameId: 'ug-jc3',
+  gameId: 'game-jc3',
+  title: 'Just Cause 3',
+  status: 'COMPLETED',
+  completionCount: 1,
+  playtimeSeconds: 30 * 3600,
+  rating: 8,
+});
+
+const JC3_DETAIL = gameDetail({
+  userGameId: 'ug-jc3',
+  review: 'Explosões.',
+  platforms: [{ id: 'link-steam', platformId: 'p-steam' }],
+  history: [
+    {
+      id: 'ev-2',
+      fromStatus: 'PLAYING',
+      toStatus: 'COMPLETED',
+      holdReason: null,
+      note: null,
+      occurredAt: '2026-10-05T12:00:00Z',
+      localDate: '2026-10-05',
+      datePrecision: 'DAY',
+    },
+    {
+      id: 'ev-1',
+      fromStatus: null,
+      toStatus: 'PLAYING',
+      holdReason: null,
+      note: null,
+      occurredAt: '2026-09-01T12:00:00Z',
+      localDate: '2026-09-01',
+      datePrecision: 'DAY',
+    },
+  ],
+  playtime: [
+    {
+      source: 'STEAM',
+      totalSeconds: 20 * 3600,
+      asOf: '2026-10-10T12:00:00Z',
+      included: true,
+      autoExcluded: false,
+    },
+    {
+      source: 'EPIC',
+      totalSeconds: 10 * 3600,
+      asOf: '2026-10-10T12:00:00Z',
+      included: true,
+      autoExcluded: false,
+    },
+  ],
+});
+
+function setup(
+  path = '/biblioteca/jogo/ug-jc3',
+  items: LibraryItem[] = [JC3],
+  details: Record<string, GameDetail> = { 'ug-jc3': JC3_DETAIL },
+  catalog = [searchResult()],
+) {
+  const { auth } = createFakeAuth(SESSION_A);
+  const library = createFakeLibrary(catalog, items);
+  const game = createFakeGame(details);
+  const view = renderApp(
+    path,
+    createFakeDependencies(auth, {}, { library: library.library, game: game.game }),
+  );
+  return { ...view, library, game, user: userEvent.setup() };
+}
+
+describe('página do jogo: visão geral', () => {
+  it('mostra cabeçalho, tempo com detalhamento e histórico de status', async () => {
+    setup();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Just Cause 3' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    expect(await screen.findByLabelText('Total: 30 h')).toBeInTheDocument();
+    expect(screen.getByText('Steam 20 h · Epic Games Store 10 h')).toBeInTheDocument();
+    const history = screen.getByRole('region', { name: 'Histórico de status' });
+    expect(within(history).getByText('Jogando → Concluído')).toBeInTheDocument();
+    expect(within(history).getByText('Entrou como Jogando')).toBeInTheDocument();
+  });
+
+  it('abas futuras são placeholders e a aba vai para a URL', async () => {
+    const { user, router } = setup();
+    await user.click(await screen.findByRole('tab', { name: 'Conclusões' }));
+    expect(router.state.location.search).toBe('?aba=conclusoes');
+    expect(screen.getByText('Suas conclusões vão morar aqui')).toBeInTheDocument();
+
+    // Setas trocam de aba (padrão ARIA de abas).
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Capturas' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('nota privada é marcada como "só você vê" e é guardada', async () => {
+    const { user, game } = setup();
+    const notes = await screen.findByRole('region', { name: 'Notas privadas' });
+    expect(within(notes).getByText('Só você vê')).toBeInTheDocument();
+
+    await user.type(within(notes).getByLabelText('Texto das notas privadas'), 'Save no slot 3');
+    await user.click(within(notes).getByRole('button', { name: 'Guardar nota' }));
+    expect(game.game.saveNote).toHaveBeenCalledWith(
+      'ug-jc3',
+      expect.stringMatching(UUID_V7),
+      'Save no slot 3',
+      false,
+    );
+    expect(await screen.findByText('Nota guardada. Só você vê.')).toBeInTheDocument();
+  });
+
+  it('avaliação 1–10 e review', async () => {
+    const { user, game } = setup();
+    await user.selectOptions(await screen.findByLabelText('Nota'), '10');
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 10 });
+
+    const review = await screen.findByLabelText('Review');
+    expect(review).toHaveValue('Explosões.');
+    await user.type(review, ' Muitas.');
+    await user.click(screen.getByRole('button', { name: 'Salvar review' }));
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { review: 'Explosões. Muitas.' });
+  });
+
+  it('plataformas: marcar adiciona, desmarcar manda para a lixeira', async () => {
+    const { user, game } = setup();
+    const group = await screen.findByRole('group', { name: 'Plataformas' });
+    await user.click(await within(group).findByRole('button', { name: 'Steam' }));
+    expect(game.game.removePlatform).toHaveBeenCalledWith('link-steam');
+    await user.click(within(group).getByRole('button', { name: /Epic/ }));
+    await waitFor(() => {
+      expect(game.game.addPlatform).toHaveBeenCalledWith(
+        'ug-jc3',
+        expect.stringMatching(UUID_V7),
+        'p-epic',
+      );
+    });
+  });
+});
+
+describe('página do jogo: tempo de jogo', () => {
+  it('desmarcar uma fonte tira ela do total', async () => {
+    const { user, game } = setup();
+    const sources = await screen.findByRole('list', { name: 'Fontes de tempo' });
+    const [, epic] = within(sources).getAllByLabelText('Contar no total');
+    if (!epic) {
+      throw new Error('fonte Epic não encontrada');
+    }
+    await user.click(epic);
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', {
+      excludedSources: ['EPIC'],
+      forcedSources: [],
+    });
+    expect(await screen.findByLabelText('Total: 20 h')).toBeInTheDocument();
+  });
+
+  it('avisa possível dupla contagem e edita o total manual', async () => {
+    const { user, game } = setup('/biblioteca/jogo/ug-jc3', [JC3], {
+      'ug-jc3': {
+        ...JC3_DETAIL,
+        playtime: [
+          {
+            source: 'MANUAL',
+            totalSeconds: 25 * 3600,
+            asOf: null,
+            included: true,
+            autoExcluded: false,
+          },
+          {
+            source: 'STEAM',
+            totalSeconds: 20 * 3600,
+            asOf: null,
+            included: true,
+            autoExcluded: false,
+          },
+        ],
+      },
+    });
+    expect(await screen.findByText(/Possível dupla contagem/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Editar total declarado' }));
+    expect(screen.getByLabelText('Horas')).toHaveValue('25');
+    await user.clear(screen.getByLabelText('Minutos'));
+    await user.type(screen.getByLabelText('Minutos'), '75');
+    await user.click(screen.getByRole('button', { name: 'Salvar total' }));
+    expect(await screen.findByText('Use números inteiros: horas e minutos (0–59).')).toBeVisible();
+
+    await user.clear(screen.getByLabelText('Minutos'));
+    await user.clear(screen.getByLabelText('Horas'));
+    await user.type(screen.getByLabelText('Horas'), '30');
+    await user.click(screen.getByRole('button', { name: 'Salvar total' }));
+    expect(game.game.setManualPlaytime).toHaveBeenCalledWith(
+      'ug-jc3',
+      expect.stringMatching(UUID_V7),
+      108000,
+    );
+  });
+});
+
+describe('página do jogo: vínculo com o catálogo', () => {
+  const MANUAL = libraryItem({
+    userGameId: 'ug-sos',
+    gameId: 'game-sos-manual',
+    title: 'SOS OPS!',
+    isManual: true,
+  });
+
+  it('jogo manual pode ser vinculado com confirmação explícita', async () => {
+    const { user, game } = setup('/biblioteca/jogo/ug-sos', [MANUAL], {}, [
+      searchResult({ id: 'game-sos', title: 'SOS OPS!' }),
+      searchResult({ id: 'game-sos-manual', title: 'SOS OPS!', isManual: true }),
+    ]);
+    await user.type(await screen.findByLabelText('Buscar no catálogo'), 'sos');
+    const results = await screen.findByRole('list', { name: 'Jogos do catálogo' });
+    expect(within(results).getAllByRole('listitem')).toHaveLength(1);
+    await user.click(within(results).getByRole('button', { name: 'Vincular a SOS OPS!' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Vincular a SOS OPS!?' });
+    expect(game.game.mergeIntoCatalog).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Vincular' }));
+    expect(game.game.mergeIntoCatalog).toHaveBeenCalledWith(
+      expect.stringMatching(UUID_V7),
+      'game-sos-manual',
+      'game-sos',
+      null,
+    );
+  });
+
+  it('com os dois na biblioteca, pergunta qual registro continua', async () => {
+    const { user, game, router } = setup('/biblioteca/jogo/ug-sos', [MANUAL], {}, [
+      searchResult({ id: 'game-sos', title: 'SOS OPS!', userGameId: 'ug-sos-catalogo' }),
+    ]);
+    await user.type(await screen.findByLabelText('Buscar no catálogo'), 'sos');
+    await user.click(await screen.findByRole('button', { name: 'Vincular a SOS OPS!' }));
+    await user.click(screen.getByRole('radio', { name: 'O que já é do catálogo' }));
+    await user.click(screen.getByRole('button', { name: 'Vincular' }));
+    expect(game.game.mergeIntoCatalog).toHaveBeenCalledWith(
+      expect.stringMatching(UUID_V7),
+      'game-sos-manual',
+      'game-sos',
+      'ug-sos-catalogo',
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/biblioteca/jogo/ug-sos-catalogo');
+    });
+  });
+
+  it('vínculo ativo pode ser desfeito', async () => {
+    const { user, game } = setup('/biblioteca/jogo/ug-jc3', [JC3], {
+      'ug-jc3': {
+        ...JC3_DETAIL,
+        merges: [
+          {
+            id: 'merge-1',
+            fromGameId: 'game-jc3-manual',
+            fromTitle: 'just cause 3 (manual)',
+            toGameId: 'game-jc3',
+            mergedAt: '2026-10-08T12:00:00Z',
+            revertedAt: null,
+          },
+        ],
+      },
+    });
+    expect(await screen.findByText(/a partir de “just cause 3 \(manual\)”/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Desfazer vínculo…' }));
+    await user.click(screen.getByRole('button', { name: 'Sim, desfazer' }));
+    expect(game.game.revertMerge).toHaveBeenCalledWith('merge-1');
+    expect(await screen.findByText('Vínculo desfeito. O jogo manual voltou.')).toBeInTheDocument();
+  });
+});
+
+describe('página do jogo: navegação', () => {
+  it('o cartão da biblioteca leva à página do jogo', async () => {
+    const { user, router } = setup('/biblioteca');
+    await user.click(await screen.findByRole('link', { name: 'Just Cause 3' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/biblioteca/jogo/ug-jc3');
+    });
+  });
+
+  it('jogo que não está na biblioteca', async () => {
+    setup('/biblioteca/jogo/outro');
+    expect(await screen.findByText('Este jogo não está na sua biblioteca')).toBeInTheDocument();
+  });
+});

@@ -31,7 +31,11 @@ function MainMission({ item }: { item: LibraryItem }) {
         />
         <div className="flex flex-col gap-2">
           <p className="text-sm uppercase tracking-widest text-accent">Jogo principal</p>
-          <h3 className="font-display text-3xl sm:text-4xl">{item.title}</h3>
+          <h3 className="font-display text-3xl sm:text-4xl">
+            <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
+              {item.title}
+            </Link>
+          </h3>
           <p className="text-lg">{statusText(item)}</p>
           <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <div>
@@ -62,7 +66,11 @@ function SecondaryMission({ item }: { item: LibraryItem }) {
     <li className="flex items-center gap-4 rounded-xl border border-border bg-surface p-3">
       <CoverImage title={item.title} url={item.coverUrl} className="w-14 shrink-0" />
       <div className="min-w-0">
-        <p className="truncate font-medium">{item.title}</p>
+        <p className="truncate font-medium">
+          <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
+            {item.title}
+          </Link>
+        </p>
         <p className="truncate text-sm text-muted">{statusText(item)}</p>
         {item.playtimeSeconds > 0 && (
           <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)}</p>

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { capture, readyUser, signIn } from './helpers';
+import { capture, readyUser, seedCatalogGame, signIn } from './helpers';
 
 /**
  * Núcleo da biblioteca ponta a ponta contra o Supabase local:
@@ -73,4 +73,59 @@ test('jogo manual: biblioteca, missão atual, pausa e conclusão', async ({ page
   });
 
   expect(errors).toEqual([]);
+});
+
+/**
+ * Página do jogo contra o banco de verdade: total manual, nota privada,
+ * vínculo do jogo manual ao catálogo e reversão.
+ */
+test('página do jogo: tempo, nota privada e vínculo com o catálogo', async ({ page }, testInfo) => {
+  const user = await readyUser(testInfo.project.name === 'mobile' ? 'jogm' : 'jogd');
+  const title = `Expedição ${user.username.slice(-4)}`;
+  await seedCatalogGame(title);
+
+  await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await page.goto('/biblioteca/adicionar');
+  await page.getByLabel('Buscar jogo').fill('nao existe zzz');
+  await page.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }).click();
+  await page.getByLabel('Título').fill(`${title} (manual)`);
+  await page.getByRole('button', { name: 'Cadastrar e adicionar' }).click();
+  await page.getByRole('link', { name: `${title} (manual)` }).click();
+  await expect(page.getByRole('heading', { level: 1, name: `${title} (manual)` })).toBeVisible();
+  await expect(page.getByText('Cadastrado por você')).toBeVisible();
+
+  await test.step('declarar o total jogado', async () => {
+    await page.getByRole('button', { name: 'Declarar total jogado' }).click();
+    await page.getByLabel('Horas').fill('12');
+    await page.getByRole('button', { name: 'Salvar total' }).click();
+    await expect(page.getByLabel('Total: 12 h')).toBeVisible();
+  });
+
+  await test.step('nota privada', async () => {
+    const notes = page.getByRole('region', { name: 'Notas privadas' });
+    await expect(notes.getByText('Só você vê')).toBeVisible();
+    await notes.getByLabel('Texto das notas privadas').fill('Combinei de terminar com o Leo.');
+    await notes.getByRole('button', { name: 'Guardar nota' }).click();
+    await expect(page.getByText('Nota guardada. Só você vê.')).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole('region', { name: 'Notas privadas' }).getByLabel('Texto das notas privadas'),
+    ).toHaveValue('Combinei de terminar com o Leo.');
+    await capture(page, testInfo, '21-pagina-do-jogo');
+  });
+
+  await test.step('vincular ao catálogo e desfazer', async () => {
+    await page.getByLabel('Buscar no catálogo').fill(title);
+    await page.getByRole('button', { name: `Vincular a ${title}` }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Vincular' }).click();
+    await expect(page.getByText('Jogo vinculado ao catálogo.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByLabel('Total: 12 h')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Desfazer vínculo…' }).click();
+    await page.getByRole('button', { name: 'Sim, desfazer' }).click();
+    await expect(page.getByText('Vínculo desfeito. O jogo manual voltou.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: `${title} (manual)` })).toBeVisible();
+  });
 });

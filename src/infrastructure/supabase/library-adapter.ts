@@ -22,10 +22,15 @@ export function toLibraryFailure(error: unknown): LibraryFailure {
   if (code === '23514' || code === '22023' || code === '22P02') {
     return new LibraryFailure('invalid_input');
   }
+  if (code === 'P0001') {
+    return new LibraryFailure('rejected');
+  }
   return new LibraryFailure('unknown');
 }
 
-async function run<R extends { error: unknown }>(operation: () => PromiseLike<R>): Promise<R> {
+export async function run<R extends { error: unknown }>(
+  operation: () => PromiseLike<R>,
+): Promise<R> {
   let result: R;
   try {
     result = await operation();

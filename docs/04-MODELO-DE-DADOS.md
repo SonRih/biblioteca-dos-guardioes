@@ -375,7 +375,9 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 
 ### `game_merges`
 
-`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`; o dono lê as próprias fusões.
+`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL · `kept_previous_game_id` → `games` **SET NULL** (game_id do mantido antes da fusão; Fase 4C) · `discard_batch_id` uuid NULL (lote da lixeira do descartado; Fase 4C). Escrita só por `merge_game`/`revert_merge`; o dono lê as próprias fusões.
+
+`private.game_merge_moves` (Fase 4C): `merge_id` → `game_merges` **CASCADE** · `table_name` · `row_id` (PK composta). Quais linhas a fusão moveu do descartado para o mantido — só ids, sem conteúdo; sem acesso de clientes.
 
 ### Fase 4A — adicionar jogos
 
@@ -410,7 +412,11 @@ Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só par
 | `restore_trash(lote)` → linhas restauradas | restaurar de novo devolve 0 | Só até 30 dias. Filho não volta com o pai na lixeira. Conflito com jogo readicionado → `23505`. |
 | `merge_game(merge_id, from_game, to_game, keep_user_game?)` | `merge_id` | `from` = jogo manual próprio, ainda não fundido; `to` = catálogo, não fundido. Reaponta o `user_game`; a jornada não se move. Se o usuário tiver os dois jogos, `keep_user_game` é obrigatório e os registros do descartado vão para o mantido. Eventos [E] mudam só `user_game_id`, sob a flag local `app.merge_reassign`, ligada e desligada dentro da RPC (exceção auditada, ADR-011). O descartado vai para a lixeira. Em conflitos de unicidade, o mantido prevalece: plataforma duplicada e snapshot da mesma fonte e dia ficam com o descartado; a nota privada do descartado é anexada à do mantido. Registra `game_merges`. |
 
-**Pendências registradas:** reversão de fusão (`reverted_at`) e expurgo físico após 30 dias (inclui apagar objetos pelo Storage API) ficam para a fase que os usa (Conta/Fase 2 para o job de expurgo; Fase 4 para a UI de fusão).
+| `revert_merge(merge_id)` (Fase 4C) | fusão já desfeita devolve a linha | Só o dono (`P0002` para outros). O jogo manual deixa de estar fundido; o mantido volta ao `kept_previous_game_id`; havendo descartado, as linhas registradas em `private.game_merge_moves` voltam para ele (eventos [E] sob `app.merge_reassign`) e o lote dele sai da lixeira via `restore_trash` — depois de 30 dias recusa com `P0001`, sem efeito parcial. Texto de nota anexado ao mantido continua lá (era cópia; a nota original volta com o descartado). Marca `reverted_at`; a fusão pode ser refeita com outro `merge_id`. |
+
+**Fusão é decisão do usuário sobre o próprio jogo manual** (doc 06 §3, ADR-011 item 5): não exige o papel `CURATOR`, porque não altera dados globais do catálogo — só o jogo manual do próprio usuário e os registros dele. A curadoria do catálogo (R8) continua sendo da service role/curador.
+
+**Pendências registradas:** expurgo físico após 30 dias (inclui apagar objetos pelo Storage API) — feito na Fase 2C; reversão de fusão — feita na Fase 4C.
 
 ### Storage (Etapa 1C)
 

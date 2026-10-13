@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { PublicProfile } from '../domain/profile/types';
@@ -83,7 +83,9 @@ describe('perfil público', () => {
       createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
     );
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Pré-visualização');
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Pré-visualização');
+    });
     expect(
       await screen.findByText('Visitantes sem conta não veem este perfil: ele não está público.'),
     ).toBeInTheDocument();

@@ -154,3 +154,15 @@ export async function signIn(page: Page, user: { email: string; password: string
   await page.getByLabel('Senha').fill(user.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
+
+/** Jogo do catálogo criado pela curadoria (service role), para testar o vínculo. */
+export async function seedCatalogGame(title: string): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const { error } = await admin
+    .from('games')
+    .insert({ title, first_release_on: '2024-01-01', first_release_precision: 'YEAR' });
+  if (error) {
+    throw new Error('falha ao criar o jogo do catálogo');
+  }
+}

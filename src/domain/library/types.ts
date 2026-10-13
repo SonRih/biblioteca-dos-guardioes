@@ -78,8 +78,9 @@ export interface AddToLibraryInput {
   completion: PartialDate | null;
 }
 
+/** `rejected`: regra de negócio recusou (ex.: prazo da lixeira expirou). */
 export type LibraryErrorCode =
-  'not_found' | 'already_in_library' | 'invalid_input' | 'network' | 'unknown';
+  'not_found' | 'already_in_library' | 'invalid_input' | 'rejected' | 'network' | 'unknown';
 
 export class LibraryFailure extends Error {
   readonly code: LibraryErrorCode;
