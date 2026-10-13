@@ -298,7 +298,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `as_of` | timestamptz NOT NULL | |
 | `as_of_date` | date NOT NULL | gerada (UTC) |
 
-`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado). O cliente só insere `source = MANUAL`; as demais fontes são do servidor. **Correção no mesmo dia (decisão aprovada em 2026-10-12, implementação na Fase 4):** com um snapshot por dia e eventos imutáveis, um total `MANUAL` digitado errado não pode ser corrigido por INSERT no mesmo dia. A correção será feita pela RPC `set_manual_playtime`: se já existir snapshot `MANUAL` do `user_game` naquela `as_of_date`, ela o substitui como **exceção explícita e auditada** à imutabilidade [E], no mesmo molde da fusão (flag local da transação, só dentro da RPC). A unicidade diária continua, e o cliente segue sem UPDATE/DELETE em `playtime_snapshots`. A forma da auditoria (o que fica registrado da versão substituída) é definida junto com a RPC.
+`UNIQUE(user_game_id, source, as_of_date)`. A fase de Integrações adiciona `integration_account_id` → `integration_accounts` **SET NULL**. O snapshot `MANUAL` é corrigido inserindo um novo (histórico preservado). O cliente só insere `source = MANUAL`; as demais fontes são do servidor. **Correção no mesmo dia (decisão aprovada em 2026-10-12, implementada na Fase 4A: ver "Fase 4A" abaixo):** com um snapshot por dia e eventos imutáveis, um total `MANUAL` digitado errado não pode ser corrigido por INSERT no mesmo dia. A correção será feita pela RPC `set_manual_playtime`: se já existir snapshot `MANUAL` do `user_game` naquela `as_of_date`, ela o substitui como **exceção explícita e auditada** à imutabilidade [E], no mesmo molde da fusão (flag local da transação, só dentro da RPC). A unicidade diária continua, e o cliente segue sem UPDATE/DELETE em `playtime_snapshots`. A forma da auditoria (o que fica registrado da versão substituída) é definida junto com a RPC.
 
 ### `game_completions` [S]
 
@@ -376,6 +376,20 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 ### `game_merges`
 
 `id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL. Escrita só por `merge_game`; o dono lê as próprias fusões.
+
+### Fase 4A — adicionar jogos
+
+- **Defaults das colunas preenchidas por trigger** (tipos de INSERT opcionais; o trigger continua a autoridade):
+  - `server_seq default 0` em todas as tabelas [S]/[E] e em `user_settings`;
+  - `captures.storage_path default ''`;
+  - `visibility default private.default_visibility(auth.uid(), '<tipo>')` em `user_games`, `game_completions`, `game_moments` e `captures`. Sem sessão (ex.: service role), o padrão é `PRIVATE`, o mais restritivo.
+- **`search_games(query, limit ≤ 50)`** (invoker, RLS de `games`): título normalizado (`like` com índice trigram ou `word_similarity > 0.45`), sem jogos fundidos. Traz `user_game_id` quando o jogo já está na biblioteca e `related` (remake/remaster/edição…) para agrupar.
+- **`create_manual_game(game_id, …, genre_ids[], platform_ids[], primary_genre_id)`** (invoker): jogo manual com gêneros e plataformas numa transação, idempotente pelo id.
+- **`add_to_library(user_game_id, game_id, status, hold_reason, tracking_mode, platform_ids[], visibility, completion_id, completed_on, completed_precision)`** (invoker): status inicial declarado, plataformas e, se `COMPLETED`, a conclusão mínima (data pode ser `UNKNOWN`) na mesma transação. Idempotente pelo id do `user_game`.
+- **`set_manual_playtime(user_game_id, snapshot_id, total_seconds)`** (definer, só `authenticated`): declara o total `MANUAL`.
+  - No mesmo dia (UTC), **substitui** o snapshot do dia sob a flag local `app.manual_playtime_correction` (só `total_seconds`/`as_of` de uma linha `MANUAL`) e grava a correção em **`playtime_snapshot_corrections`** (`snapshot_id`, `previous_total_seconds`, `new_total_seconds`, `corrected_at`; só o dono lê; está no registro de dados pessoais).
+  - Em outro dia, cria um snapshot novo (histórico).
+  - Idempotente pelo id do snapshot; total entre 0 e 100 mil horas.
 
 ### RPCs da Fase 1 (Etapa 1C)
 

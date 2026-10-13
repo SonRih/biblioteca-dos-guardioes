@@ -5,6 +5,7 @@ import type { AuthPort } from '../../domain/ports/auth-port';
 import type { AppDependencies } from '../core/dependencies-context';
 import { createFakeAccount } from './fake-account';
 import { createFakeData } from './fake-data';
+import { createFakeLibrary } from './fake-library';
 import { createFakePublicProfiles } from './fake-public-profile';
 
 type Listener = (event: AuthEvent, session: AuthSession | null) => void;
@@ -61,7 +62,9 @@ export function createFakeAuth(initial: AuthSession | null = null) {
 export function createFakeDependencies(
   auth: AuthPort,
   overrides: Partial<AppDependencies['features']> = {},
-  extras: Partial<Pick<AppDependencies, 'account' | 'media' | 'data' | 'publicProfile'>> = {},
+  extras: Partial<
+    Pick<AppDependencies, 'account' | 'media' | 'data' | 'publicProfile' | 'library'>
+  > = {},
 ): AppDependencies {
   return {
     auth,
@@ -69,6 +72,7 @@ export function createFakeDependencies(
     account: extras.account ?? createFakeAccount().account,
     data: extras.data ?? createFakeData().data,
     publicProfile: extras.publicProfile ?? createFakePublicProfiles().port,
+    library: extras.library ?? createFakeLibrary().library,
     media: extras.media ?? { cropAvatar: (file) => Promise.resolve(file) },
     features: { googleAuth: false, ...overrides },
   };

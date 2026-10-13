@@ -58,7 +58,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 - **Cabeçalho (`vercel.json`):** base estrita igual em todos os ambientes:
   - `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `object-src 'none'`;
   - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`;
-  - conexões e imagens só em `*.supabase.co`.
+  - conexões só em `*.supabase.co`; imagens de qualquer `https:` (capas por URL externa, ADR-040).
 - **Meta no build:** o Vite injeta no `index.html` uma segunda CSP com a URL **exata** do Supabase do ambiente (`VITE_SUPABASE_URL`). O navegador aplica as duas, então vale a mais restrita: só o projeto daquele ambiente.
 - **Ao adicionar uma origem** (ex.: capas do IGDB na Fase 11), atualize as duas: o `vercel.json` e `buildCsp` em `vite.config.ts`. O teste `tests/site/vercel-json.test.ts` acusa diretivas fora do esperado.
 - **Ao publicar,** confira os cabeçalhos com `curl -I https://<domínio>` e o console do navegador (nenhum bloqueio de CSP).
