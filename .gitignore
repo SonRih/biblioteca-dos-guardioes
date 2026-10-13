@@ -47,3 +47,7 @@ desktop.ini
 # Ferramentas locais
 .claude/settings.local.json
 .eslintcache
+
+# Playwright
+playwright-report/
+test-results/

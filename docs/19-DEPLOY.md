@@ -1,0 +1,76 @@
+# 19 — Deploy (staging e produção)
+
+> Preparado na Fase 3C. **Nada disto foi executado:** todo passo em nuvem é do dono do produto (ADR-024).
+> Ambientes: local (Docker + Supabase CLI), **staging** (projeto Supabase existente + preview da Vercel) e **produção** (projeto Supabase próprio + domínio da Vercel). Todos em PostgreSQL 17 (ADR-020).
+
+## 0. Antes de tudo (bloqueios do dono)
+
+- [ ] **Rotacionar** a secret key do Supabase e o Client Secret do Google do projeto existente (pendente desde a Fase 0; doc 05).
+- [ ] **Revisão jurídica** dos rascunhos `/termos` e `/privacidade` e definição do canal de contato (antes de abrir para outras pessoas).
+- [ ] **SMTP próprio** (o SMTP padrão do Supabase serve só para testes e tem limite muito baixo).
+
+## 1. Supabase (staging e, depois, produção)
+
+Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
+
+1. `supabase login` e `supabase link --project-ref <ref>`.
+2. **Migrations:** `supabase db push`. Aplica `supabase/migrations` em ordem: tabelas, RLS, RPCs, buckets (`captures`, `avatars`, `exports`), `pg_cron`/`pg_net` e o job `purge-trash-daily`. Migrations são imutáveis; correções viram migration nova.
+3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
+4. **Secrets das funções:**
+   ```bash
+   supabase secrets set PURGE_TRASH_SECRET=$(openssl rand -hex 32) \
+     APP_ORIGINS=https://<domínio-do-app>[,https://<preview>.vercel.app]
+   ```
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` já vêm do próprio Supabase.
+5. **Agendamento do expurgo** (doc 05, ADR-039), no SQL Editor:
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/purge-trash', 'purge_trash_url');
+   select vault.create_secret('<o mesmo PURGE_TRASH_SECRET>', 'purge_trash_secret');
+   select * from cron.job where jobname = 'purge-trash-daily';   -- deve existir
+   ```
+   No dia seguinte, confira `net._http_response` (status 200).
+6. **Auth** (Painel → Authentication, ou `supabase config push` revisando o diff antes):
+   - **Site URL:** a URL do app no ambiente.
+   - **Redirect URLs:** só as do ambiente, por exemplo `https://<domínio>/**` (e, em staging, `https://<projeto>-*.vercel.app/**` se usar previews). Nunca `localhost` em produção.
+   - Senha com mínimo de 8 e "letters + digits"; confirmação de e-mail **ligada**; troca de senha segura **ligada** (como no `config.toml`, doc 05).
+   - **Templates de e-mail:** copiar `supabase/templates/confirmation.html` e `recovery.html`, com os assuntos do `config.toml`.
+   - **SMTP:** host, porta, usuário e senha do provedor; remetente do domínio do app (SPF/DKIM configurados). Revisar o rate limit de e-mails depois de ligar o SMTP.
+   - **Google:** Authentication → Providers → Google com o Client ID/Secret rotacionados. No Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback` e tela de consentimento com o nome "Biblioteca dos Guardiões".
+7. **Backups:** confirmar o plano de backup/PITR do projeto. Backups retêm dados até expirarem (ADR-019, política de privacidade).
+
+## 2. Vercel
+
+1. Importar o repositório GitHub (privado). Framework: **Vite**. O `vercel.json` define build (`pnpm build`), saída (`dist`), rewrites da SPA e cabeçalhos de segurança.
+2. **Variáveis de ambiente** (Settings → Environment Variables), por ambiente:
+
+   | Variável | Preview (staging) | Production |
+   |---|---|---|
+   | `VITE_SUPABASE_URL` | `https://<ref-staging>.supabase.co` | `https://<ref-prod>.supabase.co` |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | publishable key do staging | publishable key de produção |
+   | `VITE_AUTH_GOOGLE_ENABLED` | `true` quando o Google estiver configurado | idem |
+
+   **Nunca** a secret key ou a service role na Vercel. A composição do app recusa essas chaves (ADR-030).
+3. **Domínio:** apontar o domínio próprio para a Vercel. O HSTS do `vercel.json` usa `includeSubDomains; preload`; só peça inclusão na lista de preload depois de confirmar que todos os subdomínios servem HTTPS.
+4. **Previews por PR:** usam as variáveis de Preview (staging), nunca segredos de produção.
+
+### CSP
+
+- **Cabeçalho (`vercel.json`):** base estrita igual em todos os ambientes:
+  - `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `object-src 'none'`;
+  - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`;
+  - conexões e imagens só em `*.supabase.co`.
+- **Meta no build:** o Vite injeta no `index.html` uma segunda CSP com a URL **exata** do Supabase do ambiente (`VITE_SUPABASE_URL`). O navegador aplica as duas, então vale a mais restrita: só o projeto daquele ambiente.
+- **Ao adicionar uma origem** (ex.: capas do IGDB na Fase 11), atualize as duas: o `vercel.json` e `buildCsp` em `vite.config.ts`. O teste `tests/site/vercel-json.test.ts` acusa diretivas fora do esperado.
+- **Ao publicar,** confira os cabeçalhos com `curl -I https://<domínio>` e o console do navegador (nenhum bloqueio de CSP).
+
+## 3. Ordem sugerida do primeiro deploy
+
+1. Staging: passos 1.1–1.7 no projeto existente (depois da rotação de segredos).
+2. Vercel com as variáveis de Preview → abrir um preview e testar cadastro, e-mail, onboarding, perfil público, exportação e exclusão de conta.
+3. Produção: projeto Supabase novo, repetir 1.1–1.7; variáveis de Production; domínio.
+4. Checklist de abertura: termos/privacidade revisados, SMTP, Google, expurgo agendado, backups, e um teste de exclusão de conta de ponta a ponta no ambiente.
+
+## 4. CI e ambientes
+
+- O CI (GitHub Actions) testa só o Supabase **local**: pgTAP, Edge Functions e E2E com Playwright contra o build com CSP. Ele não tem nenhum segredo de nuvem.
+- Deploy automático de migrations/funções a partir do CI não está configurado. Quando for, exige ADR (segredos de deploy no GitHub, ambientes protegidos e aprovação manual para produção).

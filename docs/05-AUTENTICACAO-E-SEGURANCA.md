@@ -81,7 +81,7 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 | Tokens de integração vazados | sequestro de contas externas | Vault; `integration_credentials` sem grants; nunca em logs | Edge + banco | pgTAP: cliente não lê |
 | Upload malicioso | XSS, abuso | JPEG/PNG/WebP; tamanho máximo; caminho `{user_id}/…`; nome gerado; sem SVG | Storage policies + Edge | testes de política |
 | XSS em textos e URLs | sequestro de sessão | **texto puro** no MVP; escape do React; URLs só `https`; CSP | front + headers | Vitest com payloads |
-| CSP fraca | amplia XSS | `script-src 'self'`; `img-src` com domínios permitidos; `connect-src` Supabase | `vercel.json` | verificação em preview |
+| CSP fraca | amplia XSS | `script-src 'self'`; `img-src` com domínios permitidos; `connect-src` Supabase; cabeçalho estrito em `vercel.json` + meta no build com a URL exata do Supabase do ambiente (doc 19) | `vercel.json` + `vite.config.ts` | `tests/site/vercel-json.test.ts`; E2E Playwright contra o build com CSP; verificação em preview |
 | CSRF | baixo (JWT em header) | manter SPA com Bearer; reavaliar se adotar cookies/SSR | arquitetura | revisão |
 | Enumeração de perfis | privacidade | cartão mínimo só para autenticados; erros genéricos; sem e-mail em `profiles` | views | pgTAP anon |
 | Abuso (spam, consultas pesadas) | DoS, fraude | rate limit do Auth; throttles em RPCs/Edge; `statement_timeout`; intervalo máximo nas estatísticas | banco/Edge | testes de limite |
