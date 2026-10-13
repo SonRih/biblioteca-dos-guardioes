@@ -1,6 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import { LibraryFailure, type RelatedGame } from '../../domain/library/types';
+import type { LibraryItem } from '../../domain/library/library';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { AppSupabaseClient } from './client';
 
@@ -103,6 +104,83 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
         throw new LibraryFailure('unknown');
       }
       return data.id;
+    },
+
+    async listMyLibrary() {
+      const { data } = await run(() => client.rpc('my_library'));
+      return (data ?? []).map((row): LibraryItem => ({
+        userGameId: row.user_game_id,
+        gameId: row.game_id,
+        title: row.title,
+        coverUrl: row.cover_url,
+        bannerUrl: row.banner_url,
+        firstRelease: { date: row.first_release_on, precision: row.first_release_precision },
+        isManual: row.is_manual,
+        status: row.status,
+        holdReason: row.hold_reason,
+        statusNote: row.status_note,
+        statusChangedAt: row.status_changed_at,
+        trackingMode: row.tracking_mode,
+        featuredSlot: row.featured_slot,
+        favorite: row.favorite,
+        rating: row.rating,
+        visibility: row.visibility,
+        platformIds: row.platform_ids,
+        genreIds: row.genre_ids,
+        completionCount: row.completion_count,
+        playtimeSeconds: row.playtime_seconds,
+        lastSessionOn: row.last_session_on,
+        lastActivityAt: row.last_activity_at,
+        createdAt: row.created_at,
+      }));
+    },
+
+    async setStatus(userGameId, eventId, status, holdReason) {
+      await run(() =>
+        client.rpc('set_status', {
+          p_user_game_id: userGameId,
+          p_status: status,
+          p_event_id: eventId,
+          p_hold_reason: holdReason ?? undefined,
+        }),
+      );
+    },
+
+    async completeGame(userGameId, completionId, completedOn) {
+      await run(() =>
+        client.rpc('complete_game', {
+          p_user_game_id: userGameId,
+          p_completion_id: completionId,
+          p_date_precision: completedOn.precision,
+          p_completed_on: completedOn.date ?? undefined,
+        }),
+      );
+    },
+
+    async setFavorite(userGameId, favorite) {
+      await run(() => client.from('user_games').update({ favorite }).eq('id', userGameId));
+    },
+
+    async setFeatured(userGameId, slot) {
+      // Sem p_slot (padrão nulo) o jogo sai dos destaques.
+      await run(() =>
+        client.rpc(
+          'set_featured',
+          slot === null
+            ? { p_user_game_id: userGameId }
+            : { p_user_game_id: userGameId, p_slot: slot },
+        ),
+      );
+    },
+
+    async trash(userGameId) {
+      const { data } = await run(() =>
+        client.rpc('trash_item', { p_entity: 'user_game', p_id: userGameId }),
+      );
+      if (!data) {
+        throw new LibraryFailure('unknown');
+      }
+      return data;
     },
   };
 }

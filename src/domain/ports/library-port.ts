@@ -1,9 +1,13 @@
+import type { LibraryItem } from '../library/library';
 import type {
   AddToLibraryInput,
   GameSearchResult,
   Genre,
   ManualGameInput,
+  HoldReason,
+  PartialDate,
   Platform,
+  UserGameStatus,
 } from '../library/types';
 
 /**
@@ -21,4 +25,19 @@ export interface LibraryPort {
     completionId: string | null,
     input: AddToLibraryInput,
   ): Promise<string>;
+  listMyLibrary(): Promise<LibraryItem[]>;
+  /** Muda o status declarado (RPC set_status; `eventId` = idempotência). */
+  setStatus(
+    userGameId: string,
+    eventId: string,
+    status: UserGameStatus,
+    holdReason: HoldReason | null,
+  ): Promise<void>;
+  /** Registra uma conclusão e marca COMPLETED (RPC complete_game). */
+  completeGame(userGameId: string, completionId: string, completedOn: PartialDate): Promise<void>;
+  setFavorite(userGameId: string, favorite: boolean): Promise<void>;
+  /** `slot` 1 = jogo principal; 2–4 = secundários; nulo remove. */
+  setFeatured(userGameId: string, slot: number | null): Promise<void>;
+  /** Move para a lixeira (30 dias) e devolve o lote para desfazer. */
+  trash(userGameId: string): Promise<string>;
 }

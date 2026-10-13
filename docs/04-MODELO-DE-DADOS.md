@@ -391,6 +391,13 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
   - Em outro dia, cria um snapshot novo (histórico).
   - Idempotente pelo id do snapshot; total entre 0 e 100 mil horas.
 
+### Fase 4B — biblioteca
+
+- **`my_library()`** (invoker, RLS): a biblioteca ativa do usuário numa consulta — dados do jogo, status/motivo, `tracking_mode`, destaque, favorito, nota, plataformas e gêneros (ids), nº de conclusões ativas, **tempo total** (política da ADR-016), última sessão e última atividade. Filtros e ordenação ficam no cliente (bibliotecas pessoais têm centenas de itens; revisitar com paginação se as medições pedirem).
+- **`playtime_breakdown(user_game_ids[])`** (invoker): tempo por fonte — o snapshot mais recente de cada fonte, com `included` e `auto_excluded` (agregadora PLAYNITE fora quando há fonte específica, salvo `forced_playtime_sources`; `excluded_playtime_sources` do usuário), mais a linha `SESSIONS` (Σ sessões). Derivado, nunca armazenado.
+- **`set_featured(user_game_id, slot = null)`** (invoker): `featured_slot` 1 = jogo principal ("Missão atual"), 2–4 = secundários; quem ocupava a posição sai dela na mesma transação; sem `slot`, o jogo sai dos destaques. Jogo inexistente, de outro usuário ou na lixeira → `P0002`.
+- Status, conclusão e lixeira continuam pelas RPCs da Fase 1 (`set_status`, `complete_game`, `trash_item`), com chave de idempotência UUID v7 gerada no cliente.
+
 ### RPCs da Fase 1 (Etapa 1C)
 
 Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só para `authenticated`. Checam `auth.uid()` e só tocam dados do próprio usuário. Item inexistente, de outro usuário ou na lixeira recebe a mesma resposta (`P0002`), sem revelar que existe. Chave de idempotência reaproveitada por outro usuário ou em outra mutação → `23505`.

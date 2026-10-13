@@ -1691,6 +1691,48 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      my_library: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          added_on: string;
+          banner_url: string;
+          completion_count: number;
+          cover_url: string;
+          created_at: string;
+          favorite: boolean;
+          featured_slot: number;
+          first_release_on: string;
+          first_release_precision: Database['public']['Enums']['date_precision'];
+          game_id: string;
+          genre_ids: string[];
+          hold_reason: Database['public']['Enums']['hold_reason'];
+          is_manual: boolean;
+          last_activity_at: string;
+          last_session_on: string;
+          platform_ids: string[];
+          playtime_seconds: number;
+          progress_percent: number;
+          rating: number;
+          status: Database['public']['Enums']['user_game_status'];
+          status_changed_at: string;
+          status_note: string;
+          title: string;
+          tracking_mode: Database['public']['Enums']['tracking_mode'];
+          user_game_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        }[];
+      };
+      playtime_breakdown: {
+        Args: { p_user_game_ids: string[] };
+        Returns: {
+          as_of: string;
+          auto_excluded: boolean;
+          included: boolean;
+          source: string;
+          total_seconds: number;
+          user_game_id: string;
+        }[];
+      };
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
@@ -1709,6 +1751,7 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_manual_playtime: {
         Args: { p_snapshot_id: string; p_total_seconds: number; p_user_game_id: string };
         Returns: {

@@ -21,6 +21,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "db:types": "supabase gen types typescript --local --schema public > src/infrastructure/supabase/database.types.ts && prettier --write src/infrastructure/supabase/database.types.ts && node -e \"require('fs').copyFileSync('src/infrastructure/supabase/database.types.ts','supabase/functions/_shared/database.types.ts')\"",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test"

@@ -71,6 +71,13 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
 
+  // Scripts locais de desenvolvimento (ex.: seed do demo); rodam no Node.
+  {
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
+
   {
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite],

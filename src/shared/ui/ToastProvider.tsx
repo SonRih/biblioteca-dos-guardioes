@@ -3,12 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { cn } from '../cn';
 import { ToastContext, type ToastApi, type ToastInput, type ToastTone } from './toast-context';
 
-interface ToastItem extends Required<Omit<ToastInput, 'description'>> {
+interface ToastItem {
   id: number;
+  title: string;
+  tone: ToastTone;
   description?: string | undefined;
+  action?: ToastInput['action'];
 }
 
 const DURATION_MS = 6000;
+/** Avisos com ação (ex.: "Desfazer") ficam mais tempo para dar tempo de usar. */
+const DURATION_WITH_ACTION_MS = 10000;
 
 const TONES: Record<ToastTone, string> = {
   success: 'border-success/50',
@@ -38,15 +43,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       show(input) {
         const id = nextId.current++;
-        setToasts((current) => [
-          ...current,
-          { id, title: input.title, description: input.description, tone: input.tone ?? 'info' },
-        ]);
+        const item: ToastItem = {
+          id,
+          title: input.title,
+          description: input.description,
+          tone: input.tone ?? 'info',
+          action: input.action,
+        };
+        setToasts((current) => [...current, item]);
         timers.current.set(
           id,
-          setTimeout(() => {
-            dismiss(id);
-          }, DURATION_MS),
+          setTimeout(
+            () => {
+              dismiss(id);
+            },
+            input.action ? DURATION_WITH_ACTION_MS : DURATION_MS,
+          ),
         );
       },
     }),
@@ -78,6 +90,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="flex-1">
               <p className="font-medium">{toast.title}</p>
               {toast.description && <p className="mt-1 text-sm text-muted">{toast.description}</p>}
+              {toast.action && (
+                <button
+                  type="button"
+                  className="mt-2 text-sm font-medium text-accent underline-offset-4 hover:underline"
+                  onClick={() => {
+                    const action = toast.action;
+                    dismiss(toast.id);
+                    void action?.onAction();
+                  }}
+                >
+                  {toast.action.label}
+                </button>
+              )}
             </div>
             <button
               type="button"
