@@ -1,9 +1,53 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+/**
+ * CSP do build, em <meta>, com a URL exata do Supabase do ambiente
+ * (VITE_SUPABASE_URL). Soma-se ao cabeçalho de vercel.json (base estrita com
+ * frame-ancestors, que só vale em cabeçalho): o navegador aplica as duas, então
+ * vale a mais restrita. Só no build: o servidor de desenvolvimento do Vite usa
+ * script inline e websocket próprios.
+ */
+export function buildCsp(supabaseUrl: string): string {
+  const origin = new URL(supabaseUrl).origin;
+  const websocket = origin.replace(/^http/, 'ws');
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    `img-src 'self' data: blob: ${origin}`,
+    `connect-src 'self' ${origin} ${websocket}`,
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+}
+
+function contentSecurityPolicy(mode: string): Plugin {
+  return {
+    name: 'bdg-content-security-policy',
+    apply: 'build',
+    transformIndexHtml() {
+      const url = loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL;
+      if (!url) {
+        throw new Error('VITE_SUPABASE_URL é obrigatória no build (CSP).');
+      }
+      return [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: buildCsp(url) },
+          injectTo: 'head-prepend',
+        },
+      ];
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(mode)],
   // Mesma origem de auth.site_url/additional_redirect_urls (supabase/config.toml).
   server: { host: '127.0.0.1', port: 3000, strictPort: true },
   preview: { host: '127.0.0.1', port: 3000, strictPort: true },
@@ -16,4 +60,4 @@ export default defineConfig({
       'tests/site/**/*.test.ts',
     ],
   },
-});
+}));
