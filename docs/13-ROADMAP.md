@@ -82,14 +82,18 @@ Relatório completo (com prints): [`docs/relatorios/FASE-3.md`](relatorios/FASE-
 
 **Pendências levadas adiante:** revisão jurídica dos termos/privacidade (antes de abrir), rotação de segredos, Google, SMTP e primeiro deploy (dono); divisão do bundle por rota, tipos de INSERT (Fase 4), imagem OG, deploy automático (ADR).
 
-## Fase 4 — Núcleo da biblioteca (em andamento)
+## Fase 4 — Núcleo da biblioteca ✅ concluída (2026-10-12, CI verde)
 
 Busca no catálogo + cadastro manual, fusão, biblioteca com filtros, status com motivo de pausa, `tracking_mode`, jogo principal/secundários, favoritos, progresso, avaliação, review, notas privadas, plataformas, playtime (total declarado e detalhamento).
 
+Relatório completo (com prints): [`docs/relatorios/FASE-4.md`](relatorios/FASE-4.md). 578 pgTAP, 172 Vitest, 12 integração, 3 fluxos E2E (desktop e mobile).
+
 Etapas (`docs/PROMPT-FASE-4.md`):
 - **4A — adicionar jogos** ([#13](https://github.com/SonRih/biblioteca-dos-guardioes/pull/13)): busca unificada, cadastro manual, adicionar à biblioteca, `set_manual_playtime`, defaults das colunas de trigger, capas por URL externa (ADR-040).
-- **4B — biblioteca e missão atual**: grade de capas e lista, filtros na URL, contadores por status, ações rápidas (pausa com motivo, conclusão mínima, abandono com confirmação, favorito, destaque, lixeira com desfazer), "Missão atual" no Início, `pnpm seed:demo`.
-- **4C — página do jogo, tempo de jogo e fusão**: página do jogo em abas (Visão geral completa: histórico de status, nota 1–10, review, notas privadas "só você vê", modo, plataformas, visibilidade; demais abas como placeholders da Fase 5), tempo com detalhamento por fonte, aviso de dupla contagem, total manual e fontes incluídas, vínculo manual → catálogo com reversão (`revert_merge`), code splitting por rota.
+- **4B — biblioteca e missão atual** ([#14](https://github.com/SonRih/biblioteca-dos-guardioes/pull/14)): grade de capas e lista, filtros na URL, contadores por status, ações rápidas (pausa com motivo, conclusão mínima, abandono com confirmação, favorito, destaque, lixeira com desfazer), "Missão atual" no Início, `pnpm seed:demo`.
+- **4C — página do jogo, tempo de jogo e fusão** ([#15](https://github.com/SonRih/biblioteca-dos-guardioes/pull/15)): página do jogo em abas (Visão geral completa: histórico de status, nota 1–10, review, notas privadas "só você vê", modo, plataformas, visibilidade; demais abas como placeholders da Fase 5), tempo com detalhamento por fonte, aviso de dupla contagem, total manual e fontes incluídas, vínculo manual → catálogo com reversão (`revert_merge`), code splitting por rota.
+
+**Pendências levadas adiante:** primeiro deploy com as migrations da fase (dono); paginação de `my_library` se necessário; separar o vendor se o pacote inicial crescer; UI de `progress_percent` e data do fato nas mudanças de status (Fase 5).
 
 ## Fase 5 — Jornada
 
