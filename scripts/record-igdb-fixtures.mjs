@@ -22,8 +22,8 @@ const SEARCHES = [
   'Pokemon',
 ];
 
-/** Jogos importados nos testes (RE4 2005 e 2023, Just Cause 3, Arkham Origins). */
-const GAMES = ['974', '132181', '8187', '2003'];
+/** Jogos importados nos testes (RE4 2005 e 2023, Just Cause 3, Arkham Origins; Motorfest e Blackgate no E2E). */
+const GAMES = ['974', '132181', '8187', '2003', '234256', '7689'];
 
 function readEnv(path) {
   const env = {};

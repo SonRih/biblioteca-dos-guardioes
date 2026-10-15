@@ -1534,6 +1534,26 @@ export type Database = {
         Args: { p_key: string; p_payload: Json; p_ttl_seconds: number };
         Returns: undefined;
       };
+      catalog_import_game: {
+        Args: {
+          p_banner_url?: string;
+          p_cover_url?: string;
+          p_external_id: string;
+          p_first_release_on?: string;
+          p_first_release_precision: Database['public']['Enums']['date_precision'];
+          p_genre_ids: string[];
+          p_platform_ids: string[];
+          p_relations: Json;
+          p_source: Database['public']['Enums']['external_source'];
+          p_title: string;
+          p_tracking_hint?: Database['public']['Enums']['tracking_mode'];
+          p_url?: string;
+        };
+        Returns: {
+          created: boolean;
+          game_id: string;
+        }[];
+      };
       catalog_lookup: {
         Args: {
           p_external_ids: string[];

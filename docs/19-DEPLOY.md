@@ -15,7 +15,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 
 1. `supabase login` e `supabase link --project-ref <ref>`.
 2. **Migrations:** `supabase db push`. Aplica `supabase/migrations` em ordem: tabelas, RLS, RPCs, buckets (`captures`, `avatars`, `exports`), `pg_cron`/`pg_net` e o job `purge-trash-daily`. Migrations são imutáveis; correções viram migration nova.
-3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash catalog-search`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
+3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash catalog-search catalog-import connections-health`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
 4. **Secrets das funções:**
    ```bash
    supabase secrets set PURGE_TRASH_SECRET=$(openssl rand -hex 32) \

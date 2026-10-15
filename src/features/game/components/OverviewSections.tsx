@@ -10,6 +10,7 @@ import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { VisibilityPicker } from '../../account/components/VisibilityPicker';
 import { ChipGroup } from '../../library/components/ChipGroup';
+import { IgdbAttribution } from '../../library/components/ExternalResults';
 import { HOLD_REASON_LABELS, STATUS_LABELS, TRACKING_LABELS } from '../../library/labels';
 import { usePlatforms } from '../../library/library-queries';
 import { useSaveNote, useTogglePlatform, useUpdateGame } from '../use-game';
@@ -230,6 +231,9 @@ export function GameDetails({ item, detail }: { item: LibraryItem; detail: GameD
           update.mutate({ changes: { visibility }, message: 'Visibilidade atualizada.' });
         }}
       />
+      {detail.externalLinks.map((link) => (
+        <IgdbAttribution key={link.source} prefix="Dados do jogo:" href={link.url ?? undefined} />
+      ))}
     </section>
   );
 }

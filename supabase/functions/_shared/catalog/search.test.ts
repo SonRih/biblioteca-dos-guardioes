@@ -54,13 +54,13 @@ function fakeDeps(
       Promise.resolve({
         // Ordem da taxonomia própria (PC antes de PlayStation).
         platforms: new Map([
-          [6, 'PC (Windows)'],
-          [167, 'PS5'],
-          [48, 'PS4'],
+          [6, { id: 'p-windows', name: 'PC (Windows)' }],
+          [167, { id: 'p-ps5', name: 'PS5' }],
+          [48, { id: 'p-ps4', name: 'PS4' }],
         ]),
         genres: new Map([
-          [5, 'Tiro'],
-          [31, 'Aventura'],
+          [5, { id: 'g-tiro', name: 'Tiro' }],
+          [31, { id: 'g-aventura', name: 'Aventura' }],
         ]),
       }),
     ),

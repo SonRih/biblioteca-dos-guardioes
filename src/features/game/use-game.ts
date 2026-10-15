@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { linkManualToExternal } from '../../application/catalog/external-game';
+import { isCatalogFailure, type ExternalCandidate } from '../../domain/catalog/types';
 import type { GameDetail } from '../../domain/game/types';
 import { uuidv7 } from '../../shared/id';
 import { useToast } from '../../shared/ui/toast-context';
@@ -120,6 +122,48 @@ export function useRevertMerge() {
         title: 'Não foi possível desfazer o vínculo.',
         description: expired
           ? 'O registro descartado já saiu da lixeira (prazo de 30 dias).'
+          : 'Nada mudou. Tente de novo.',
+      });
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['game', userId] }),
+        queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
+      ]),
+  });
+}
+
+/**
+ * Vínculo sugerido pelo IGDB (ADR-041): só depois da confirmação, importa o
+ * jogo para o catálogo e usa a fusão existente (auditada e reversível).
+ * Devolve o user_game que continua.
+ */
+export function useLinkToExternal(item: { gameId: string; userGameId: string }) {
+  const { catalog, game } = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: ({
+      candidate,
+      keep,
+    }: {
+      candidate: ExternalCandidate;
+      keep: 'manual' | 'catalog';
+    }) => linkManualToExternal(catalog, game, uuidv7(), item, candidate, keep),
+    onSuccess: () => {
+      toast.show({
+        tone: 'success',
+        title: 'Jogo vinculado ao IGDB. Dá para desfazer aqui mesmo.',
+      });
+    },
+    onError: (error) => {
+      const unavailable = isCatalogFailure(error) && error.code === 'unavailable';
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível vincular agora.',
+        description: unavailable
+          ? 'O IGDB não respondeu. Nada mudou; tente de novo em instantes.'
           : 'Nada mudou. Tente de novo.',
       });
     },

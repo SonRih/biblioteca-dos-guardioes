@@ -12,6 +12,10 @@ insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b@teste.local');
 
+-- Independente do que o banco local já tenha (testes de integração): desfeito no rollback.
+delete from vault.secrets where name = 'integration_app_token_igdb';
+delete from private.integration_health;
+
 -- Taxonomia ------------------------------------------------------------------------------------
 
 select is(

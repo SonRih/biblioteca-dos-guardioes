@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * E2E contra o build de produção (`vite preview`, com a CSP do build) e o
  * Supabase local completo (Auth, Storage, Mailpit). O `.env.local` aponta o
- * app para o Supabase local. `E2E_SCREENSHOTS=1` grava os prints do relatório
- * em docs/relatorios/img/.
+ * app para o Supabase local; as Edge Functions do catálogo usam o IGDB simulado
+ * (IGDB_API_URL/IGDB_TOKEN_URL em supabase/.env no CI). `E2E_SCREENSHOTS=1`
+ * grava os prints do relatório em docs/relatorios/img/.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -28,10 +29,20 @@ export default defineConfig({
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
-    command: 'pnpm build && pnpm preview',
-    url: 'http://127.0.0.1:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    // IGDB simulado (ADR-041): as Edge Functions o usam via IGDB_API_URL/IGDB_TOKEN_URL.
+    // No CI ele já sobe antes do Supabase; aqui é reaproveitado.
+    {
+      command: 'node supabase/functions/tests/fake-igdb.ts',
+      url: 'http://127.0.0.1:54399/health',
+      reuseExistingServer: true,
+      timeout: 30_000,
+    },
+    {
+      command: 'pnpm build && pnpm preview',
+      url: 'http://127.0.0.1:3000',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });

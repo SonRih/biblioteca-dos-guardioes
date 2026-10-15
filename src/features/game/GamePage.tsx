@@ -11,6 +11,7 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameActionsDialog } from '../library/components/GameActionsDialog';
 import { statusText, TRACKING_LABELS } from '../library/labels';
 import { useMyLibrary, useToggleFavorite } from '../library/use-library';
+import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
 import { MergeSection } from './components/MergeSection';
 import {
   GameDetails,
@@ -139,16 +140,19 @@ function Overview({ item }: { item: LibraryItem }) {
     );
   }
   return (
-    <div className="grid gap-10 lg:grid-cols-2">
-      <div className="flex flex-col gap-10">
-        <PlaytimeSection detail={detail.data} />
-        <StatusHistory history={detail.data.history} />
-      </div>
-      <div className="flex flex-col gap-10">
-        <RatingReview item={item} detail={detail.data} />
-        <PrivateNotes detail={detail.data} />
-        <GameDetails item={item} detail={detail.data} />
-        <MergeSection item={item} detail={detail.data} />
+    <div className="flex flex-col gap-10">
+      {item.isManual && <IgdbLinkSuggestion item={item} />}
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div className="flex flex-col gap-10">
+          <PlaytimeSection detail={detail.data} />
+          <StatusHistory history={detail.data.history} />
+        </div>
+        <div className="flex flex-col gap-10">
+          <RatingReview item={item} detail={detail.data} />
+          <PrivateNotes detail={detail.data} />
+          <GameDetails item={item} detail={detail.data} />
+          <MergeSection item={item} detail={detail.data} />
+        </div>
       </div>
     </div>
   );

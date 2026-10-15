@@ -1,0 +1,110 @@
+[
+  {
+    "id": 7689,
+    "artworks": [
+      {
+        "id": 70050,
+        "image_id": "ar1i1u"
+      }
+    ],
+    "cover": {
+      "id": 116620,
+      "image_id": "co2hzg"
+    },
+    "first_release_date": 1382659200,
+    "game_modes": [1],
+    "genres": [5, 25, 31],
+    "name": "Batman: Arkham Origins Blackgate",
+    "platforms": [37, 46],
+    "release_dates": [
+      {
+        "id": 573652,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573653,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573654,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573655,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573656,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573657,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573658,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573659,
+        "date": 1382659200,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 6671,
+        "image_id": "cfod47qqkbb3vmrpdnqa"
+      },
+      {
+        "id": 6789,
+        "image_id": "wxdlozl6icupupnznpkq"
+      },
+      {
+        "id": 6790,
+        "image_id": "ig82ozckhxo11pdo36bx"
+      },
+      {
+        "id": 6672,
+        "image_id": "uhlrwxa2wwoncvuoxmya"
+      },
+      {
+        "id": 6736,
+        "image_id": "nth472iivmyugxpdei5e"
+      },
+      {
+        "id": 152684,
+        "image_id": "tui9kjh4ptd12gbff2md"
+      },
+      {
+        "id": 152683,
+        "image_id": "jl97piwen7wp7k2ddmum"
+      },
+      {
+        "id": 152685,
+        "image_id": "cg6q56osimez1dvhh2ls"
+      },
+      {
+        "id": 152686,
+        "image_id": "x6aiiagdgudumytepzbg"
+      },
+      {
+        "id": 152687,
+        "image_id": "vxroiznb6pmf8ujemzfj"
+      },
+      {
+        "id": 152688,
+        "image_id": "cbn5mepofchg1ygvfjpb"
+      }
+    ],
+    "url": "https://www.igdb.com/games/batman-arkham-origins-blackgate",
+    "game_type": 0
+  }
+]
