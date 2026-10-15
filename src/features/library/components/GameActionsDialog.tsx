@@ -1,11 +1,17 @@
 import { useState } from 'react';
 
 import { nextSecondarySlot, type LibraryItem } from '../../../domain/library/library';
-import { toPartialDate } from '../../../domain/library/schemas';
-import { HOLD_REASONS, type HoldReason } from '../../../domain/library/types';
+import {
+  partialDateFromParts,
+  todayParts,
+  type PartialDateParts,
+} from '../../../domain/journey/dates';
+import { HOLD_REASONS, type HoldReason, type PartialDate } from '../../../domain/library/types';
+import { formatPartialDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
 import { Dialog } from '../../../shared/ui/Dialog';
-import { TextField } from '../../../shared/ui/Field';
+import { PartialDateField } from '../../journey/components/PartialDateField';
+import { useUserClock } from '../../journey/use-journey';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { HOLD_REASON_LABELS, STATUS_LABELS } from '../labels';
 import {
@@ -34,8 +40,11 @@ interface GameActionsDialogProps {
 export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProps) {
   const [view, setView] = useState<View>('menu');
   const [reason, setReason] = useState<HoldReason>('WAITING_GROUP');
-  const [year, setYear] = useState('');
-  const [yearError, setYearError] = useState<string>();
+  const { today } = useUserClock();
+  // Data do fato das mudanças de status: nula = hoje (padrão).
+  const [when, setWhen] = useState<PartialDateParts | null>(null);
+  const [completedOn, setCompletedOn] = useState<PartialDateParts | null>(null);
+  const [dateError, setDateError] = useState<string>();
   const library = useMyLibrary();
   const changeStatus = useChangeStatus();
   const complete = useCompleteGame();
@@ -45,10 +54,44 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
 
   const close = () => {
     setView('menu');
-    setYear('');
-    setYearError(undefined);
+    setWhen(null);
+    setCompletedOn(null);
+    setDateError(undefined);
     onClose();
   };
+
+  /** Data do fato escolhida (ou nada = hoje); erro → aviso, nada é enviado. */
+  const resolveWhen = (): { ok: true; value: PartialDate | undefined } | { ok: false } => {
+    if (!when) {
+      return { ok: true, value: undefined };
+    }
+    const parsed = partialDateFromParts(when, today);
+    if (!parsed.ok) {
+      setDateError(parsed.error);
+      return { ok: false };
+    }
+    return { ok: true, value: parsed.value };
+  };
+
+  const changeTo = (
+    status: 'PLAYING' | 'BACKLOG' | 'ON_HOLD' | 'DROPPED',
+    holdReason: HoldReason | null,
+  ) => {
+    const resolved = resolveWhen();
+    if (!resolved.ok) {
+      return;
+    }
+    changeStatus.mutate({ item, status, holdReason, when: resolved.value });
+    close();
+  };
+
+  const whenSummary = (() => {
+    if (!when) {
+      return 'hoje';
+    }
+    const parsed = partialDateFromParts(when, today);
+    return parsed.ok ? formatPartialDate(parsed.value) : 'data a corrigir';
+  })();
 
   const titles: Record<View, string> = {
     menu: item.title,
@@ -77,19 +120,17 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    changeStatus.mutate({ item, status: 'PLAYING', holdReason: null });
-                    close();
+                    changeTo('PLAYING', null);
                   }}
                 >
-                  {item.status === 'COMPLETED' ? 'Jogar de novo' : 'Jogando'}
+                  {item.status === 'COMPLETED' ? 'Rejogar' : 'Jogando'}
                 </Button>
               )}
               {item.status !== 'BACKLOG' && (
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    changeStatus.mutate({ item, status: 'BACKLOG', holdReason: null });
-                    close();
+                    changeTo('BACKLOG', null);
                   }}
                 >
                   Na fila
@@ -106,6 +147,7 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
               <Button
                 variant="secondary"
                 onClick={() => {
+                  setCompletedOn(when);
                   setView('complete');
                 }}
               >
@@ -122,6 +164,44 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
                 </Button>
               )}
             </div>
+            <details
+              className="rounded-md border border-border px-3 py-2 text-sm"
+              open={when !== null}
+              onToggle={(event) => {
+                if (event.currentTarget.open && !when) {
+                  setWhen(todayParts(today));
+                }
+              }}
+            >
+              <summary className="cursor-pointer text-muted">
+                Quando aconteceu? <span className="text-text">{whenSummary}</span>
+              </summary>
+              {when && (
+                <div className="mt-3 flex flex-col gap-2">
+                  <PartialDateField
+                    label="Data da mudança"
+                    value={when}
+                    today={today}
+                    error={dateError}
+                    onChange={(next) => {
+                      setWhen(next);
+                      setDateError(undefined);
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="self-start"
+                    onClick={() => {
+                      setWhen(null);
+                      setDateError(undefined);
+                    }}
+                  >
+                    Usar hoje
+                  </Button>
+                </div>
+              )}
+            </details>
           </section>
 
           <section aria-label="Destaques e favoritos" className="flex flex-col gap-2">
@@ -213,8 +293,7 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
             </Button>
             <Button
               onClick={() => {
-                changeStatus.mutate({ item, status: 'ON_HOLD', holdReason: reason });
-                close();
+                changeTo('ON_HOLD', reason);
               }}
             >
               Pausar
@@ -229,30 +308,27 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
           className="flex flex-col gap-5"
           onSubmit={(event) => {
             event.preventDefault();
-            const value = year.trim();
-            if (value && !/^\d{4}$/.test(value)) {
-              setYearError('Use um ano com 4 dígitos ou deixe em branco.');
+            const parsed = partialDateFromParts(completedOn ?? todayParts(today), today);
+            if (!parsed.ok) {
+              setDateError(parsed.error);
               return;
             }
-            complete.mutate({ item, completedOn: toPartialDate(value, '') });
+            complete.mutate({ item, completedOn: parsed.value });
             close();
           }}
         >
           <p className="text-sm text-muted">
             Conclusão é o que você considera zerar, independente de conquistas. Cada conclusão fica
-            guardada, inclusive as de replays.
+            guardada, inclusive as de replays. Tipo, modo e com quem jogou ficam na aba Conclusões.
           </p>
-          <TextField
-            label="Ano da conclusão (opcional)"
-            name="ano"
-            inputMode="numeric"
-            maxLength={4}
-            hint='Em branco = "não lembro a data". Dá para detalhar depois.'
-            value={year}
-            error={yearError}
-            onChange={(event) => {
-              setYear(event.target.value);
-              setYearError(undefined);
+          <PartialDateField
+            label="Quando você zerou?"
+            value={completedOn ?? todayParts(today)}
+            today={today}
+            error={dateError}
+            onChange={(next) => {
+              setCompletedOn(next);
+              setDateError(undefined);
             }}
           />
           <div className="flex justify-end gap-2">
@@ -287,8 +363,7 @@ export function GameActionsDialog({ item, open, onClose }: GameActionsDialogProp
             <Button
               variant="danger"
               onClick={() => {
-                changeStatus.mutate({ item, status: 'DROPPED', holdReason: null });
-                close();
+                changeTo('DROPPED', null);
               }}
             >
               Sim, abandonar

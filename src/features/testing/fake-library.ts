@@ -46,6 +46,7 @@ export function libraryItem(overrides: Partial<LibraryItem> = {}): LibraryItem {
     featuredSlot: null,
     favorite: false,
     rating: null,
+    progressPercent: null,
     visibility: 'PRIVATE',
     platformIds: [],
     genreIds: [],

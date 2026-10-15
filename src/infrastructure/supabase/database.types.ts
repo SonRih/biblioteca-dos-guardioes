@@ -1835,6 +1835,53 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_completion: {
+        Args: {
+          p_completed_on?: string;
+          p_completion_id: string;
+          p_date_precision: Database['public']['Enums']['date_precision'];
+          p_duration_seconds?: number;
+          p_kind?: Database['public']['Enums']['completion_kind'];
+          p_mark_completed?: boolean;
+          p_mode?: Database['public']['Enums']['play_mode'];
+          p_notes?: string;
+          p_participants?: string[];
+          p_platform_id?: string;
+          p_rating?: number;
+          p_user_game_id: string;
+          p_visibility?: Database['public']['Enums']['visibility'];
+        };
+        Returns: {
+          client_created_at: string | null;
+          completed_on: string | null;
+          created_at: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          duration_seconds: number | null;
+          id: string;
+          kind: Database['public']['Enums']['completion_kind'];
+          mode: Database['public']['Enums']['play_mode'];
+          notes: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          platform_id: string | null;
+          rating: number | null;
+          row_version: number;
+          server_seq: number;
+          started_on: string | null;
+          started_precision: Database['public']['Enums']['date_precision'];
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'game_completions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_integration_app_token: {
         Args: {
           p_access_token: string;

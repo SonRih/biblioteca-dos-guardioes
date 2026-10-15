@@ -15,6 +15,7 @@ import {
 } from '../infrastructure/supabase/client';
 import { createSupabaseDataAdapter } from '../infrastructure/supabase/data-adapter';
 import { createSupabaseGameAdapter } from '../infrastructure/supabase/game-adapter';
+import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey-adapter';
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
 import { cropSquare } from '../shared/image';
@@ -68,6 +69,7 @@ export function createDependencies(
     data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),
     library: createSupabaseLibraryAdapter(client),
     game: createSupabaseGameAdapter(client),
+    journey: createSupabaseJourneyAdapter(client),
     catalog: createSupabaseCatalogAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,

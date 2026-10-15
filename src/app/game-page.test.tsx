@@ -7,6 +7,7 @@ import type { LibraryItem } from '../domain/library/library';
 import { UUID_V7 } from '../shared/id';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeGame, gameDetail } from '../features/testing/fake-game';
+import { completion, createFakeJourney } from '../features/testing/fake-journey';
 import { createFakeLibrary, libraryItem, searchResult } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
 
@@ -73,9 +74,14 @@ function setup(
   const { auth } = createFakeAuth(SESSION_A);
   const library = createFakeLibrary(catalog, items);
   const game = createFakeGame(details);
+  const journey = createFakeJourney({ 'ug-jc3': { completions: [completion({ id: 'c-jc3' })] } });
   const view = renderApp(
     path,
-    createFakeDependencies(auth, {}, { library: library.library, game: game.game }),
+    createFakeDependencies(
+      auth,
+      {},
+      { library: library.library, game: game.game, journey: journey.journey },
+    ),
   );
   return { ...view, library, game, user: userEvent.setup() };
 }
@@ -96,11 +102,11 @@ describe('página do jogo: visão geral', () => {
     expect(within(history).getByText('Entrou como Jogando')).toBeInTheDocument();
   });
 
-  it('abas futuras são placeholders e a aba vai para a URL', async () => {
+  it('a aba vai para a URL e as setas trocam de aba', async () => {
     const { user, router } = setup();
     await user.click(await screen.findByRole('tab', { name: 'Conclusões' }));
     expect(router.state.location.search).toBe('?aba=conclusoes');
-    expect(screen.getByText('Suas conclusões vão morar aqui')).toBeInTheDocument();
+    expect(await screen.findByText('Concluído 1 vez.')).toBeInTheDocument();
 
     // Setas trocam de aba (padrão ARIA de abas).
     await user.keyboard('{ArrowRight}');

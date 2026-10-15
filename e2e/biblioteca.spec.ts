@@ -62,7 +62,8 @@ test('jogo manual: biblioteca, missão atual, pausa e conclusão', async ({ page
   await test.step('concluir', async () => {
     await page.getByRole('button', { name: `Ações de ${title}` }).click();
     await page.getByRole('button', { name: 'Concluir…' }).click();
-    await page.getByLabel('Ano da conclusão (opcional)').fill('2026');
+    await page.getByText('Ano', { exact: true }).click();
+    await page.getByRole('textbox', { name: 'Ano' }).fill('2026');
     await page.getByRole('button', { name: 'Registrar conclusão' }).click();
     await expect(page.getByText(`${title} concluído. Parabéns!`)).toBeVisible();
     const card = page.getByRole('article', { name: title });

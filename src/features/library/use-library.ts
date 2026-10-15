@@ -53,7 +53,13 @@ function useOptimistic<V>(
         toast.show({ tone: 'success', title: success(variables) });
       }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    // Status e conclusões também aparecem no detalhe e na jornada do jogo.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: key }),
+        queryClient.invalidateQueries({ queryKey: ['game', userId] }),
+        queryClient.invalidateQueries({ queryKey: ['journey', userId] }),
+      ]),
   });
 }
 
@@ -64,13 +70,15 @@ export interface StatusChange {
   item: LibraryItem;
   status: Exclude<UserGameStatus, 'COMPLETED'>;
   holdReason: HoldReason | null;
+  /** Data do fato com precisão; ausente = hoje (doc 06 §1). */
+  when?: PartialDate;
 }
 
 export function useChangeStatus() {
   const { library } = useDependencies();
   return useOptimistic<StatusChange>(
-    ({ item, status, holdReason }) =>
-      library.setStatus(item.userGameId, uuidv7(), status, holdReason),
+    ({ item, status, holdReason, when }) =>
+      library.setStatus(item.userGameId, uuidv7(), status, holdReason, when),
     (items, { item, status, holdReason }) =>
       patch(items, item.userGameId, {
         status,

@@ -1,12 +1,41 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import type { LibraryItem } from '../../domain/library/library';
 import { formatDuration, formatLocalDate } from '../../shared/format';
+import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
+import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
+
+/** Atalho de sessão nos cards da missão: o registro mais frequente do dia. */
+function LogSessionButton({ item, size }: { item: LibraryItem; size?: 'sm' }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        size={size}
+        variant={size ? 'secondary' : 'primary'}
+        aria-label={`Registrar sessão de ${item.title}`}
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Registrar sessão
+      </Button>
+      <LogSessionDialog
+        game={item}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
 
 function MainMission({ item }: { item: LibraryItem }) {
   return (
@@ -55,6 +84,9 @@ function MainMission({ item }: { item: LibraryItem }) {
               </div>
             )}
           </dl>
+          <div className="mt-3">
+            <LogSessionButton item={item} />
+          </div>
         </div>
       </div>
     </article>
@@ -75,6 +107,9 @@ function SecondaryMission({ item }: { item: LibraryItem }) {
         {item.playtimeSeconds > 0 && (
           <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)}</p>
         )}
+        <div className="mt-2">
+          <LogSessionButton item={item} size="sm" />
+        </div>
       </div>
     </li>
   );

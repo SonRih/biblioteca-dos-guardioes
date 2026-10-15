@@ -27,6 +27,8 @@ export interface LibraryItem {
   featuredSlot: number | null;
   favorite: boolean;
   rating: number | null;
+  /** 0–100 declarado; só exibição, nunca usado para inferir status. */
+  progressPercent: number | null;
   visibility: Visibility;
   platformIds: string[];
   genreIds: string[];

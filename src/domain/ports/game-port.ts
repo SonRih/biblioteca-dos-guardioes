@@ -8,6 +8,8 @@ export interface GameUpdate {
   visibility?: Visibility;
   /** 1–10; nulo remove a nota. */
   rating?: number | null;
+  /** 0–100 declarado; nulo remove. Nunca altera o status. */
+  progressPercent?: number | null;
   review?: string | null;
   excludedSources?: PlaytimeSource[];
   forcedSources?: PlaytimeSource[];

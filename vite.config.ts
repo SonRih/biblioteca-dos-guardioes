@@ -55,6 +55,9 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],
+    // Testes de app inteira carregam páginas lazy a frio; com os arquivos em
+    // paralelo, o primeiro teste de cada arquivo passa dos 5 s padrão.
+    testTimeout: 15_000,
     // Edge Functions importam pacotes com o especificador do Deno (`npm:`); nos testes,
     // o mesmo pacote do node_modules (versão fixada igual, ver deno-shims.d.ts).
     alias: { 'npm:zod@4.6.6': 'zod' },

@@ -26,12 +26,16 @@ export interface LibraryPort {
     input: AddToLibraryInput,
   ): Promise<string>;
   listMyLibrary(): Promise<LibraryItem[]>;
-  /** Muda o status declarado (RPC set_status; `eventId` = idempotência). */
+  /**
+   * Muda o status declarado (RPC set_status; `eventId` = idempotência).
+   * `when` é a data do fato com precisão; omitida, vale hoje no fuso do usuário.
+   */
   setStatus(
     userGameId: string,
     eventId: string,
     status: UserGameStatus,
     holdReason: HoldReason | null,
+    when?: PartialDate,
   ): Promise<void>;
   /** Registra uma conclusão e marca COMPLETED (RPC complete_game). */
   completeGame(userGameId: string, completionId: string, completedOn: PartialDate): Promise<void>;

@@ -5,6 +5,7 @@ import type { AuthPort } from '../../domain/ports/auth-port';
 import type { CatalogPort } from '../../domain/ports/catalog-port';
 import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
+import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 
@@ -19,6 +20,8 @@ export interface AppDependencies {
   publicProfile: PublicProfilePort;
   library: LibraryPort;
   game: GamePort;
+  /** Sessões, conclusões e momentos de um jogo (Fase 5). */
+  journey: JourneyPort;
   /** Catálogo a partir do IGDB (Edge Functions, ADR-041). */
   catalog: CatalogPort;
   media: {
