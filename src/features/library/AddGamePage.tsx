@@ -454,9 +454,9 @@ type Step = { kind: 'search' } | { kind: 'add'; chosen: Chosen } | { kind: 'manu
 
 /**
  * Três grupos (ADR-041): "Na sua biblioteca", "Catálogo" e "Do IGDB". Um
- * resultado do IGDB que já está no catálogo aparece uma vez só, no grupo do
- * catálogo (ou da biblioteca); as edições dele que ainda não estão no catálogo
- * continuam no grupo do IGDB.
+ * resultado do IGDB que já está no catálogo vai para o grupo do catálogo (ou da
+ * biblioteca); se tiver edições que ainda não estão no catálogo, ele também
+ * aparece no grupo do IGDB como cabeçalho delas ("Já no catálogo", sem botão).
  */
 function groupResults(local: GameSearchResult[], external: ExternalResult[]) {
   const localIds = new Set(local.map((game) => game.id));
@@ -480,13 +480,11 @@ function groupResults(local: GameSearchResult[], external: ExternalResult[]) {
   return {
     inLibrary: all.filter((game) => game.userGameId),
     catalog: all.filter((game) => !game.userGameId),
-    igdb: external.flatMap((result): ExternalResult[] =>
-      result.catalogGameId
-        ? result.children
-            .filter((child) => !child.catalogGameId)
-            .map((child) => ({ ...child, children: [] }))
-        : [{ ...result, children: result.children.filter((child) => !child.catalogGameId) }],
-    ),
+    igdb: external.flatMap((result): ExternalResult[] => {
+      const children = result.children.filter((child) => !child.catalogGameId);
+      // Já no catálogo: só volta aqui como cabeçalho das edições que ainda não estão.
+      return !result.catalogGameId || children.length > 0 ? [{ ...result, children }] : [];
+    }),
   };
 }
 

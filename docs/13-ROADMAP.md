@@ -95,6 +95,14 @@ Etapas (`docs/PROMPT-FASE-4.md`):
 
 **Pendências levadas adiante:** primeiro deploy com as migrations da fase (dono); paginação de `my_library` se necessário; separar o vendor se o pacote inicial crescer; UI de `progress_percent` e data do fato nas mudanças de status (Fase 5).
 
+## Fase 4.5 — Catálogo com IGDB (antecipada)
+
+Antecipada pelo dono (`docs/PROMPT-FASE-4.5.md`), antes prevista na Fase 11: os testes reais de cadastro já usam busca automática, capas, banners, gêneros, plataformas e datas. ADR-041.
+
+- **4.5A — adaptador e busca** ([#18](https://github.com/SonRih/biblioteca-dos-guardioes/pull/18)): porta `GameMetadataSource`, adaptador IGDB isolado com Zod, Edge Function `catalog-search` (JWT, cota por usuário, cache curto, degradação calma), token no Vault, família PC e plataformas do IGDB como filhas.
+- **4.5B — importação sob demanda e UX** ([#19](https://github.com/SonRih/biblioteca-dos-guardioes/pull/19)): `catalog-import` idempotente, busca em três grupos (biblioteca, catálogo, IGDB), vínculo sugerido para jogos manuais (fusão reversível), atribuição e Saúde das conexões.
+- **4.5C — qualidade e dados**: script local que vincula o demo ao IGDB (`pnpm link:demo-igdb`), matching com casos difíceis, paridade da normalização banco × servidor, agrupamento das edições de jogos já no catálogo.
+
 ## Fase 5 — Jornada
 
 Sessões, conclusões e replays (datas parciais), participantes por nome, momentos, capturas (upload), conquistas do jogo manuais, página do jogo em abas, Hall da Fama básico.
@@ -121,7 +129,7 @@ Dexie, fila de mutações, retry, conflitos por entidade (doc 09).
 
 ## Fase 11 — Integrações
 
-IGDB (busca e metadados) → Steam → GOG/Epic/Playnite. Staging, sugestões, saúde das conexões. Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`.
+Steam → GOG/Epic/Playnite (o IGDB entrou na Fase 4.5). Staging, sugestões, saúde das conexões de cada fonte (a tela já existe). Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`.
 
 ## Fase 12 — Mobile
 
@@ -142,7 +150,7 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | Limites de `statement_timeout`/intervalo das RPCs de estatística | Fase 6 |
 | Biblioteca de gráficos | Fase 6 |
 | Curva de níveis, valores de XP e limiares de medalhas | Fase 8 |
-| Antecipar a busca no IGDB para antes da Fase 11 | a critério do dono do produto |
+| ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
 | Fonte de preços | Fase 11 |
 | Tecnologia mobile | Fase 12 |
 | Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; precisam de revisão jurídica e de um canal de contato | antes de abrir para outros usuários |

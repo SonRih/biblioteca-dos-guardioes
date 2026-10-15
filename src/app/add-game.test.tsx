@@ -302,6 +302,32 @@ describe('adicionar jogo: três grupos (biblioteca, catálogo, IGDB)', () => {
     expect(screen.queryByRole('list', { name: 'Do IGDB' })).toBeNull();
   });
 
+  it('jogo já no catálogo com edições fora dele: cabeçalho sem botão, edições recolhidas', async () => {
+    const [original] = RE4_IGDB;
+    if (!original) {
+      throw new Error('fixture');
+    }
+    const external = createFakeCatalog([{ ...original, catalogGameId: 'game-re4-2005' }]);
+    const { user } = setup(CATALOG, external);
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident evil');
+
+    const igdb = await screen.findByRole('list', { name: 'Do IGDB' });
+    expect(within(igdb).getByText('Já no catálogo')).toBeInTheDocument();
+    expect(
+      within(igdb).queryByRole('button', { name: 'Adicionar Resident Evil 4 (2005) do IGDB' }),
+    ).toBeNull();
+    const editions = within(igdb).getByRole('list', {
+      name: 'Edições e extras de Resident Evil 4',
+      hidden: true,
+    });
+    expect(
+      within(editions).getByRole('button', {
+        name: 'Adicionar Resident Evil 4: Edição de Colecionador (2005) do IGDB',
+        hidden: true,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('escolher do IGDB importa para o catálogo e segue o fluxo de adicionar', async () => {
     const { user, fake, external, router } = setup(CATALOG, createFakeCatalog(RE4_IGDB));
     await user.type(await screen.findByLabelText('Buscar jogo'), 'resident evil');
