@@ -74,6 +74,63 @@ test('prints da Fase 4', async ({ page }, testInfo) => {
   await playtime.screenshot({ path: `docs/relatorios/img/35-tempo-de-jogo-${project}.png` });
 });
 
+/** Prints da Fase 5 (Jornada) com a jornada do demo (`pnpm seed:demo`). */
+test('prints da Fase 5', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  const zerados = page.getByRole('region', { name: 'Últimos zerados' });
+  await expect(zerados.getByRole('article').first()).toBeVisible();
+  await shot(page, project, '50-inicio-ultimos-zerados');
+
+  await page.getByRole('button', { name: /^Registrar sessão de .*Division 2/ }).click();
+  const session = page.getByRole('dialog', { name: 'Registrar sessão' });
+  await session.getByRole('textbox', { name: 'Horas' }).fill('2');
+  await session.getByLabel('Nota curta (opcional)').fill('Incursão com a squad.');
+  await settle(page);
+  await page.screenshot({
+    path: `docs/relatorios/img/51-registrar-sessao-${project}.png`,
+    animations: 'disabled',
+  });
+  await session.getByRole('button', { name: 'Cancelar' }).click();
+
+  await page.goto('/biblioteca');
+  await page.getByRole('link', { name: 'Alan Wake', exact: true }).click();
+  await page.getByRole('tab', { name: 'Jornada' }).click();
+  await expect(page.getByText('O farol de Bright Falls')).toBeVisible();
+  await shot(page, project, '52-jornada');
+
+  await page.getByRole('tab', { name: 'Conclusões' }).click();
+  await expect(page.getByRole('heading', { name: '2ª — replay' })).toBeVisible();
+  await shot(page, project, '53-conclusoes');
+
+  await page.getByRole('tab', { name: 'Capturas' }).click();
+  await expect(page.getByRole('list', { name: 'Galeria de capturas' })).toBeVisible();
+  await shot(page, project, '54-capturas-galeria');
+
+  await page.getByRole('button', { name: 'Ampliar O farol, na segunda vez' }).click();
+  await expect(page.getByRole('dialog', { name: 'O farol, na segunda vez' })).toBeVisible();
+  await settle(page);
+  await page.screenshot({
+    path: `docs/relatorios/img/55-capturas-ampliada-${project}.png`,
+    animations: 'disabled',
+  });
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('tab', { name: 'Conquistas' }).click();
+  await expect(page.getByText('Caçador de garrafas')).toBeVisible();
+  await shot(page, project, '56-conquistas');
+
+  await page.goto('/hall-da-fama');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hall da Fama' })).toBeVisible();
+  await shot(page, project, '57-hall-da-fama');
+
+  await page.goto('/biblioteca');
+  await page.getByRole('link', { name: 'Counter-Strike 2', exact: true }).click();
+  await page.getByRole('tab', { name: 'Jornada' }).click();
+  await expect(page.getByText('Marco: Cheguei a 15.000 no Premier')).toBeVisible();
+  await shot(page, project, '58-marcos-jogo-continuo');
+});
+
 /**
  * Prints da Fase 4.5 com o IGDB real: exigem as Edge Functions servidas com as
  * credenciais de supabase/.env.local e o demo vinculado (`pnpm link:demo-igdb`).

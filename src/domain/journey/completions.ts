@@ -13,7 +13,9 @@ export interface NumberedCompletion extends Completion {
  * pela ordem de registro — a mesma regra da Fase 6 em SQL (doc 18 §4.5).
  * Devolve em ordem cronológica.
  */
-export function numberCompletions(completions: Completion[]): NumberedCompletion[] {
+export function numberCompletions<T extends Pick<Completion, 'completedOn' | 'createdAt'>>(
+  completions: T[],
+): (T & Pick<NumberedCompletion, 'ordinal' | 'isReplay'>)[] {
   return [...completions]
     .sort(
       (a, b) =>

@@ -1,3 +1,4 @@
+import type { HallGame } from '../journey/hall-of-fame';
 import type { HoldReason, UserGameStatus } from '../library/types';
 import type {
   AchievementInput,
@@ -16,6 +17,12 @@ import type {
  * `LibraryFailure`. Exclusões vão para a lixeira e devolvem o lote para desfazer.
  */
 export interface JourneyPort {
+  /**
+   * Jogos do usuário com conclusões ativas e uma captura de destaque cada
+   * (Hall da Fama). Só dados do próprio usuário.
+   */
+  listHallOfFame(): Promise<HallGame[]>;
+
   getJourney(userGameId: string): Promise<Journey>;
 
   /** Registra a sessão; sem data, o servidor usa hoje no fuso do usuário. */

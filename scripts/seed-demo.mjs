@@ -12,6 +12,7 @@
 
 import { execSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import zlib from 'node:zlib';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -62,7 +63,12 @@ const LIBRARY = [
     steam: 815370,
     genre: 'simulator',
     status: 'COMPLETED',
-    completed: 2024,
+    completion: {
+      on: '2024-06-12',
+      precision: 'DAY',
+      hours: 32,
+      notes: 'Zerado no modo história, sem guia.',
+    },
     platforms: ['steam'],
     rating: 9,
   },
@@ -72,7 +78,7 @@ const LIBRARY = [
     steam: 225540,
     genre: 'shooter',
     status: 'COMPLETED',
-    completed: 2023,
+    completion: { on: '2023-08-01', precision: 'MONTH', hours: 27, kind: 'MAIN_PLUS_EXTRAS' },
     platforms: ['steam', 'epic'],
     favorite: true,
     rating: 8,
@@ -84,7 +90,17 @@ const LIBRARY = [
     steam: 108710,
     genre: 'adventure',
     status: 'COMPLETED',
-    completed: null,
+    completion: { on: '2012-01-01', precision: 'YEAR', hours: 14 },
+    replays: [
+      {
+        on: '2024-03-01',
+        precision: 'MONTH',
+        hours: 11,
+        mode: 'COOP_ONLINE',
+        participants: ['Bruno'],
+        notes: 'Rejogado com o Bruno, em chamada, antes do Alan Wake 2.',
+      },
+    ],
     platforms: ['steam'],
     favorite: true,
     rating: 9,
@@ -95,7 +111,7 @@ const LIBRARY = [
     steam: 209000,
     genre: 'hack-and-slash-beat-em-up',
     status: 'COMPLETED',
-    completed: null,
+    completion: { on: null, precision: 'UNKNOWN' },
     platforms: ['steam'],
     rating: 7,
   },
@@ -251,6 +267,8 @@ async function main() {
   );
 
   let added = 0;
+  const userGames = new Map();
+  const completions = new Map();
   // Inserido de trás para a frente: o primeiro da lista fica como o mais recente.
   for (const entry of [...LIBRARY].reverse()) {
     const stamp = Date.now();
@@ -304,7 +322,7 @@ async function main() {
     }
 
     const userGameId = uuidv7(stamp);
-    const completed = entry.status === 'COMPLETED';
+    const completionId = entry.completion ? uuidv7(stamp) : null;
     must(
       await client.rpc('add_to_library', {
         p_user_game_id: userGameId,
@@ -313,12 +331,39 @@ async function main() {
         p_hold_reason: entry.holdReason ?? null,
         p_tracking_mode: entry.tracking ?? 'STORY',
         p_platform_ids: entry.platforms.map((slug) => platforms.get(slug)),
-        p_completion_id: completed ? uuidv7(stamp) : null,
-        p_completed_on: completed && entry.completed ? `${String(entry.completed)}-01-01` : null,
-        p_completed_precision: completed && entry.completed ? 'YEAR' : 'UNKNOWN',
+        p_completion_id: completionId,
+        p_completed_on: entry.completion?.on ?? null,
+        p_completed_precision: entry.completion?.precision ?? 'UNKNOWN',
       }),
       `adicionar ${entry.title}`,
     );
+    userGames.set(entry.title, userGameId);
+
+    // Detalhes da conclusão (mesmo id: edição) e replays, como no app (save_completion).
+    const steam = platforms.get('steam');
+    for (const [index, item] of [entry.completion, ...(entry.replays ?? [])].entries()) {
+      if (!item) {
+        continue;
+      }
+      const id = index === 0 ? completionId : uuidv7(stamp + index);
+      must(
+        await client.rpc('save_completion', {
+          p_completion_id: id,
+          p_user_game_id: userGameId,
+          p_date_precision: item.precision,
+          p_completed_on: item.on,
+          p_kind: item.kind ?? 'MAIN',
+          p_mode: item.mode ?? 'SOLO',
+          p_platform_id: steam,
+          p_duration_seconds: item.hours ? item.hours * 3600 : null,
+          p_notes: item.notes ?? null,
+          p_participants: item.participants ?? [],
+          p_mark_completed: false,
+        }),
+        `conclusão ${String(index + 1)} de ${entry.title}`,
+      );
+      completions.set(`${entry.title}#${String(index + 1)}`, id);
+    }
 
     if (entry.featured) {
       must(
@@ -358,28 +403,280 @@ async function main() {
         `tempo ${source} de ${entry.title}`,
       );
     }
-    if (entry.featured === 1) {
-      // Última sessão do jogo principal: ontem à noite, 2 h.
-      const end = new Date(Date.now() - 86_400_000);
-      end.setUTCHours(1, 30, 0, 0);
-      const start = new Date(end.getTime() - 2 * 3600_000);
-      must(
-        await client.from('game_sessions').insert({
-          id: uuidv7(stamp),
-          user_game_id: userGameId,
-          local_date: new Date(end.getTime() - 3 * 3600_000).toISOString().slice(0, 10),
-          tz: 'America/Sao_Paulo',
-          started_at: start.toISOString(),
-          ended_at: end.toISOString(),
-          duration_seconds: 2 * 3600,
-        }),
-        `sessão de ${entry.title}`,
-      );
-    }
     added += 1;
   }
 
-  console.log(`Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}).`);
+  const journey = await seedJourney(client, user.id, userGames, completions, platforms);
+  console.log(
+    `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
+  );
+}
+
+/**
+ * PNG gerado aqui mesmo (sem material de terceiros): degradê com faixas, no
+ * tom de cada jogo. Codificador mínimo: RGB 8 bits, filtro 0, zlib.
+ */
+function makePng(width, height, [r1, g1, b1], [r2, g2, b2], seed) {
+  const row = width * 3 + 1;
+  const raw = Buffer.alloc(row * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * row] = 0;
+    for (let x = 0; x < width; x++) {
+      const t = (x / width + y / height) / 2;
+      const band = Math.sin((x + y * 0.6 + seed * 37) / 23) > 0.92 ? 40 : 0;
+      const offset = y * row + 1 + x * 3;
+      raw[offset] = Math.min(255, Math.round(r1 + (r2 - r1) * t) + band);
+      raw[offset + 1] = Math.min(255, Math.round(g1 + (g2 - g1) * t) + band);
+      raw[offset + 2] = Math.min(255, Math.round(b1 + (b2 - b1) * t) + band);
+    }
+  }
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bits por canal
+  header[9] = 2; // RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', zlib.deflateSync(raw, { level: 9 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/** Dia local (America/Sao_Paulo) de `daysAgo` dias atrás. */
+function localDay(daysAgo) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(Date.now() - daysAgo * 86_400_000));
+}
+
+/**
+ * Jornada crível para os prints (Fase 5): sessões recentes, momentos e marcos,
+ * conquistas manuais e capturas. Tudo pela sessão do usuário (RLS e grants).
+ */
+async function seedJourney(client, userId, userGames, completions, platforms) {
+  const steam = platforms.get('steam');
+  const id = () => uuidv7();
+  const counts = { sessões: 0, momentos: 0, conquistas: 0, capturas: 0 };
+
+  const sessions = [
+    ['Tom Clancy’s The Division 2', 1, 2 * 3600, 'Incursão com a squad; faltou o último chefe.'],
+    ['Tom Clancy’s The Division 2', 3, 90 * 60, 'Farm de exóticos.'],
+    ['Tom Clancy’s The Division 2', 6, 3 * 3600, null],
+    ['SOS OPS!', 2, 45 * 60, 'Primeira partida com a galera.'],
+    ['SOS OPS!', 5, 70 * 60, null],
+    ['Counter-Strike 2', 1, 100 * 60, 'Premier à noite.'],
+  ];
+  for (const [title, daysAgo, seconds, note] of sessions) {
+    must(
+      await client.from('game_sessions').insert({
+        id: id(),
+        user_game_id: userGames.get(title),
+        local_date: localDay(daysAgo),
+        tz: 'America/Sao_Paulo',
+        duration_seconds: seconds,
+        platform_id: steam,
+        note,
+      }),
+      `sessão de ${title}`,
+    );
+    counts.sessões += 1;
+  }
+
+  const moments = [
+    [
+      'Alan Wake',
+      'MOMENT',
+      'O farol de Bright Falls',
+      'A cena do farol na tempestade, de novo, agora em dupla.',
+      '2024-03-01',
+      'MONTH',
+      'Alan Wake#2',
+    ],
+    [
+      'Alan Wake',
+      'MOMENT',
+      'Primeira vez em Bright Falls',
+      null,
+      '2012-01-01',
+      'YEAR',
+      'Alan Wake#1',
+    ],
+    [
+      'Green Hell',
+      'FUNNY',
+      'Comi a fruta errada',
+      'Envenenado no primeiro dia. Clássico.',
+      '2024-05-20',
+      'DAY',
+      null,
+    ],
+    [
+      'Counter-Strike 2',
+      'MILESTONE',
+      'Cheguei a 15.000 no Premier',
+      null,
+      localDay(9).slice(0, 7) + '-01',
+      'MONTH',
+      null,
+    ],
+    [
+      'Counter-Strike 2',
+      'MILESTONE',
+      '1.000 partidas competitivas',
+      null,
+      '2025-01-01',
+      'YEAR',
+      null,
+    ],
+    [
+      'Batman: Arkham Origins',
+      'MOMENT',
+      'A luta contra o Exterminador',
+      null,
+      null,
+      'UNKNOWN',
+      null,
+    ],
+  ];
+  const momentIds = new Map();
+  for (const [title, type, momentTitle, body, on, precision, completionKey] of moments) {
+    const momentId = id();
+    must(
+      await client.from('game_moments').insert({
+        id: momentId,
+        user_game_id: userGames.get(title),
+        type,
+        title: momentTitle,
+        body,
+        occurred_on: on,
+        date_precision: precision,
+        completion_id: completionKey ? completions.get(completionKey) : null,
+      }),
+      `momento de ${title}`,
+    );
+    momentIds.set(momentTitle, momentId);
+    counts.momentos += 1;
+  }
+
+  const achievements = [
+    [
+      'Alan Wake',
+      'Caçador de garrafas',
+      'Todas as garrafas térmicas do episódio 1.',
+      '2012-01-01',
+      'YEAR',
+    ],
+    ['Green Hell', 'Sobrevivente', 'Terminei a história sem morrer de fome.', '2024-06-12', 'DAY'],
+    ['Just Cause 3', 'Demolidor', null, '2023-08-01', 'MONTH'],
+  ];
+  for (const [title, name, description, on, precision] of achievements) {
+    must(
+      await client.from('user_game_achievements').insert({
+        id: id(),
+        user_game_id: userGames.get(title),
+        custom_name: name,
+        description,
+        unlocked_on: on,
+        date_precision: precision,
+      }),
+      `conquista de ${title}`,
+    );
+    counts.conquistas += 1;
+  }
+
+  // Capturas geradas localmente; sem miniatura (has_thumbnail = false), a
+  // galeria usa o original — o app gera miniaturas só nos envios pela interface.
+  const captures = [
+    [
+      'Alan Wake',
+      'O farol, na segunda vez',
+      [18, 32, 58],
+      [212, 168, 92],
+      '2024-03-01',
+      'MONTH',
+      { completion: 'Alan Wake#2' },
+    ],
+    [
+      'Alan Wake',
+      null,
+      [12, 18, 30],
+      [70, 110, 150],
+      '2012-01-01',
+      'YEAR',
+      { moment: 'Primeira vez em Bright Falls' },
+    ],
+    [
+      'Green Hell',
+      'Abrigo no meio da selva',
+      [16, 48, 20],
+      [150, 190, 90],
+      '2024-06-10',
+      'DAY',
+      { completion: 'Green Hell#1' },
+    ],
+    [
+      'Just Cause 3',
+      'Ponte pelos ares',
+      [80, 30, 10],
+      [250, 170, 60],
+      '2023-08-01',
+      'MONTH',
+      { completion: 'Just Cause 3#1' },
+    ],
+    [
+      'Counter-Strike 2',
+      '15.000 no Premier',
+      [20, 24, 40],
+      [240, 166, 58],
+      localDay(9).slice(0, 7) + '-01',
+      'MONTH',
+      { moment: 'Cheguei a 15.000 no Premier' },
+    ],
+  ];
+  for (const [index, [title, caption, from, to, on, precision, link]] of captures.entries()) {
+    const captureId = id();
+    const png = makePng(960, 540, from, to, index);
+    const path = `${userId}/captures/${captureId}.png`;
+    must(
+      await client.storage
+        .from('captures')
+        .upload(path, png, { contentType: 'image/png', upsert: false }),
+      `arquivo da captura de ${title}`,
+    );
+    must(
+      await client.from('captures').insert({
+        id: captureId,
+        user_game_id: userGames.get(title),
+        mime_type: 'image/png',
+        size_bytes: png.length,
+        width: 960,
+        height: 540,
+        caption,
+        taken_on: on,
+        date_precision: precision,
+        completion_id: link.completion ? completions.get(link.completion) : null,
+        moment_id: link.moment ? momentIds.get(link.moment) : null,
+      }),
+      `captura de ${title}`,
+    );
+    counts.capturas += 1;
+  }
+
+  return Object.entries(counts)
+    .map(([name, count]) => `${String(count)} ${name}`)
+    .join(', ');
 }
 
 main().catch((error) => {

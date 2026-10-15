@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import type { HallGame } from '../../domain/journey/hall-of-fame';
 import type { Completion, Journey } from '../../domain/journey/types';
 import type { HoldReason, UserGameStatus } from '../../domain/library/types';
 import type { JourneyPort } from '../../domain/ports/journey-port';
@@ -29,6 +30,10 @@ export interface FakeJourneyEffects {
     userGameId: string,
     newStatus: { status: UserGameStatus; holdReason: HoldReason | null } | undefined,
   ) => void;
+  /** Título, capa e nota do jogo para o Hall da Fama (ligue ao fake da biblioteca). */
+  gameInfo?: (
+    userGameId: string,
+  ) => { title: string; coverUrl: string | null; rating: number | null } | undefined;
 }
 
 /** JourneyPort em memória: as escritas mudam a jornada devolvida depois. */
@@ -58,6 +63,28 @@ export function createFakeJourney(
     [...journeys.values()].find(predicate);
 
   const journey = {
+    listHallOfFame: vi.fn<JourneyPort['listHallOfFame']>(() =>
+      Promise.resolve(
+        [...journeys.values()].flatMap((item): HallGame[] => {
+          const info = effects.gameInfo?.(item.userGameId);
+          if (!info || item.completions.length === 0) {
+            return [];
+          }
+          const highlight =
+            item.captures.find((capture) => capture.completionId) ?? item.captures[0];
+          return [
+            {
+              userGameId: item.userGameId,
+              ...info,
+              completions: item.completions,
+              highlight: highlight
+                ? { thumbUrl: highlight.thumbUrl, caption: highlight.caption }
+                : null,
+            },
+          ];
+        }),
+      ),
+    ),
     getJourney: vi.fn((userGameId: string) => Promise.resolve(get(userGameId))),
     logSession: vi.fn<JourneyPort['logSession']>((userGameId, sessionId, input) => {
       if (input.durationSeconds < 1 || input.durationSeconds > 86400) {

@@ -7,7 +7,9 @@ import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
+import { HallCard } from '../hall/HallCard';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
+import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
 
@@ -178,7 +180,34 @@ function MissionBlock() {
   );
 }
 
-/** Início (doc 03): a missão atual agora; a crônica completa chega na Fase 6. */
+/** Prévia leve do Hall da Fama: os 4 jogos zerados mais recentes (doc 17). */
+function RecentCompletions() {
+  const hall = useHallOfFame();
+  if (hall.isPending) {
+    return <Skeleton className="h-64 w-full" />;
+  }
+  if (hall.isError) {
+    return <p className="text-sm text-muted">Não foi possível carregar os últimos zerados.</p>;
+  }
+  if (hall.data.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        Quando você concluir um jogo, ele aparece aqui, com a data e o tempo da conclusão.
+      </p>
+    );
+  }
+  return (
+    <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {hall.data.slice(0, 4).map((card) => (
+        <li key={card.userGameId}>
+          <HallCard card={card} compact />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Início (doc 03): missão atual e últimos zerados; a crônica completa chega na Fase 6. */
 export function HomePage() {
   return (
     <div className="flex flex-col gap-10">
@@ -194,14 +223,16 @@ export function HomePage() {
         </div>
         <MissionBlock />
       </section>
-      <section aria-labelledby="titulo-cronica" className="flex flex-col gap-2">
-        <h2 id="titulo-cronica" className="font-display text-xl text-muted">
-          Sua crônica
-        </h2>
-        <p className="text-sm text-muted">
-          Últimos zerados, momentos e marcos aparecem aqui quando a jornada ganhar sessões e
-          capturas.
-        </p>
+      <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="titulo-zerados" className="font-display text-2xl">
+            Últimos zerados
+          </h2>
+          <Link to="/hall-da-fama" className="text-sm text-accent hover:underline">
+            Ver Hall da Fama
+          </Link>
+        </div>
+        <RecentCompletions />
       </section>
     </div>
   );
