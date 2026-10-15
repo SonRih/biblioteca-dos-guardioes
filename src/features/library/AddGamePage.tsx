@@ -425,7 +425,13 @@ function SearchResults({
             </div>
           </div>
           {game.userGameId ? (
-            <span className="text-sm text-success">Na sua biblioteca</span>
+            <Link
+              to={`/biblioteca/jogo/${game.userGameId}`}
+              aria-label={`Abrir ${game.title} na biblioteca`}
+              className="text-sm text-accent hover:underline"
+            >
+              Abrir
+            </Link>
           ) : (
             <Button
               variant="secondary"

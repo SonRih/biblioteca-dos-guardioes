@@ -61,6 +61,9 @@ describe('adicionar jogo: busca', () => {
     const inLibrary = await screen.findByRole('list', { name: 'Na sua biblioteca' });
     expect(within(inLibrary).getByRole('img', { name: 'Capa de Hades' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Adicionar Hades' })).toBeNull();
+    expect(
+      within(inLibrary).getByRole('link', { name: 'Abrir Hades na biblioteca' }),
+    ).toHaveAttribute('href', '/biblioteca/jogo/ug-hades');
   });
 
   it('avisa quando nada é encontrado', async () => {
