@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 
+import type { CaptureUpload } from '../../domain/journey/types';
 import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { CatalogPort } from '../../domain/ports/catalog-port';
@@ -27,6 +28,8 @@ export interface AppDependencies {
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;
+    /** Compressão quando ajuda e miniatura WebP da captura (canvas, ADR-042). */
+    prepareCapture(file: Blob): Promise<CaptureUpload>;
   };
   features: {
     /** Login com Google só aparece quando o provedor está configurado no ambiente. */

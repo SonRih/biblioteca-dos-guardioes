@@ -1,13 +1,44 @@
-import type { JourneyPort } from '../../domain/ports/journey-port';
-import type { Completion, Journey, Moment, Session } from '../../domain/journey/types';
+import { captureExtension, isCaptureMimeType } from '../../domain/journey/captures';
+import type {
+  Achievement,
+  Capture,
+  Completion,
+  Journey,
+  Moment,
+  Session,
+} from '../../domain/journey/types';
 import { LibraryFailure } from '../../domain/library/types';
+import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { AppSupabaseClient } from './client';
+import type { TablesInsert } from './database.types';
 import { run } from './library-adapter';
 
+const CAPTURE_BUCKET = 'captures';
+const CAPTURE_URL_TTL_SECONDS = 3600;
+
+/**
+ * Linha de INSERT sem as colunas que o servidor preenche por trigger (caminho
+ * no Storage, visibilidade padrão do usuário). O cliente nem tem grant nelas.
+ */
+type ServerFilled<T extends keyof Tables, K extends keyof Tables[T]> = Omit<Tables[T], K> &
+  Partial<Pick<Tables[T], K>>;
+interface Tables {
+  game_moments: TablesInsert<'game_moments'>;
+  captures: TablesInsert<'captures'>;
+}
+
 export function createSupabaseJourneyAdapter(client: AppSupabaseClient): JourneyPort {
+  const trash = async (entity: 'moment' | 'capture' | 'achievement', id: string) => {
+    const { data } = await run(() => client.rpc('trash_item', { p_entity: entity, p_id: id }));
+    if (!data) {
+      throw new LibraryFailure('unknown');
+    }
+    return data;
+  };
+
   return {
     async getJourney(userGameId) {
-      const [sessions, completions, moments] = await Promise.all([
+      const [sessions, completions, moments, captures, achievements] = await Promise.all([
         run(() =>
           client
             .from('game_sessions')
@@ -29,12 +60,52 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
         run(() =>
           client
             .from('game_moments')
-            .select('id, type, title, body, occurred_on, date_precision, visibility, created_at')
+            .select(
+              'id, type, title, body, occurred_on, date_precision, completion_id, visibility, created_at',
+            )
             .eq('user_game_id', userGameId)
             .is('deleted_at', null)
             .limit(500),
         ),
+        run(() =>
+          client
+            .from('captures')
+            .select(
+              'id, caption, taken_on, date_precision, completion_id, moment_id, visibility, width, height, storage_path, thumb_path, has_thumbnail, created_at',
+            )
+            .eq('user_game_id', userGameId)
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .limit(500),
+        ),
+        run(() =>
+          client
+            .from('user_game_achievements')
+            .select(
+              'id, custom_name, description, unlocked_on, date_precision, icon_url, created_at',
+            )
+            .eq('user_game_id', userGameId)
+            .is('deleted_at', null)
+            .limit(1000),
+        ),
       ]);
+
+      // Arquivos privados: URLs assinadas de 1 h para miniaturas e originais.
+      const captureRows = captures.data ?? [];
+      const paths = captureRows.flatMap((row) =>
+        row.has_thumbnail ? [row.storage_path, row.thumb_path] : [row.storage_path],
+      );
+      const signed = new Map<string, string>();
+      if (paths.length > 0) {
+        const { data } = await run(() =>
+          client.storage.from(CAPTURE_BUCKET).createSignedUrls(paths, CAPTURE_URL_TTL_SECONDS),
+        );
+        for (const item of data ?? []) {
+          if (item.path && item.signedUrl) {
+            signed.set(item.path, item.signedUrl);
+          }
+        }
+      }
 
       const journey: Journey = {
         userGameId,
@@ -69,13 +140,154 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           title: row.title,
           body: row.body,
           occurredOn: { date: row.occurred_on, precision: row.date_precision },
-          completionId: null,
+          completionId: row.completion_id,
           visibility: row.visibility,
+          createdAt: row.created_at,
+        })),
+        captures: captureRows.map((row): Capture => ({
+          id: row.id,
+          caption: row.caption,
+          takenOn: { date: row.taken_on, precision: row.date_precision },
+          completionId: row.completion_id,
+          momentId: row.moment_id,
+          visibility: row.visibility,
+          width: row.width,
+          height: row.height,
+          url: signed.get(row.storage_path) ?? null,
+          thumbUrl: row.has_thumbnail
+            ? (signed.get(row.thumb_path) ?? null)
+            : (signed.get(row.storage_path) ?? null),
+          createdAt: row.created_at,
+        })),
+        achievements: (achievements.data ?? []).map((row): Achievement => ({
+          id: row.id,
+          name: row.custom_name ?? '',
+          description: row.description,
+          unlockedOn: { date: row.unlocked_on, precision: row.date_precision },
+          iconUrl: row.icon_url,
           createdAt: row.created_at,
         })),
       };
       return journey;
     },
+
+    async saveMoment(userGameId, momentId, input, isNew) {
+      const fields = {
+        type: input.type,
+        title: input.title,
+        body: input.body,
+        occurred_on: input.occurredOn.date,
+        date_precision: input.occurredOn.precision,
+        completion_id: input.completionId,
+      };
+      if (isNew) {
+        const row: ServerFilled<'game_moments', 'visibility'> = {
+          id: momentId,
+          user_game_id: userGameId,
+          ...fields,
+          ...(input.visibility && { visibility: input.visibility }),
+        };
+        await run(() => client.from('game_moments').insert(row as TablesInsert<'game_moments'>));
+      } else {
+        await run(() =>
+          client
+            .from('game_moments')
+            .update({ ...fields, ...(input.visibility && { visibility: input.visibility }) })
+            .eq('id', momentId),
+        );
+      }
+    },
+
+    trashMoment: (momentId) => trash('moment', momentId),
+
+    async uploadCapture(userGameId, captureId, upload, details) {
+      const { data: session } = await client.auth.getSession();
+      const userId = session.session?.user.id;
+      if (!userId) {
+        throw new LibraryFailure('rejected');
+      }
+      if (!isCaptureMimeType(upload.mimeType)) {
+        throw new LibraryFailure('invalid_input');
+      }
+      // Mesmo caminho que o trigger de `captures` gera a partir do id e do tipo.
+      const base = `${userId}/captures/${captureId}`;
+      const imagePath = `${base}.${captureExtension(upload.mimeType)}`;
+      const thumbPath = `${base}.thumb.webp`;
+      const bucket = client.storage.from(CAPTURE_BUCKET);
+
+      await run(() =>
+        bucket.upload(imagePath, upload.image, { contentType: upload.mimeType, upsert: false }),
+      );
+      let hasThumbnail = false;
+      if (upload.thumbnail) {
+        // Miniatura é conveniência: se falhar, a galeria usa o original.
+        const { error } = await bucket.upload(thumbPath, upload.thumbnail, {
+          contentType: 'image/webp',
+          upsert: false,
+        });
+        hasThumbnail = !error;
+      }
+
+      const row: ServerFilled<'captures', 'visibility' | 'storage_path'> = {
+        id: captureId,
+        user_game_id: userGameId,
+        mime_type: upload.mimeType,
+        size_bytes: upload.image.size,
+        width: upload.width,
+        height: upload.height,
+        has_thumbnail: hasThumbnail,
+        caption: details.caption,
+        taken_on: details.takenOn.date,
+        date_precision: details.takenOn.precision,
+        completion_id: details.completionId,
+        moment_id: details.momentId,
+        ...(details.visibility && { visibility: details.visibility }),
+      };
+      try {
+        await run(() => client.from('captures').insert(row as TablesInsert<'captures'>));
+      } catch (error) {
+        // Sem linha, os arquivos são órfãos: a política permite apagá-los.
+        await bucket.remove(hasThumbnail ? [imagePath, thumbPath] : [imagePath]);
+        throw error;
+      }
+    },
+
+    async updateCapture(captureId, details) {
+      await run(() =>
+        client
+          .from('captures')
+          .update({
+            caption: details.caption,
+            taken_on: details.takenOn.date,
+            date_precision: details.takenOn.precision,
+            completion_id: details.completionId,
+            moment_id: details.momentId,
+            ...(details.visibility && { visibility: details.visibility }),
+          })
+          .eq('id', captureId),
+      );
+    },
+
+    trashCapture: (captureId) => trash('capture', captureId),
+
+    async saveAchievement(userGameId, achievementId, input, isNew) {
+      const fields = {
+        custom_name: input.name,
+        description: input.description,
+        unlocked_on: input.unlockedOn.date,
+        date_precision: input.unlockedOn.precision,
+        icon_url: input.iconUrl,
+      };
+      await run(() =>
+        isNew
+          ? client
+              .from('user_game_achievements')
+              .insert({ id: achievementId, user_game_id: userGameId, ...fields })
+          : client.from('user_game_achievements').update(fields).eq('id', achievementId),
+      );
+    },
+
+    trashAchievement: (achievementId) => trash('achievement', achievementId),
 
     async logSession(userGameId, sessionId, input) {
       await run(() =>

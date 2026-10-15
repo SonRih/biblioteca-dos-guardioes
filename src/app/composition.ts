@@ -5,6 +5,12 @@
 import { z } from 'zod';
 
 import { AVATAR_SIZE_PX } from '../domain/account/types';
+import {
+  CAPTURE_MAX_EDGE,
+  CAPTURE_MAX_BYTES,
+  THUMB_EDGE,
+  THUMB_MAX_BYTES,
+} from '../domain/journey/captures';
 import type { AppDependencies } from '../features/core/dependencies-context';
 import { createSupabaseAccountAdapter } from '../infrastructure/supabase/account-adapter';
 import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
@@ -18,7 +24,7 @@ import { createSupabaseGameAdapter } from '../infrastructure/supabase/game-adapt
 import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey-adapter';
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
-import { cropSquare } from '../shared/image';
+import { cropSquare, prepareImage } from '../shared/image';
 
 const envSchema = z.object({
   VITE_SUPABASE_URL: z.url(),
@@ -78,7 +84,16 @@ export function createDependencies(
         publishableKey: parsed.data.VITE_SUPABASE_PUBLISHABLE_KEY,
       }),
     ),
-    media: { cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX) },
+    media: {
+      cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX),
+      prepareCapture: (file) =>
+        prepareImage(file, {
+          maxEdge: CAPTURE_MAX_EDGE,
+          maxBytes: CAPTURE_MAX_BYTES,
+          thumbEdge: THUMB_EDGE,
+          thumbMaxBytes: THUMB_MAX_BYTES,
+        }),
+    },
     features: { googleAuth: parsed.data.VITE_AUTH_GOOGLE_ENABLED === 'true' },
   };
 }

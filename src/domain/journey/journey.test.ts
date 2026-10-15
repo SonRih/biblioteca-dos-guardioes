@@ -158,6 +158,8 @@ describe('linha do tempo', () => {
         completion('c2', null, 'UNKNOWN', '2026-10-02T00:00:00Z'),
       ],
       moments: [],
+      captures: [],
+      achievements: [],
     };
     const groups = buildTimeline(journey, [event('e1', 'ON_HOLD', '2026-10-12')]);
     expect(groups.map((group) => group.label)).toEqual(['2026', '2015', 'Sem data']);
@@ -170,6 +172,8 @@ describe('linha do tempo', () => {
       sessions: [],
       completions: [completion('c1', '2026-10-05', 'DAY', '2026-10-05T00:00:00Z')],
       moments: [],
+      captures: [],
+      achievements: [],
     };
     const groups = buildTimeline(journey, [event('e1', 'COMPLETED', '2026-10-05')]);
     expect(groups.flatMap((group) => group.entries.map((entry) => entry.kind))).toEqual([

@@ -54,11 +54,74 @@ export interface Moment {
 }
 
 /** O que as abas Jornada e Conclusões leem de um jogo. */
+/** Captura enviada pelo usuário (doc 06 §6). URLs assinadas, de curta duração. */
+export interface Capture {
+  id: string;
+  caption: string | null;
+  takenOn: PartialDate;
+  completionId: string | null;
+  momentId: string | null;
+  visibility: Visibility;
+  width: number | null;
+  height: number | null;
+  /** Original (visualização ampliada). */
+  url: string | null;
+  /** Miniatura da galeria; sem miniatura, a galeria usa o original. */
+  thumbUrl: string | null;
+  createdAt: string;
+}
+
+/** Conquista do jogo registrada à mão (ADR-027). */
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string | null;
+  unlockedOn: PartialDate;
+  iconUrl: string | null;
+  createdAt: string;
+}
+
 export interface Journey {
   userGameId: string;
   sessions: Session[];
   completions: Completion[];
   moments: Moment[];
+  captures: Capture[];
+  achievements: Achievement[];
+}
+
+export interface MomentInput {
+  type: MomentType;
+  title: string | null;
+  body: string | null;
+  occurredOn: PartialDate;
+  completionId: string | null;
+  /** Nulo = padrão do usuário (ao criar) ou manter (ao editar). */
+  visibility: Visibility | null;
+}
+
+/** Imagem já preparada no cliente (compressão e miniatura, ADR-042). */
+export interface CaptureUpload {
+  image: Blob;
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+  width: number;
+  height: number;
+  thumbnail: Blob | null;
+}
+
+export interface CaptureDetails {
+  caption: string | null;
+  takenOn: PartialDate;
+  completionId: string | null;
+  momentId: string | null;
+  visibility: Visibility | null;
+}
+
+export interface AchievementInput {
+  name: string;
+  description: string | null;
+  unlockedOn: PartialDate;
+  iconUrl: string | null;
 }
 
 export interface SessionInput {

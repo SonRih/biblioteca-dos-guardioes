@@ -406,6 +406,13 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 - Sessões continuam por INSERT/UPDATE com grants por coluna (`local_date` e `tz` enviados pelo cliente, no fuso do usuário) e `trash_item('session')`. Ordinal da conclusão e "rejogando" (`PLAYING` com conclusão ativa) seguem **derivados**.
 - O cliente passa a enviar a **data do fato** com precisão em `set_status` (`local_date`, `date_precision`) e expõe `user_games.progress_percent` (0–100, declarado, nunca usado para inferir status).
 
+### Fase 5B — momentos, capturas e conquistas
+
+- **`game_moments.completion_id`** → `game_completions` **SET NULL**: vínculo opcional; trigger exige conclusão do mesmo `user_game` e do mesmo dono (`23503`). Grants de INSERT/UPDATE na coluna.
+- **`user_game_achievements.icon_url`**: ícone opcional, CHECK `^https://` sem espaços, aspas ou `<>`, até 2048. Grants de INSERT/UPDATE.
+- **`captures.has_thumbnail`** (INSERT pelo cliente) e **`captures.thumb_path`** (gerada de `storage_path`: `{user_id}/captures/{id}.thumb.webp`, índice único). Políticas de Storage para a miniatura (envio WebP ≤ 512 kB na própria pasta; leitura de terceiros pela RLS da captura); a remoção de órfãos não alcança original nem miniatura de captura existente; `list_expired_trash_objects` inclui a miniatura (ADR-042).
+- Envio de captura: original → miniatura → linha; falha na linha → cliente remove os arquivos órfãos.
+
 ### Fase 4.5A — busca no IGDB (ADR-041)
 
 - **Plataformas:** nova família `pc` ("PC", `OTHER`, depois das lojas). As 24 plataformas mapeadas do IGDB entram como **filhas** das famílias, com `igdb_id` e o `kind` da família: PC (Windows, Mac, Linux), PlayStation (PS1–PS5, Vita, PSP), Xbox (original, 360, One, Series X|S) e Nintendo (NES, SNES, N64, GameCube, Wii, Wii U, Switch, Switch 2, DS, 3DS). Formulários mostram só as famílias; jogos de catálogo usam as filhas.

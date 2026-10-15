@@ -15,7 +15,14 @@ function setup(path: string, account = createFakeAccount()) {
   );
   const view = renderApp(
     path,
-    createFakeDependencies(auth, {}, { account: account.account, media: { cropAvatar } }),
+    createFakeDependencies(
+      auth,
+      {},
+      {
+        account: account.account,
+        media: { cropAvatar, prepareCapture: () => Promise.reject(new Error('sem uso')) },
+      },
+    ),
   );
   return { ...view, auth, fake: account, cropAvatar };
 }

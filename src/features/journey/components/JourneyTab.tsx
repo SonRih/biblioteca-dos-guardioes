@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { ordinalLabel } from '../../../domain/journey/completions';
 import { buildTimeline, type TimelineEntry } from '../../../domain/journey/timeline';
-import type { Session } from '../../../domain/journey/types';
+import type { Moment, Session } from '../../../domain/journey/types';
 import type { LibraryItem } from '../../../domain/library/library';
 import { formatDuration, formatPartialDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
@@ -17,8 +17,9 @@ import {
   PLAY_MODE_LABELS,
   precisionHint,
 } from '../labels';
-import { useJourney, useTrashSession } from '../use-journey';
+import { useJourney, useTrashMoment, useTrashSession } from '../use-journey';
 import { LogSessionDialog } from './LogSessionDialog';
+import { MomentDialog } from './MomentDialog';
 
 const MARKERS: Record<TimelineEntry['kind'], { icon: string; label: string }> = {
   session: { icon: '▶', label: 'Sessão' },
@@ -27,16 +28,21 @@ const MARKERS: Record<TimelineEntry['kind'], { icon: string; label: string }> = 
   moment: { icon: '✦', label: 'Momento' },
 };
 
+interface EntryActions {
+  editSession: (session: Session) => void;
+  trashSession: (session: Session) => void;
+  editMoment: (moment: Moment) => void;
+  trashMoment: (moment: Moment) => void;
+}
+
 function EntryBody({
   entry,
   platformName,
-  onEditSession,
-  onTrashSession,
+  actions,
 }: {
   entry: TimelineEntry;
   platformName: (id: string | null) => string | null;
-  onEditSession: (session: Session) => void;
-  onTrashSession: (session: Session) => void;
+  actions: EntryActions;
 }) {
   switch (entry.kind) {
     case 'session': {
@@ -55,7 +61,7 @@ function EntryBody({
               variant="ghost"
               aria-label={`Editar sessão de ${formatPartialDate(entry.date)}`}
               onClick={() => {
-                onEditSession(session);
+                actions.editSession(session);
               }}
             >
               Editar
@@ -65,7 +71,7 @@ function EntryBody({
               variant="ghost"
               aria-label={`Apagar sessão de ${formatPartialDate(entry.date)}`}
               onClick={() => {
-                onTrashSession(session);
+                actions.trashSession(session);
               }}
             >
               Apagar
@@ -112,13 +118,42 @@ function EntryBody({
     }
     case 'moment': {
       const { moment } = entry;
+      const name = `${MOMENT_TYPE_LABELS[moment.type].toLowerCase()} ${moment.title ?? formatPartialDate(entry.date)}`;
       return (
         <>
-          <p className={moment.type === 'MILESTONE' ? 'font-medium text-accent' : undefined}>
+          <p
+            className={
+              moment.type === 'MILESTONE'
+                ? 'inline-flex items-center gap-2 rounded-md border border-accent/50 bg-accent/10 px-2 py-0.5 font-medium text-accent'
+                : undefined
+            }
+          >
             {MOMENT_TYPE_LABELS[moment.type]}
             {moment.title && `: ${moment.title}`}
           </p>
           {moment.body && <p className="whitespace-pre-line text-sm text-muted">{moment.body}</p>}
+          <div className="mt-1 flex gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`Editar ${name}`}
+              onClick={() => {
+                actions.editMoment(moment);
+              }}
+            >
+              Editar
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`Apagar ${name}`}
+              onClick={() => {
+                actions.trashMoment(moment);
+              }}
+            >
+              Apagar
+            </Button>
+          </div>
         </>
       );
     }
@@ -135,7 +170,19 @@ export function JourneyTab({ item }: { item: LibraryItem }) {
   const detail = useGameDetail(item.userGameId);
   const platforms = usePlatforms();
   const trashSession = useTrashSession(item.userGameId);
+  const trashMoment = useTrashMoment(item.userGameId);
   const [sessionDialog, setSessionDialog] = useState<Session | 'new' | null>(null);
+  const [momentDialog, setMomentDialog] = useState<Moment | 'new' | null>(null);
+  const actions: EntryActions = {
+    editSession: setSessionDialog,
+    trashSession: (session) => {
+      trashSession.mutate(session.id);
+    },
+    editMoment: setMomentDialog,
+    trashMoment: (moment) => {
+      trashMoment.mutate(moment.id);
+    },
+  };
 
   if (journey.isPending || detail.isPending) {
     return <Skeleton className="h-64 w-full" />;
@@ -170,13 +217,25 @@ export function JourneyTab({ item }: { item: LibraryItem }) {
         <p className="text-muted">
           O que aconteceu e quando. Datas aproximadas valem: o que importa é a história.
         </p>
-        <Button
-          onClick={() => {
-            setSessionDialog('new');
-          }}
-        >
-          Registrar sessão
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              setSessionDialog('new');
+            }}
+          >
+            Registrar sessão
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setMomentDialog('new');
+            }}
+          >
+            {item.trackingMode === 'OPEN_ENDED'
+              ? 'Registrar marco ou momento'
+              : 'Registrar momento'}
+          </Button>
+        </div>
       </div>
       {groups.map((group) => (
         <section
@@ -208,14 +267,7 @@ export function JourneyTab({ item }: { item: LibraryItem }) {
                       </span>
                     )}
                   </p>
-                  <EntryBody
-                    entry={entry}
-                    platformName={platformName}
-                    onEditSession={setSessionDialog}
-                    onTrashSession={(session) => {
-                      trashSession.mutate(session.id);
-                    }}
-                  />
+                  <EntryBody entry={entry} platformName={platformName} actions={actions} />
                 </li>
               );
             })}
@@ -231,6 +283,16 @@ export function JourneyTab({ item }: { item: LibraryItem }) {
         session={sessionDialog === null || sessionDialog === 'new' ? undefined : sessionDialog}
         onClose={() => {
           setSessionDialog(null);
+        }}
+      />
+      <MomentDialog
+        key={momentDialog === null ? 'fechado' : momentDialog === 'new' ? 'novo' : momentDialog.id}
+        game={item}
+        completions={journey.data.completions}
+        open={momentDialog !== null}
+        moment={momentDialog === null || momentDialog === 'new' ? undefined : momentDialog}
+        onClose={() => {
+          setMomentDialog(null);
         }}
       />
     </div>

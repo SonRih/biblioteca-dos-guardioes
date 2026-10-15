@@ -39,3 +39,85 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
     canvas.toBlob(resolve, type, quality);
   });
 }
+
+export interface PreparedImage {
+  image: Blob;
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+  width: number;
+  height: number;
+  /** Miniatura WebP; nula se o navegador não codificar WebP. */
+  thumbnail: Blob | null;
+}
+
+interface PrepareOptions {
+  maxEdge: number;
+  maxBytes: number;
+  thumbEdge: number;
+  thumbMaxBytes: number;
+}
+
+function draw(bitmap: ImageBitmap, width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    throw new Error('Canvas 2D indisponível.');
+  }
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, 0, 0, width, height);
+  return canvas;
+}
+
+/** Dimensões que cabem em `maxEdge` mantendo a proporção (nunca amplia). */
+export function fit(width: number, height: number, maxEdge: number) {
+  const scale = Math.min(1, maxEdge / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+async function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  const webp = await toBlob(canvas, 'image/webp', quality);
+  const encoded = webp?.type === 'image/webp' ? webp : await toBlob(canvas, 'image/jpeg', quality);
+  if (!encoded) {
+    throw new Error('Não foi possível gerar a imagem.');
+  }
+  return encoded;
+}
+
+/**
+ * Prepara uma captura no navegador (ADR-042): **sempre** recodifica pelo
+ * canvas — o que descarta metadados (EXIF, inclusive localização) —, reduzindo
+ * ao lado máximo quando preciso, e gera a miniatura WebP da galeria.
+ */
+export async function prepareImage(file: Blob, options: PrepareOptions): Promise<PreparedImage> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const size = fit(bitmap.width, bitmap.height, options.maxEdge);
+    const canvas = draw(bitmap, size.width, size.height);
+    let image = await encode(canvas, 0.9);
+    if (image.size > options.maxBytes) {
+      image = await encode(canvas, 0.75);
+    }
+    if (image.size > options.maxBytes) {
+      throw new Error('Imagem grande demais mesmo depois de comprimida.');
+    }
+
+    const thumbSize = fit(bitmap.width, bitmap.height, options.thumbEdge);
+    const thumb = await toBlob(draw(bitmap, thumbSize.width, thumbSize.height), 'image/webp', 0.8);
+    const thumbnail =
+      thumb?.type === 'image/webp' && thumb.size <= options.thumbMaxBytes ? thumb : null;
+
+    return {
+      image,
+      mimeType: image.type as PreparedImage['mimeType'],
+      width: size.width,
+      height: size.height,
+      thumbnail,
+    };
+  } finally {
+    bitmap.close();
+  }
+}

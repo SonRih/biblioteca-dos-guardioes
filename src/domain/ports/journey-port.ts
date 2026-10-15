@@ -1,11 +1,19 @@
 import type { HoldReason, UserGameStatus } from '../library/types';
-import type { CompletionInput, Journey, SessionInput } from '../journey/types';
+import type {
+  AchievementInput,
+  CaptureDetails,
+  CaptureUpload,
+  CompletionInput,
+  Journey,
+  MomentInput,
+  SessionInput,
+} from '../journey/types';
 
 /**
- * Jornada de um jogo (ADR-026, ADR-027): sessões, conclusões e momentos ligados
- * ao `user_game`. Ids de criação são UUID v7 do cliente (ADR-020) e servem de
- * chave de idempotência. Falhas são `LibraryFailure`. Exclusões vão para a
- * lixeira e devolvem o lote para desfazer.
+ * Jornada de um jogo (ADR-026, ADR-027): sessões, conclusões, momentos,
+ * capturas e conquistas ligados ao `user_game`. Ids de criação são UUID v7 do
+ * cliente (ADR-020) e servem de chave de idempotência. Falhas são
+ * `LibraryFailure`. Exclusões vão para a lixeira e devolvem o lote para desfazer.
  */
 export interface JourneyPort {
   getJourney(userGameId: string): Promise<Journey>;
@@ -25,4 +33,34 @@ export interface JourneyPort {
     completionId: string,
     newStatus?: { status: Exclude<UserGameStatus, 'COMPLETED'>; holdReason: HoldReason | null },
   ): Promise<string>;
+
+  /** Cria (`isNew`) ou edita o momento. */
+  saveMoment(
+    userGameId: string,
+    momentId: string,
+    input: MomentInput,
+    isNew: boolean,
+  ): Promise<void>;
+  trashMoment(momentId: string): Promise<string>;
+
+  /**
+   * Envia a captura: arquivo e miniatura no Storage e depois a linha. Se a
+   * linha falhar, os arquivos enviados são removidos (órfãos, ADR-042).
+   */
+  uploadCapture(
+    userGameId: string,
+    captureId: string,
+    upload: CaptureUpload,
+    details: CaptureDetails,
+  ): Promise<void>;
+  updateCapture(captureId: string, details: CaptureDetails): Promise<void>;
+  trashCapture(captureId: string): Promise<string>;
+
+  saveAchievement(
+    userGameId: string,
+    achievementId: string,
+    input: AchievementInput,
+    isNew: boolean,
+  ): Promise<void>;
+  trashAchievement(achievementId: string): Promise<string>;
 }
