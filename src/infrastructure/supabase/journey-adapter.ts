@@ -1,4 +1,5 @@
 import { captureExtension, isCaptureMimeType } from '../../domain/journey/captures';
+import type { HallGame } from '../../domain/journey/hall-of-fame';
 import type {
   Achievement,
   Capture,
@@ -36,7 +37,98 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
     return data;
   };
 
+  const currentUserId = async () => {
+    const { data } = await client.auth.getSession();
+    const userId = data.session?.user.id;
+    if (!userId) {
+      throw new LibraryFailure('rejected');
+    }
+    return userId;
+  };
+
   return {
+    async listHallOfFame() {
+      // A RLS também deixa ler conclusões visíveis de outras pessoas: filtra o dono.
+      const userId = await currentUserId();
+      const [completions, captures] = await Promise.all([
+        run(() =>
+          client
+            .from('game_completions')
+            .select(
+              'id, user_game_id, completed_on, date_precision, mode, platform_id, duration_seconds, rating, created_at, user_game:user_games!inner(id, rating, deleted_at, game:games(title, cover_url))',
+            )
+            .eq('user_id', userId)
+            .is('deleted_at', null)
+            .is('user_game.deleted_at', null)
+            .limit(5000),
+        ),
+        run(() =>
+          client
+            .from('captures')
+            .select(
+              'id, user_game_id, completion_id, caption, storage_path, thumb_path, has_thumbnail, created_at',
+            )
+            .eq('user_id', userId)
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .limit(2000),
+        ),
+      ]);
+
+      const games = new Map<string, HallGame>();
+      for (const row of completions.data ?? []) {
+        const game = games.get(row.user_game_id) ?? {
+          userGameId: row.user_game_id,
+          title: row.user_game.game.title,
+          coverUrl: row.user_game.game.cover_url,
+          rating: row.user_game.rating,
+          completions: [],
+          highlight: null,
+        };
+        game.completions.push({
+          id: row.id,
+          completedOn: { date: row.completed_on, precision: row.date_precision },
+          mode: row.mode,
+          platformId: row.platform_id,
+          durationSeconds: row.duration_seconds,
+          rating: row.rating,
+          createdAt: row.created_at,
+        });
+        games.set(row.user_game_id, game);
+      }
+
+      // Destaque: a captura mais recente ligada a uma conclusão; senão, a mais recente.
+      const chosen = new Map<string, NonNullable<typeof captures.data>[number]>();
+      for (const row of captures.data ?? []) {
+        const current = chosen.get(row.user_game_id);
+        if (
+          games.has(row.user_game_id) &&
+          (!current || (!current.completion_id && row.completion_id))
+        ) {
+          chosen.set(row.user_game_id, row);
+        }
+      }
+      const paths = [...chosen.values()].map((row) =>
+        row.has_thumbnail ? row.thumb_path : row.storage_path,
+      );
+      if (paths.length > 0) {
+        const { data } = await run(() =>
+          client.storage.from(CAPTURE_BUCKET).createSignedUrls(paths, CAPTURE_URL_TTL_SECONDS),
+        );
+        const signed = new Map((data ?? []).map((item) => [item.path, item.signedUrl]));
+        for (const [userGameId, row] of chosen) {
+          const game = games.get(userGameId);
+          if (game) {
+            game.highlight = {
+              thumbUrl: signed.get(row.has_thumbnail ? row.thumb_path : row.storage_path) ?? null,
+              caption: row.caption,
+            };
+          }
+        }
+      }
+      return [...games.values()];
+    },
+
     async getJourney(userGameId) {
       const [sessions, completions, moments, captures, achievements] = await Promise.all([
         run(() =>
@@ -201,11 +293,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
     trashMoment: (momentId) => trash('moment', momentId),
 
     async uploadCapture(userGameId, captureId, upload, details) {
-      const { data: session } = await client.auth.getSession();
-      const userId = session.session?.user.id;
-      if (!userId) {
-        throw new LibraryFailure('rejected');
-      }
+      const userId = await currentUserId();
       if (!isCaptureMimeType(upload.mimeType)) {
         throw new LibraryFailure('invalid_input');
       }

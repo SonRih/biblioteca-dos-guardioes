@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { capture, readyUser, signIn } from './helpers';
+import { readyUser, signIn } from './helpers';
 
 /**
  * Jornada ponta a ponta contra o Supabase local: registrar sessão pela Missão
@@ -31,7 +31,6 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
     await dialog.getByRole('textbox', { name: 'Horas' }).fill('2');
     await dialog.getByRole('textbox', { name: 'Minutos' }).fill('15');
     await dialog.getByLabel('Nota curta (opcional)').fill('Construí o abrigo.');
-    await capture(page, testInfo, '30-registrar-sessao');
     await dialog.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText(`Sessão de ${title} registrada.`)).toBeVisible();
   });
@@ -70,10 +69,17 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
     await expect(page.getByText('Com Bruno')).toBeVisible();
     await page.reload();
     await expect(page.getByText('Concluído 2 vezes.')).toBeVisible();
-    await capture(page, testInfo, '31-conclusoes');
 
     await page.getByRole('tab', { name: 'Jornada' }).click();
     await expect(page.getByText('2ª — replay')).toBeVisible();
-    await capture(page, testInfo, '32-jornada');
+  });
+
+  await test.step('aparece no Hall da Fama como "Zerado 2×"', async () => {
+    await page.goto('/hall-da-fama');
+    const card = page.getByRole('article', { name: title });
+    await expect(card.getByText('Zerado 2×')).toBeVisible();
+    // Primeira conclusão só com o ano (data parcial respeitada).
+    await expect(card.getByText('2019', { exact: true })).toBeVisible();
+    await expect(card.getByText('Co-op online')).toBeVisible();
   });
 });

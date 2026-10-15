@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { todayIn } from '../../domain/journey/dates';
+import { buildHallCards } from '../../domain/journey/hall-of-fame';
 import type {
   Achievement,
   AchievementInput,
@@ -101,6 +102,7 @@ function useJourneyMutation<V, R>(
         queryClient.invalidateQueries({ queryKey: key }),
         queryClient.invalidateQueries({ queryKey: gameDetailKey(userId, userGameId) }),
         queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: hallKey(userId) }),
       ]),
   });
 }
@@ -122,6 +124,7 @@ function useUndoToast(userGameId: string) {
           queryClient.invalidateQueries({ queryKey: journeyKey(userId, userGameId) }),
           queryClient.invalidateQueries({ queryKey: gameDetailKey(userId, userGameId) }),
           queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
+          queryClient.invalidateQueries({ queryKey: hallKey(userId) }),
         ]);
       },
     },
@@ -436,4 +439,18 @@ export function useTrashAchievement(userGameId: string) {
       errorTitle: 'Não foi possível apagar a conquista.',
     },
   );
+}
+
+export const hallKey = (userId: string) => ['hall', userId] as const;
+
+/** Jogos com conclusões (Hall da Fama e "Últimos zerados" do Início). */
+export function useHallOfFame() {
+  const { journey } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: hallKey(userId),
+    queryFn: async () => buildHallCards(await journey.listHallOfFame()),
+    // URLs assinadas valem 1 h; renova antes.
+    staleTime: 10 * 60 * 1000,
+  });
 }

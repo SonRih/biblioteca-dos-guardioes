@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { capture, makeAvatarPng, readyUser, signIn } from './helpers';
+import { makeAvatarPng, readyUser, signIn } from './helpers';
 
 /**
  * Capturas, momentos e conquistas contra o Supabase local: a imagem é gerada
@@ -38,12 +38,10 @@ test('jornada: captura, marco e conquista', async ({ page }, testInfo) => {
     await expect
       .poll(() => thumb.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
-    await capture(page, testInfo, '33-capturas-galeria');
 
     await thumb.click();
     const viewer = page.getByRole('dialog', { name: 'Vitória apertada' });
     await expect(viewer.getByRole('img', { name: 'Vitória apertada' })).toBeVisible();
-    await capture(page, testInfo, '34-capturas-ampliada');
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(thumb).toBeFocused();
@@ -68,6 +66,5 @@ test('jornada: captura, marco e conquista', async ({ page }, testInfo) => {
     await expect(page.getByText('1 conquista.')).toBeVisible();
     await page.reload();
     await expect(page.getByText('Invicto')).toBeVisible();
-    await capture(page, testInfo, '35-conquistas');
   });
 });
