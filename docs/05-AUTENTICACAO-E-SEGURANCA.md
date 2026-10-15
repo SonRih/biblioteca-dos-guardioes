@@ -108,6 +108,15 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 | Lixeira | RPCs `list_trash`/`restore_trash` | 30 dias; restauração por lote |
 | Expurgo | Edge Function `purge-trash` + `pg_cron` | segredo `x-purge-secret` (Vault + secrets das funções), falha fechada; arquivos pela Storage API antes das linhas |
 
+## Catálogo com IGDB (Fase 4.5, ADR-041)
+
+| Fluxo | Onde | Proteções |
+|---|---|---|
+| Busca no IGDB | Edge Function `catalog-search` (JWT) | usuário só do token; corpo ≤ 16 kB validado com Zod; 40 buscas/min por usuário (`consume_catalog_quota`); termo saneado antes da consulta Apicalypse; resposta do IGDB validada com Zod; erros como códigos estáveis; fonte fora do ar → 200 `unavailable` |
+| Credenciais e token | secrets das funções + Vault | `IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET` só no servidor; token de app no Vault (`integration_app_token_igdb`); segredo no corpo do pedido à Twitch; nada disso em log, erro ou resposta |
+| Dados internos | `private.catalog_search_cache`, `private.catalog_rate_events`, `private.integration_health` | sem grants a clientes; funções só da service role; cota guarda usuário + instante por no máximo 1 dia (log anti-abuso, fora da exportação, CASCADE com a conta) |
+| Catálogo | `games` (owner nulo), `game_external_refs` | cliente não escreve (RLS/grants; pgTAP `130_catalogo_igdb`) |
+
 **Agendar o expurgo em staging/produção** (uma vez por ambiente):
 1. `supabase secrets set PURGE_TRASH_SECRET=<openssl rand -hex 32> APP_ORIGINS=<origens do app>`;
 2. no SQL: `select vault.create_secret('https://<projeto>.supabase.co/functions/v1/purge-trash', 'purge_trash_url'); select vault.create_secret('<mesmo segredo>', 'purge_trash_secret');`

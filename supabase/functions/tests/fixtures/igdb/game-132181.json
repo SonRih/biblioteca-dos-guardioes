@@ -1,0 +1,89 @@
+[
+  {
+    "id": 132181,
+    "artworks": [
+      {
+        "id": 90066,
+        "image_id": "ar1xhu"
+      }
+    ],
+    "cover": {
+      "id": 295056,
+      "image_id": "co6bo0"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [169, 48, 508, 6, 39, 167, 14],
+    "release_dates": [
+      {
+        "id": 515279,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515280,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515281,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515282,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 535064,
+        "date": 1703030400,
+        "date_format": 0
+      },
+      {
+        "id": 535065,
+        "date": 1703030400,
+        "date_format": 0
+      },
+      {
+        "id": 963568,
+        "date": 1792108800,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 883848,
+        "image_id": "scixzc"
+      },
+      {
+        "id": 803216,
+        "image_id": "sch7rk"
+      },
+      {
+        "id": 803217,
+        "image_id": "sch7rl"
+      },
+      {
+        "id": 803218,
+        "image_id": "sch7rm"
+      },
+      {
+        "id": 883849,
+        "image_id": "scixzd"
+      },
+      {
+        "id": 803219,
+        "image_id": "sch7rn"
+      }
+    ],
+    "url": "https://www.igdb.com/games/resident-evil-4--1",
+    "game_type": 8
+  }
+]

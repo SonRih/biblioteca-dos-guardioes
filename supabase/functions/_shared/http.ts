@@ -60,3 +60,19 @@ const STATUS: Record<ErrorCode, number> = {
 export function errorResponse(code: ErrorCode, headers: Record<string, string> = {}): Response {
   return json({ error: code }, STATUS[code], headers);
 }
+
+/** Corpos acima disso são recusados antes do parse (pedidos do app são pequenos). */
+export const MAX_JSON_BODY_BYTES = 16 * 1024;
+
+/** Corpo JSON da requisição; `undefined` se grande demais ou inválido. */
+export async function readJsonBody(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > MAX_JSON_BODY_BYTES) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}

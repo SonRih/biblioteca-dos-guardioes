@@ -55,6 +55,9 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],
+    // Edge Functions importam pacotes com o especificador do Deno (`npm:`); nos testes,
+    // o mesmo pacote do node_modules (versão fixada igual, ver deno-shims.d.ts).
+    alias: { 'npm:zod@4.6.6': 'zod' },
     include: [
       'src/**/*.test.{ts,tsx}',
       'supabase/functions/_shared/**/*.test.ts',

@@ -409,6 +409,13 @@ deno_version = 2
 [edge_runtime.secrets]
 PURGE_TRASH_SECRET = "env(PURGE_TRASH_SECRET)"
 APP_ORIGINS = "env(APP_ORIGINS)"
+# IGDB (ADR-041): credenciais do app da Twitch, só no servidor. Vazias = busca
+# externa indisponível (o app segue com catálogo e cadastro manual).
+IGDB_CLIENT_ID = "env(IGDB_CLIENT_ID)"
+IGDB_CLIENT_SECRET = "env(IGDB_CLIENT_SECRET)"
+# Só CI/E2E: endereços do IGDB simulado (https ou host local). Vazios = IGDB real.
+IGDB_API_URL = "env(IGDB_API_URL)"
+IGDB_TOKEN_URL = "env(IGDB_TOKEN_URL)"
 
 # Expurgo diário: chamado pelo pg_cron/pg_net com o segredo x-purge-secret, sem JWT.
 [functions.purge-trash]

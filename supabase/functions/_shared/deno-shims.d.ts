@@ -16,3 +16,7 @@ declare module 'npm:@supabase/supabase-js@2.117.3' {
 declare module 'npm:fflate@0.8.3' {
   export * from 'fflate';
 }
+
+declare module 'npm:zod@4.6.6' {
+  export * from 'zod';
+}

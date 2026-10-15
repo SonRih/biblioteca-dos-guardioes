@@ -1,0 +1,768 @@
+[
+  {
+    "id": 150162,
+    "first_release_date": 1604620800,
+    "name": "Crew Crew Blocks",
+    "platforms": [34],
+    "release_dates": [
+      {
+        "id": 331885,
+        "date": 1604620800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 310447,
+    "cover": {
+      "id": 401036,
+      "image_id": "co8lfw"
+    },
+    "first_release_date": 1721865600,
+    "game_modes": [2, 3],
+    "genres": [31],
+    "name": "Space Crew & Bomber Crew Bundle",
+    "platforms": [49, 130],
+    "release_dates": [
+      {
+        "id": 621897,
+        "date": 1721865600,
+        "date_format": 0
+      },
+      {
+        "id": 623213,
+        "date": 1721865600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 3
+  },
+  {
+    "id": 2137,
+    "cover": {
+      "id": 118992,
+      "image_id": "co2jtc"
+    },
+    "first_release_date": 1417392000,
+    "game_modes": [1, 2, 3, 5],
+    "genres": [10, 31],
+    "name": "The Crew",
+    "platforms": [48, 6, 12, 49],
+    "release_dates": [
+      {
+        "id": 404284,
+        "date": 1417392000,
+        "date_format": 0
+      },
+      {
+        "id": 60915,
+        "date": 1417478400,
+        "date_format": 0
+      },
+      {
+        "id": 60912,
+        "date": 1417478400,
+        "date_format": 0
+      },
+      {
+        "id": 60914,
+        "date": 1417478400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 356477,
+    "cover": {
+      "id": 473809,
+      "image_id": "coa5ld"
+    },
+    "game_modes": [1, 2, 3],
+    "genres": [32],
+    "name": "The Cleanup Crew",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 783790,
+        "date_format": 7
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 28856,
+    "cover": {
+      "id": 481020,
+      "image_id": "coab5o"
+    },
+    "first_release_date": 1530230400,
+    "game_modes": [1, 2, 3, 5],
+    "genres": [10],
+    "name": "The Crew 2",
+    "platforms": [170, 169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 239577,
+        "date": 1585094400,
+        "date_format": 0
+      },
+      {
+        "id": 889948,
+        "date": 1657065600,
+        "date_format": 0
+      },
+      {
+        "id": 889949,
+        "date": 1657065600,
+        "date_format": 0
+      },
+      {
+        "id": 931600,
+        "date": 1530230400,
+        "date_format": 0
+      },
+      {
+        "id": 931601,
+        "date": 1530230400,
+        "date_format": 0
+      },
+      {
+        "id": 931602,
+        "date": 1530230400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 22855,
+    "cover": {
+      "id": 283457,
+      "image_id": "co62pt"
+    },
+    "first_release_date": 1480377600,
+    "genres": [10],
+    "name": "The Crew: Calling All Units",
+    "parent_game": {
+      "id": 2137,
+      "name": "The Crew"
+    },
+    "platforms": [6, 49],
+    "release_dates": [
+      {
+        "id": 548221,
+        "date": 1480377600,
+        "date_format": 0
+      },
+      {
+        "id": 548222,
+        "date": 1480377600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 2
+  },
+  {
+    "id": 158974,
+    "cover": {
+      "id": 161101,
+      "image_id": "co3gb1"
+    },
+    "first_release_date": 1635465600,
+    "game_modes": [2],
+    "genres": [13, 32, 33],
+    "name": "Steel Crew",
+    "platforms": [163],
+    "release_dates": [
+      {
+        "id": 501437,
+        "date": 1635465600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 41420,
+    "cover": {
+      "id": 95285,
+      "image_id": "co21it"
+    },
+    "first_release_date": 485913600,
+    "game_modes": [1, 2],
+    "genres": [8, 9, 33],
+    "name": "Wrecking Crew",
+    "platforms": [51, 37, 5, 99, 41, 24, 18],
+    "release_dates": [
+      {
+        "id": 514604,
+        "date": 1368057600,
+        "date_format": 0
+      },
+      {
+        "id": 514605,
+        "date": 1348012800,
+        "date_format": 0
+      },
+      {
+        "id": 514606,
+        "date": 1368144000,
+        "date_format": 0
+      },
+      {
+        "id": 514608,
+        "date": 561254400,
+        "date_format": 0
+      },
+      {
+        "id": 514609,
+        "date": 498441600,
+        "date_format": 0
+      },
+      {
+        "id": 514610,
+        "date": 1187913600,
+        "date_format": 0
+      },
+      {
+        "id": 514611,
+        "date": 1187913600,
+        "date_format": 0
+      },
+      {
+        "id": 514612,
+        "date": 1202169600,
+        "date_format": 0
+      },
+      {
+        "id": 514614,
+        "date": 1371686400,
+        "date_format": 0
+      },
+      {
+        "id": 514603,
+        "date": 1362614400,
+        "date_format": 0
+      },
+      {
+        "id": 514601,
+        "date": 485913600,
+        "date_format": 0
+      },
+      {
+        "id": 514602,
+        "date": 602467200,
+        "date_format": 0
+      },
+      {
+        "id": 514616,
+        "date": 1371686400,
+        "date_format": 0
+      },
+      {
+        "id": 514607,
+        "date": 1463529600,
+        "date_format": 0
+      },
+      {
+        "id": 514613,
+        "date": 1195430400,
+        "date_format": 0
+      },
+      {
+        "id": 514617,
+        "date": 1371600000,
+        "date_format": 0
+      },
+      {
+        "id": 514615,
+        "date": 1371686400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 70650,
+    "cover": {
+      "id": 50418,
+      "image_id": "fildbgourzqa6rnwyeuj"
+    },
+    "first_release_date": 1228089600,
+    "game_modes": [1],
+    "genres": [9],
+    "name": "Pit Crew Panic!",
+    "platforms": [5],
+    "release_dates": [
+      {
+        "id": 742535,
+        "date": 1228089600,
+        "date_format": 0
+      },
+      {
+        "id": 742536,
+        "date": 1228176000,
+        "date_format": 0
+      },
+      {
+        "id": 742537,
+        "date": 1228348800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 258109,
+    "cover": {
+      "id": 404836,
+      "image_id": "co8odg"
+    },
+    "first_release_date": 1745798400,
+    "game_modes": [1],
+    "genres": [13, 15, 31, 32],
+    "name": "Badlands Crew",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 710404,
+        "date": 1745798400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 132273,
+    "cover": {
+      "id": 174719,
+      "image_id": "co3qtb"
+    },
+    "first_release_date": 1595808000,
+    "game_modes": [2, 3],
+    "genres": [32],
+    "name": "Panzer Crew VR",
+    "platforms": [163],
+    "release_dates": [
+      {
+        "id": 871479,
+        "date": 1595808000,
+        "date_format": 0
+      },
+      {
+        "id": 871480,
+        "date": 1588464000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 150994,
+    "cover": {
+      "id": 186486,
+      "image_id": "co3zw6"
+    },
+    "first_release_date": 1620259200,
+    "game_modes": [1],
+    "genres": [13, 15, 32],
+    "name": "Galactic Crew II",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 255175,
+        "date": 1620259200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 42400,
+    "cover": {
+      "id": 248615,
+      "image_id": "co5btz"
+    },
+    "first_release_date": 883612800,
+    "game_modes": [1, 2, 4],
+    "genres": [9],
+    "name": "Wrecking Crew '98",
+    "platforms": [41, 58],
+    "release_dates": [
+      {
+        "id": 524925,
+        "date": 895881600,
+        "date_format": 0
+      },
+      {
+        "id": 524924,
+        "date": 883612800,
+        "date_format": 0
+      },
+      {
+        "id": 524926,
+        "date": 1475020800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 257790,
+    "cover": {
+      "id": 386370,
+      "image_id": "co8a4i"
+    },
+    "first_release_date": 1688947200,
+    "game_modes": [1],
+    "genres": [13, 14],
+    "name": "Ace Fishing: Crew",
+    "platforms": [34, 39],
+    "release_dates": [
+      {
+        "id": 598890,
+        "date": 1666483200,
+        "date_format": 0
+      },
+      {
+        "id": 598892,
+        "date": 1689724800,
+        "date_format": 0
+      },
+      {
+        "id": 598891,
+        "date": 1688947200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 40533,
+    "cover": {
+      "id": 96175,
+      "image_id": "co227j"
+    },
+    "first_release_date": 459648000,
+    "game_modes": [1, 2],
+    "genres": [8, 9],
+    "name": "Vs. Wrecking Crew",
+    "platforms": [52],
+    "release_dates": [
+      {
+        "id": 309748,
+        "date": 462844800,
+        "date_format": 0
+      },
+      {
+        "id": 309749,
+        "date": 459648000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 360663,
+    "cover": {
+      "id": 478993,
+      "image_id": "coa9ld"
+    },
+    "first_release_date": 1752796800,
+    "game_modes": [1],
+    "genres": [15, 31, 32],
+    "name": "Emergency Crew 4: Call of the Ancestors",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 784683,
+        "date": 1752796800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 111339,
+    "cover": {
+      "id": 126298,
+      "image_id": "co2pga"
+    },
+    "first_release_date": 1559692800,
+    "game_modes": [1, 2],
+    "genres": [13, 15, 31, 32],
+    "name": "Armored Battle Crew",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 285451,
+        "date": 1559692800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 413536,
+    "cover": {
+      "id": 592023,
+      "image_id": "cocot3"
+    },
+    "first_release_date": 1798675200,
+    "game_modes": [1, 2, 3],
+    "genres": [32],
+    "name": "Drifters: Blackout Crew",
+    "platforms": [386, 163, 471],
+    "release_dates": [
+      {
+        "id": 953330,
+        "date": 1798675200,
+        "date_format": 2
+      },
+      {
+        "id": 953331,
+        "date": 1798675200,
+        "date_format": 2
+      },
+      {
+        "id": 953332,
+        "date": 1798675200,
+        "date_format": 2
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 134819,
+    "cover": {
+      "id": 289049,
+      "image_id": "co6715"
+    },
+    "first_release_date": 1602720000,
+    "game_modes": [1],
+    "genres": [13, 15, 31, 32],
+    "name": "Space Crew: Legendary Edition",
+    "platforms": [48, 3, 6, 14, 49, 130],
+    "release_dates": [
+      {
+        "id": 208814,
+        "date": 1602720000,
+        "date_format": 0
+      },
+      {
+        "id": 208813,
+        "date": 1602720000,
+        "date_format": 0
+      },
+      {
+        "id": 418887,
+        "date": 1602720000,
+        "date_format": 0
+      },
+      {
+        "id": 418888,
+        "date": 1602720000,
+        "date_format": 0
+      },
+      {
+        "id": 208816,
+        "date": 1602720000,
+        "date_format": 0
+      },
+      {
+        "id": 208815,
+        "date": 1602720000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 140184,
+    "cover": {
+      "id": 117895,
+      "image_id": "co2iyv"
+    },
+    "first_release_date": 1540339200,
+    "game_modes": [1],
+    "genres": [13, 15],
+    "name": "Bomber Crew: U.S. Army Air Forces",
+    "parent_game": {
+      "id": 55628,
+      "name": "Bomber Crew"
+    },
+    "platforms": [48, 3, 6, 14, 49, 130],
+    "release_dates": [
+      {
+        "id": 215035,
+        "date": 1540339200,
+        "date_format": 0
+      },
+      {
+        "id": 215036,
+        "date": 1552348800,
+        "date_format": 0
+      },
+      {
+        "id": 215037,
+        "date": 1552348800,
+        "date_format": 0
+      },
+      {
+        "id": 215039,
+        "date": 1540339200,
+        "date_format": 0
+      },
+      {
+        "id": 215040,
+        "date": 1540339200,
+        "date_format": 0
+      },
+      {
+        "id": 451940,
+        "date": 1552348800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 68313,
+    "cover": {
+      "id": 210398,
+      "image_id": "co4ice"
+    },
+    "first_release_date": 1588291200,
+    "game_modes": [1, 2],
+    "genres": [8, 9, 33],
+    "name": "Arcade Archives: Vs. Wrecking Crew",
+    "parent_game": {
+      "id": 40533,
+      "name": "Vs. Wrecking Crew"
+    },
+    "platforms": [130],
+    "release_dates": [
+      {
+        "id": 345484,
+        "date": 1588291200,
+        "date_format": 0
+      },
+      {
+        "id": 345483,
+        "date": 1588291200,
+        "date_format": 0
+      },
+      {
+        "id": 345485,
+        "date": 1588291200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 165751,
+    "cover": {
+      "id": 254994,
+      "image_id": "co5gr6"
+    },
+    "first_release_date": 1629244800,
+    "game_modes": [1],
+    "genres": [15],
+    "name": "Emergency Crew: Volcano Eruption",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 424022,
+        "date": 1629244800,
+        "date_format": 0
+      },
+      {
+        "id": 469402,
+        "date": 1681257600,
+        "date_format": 0
+      },
+      {
+        "id": 673940,
+        "date": 1727395200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 235894,
+    "cover": {
+      "id": 286867,
+      "image_id": "co65cj"
+    },
+    "first_release_date": 1671062400,
+    "game_modes": [1],
+    "genres": [13, 15],
+    "name": "Emergency Crew 2: Global Warming",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 450403,
+        "date": 1671062400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 364736,
+    "cover": {
+      "id": 484396,
+      "image_id": "coadrg"
+    },
+    "first_release_date": 1752364800,
+    "game_modes": [1],
+    "genres": [15, 31, 32],
+    "name": "Emergency Crew 5: Blazing Vacation",
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 795015,
+        "date": 1752364800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 11158,
+    "cover": {
+      "id": 283456,
+      "image_id": "co62ps"
+    },
+    "first_release_date": 1448582400,
+    "genres": [10],
+    "name": "The Crew: Wild Run",
+    "parent_game": {
+      "id": 2137,
+      "name": "The Crew"
+    },
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 30736,
+        "date": 1448582400,
+        "date_format": 0
+      },
+      {
+        "id": 30734,
+        "date": 1448582400,
+        "date_format": 0
+      },
+      {
+        "id": 30735,
+        "date": 1448582400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 2
+  }
+]

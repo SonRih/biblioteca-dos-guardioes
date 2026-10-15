@@ -128,10 +128,12 @@ describe('exclusão de conta', () => {
       confirmUsername: 'alice',
       password: 'senha1234',
     });
-    expect(auth.signOut).toHaveBeenCalledWith('local');
+    // A despedida encerra a sessão num efeito, que pode rodar depois do primeiro render
+    // do título: esperar a chamada em vez de conferir na hora (era a causa da instabilidade).
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/conta-excluida');
+      expect(auth.signOut).toHaveBeenCalledWith('local');
     });
+    expect(router.state.location.pathname).toBe('/conta-excluida');
   });
 
   it('conta só com Google não pede senha e explica o login recente', async () => {

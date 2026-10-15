@@ -1,0 +1,1033 @@
+[
+  {
+    "id": 234256,
+    "cover": {
+      "id": 312842,
+      "image_id": "co6pe2"
+    },
+    "first_release_date": 1694649600,
+    "game_modes": [1, 2, 3],
+    "genres": [10, 31],
+    "name": "The Crew: Motorfest",
+    "platforms": [169, 48, 508, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 496092,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 506173,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652271,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652272,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652283,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652275,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652276,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652277,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652279,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652273,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652274,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652278,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652280,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652281,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652282,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 940356,
+        "date": 1791417600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 305243,
+    "cover": {
+      "id": 514622,
+      "image_id": "cob132"
+    },
+    "first_release_date": 1751414400,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Season 7",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937816,
+        "date": 1751414400,
+        "date_format": 0
+      },
+      {
+        "id": 937817,
+        "date": 1751414400,
+        "date_format": 0
+      },
+      {
+        "id": 937818,
+        "date": 1751414400,
+        "date_format": 0
+      },
+      {
+        "id": 937819,
+        "date": 1751414400,
+        "date_format": 0
+      },
+      {
+        "id": 937820,
+        "date": 1751414400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 305244,
+    "cover": {
+      "id": 388807,
+      "image_id": "co8c07"
+    },
+    "first_release_date": 1730419200,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Season 5",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 602889,
+        "date": 1730419200,
+        "date_format": 1
+      },
+      {
+        "id": 602890,
+        "date": 1730419200,
+        "date_format": 1
+      },
+      {
+        "id": 602892,
+        "date": 1730419200,
+        "date_format": 1
+      },
+      {
+        "id": 602891,
+        "date": 1730419200,
+        "date_format": 1
+      },
+      {
+        "id": 602893,
+        "date": 1730419200,
+        "date_format": 1
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 305242,
+    "cover": {
+      "id": 388808,
+      "image_id": "co8c08"
+    },
+    "first_release_date": 1719964800,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Season 4",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 602885,
+        "date": 1719964800,
+        "date_format": 0
+      },
+      {
+        "id": 602884,
+        "date": 1719964800,
+        "date_format": 0
+      },
+      {
+        "id": 602886,
+        "date": 1719964800,
+        "date_format": 0
+      },
+      {
+        "id": 602887,
+        "date": 1719964800,
+        "date_format": 0
+      },
+      {
+        "id": 602888,
+        "date": 1719964800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 408911,
+    "cover": {
+      "id": 576269,
+      "image_id": "coccnh"
+    },
+    "first_release_date": 1772582400,
+    "name": "The Crew: Motorfest - Season 9",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 938174,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 938170,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 938171,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 938172,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 938173,
+        "date": 1772582400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 408847,
+    "cover": {
+      "id": 576168,
+      "image_id": "coccko"
+    },
+    "first_release_date": 1762300800,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Season 8",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937847,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 937848,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 937849,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 937850,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 937851,
+        "date": 1762300800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 305245,
+    "cover": {
+      "id": 576164,
+      "image_id": "cocckk"
+    },
+    "first_release_date": 1741132800,
+    "game_modes": [1, 2, 3],
+    "genres": [10, 31],
+    "name": "The Crew: Motorfest - Season 6",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 841442,
+        "date": 1741132800,
+        "date_format": 0
+      },
+      {
+        "id": 841443,
+        "date": 1741132800,
+        "date_format": 0
+      },
+      {
+        "id": 841444,
+        "date": 1741132800,
+        "date_format": 0
+      },
+      {
+        "id": 841445,
+        "date": 1741132800,
+        "date_format": 0
+      },
+      {
+        "id": 841446,
+        "date": 1741132800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 408914,
+    "cover": {
+      "id": 578022,
+      "image_id": "coce06"
+    },
+    "first_release_date": 1782864000,
+    "name": "The Crew: Motorfest - Season 10",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 938185,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 938186,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 938187,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 938188,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 938189,
+        "date": 1782864000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 7
+  },
+  {
+    "id": 408787,
+    "cover": {
+      "id": 576058,
+      "image_id": "cocchm"
+    },
+    "first_release_date": 1782864000,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Dodge Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937272,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937273,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937274,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937824,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937825,
+        "date": 1782864000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 408788,
+    "cover": {
+      "id": 576055,
+      "image_id": "cocchj"
+    },
+    "first_release_date": 1782864000,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Drift Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937267,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937269,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937270,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937786,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937787,
+        "date": 1782864000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 408884,
+    "cover": {
+      "id": 576360,
+      "image_id": "coccq0"
+    },
+    "first_release_date": 1762300800,
+    "game_modes": [1, 2, 3],
+    "genres": [10, 31],
+    "name": "The Crew: Motorfest - Year 3 Pass",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 938456,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938457,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938458,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938459,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938460,
+        "date": 1762300800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 335098,
+    "cover": {
+      "id": 576161,
+      "image_id": "cocckh"
+    },
+    "first_release_date": 1730851200,
+    "game_modes": [1, 2, 3],
+    "genres": [10, 31],
+    "name": "The Crew: Motorfest - Year 2 Pass",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937779,
+        "date": 1730851200,
+        "date_format": 0
+      },
+      {
+        "id": 937780,
+        "date": 1730851200,
+        "date_format": 0
+      },
+      {
+        "id": 937781,
+        "date": 1730851200,
+        "date_format": 0
+      },
+      {
+        "id": 937782,
+        "date": 1730851200,
+        "date_format": 0
+      },
+      {
+        "id": 937783,
+        "date": 1730851200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 298706,
+    "cover": {
+      "id": 576162,
+      "image_id": "coccki"
+    },
+    "first_release_date": 1694390400,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew Motorfest: Year 1 Pass",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937800,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 937801,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 937802,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 937803,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 937804,
+        "date": 1694390400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 254082,
+    "cover": {
+      "id": 310089,
+      "image_id": "co6n9l"
+    },
+    "first_release_date": 1694390400,
+    "game_modes": [2],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Gold Edition",
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 553892,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 553893,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 514290,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 514291,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 592536,
+        "date_format": 7
+      }
+    ],
+    "version_parent": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "version_title": "Gold Edition",
+    "game_type": 0
+  },
+  {
+    "id": 408844,
+    "cover": {
+      "id": 576166,
+      "image_id": "cocckm"
+    },
+    "first_release_date": 1782864000,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Chevrolet Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 937826,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937827,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937828,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937829,
+        "date": 1782864000,
+        "date_format": 0
+      },
+      {
+        "id": 937830,
+        "date": 1782864000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 275807,
+    "cover": {
+      "id": 576205,
+      "image_id": "cocclp"
+    },
+    "first_release_date": 1699488000,
+    "game_modes": [2],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Deluxe Edition",
+    "platforms": [169, 6, 49],
+    "release_dates": [
+      {
+        "id": 937942,
+        "date": 1699488000,
+        "date_format": 0
+      },
+      {
+        "id": 937943,
+        "date": 1699488000,
+        "date_format": 0
+      },
+      {
+        "id": 937944,
+        "date": 1699488000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "version_title": "Deluxe Edition",
+    "game_type": 0
+  },
+  {
+    "id": 408845,
+    "first_release_date": 1778025600,
+    "name": "The Crew: Motorfest - RC Frenzy Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 959047,
+        "date": 1778025600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 422381,
+    "name": "The Crew: Motorfest - Special Edition",
+    "platforms": [48, 49],
+    "release_dates": [
+      {
+        "id": 975642,
+        "date_format": 7
+      },
+      {
+        "id": 975643,
+        "date_format": 7
+      }
+    ],
+    "version_parent": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "version_title": "Special Edition",
+    "game_type": 0
+  },
+  {
+    "id": 408883,
+    "cover": {
+      "id": 576241,
+      "image_id": "coccmp"
+    },
+    "first_release_date": 1762300800,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Chase Squad Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 938027,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938028,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938029,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938030,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938031,
+        "date": 1762300800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 393737,
+    "cover": {
+      "id": 576063,
+      "image_id": "cocchr"
+    },
+    "first_release_date": 1772582400,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Triple Bike Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 885817,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885818,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885819,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885820,
+        "date": 1772582400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 253057,
+    "cover": {
+      "id": 330493,
+      "image_id": "co730d"
+    },
+    "name": "The Crew: Motorfest - Limited Edition",
+    "platforms": [169, 48, 167, 49],
+    "release_dates": [
+      {
+        "id": 483140,
+        "date_format": 7
+      },
+      {
+        "id": 483141,
+        "date_format": 7
+      },
+      {
+        "id": 484851,
+        "date_format": 7
+      },
+      {
+        "id": 484852,
+        "date_format": 7
+      }
+    ],
+    "version_parent": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "version_title": "Limited Edition",
+    "game_type": 0
+  },
+  {
+    "id": 253064,
+    "cover": {
+      "id": 328243,
+      "image_id": "co719v"
+    },
+    "first_release_date": 1694390400,
+    "game_modes": [2],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Ultimate Edition",
+    "platforms": [169, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 515357,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 515355,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 515356,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 515358,
+        "date": 1694390400,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "version_title": "Ultimate Edition",
+    "game_type": 0
+  },
+  {
+    "id": 393736,
+    "cover": {
+      "id": 576418,
+      "image_id": "coccrm"
+    },
+    "first_release_date": 1772582400,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew Motorfest: JDM Custom Car Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 885809,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885810,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885811,
+        "date": 1772582400,
+        "date_format": 0
+      },
+      {
+        "id": 885812,
+        "date": 1772582400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 408887,
+    "cover": {
+      "id": 576242,
+      "image_id": "coccmq"
+    },
+    "first_release_date": 1762300800,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - BMW Double Car Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "platforms": [169, 48, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 938034,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938035,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938036,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938037,
+        "date": 1762300800,
+        "date_format": 0
+      },
+      {
+        "id": 938038,
+        "date": 1762300800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 408885,
+    "game_modes": [1, 2, 3],
+    "genres": [10],
+    "name": "The Crew: Motorfest - Ford Triple Car Pack",
+    "parent_game": {
+      "id": 234256,
+      "name": "The Crew: Motorfest"
+    },
+    "game_type": 1
+  }
+]

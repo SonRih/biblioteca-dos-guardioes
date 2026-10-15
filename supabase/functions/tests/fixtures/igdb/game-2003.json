@@ -1,0 +1,222 @@
+[
+  {
+    "id": 2003,
+    "artworks": [
+      {
+        "id": 758,
+        "image_id": "vkykgzpyegoa6rfqrwhd"
+      },
+      {
+        "id": 751,
+        "image_id": "psq3cfwfee1yu60ygbpk"
+      },
+      {
+        "id": 753,
+        "image_id": "kwmrcxsbpbaq4ug89fah"
+      },
+      {
+        "id": 762,
+        "image_id": "h5f7d3shycplaep0mrsm"
+      },
+      {
+        "id": 757,
+        "image_id": "f4s5gtx5q2eiicmsev8x"
+      },
+      {
+        "id": 761,
+        "image_id": "v4voyoeixar7yusjiyba"
+      },
+      {
+        "id": 760,
+        "image_id": "ig0ez4abpqkw4hzknpcg"
+      },
+      {
+        "id": 755,
+        "image_id": "iwhogivt2dxisefrznpe"
+      },
+      {
+        "id": 754,
+        "image_id": "mutfe6yhmpfafwp9nxnm"
+      },
+      {
+        "id": 756,
+        "image_id": "zlnlbgapuzaus4pndphe"
+      },
+      {
+        "id": 752,
+        "image_id": "tvifwys6ttdt6u8bdf5k"
+      },
+      {
+        "id": 759,
+        "image_id": "e7aeudqexei2yijfq3pk"
+      }
+    ],
+    "cover": {
+      "id": 77269,
+      "image_id": "co1nmd"
+    },
+    "first_release_date": 1382572800,
+    "game_modes": [1, 2],
+    "genres": [25, 31],
+    "name": "Batman: Arkham Origins",
+    "platforms": [9, 6, 41, 12],
+    "release_dates": [
+      {
+        "id": 573629,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573635,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573636,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573640,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573632,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573633,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573643,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573641,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573631,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573639,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573642,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573638,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573630,
+        "date": 1382572800,
+        "date_format": 0
+      },
+      {
+        "id": 573637,
+        "date": 1383696000,
+        "date_format": 0
+      },
+      {
+        "id": 573634,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573644,
+        "date": 1382659200,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 152679,
+        "image_id": "dkjjuioz8nqncure3t0b"
+      },
+      {
+        "id": 152681,
+        "image_id": "xqlqmxcuds3f44dikghk"
+      },
+      {
+        "id": 2405,
+        "image_id": "snuqyrq2zacsyxepmq6c"
+      },
+      {
+        "id": 2409,
+        "image_id": "j8lqhgvub5tptrhiqokk"
+      },
+      {
+        "id": 1202020,
+        "image_id": "scprhg"
+      },
+      {
+        "id": 1202022,
+        "image_id": "scprhi"
+      },
+      {
+        "id": 1202019,
+        "image_id": "scprhf"
+      },
+      {
+        "id": 2408,
+        "image_id": "zyzfcm3h1jrpubcz7yf9"
+      },
+      {
+        "id": 2407,
+        "image_id": "gc8sj68o1ejdmu9ut8aq"
+      },
+      {
+        "id": 2406,
+        "image_id": "wqstt55gknymdypgfe92"
+      },
+      {
+        "id": 152677,
+        "image_id": "lvc2s7xmfxdj8q8uvdqm"
+      },
+      {
+        "id": 152678,
+        "image_id": "phjoxntgwqr4khatv4u4"
+      },
+      {
+        "id": 152680,
+        "image_id": "b9tpcqqngtbigidoolsg"
+      },
+      {
+        "id": 152682,
+        "image_id": "t40rzrsty9suxk2tgxdh"
+      },
+      {
+        "id": 1202018,
+        "image_id": "scprhe"
+      },
+      {
+        "id": 1202021,
+        "image_id": "scprhh"
+      },
+      {
+        "id": 1202023,
+        "image_id": "scprhj"
+      },
+      {
+        "id": 1202024,
+        "image_id": "scprhk"
+      }
+    ],
+    "url": "https://www.igdb.com/games/batman-arkham-origins",
+    "game_type": 0
+  }
+]
