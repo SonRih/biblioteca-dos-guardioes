@@ -134,7 +134,7 @@ describe('catalog-import', () => {
   it('id que o IGDB não tem: 404', async () => {
     const response = await callFunction('catalog-import', {
       token: a.token,
-      body: { source: 'IGDB', externalId: '999999999' },
+      body: { source: 'IGDB', externalId: '88888888' },
     });
     expect(response).toEqual({ status: 404, body: { error: 'not_found' } });
   });
