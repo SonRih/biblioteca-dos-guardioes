@@ -7,6 +7,7 @@ export function gameDetail(overrides: Partial<GameDetail> = {}): GameDetail {
   return {
     userGameId: 'ug-1',
     summary: null,
+    externalLinks: [],
     review: null,
     excludedSources: [],
     forcedSources: [],

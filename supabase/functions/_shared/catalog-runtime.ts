@@ -4,6 +4,8 @@
  * instância (token em memória, limite de taxa) vive no módulo e é reaproveitado
  * entre requisições da mesma instância.
  */
+import { connectionStatus, type ConnectionStatus } from './catalog/health.ts';
+import type { ImportDeps } from './catalog/import.ts';
 import type { CatalogAction, CatalogDeps, CatalogMatch, Dimensions } from './catalog/search.ts';
 import type { GameMetadataSource } from './catalog/types.ts';
 import {
@@ -108,7 +110,7 @@ async function loadDimensions(admin: AdminClient): Promise<Dimensions> {
   }
   const [platforms, genres] = await Promise.all([
     admin.from('platforms').select('id, igdb_id, name, sort_order, parent_id'),
-    admin.from('genres').select('igdb_id, name').not('igdb_id', 'is', null).order('name'),
+    admin.from('genres').select('id, igdb_id, name').not('igdb_id', 'is', null).order('name'),
   ]);
   if (platforms.error || genres.error) {
     throw new Error('falha ao ler as dimensões');
@@ -120,9 +122,11 @@ async function loadDimensions(admin: AdminClient): Promise<Dimensions> {
   const ordered = [...platforms.data].sort(
     (a, b) => family(a) - family(b) || a.sort_order - b.sort_order,
   );
-  const toMap = (rows: { igdb_id: number | null; name: string }[]) =>
+  const toMap = (rows: { id: string; igdb_id: number | null; name: string }[]) =>
     new Map(
-      rows.flatMap((row) => (row.igdb_id === null ? [] : [[row.igdb_id, row.name] as const])),
+      rows.flatMap((row) =>
+        row.igdb_id === null ? [] : [[row.igdb_id, { id: row.id, name: row.name }] as const],
+      ),
     );
   const value = { platforms: toMap(ordered), genres: toMap(genres.data) };
   dimensionsCache = { value, loadedAt: Date.now() };
@@ -188,4 +192,62 @@ export function catalogDeps(admin: AdminClient): CatalogDeps {
       console.warn(JSON.stringify({ event, ...fields }));
     },
   };
+}
+
+export function importDeps(admin: AdminClient): ImportDeps {
+  const base = catalogDeps(admin);
+  return {
+    source: base.source,
+    allow: (userId, action) => base.allow(userId, action),
+    dimensions: () => base.dimensions(),
+    recordHealth: (ok, code) => base.recordHealth(ok, code),
+    log: (event, fields) => {
+      base.log(event, fields);
+    },
+    async findByRef(userId, externalId) {
+      const matches = await base.lookup(userId, [externalId]);
+      return matches.get(externalId) ?? null;
+    },
+    async save(game) {
+      const { data, error } = await admin.rpc('catalog_import_game', {
+        p_source: game.source,
+        p_external_id: game.externalId,
+        p_title: game.title,
+        p_first_release_precision: game.firstRelease.precision,
+        p_genre_ids: game.genreIds,
+        p_platform_ids: game.platformIds,
+        // Formato que a RPC lê (jsonb_to_recordset com colunas em snake_case).
+        p_relations: game.relations.map((relation) => ({
+          relation: relation.relation,
+          direction: relation.direction,
+          external_id: relation.externalId,
+        })),
+        ...(game.url ? { p_url: game.url } : {}),
+        ...(game.firstRelease.date ? { p_first_release_on: game.firstRelease.date } : {}),
+        ...(game.coverUrl ? { p_cover_url: game.coverUrl } : {}),
+        ...(game.bannerUrl ? { p_banner_url: game.bannerUrl } : {}),
+        ...(game.trackingHint ? { p_tracking_hint: game.trackingHint } : {}),
+      });
+      const row = data?.[0];
+      if (error || !row) {
+        throw new Error('falha ao gravar no catálogo');
+      }
+      return { gameId: row.game_id, created: row.created };
+    },
+  };
+}
+
+/** Estado da conexão com o IGDB para Configurações → Saúde das conexões. */
+export async function igdbStatus(admin: AdminClient): Promise<ConnectionStatus> {
+  const configuredSource = metadataSource(admin) !== null;
+  if (!configuredSource) {
+    return 'unconfigured';
+  }
+  const { data, error } = await admin.rpc('integration_health', { p_source: 'IGDB' });
+  const row = error ? undefined : data[0];
+  return connectionStatus(
+    true,
+    row ? { lastSuccessAt: row.last_success_at, lastFailureAt: row.last_failure_at } : null,
+    Date.now(),
+  );
 }

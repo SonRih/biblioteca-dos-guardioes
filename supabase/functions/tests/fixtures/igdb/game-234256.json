@@ -1,0 +1,154 @@
+[
+  {
+    "id": 234256,
+    "artworks": [
+      {
+        "id": 98207,
+        "image_id": "ar23rz"
+      }
+    ],
+    "cover": {
+      "id": 312842,
+      "image_id": "co6pe2"
+    },
+    "first_release_date": 1694649600,
+    "game_modes": [1, 2, 3],
+    "genres": [10, 31],
+    "name": "The Crew: Motorfest",
+    "platforms": [169, 48, 508, 6, 167, 49],
+    "release_dates": [
+      {
+        "id": 496092,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 506173,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652271,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652272,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652283,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652275,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652276,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652277,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652279,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652273,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 652274,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652278,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652280,
+        "date": 1694390400,
+        "date_format": 0
+      },
+      {
+        "id": 652281,
+        "date": 1694649600,
+        "date_format": 0
+      },
+      {
+        "id": 652282,
+        "date": 1689897600,
+        "date_format": 0
+      },
+      {
+        "id": 940356,
+        "date": 1791417600,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 971596,
+        "image_id": "scktos"
+      },
+      {
+        "id": 1271898,
+        "image_id": "scr9ei"
+      },
+      {
+        "id": 1271899,
+        "image_id": "scr9ej"
+      },
+      {
+        "id": 1379464,
+        "image_id": "sctkeg"
+      },
+      {
+        "id": 1379465,
+        "image_id": "sctkeh"
+      },
+      {
+        "id": 971597,
+        "image_id": "scktot"
+      },
+      {
+        "id": 971598,
+        "image_id": "scktou"
+      },
+      {
+        "id": 971599,
+        "image_id": "scktov"
+      },
+      {
+        "id": 1271900,
+        "image_id": "scr9ek"
+      },
+      {
+        "id": 1379463,
+        "image_id": "sctkef"
+      },
+      {
+        "id": 1379462,
+        "image_id": "sctkee"
+      },
+      {
+        "id": 1379461,
+        "image_id": "sctked"
+      }
+    ],
+    "url": "https://www.igdb.com/games/the-crew-motorfest",
+    "game_type": 0
+  }
+]

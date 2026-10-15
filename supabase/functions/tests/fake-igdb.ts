@@ -6,6 +6,8 @@
  * - POST /v4/games → exige Client-ID e o token falso; `search "<termo>"` serve
  *   `search-<termo>.json`, `where id = N` serve `game-N.json` (sem arquivo: []).
  * - O termo "falha" responde 503 (fonte instável).
+ * - "Teste E2E <n>" responde um jogo sintético de id <n> (E2E repetível: cada
+ *   execução importa um jogo que ainda não está no catálogo).
  *
  * Rodar à parte (Playwright): `node supabase/functions/tests/fake-igdb.ts`.
  * As Edge Functions apontam para ele com IGDB_API_URL/IGDB_TOKEN_URL.
@@ -28,6 +30,26 @@ function slug(term: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }
+
+/** Jogo sintético no formato do IGDB (ids a partir de 900000000). */
+export function syntheticGame(id: number): unknown {
+  const released = Date.UTC(2024, 4, 17) / 1000;
+  return {
+    id,
+    name: `Teste E2E ${String(id)}`,
+    first_release_date: released,
+    game_type: 0,
+    cover: { image_id: `e2e${String(id)}` },
+    artworks: [{ image_id: `e2ear${String(id)}` }],
+    platforms: [6, 167],
+    genres: [31],
+    game_modes: [1],
+    release_dates: [{ date: released, date_format: 0 }],
+    url: `https://www.igdb.com/games/teste-e2e-${String(id)}`,
+  };
+}
+
+const SYNTHETIC = /^teste-e2e-(9\d{8})$/;
 
 function fixture(name: string): string {
   const path = join(FIXTURES, `${name}.json`);
@@ -79,10 +101,20 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
             send(503, '{"message":"unavailable"}');
             return;
           }
-          send(200, fixture(`search-${slug(term)}`));
+          const synthetic = SYNTHETIC.exec(slug(term))?.[1];
+          send(
+            200,
+            synthetic
+              ? JSON.stringify([syntheticGame(Number(synthetic))])
+              : fixture(`search-${slug(term)}`),
+          );
           return;
         }
         const id = /where id = (\d+)/.exec(body)?.[1];
+        if (id && /^9\d{8}$/.test(id)) {
+          send(200, JSON.stringify([syntheticGame(Number(id))]));
+          return;
+        }
         send(200, id ? fixture(`game-${id}`) : '[]');
         return;
       }

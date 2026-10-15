@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
+import type { CatalogPort } from '../../domain/ports/catalog-port';
 import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
@@ -18,6 +19,8 @@ export interface AppDependencies {
   publicProfile: PublicProfilePort;
   library: LibraryPort;
   game: GamePort;
+  /** Catálogo a partir do IGDB (Edge Functions, ADR-041). */
+  catalog: CatalogPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

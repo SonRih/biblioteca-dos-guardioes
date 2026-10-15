@@ -1,3 +1,4 @@
+import { releaseYear, type ExternalCandidate, type GameKind } from '../../domain/catalog/types';
 import type { HoldReason, TrackingMode, UserGameStatus } from '../../domain/library/types';
 
 /** Rótulos em PT-BR, na linguagem pessoal do doc 03. */
@@ -40,4 +41,26 @@ export function statusText(item: {
   return item.holdReason
     ? `${STATUS_LABELS[item.status]} · ${HOLD_REASON_LABELS[item.holdReason]}`
     : STATUS_LABELS[item.status];
+}
+
+/** Tipo do título vindo do catálogo externo (jogo principal não leva selo). */
+export const KIND_LABELS: Record<GameKind, string | null> = {
+  MAIN: null,
+  REMAKE: 'Remake',
+  REMASTER: 'Remaster',
+  EDITION: 'Edição',
+  DLC: 'DLC',
+  EXPANSION: 'Expansão',
+  BUNDLE: 'Coletânea',
+  PORT: 'Versão',
+  OTHER: 'Outro',
+};
+
+/** Atribuição exigida pelos termos do IGDB (ADR-041 §8). */
+export const IGDB_ATTRIBUTION = { label: 'IGDB.com', url: 'https://www.igdb.com' } as const;
+
+/** Nome acessível único: títulos se repetem (RE4 de 2005 e de 2023). */
+export function candidateLabel(candidate: Pick<ExternalCandidate, 'title' | 'firstRelease'>) {
+  const year = releaseYear(candidate.firstRelease);
+  return year ? `${candidate.title} (${String(year)})` : candidate.title;
 }

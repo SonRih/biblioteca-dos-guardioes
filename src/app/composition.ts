@@ -8,6 +8,7 @@ import { AVATAR_SIZE_PX } from '../domain/account/types';
 import type { AppDependencies } from '../features/core/dependencies-context';
 import { createSupabaseAccountAdapter } from '../infrastructure/supabase/account-adapter';
 import { createSupabaseAuthAdapter } from '../infrastructure/supabase/auth-adapter';
+import { createSupabaseCatalogAdapter } from '../infrastructure/supabase/catalog-adapter';
 import {
   createSupabaseAnonymousClient,
   createSupabaseBrowserClient,
@@ -67,6 +68,7 @@ export function createDependencies(
     data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),
     library: createSupabaseLibraryAdapter(client),
     game: createSupabaseGameAdapter(client),
+    catalog: createSupabaseCatalogAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

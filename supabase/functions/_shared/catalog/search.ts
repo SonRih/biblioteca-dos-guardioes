@@ -23,11 +23,19 @@ export interface CatalogMatch {
   userGameId: string | null;
 }
 
-/** Mapas na ordem de exibição da taxonomia própria (a ordem da fonte é ignorada). */
+export interface DimensionEntry {
+  /** id na taxonomia própria. */
+  id: string;
+  name: string;
+}
+
+/**
+ * id da dimensão na fonte → entrada na taxonomia própria. Mapas na ordem de
+ * exibição da taxonomia (a ordem da fonte é ignorada).
+ */
 export interface Dimensions {
-  /** id da plataforma na fonte → nome na taxonomia própria. */
-  platforms: Map<number, string>;
-  genres: Map<number, string>;
+  platforms: Map<number, DimensionEntry>;
+  genres: Map<number, DimensionEntry>;
 }
 
 export interface CatalogDeps {
@@ -69,10 +77,12 @@ export type SearchResponse =
   | { status: 'ok'; source: 'IGDB'; results: SearchResult[] }
   | { status: 'unavailable'; source: 'IGDB'; reason: UnavailableReason };
 
-export class CatalogRequestError extends Error {
-  readonly code: 'invalid_request' | 'rate_limited';
+export type CatalogRequestErrorCode = 'invalid_request' | 'rate_limited' | 'not_found';
 
-  constructor(code: 'invalid_request' | 'rate_limited') {
+export class CatalogRequestError extends Error {
+  readonly code: CatalogRequestErrorCode;
+
+  constructor(code: CatalogRequestErrorCode) {
     super(code);
     this.code = code;
     this.name = 'CatalogRequestError';
@@ -131,9 +141,19 @@ async function sourceCandidates(
   return candidates;
 }
 
-function names(ids: number[], map: Map<number, string>): string[] {
+/** Entradas da taxonomia própria para os ids da fonte, na ordem da taxonomia, sem repetir. */
+export function mapDimension(ids: number[], map: Map<number, DimensionEntry>): DimensionEntry[] {
   const wanted = new Set(ids);
-  return [...new Set([...map].filter(([id]) => wanted.has(id)).map(([, name]) => name))];
+  const seen = new Set<string>();
+  return [...map]
+    .filter(
+      ([sourceId, entry]) => wanted.has(sourceId) && !seen.has(entry.id) && seen.add(entry.id),
+    )
+    .map(([, entry]) => entry);
+}
+
+function names(ids: number[], map: Map<number, DimensionEntry>): string[] {
+  return mapDimension(ids, map).map((entry) => entry.name);
 }
 
 export async function searchCatalog(

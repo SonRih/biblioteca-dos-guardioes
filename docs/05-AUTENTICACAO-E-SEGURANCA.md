@@ -115,7 +115,9 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 | Busca no IGDB | Edge Function `catalog-search` (JWT) | usuário só do token; corpo ≤ 16 kB validado com Zod; 40 buscas/min por usuário (`consume_catalog_quota`); termo saneado antes da consulta Apicalypse; resposta do IGDB validada com Zod; erros como códigos estáveis; fonte fora do ar → 200 `unavailable` |
 | Credenciais e token | secrets das funções + Vault | `IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET` só no servidor; token de app no Vault (`integration_app_token_igdb`); segredo no corpo do pedido à Twitch; nada disso em log, erro ou resposta |
 | Dados internos | `private.catalog_search_cache`, `private.catalog_rate_events`, `private.integration_health` | sem grants a clientes; funções só da service role; cota guarda usuário + instante por no máximo 1 dia (log anti-abuso, fora da exportação, CASCADE com a conta) |
-| Catálogo | `games` (owner nulo), `game_external_refs` | cliente não escreve (RLS/grants; pgTAP `130_catalogo_igdb`) |
+| Importação | Edge Function `catalog-import` (JWT) | usuário só do token; 20 importações/min; id externo validado; reaproveita o que já está no catálogo (funciona com o IGDB fora do ar); escrita atômica e idempotente em `catalog_import_game` (só service role); nunca mexe na biblioteca |
+| Saúde das conexões | Edge Function `connections-health` (JWT) | devolve só `available`/`unconfigured`/`unstable`; não chama a fonte |
+| Catálogo | `games` (owner nulo), `game_external_refs` | cliente não escreve (RLS/grants; pgTAP `130_catalogo_igdb`, `140_catalogo_importar`; integração `catalog-import`) |
 
 **Agendar o expurgo em staging/produção** (uma vez por ambiente):
 1. `supabase secrets set PURGE_TRASH_SECRET=<openssl rand -hex 32> APP_ORIGINS=<origens do app>`;

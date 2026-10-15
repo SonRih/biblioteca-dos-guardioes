@@ -43,6 +43,7 @@ export type ErrorCode =
   | 'reauthentication_failed'
   | 'confirmation_mismatch'
   | 'invalid_request'
+  | 'not_found'
   | 'rate_limited'
   | 'internal_error';
 
@@ -53,6 +54,7 @@ const STATUS: Record<ErrorCode, number> = {
   reauthentication_failed: 401,
   confirmation_mismatch: 400,
   invalid_request: 400,
+  not_found: 404,
   rate_limited: 429,
   internal_error: 500,
 };

@@ -46,10 +46,17 @@ export interface GameMerge {
   revertedAt: string | null;
 }
 
+/** De onde vêm os dados de um jogo de catálogo (atribuição, ADR-041 §8). */
+export interface ExternalLink {
+  source: 'IGDB';
+  url: string | null;
+}
+
 /** O que a página do jogo precisa além do item da biblioteca. */
 export interface GameDetail {
   userGameId: string;
   summary: string | null;
+  externalLinks: ExternalLink[];
   review: string | null;
   excludedSources: PlaytimeSource[];
   forcedSources: PlaytimeSource[];

@@ -12,7 +12,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
           client
             .from('user_games')
             .select(
-              'review, excluded_playtime_sources, forced_playtime_sources, game:games(summary)',
+              'review, excluded_playtime_sources, forced_playtime_sources, game:games(summary, refs:game_external_refs(source, url))',
             )
             .eq('id', userGameId)
             .is('deleted_at', null)
@@ -71,6 +71,10 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
       const detail: GameDetail = {
         userGameId,
         summary: game.data.game.summary,
+        // Só fontes que o app conhece; o link vai para a página do jogo na fonte (atribuição).
+        externalLinks: game.data.game.refs.flatMap((ref) =>
+          ref.source === 'IGDB' ? [{ source: 'IGDB' as const, url: ref.url }] : [],
+        ),
         review: game.data.review,
         excludedSources: game.data.excluded_playtime_sources,
         forcedSources: game.data.forced_playtime_sources,

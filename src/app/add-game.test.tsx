@@ -2,10 +2,16 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { CatalogFailure, type ExternalResult } from '../domain/catalog/types';
 import { LibraryFailure } from '../domain/library/types';
 import { UUID_V7 } from '../shared/id';
 import { CoverImage } from '../shared/ui/CoverImage';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import {
+  createFakeCatalog,
+  externalCandidate,
+  externalResult,
+} from '../features/testing/fake-catalog';
 import { createFakeLibrary, searchResult } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
 
@@ -26,14 +32,17 @@ const CATALOG = [
   searchResult({ id: 'game-hades', title: 'Hades', userGameId: 'ug-hades' }),
 ];
 
-function setup(catalog = CATALOG) {
+function setup(
+  catalog = CATALOG,
+  external: ReturnType<typeof createFakeCatalog> = createFakeCatalog(),
+) {
   const { auth } = createFakeAuth(SESSION_A);
   const fake = createFakeLibrary(catalog);
   const view = renderApp(
     '/biblioteca/adicionar',
-    createFakeDependencies(auth, {}, { library: fake.library }),
+    createFakeDependencies(auth, {}, { library: fake.library, catalog: external.catalog }),
   );
-  return { ...view, fake, user: userEvent.setup() };
+  return { ...view, fake, external, user: userEvent.setup() };
 }
 
 describe('adicionar jogo: busca', () => {
@@ -41,7 +50,7 @@ describe('adicionar jogo: busca', () => {
     const { user } = setup();
     await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
 
-    const results = await screen.findByRole('list', { name: 'Resultados da busca' });
+    const results = await screen.findByRole('list', { name: 'Catálogo' });
     expect(
       within(results).getByRole('button', { name: 'Adicionar Resident Evil 4' }),
     ).toBeInTheDocument();
@@ -49,7 +58,8 @@ describe('adicionar jogo: busca', () => {
 
     await user.clear(screen.getByLabelText('Buscar jogo'));
     await user.type(screen.getByLabelText('Buscar jogo'), 'hades');
-    expect(await screen.findByText('Na sua biblioteca')).toBeInTheDocument();
+    const inLibrary = await screen.findByRole('list', { name: 'Na sua biblioteca' });
+    expect(within(inLibrary).getByRole('img', { name: 'Capa de Hades' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Adicionar Hades' })).toBeNull();
   });
 
@@ -211,5 +221,146 @@ describe('CoverImage', () => {
   it('sem URL, mostra as iniciais', () => {
     render(<CoverImage title="The Division 2" url={null} />);
     expect(screen.getByRole('img', { name: 'Capa de The Division 2' })).toHaveTextContent('TD');
+  });
+});
+
+const RE4_IGDB: ExternalResult[] = [
+  externalResult(
+    {
+      externalId: '974',
+      title: 'Resident Evil 4',
+      kind: 'MAIN',
+      parent: null,
+      firstRelease: { date: '2005-01-11', precision: 'DAY' },
+      platforms: ['PC (Windows)', 'PS2', 'GameCube'],
+    },
+    [
+      externalCandidate({
+        externalId: '24211',
+        title: 'Resident Evil 4: Edição de Colecionador',
+        kind: 'EDITION',
+        parent: { externalId: '974', title: 'Resident Evil 4' },
+        firstRelease: { date: '2005-03-24', precision: 'DAY' },
+      }),
+    ],
+  ),
+  externalResult({ externalId: '132181' }),
+];
+
+describe('adicionar jogo: três grupos (biblioteca, catálogo, IGDB)', () => {
+  it('separa os grupos, com tipo, plataformas, edições recolhidas e atribuição', async () => {
+    const { user } = setup(CATALOG, createFakeCatalog(RE4_IGDB));
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident evil');
+
+    const igdb = await screen.findByRole('list', { name: 'Do IGDB' });
+    expect(screen.getByRole('list', { name: 'Catálogo' })).toBeInTheDocument();
+    expect(
+      within(igdb).getByRole('button', { name: 'Adicionar Resident Evil 4 (2005) do IGDB' }),
+    ).toBeInTheDocument();
+    expect(
+      within(igdb).getByRole('button', { name: 'Adicionar Resident Evil 4 (2023) do IGDB' }),
+    ).toBeInTheDocument();
+    expect(within(igdb).getByText('Remake de Resident Evil 4')).toBeInTheDocument();
+    expect(within(igdb).getByText('PC (Windows), PS2, GameCube')).toBeInTheDocument();
+    expect(within(igdb).getByText('Edições e extras (1)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'IGDB.com' })).toHaveAttribute(
+      'href',
+      'https://www.igdb.com',
+    );
+  });
+
+  it('resultado do IGDB que já está no catálogo aparece uma vez só, no grupo certo', async () => {
+    const external = createFakeCatalog([
+      externalResult({
+        externalId: '974',
+        title: 'Resident Evil 4',
+        kind: 'MAIN',
+        catalogGameId: 'game-re4',
+      }),
+      externalResult({
+        externalId: '8187',
+        title: 'Resident Evil 4 Just Cause',
+        kind: 'MAIN',
+        catalogGameId: 'game-outro',
+        userGameId: 'ug-outro',
+      }),
+    ]);
+    const { user } = setup(CATALOG, external);
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
+
+    const catalog = await screen.findByRole('list', { name: 'Catálogo' });
+    expect(within(catalog).getAllByRole('img', { name: 'Capa de Resident Evil 4' })).toHaveLength(
+      1,
+    );
+    const inLibrary = await screen.findByRole('list', { name: 'Na sua biblioteca' });
+    expect(
+      within(inLibrary).getByRole('img', { name: 'Capa de Resident Evil 4 Just Cause' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Do IGDB' })).toBeNull();
+  });
+
+  it('escolher do IGDB importa para o catálogo e segue o fluxo de adicionar', async () => {
+    const { user, fake, external, router } = setup(CATALOG, createFakeCatalog(RE4_IGDB));
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident evil');
+    await user.click(
+      await screen.findByRole('button', { name: 'Adicionar Resident Evil 4 (2023) do IGDB' }),
+    );
+
+    expect(screen.getByRole('heading', { name: 'Resident Evil 4' })).toBeInTheDocument();
+    expect(screen.getByText('Remake')).toBeInTheDocument();
+    // Nada é importado só por escolher: só ao confirmar.
+    expect(external.catalog.importExternal).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Adicionar à biblioteca' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/biblioteca');
+    });
+    expect(external.catalog.importExternal).toHaveBeenCalledWith('IGDB', '132181');
+    expect(fake.library.addToLibrary.mock.calls[0]?.[2]).toMatchObject({
+      gameId: 'catalogo-132181',
+      status: 'BACKLOG',
+    });
+  });
+
+  it('IGDB fora do ar na hora de importar: explica e não adiciona', async () => {
+    const external = createFakeCatalog(RE4_IGDB);
+    external.catalog.importExternal.mockResolvedValueOnce({
+      status: 'unavailable',
+      reason: 'unstable',
+    });
+    const { user, fake } = setup(CATALOG, external);
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident evil');
+    await user.click(
+      await screen.findByRole('button', { name: 'Adicionar Resident Evil 4 (2005) do IGDB' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Adicionar à biblioteca' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O IGDB não respondeu agora');
+    expect(fake.library.addToLibrary).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['unconfigured' as const, /A busca no IGDB não está ligada neste ambiente/],
+    ['unstable' as const, /O IGDB não respondeu agora/],
+  ])('sem IGDB (%s), o catálogo e o cadastro manual seguem', async (reason, message) => {
+    const { user } = setup(
+      CATALOG,
+      createFakeCatalog([], { outcome: { status: 'unavailable', reason } }),
+    );
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Catálogo' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }),
+    ).toBeEnabled();
+  });
+
+  it('cota de buscas no IGDB esgotada: aviso calmo', async () => {
+    const external = createFakeCatalog();
+    external.catalog.searchExternal.mockRejectedValue(new CatalogFailure('rate_limited'));
+    const { user } = setup(CATALOG, external);
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
+    expect(await screen.findByText(/Muitas buscas seguidas no IGDB/)).toBeInTheDocument();
   });
 });

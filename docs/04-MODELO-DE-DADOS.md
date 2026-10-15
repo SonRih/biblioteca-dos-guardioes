@@ -417,6 +417,14 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 | `record_integration_health(source, ok, code)` / `integration_health(source)` | saúde da conexão. |
 | `catalog_lookup(user, source, external_ids[≤ 100])` | `external_id`, `game_id` (catálogo) e o `user_game_id` ativo **desse** usuário. |
 
+### Fase 4.5B — importação sob demanda (ADR-041)
+
+- **`catalog_import_game(source, external_id, title, precision, genre_ids[], platform_ids[], relations, url?, first_release_on?, cover_url?, banner_url?, tracking_hint?)`** → `(game_id, created)`. Definer, **só a service role** (Edge Function `catalog-import`).
+  - Serializa por `(source, external_id)`; se a referência já existe, devolve o jogo existente (`created = false`) sem alterar nada.
+  - Senão, numa transação: jogo de catálogo (`owner_user_id` e `created_by` nulos), `game_external_refs`, gêneros (o primeiro informado é o principal; ids desconhecidos ignorados), plataformas (sem repetir) e relações `REMAKE_OF`/`REMASTER_OF`/`PORT_OF`/`EDITION_OF` só com jogos que já estão no catálogo pela referência da mesma fonte (no máximo 50; tipo ou direção fora da lista → `22023`).
+  - Não toca em dados pessoais: adicionar à biblioteca continua sendo `add_to_library`, pelo usuário.
+- **`search_games`** passa a ordenar pela relevância (`score`); a 4A ordenava pela coluna `related` por engano. Mesma assinatura.
+
 ### RPCs da Fase 1 (Etapa 1C)
 
 Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só para `authenticated`. Checam `auth.uid()` e só tocam dados do próprio usuário. Item inexistente, de outro usuário ou na lixeira recebe a mesma resposta (`P0002`), sem revelar que existe. Chave de idempotência reaproveitada por outro usuário ou em outra mutação → `23505`.

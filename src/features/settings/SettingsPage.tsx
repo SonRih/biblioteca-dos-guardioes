@@ -5,6 +5,7 @@ import { DeleteAccountSection } from '../data/DeleteAccountSection';
 import { ExportSection } from '../data/ExportSection';
 import { TrashSection } from '../data/TrashSection';
 import { accountErrorMessage } from '../account/messages';
+import { ConnectionsSection } from './ConnectionsSection';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
 import { SessionSection } from './SessionSection';
@@ -34,6 +35,7 @@ export function SettingsPage() {
       )}
       <PasswordSection />
       <SessionSection />
+      <ConnectionsSection />
       <TrashSection />
       <ExportSection />
       {account.data && <DeleteAccountSection username={account.data.profile.username} />}
