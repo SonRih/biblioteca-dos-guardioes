@@ -44,5 +44,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [038](adr/ADR-038-schema-private-e-grants-explicitos.md) | Schema `private` para funções internas e grants explícitos | APROVADA | Fase 1, Etapa 1A |
 | [039](adr/ADR-039-lgpd-registro-edge-functions-expurgo.md) | LGPD: registro de dados pessoais, Edge Functions e agendamento do expurgo | APROVADA | Fase 2, Etapa 2C |
 | [040](adr/ADR-040-capas-por-url-externa-e-csp.md) | Capas por URL externa e `img-src https:` na CSP | APROVADA | Fase 4, Etapa 4A |
+| [041](adr/ADR-041-integracao-igdb.md) | Integração com o IGDB: busca e importação sob demanda | APROVADA | Fase 4.5, Etapa 4.5A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

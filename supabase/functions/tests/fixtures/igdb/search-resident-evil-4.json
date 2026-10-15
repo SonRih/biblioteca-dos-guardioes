@@ -1,0 +1,859 @@
+[
+  {
+    "id": 145201,
+    "cover": {
+      "id": 135617,
+      "image_id": "co2wn5"
+    },
+    "first_release_date": 1253145600,
+    "name": "Resident Evil 4 and Resident Evil Code: Veronica X Bundle",
+    "platforms": [9, 8],
+    "release_dates": [
+      {
+        "id": 236056,
+        "date": 1363132800,
+        "date_format": 0
+      },
+      {
+        "id": 236058,
+        "date": 1253145600,
+        "date_format": 0
+      },
+      {
+        "id": 236057,
+        "date": 1363132800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 3
+  },
+  {
+    "id": 132181,
+    "cover": {
+      "id": 295056,
+      "image_id": "co6bo0"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [169, 48, 508, 6, 39, 167, 14],
+    "release_dates": [
+      {
+        "id": 515279,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515280,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515281,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 515282,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 535064,
+        "date": 1703030400,
+        "date_format": 0
+      },
+      {
+        "id": 535065,
+        "date": 1703030400,
+        "date_format": 0
+      },
+      {
+        "id": 963568,
+        "date": 1792108800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 8
+  },
+  {
+    "id": 20065,
+    "cover": {
+      "id": 550713,
+      "image_id": "cobsxl"
+    },
+    "first_release_date": 1315440000,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4",
+    "parent_game": {
+      "id": 21533,
+      "name": "Resident Evil 4: Wii Edition"
+    },
+    "platforms": [9, 48, 12, 49, 130],
+    "release_dates": [
+      {
+        "id": 501123,
+        "date": 1558396800,
+        "date_format": 0
+      },
+      {
+        "id": 501127,
+        "date": 1472515200,
+        "date_format": 0
+      },
+      {
+        "id": 501129,
+        "date": 1315440000,
+        "date_format": 0
+      },
+      {
+        "id": 501124,
+        "date": 1315440000,
+        "date_format": 0
+      },
+      {
+        "id": 501125,
+        "date": 1316476800,
+        "date_format": 0
+      },
+      {
+        "id": 501130,
+        "date": 1316476800,
+        "date_format": 0
+      },
+      {
+        "id": 501131,
+        "date": 1472515200,
+        "date_format": 0
+      },
+      {
+        "id": 501126,
+        "date": 1316563200,
+        "date_format": 0
+      },
+      {
+        "id": 501128,
+        "date": 1316563200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 9
+  },
+  {
+    "id": 974,
+    "cover": {
+      "id": 135512,
+      "image_id": "co2wk8"
+    },
+    "first_release_date": 1105401600,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4",
+    "platforms": [21],
+    "release_dates": [
+      {
+        "id": 954331,
+        "date": 1106784000,
+        "date_format": 0
+      },
+      {
+        "id": 954332,
+        "date": 1105401600,
+        "date_format": 0
+      },
+      {
+        "id": 954333,
+        "date": 1111104000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 145191,
+    "cover": {
+      "id": 135522,
+      "image_id": "co2wki"
+    },
+    "first_release_date": 1130198400,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [6, 8],
+    "release_dates": [
+      {
+        "id": 954325,
+        "date": 1181174400,
+        "date_format": 0
+      },
+      {
+        "id": 954326,
+        "date": 1179187200,
+        "date_format": 0
+      },
+      {
+        "id": 954327,
+        "date": 1172793600,
+        "date_format": 0
+      },
+      {
+        "id": 954328,
+        "date": 1133395200,
+        "date_format": 0
+      },
+      {
+        "id": 954329,
+        "date": 1131062400,
+        "date_format": 0
+      },
+      {
+        "id": 954330,
+        "date": 1130198400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 10
+  },
+  {
+    "id": 172560,
+    "cover": {
+      "id": 185699,
+      "image_id": "co3zab"
+    },
+    "first_release_date": 1634774400,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4 VR",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [162, 386],
+    "release_dates": [
+      {
+        "id": 313582,
+        "date": 1634774400,
+        "date_format": 0
+      },
+      {
+        "id": 482837,
+        "date": 1634774400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 8
+  },
+  {
+    "id": 21533,
+    "cover": {
+      "id": 93761,
+      "image_id": "co20ch"
+    },
+    "first_release_date": 1180569600,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4: Wii Edition",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [5, 41],
+    "release_dates": [
+      {
+        "id": 730738,
+        "date": 1180569600,
+        "date_format": 0
+      },
+      {
+        "id": 730739,
+        "date": 1182211200,
+        "date_format": 0
+      },
+      {
+        "id": 730743,
+        "date": 1499212800,
+        "date_format": 0
+      },
+      {
+        "id": 730741,
+        "date": 1454544000,
+        "date_format": 0
+      },
+      {
+        "id": 730740,
+        "date": 1183075200,
+        "date_format": 0
+      },
+      {
+        "id": 730742,
+        "date": 1446076800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 284920,
+    "cover": {
+      "id": 600578,
+      "image_id": "cocveq"
+    },
+    "first_release_date": 1707436800,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4: Gold Edition",
+    "platforms": [169, 48, 508, 6, 167],
+    "release_dates": [
+      {
+        "id": 561745,
+        "date": 1707436800,
+        "date_format": 0
+      },
+      {
+        "id": 560833,
+        "date": 1707436800,
+        "date_format": 0
+      },
+      {
+        "id": 560834,
+        "date": 1707436800,
+        "date_format": 0
+      },
+      {
+        "id": 560832,
+        "date": 1707436800,
+        "date_format": 0
+      },
+      {
+        "id": 963342,
+        "date": 1792108800,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Gold Edition",
+    "game_type": 3
+  },
+  {
+    "id": 29145,
+    "cover": {
+      "id": 269091,
+      "image_id": "co5rmr"
+    },
+    "first_release_date": 1616371200,
+    "game_modes": [1],
+    "genres": [34],
+    "name": "Resident Evil 4: Otome Edition",
+    "platforms": [3, 6, 14],
+    "release_dates": [
+      {
+        "id": 464466,
+        "date": 1616371200,
+        "date_format": 0
+      },
+      {
+        "id": 464467,
+        "date": 1616371200,
+        "date_format": 0
+      },
+      {
+        "id": 464468,
+        "date": 1616371200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 227780,
+    "cover": {
+      "id": 272126,
+      "image_id": "co5tz2"
+    },
+    "first_release_date": 1249948800,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4: Zeebo Edition",
+    "parent_game": {
+      "id": 130004,
+      "name": "Resident Evil 4: Mobile Edition"
+    },
+    "platforms": [240],
+    "release_dates": [
+      {
+        "id": 427487,
+        "date": 1249948800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 222557,
+    "cover": {
+      "id": 295053,
+      "image_id": "co6bnx"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4: Deluxe Edition",
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 449161,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 449163,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 449162,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 449164,
+        "date": 1679616000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Deluxe Edition",
+    "game_type": 3
+  },
+  {
+    "id": 266717,
+    "cover": {
+      "id": 354195,
+      "image_id": "co7lar"
+    },
+    "first_release_date": 1695254400,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Resident Evil 4: Separate Ways",
+    "parent_game": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [169, 48, 508, 6, 167],
+    "release_dates": [
+      {
+        "id": 516282,
+        "date": 1695254400,
+        "date_format": 0
+      },
+      {
+        "id": 516320,
+        "date": 1695254400,
+        "date_format": 0
+      },
+      {
+        "id": 516322,
+        "date": 1695254400,
+        "date_format": 0
+      },
+      {
+        "id": 516321,
+        "date": 1695254400,
+        "date_format": 0
+      },
+      {
+        "id": 963570,
+        "date": 1792108800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 2
+  },
+  {
+    "id": 130004,
+    "cover": {
+      "id": 133802,
+      "image_id": "co2v8q"
+    },
+    "first_release_date": 1135987200,
+    "game_modes": [1],
+    "genres": [5],
+    "name": "Resident Evil 4: Mobile Edition",
+    "parent_game": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [42, 34, 39, 55],
+    "release_dates": [
+      {
+        "id": 305772,
+        "date": 1358899200,
+        "date_format": 0
+      },
+      {
+        "id": 515547,
+        "date": 1135987200,
+        "date_format": 2
+      },
+      {
+        "id": 189095,
+        "date": 1247356800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 145054,
+    "cover": {
+      "id": 135056,
+      "image_id": "co2w7k"
+    },
+    "first_release_date": 1131062400,
+    "name": "Resident Evil 4: Limited Edition",
+    "platforms": [8],
+    "release_dates": [
+      {
+        "id": 235458,
+        "date": 1131062400,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 145191,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Limited Edition",
+    "game_type": 0
+  },
+  {
+    "id": 41861,
+    "cover": {
+      "id": 135040,
+      "image_id": "co2w74"
+    },
+    "first_release_date": 1130198400,
+    "game_modes": [1],
+    "genres": [5],
+    "name": "Resident Evil 4: Premium Edition",
+    "platforms": [8],
+    "release_dates": [
+      {
+        "id": 113134,
+        "date": 1130198400,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 145191,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Premium Edition",
+    "game_type": 0
+  },
+  {
+    "id": 242726,
+    "cover": {
+      "id": 293817,
+      "image_id": "co6apl"
+    },
+    "first_release_date": 1680825600,
+    "game_modes": [1],
+    "genres": [5, 31, 33],
+    "name": "Resident Evil 4: The Mercenaries",
+    "parent_game": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 466228,
+        "date": 1680825600,
+        "date_format": 0
+      },
+      {
+        "id": 556632,
+        "date": 1680825600,
+        "date_format": 0
+      },
+      {
+        "id": 556633,
+        "date": 1680825600,
+        "date_format": 0
+      },
+      {
+        "id": 556631,
+        "date": 1680825600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 223106,
+    "cover": {
+      "id": 295052,
+      "image_id": "co6bnw"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4: Lenticular Edition",
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 400989,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400990,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400991,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400992,
+        "date": 1679616000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Lenticular Edition",
+    "game_type": 0
+  },
+  {
+    "id": 223105,
+    "cover": {
+      "id": 544367,
+      "image_id": "cobo1b"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4: Steelbook Edition",
+    "platforms": [169, 48, 6, 167],
+    "release_dates": [
+      {
+        "id": 400983,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400984,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400985,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 400986,
+        "date": 1679616000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Steelbook Edition",
+    "game_type": 0
+  },
+  {
+    "id": 222558,
+    "cover": {
+      "id": 294143,
+      "image_id": "co6ayn"
+    },
+    "first_release_date": 1679616000,
+    "game_modes": [1],
+    "genres": [5, 9, 31],
+    "name": "Resident Evil 4: Collector's Edition",
+    "platforms": [169, 48, 167],
+    "release_dates": [
+      {
+        "id": 422818,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 422819,
+        "date": 1679616000,
+        "date_format": 0
+      },
+      {
+        "id": 422820,
+        "date": 1679616000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 132181,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Collector's Edition",
+    "game_type": 0
+  },
+  {
+    "id": 24223,
+    "cover": {
+      "id": 124326,
+      "image_id": "co2nxi"
+    },
+    "first_release_date": 1393545600,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4: Ultimate HD Edition",
+    "parent_game": {
+      "id": 20065,
+      "name": "Resident Evil 4"
+    },
+    "platforms": [6],
+    "release_dates": [
+      {
+        "id": 501132,
+        "date": 1393545600,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 24211,
+    "cover": {
+      "id": 124908,
+      "image_id": "co2odo"
+    },
+    "first_release_date": 1111622400,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4: Collector's Edition",
+    "platforms": [21],
+    "release_dates": [
+      {
+        "id": 67120,
+        "date": 1111622400,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "Australian Collector's Edition",
+    "game_type": 0
+  },
+  {
+    "id": 9668,
+    "cover": {
+      "id": 124324,
+      "image_id": "co2nxg"
+    },
+    "first_release_date": 1105401600,
+    "game_modes": [1, 2],
+    "genres": [5, 31],
+    "name": "Resident Evil 4: GameStop Special Edition",
+    "platforms": [21],
+    "release_dates": [
+      {
+        "id": 67122,
+        "date": 1105401600,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 974,
+      "name": "Resident Evil 4"
+    },
+    "version_title": "GameStop Special Edition",
+    "game_type": 0
+  },
+  {
+    "id": 145339,
+    "cover": {
+      "id": 135964,
+      "image_id": "co2wws"
+    },
+    "first_release_date": 1543363200,
+    "name": "Pack Horreur I Resident Evil 7 + Resident Evil 4 + The Evil Within 2",
+    "platforms": [48],
+    "release_dates": [
+      {
+        "id": 236653,
+        "date": 1543363200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 3
+  },
+  {
+    "id": 402393,
+    "cover": {
+      "id": 564195,
+      "image_id": "coc3c3"
+    },
+    "name": "Resident Evil Confidential Report File #4",
+    "parent_game": {
+      "id": 251364,
+      "name": "Resident Evil: Confidential Report"
+    },
+    "game_type": 6
+  },
+  {
+    "id": 971,
+    "cover": {
+      "id": 134987,
+      "image_id": "co2w5n"
+    },
+    "first_release_date": 1045094400,
+    "game_modes": [1],
+    "genres": [5],
+    "name": "Resident Evil: Dead Aim",
+    "platforms": [8],
+    "release_dates": [
+      {
+        "id": 381167,
+        "date": 1045094400,
+        "date_format": 0
+      },
+      {
+        "id": 381168,
+        "date": 1055808000,
+        "date_format": 0
+      },
+      {
+        "id": 381169,
+        "date": 1057708800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  }
+]

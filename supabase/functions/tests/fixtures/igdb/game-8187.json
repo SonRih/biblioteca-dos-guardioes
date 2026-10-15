@@ -1,0 +1,88 @@
+[
+  {
+    "id": 8187,
+    "artworks": [
+      {
+        "id": 5655,
+        "image_id": "ar4d3"
+      }
+    ],
+    "cover": {
+      "id": 481019,
+      "image_id": "coab5n"
+    },
+    "first_release_date": 1448841600,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 413543,
+        "date": 1448841600,
+        "date_format": 0
+      },
+      {
+        "id": 30801,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 121030,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 103778,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 103777,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 30800,
+        "date": 1448928000,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 7801,
+        "image_id": "sgpeembg1kvvhexmub3g"
+      },
+      {
+        "id": 7802,
+        "image_id": "yswve00jvdwvdg7889x7"
+      },
+      {
+        "id": 7799,
+        "image_id": "oyedxtpcxulivybjumco"
+      },
+      {
+        "id": 7800,
+        "image_id": "nz7cgu7oxorajtj86he9"
+      },
+      {
+        "id": 1380550,
+        "image_id": "sctl8m"
+      },
+      {
+        "id": 7803,
+        "image_id": "fwyxyokqutwhezfsgvqi"
+      },
+      {
+        "id": 1380551,
+        "image_id": "sctl8n"
+      },
+      {
+        "id": 1380549,
+        "image_id": "sctl8l"
+      }
+    ],
+    "url": "https://www.igdb.com/games/just-cause-3",
+    "game_type": 0
+  }
+]

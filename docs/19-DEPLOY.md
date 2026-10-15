@@ -15,13 +15,19 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 
 1. `supabase login` e `supabase link --project-ref <ref>`.
 2. **Migrations:** `supabase db push`. Aplica `supabase/migrations` em ordem: tabelas, RLS, RPCs, buckets (`captures`, `avatars`, `exports`), `pg_cron`/`pg_net` e o job `purge-trash-daily`. Migrations são imutáveis; correções viram migration nova.
-3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
+3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash catalog-search`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
 4. **Secrets das funções:**
    ```bash
    supabase secrets set PURGE_TRASH_SECRET=$(openssl rand -hex 32) \
      APP_ORIGINS=https://<domínio-do-app>[,https://<preview>.vercel.app]
    ```
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` já vêm do próprio Supabase.
+
+   **IGDB (Fase 4.5, ADR-041):** com o app da Twitch do ambiente (dev.twitch.tv/console),
+   ```bash
+   supabase secrets set IGDB_CLIENT_ID=<client id> IGDB_CLIENT_SECRET=<client secret>
+   ```
+   Sem eles, a busca no IGDB fica indisponível e o app segue com catálogo + manual. **Nunca** defina `IGDB_API_URL`/`IGDB_TOKEN_URL` fora do CI/desenvolvimento (apontam para o IGDB simulado). O token de app é criado e renovado sozinho no Vault (`integration_app_token_igdb`).
 5. **Agendamento do expurgo** (doc 05, ADR-039), no SQL Editor:
    ```sql
    select vault.create_secret('https://<ref>.supabase.co/functions/v1/purge-trash', 'purge_trash_url');
@@ -60,7 +66,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
   - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`;
   - conexões só em `*.supabase.co`; imagens de qualquer `https:` (capas por URL externa, ADR-040).
 - **Meta no build:** o Vite injeta no `index.html` uma segunda CSP com a URL **exata** do Supabase do ambiente (`VITE_SUPABASE_URL`). O navegador aplica as duas, então vale a mais restrita: só o projeto daquele ambiente.
-- **Ao adicionar uma origem** (ex.: capas do IGDB na Fase 11), atualize as duas: o `vercel.json` e `buildCsp` em `vite.config.ts`. O teste `tests/site/vercel-json.test.ts` acusa diretivas fora do esperado.
+- **Ao adicionar uma origem** de script ou conexão (capas, inclusive as do IGDB, já cabem em `img-src https:`, ADR-040), atualize as duas: o `vercel.json` e `buildCsp` em `vite.config.ts`. O teste `tests/site/vercel-json.test.ts` acusa diretivas fora do esperado.
 - **Ao publicar,** confira os cabeçalhos com `curl -I https://<domínio>` e o console do navegador (nenhum bloqueio de CSP).
 
 ## 3. Ordem sugerida do primeiro deploy

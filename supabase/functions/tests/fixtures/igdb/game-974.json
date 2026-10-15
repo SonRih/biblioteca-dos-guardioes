@@ -1,0 +1,106 @@
+[
+  {
+    "id": 974,
+    "artworks": [
+      {
+        "id": 300431,
+        "image_id": "ar6ftb"
+      },
+      {
+        "id": 300432,
+        "image_id": "ar6ftc"
+      },
+      {
+        "id": 300433,
+        "image_id": "ar6ftd"
+      },
+      {
+        "id": 300434,
+        "image_id": "ar6fte"
+      },
+      {
+        "id": 300435,
+        "image_id": "ar6ftf"
+      },
+      {
+        "id": 300436,
+        "image_id": "ar6ftg"
+      },
+      {
+        "id": 300437,
+        "image_id": "ar6fth"
+      },
+      {
+        "id": 300438,
+        "image_id": "ar6fti"
+      },
+      {
+        "id": 300439,
+        "image_id": "ar6ftj"
+      },
+      {
+        "id": 4025,
+        "image_id": "g20ysltywpwgpxlzxb3l"
+      },
+      {
+        "id": 4024,
+        "image_id": "p9ivorv72xkazsuzifyo"
+      },
+      {
+        "id": 4018,
+        "image_id": "zjuapuzoe0ae1qymqee0"
+      }
+    ],
+    "cover": {
+      "id": 135512,
+      "image_id": "co2wk8"
+    },
+    "first_release_date": 1105401600,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Resident Evil 4",
+    "platforms": [21],
+    "release_dates": [
+      {
+        "id": 954331,
+        "date": 1106784000,
+        "date_format": 0
+      },
+      {
+        "id": 954332,
+        "date": 1105401600,
+        "date_format": 0
+      },
+      {
+        "id": 954333,
+        "date": 1111104000,
+        "date_format": 0
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 859525,
+        "image_id": "scif7p"
+      },
+      {
+        "id": 859527,
+        "image_id": "scif7r"
+      },
+      {
+        "id": 859523,
+        "image_id": "scif7n"
+      },
+      {
+        "id": 859524,
+        "image_id": "scif7o"
+      },
+      {
+        "id": 859526,
+        "image_id": "scif7q"
+      }
+    ],
+    "url": "https://www.igdb.com/games/resident-evil-4",
+    "remakes": [172560, 132181],
+    "game_type": 0
+  }
+]

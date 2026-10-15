@@ -1,0 +1,329 @@
+[
+  {
+    "id": 8187,
+    "cover": {
+      "id": 481019,
+      "image_id": "coab5n"
+    },
+    "first_release_date": 1448841600,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 413543,
+        "date": 1448841600,
+        "date_format": 0
+      },
+      {
+        "id": 30801,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 121030,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 103778,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 103777,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 30800,
+        "date": 1448928000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 36448,
+    "cover": {
+      "id": 45320,
+      "image_id": "fkbzdrqw21b8n0h3ukup"
+    },
+    "first_release_date": 1448928000,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Just Cause 3: XL Edition",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 461465,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 461466,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 461467,
+        "date": 1448928000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "version_title": "XL Edition",
+    "game_type": 0
+  },
+  {
+    "id": 118703,
+    "cover": {
+      "id": 162505,
+      "image_id": "co3he1"
+    },
+    "first_release_date": 1540339200,
+    "game_modes": [1],
+    "genres": [5, 31],
+    "name": "Just Cause 3: XXL Edition",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 300872,
+        "date": 1540339200,
+        "date_format": 0
+      },
+      {
+        "id": 300873,
+        "date": 1540339200,
+        "date_format": 0
+      },
+      {
+        "id": 300874,
+        "date": 1540339200,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "version_title": "XXL Edition",
+    "game_type": 3
+  },
+  {
+    "id": 25483,
+    "cover": {
+      "id": 104078,
+      "image_id": "co28b2"
+    },
+    "first_release_date": 1514678400,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3: Gold Edition",
+    "platforms": [48, 49],
+    "release_dates": [
+      {
+        "id": 163084,
+        "date": 1514678400,
+        "date_format": 2
+      },
+      {
+        "id": 975704,
+        "date": 1514678400,
+        "date_format": 2
+      }
+    ],
+    "version_parent": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "version_title": "Gold Edition",
+    "game_type": 0
+  },
+  {
+    "id": 18043,
+    "cover": {
+      "id": 240548,
+      "image_id": "co55lw"
+    },
+    "first_release_date": 1456790400,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3: Sky Fortress",
+    "parent_game": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 47238,
+        "date": 1456790400,
+        "date_format": 1
+      },
+      {
+        "id": 47239,
+        "date": 1456790400,
+        "date_format": 1
+      },
+      {
+        "id": 47240,
+        "date": 1456790400,
+        "date_format": 1
+      },
+      {
+        "id": 340410,
+        "date": 1458000000,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 89844,
+    "cover": {
+      "id": 395316,
+      "image_id": "co8h10"
+    },
+    "first_release_date": 1448928000,
+    "game_modes": [1],
+    "genres": [5, 10, 31],
+    "name": "Just Cause 3: Day One Edition",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 151536,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 151537,
+        "date": 1448928000,
+        "date_format": 0
+      },
+      {
+        "id": 151538,
+        "date": 1448928000,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "version_title": "Day One Edition",
+    "game_type": 0
+  },
+  {
+    "id": 19855,
+    "cover": {
+      "id": 240547,
+      "image_id": "co55lv"
+    },
+    "first_release_date": 1464912000,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3: Mech Land Assault",
+    "parent_game": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 55347,
+        "date": 1465516800,
+        "date_format": 0
+      },
+      {
+        "id": 340420,
+        "date": 1464912000,
+        "date_format": 0
+      },
+      {
+        "id": 55345,
+        "date": 1465516800,
+        "date_format": 0
+      },
+      {
+        "id": 55346,
+        "date": 1465516800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 22505,
+    "cover": {
+      "id": 240546,
+      "image_id": "co55lu"
+    },
+    "first_release_date": 1471478400,
+    "game_modes": [1],
+    "genres": [31],
+    "name": "Just Cause 3: Bavarium Sea Heist",
+    "parent_game": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 55337,
+        "date": 1471478400,
+        "date_format": 0
+      },
+      {
+        "id": 55339,
+        "date": 1471478400,
+        "date_format": 0
+      },
+      {
+        "id": 55338,
+        "date": 1471478400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 47488,
+    "cover": {
+      "id": 395315,
+      "image_id": "co8h0z"
+    },
+    "first_release_date": 1451520000,
+    "game_modes": [2, 5],
+    "genres": [31],
+    "name": "Just Cause 3: Collector's Edition",
+    "platforms": [48, 6, 49],
+    "release_dates": [
+      {
+        "id": 162491,
+        "date": 1451520000,
+        "date_format": 2
+      },
+      {
+        "id": 162490,
+        "date": 1451520000,
+        "date_format": 2
+      },
+      {
+        "id": 162492,
+        "date": 1451520000,
+        "date_format": 2
+      }
+    ],
+    "version_parent": {
+      "id": 8187,
+      "name": "Just Cause 3"
+    },
+    "version_title": "Collector's Edition",
+    "game_type": 0
+  }
+]

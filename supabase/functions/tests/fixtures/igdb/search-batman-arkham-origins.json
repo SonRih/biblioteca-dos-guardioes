@@ -1,0 +1,372 @@
+[
+  {
+    "id": 83899,
+    "cover": {
+      "id": 185912,
+      "image_id": "co3zg8"
+    },
+    "first_release_date": 1381881600,
+    "game_modes": [1],
+    "genres": [4],
+    "name": "Batman: Arkham Origins",
+    "parent_game": {
+      "id": 2003,
+      "name": "Batman: Arkham Origins"
+    },
+    "platforms": [34, 39],
+    "release_dates": [
+      {
+        "id": 573627,
+        "date": 1381881600,
+        "date_format": 0
+      },
+      {
+        "id": 573628,
+        "date": 1406246400,
+        "date_format": 0
+      }
+    ],
+    "game_type": 11
+  },
+  {
+    "id": 2003,
+    "cover": {
+      "id": 77269,
+      "image_id": "co1nmd"
+    },
+    "first_release_date": 1382572800,
+    "game_modes": [1, 2],
+    "genres": [25, 31],
+    "name": "Batman: Arkham Origins",
+    "platforms": [9, 6, 41, 12],
+    "release_dates": [
+      {
+        "id": 573629,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573635,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573636,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573640,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573632,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573633,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573643,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573641,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573631,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573639,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573642,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573638,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573630,
+        "date": 1382572800,
+        "date_format": 0
+      },
+      {
+        "id": 573637,
+        "date": 1383696000,
+        "date_format": 0
+      },
+      {
+        "id": 573634,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573644,
+        "date": 1382659200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 21066,
+    "cover": {
+      "id": 218390,
+      "image_id": "co4oie"
+    },
+    "first_release_date": 1396310400,
+    "game_modes": [1],
+    "genres": [5, 25, 31],
+    "name": "Batman Arkham Origins: Blackgate - Deluxe Edition",
+    "parent_game": {
+      "id": 7689,
+      "name": "Batman: Arkham Origins Blackgate"
+    },
+    "platforms": [9, 6, 41, 12],
+    "release_dates": [
+      {
+        "id": 573646,
+        "date": 1396310400,
+        "date_format": 0
+      },
+      {
+        "id": 573648,
+        "date": 1396310400,
+        "date_format": 0
+      },
+      {
+        "id": 573649,
+        "date": 1397088000,
+        "date_format": 0
+      },
+      {
+        "id": 573650,
+        "date": 1396310400,
+        "date_format": 0
+      },
+      {
+        "id": 573651,
+        "date": 1396396800,
+        "date_format": 0
+      },
+      {
+        "id": 622273,
+        "date": 1396310400,
+        "date_format": 0
+      },
+      {
+        "id": 573647,
+        "date": 1396396800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 10
+  },
+  {
+    "id": 7689,
+    "cover": {
+      "id": 116620,
+      "image_id": "co2hzg"
+    },
+    "first_release_date": 1382659200,
+    "game_modes": [1],
+    "genres": [5, 25, 31],
+    "name": "Batman: Arkham Origins Blackgate",
+    "platforms": [37, 46],
+    "release_dates": [
+      {
+        "id": 573652,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573653,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573654,
+        "date": 1383868800,
+        "date_format": 0
+      },
+      {
+        "id": 573655,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573656,
+        "date": 1386201600,
+        "date_format": 0
+      },
+      {
+        "id": 573657,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573658,
+        "date": 1382659200,
+        "date_format": 0
+      },
+      {
+        "id": 573659,
+        "date": 1382659200,
+        "date_format": 0
+      }
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 10028,
+    "cover": {
+      "id": 510578,
+      "image_id": "coaxyq"
+    },
+    "first_release_date": 1398124800,
+    "game_modes": [1, 2],
+    "genres": [25, 31],
+    "name": "Batman: Arkham Origins - Cold, Cold Heart",
+    "parent_game": {
+      "id": 2003,
+      "name": "Batman: Arkham Origins"
+    },
+    "platforms": [9, 6, 12],
+    "release_dates": [
+      {
+        "id": 45432,
+        "date": 1398124800,
+        "date_format": 0
+      },
+      {
+        "id": 45433,
+        "date": 1398124800,
+        "date_format": 0
+      },
+      {
+        "id": 420207,
+        "date": 1398124800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 75531,
+    "cover": {
+      "id": 44244,
+      "image_id": "dy6g6vedrt2arreezisl"
+    },
+    "first_release_date": 1386028800,
+    "game_modes": [1, 2],
+    "genres": [25, 31],
+    "name": "Batman: Arkham Origins - Initiation",
+    "parent_game": {
+      "id": 2003,
+      "name": "Batman: Arkham Origins"
+    },
+    "platforms": [9, 6, 12],
+    "release_dates": [
+      {
+        "id": 406945,
+        "date": 1386028800,
+        "date_format": 0
+      },
+      {
+        "id": 184082,
+        "date": 1386028800,
+        "date_format": 0
+      },
+      {
+        "id": 184083,
+        "date": 1386028800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 75529,
+    "cover": {
+      "id": 44240,
+      "image_id": "e96x0or2ydukzrmmltgu"
+    },
+    "first_release_date": 1398124800,
+    "game_modes": [1, 2],
+    "genres": [25, 31],
+    "name": "Batman: Arkham Origins - Season Pass",
+    "parent_game": {
+      "id": 2003,
+      "name": "Batman: Arkham Origins"
+    },
+    "platforms": [9, 6, 12],
+    "release_dates": [
+      {
+        "id": 184089,
+        "date": 1398124800,
+        "date_format": 0
+      },
+      {
+        "id": 184088,
+        "date": 1398124800,
+        "date_format": 0
+      },
+      {
+        "id": 127347,
+        "date": 1398124800,
+        "date_format": 0
+      }
+    ],
+    "game_type": 1
+  },
+  {
+    "id": 43020,
+    "cover": {
+      "id": 185940,
+      "image_id": "co3zh0"
+    },
+    "first_release_date": 1385337600,
+    "game_modes": [1],
+    "genres": [4, 25, 31],
+    "name": "Batman: Arkham Origins - Collector's Edition",
+    "platforms": [9, 6, 12],
+    "release_dates": [
+      {
+        "id": 184073,
+        "date": 1385337600,
+        "date_format": 0
+      },
+      {
+        "id": 184072,
+        "date": 1385337600,
+        "date_format": 0
+      },
+      {
+        "id": 89684,
+        "date": 1385337600,
+        "date_format": 0
+      }
+    ],
+    "version_parent": {
+      "id": 2003,
+      "name": "Batman: Arkham Origins"
+    },
+    "version_title": "Collector's Edition",
+    "game_type": 0
+  }
+]

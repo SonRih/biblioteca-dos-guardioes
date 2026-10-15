@@ -17,11 +17,11 @@ insert into auth.users (id, email) values
 select set_eq(
   $$ select slug || '|' || kind from public.platforms where parent_id is null $$,
   array[
-    'steam|PC_STORE', 'epic|PC_STORE', 'gog|PC_STORE',
+    'steam|PC_STORE', 'epic|PC_STORE', 'gog|PC_STORE', 'pc|OTHER',
     'playstation|CONSOLE', 'xbox|CONSOLE', 'nintendo|CONSOLE',
     'other|OTHER'
   ],
-  'seed de plataformas: Steam, Epic, GOG, PlayStation, Xbox, Nintendo e Outra'
+  'famílias de plataformas: Steam, Epic, GOG, PC, PlayStation, Xbox, Nintendo e Outra (PC: Fase 4.5)'
 );
 select is((select count(*) from public.genres), 23::bigint, 'seed de gêneros: 23 gêneros do IGDB');
 select ok(
@@ -59,7 +59,7 @@ set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 
 select is((select count(*) from public.games where id in ('01920000-0000-7000-8000-0000000000c1', '01920000-0000-7000-8000-0000000000c2', '01920000-0000-7000-8000-0000000000a1')), 2::bigint, 'anônimo lê o catálogo');
-select is((select count(*) from public.platforms), 7::bigint, 'anônimo lê plataformas');
+select is((select count(*) from public.platforms), 32::bigint, 'anônimo lê plataformas (8 famílias e 24 do IGDB)');
 select is((select count(*) from public.game_genres), 1::bigint, 'anônimo lê gêneros de jogo do catálogo');
 select is((select count(*) from public.game_external_refs), 1::bigint, 'anônimo lê refs externas');
 select throws_ok($$ insert into public.games (title) values ('x') $$, '42501', null, 'anônimo não insere jogo');

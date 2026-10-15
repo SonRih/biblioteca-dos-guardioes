@@ -1529,6 +1529,23 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      catalog_cache_get: { Args: { p_key: string }; Returns: Json };
+      catalog_cache_put: {
+        Args: { p_key: string; p_payload: Json; p_ttl_seconds: number };
+        Returns: undefined;
+      };
+      catalog_lookup: {
+        Args: {
+          p_external_ids: string[];
+          p_source: Database['public']['Enums']['external_source'];
+          p_user_id: string;
+        };
+        Returns: {
+          external_id: string;
+          game_id: string;
+          user_game_id: string;
+        }[];
+      };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       complete_game: {
         Args: {
@@ -1617,6 +1634,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      consume_catalog_quota: {
+        Args: { p_action: string; p_limit: number; p_user_id: string; p_window_seconds: number };
+        Returns: boolean;
+      };
       create_manual_game: {
         Args: {
           p_banner_url?: string;
@@ -1654,6 +1675,20 @@ export type Database = {
         };
       };
       export_user_data: { Args: { p_user_id: string }; Returns: Json };
+      integration_app_token: {
+        Args: { p_source: Database['public']['Enums']['external_source'] };
+        Returns: {
+          access_token: string;
+          expires_at: string;
+        }[];
+      };
+      integration_health: {
+        Args: { p_source: Database['public']['Enums']['external_source'] };
+        Returns: {
+          last_failure_at: string;
+          last_success_at: string;
+        }[];
+      };
       is_username_available: { Args: { p_username: string }; Returns: string };
       list_expired_exports: {
         Args: Record<PropertyKey, never>;
@@ -1750,6 +1785,14 @@ export type Database = {
       };
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
+      record_integration_health: {
+        Args: {
+          p_code?: string;
+          p_ok: boolean;
+          p_source: Database['public']['Enums']['external_source'];
+        };
+        Returns: undefined;
+      };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
       revert_merge: {
         Args: { p_merge_id: string };
@@ -1771,6 +1814,14 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      save_integration_app_token: {
+        Args: {
+          p_access_token: string;
+          p_expires_at: string;
+          p_source: Database['public']['Enums']['external_source'];
+        };
+        Returns: undefined;
       };
       search_games: {
         Args: { p_limit?: number; p_query: string };

@@ -400,6 +400,23 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 - **`set_featured(user_game_id, slot = null)`** (invoker): `featured_slot` 1 = jogo principal ("Missão atual"), 2–4 = secundários; quem ocupava a posição sai dela na mesma transação; sem `slot`, o jogo sai dos destaques. Jogo inexistente, de outro usuário ou na lixeira → `P0002`.
 - Status, conclusão e lixeira continuam pelas RPCs da Fase 1 (`set_status`, `complete_game`, `trash_item`), com chave de idempotência UUID v7 gerada no cliente.
 
+### Fase 4.5A — busca no IGDB (ADR-041)
+
+- **Plataformas:** nova família `pc` ("PC", `OTHER`, depois das lojas). As 24 plataformas mapeadas do IGDB entram como **filhas** das famílias, com `igdb_id` e o `kind` da família: PC (Windows, Mac, Linux), PlayStation (PS1–PS5, Vita, PSP), Xbox (original, 360, One, Series X|S) e Nintendo (NES, SNES, N64, GameCube, Wii, Wii U, Switch, Switch 2, DS, 3DS). Formulários mostram só as famílias; jogos de catálogo usam as filhas.
+- **Só da service role** (Edge Functions; sem grants a clientes, ADR-038):
+
+| Objeto | O quê |
+|---|---|
+| `private.catalog_search_cache` | `cache_key` PK (≤ 200) · `payload jsonb` · `expires_at` · `created_at`. Candidatos da fonte por termo normalizado; sem dado de usuário. |
+| `private.catalog_rate_events` | `user_id` → `profiles` **CASCADE** · `action` (`search`/`import`) · `created_at`. Cota por usuário; linhas com mais de 1 dia são apagadas. Log anti-abuso, fora da exportação. |
+| `private.integration_health` | `source` PK · `last_success_at` · `last_failure_at` · `last_failure_code` (`^[a-z0-9_]{1,60}$`). |
+| Vault `integration_app_token_<fonte>` | token de app + expiração (JSON). |
+| `catalog_cache_get(key)` / `catalog_cache_put(key, payload, ttl)` | cache; TTL entre 1 s e 1 h; payload ≤ 512 kB; gravar limpa vencidos. |
+| `consume_catalog_quota(user, action, limit, window)` → bool | janela deslizante, serializada por usuário e ação. |
+| `integration_app_token(source)` / `save_integration_app_token(source, token, expires_at)` | leitura e gravação do token no Vault. |
+| `record_integration_health(source, ok, code)` / `integration_health(source)` | saúde da conexão. |
+| `catalog_lookup(user, source, external_ids[≤ 100])` | `external_id`, `game_id` (catálogo) e o `user_game_id` ativo **desse** usuário. |
+
 ### RPCs da Fase 1 (Etapa 1C)
 
 Todas em `public`, `SECURITY DEFINER` com `search_path` vazio, `EXECUTE` só para `authenticated`. Checam `auth.uid()` e só tocam dados do próprio usuário. Item inexistente, de outro usuário ou na lixeira recebe a mesma resposta (`P0002`), sem revelar que existe. Chave de idempotência reaproveitada por outro usuário ou em outra mutação → `23505`.
