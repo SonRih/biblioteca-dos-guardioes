@@ -82,7 +82,17 @@ export function createFakeDependencies(
     game: extras.game ?? createFakeGame().game,
     journey: extras.journey ?? createFakeJourney().journey,
     catalog: extras.catalog ?? createFakeCatalog().catalog,
-    media: extras.media ?? { cropAvatar: (file) => Promise.resolve(file) },
+    media: extras.media ?? {
+      cropAvatar: (file) => Promise.resolve(file),
+      prepareCapture: (file) =>
+        Promise.resolve({
+          image: file,
+          mimeType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+          width: 1920,
+          height: 1080,
+          thumbnail: new Blob(['miniatura'], { type: 'image/webp' }),
+        }),
+    },
     features: { googleAuth: false, ...overrides },
   };
 }

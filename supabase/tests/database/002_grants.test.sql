@@ -100,12 +100,12 @@ select set_eq(
     'game_completions|authenticated|UPDATE|completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,notes,visibility',
     'completion_participants|authenticated|INSERT|id,user_id,completion_id,kind,display_name,client_created_at',
     'completion_participants|authenticated|UPDATE|display_name',
-    'game_moments|authenticated|INSERT|id,user_id,user_game_id,type,title,body,occurred_on,date_precision,visibility,client_created_at',
-    'game_moments|authenticated|UPDATE|type,title,body,occurred_on,date_precision,visibility',
-    'captures|authenticated|INSERT|id,user_id,user_game_id,completion_id,moment_id,mime_type,size_bytes,width,height,caption,taken_on,date_precision,visibility,client_created_at',
+    'game_moments|authenticated|INSERT|id,user_id,user_game_id,type,title,body,occurred_on,date_precision,visibility,client_created_at,completion_id',
+    'game_moments|authenticated|UPDATE|type,title,body,occurred_on,date_precision,visibility,completion_id',
+    'captures|authenticated|INSERT|id,user_id,user_game_id,completion_id,moment_id,mime_type,size_bytes,width,height,caption,taken_on,date_precision,visibility,client_created_at,has_thumbnail',
     'captures|authenticated|UPDATE|completion_id,moment_id,caption,taken_on,date_precision,visibility',
-    'user_game_achievements|authenticated|INSERT|id,user_id,user_game_id,custom_name,description,unlocked_on,date_precision,client_created_at',
-    'user_game_achievements|authenticated|UPDATE|custom_name,description,unlocked_on,date_precision'
+    'user_game_achievements|authenticated|INSERT|id,user_id,user_game_id,custom_name,description,unlocked_on,date_precision,client_created_at,icon_url',
+    'user_game_achievements|authenticated|UPDATE|custom_name,description,unlocked_on,date_precision,icon_url'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
 );

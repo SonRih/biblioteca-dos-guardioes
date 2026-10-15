@@ -12,6 +12,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at: string | null;
           deleted_batch_id: string | null;
+          has_thumbnail: boolean;
           height: number | null;
           id: string;
           mime_type: string;
@@ -22,6 +23,7 @@ export type Database = {
           size_bytes: number;
           storage_path: string;
           taken_on: string | null;
+          thumb_path: string;
           updated_at: string;
           user_game_id: string;
           user_id: string;
@@ -37,6 +39,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
+          has_thumbnail?: boolean;
           height?: number | null;
           id: string;
           mime_type: string;
@@ -47,6 +50,7 @@ export type Database = {
           size_bytes: number;
           storage_path?: string;
           taken_on?: string | null;
+          thumb_path?: never;
           updated_at?: string;
           user_game_id: string;
           user_id?: string;
@@ -61,6 +65,7 @@ export type Database = {
           date_precision?: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
+          has_thumbnail?: boolean;
           height?: number | null;
           id?: string;
           mime_type?: string;
@@ -71,6 +76,7 @@ export type Database = {
           size_bytes?: number;
           storage_path?: string;
           taken_on?: string | null;
+          thumb_path?: never;
           updated_at?: string;
           user_game_id?: string;
           user_id?: string;
@@ -467,6 +473,7 @@ export type Database = {
         Row: {
           body: string | null;
           client_created_at: string | null;
+          completion_id: string | null;
           created_at: string;
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at: string | null;
@@ -487,6 +494,7 @@ export type Database = {
         Insert: {
           body?: string | null;
           client_created_at?: string | null;
+          completion_id?: string | null;
           created_at?: string;
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
@@ -506,6 +514,7 @@ export type Database = {
         Update: {
           body?: string | null;
           client_created_at?: string | null;
+          completion_id?: string | null;
           created_at?: string;
           date_precision?: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
@@ -523,6 +532,13 @@ export type Database = {
           visibility?: Database['public']['Enums']['visibility'];
         };
         Relationships: [
+          {
+            foreignKeyName: 'game_moments_completion_id_fkey';
+            columns: ['completion_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_completions';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'game_moments_user_game_id_fkey';
             columns: ['user_game_id'];
@@ -1002,6 +1018,7 @@ export type Database = {
           deleted_at: string | null;
           deleted_batch_id: string | null;
           description: string | null;
+          icon_url: string | null;
           id: string;
           origin: Database['public']['Enums']['data_origin'];
           row_version: number;
@@ -1020,6 +1037,7 @@ export type Database = {
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
           description?: string | null;
+          icon_url?: string | null;
           id: string;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;
@@ -1037,6 +1055,7 @@ export type Database = {
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
           description?: string | null;
+          icon_url?: string | null;
           id?: string;
           origin?: Database['public']['Enums']['data_origin'];
           row_version?: number;

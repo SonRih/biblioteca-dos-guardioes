@@ -11,6 +11,8 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameActionsDialog } from '../library/components/GameActionsDialog';
 import { statusText, TRACKING_LABELS } from '../library/labels';
 import { useMyLibrary, useToggleFavorite } from '../library/use-library';
+import { AchievementsTab } from '../journey/components/AchievementsTab';
+import { CapturesTab } from '../journey/components/CapturesTab';
 import { CompletionsTab } from '../journey/components/CompletionsTab';
 import { JourneyTab } from '../journey/components/JourneyTab';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
@@ -25,20 +27,6 @@ import {
 import { PlaytimeSection } from './components/PlaytimeSection';
 import { GAME_TABS, type GameTab } from './labels';
 import { useGameDetail } from './use-game';
-
-const PLACEHOLDERS: Record<
-  Exclude<GameTab, 'visao-geral' | 'jornada' | 'conclusoes'>,
-  { title: string; description: string }
-> = {
-  capturas: {
-    title: 'Capturas chegam em breve',
-    description: 'Prints e vídeos curtos da sua jornada neste jogo.',
-  },
-  conquistas: {
-    title: 'Conquistas chegam em breve',
-    description: 'As conquistas do jogo que você marcar, à mão ou importadas.',
-  },
-};
 
 function GameHeader({ item }: { item: LibraryItem }) {
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -170,6 +158,21 @@ function Overview({ item }: { item: LibraryItem }) {
   );
 }
 
+function TabPanel({ tab, item }: { tab: GameTab; item: LibraryItem }) {
+  switch (tab) {
+    case 'visao-geral':
+      return <Overview item={item} />;
+    case 'jornada':
+      return <JourneyTab item={item} />;
+    case 'conclusoes':
+      return <CompletionsTab item={item} />;
+    case 'capturas':
+      return <CapturesTab item={item} />;
+    case 'conquistas':
+      return <AchievementsTab item={item} />;
+  }
+}
+
 function Tabs({ active, onSelect }: { active: GameTab; onSelect: (tab: GameTab) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
@@ -224,7 +227,7 @@ function Tabs({ active, onSelect }: { active: GameTab; onSelect: (tab: GameTab) 
   );
 }
 
-/** Página do jogo (doc 03/17 §7): Visão geral completa; demais abas na Fase 5. */
+/** Página do jogo (doc 03/17 §7): visão geral e a jornada nas abas (Fase 5). */
 export function GamePage() {
   const { userGameId = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -250,7 +253,6 @@ export function GamePage() {
     );
   }
 
-  const placeholder = tab === 'capturas' || tab === 'conquistas' ? PLACEHOLDERS[tab] : null;
   return (
     <div className="flex flex-col gap-6">
       <Link to="/biblioteca" className="text-sm text-accent hover:underline">
@@ -268,15 +270,7 @@ export function GamePage() {
         role="tabpanel"
         aria-label={GAME_TABS.find((candidate) => candidate.id === tab)?.label}
       >
-        {placeholder ? (
-          <EmptyState title={placeholder.title} description={placeholder.description} />
-        ) : tab === 'jornada' ? (
-          <JourneyTab item={item} />
-        ) : tab === 'conclusoes' ? (
-          <CompletionsTab item={item} />
-        ) : (
-          <Overview item={item} />
-        )}
+        <TabPanel tab={tab} item={item} />
       </div>
     </div>
   );

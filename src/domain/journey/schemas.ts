@@ -77,3 +77,56 @@ export const participantNameSchema = z
   .max(PARTICIPANT_NAME_MAX, `Nomes com até ${String(PARTICIPANT_NAME_MAX)} caracteres.`)
   // eslint-disable-next-line no-control-regex
   .refine((value) => !/[\u0000-\u001f\u007f]/.test(value), 'Use só texto, sem quebras de linha.');
+
+export const MOMENT_TITLE_MAX = 120;
+export const MOMENT_BODY_MAX = 5000;
+
+/** Momento: título ou texto (pelo menos um), limites do banco. */
+export const momentTextSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .max(MOMENT_TITLE_MAX, `O título pode ter até ${String(MOMENT_TITLE_MAX)} caracteres.`),
+    body: z
+      .string()
+      .trim()
+      .max(MOMENT_BODY_MAX, `O texto pode ter até ${String(MOMENT_BODY_MAX)} caracteres.`),
+  })
+  .refine((value) => value.title !== '' || value.body !== '', {
+    path: ['title'],
+    message: 'Escreva um título ou um texto.',
+  })
+  .transform((value) => ({ title: value.title || null, body: value.body || null }));
+
+export const ACHIEVEMENT_NAME_MAX = 200;
+export const ACHIEVEMENT_DESCRIPTION_MAX = 1000;
+export const ICON_URL_MAX = 2048;
+
+/** Ícone por URL: só https, sem espaços, aspas ou sinais de tag (mesmo CHECK do banco). */
+export const iconUrlSchema = z
+  .string()
+  .trim()
+  .max(ICON_URL_MAX, 'Endereço longo demais.')
+  .refine(
+    (value) => value === '' || /^https:\/\/[^\s<>"]+$/.test(value),
+    'Use um endereço que comece com https://.',
+  )
+  .transform((value) => value || null);
+
+export const achievementTextSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Dê um nome à conquista.')
+    .max(ACHIEVEMENT_NAME_MAX, `O nome pode ter até ${String(ACHIEVEMENT_NAME_MAX)} caracteres.`),
+  description: z
+    .string()
+    .trim()
+    .max(
+      ACHIEVEMENT_DESCRIPTION_MAX,
+      `A descrição pode ter até ${String(ACHIEVEMENT_DESCRIPTION_MAX)} caracteres.`,
+    )
+    .transform((value) => value || null),
+  iconUrl: iconUrlSchema,
+});

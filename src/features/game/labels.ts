@@ -10,7 +10,7 @@ export const SOURCE_LABELS: Record<PlaytimeEntry['source'], string> = {
   OTHER: 'Outra fonte',
 };
 
-/** Abas da página do jogo (doc 03/17 §7). Só a Visão geral existe na Fase 4. */
+/** Abas da página do jogo (doc 03/17 §7). */
 export const GAME_TABS = [
   { id: 'visao-geral', label: 'Visão geral' },
   { id: 'jornada', label: 'Jornada' },

@@ -36,14 +36,21 @@ export function createFakeJourney(
   initial: Record<string, Partial<Journey>> = {},
   effects: FakeJourneyEffects = {},
 ) {
+  const empty = (userGameId: string): Journey => ({
+    userGameId,
+    sessions: [],
+    completions: [],
+    moments: [],
+    captures: [],
+    achievements: [],
+  });
   const journeys = new Map<string, Journey>(
     Object.entries(initial).map(([userGameId, value]) => [
       userGameId,
-      { userGameId, sessions: [], completions: [], moments: [], ...value },
+      { ...empty(userGameId), ...value },
     ]),
   );
-  const get = (userGameId: string): Journey =>
-    journeys.get(userGameId) ?? { userGameId, sessions: [], completions: [], moments: [] };
+  const get = (userGameId: string): Journey => journeys.get(userGameId) ?? empty(userGameId);
   const set = (userGameId: string, changes: Partial<Journey>) => {
     journeys.set(userGameId, { ...get(userGameId), ...changes });
   };
@@ -129,6 +136,107 @@ export function createFakeJourney(
         effects.completionRemoved?.(found.userGameId, newStatus);
       }
       return Promise.resolve('lote-conclusao');
+    }),
+    saveMoment: vi.fn<JourneyPort['saveMoment']>((userGameId, momentId, input, isNew) => {
+      const current = get(userGameId);
+      const existing = current.moments.find((item) => item.id === momentId);
+      const next = {
+        id: momentId,
+        type: input.type,
+        title: input.title,
+        body: input.body,
+        occurredOn: input.occurredOn,
+        completionId: input.completionId,
+        visibility: input.visibility ?? existing?.visibility ?? 'PRIVATE',
+        createdAt: existing?.createdAt ?? new Date().toISOString(),
+      };
+      set(userGameId, {
+        moments: isNew
+          ? [...current.moments, next]
+          : current.moments.map((item) => (item.id === momentId ? next : item)),
+      });
+      return Promise.resolve();
+    }),
+    trashMoment: vi.fn<JourneyPort['trashMoment']>((momentId) => {
+      const found = owner((item) => item.moments.some((entry) => entry.id === momentId));
+      if (found) {
+        set(found.userGameId, {
+          moments: found.moments.filter((entry) => entry.id !== momentId),
+        });
+      }
+      return Promise.resolve('lote-momento');
+    }),
+    uploadCapture: vi.fn<JourneyPort['uploadCapture']>((userGameId, captureId, upload, details) => {
+      set(userGameId, {
+        captures: [
+          {
+            id: captureId,
+            caption: details.caption,
+            takenOn: details.takenOn,
+            completionId: details.completionId,
+            momentId: details.momentId,
+            visibility: details.visibility ?? 'PRIVATE',
+            width: upload.width,
+            height: upload.height,
+            url: `blob:original-${captureId}`,
+            thumbUrl: upload.thumbnail ? `blob:thumb-${captureId}` : `blob:original-${captureId}`,
+            createdAt: new Date().toISOString(),
+          },
+          ...get(userGameId).captures,
+        ],
+      });
+      return Promise.resolve();
+    }),
+    updateCapture: vi.fn<JourneyPort['updateCapture']>((captureId, details) => {
+      const found = owner((item) => item.captures.some((entry) => entry.id === captureId));
+      if (found) {
+        set(found.userGameId, {
+          captures: found.captures.map((entry) =>
+            entry.id === captureId
+              ? { ...entry, ...details, visibility: details.visibility ?? entry.visibility }
+              : entry,
+          ),
+        });
+      }
+      return Promise.resolve();
+    }),
+    trashCapture: vi.fn<JourneyPort['trashCapture']>((captureId) => {
+      const found = owner((item) => item.captures.some((entry) => entry.id === captureId));
+      if (found) {
+        set(found.userGameId, {
+          captures: found.captures.filter((entry) => entry.id !== captureId),
+        });
+      }
+      return Promise.resolve('lote-captura');
+    }),
+    saveAchievement: vi.fn<JourneyPort['saveAchievement']>(
+      (userGameId, achievementId, input, isNew) => {
+        const current = get(userGameId);
+        const existing = current.achievements.find((item) => item.id === achievementId);
+        const next = {
+          id: achievementId,
+          name: input.name,
+          description: input.description,
+          unlockedOn: input.unlockedOn,
+          iconUrl: input.iconUrl,
+          createdAt: existing?.createdAt ?? new Date().toISOString(),
+        };
+        set(userGameId, {
+          achievements: isNew
+            ? [...current.achievements, next]
+            : current.achievements.map((item) => (item.id === achievementId ? next : item)),
+        });
+        return Promise.resolve();
+      },
+    ),
+    trashAchievement: vi.fn<JourneyPort['trashAchievement']>((achievementId) => {
+      const found = owner((item) => item.achievements.some((entry) => entry.id === achievementId));
+      if (found) {
+        set(found.userGameId, {
+          achievements: found.achievements.filter((entry) => entry.id !== achievementId),
+        });
+      }
+      return Promise.resolve('lote-conquista');
     }),
   } satisfies JourneyPort;
 

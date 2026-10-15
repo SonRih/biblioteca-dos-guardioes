@@ -2,9 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { todayIn } from '../../domain/journey/dates';
 import type {
+  Achievement,
+  AchievementInput,
+  Capture,
+  CaptureDetails,
+  CaptureUpload,
   Completion,
   CompletionInput,
   Journey,
+  Moment,
+  MomentInput,
   SessionInput,
 } from '../../domain/journey/types';
 import { isLibraryFailure, type HoldReason, type UserGameStatus } from '../../domain/library/types';
@@ -252,6 +259,181 @@ export function useTrashCompletion(userGameId: string) {
       }),
       success: (_variables, batchId) => undo('Conclusão apagada.', batchId),
       errorTitle: 'Não foi possível apagar a conclusão.',
+    },
+  );
+}
+
+export interface MomentVariables {
+  momentId: string;
+  input: MomentInput;
+  isNew: boolean;
+}
+
+export function useSaveMoment(userGameId: string) {
+  const { journey } = useDependencies();
+  return useJourneyMutation(
+    userGameId,
+    ({ momentId, input, isNew }: MomentVariables) =>
+      journey.saveMoment(userGameId, momentId, input, isNew),
+    {
+      optimistic: (current, { momentId, input, isNew }) => {
+        const existing = current.moments.find((item) => item.id === momentId);
+        const next: Moment = {
+          id: momentId,
+          type: input.type,
+          title: input.title,
+          body: input.body,
+          occurredOn: input.occurredOn,
+          completionId: input.completionId,
+          visibility: input.visibility ?? existing?.visibility ?? 'PRIVATE',
+          createdAt: existing?.createdAt ?? new Date().toISOString(),
+        };
+        return {
+          ...current,
+          moments: isNew
+            ? [...current.moments, next]
+            : current.moments.map((item) => (item.id === momentId ? next : item)),
+        };
+      },
+      success: ({ input }) => ({
+        tone: 'success',
+        title: input.type === 'MILESTONE' ? 'Marco registrado.' : 'Momento registrado.',
+      }),
+    },
+  );
+}
+
+export function useTrashMoment(userGameId: string) {
+  const { journey } = useDependencies();
+  const undo = useUndoToast(userGameId);
+  return useJourneyMutation(userGameId, (momentId: string) => journey.trashMoment(momentId), {
+    optimistic: (current, momentId) => ({
+      ...current,
+      moments: current.moments.filter((item) => item.id !== momentId),
+    }),
+    success: (_id, batchId) => undo('Momento apagado.', batchId),
+    errorTitle: 'Não foi possível apagar o momento.',
+  });
+}
+
+export interface CaptureVariables {
+  captureId: string;
+  upload: CaptureUpload;
+  details: CaptureDetails;
+}
+
+/** Envio de captura: aparece na hora com uma prévia local; falhou, some. */
+export function useUploadCapture(userGameId: string) {
+  const { journey } = useDependencies();
+  return useJourneyMutation(
+    userGameId,
+    ({ captureId, upload, details }: CaptureVariables) =>
+      journey.uploadCapture(userGameId, captureId, upload, details),
+    {
+      optimistic: (current, { captureId, upload, details }) => {
+        const preview = URL.createObjectURL(upload.thumbnail ?? upload.image);
+        const capture: Capture = {
+          id: captureId,
+          caption: details.caption,
+          takenOn: details.takenOn,
+          completionId: details.completionId,
+          momentId: details.momentId,
+          visibility: details.visibility ?? 'PRIVATE',
+          width: upload.width,
+          height: upload.height,
+          url: preview,
+          thumbUrl: preview,
+          createdAt: new Date().toISOString(),
+        };
+        return { ...current, captures: [capture, ...current.captures] };
+      },
+      success: () => ({ tone: 'success', title: 'Captura enviada.' }),
+      errorTitle: 'Não foi possível enviar a captura.',
+    },
+  );
+}
+
+export function useUpdateCapture(userGameId: string) {
+  const { journey } = useDependencies();
+  return useJourneyMutation(
+    userGameId,
+    ({ captureId, details }: { captureId: string; details: CaptureDetails }) =>
+      journey.updateCapture(captureId, details),
+    {
+      optimistic: (current, { captureId, details }) => ({
+        ...current,
+        captures: current.captures.map((item) =>
+          item.id === captureId
+            ? { ...item, ...details, visibility: details.visibility ?? item.visibility }
+            : item,
+        ),
+      }),
+      success: () => ({ tone: 'success', title: 'Captura atualizada.' }),
+    },
+  );
+}
+
+export function useTrashCapture(userGameId: string) {
+  const { journey } = useDependencies();
+  const undo = useUndoToast(userGameId);
+  return useJourneyMutation(userGameId, (captureId: string) => journey.trashCapture(captureId), {
+    optimistic: (current, captureId) => ({
+      ...current,
+      captures: current.captures.filter((item) => item.id !== captureId),
+    }),
+    success: (_id, batchId) => undo('Captura apagada.', batchId),
+    errorTitle: 'Não foi possível apagar a captura.',
+  });
+}
+
+export interface AchievementVariables {
+  achievementId: string;
+  input: AchievementInput;
+  isNew: boolean;
+}
+
+export function useSaveAchievement(userGameId: string) {
+  const { journey } = useDependencies();
+  return useJourneyMutation(
+    userGameId,
+    ({ achievementId, input, isNew }: AchievementVariables) =>
+      journey.saveAchievement(userGameId, achievementId, input, isNew),
+    {
+      optimistic: (current, { achievementId, input, isNew }) => {
+        const existing = current.achievements.find((item) => item.id === achievementId);
+        const next: Achievement = {
+          id: achievementId,
+          name: input.name,
+          description: input.description,
+          unlockedOn: input.unlockedOn,
+          iconUrl: input.iconUrl,
+          createdAt: existing?.createdAt ?? new Date().toISOString(),
+        };
+        return {
+          ...current,
+          achievements: isNew
+            ? [...current.achievements, next]
+            : current.achievements.map((item) => (item.id === achievementId ? next : item)),
+        };
+      },
+      success: ({ input }) => ({ tone: 'success', title: `Conquista "${input.name}" salva.` }),
+    },
+  );
+}
+
+export function useTrashAchievement(userGameId: string) {
+  const { journey } = useDependencies();
+  const undo = useUndoToast(userGameId);
+  return useJourneyMutation(
+    userGameId,
+    (achievementId: string) => journey.trashAchievement(achievementId),
+    {
+      optimistic: (current, achievementId) => ({
+        ...current,
+        achievements: current.achievements.filter((item) => item.id !== achievementId),
+      }),
+      success: (_id, batchId) => undo('Conquista apagada.', batchId),
+      errorTitle: 'Não foi possível apagar a conquista.',
     },
   );
 }
