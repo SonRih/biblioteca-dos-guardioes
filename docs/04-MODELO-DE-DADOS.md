@@ -423,6 +423,7 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
   - Serializa por `(source, external_id)`; se a referência já existe, devolve o jogo existente (`created = false`) sem alterar nada.
   - Senão, numa transação: jogo de catálogo (`owner_user_id` e `created_by` nulos), `game_external_refs`, gêneros (o primeiro informado é o principal; ids desconhecidos ignorados), plataformas (sem repetir) e relações `REMAKE_OF`/`REMASTER_OF`/`PORT_OF`/`EDITION_OF` só com jogos que já estão no catálogo pela referência da mesma fonte (no máximo 50; tipo ou direção fora da lista → `22023`).
   - Não toca em dados pessoais: adicionar à biblioteca continua sendo `add_to_library`, pelo usuário.
+- **Fase 4.5C:** `private.normalize_title` descarta símbolos de marca (™ ® © ℗ ℠) antes do `unaccent`, que transformava ® em "(R)". Fica igual à normalização do matching do servidor (pgTAP `150_normalizacao_paridade`).
 - **`search_games`** passa a ordenar pela relevância (`score`); a 4A ordenava pela coluna `related` por engano. Mesma assinatura.
 
 ### RPCs da Fase 1 (Etapa 1C)

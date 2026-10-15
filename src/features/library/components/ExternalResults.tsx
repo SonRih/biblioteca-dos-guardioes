@@ -73,6 +73,8 @@ function CandidateRow({
       </div>
       {candidate.userGameId ? (
         <span className="text-sm text-success">Na sua biblioteca</span>
+      ) : candidate.catalogGameId ? (
+        <span className="text-sm text-muted">Já no catálogo</span>
       ) : (
         <Button
           variant="secondary"

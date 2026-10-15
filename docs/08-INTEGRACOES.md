@@ -43,7 +43,22 @@ Exemplos de sugestão: "A Steam indica que você desbloqueou a conquista final �
 
 ## IGDB
 
-Busca e enriquecimento: capa, banner, metadados, plataformas, gêneros, desenvolvedora e lançamento. Cria itens de catálogo **sob demanda**. Não é requisito para abrir a biblioteca. Chaves de API apenas em Edge Functions.
+Busca e enriquecimento (Fase 4.5, ADR-041): capa, banner, plataformas, gêneros e lançamento com precisão. Cria itens de catálogo **sob demanda**. Não é requisito para abrir a biblioteca. Chaves de API apenas em Edge Functions.
+
+| Peça | Onde |
+|---|---|
+| Porta `GameMetadataSource`, matching e casos de uso | `supabase/functions/_shared/catalog/` |
+| Adaptador (token, limite, Zod, mapeamento) | `supabase/functions/_shared/igdb/` |
+| Edge Functions | `catalog-search` (busca), `catalog-import` (importa um jogo), `connections-health` |
+| App | porta `CatalogPort` + `src/infrastructure/supabase/catalog-adapter.ts` |
+
+- **Busca:** grupos "Na sua biblioteca", "Catálogo" e "Do IGDB". Edições, DLCs e ports ficam recolhidos sob o jogo; remake e remaster são jogos próprios, com a referência ao original.
+- **Importação:** só quando o usuário escolhe; idempotente pela referência (`UNIQUE(source, external_id)`). Liga remake, remaster, versão e edição ao que já está no catálogo. Não mexe na biblioteca.
+- **Sugestão de vínculo:** para jogos manuais, só título normalizado idêntico; o ano desempata (RE4 2005 × 2023). O usuário confere capa, gêneros e ano lado a lado e confirma; a fusão é a de sempre (`merge_game`, reversível).
+- **Falhas:** sem credencial, fora do ar ou no limite → a função responde `unavailable` e a UI explica com calma; catálogo e manual seguem. A Saúde das conexões mostra disponível / sem credencial / instável.
+- **Atribuição:** "Dados de jogos: IGDB.com" nos resultados, na página do jogo e nas Configurações (termos do IGDB; uso comercial exigiria acordo).
+- **Testes sem rede:** respostas reais gravadas (`scripts/record-igdb-fixtures.mjs`) e um IGDB simulado (`supabase/functions/tests/fake-igdb.ts`) para integração e E2E.
+- **Demo:** `pnpm link:demo-igdb` (só local) vincula os jogos do seed ao IGDB com confirmação.
 
 ## Futuras fontes
 
