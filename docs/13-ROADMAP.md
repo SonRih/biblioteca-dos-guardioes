@@ -95,13 +95,15 @@ Etapas (`docs/PROMPT-FASE-4.md`):
 
 **Pendências levadas adiante:** primeiro deploy com as migrations da fase (dono); paginação de `my_library` se necessário; separar o vendor se o pacote inicial crescer; UI de `progress_percent` e data do fato nas mudanças de status (Fase 5).
 
-## Fase 4.5 — Catálogo com IGDB (antecipada)
+## Fase 4.5 — Catálogo com IGDB (antecipada) ✅ concluída (2026-10-15, CI verde)
 
 Antecipada pelo dono (`docs/PROMPT-FASE-4.5.md`), antes prevista na Fase 11: os testes reais de cadastro já usam busca automática, capas, banners, gêneros, plataformas e datas. ADR-041.
 
 - **4.5A — adaptador e busca** ([#18](https://github.com/SonRih/biblioteca-dos-guardioes/pull/18)): porta `GameMetadataSource`, adaptador IGDB isolado com Zod, Edge Function `catalog-search` (JWT, cota por usuário, cache curto, degradação calma), token no Vault, família PC e plataformas do IGDB como filhas.
 - **4.5B — importação sob demanda e UX** ([#19](https://github.com/SonRih/biblioteca-dos-guardioes/pull/19)): `catalog-import` idempotente, busca em três grupos (biblioteca, catálogo, IGDB), vínculo sugerido para jogos manuais (fusão reversível), atribuição e Saúde das conexões.
-- **4.5C — qualidade e dados**: script local que vincula o demo ao IGDB (`pnpm link:demo-igdb`), matching com casos difíceis, paridade da normalização banco × servidor, agrupamento das edições de jogos já no catálogo.
+- **4.5C — qualidade e dados** ([#20](https://github.com/SonRih/biblioteca-dos-guardioes/pull/20)): script local que vincula o demo ao IGDB (`pnpm link:demo-igdb`), matching com casos difíceis, paridade da normalização banco × servidor, agrupamento das edições de jogos já no catálogo.
+
+Relatório: `docs/relatorios/FASE-4.5.md`. **Pendências levadas adiante:** primeiro deploy com as migrations e as funções do catálogo e os secrets do IGDB (dono); acordo com a Twitch antes de qualquer uso comercial; fila central se o limite de 4 req/s por instância apertar; plataformas de celular/VR; resumo do IGDB (localização).
 
 ## Fase 5 — Jornada
 
