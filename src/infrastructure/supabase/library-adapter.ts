@@ -129,6 +129,7 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
         featuredSlot: row.featured_slot,
         favorite: row.favorite,
         rating: row.rating,
+        progressPercent: row.progress_percent,
         visibility: row.visibility,
         platformIds: row.platform_ids,
         genreIds: row.genre_ids,
@@ -140,13 +141,15 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
       }));
     },
 
-    async setStatus(userGameId, eventId, status, holdReason) {
+    async setStatus(userGameId, eventId, status, holdReason, when) {
       await run(() =>
         client.rpc('set_status', {
           p_user_game_id: userGameId,
           p_status: status,
           p_event_id: eventId,
           p_hold_reason: holdReason ?? undefined,
+          p_local_date: when?.date ?? undefined,
+          p_date_precision: when?.precision ?? 'DAY',
         }),
       );
     },

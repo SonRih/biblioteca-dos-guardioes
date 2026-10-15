@@ -5,6 +5,7 @@ import type { LibraryItem } from '../../../domain/library/library';
 import { TRACKING_MODES } from '../../../domain/library/types';
 import { formatInstantDate, formatLocalDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
+import { Input } from '../../../shared/ui/Input';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
@@ -55,6 +56,76 @@ export function StatusHistory({ history }: { history: StatusEvent[] }) {
   );
 }
 
+/**
+ * Progresso declarado (0–100 %), opcional e discreto: só para o usuário
+ * acompanhar. Nunca muda nem sugere status (doc 06 §1).
+ */
+function ProgressField({ item }: { item: LibraryItem }) {
+  const id = useId();
+  const update = useUpdateGame(item.userGameId);
+  const saved = item.progressPercent === null ? '' : String(item.progressPercent);
+  const [value, setValue] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  const current = value ?? saved;
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-1 text-sm"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const text = current.trim();
+        if (text !== '' && (!/^\d{1,3}$/.test(text) || Number(text) > 100)) {
+          setError('Use um número de 0 a 100, ou deixe em branco.');
+          return;
+        }
+        update.mutate(
+          {
+            changes: { progressPercent: text === '' ? null : Number(text) },
+            message: text === '' ? 'Progresso removido.' : `Progresso ${text}% salvo.`,
+          },
+          {
+            onSuccess: () => {
+              setValue(null);
+            },
+          },
+        );
+      }}
+    >
+      <label htmlFor={id} className="font-medium">
+        Progresso (opcional)
+      </label>
+      <div className="flex items-center gap-2">
+        <Input
+          id={id}
+          inputMode="numeric"
+          maxLength={3}
+          className="w-20"
+          value={current}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={`${id}-hint${error ? ` ${id}-error` : ''}`}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setError(undefined);
+          }}
+        />
+        <span aria-hidden="true">%</span>
+        <Button type="submit" size="sm" variant="secondary" disabled={current === saved}>
+          Salvar progresso
+        </Button>
+      </div>
+      <p id={`${id}-hint`} className="text-xs text-muted">
+        Só para você acompanhar. Não muda o status do jogo.
+      </p>
+      {error && (
+        <p id={`${id}-error`} className="text-danger">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
 /** Avaliação 1–10 e review (texto puro). */
 export function RatingReview({ item, detail }: { item: LibraryItem; detail: GameDetail }) {
   const headingId = useId();
@@ -88,6 +159,7 @@ export function RatingReview({ item, detail }: { item: LibraryItem; detail: Game
           ))}
         </Select>
       </label>
+      <ProgressField item={item} />
       <form
         className="flex flex-col gap-2"
         onSubmit={(event) => {

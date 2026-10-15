@@ -11,6 +11,9 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameActionsDialog } from '../library/components/GameActionsDialog';
 import { statusText, TRACKING_LABELS } from '../library/labels';
 import { useMyLibrary, useToggleFavorite } from '../library/use-library';
+import { CompletionsTab } from '../journey/components/CompletionsTab';
+import { JourneyTab } from '../journey/components/JourneyTab';
+import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
 import { MergeSection } from './components/MergeSection';
 import {
@@ -24,17 +27,9 @@ import { GAME_TABS, type GameTab } from './labels';
 import { useGameDetail } from './use-game';
 
 const PLACEHOLDERS: Record<
-  Exclude<GameTab, 'visao-geral'>,
+  Exclude<GameTab, 'visao-geral' | 'jornada' | 'conclusoes'>,
   { title: string; description: string }
 > = {
-  jornada: {
-    title: 'A jornada deste jogo chega em breve',
-    description: 'Sessões e momentos, com a data de cada um, ficam reunidos aqui.',
-  },
-  conclusoes: {
-    title: 'Suas conclusões vão morar aqui',
-    description: 'Cada vez que você zerou, com data, modo e quem jogou junto, inclusive replays.',
-  },
   capturas: {
     title: 'Capturas chegam em breve',
     description: 'Prints e vídeos curtos da sua jornada neste jogo.',
@@ -47,6 +42,7 @@ const PLACEHOLDERS: Record<
 
 function GameHeader({ item }: { item: LibraryItem }) {
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
   const favorite = useToggleFavorite();
   const year = item.firstRelease.date?.slice(0, 4);
   return (
@@ -84,9 +80,18 @@ function GameHeader({ item }: { item: LibraryItem }) {
               : 'Sem tempo registrado'}
             {item.completionCount > 0 &&
               ` · ${item.completionCount === 1 ? '1 conclusão' : `${String(item.completionCount)} conclusões`}`}
+            {item.progressPercent !== null && ` · ${String(item.progressPercent)}% de progresso`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
+              onClick={() => {
+                setSessionOpen(true);
+              }}
+            >
+              Registrar sessão
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setActionsOpen(true);
               }}
@@ -110,6 +115,13 @@ function GameHeader({ item }: { item: LibraryItem }) {
         open={actionsOpen}
         onClose={() => {
           setActionsOpen(false);
+        }}
+      />
+      <LogSessionDialog
+        game={item}
+        open={sessionOpen}
+        onClose={() => {
+          setSessionOpen(false);
         }}
       />
     </header>
@@ -238,7 +250,7 @@ export function GamePage() {
     );
   }
 
-  const placeholder = tab === 'visao-geral' ? null : PLACEHOLDERS[tab];
+  const placeholder = tab === 'capturas' || tab === 'conquistas' ? PLACEHOLDERS[tab] : null;
   return (
     <div className="flex flex-col gap-6">
       <Link to="/biblioteca" className="text-sm text-accent hover:underline">
@@ -258,6 +270,10 @@ export function GamePage() {
       >
         {placeholder ? (
           <EmptyState title={placeholder.title} description={placeholder.description} />
+        ) : tab === 'jornada' ? (
+          <JourneyTab item={item} />
+        ) : tab === 'conclusoes' ? (
+          <CompletionsTab item={item} />
         ) : (
           <Overview item={item} />
         )}

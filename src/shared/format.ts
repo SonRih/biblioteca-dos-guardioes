@@ -34,3 +34,29 @@ const instantDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
 export function formatInstantDate(iso: string): string {
   return instantDate.format(new Date(iso));
 }
+
+const monthYear = new Intl.DateTimeFormat('pt-BR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/**
+ * Data parcial (doc 04 §2.4) com a precisão que o usuário informou:
+ * "12 de out. de 2026", "outubro de 2015", "2015" ou "Sem data".
+ */
+export function formatPartialDate(value: {
+  date: string | null;
+  precision: 'DAY' | 'MONTH' | 'YEAR' | 'UNKNOWN';
+}): string {
+  if (!value.date || value.precision === 'UNKNOWN') {
+    return 'Sem data';
+  }
+  if (value.precision === 'YEAR') {
+    return value.date.slice(0, 4);
+  }
+  if (value.precision === 'MONTH') {
+    return monthYear.format(new Date(`${value.date}T00:00:00Z`));
+  }
+  return formatLocalDate(value.date, 'long');
+}

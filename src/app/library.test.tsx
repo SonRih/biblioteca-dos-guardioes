@@ -151,6 +151,7 @@ describe('biblioteca: ações rápidas', () => {
       expect.stringMatching(UUID_V7),
       'ON_HOLD',
       'TAKING_BREAK',
+      undefined,
     );
     const card = screen.getByRole('article', { name: 'The Division 2' });
     expect(within(card).getByText('Pausado · Dando um tempo')).toBeInTheDocument();
@@ -169,6 +170,7 @@ describe('biblioteca: ações rápidas', () => {
       expect.stringMatching(UUID_V7),
       'DROPPED',
       null,
+      undefined,
     );
   });
 
@@ -181,26 +183,76 @@ describe('biblioteca: ações rápidas', () => {
     expect(fake.library.setStatus).not.toHaveBeenCalled();
   });
 
-  it('concluir abre o formulário mínimo e registra a conclusão', async () => {
+  it('concluir aceita data parcial e valida o ano', async () => {
     const { user, fake } = setup();
     const dialog = await openActions(user, 'The Division 2');
     await user.click(within(dialog).getByRole('button', { name: 'Concluir…' }));
-    await user.type(screen.getByLabelText('Ano da conclusão (opcional)'), '25');
+    await user.click(screen.getByRole('radio', { name: 'Ano' }));
+    const year = screen.getByRole('textbox', { name: 'Ano' });
+    await user.clear(year);
+    await user.type(year, '25');
     await user.click(screen.getByRole('button', { name: 'Registrar conclusão' }));
-    expect(await screen.findByText('Use um ano com 4 dígitos ou deixe em branco.')).toBeVisible();
+    expect(await screen.findByText('Use um ano com 4 dígitos, a partir de 1970.')).toBeVisible();
     expect(fake.library.completeGame).not.toHaveBeenCalled();
 
-    await user.type(screen.getByLabelText('Ano da conclusão (opcional)'), '25');
+    await user.clear(year);
+    await user.type(year, '2015');
     await user.click(screen.getByRole('button', { name: 'Registrar conclusão' }));
     expect(fake.library.completeGame).toHaveBeenCalledWith(
       'ug-div2',
       expect.stringMatching(UUID_V7),
-      {
-        date: '2525-01-01',
-        precision: 'YEAR',
-      },
+      { date: '2015-01-01', precision: 'YEAR' },
     );
     expect(await screen.findByText('The Division 2 concluído. Parabéns!')).toBeInTheDocument();
+  });
+
+  it('concluir com "não lembro" registra sem data', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'The Division 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Concluir…' }));
+    await user.click(screen.getByRole('radio', { name: 'Não lembro' }));
+    await user.click(screen.getByRole('button', { name: 'Registrar conclusão' }));
+    expect(fake.library.completeGame).toHaveBeenCalledWith(
+      'ug-div2',
+      expect.stringMatching(UUID_V7),
+      { date: null, precision: 'UNKNOWN' },
+    );
+  });
+
+  it('mudança de status aceita a data do fato com precisão', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'Borderlands 2');
+    await user.click(within(dialog).getByText('Quando aconteceu?'));
+    await user.click(within(dialog).getByRole('radio', { name: 'Mês' }));
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Mês' }), '3');
+    const year = within(dialog).getByRole('textbox', { name: 'Ano' });
+    await user.clear(year);
+    await user.type(year, '2024');
+    expect(within(dialog).getByText('março de 2024')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Na fila' }));
+
+    expect(fake.library.setStatus).toHaveBeenCalledWith(
+      'ug-bl2',
+      expect.stringMatching(UUID_V7),
+      'BACKLOG',
+      null,
+      { date: '2024-03-01', precision: 'MONTH' },
+    );
+  });
+
+  it('rejogar um concluído vira "Rejogando" (derivado)', async () => {
+    const { user, fake } = setup();
+    const dialog = await openActions(user, 'Just Cause 3');
+    await user.click(within(dialog).getByRole('button', { name: 'Rejogar' }));
+    expect(fake.library.setStatus).toHaveBeenCalledWith(
+      'ug-jc3',
+      expect.stringMatching(UUID_V7),
+      'PLAYING',
+      null,
+      undefined,
+    );
+    const card = screen.getByRole('article', { name: 'Just Cause 3' });
+    expect(await within(card).findByText('Rejogando')).toBeInTheDocument();
   });
 
   it('desfaz a mudança otimista se o servidor recusar', async () => {

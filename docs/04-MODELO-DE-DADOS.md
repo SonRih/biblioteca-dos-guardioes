@@ -400,6 +400,12 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 - **`set_featured(user_game_id, slot = null)`** (invoker): `featured_slot` 1 = jogo principal ("Missão atual"), 2–4 = secundários; quem ocupava a posição sai dela na mesma transação; sem `slot`, o jogo sai dos destaques. Jogo inexistente, de outro usuário ou na lixeira → `P0002`.
 - Status, conclusão e lixeira continuam pelas RPCs da Fase 1 (`set_status`, `complete_game`, `trash_item`), com chave de idempotência UUID v7 gerada no cliente.
 
+### Fase 5A — sessões e conclusões
+
+- **`save_completion(completion_id, user_game, date_precision, completed_on?, kind='MAIN', mode='SOLO', platform?, duration_seconds?, rating?, notes?, visibility?, participants text[]?, mark_completed=true)`** → `game_completions`. Definer, só `authenticated`. Cria ou edita a conclusão (o `completion_id` v7 é a chave: reenvio da mesma conclusão edita, não duplica) e sincroniza os **participantes por nome** (`GUEST`) na mesma transação: nomes aparados, sem vazios e sem repetir ignorando maiúsculas, no máximo 20; quem sai da lista vai para a lixeira num lote próprio, quem continua tem a grafia atualizada; `participants` nulo = não mexer, vazio = nenhum. Ao **criar** com `mark_completed`, o jogo vira `COMPLETED` (evento datado pela conclusão, com a mesma precisão); sem ele, registra conclusão antiga sem mudar o status. Edição não muda status. `completion_id` de outro usuário ou de outro jogo → `23505`; conclusão na lixeira → `P0002`.
+- Sessões continuam por INSERT/UPDATE com grants por coluna (`local_date` e `tz` enviados pelo cliente, no fuso do usuário) e `trash_item('session')`. Ordinal da conclusão e "rejogando" (`PLAYING` com conclusão ativa) seguem **derivados**.
+- O cliente passa a enviar a **data do fato** com precisão em `set_status` (`local_date`, `date_precision`) e expõe `user_games.progress_percent` (0–100, declarado, nunca usado para inferir status).
+
 ### Fase 4.5A — busca no IGDB (ADR-041)
 
 - **Plataformas:** nova família `pc` ("PC", `OTHER`, depois das lojas). As 24 plataformas mapeadas do IGDB entram como **filhas** das famílias, com `igdb_id` e o `kind` da família: PC (Windows, Mac, Linux), PlayStation (PS1–PS5, Vita, PSP), Xbox (original, 360, One, Series X|S) e Nintendo (NES, SNES, N64, GameCube, Wii, Wii U, Switch, Switch 2, DS, 3DS). Formulários mostram só as famílias; jogos de catálogo usam as filhas.

@@ -33,11 +33,18 @@ export const RELATION_LABELS: Record<string, string> = {
   SEQUEL_OF: 'sequência',
 };
 
-/** "Pausado · Aguardando o grupo" ou só o status. */
+/**
+ * "Pausado · Aguardando o grupo" ou só o status. Jogando com conclusão
+ * anterior vira "Rejogando" (derivado, ADR-013: nada armazenado).
+ */
 export function statusText(item: {
   status: UserGameStatus;
   holdReason: HoldReason | null;
+  completionCount?: number;
 }): string {
+  if (item.status === 'PLAYING' && (item.completionCount ?? 0) > 0) {
+    return 'Rejogando';
+  }
   return item.holdReason
     ? `${STATUS_LABELS[item.status]} · ${HOLD_REASON_LABELS[item.holdReason]}`
     : STATUS_LABELS[item.status];

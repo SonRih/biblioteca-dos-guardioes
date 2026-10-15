@@ -1,0 +1,395 @@
+import { useId, useState } from 'react';
+
+import {
+  partialDateFromParts,
+  partsFromPartialDate,
+  todayParts,
+  type PartialDateParts,
+} from '../../../domain/journey/dates';
+import {
+  COMPLETION_NOTES_MAX,
+  optionalDurationSchema,
+  participantNameSchema,
+  PARTICIPANTS_MAX,
+  partsFromDuration,
+} from '../../../domain/journey/schemas';
+import {
+  COMPLETION_KINDS,
+  PLAY_MODES,
+  type Completion,
+  type CompletionKind,
+  type PlayMode,
+} from '../../../domain/journey/types';
+import type { LibraryItem } from '../../../domain/library/library';
+import { uuidv7 } from '../../../shared/id';
+import { Button } from '../../../shared/ui/Button';
+import { Dialog } from '../../../shared/ui/Dialog';
+import { Field } from '../../../shared/ui/Field';
+import { Input } from '../../../shared/ui/Input';
+import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
+import { Select } from '../../../shared/ui/Select';
+import { Textarea } from '../../../shared/ui/Textarea';
+import { usePlatforms } from '../../library/library-queries';
+import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
+import { useSaveCompletion, useUserClock } from '../use-journey';
+import { PartialDateField } from './PartialDateField';
+
+const MODE_OPTIONS = PLAY_MODES.map((value) => ({ value, label: PLAY_MODE_LABELS[value] }));
+
+interface FormState {
+  date: PartialDateParts;
+  kind: CompletionKind;
+  mode: PlayMode;
+  platformId: string;
+  hours: string;
+  minutes: string;
+  rating: string;
+  notes: string;
+  participants: string[];
+  markCompleted: boolean;
+}
+
+type Errors = Partial<Record<'date' | 'duration' | 'participant', string>>;
+
+function initialState(today: string, item: LibraryItem, completion?: Completion): FormState {
+  const duration = partsFromDuration(completion?.durationSeconds ?? null);
+  return {
+    date: completion ? partsFromPartialDate(completion.completedOn, today) : todayParts(today),
+    kind: completion?.kind ?? 'MAIN',
+    mode: completion?.mode ?? 'SOLO',
+    platformId: completion
+      ? (completion.platformId ?? '')
+      : item.platformIds.length === 1
+        ? (item.platformIds[0] ?? '')
+        : '',
+    hours: duration.hours,
+    minutes: duration.minutes,
+    rating: completion?.rating ? String(completion.rating) : '',
+    notes: completion?.notes ?? '',
+    participants: completion?.participants.map((participant) => participant.name) ?? [],
+    markCompleted: true,
+  };
+}
+
+interface CompletionDialogProps {
+  item: LibraryItem;
+  open: boolean;
+  onClose: () => void;
+  /** Editar; ausente = nova conclusão. */
+  completion?: Completion;
+}
+
+/**
+ * Conclusão completa (ADR-013): data com precisão, tipo, modo, plataforma,
+ * duração, nota, observações e "com quem?" por nome (privado ao dono, ADR-014).
+ * Uma nova conclusão nunca toca nas anteriores.
+ */
+export function CompletionDialog({ item, open, onClose, completion }: CompletionDialogProps) {
+  const id = useId();
+  const { today } = useUserClock();
+  const platforms = usePlatforms();
+  const save = useSaveCompletion(item.userGameId);
+  const [state, setState] = useState<FormState | null>(null);
+  const [participant, setParticipant] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const current = state ?? initialState(today, item, completion);
+  const creating = !completion;
+
+  const close = () => {
+    setState(null);
+    setParticipant('');
+    setErrors({});
+    onClose();
+  };
+  const set = (changes: Partial<FormState>) => {
+    setState({ ...current, ...changes });
+    setErrors({});
+  };
+
+  const addParticipant = () => {
+    const parsed = participantNameSchema.safeParse(participant);
+    if (!parsed.success) {
+      setErrors({ participant: parsed.error.issues[0]?.message });
+      return;
+    }
+    const exists = current.participants.some(
+      (name) => name.toLocaleLowerCase('pt-BR') === parsed.data.toLocaleLowerCase('pt-BR'),
+    );
+    if (exists) {
+      setErrors({ participant: 'Esse nome já está na lista.' });
+      return;
+    }
+    if (current.participants.length >= PARTICIPANTS_MAX) {
+      setErrors({ participant: `No máximo ${String(PARTICIPANTS_MAX)} pessoas.` });
+      return;
+    }
+    set({ participants: [...current.participants, parsed.data] });
+    setParticipant('');
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      title={creating ? `Registrar conclusão` : 'Editar conclusão'}
+      description={item.title}
+      className="max-w-lg"
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const date = partialDateFromParts(current.date, today);
+          const duration = optionalDurationSchema.safeParse({
+            hours: current.hours,
+            minutes: current.minutes,
+          });
+          if (!date.ok || !duration.success) {
+            setErrors({
+              date: date.ok ? undefined : date.error,
+              duration: duration.success ? undefined : duration.error.issues[0]?.message,
+            });
+            return;
+          }
+          // Nome digitado e não adicionado entra também.
+          const pending = participantNameSchema.safeParse(participant);
+          const participants =
+            pending.success &&
+            !current.participants.some(
+              (name) => name.toLocaleLowerCase('pt-BR') === pending.data.toLocaleLowerCase('pt-BR'),
+            )
+              ? [...current.participants, pending.data].slice(0, PARTICIPANTS_MAX)
+              : current.participants;
+          save.mutate({
+            completionId: completion?.id ?? uuidv7(),
+            input: {
+              completedOn: date.value,
+              kind: current.kind,
+              mode: current.mode,
+              platformId: current.platformId || null,
+              durationSeconds: duration.data,
+              rating: current.rating ? Number(current.rating) : null,
+              notes: current.notes.trim() || null,
+              visibility: completion?.visibility ?? null,
+              participants,
+              markCompleted: creating && item.status !== 'COMPLETED' && current.markCompleted,
+            },
+          });
+          close();
+        }}
+      >
+        <PartialDateField
+          label="Quando você zerou?"
+          value={current.date}
+          today={today}
+          error={errors.date}
+          onChange={(date) => {
+            set({ date });
+          }}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Tipo">
+            {(control) => (
+              <Select
+                {...control}
+                value={current.kind}
+                onChange={(event) => {
+                  set({ kind: event.target.value as CompletionKind });
+                }}
+              >
+                {COMPLETION_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {COMPLETION_KIND_LABELS[kind]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Plataforma (opcional)">
+            {(control) => (
+              <Select
+                {...control}
+                value={current.platformId}
+                onChange={(event) => {
+                  set({ platformId: event.target.value });
+                }}
+              >
+                <option value="">Não informar</option>
+                {(platforms.data ?? []).map((platform) => (
+                  <option key={platform.id} value={platform.id}>
+                    {platform.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        <SegmentedControl
+          label="Como jogou?"
+          options={MODE_OPTIONS}
+          value={current.mode}
+          onChange={(mode) => {
+            set({ mode });
+          }}
+        />
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-participante`} className="text-sm font-medium">
+            Com quem? (opcional)
+          </label>
+          <p id={`${id}-participante-dica`} className="text-xs text-muted">
+            Só o nome, do jeito que você chama. Fica visível só para você.
+          </p>
+          {current.participants.length > 0 && (
+            <ul aria-label="Participantes" className="flex flex-wrap gap-2">
+              {current.participants.map((name) => (
+                <li
+                  key={name}
+                  className="flex items-center gap-1 rounded-full border border-border-strong py-0.5 pl-3 pr-1 text-sm"
+                >
+                  {name}
+                  <button
+                    type="button"
+                    className="rounded-full px-1.5 text-muted hover:text-text"
+                    aria-label={`Remover ${name}`}
+                    onClick={() => {
+                      set({
+                        participants: current.participants.filter((other) => other !== name),
+                      });
+                    }}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex gap-2">
+            <Input
+              id={`${id}-participante`}
+              maxLength={80}
+              value={participant}
+              aria-invalid={errors.participant ? true : undefined}
+              aria-describedby={
+                errors.participant
+                  ? `${id}-participante-dica ${id}-participante-erro`
+                  : `${id}-participante-dica`
+              }
+              onChange={(event) => {
+                setParticipant(event.target.value);
+                setErrors({});
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  addParticipant();
+                }
+              }}
+            />
+            <Button variant="secondary" onClick={addParticipant}>
+              Adicionar
+            </Button>
+          </div>
+          {errors.participant && (
+            <p id={`${id}-participante-erro`} className="text-sm text-danger">
+              {errors.participant}
+            </p>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-sm font-medium">Duração (opcional)</legend>
+            <div className="flex gap-2">
+              <label className="flex w-24 flex-col gap-1 text-sm">
+                <span className="text-muted">Horas</span>
+                <Input
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={current.hours}
+                  aria-invalid={errors.duration ? true : undefined}
+                  onChange={(event) => {
+                    set({ hours: event.target.value });
+                  }}
+                />
+              </label>
+              <label className="flex w-24 flex-col gap-1 text-sm">
+                <span className="text-muted">Minutos</span>
+                <Input
+                  inputMode="numeric"
+                  maxLength={2}
+                  value={current.minutes}
+                  aria-invalid={errors.duration ? true : undefined}
+                  onChange={(event) => {
+                    set({ minutes: event.target.value });
+                  }}
+                />
+              </label>
+            </div>
+            {errors.duration && <p className="text-sm text-danger">{errors.duration}</p>}
+          </fieldset>
+          <Field label="Nota (opcional)">
+            {(control) => (
+              <Select
+                {...control}
+                value={current.rating}
+                onChange={(event) => {
+                  set({ rating: event.target.value });
+                }}
+              >
+                <option value="">Sem nota</option>
+                {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
+                  <option key={value} value={value}>
+                    {value}/10
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+
+        <Field label="Observações (opcional)">
+          {(control) => (
+            <Textarea
+              {...control}
+              className="min-h-20"
+              maxLength={COMPLETION_NOTES_MAX}
+              placeholder="Final, dificuldade, o que marcou…"
+              value={current.notes}
+              onChange={(event) => {
+                set({ notes: event.target.value });
+              }}
+            />
+          )}
+        </Field>
+
+        {creating && item.status !== 'COMPLETED' && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={current.markCompleted}
+              onChange={(event) => {
+                set({ markCompleted: event.target.checked });
+              }}
+            />
+            <span>
+              Marcar o jogo como Concluído
+              <span className="block text-xs text-muted">
+                Desmarque para registrar uma conclusão antiga sem mudar o status atual.
+              </span>
+            </span>
+          </label>
+        )}
+
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={close}>
+            Cancelar
+          </Button>
+          <Button type="submit">{creating ? 'Registrar conclusão' : 'Salvar conclusão'}</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
