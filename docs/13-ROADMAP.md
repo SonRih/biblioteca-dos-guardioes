@@ -105,9 +105,15 @@ Antecipada pelo dono (`docs/PROMPT-FASE-4.5.md`), antes prevista na Fase 11: os 
 
 Relatório: `docs/relatorios/FASE-4.5.md`. **Pendências levadas adiante:** primeiro deploy com as migrations e as funções do catálogo e os secrets do IGDB (dono); acordo com a Twitch antes de qualquer uso comercial; fila central se o limite de 4 req/s por instância apertar; plataformas de celular/VR; resumo do IGDB (localização).
 
-## Fase 5 — Jornada
+## Fase 5 — Jornada ✅ concluída (2026-10-15, CI verde)
 
 Sessões, conclusões e replays (datas parciais), participantes por nome, momentos, capturas (upload), conquistas do jogo manuais, página do jogo em abas, Hall da Fama básico.
+
+- **5A — sessões e conclusões** ([#23](https://github.com/SonRih/biblioteca-dos-guardioes/pull/23)): `save_completion` com participantes por nome, registrar sessão (Missão atual e página do jogo), abas Jornada e Conclusões, replay com "Rejogando" derivado, data do fato com precisão nas ações de status, `progress_percent` discreto.
+- **5B — momentos, capturas e conquistas** ([#24](https://github.com/SonRih/biblioteca-dos-guardioes/pull/24)): momentos e marcos ligados a conclusões, capturas recodificadas no cliente (sem EXIF) com miniatura WebP (ADR-042), galeria ampliada acessível, conquistas manuais com ícone https.
+- **5C — Hall da Fama básico** ([#25](https://github.com/SonRih/biblioteca-dos-guardioes/pull/25)): estante por ano com "Sem data", cards informativos, filtros na URL, "Últimos zerados" no Início, jornada no seed demo.
+
+Relatório: `docs/relatorios/FASE-5.md`. **Pendências levadas adiante:** primeiro deploy com as duas migrations da fase (dono); remoção de EXIF no servidor quando houver processamento de mídia; levar o Hall para RPC/paginação junto com as estatísticas (Fase 6); participantes cadastrados na Fase Social.
 
 ## Fase 6 — Estatísticas
 
