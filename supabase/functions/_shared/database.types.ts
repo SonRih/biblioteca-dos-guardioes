@@ -1496,9 +1496,29 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      v_journey_events: {
+        Row: {
+          date_precision: Database['public']['Enums']['date_precision'] | null;
+          duration_seconds: number | null;
+          effective_visibility: Database['public']['Enums']['visibility'] | null;
+          event_type: string | null;
+          local_date: string | null;
+          origin: Database['public']['Enums']['data_origin'] | null;
+          platform_id: string | null;
+          source_id: string | null;
+          to_status: Database['public']['Enums']['user_game_status'] | null;
+          user_game_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      activity_heatmap: {
+        Args: { p_include_imports?: boolean; p_user_id?: string; p_year: number };
+        Returns: Json;
+      };
       add_to_library: {
         Args: {
           p_completed_on?: string;
@@ -1729,6 +1749,7 @@ export type Database = {
         }[];
       };
       is_username_available: { Args: { p_username: string }; Returns: string };
+      journey_milestones: { Args: { p_user_id?: string }; Returns: Json };
       list_expired_exports: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1992,6 +2013,89 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      stats_backlog: {
+        Args: {
+          p_from?: string;
+          p_genre_id?: string;
+          p_platform_id?: string;
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_completions: {
+        Args: {
+          p_bucket: string;
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_distribution: {
+        Args: {
+          p_dimension: string;
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_measure: string;
+          p_platform_id?: string;
+          p_primary_genre_only?: boolean;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_overview: {
+        Args: {
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_playtime: {
+        Args: {
+          p_bucket: string;
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_rankings: {
+        Args: {
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_kind: string;
+          p_limit?: number;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
       trash_item: {
         Args: {
           p_entity: string;
@@ -2001,6 +2105,7 @@ export type Database = {
         };
         Returns: string;
       };
+      year_recap: { Args: { p_user_id?: string; p_year: number }; Returns: Json };
     };
     Enums: {
       app_role: 'CURATOR' | 'ADMIN';
