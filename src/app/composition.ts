@@ -24,6 +24,7 @@ import { createSupabaseGameAdapter } from '../infrastructure/supabase/game-adapt
 import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey-adapter';
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
+import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
 import { cropSquare, prepareImage } from '../shared/image';
 
 const envSchema = z.object({
@@ -76,6 +77,7 @@ export function createDependencies(
     library: createSupabaseLibraryAdapter(client),
     game: createSupabaseGameAdapter(client),
     journey: createSupabaseJourneyAdapter(client),
+    stats: createSupabaseStatsAdapter(client),
     catalog: createSupabaseCatalogAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,

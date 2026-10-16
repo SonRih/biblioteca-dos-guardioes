@@ -23,12 +23,15 @@
 -- Auxiliares
 -- ---------------------------------------------------------------------------
 
+-- Funções puras de data, sem `SET search_path` de propósito: assim o
+-- planejador as expande (inline) em vez de chamar uma vez por linha. Só usam
+-- tipos e operadores de pg_catalog, que vem sempre primeiro na resolução.
+
 -- Último dia coberto por uma data parcial.
 create function private.partial_end(p_date date, p_precision public.date_precision)
 returns date
 language sql
 immutable
-set search_path = ''
 as $$
   select case p_precision
     when 'DAY' then p_date
@@ -44,7 +47,6 @@ create function private.fits_period(
 returns boolean
 language sql
 immutable
-set search_path = ''
 as $$
   select case
     when p_from is null and p_to is null then true
@@ -60,7 +62,6 @@ create function private.overlaps_period(
 returns boolean
 language sql
 immutable
-set search_path = ''
 as $$
   select p_from is not null and p_date is not null and p_precision <> 'UNKNOWN'
     and p_date <= p_to and private.partial_end(p_date, p_precision) >= p_from
@@ -288,14 +289,20 @@ language sql
 stable
 set search_path = ''
 as $$
-  select s.id, s.user_game_id, s.local_date, s.started_at, s.tz, s.duration_seconds,
-         private.platform_family(coalesce(s.platform_id, private.stats_game_platform(g.id, g.primary_platform_id)))
-  from private.stats_scope(p_owner, p_genre_id, p_status, p_tracking_mode) g
-  join public.game_sessions s on s.user_game_id = g.id and s.deleted_at is null
-  where (p_include_imports or s.origin <> 'IMPORT')
-    and (p_platform_id is null or private.platform_family(
-      coalesce(s.platform_id, private.stats_game_platform(g.id, g.primary_platform_id))
-    ) = p_platform_id);
+  -- Plataforma padrão calculada uma vez por jogo, não por sessão.
+  with g as (
+    select x.id, private.platform_family(private.stats_game_platform(x.id, x.primary_platform_id)) as default_family
+    from private.stats_scope(p_owner, p_genre_id, p_status, p_tracking_mode) x
+  ),
+  f as (
+    select s.id, s.user_game_id, s.local_date, s.started_at, s.tz, s.duration_seconds,
+           coalesce(coalesce(p.parent_id, p.id), g.default_family) as platform_family
+    from g
+    join public.game_sessions s on s.user_game_id = g.id and s.deleted_at is null
+    left join public.platforms p on p.id = s.platform_id
+    where (p_include_imports or s.origin <> 'IMPORT')
+  )
+  select * from f where p_platform_id is null or f.platform_family = p_platform_id;
 $$;
 
 -- Conclusões com ordinal derivado sobre TODAS as conclusões ativas do jogo
@@ -314,23 +321,26 @@ language sql
 stable
 set search_path = ''
 as $$
-  with all_completions as (
-    select c.*, g.primary_platform_id as ug_primary,
+  with g as (
+    select x.id, private.platform_family(private.stats_game_platform(x.id, x.primary_platform_id)) as default_family
+    from private.stats_scope(p_owner, p_genre_id, p_status, p_tracking_mode) x
+  ),
+  all_completions as (
+    select c.id, c.user_game_id, c.completed_on, c.date_precision, c.kind, c.mode,
+           c.duration_seconds, c.rating, c.origin,
+           coalesce(coalesce(p.parent_id, p.id), g.default_family) as platform_family,
            row_number() over (
              partition by c.user_game_id order by c.completed_on nulls last, c.created_at
            ) as ordinal
-    from private.stats_scope(p_owner, p_genre_id, p_status, p_tracking_mode) g
+    from g
     join public.game_completions c on c.user_game_id = g.id and c.deleted_at is null
+    left join public.platforms p on p.id = c.platform_id
   )
   select a.id, a.user_game_id, a.completed_on, a.date_precision, a.kind, a.mode,
-         a.duration_seconds, a.rating,
-         private.platform_family(coalesce(a.platform_id, private.stats_game_platform(a.user_game_id, a.ug_primary))),
-         a.ordinal
+         a.duration_seconds, a.rating, a.platform_family, a.ordinal
   from all_completions a
   where (p_include_imports or a.origin <> 'IMPORT')
-    and (p_platform_id is null or private.platform_family(
-      coalesce(a.platform_id, private.stats_game_platform(a.user_game_id, a.ug_primary))
-    ) = p_platform_id);
+    and (p_platform_id is null or a.platform_family = p_platform_id);
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -478,6 +488,16 @@ begin
       date_trunc(p_bucket, coalesce(v_to, current_date)),
       ('1 ' || p_bucket)::interval
     ) b
+  ),
+  -- Agrega uma vez por bucket (em vez de varrer as sessões a cada bucket).
+  s_by as (
+    select date_trunc(p_bucket, s.local_date)::date as start,
+           sum(s.duration_seconds) as seconds, count(*) as sessions
+    from s group by 1
+  ),
+  d_by as (
+    select date_trunc(p_bucket, d.as_of_date)::date as start, sum(d.delta_seconds) as seconds
+    from d group by 1
   )
   select jsonb_build_object(
     'bucket', p_bucket,
@@ -485,13 +505,13 @@ begin
     'series', (
       select coalesce(jsonb_agg(jsonb_build_object(
         'start', b.start,
-        'seconds', coalesce((select sum(s.duration_seconds) from s
-                             where date_trunc(p_bucket, s.local_date)::date = b.start), 0),
-        'sessions', (select count(*) from s where date_trunc(p_bucket, s.local_date)::date = b.start),
-        'approx_seconds', coalesce((select sum(d.delta_seconds) from d
-                                    where date_trunc(p_bucket, d.as_of_date)::date = b.start), 0)
+        'seconds', coalesce(sb.seconds, 0),
+        'sessions', coalesce(sb.sessions, 0),
+        'approx_seconds', coalesce(db.seconds, 0)
       ) order by b.start), '[]'::jsonb)
       from buckets b
+      left join s_by sb on sb.start = b.start
+      left join d_by db on db.start = b.start
       where v_from is not null
     ),
     'total_seconds', (select coalesce(sum(duration_seconds), 0) from s),
@@ -501,12 +521,12 @@ begin
     'longest_session_seconds', (select coalesce(max(duration_seconds), 0) from s),
     -- ISO: 1 = segunda … 7 = domingo; pela data local da jogada.
     'by_weekday', (
-      select jsonb_agg(jsonb_build_object(
-        'weekday', w,
-        'seconds', coalesce((select sum(s.duration_seconds) from s
-                             where extract(isodow from s.local_date) = w), 0)
-      ) order by w)
+      select jsonb_agg(jsonb_build_object('weekday', w, 'seconds', coalesce(x.seconds, 0)) order by w)
       from generate_series(1, 7) w
+      left join (
+        select extract(isodow from s.local_date)::int as weekday, sum(s.duration_seconds) as seconds
+        from s group by 1
+      ) x on x.weekday = w
     ),
     -- Hora local do início, só para sessões com início registrado.
     'by_hour', (
@@ -674,7 +694,9 @@ begin
     union all
     select c.user_game_id, c.platform_family, 1 from c where p_measure = 'completions'
     union all
-    select s.user_game_id, s.platform_family, s.duration_seconds from s where p_measure = 'playtime'
+    -- Tempo agregado por jogo e plataforma antes de expandir nas dimensões.
+    select s.user_game_id, s.platform_family, sum(s.duration_seconds)::bigint
+    from s where p_measure = 'playtime' group by s.user_game_id, s.platform_family
   ),
   -- Chave da dimensão (N:N em gênero e plataforma: um fato conta em cada uma).
   keyed as (

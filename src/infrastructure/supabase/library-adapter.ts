@@ -22,6 +22,9 @@ export function toLibraryFailure(error: unknown): LibraryFailure {
   if (code === '23514' || code === '22023' || code === '22P02') {
     return new LibraryFailure('invalid_input');
   }
+  if (code === '42501') {
+    return new LibraryFailure('forbidden');
+  }
   if (code === 'P0001') {
     return new LibraryFailure('rejected');
   }

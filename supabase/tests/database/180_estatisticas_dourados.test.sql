@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(45);
+select plan(47);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -340,6 +340,13 @@ select ok(
   (select 'security_invoker=true' = any (c.reloptions) from pg_class c
    where c.oid = 'public.v_journey_events'::regclass),
   'v_journey_events é security_invoker'
+);
+
+select ok(private.is_valid_timezone('America/Sao_Paulo') and not private.is_valid_timezone('Fuso/Falso'),
+  'fuso: cache rápido responde igual ao catálogo');
+select is_empty(
+  $$ select name from pg_catalog.pg_timezone_names except select name from private.timezone_names $$,
+  'fuso: o cache tem todos os nomes do catálogo'
 );
 
 select * from finish();

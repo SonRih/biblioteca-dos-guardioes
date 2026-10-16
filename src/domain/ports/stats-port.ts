@@ -1,0 +1,46 @@
+import type { StatsQuery } from '../stats/filters';
+import type {
+  BacklogStats,
+  CompletionStats,
+  Dimension,
+  Distribution,
+  Heatmap,
+  Measure,
+  Milestones,
+  Overview,
+  PlaytimeStats,
+  Ranking,
+  RankingKind,
+  YearRecap,
+} from '../stats/types';
+
+/**
+ * Estatísticas (doc 18 §6, ADR-043): agregados derivados, calculados no banco
+ * (RPCs SECURITY INVOKER). `userId` nulo = o próprio usuário; de outra pessoa,
+ * só se a seção "estatísticas" dela for visível, e só sobre o visível.
+ * Falhas são `LibraryFailure` (`forbidden` = estatísticas não disponíveis).
+ */
+export interface StatsPort {
+  overview(query: StatsQuery, userId?: string): Promise<Overview>;
+  playtime(
+    query: StatsQuery,
+    bucket: PlaytimeStats['bucket'],
+    userId?: string,
+  ): Promise<PlaytimeStats>;
+  completions(
+    query: StatsQuery,
+    bucket: CompletionStats['bucket'],
+    userId?: string,
+  ): Promise<CompletionStats>;
+  distribution(
+    query: StatsQuery,
+    dimension: Dimension,
+    measure: Measure,
+    primaryGenreOnly?: boolean,
+  ): Promise<Distribution>;
+  rankings(query: StatsQuery, kind: RankingKind, limit?: number): Promise<Ranking>;
+  backlog(query: StatsQuery): Promise<BacklogStats>;
+  heatmap(year: number, includeImports: boolean, userId?: string): Promise<Heatmap>;
+  milestones(): Promise<Milestones>;
+  yearRecap(year: number, userId?: string): Promise<YearRecap>;
+}
