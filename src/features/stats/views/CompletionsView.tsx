@@ -1,0 +1,212 @@
+import { COMPLETION_KINDS, PLAY_MODES } from '../../../domain/journey/types';
+import type { StatsQuery } from '../../../domain/stats/filters';
+import type { CompletionStats } from '../../../domain/stats/types';
+import { BarList } from '../../../shared/charts/BarList';
+import { ChartFigure } from '../../../shared/charts/ChartFigure';
+import { ColumnChart } from '../../../shared/charts/ColumnChart';
+import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../../journey/labels';
+import { bucketLabels, formatCount, formatDelta, formatTime, plural } from '../format';
+import { QueryBlock, StatList, ViewSection } from '../parts';
+import { previousQuery, useCompletionStats, useOverview, useRanking } from '../use-stats';
+
+/** Mês até dois anos; ano para a vida toda e intervalos longos. */
+function completionBucket(query: StatsQuery): CompletionStats['bucket'] {
+  if (!query.period) {
+    return 'year';
+  }
+  return Date.parse(query.period.to) - Date.parse(query.period.from) > 731 * 86_400_000
+    ? 'year'
+    : 'month';
+}
+
+/** "+3 conclusões sem data", na linguagem do que ficou fora (regra 2). */
+function completionFootnote(outside: CompletionStats['outside']): string | null {
+  const parts = [
+    outside.unknown > 0 && plural(outside.unknown, 'sem data', 'sem data'),
+    outside.partial > 0 &&
+      plural(
+        outside.partial,
+        'com data parcial que cruza o período',
+        'com datas parciais que cruzam o período',
+      ),
+    outside.not_in_series > 0 &&
+      `${plural(outside.not_in_series, 'só com o ano', 'só com o ano')} (no total, fora da série mensal)`,
+  ].filter(Boolean);
+  return parts.length > 0 ? `Fora do gráfico: ${parts.join('; ')}.` : null;
+}
+
+function Breakdown({
+  title,
+  entries,
+}: {
+  title: string;
+  entries: { key: string; label: string; value: number }[];
+}) {
+  const items = entries.filter((entry) => entry.value > 0);
+  return (
+    <ChartFigure
+      title={title}
+      table={{
+        columns: ['', 'Conclusões'],
+        rows: items.map((item) => [item.label, formatCount(item.value)]),
+      }}
+      empty={items.length === 0 ? 'Nenhuma conclusão.' : null}
+    >
+      <BarList label={title} items={items} format={formatCount} />
+    </ChartFigure>
+  );
+}
+
+function Completions({
+  data,
+  previousTotal,
+}: {
+  data: CompletionStats;
+  previousTotal: number | null;
+}) {
+  const coop = (data.by_mode.COOP_LOCAL ?? 0) + (data.by_mode.COOP_ONLINE ?? 0);
+  return (
+    <div className="flex flex-col gap-4">
+      <StatList
+        label="Conclusões no período"
+        items={[
+          {
+            label: 'conclusões',
+            value: formatCount(data.total),
+            hint:
+              previousTotal === null ? null : formatDelta(data.total, previousTotal, formatCount),
+          },
+          { label: 'jogos diferentes', value: formatCount(data.unique_games) },
+          { label: 'primeiras vezes', value: formatCount(data.first) },
+          { label: 'replays', value: formatCount(data.replays) },
+          {
+            label: 'tempo médio para zerar',
+            value: data.avg_duration_seconds === null ? '—' : formatTime(data.avg_duration_seconds),
+            hint:
+              data.total > 0
+                ? `em ${plural(data.with_duration, 'conclusão', 'conclusões')} com duração informada`
+                : null,
+          },
+          {
+            label: 'nota média',
+            value:
+              data.avg_rating === null
+                ? '—'
+                : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(
+                    data.avg_rating,
+                  ),
+          },
+        ]}
+      />
+      <ChartFigure
+        title="Conclusões ao longo do tempo"
+        description={`Por ${data.bucket === 'month' ? 'mês' : 'ano'}, pela data em que você zerou. Primeiras vezes e replays empilhados.`}
+        summary={
+          data.total > 0
+            ? `${plural(data.total, 'conclusão', 'conclusões')}: ${plural(data.first, 'primeira vez', 'primeiras vezes')} e ${plural(data.replays, 'replay', 'replays')}; ${formatCount(coop)} em co-op.`
+            : null
+        }
+        footnote={completionFootnote(data.outside)}
+        table={{
+          columns: ['Período', 'Primeiras', 'Replays'],
+          rows: data.series.map((point) => [
+            bucketLabels(point.start, data.bucket).label,
+            formatCount(point.first),
+            formatCount(point.replays),
+          ]),
+        }}
+        empty={data.total === 0 ? 'Nenhuma conclusão com data neste período.' : null}
+      >
+        <ColumnChart
+          label="Conclusões ao longo do tempo"
+          series={[
+            { name: 'Primeira vez', tone: 'primary' },
+            { name: 'Replay', tone: 'secondary' },
+          ]}
+          data={data.series.map((point) => ({
+            ...bucketLabels(point.start, data.bucket),
+            values: [point.first, point.replays],
+          }))}
+          format={formatCount}
+        />
+      </ChartFigure>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Breakdown
+          title="Solo × co-op"
+          entries={PLAY_MODES.map((mode) => ({
+            key: mode,
+            label: PLAY_MODE_LABELS[mode],
+            value: data.by_mode[mode] ?? 0,
+          }))}
+        />
+        <Breakdown
+          title="Tipo de conclusão"
+          entries={COMPLETION_KINDS.map((kind) => ({
+            key: kind,
+            label: COMPLETION_KIND_LABELS[kind],
+            value: data.by_kind[kind] ?? 0,
+          }))}
+        />
+        <Breakdown
+          title="Plataforma"
+          entries={data.by_platform.map((item) => ({
+            key: item.platform_id ?? 'none',
+            label: item.name ?? 'Sem plataforma',
+            value: item.count,
+          }))}
+        />
+      </div>
+      <Breakdown
+        title="Com quem você mais zerou"
+        entries={data.companions.map((item) => ({
+          key: item.name,
+          label: item.name,
+          value: item.count,
+        }))}
+      />
+    </div>
+  );
+}
+
+export function CompletionsView({ query, compare }: { query: StatsQuery; compare: boolean }) {
+  const completions = useCompletionStats(query, completionBucket(query));
+  const before = compare ? previousQuery(query) : null;
+  const previous = useOverview(before);
+  const replayed = useRanking(query, 'most_replayed', 10);
+  return (
+    <ViewSection title="Conclusões">
+      <QueryBlock query={completions} label="as conclusões">
+        {(data) => (
+          <Completions
+            data={data}
+            previousTotal={before && previous.data ? previous.data.completions.total : null}
+          />
+        )}
+      </QueryBlock>
+      <QueryBlock query={replayed} label="os mais rejogados">
+        {(data) => {
+          const items = data.items
+            .filter((item) => (item.count ?? item.value ?? 0) > 1)
+            .map((item, index) => ({
+              key: item.user_game_id ?? String(index),
+              label: item.title ?? 'Sem nome',
+              value: item.count ?? item.value ?? 0,
+            }));
+          return (
+            <ChartFigure
+              title="Mais rejogados"
+              description="Jogos que você zerou mais de uma vez."
+              table={{
+                columns: ['Jogo', 'Conclusões'],
+                rows: items.map((item) => [item.label, formatCount(item.value)]),
+              }}
+              empty={items.length === 0 ? 'Nenhum jogo zerado mais de uma vez.' : null}
+            >
+              <BarList label="Mais rejogados" items={items} format={formatCount} />
+            </ChartFigure>
+          );
+        }}
+      </QueryBlock>
+    </ViewSection>
+  );
+}

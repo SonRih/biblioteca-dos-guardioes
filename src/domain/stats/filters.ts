@@ -28,6 +28,8 @@ export const statsFiltersSchema = z.object({
   modo: z.enum(TRACKING_MODES).optional().catch(undefined),
   importados: z.enum(['0', '1']).optional().catch(undefined),
   comparar: z.enum(['0', '1']).optional().catch(undefined),
+  /** Agrupamento da série de tempo; o padrão vem de `bucketFor`. */
+  agrupar: z.enum(['day', 'week', 'month', 'year']).optional().catch(undefined),
 });
 
 export type StatsFilters = z.output<typeof statsFiltersSchema>;
@@ -93,4 +95,17 @@ export function bucketFor(period: Period | null): 'day' | 'week' | 'month' | 'ye
     return 'month';
   }
   return 'year';
+}
+
+/** Agrupamentos válidos da série de tempo para o período (limites da ADR-043 §4). */
+export function bucketsFor(period: Period | null): ('day' | 'week' | 'month' | 'year')[] {
+  if (!period) {
+    return ['month', 'year'];
+  }
+  const days =
+    (Date.parse(`${period.to}T00:00:00Z`) - Date.parse(`${period.from}T00:00:00Z`)) / 86_400_000 +
+    1;
+  return (['day', 'week', 'month', 'year'] as const).filter(
+    (bucket) => (bucket !== 'day' || days <= 366) && (bucket !== 'week' || days <= 1100),
+  );
 }

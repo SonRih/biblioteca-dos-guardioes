@@ -1,3 +1,4 @@
+import { partialEnd, type Period } from '../../domain/stats/period';
 import { formatDuration } from '../../shared/format';
 
 const monthShort = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
@@ -53,6 +54,28 @@ export const WEEKDAY_LABELS = [
   'sábado',
   'domingo',
 ];
+
+/** "em 2026", "em outubro de 2026", "de 3 de jan. a 9 de fev. de 2026", "em toda a vida". */
+export function periodLabel(period: Period | null): string {
+  if (!period) {
+    return 'em toda a vida';
+  }
+  if (period.from.endsWith('-01-01') && period.to === partialEnd(period.from, 'YEAR')) {
+    return `em ${period.from.slice(0, 4)}`;
+  }
+  if (period.from.endsWith('-01') && period.to === partialEnd(period.from, 'MONTH')) {
+    return `em ${monthLong.format(asDate(period.from))}`;
+  }
+  return `de ${dayLong.format(asDate(period.from))} a ${dayLong.format(asDate(period.to))}`;
+}
+
+/** Dias inteiros entre duas datas locais. */
+export function daysBetween(from: string, to: string): number {
+  return Math.max(
+    0,
+    Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86_400_000),
+  );
+}
 
 /** "1 conclusão" / "3 conclusões". */
 export function plural(count: number, one: string, many: string): string {
