@@ -43,11 +43,13 @@ select is(
   array['ZERADOR|BRONZE'],
   'primeira conclusão desbloqueia Zerador Bronze, ao fim da escrita'
 );
+reset role;
 select is(
   (select evidence from public.user_platform_achievements),
   '{"value": 1, "threshold": 1, "imported": 0}'::jsonb,
   'evidência: valor, limiar e nada importado'
 );
+set local role authenticated;
 
 -- Edição pode desbloquear (medalha não é XP): a conclusão passa a ser em co-op.
 update public.game_completions set mode = 'COOP_ONLINE' where id = '01920000-0000-7000-8000-00000009e001';

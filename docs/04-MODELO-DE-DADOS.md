@@ -569,6 +569,12 @@ Escrita apenas por funções do servidor; cliente só lê.
 - `private.evaluate_achievements(user_id, keys[])` idempotente, chamada por triggers `FOR EACH STATEMENT` (tabela de transição `new_rows`) em `user_games`, `game_completions`, `game_moments`, `captures`, `collections` e `collection_games`. Desbloqueio nunca é revogado.
 - RPC `my_achievements()` (só `authenticated`): medalhas ativas, tiers com data e o valor atual.
 
+**Fase 8C — recompensas e vitrine (ADR-054):**
+
+- `rewards` com `key`, `sort_order` e CHECK de exatamente uma regra de desbloqueio; `BADGE` reservado. `user_rewards` [E] por `private.unlock_rewards` (triggers por comando em `user_level_ups` e `user_platform_achievements`).
+- RPCs `equip_reward(type, reward_id | null)` (só título e borda), `set_showcase(ids[])` (até 6, do próprio usuário) e `my_rewards()`.
+- `user_platform_achievements` e `profile_showcase` legíveis por `can_view(user_id, achievements_visibility, viewer)`; terceiros (e o cliente) leem `user_platform_achievements` sem `evidence` (grants por coluna). Catálogos legíveis por anônimos.
+
 ---
 
 ## 11. Fase 9 — Social (ADR-035)

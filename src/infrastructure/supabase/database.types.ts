@@ -1208,11 +1208,50 @@ export type Database = {
           },
         ];
       };
+      profile_showcase: {
+        Row: {
+          created_at: string;
+          slot: number;
+          user_id: string;
+          user_platform_achievement_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          slot: number;
+          user_id: string;
+          user_platform_achievement_id: string;
+        };
+        Update: {
+          created_at?: string;
+          slot?: number;
+          user_id?: string;
+          user_platform_achievement_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profile_showcase_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profile_showcase_user_platform_achievement_id_fkey';
+            columns: ['user_platform_achievement_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_platform_achievements';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
           created_at: string;
           display_name: string;
+          equipped_border_reward_id: string | null;
+          equipped_title_reward_id: string | null;
           id: string;
           updated_at: string;
           username: string;
@@ -1222,6 +1261,8 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           display_name: string;
+          equipped_border_reward_id?: string | null;
+          equipped_title_reward_id?: string | null;
           id: string;
           updated_at?: string;
           username: string;
@@ -1230,11 +1271,86 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           display_name?: string;
+          equipped_border_reward_id?: string | null;
+          equipped_title_reward_id?: string | null;
           id?: string;
           updated_at?: string;
           username?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_equipped_border_reward_id_fkey';
+            columns: ['equipped_border_reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profiles_equipped_title_reward_id_fkey';
+            columns: ['equipped_title_reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      rewards: {
+        Row: {
+          asset_ref: string | null;
+          created_at: string;
+          id: string;
+          key: string;
+          name: string;
+          sort_order: number;
+          type: Database['public']['Enums']['reward_type'];
+          unlock_achievement_id: string | null;
+          unlock_level: number | null;
+          unlock_tier: Database['public']['Enums']['achievement_tier'] | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_ref?: string | null;
+          created_at?: string;
+          id?: string;
+          key: string;
+          name: string;
+          sort_order?: number;
+          type: Database['public']['Enums']['reward_type'];
+          unlock_achievement_id?: string | null;
+          unlock_level?: number | null;
+          unlock_tier?: Database['public']['Enums']['achievement_tier'] | null;
+          updated_at?: string;
+        };
+        Update: {
+          asset_ref?: string | null;
+          created_at?: string;
+          id?: string;
+          key?: string;
+          name?: string;
+          sort_order?: number;
+          type?: Database['public']['Enums']['reward_type'];
+          unlock_achievement_id?: string | null;
+          unlock_level?: number | null;
+          unlock_tier?: Database['public']['Enums']['achievement_tier'] | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rewards_unlock_achievement_id_fkey';
+            columns: ['unlock_achievement_id'];
+            isOneToOne: false;
+            referencedRelation: 'platform_achievements';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'rewards_unlock_level_fkey';
+            columns: ['unlock_level'];
+            isOneToOne: false;
+            referencedRelation: 'levels';
+            referencedColumns: ['level'];
+          },
+        ];
       };
       user_game_achievements: {
         Row: {
@@ -1750,6 +1866,52 @@ export type Database = {
           },
           {
             foreignKeyName: 'user_platform_achievements_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_rewards: {
+        Row: {
+          created_at: string;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          reward_id: string;
+          server_seq: number;
+          unlocked_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          reward_id: string;
+          server_seq?: number;
+          unlocked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          reward_id?: string;
+          server_seq?: number;
+          unlocked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_rewards_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_rewards_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -2338,6 +2500,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      equip_reward: {
+        Args: { p_reward_id?: string; p_type: Database['public']['Enums']['reward_type'] };
+        Returns: undefined;
+      };
       export_user_data: { Args: { p_user_id: string }; Returns: Json };
       integration_app_token: {
         Args: { p_source: Database['public']['Enums']['external_source'] };
@@ -2438,6 +2604,7 @@ export type Database = {
           visibility: Database['public']['Enums']['visibility'];
         }[];
       };
+      my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
       playtime_breakdown: {
         Args: { p_user_game_ids: string[] };
         Returns: {
@@ -2581,6 +2748,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_showcase: { Args: { p_unlock_ids: string[] }; Returns: undefined };
       set_status: {
         Args: {
           p_date_precision?: Database['public']['Enums']['date_precision'];
@@ -2756,6 +2924,7 @@ export type Database = {
       platform_kind: 'PC_STORE' | 'CONSOLE' | 'MOBILE' | 'OTHER';
       play_mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
       playtime_source: 'MANUAL' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
+      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE';
       session_source: 'MANUAL' | 'IMPORT';
       tracking_mode: 'STORY' | 'OPEN_ENDED';
       user_game_status: 'BACKLOG' | 'PLAYING' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED';
@@ -2887,6 +3056,7 @@ export const Constants = {
       platform_kind: ['PC_STORE', 'CONSOLE', 'MOBILE', 'OTHER'],
       play_mode: ['SOLO', 'COOP_LOCAL', 'COOP_ONLINE'],
       playtime_source: ['MANUAL', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
+      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE'],
       session_source: ['MANUAL', 'IMPORT'],
       tracking_mode: ['STORY', 'OPEN_ENDED'],
       user_game_status: ['BACKLOG', 'PLAYING', 'ON_HOLD', 'DROPPED', 'COMPLETED'],
