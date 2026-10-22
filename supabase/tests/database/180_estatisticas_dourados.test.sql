@@ -72,8 +72,8 @@ select is(
 );
 select is(
   public.stats_completions('month', null, '2024-01-01', '2024-12-31') -> 'series',
-  '[{"start": "2024-03-01", "first": 0, "total": 1, "replays": 1},
-    {"start": "2024-06-01", "first": 1, "total": 1, "replays": 0}]'::jsonb,
+  '[{"start": "2024-03-01", "first": 0, "total": 1, "replays": 1, "coop": 0},
+    {"start": "2024-06-01", "first": 1, "total": 1, "replays": 0, "coop": 0}]'::jsonb,
   '2. na série mensal só DAY e MONTH'
 );
 select is(

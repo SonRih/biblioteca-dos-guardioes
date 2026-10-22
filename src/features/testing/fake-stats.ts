@@ -68,8 +68,8 @@ export function completionsFixture(overrides: Partial<CompletionStats> = {}): Co
   return {
     bucket: 'month',
     series: [
-      { start: '2026-03-01', total: 2, first: 1, replays: 1 },
-      { start: '2026-06-01', total: 1, first: 1, replays: 0 },
+      { start: '2026-03-01', total: 2, first: 1, replays: 1, coop: 1 },
+      { start: '2026-06-01', total: 1, first: 1, replays: 0, coop: 0 },
     ],
     total: 3,
     unique_games: 3,

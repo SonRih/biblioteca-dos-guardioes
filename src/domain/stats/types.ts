@@ -50,7 +50,9 @@ export type PlaytimeStats = z.infer<typeof playtimeSchema>;
 
 export const completionsSchema = z.object({
   bucket: z.enum(['month', 'year']),
-  series: z.array(z.object({ start: z.string(), total: count, first: count, replays: count })),
+  series: z.array(
+    z.object({ start: z.string(), total: count, first: count, replays: count, coop: count }),
+  ),
   total: count,
   unique_games: count,
   first: count,
