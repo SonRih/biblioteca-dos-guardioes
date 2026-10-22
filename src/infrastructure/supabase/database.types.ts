@@ -1635,6 +1635,123 @@ export type Database = {
           },
         ];
       };
+      wishlist_items: {
+        Row: {
+          accept_price_max: number | null;
+          accept_price_min: number | null;
+          client_created_at: string | null;
+          converted_at: string | null;
+          converted_user_game_id: string | null;
+          created_at: string;
+          currency: string;
+          current_price_amount: number | null;
+          current_price_checked_at: string | null;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          game_id: string;
+          id: string;
+          lowest_price_amount: number | null;
+          lowest_price_on: string | null;
+          lowest_price_store: string | null;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          paid_amount: number | null;
+          platform_id: string | null;
+          priority: number | null;
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          accept_price_max?: number | null;
+          accept_price_min?: number | null;
+          client_created_at?: string | null;
+          converted_at?: string | null;
+          converted_user_game_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          current_price_amount?: number | null;
+          current_price_checked_at?: string | null;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          game_id: string;
+          id: string;
+          lowest_price_amount?: number | null;
+          lowest_price_on?: string | null;
+          lowest_price_store?: string | null;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          paid_amount?: number | null;
+          platform_id?: string | null;
+          priority?: number | null;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Update: {
+          accept_price_max?: number | null;
+          accept_price_min?: number | null;
+          client_created_at?: string | null;
+          converted_at?: string | null;
+          converted_user_game_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          current_price_amount?: number | null;
+          current_price_checked_at?: string | null;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          game_id?: string;
+          id?: string;
+          lowest_price_amount?: number | null;
+          lowest_price_on?: string | null;
+          lowest_price_store?: string | null;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          paid_amount?: number | null;
+          platform_id?: string | null;
+          priority?: number | null;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wishlist_items_converted_user_game_id_fkey';
+            columns: ['converted_user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wishlist_items_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wishlist_items_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wishlist_items_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       v_journey_events: {
@@ -1841,6 +1958,16 @@ export type Database = {
       consume_catalog_quota: {
         Args: { p_action: string; p_limit: number; p_user_id: string; p_window_seconds: number };
         Returns: boolean;
+      };
+      convert_wishlist_item: {
+        Args: {
+          p_item_id: string;
+          p_paid_amount?: number;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_user_game_id: string;
+        };
+        Returns: string;
       };
       create_manual_game: {
         Args: {
@@ -2259,6 +2386,7 @@ export type Database = {
         };
         Returns: string;
       };
+      trash_wishlist_item: { Args: { p_item_id: string }; Returns: string };
       year_recap: { Args: { p_user_id?: string; p_year: number }; Returns: Json };
     };
     Enums: {
