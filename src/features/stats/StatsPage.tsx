@@ -9,6 +9,7 @@ import { useStatsFilters } from './use-stats';
 import { ActivityView } from './views/ActivityView';
 import { BacklogView } from './views/BacklogView';
 import { CompletionsView } from './views/CompletionsView';
+import { CostView } from './views/CostView';
 import { DimensionsView } from './views/DimensionsView';
 import { MilestonesView } from './views/MilestonesView';
 import { PanoramaView } from './views/PanoramaView';
@@ -22,6 +23,7 @@ const STATS_VIEWS = [
   { id: 'backlog', label: 'Backlog e pausas' },
   { id: 'atividade', label: 'Atividade' },
   { id: 'marcos', label: 'Marcos' },
+  { id: 'custo', label: 'Custo por hora' },
 ] as const;
 type ViewId = (typeof STATS_VIEWS)[number]['id'];
 
@@ -113,6 +115,7 @@ export function StatsPage() {
         />
       )}
       {view === 'marcos' && <MilestonesView />}
+      {view === 'custo' && <CostView query={query} />}
     </div>
   );
 }

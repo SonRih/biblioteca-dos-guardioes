@@ -56,6 +56,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [050](adr/ADR-050-xp-compensacao-e-curva.md) | XP: regras e tetos, compensação e restauração na lixeira, reconstrução e curva de níveis | APROVADA | Fase 8, Etapa 8A |
 | [051](adr/ADR-051-medalhas.md) | Medalhas da plataforma: catálogo, limiares, avaliação por comando, evidência e não revogação | APROVADA | Fase 8, Etapa 8B |
 | [052](adr/ADR-052-cronometro-de-sessao.md) | Cronômetro de sessão com estado no servidor (`active_sessions`, start/stop/cancel) | APROVADA | Fase 8.5, Etapa 8.5A |
+| [053](adr/ADR-053-compras-e-custo-por-hora.md) | Compras por cópia (privadas do dono) e custo por hora | APROVADA | Fase 8.5, Etapa 8.5C |
 | [054](adr/ADR-054-recompensas-e-vitrine.md) | Recompensas, equipar e vitrine; medalhas pela seção Medalhas, sem a evidência | APROVADA | Fase 8, Etapa 8C |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

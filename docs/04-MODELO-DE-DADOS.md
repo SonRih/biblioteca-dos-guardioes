@@ -592,6 +592,21 @@ Escrita apenas por funções do servidor; cliente só lê.
 
 Estado efêmero, sem colunas [S]. Só o dono lê; escrita só por `start_session`, `switch_session_game`, `stop_session` (calcula a duração; < 1 min descarta; > 12 h pede confirmação ou ajuste para menos; cria a `game_session` manual; idempotente) e `cancel_session`. `current_session()` devolve a sessão com `server_now` e o número da sessão no jogo.
 
+### `game_purchases` [S] (ADR-053)
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE**; jogo na lixeira leva as compras no lote |
+| `platform_id` | uuid NULL | → `platforms` **SET NULL** |
+| `store` | text NULL | 1–80 |
+| `amount` | numeric(10,2) NOT NULL | ≥ 0 (0 = grátis ou brinde) |
+| `currency` | char(3) NOT NULL default `BRL` | |
+| `purchased_on` + `purchased_precision` | date NULL + `date_precision` | data parcial |
+| `note` | text NULL | ≤ 280 |
+| `wishlist_item_id` | uuid NULL | → `wishlist_items` **SET NULL**; único: a compra do "Comprei" |
+
+Várias por jogo (uma por cópia; R2). **Privada do dono**: só ele lê, qualquer que seja a visibilidade do jogo; nada no perfil público. Lixeira por `trash_item('purchase')`. Não gera XP. `convert_wishlist_item` cria a compra a partir de `paid_amount`. Estatística: `stats_cost_per_hour` (doc 18, regras 14–18).
+
 ## 11. Fase 9 — Social (ADR-035)
 
 | Tabela | Colunas principais | FKs / regras |

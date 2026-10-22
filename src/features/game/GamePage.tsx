@@ -29,6 +29,7 @@ import {
   StatusHistory,
 } from './components/OverviewSections';
 import { PlaytimeSection } from './components/PlaytimeSection';
+import { PurchasesSection } from '../purchases/PurchasesSection';
 import { GAME_TABS, type GameTab } from './labels';
 import { useGameDetail } from './use-game';
 
@@ -159,6 +160,7 @@ function Overview({ item }: { item: LibraryItem }) {
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="flex flex-col gap-10">
           <PlaytimeSection detail={detail.data} />
+          <PurchasesSection item={item} />
           <StatusHistory history={detail.data.history} />
         </div>
         <div className="flex flex-col gap-10">

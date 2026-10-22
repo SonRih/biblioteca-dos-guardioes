@@ -54,6 +54,8 @@ export const libraryFiltersSchema = z.object({
   favoritos: z.literal('1').optional().catch(undefined),
   /** Id de uma lista pessoal (Fase 7A). */
   lista: z.string().max(64).optional().catch(undefined),
+  /** "Sem preço informado" (Fase 8.5C): jogos sem nenhuma compra registrada. */
+  preco: z.literal('sem').optional().catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
   ordem: z.enum(LIBRARY_SORTS).default('adicionado').catch('adicionado'),
   ver: z.enum(['grade', 'lista']).default('grade').catch('grade'),
@@ -73,11 +75,15 @@ function normalize(value: string): string {
 }
 
 /** Filtros que não são status (os contadores por status usam estes). */
-/** `members`: jogos da lista escolhida em `lista` (sem ela carregada, nada passa). */
+/**
+ * `members`: jogos da lista escolhida em `lista` (sem ela carregada, nada passa).
+ * `priced`: jogos com compra (sem eles carregados, "Sem preço" não mostra nada).
+ */
 export function applyNonStatusFilters(
   items: LibraryItem[],
   filters: LibraryFilters,
   members?: ReadonlySet<string>,
+  priced?: ReadonlySet<string>,
 ): LibraryItem[] {
   const query = filters.q ? normalize(filters.q) : '';
   return items.filter(
@@ -87,6 +93,7 @@ export function applyNonStatusFilters(
       (!filters.modo || item.trackingMode === filters.modo) &&
       (!filters.favoritos || item.favorite) &&
       (!filters.lista || (members?.has(item.userGameId) ?? false)) &&
+      (!filters.preco || (priced ? !priced.has(item.userGameId) : false)) &&
       (!query || normalize(item.title).includes(query)),
   );
 }
@@ -104,8 +111,9 @@ export function filterAndSort(
   items: LibraryItem[],
   filters: LibraryFilters,
   members?: ReadonlySet<string>,
+  priced?: ReadonlySet<string>,
 ): LibraryItem[] {
-  return applyNonStatusFilters(items, filters, members)
+  return applyNonStatusFilters(items, filters, members, priced)
     .filter((item) => !filters.status || item.status === filters.status)
     .sort((a, b) => COMPARATORS[filters.ordem](a, b) || a.title.localeCompare(b.title, 'pt-BR'));
 }

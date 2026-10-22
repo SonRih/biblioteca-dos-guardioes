@@ -804,6 +804,102 @@ export type Database = {
           },
         ];
       };
+      game_purchases: {
+        Row: {
+          amount: number;
+          client_created_at: string | null;
+          created_at: string;
+          currency: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          id: string;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          platform_id: string | null;
+          purchased_on: string | null;
+          purchased_precision: Database['public']['Enums']['date_precision'];
+          row_version: number;
+          server_seq: number;
+          store: string | null;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          wishlist_item_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          client_created_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id: string;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          purchased_on?: string | null;
+          purchased_precision?: Database['public']['Enums']['date_precision'];
+          row_version?: number;
+          server_seq?: number;
+          store?: string | null;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+          wishlist_item_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          client_created_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id?: string;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          platform_id?: string | null;
+          purchased_on?: string | null;
+          purchased_precision?: Database['public']['Enums']['date_precision'];
+          row_version?: number;
+          server_seq?: number;
+          store?: string | null;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+          wishlist_item_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_purchases_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_purchases_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_purchases_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_purchases_wishlist_item_id_fkey';
+            columns: ['wishlist_item_id'];
+            isOneToOne: false;
+            referencedRelation: 'wishlist_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       game_relations: {
         Row: {
           created_at: string;
@@ -2889,6 +2985,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      stats_cost_per_hour: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       stats_distribution: {
         Args: {
           p_dimension: string;

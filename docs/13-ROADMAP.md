@@ -145,9 +145,15 @@ Relatório: `docs/relatorios/FASE-7.md`. **Pendências levadas adiante:** primei
 
 Relatório: `docs/relatorios/FASE-8.md`. **Pendências levadas adiante:** primeiro deploy com as três migrations da fase (dono); Anfitrião e FRIENDS na Fase 9; atividades de nível, medalha e recompensa (Fase 9).
 
-## Fase 8.5 — Jornada viva
+## Fase 8.5 — Jornada viva ✅ concluída (2026-10-22, CI verde)
 
 Ideias aprovadas a partir da referência Chrono (doc 20): cronômetro de sessão com estado no servidor (`active_sessions`, ADR-052), faixa "Continuar jogando" no Início e compras por cópia com custo por hora (`game_purchases`, ADR-053; valores pagos são privados). Prompt: `docs/PROMPT-FASE-8.5.md`.
+
+- **8.5A — cronômetro** ([#40](https://github.com/SonRih/biblioteca-dos-guardioes/pull/40)): sessão ativa no servidor, start/stop/cancel e troca de jogo, Sessão atual no Início e widget flutuante.
+- **8.5B — Continuar jogando** ([#41](https://github.com/SonRih/biblioteca-dos-guardioes/pull/41)): faixa no Início pela última sessão, com sugestão do backlog quando vazia.
+- **8.5C — compras e custo por hora** ([#42](https://github.com/SonRih/biblioteca-dos-guardioes/pull/42)): `game_purchases` privadas, "Comprei" cria a compra, `stats_cost_per_hour` (doc 18 regras 14–18), filtro "Sem preço informado".
+
+Relatório: `docs/relatorios/FASE-8.5.md`. **Pendências levadas adiante:** primeiro deploy com as duas migrations da fase (dono); cronômetro sem rede (Fase 10); conversão de moedas (sem decisão).
 
 ## Fase 9 — Social
 

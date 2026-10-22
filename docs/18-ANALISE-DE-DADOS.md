@@ -83,6 +83,11 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 11. **Itens excluídos saem de tudo**, inclusive filhos de agregados na lixeira. Itens com `origin = IMPORT` são filtráveis e, por padrão, não entram no mapa de atividade (o dia da importação não vira pico falso).
 12. **Visibilidade.** Estatísticas de outra pessoa são calculadas **apenas sobre o que o visitante pode ver** (RPCs `SECURITY INVOKER`; RLS filtra). Um total público nunca inclui horas de jogos privados. A seção "estatísticas" do perfil obedece `stats_visibility`.
 13. **Fontes proibidas:** `activities` e `xp_events` nunca alimentam estatística.
+14. **Custo do jogo** (ADR-053) é a soma das compras ativas (`game_purchases`) na moeda do usuário; compras em outra moeda não são convertidas e aparecem contadas à parte. Valores pagos são só do dono: nunca entram em estatística de outra pessoa.
+15. **Custo por hora** = custo ÷ horas totais do jogo (soma das fontes incluídas, ADR-016). Só existe com custo > 0 e **pelo menos 1 h**: custo 0 é "grátis" e menos de 1 h é "pouco tempo jogado"; os dois ficam fora da média e dos rankings.
+16. **Custo médio por hora** = Σ custo ÷ Σ horas dos jogos que entram na regra 15 (não é a média dos R$/h).
+17. **Gasto por ano** usa a data da compra com a precisão (regra 2): `UNKNOWN` só no total da vida. O período filtra o gasto por `fits_period`; o custo por hora de cada jogo usa todas as compras dele (as horas são da vida toda).
+18. **Rankings** "valeram cada centavo" (menor R$/h) e "ainda não se pagaram" (maior R$/h): até 5 jogos, empate pelo título.
 
 ---
 
@@ -112,6 +117,7 @@ Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devol
 |---|---|---|
 | `stats_overview` | período, filtros | contagens por status, totais de tempo e conclusões, itens fora de período por precisão |
 | `stats_playtime` | período, `bucket` (`day`/`week`/`month`/`year`), filtros | série de tempo + marcação de valores aproximados |
+| `stats_cost_per_hour` | período (só o próprio usuário) | gasto no período e na vida, gasto por ano, custo médio por hora, grátis e pouco tempo, rankings (regras 14–18) |
 | `stats_completions` | período, `bucket`, filtros | série (total, primeiras, replays e `coop` por balde — ADR-049); primeiras × replays; por `kind`, `mode`, plataforma |
 | `stats_distribution` | `dimension` (`genre`, `platform`, `release_decade`, `status`, `tracking_mode`), `measure` (`games`, `completions`, `playtime`), período, filtros | distribuição |
 | `stats_rankings` | `kind` (`top_games_by_time`, `top_genres_by_time`, `top_platforms_by_time`, `top_companions`, `most_replayed`), período, `limit` ≤ 50 | ranking |
