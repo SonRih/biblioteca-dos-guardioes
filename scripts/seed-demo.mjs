@@ -410,6 +410,8 @@ async function main() {
   const history = await seedHistory(client, userGames, platforms);
   console.log(`Histórico para as estatísticas: ${history}.`);
   const lists = await seedCollections(client, userGames);
+  const wishes = await seedWishlist(client, admin, platforms);
+  console.log(`Wishlist: ${wishes}.`);
   console.log(`Listas: ${lists}.`);
   console.log(
     `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
@@ -806,4 +808,81 @@ async function seedCollections(client, userGames) {
     }
   }
   return String(lists.length);
+}
+
+/**
+ * Wishlist do demo (Fase 7B): jogos de catálogo fora da biblioteca, preços
+ * manuais (ADR-034). Um na faixa, um fora dela e um ainda sem lançamento.
+ */
+async function seedWishlist(client, admin, platforms) {
+  const wishes = [
+    {
+      title: 'Hollow Knight: Silksong',
+      steam: 1030300,
+      release: ['2025-09-04', 'DAY'],
+      item: {
+        priority: 1,
+        accept_price_min: 40,
+        accept_price_max: 60,
+        current_price_amount: 54.99,
+      },
+    },
+    {
+      title: 'Hades II',
+      steam: 1145350,
+      release: ['2025-09-25', 'DAY'],
+      item: {
+        priority: 2,
+        accept_price_max: 50,
+        current_price_amount: 88.99,
+        lowest_price_amount: 61.19,
+        lowest_price_on: '2025-11-27',
+        lowest_price_store: 'Steam',
+      },
+    },
+    {
+      title: 'The Witcher 4',
+      steam: null,
+      release: ['2027-01-01', 'YEAR'],
+      item: { priority: 1, accept_price_max: 150, note: 'Esperar as primeiras análises.' },
+    },
+  ];
+  for (const wish of wishes) {
+    const found = must(
+      await admin
+        .from('games')
+        .select('id')
+        .is('owner_user_id', null)
+        .eq('title', wish.title)
+        .limit(1),
+      `procurar ${wish.title}`,
+    );
+    const gameId =
+      found[0]?.id ??
+      must(
+        await admin
+          .from('games')
+          .insert({
+            title: wish.title,
+            first_release_on: wish.release[0],
+            first_release_precision: wish.release[1],
+            cover_url: wish.steam ? steamCover(wish.steam) : null,
+            tracking_hint: 'STORY',
+          })
+          .select('id')
+          .single(),
+        `catalogar ${wish.title}`,
+      ).id;
+    must(
+      await client.from('wishlist_items').insert({
+        id: uuidv7(),
+        game_id: gameId,
+        platform_id: platforms.get('steam'),
+        current_price_checked_at: wish.item.current_price_amount ? new Date().toISOString() : null,
+        ...wish.item,
+      }),
+      `wishlist ${wish.title}`,
+    );
+  }
+  return String(wishes.length);
 }

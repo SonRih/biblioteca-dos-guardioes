@@ -146,7 +146,7 @@ export function WishlistPage() {
               Desejados
             </h2>
             <label className="flex items-center gap-2 text-sm">
-              <span className="text-muted">Ordenar por</span>
+              <span className="whitespace-nowrap text-muted">Ordenar por</span>
               <Select
                 value={sort}
                 onChange={(event) => {

@@ -298,7 +298,7 @@ export function WishlistCard({
             </span>
           )}
         </div>
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+        <dl className="flex flex-col gap-1 text-sm">
           {upcoming && (
             <div>
               <dt className="sr-only">Lançamento</dt>
@@ -338,7 +338,7 @@ export function WishlistCard({
                 <span className="tabular-nums">
                   {formatMoney(item.lowestPrice.amount, item.currency)}
                 </span>
-                {item.lowestPrice.on && ` em ${formatLocalDate(item.lowestPrice.on)}`}
+                {item.lowestPrice.on && ` em ${formatLocalDate(item.lowestPrice.on, 'long')}`}
                 {item.lowestPrice.store && ` · ${item.lowestPrice.store}`}
               </dd>
             </div>

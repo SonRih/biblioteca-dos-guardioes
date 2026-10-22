@@ -236,3 +236,22 @@ test('prints da Fase 7A (Coleções)', async ({ page }, testInfo) => {
   await expect(page.getByRole('figure', { name: 'Conclusões ao longo do tempo' })).toBeVisible();
   await shot(page, project, '72-estatisticas-eixo-inteiro');
 });
+
+test('prints da Fase 7B (Wishlist)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+
+  await page.goto('/wishlist?ordem=faixa');
+  await expect(page.getByText('✓ Na sua faixa!')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Próximos lançamentos' })).toBeVisible();
+  await shot(page, project, '73-wishlist');
+
+  await page.getByRole('button', { name: 'Editar Hades II' }).click();
+  await expect(page.getByRole('dialog', { name: 'Editar Hades II' })).toBeVisible();
+  await settle(page);
+  await page.screenshot({
+    path: `docs/relatorios/img/74-wishlist-editar-${project}.png`,
+    animations: 'disabled',
+  });
+});
