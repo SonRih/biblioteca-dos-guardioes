@@ -8,7 +8,7 @@
 |---|---|---|
 | 6A — fundação de dados (testes dourados, `v_journey_events`, RPCs, medição) | [#28](https://github.com/SonRih/biblioteca-dos-guardioes/pull/28) | verde (4 jobs, E2E incluído) |
 | 6B — área Estatísticas | [#29](https://github.com/SonRih/biblioteca-dos-guardioes/pull/29) | verde (4 jobs, E2E incluído) |
-| 6C — crônica, mapa de atividade, resumo do ano e perfil público | [#30](https://github.com/SonRih/biblioteca-dos-guardioes/pull/30) | ver o PR |
+| 6C — crônica, mapa de atividade, resumo do ano e perfil público | [#30](https://github.com/SonRih/biblioteca-dos-guardioes/pull/30) | verde (4 jobs, E2E incluído) |
 
 ## Telas
 
