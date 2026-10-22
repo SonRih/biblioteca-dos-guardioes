@@ -139,6 +139,10 @@ Relatório: `docs/relatorios/FASE-7.md`. **Pendências levadas adiante:** primei
 
 `xp_rules`, `xp_events`, níveis, medalhas em tiers, recompensas (títulos, bordas, vitrine). Definição da curva de níveis e dos limiares.
 
+## Fase 8.5 — Jornada viva
+
+Ideias aprovadas a partir da referência Chrono (doc 20): cronômetro de sessão com estado no servidor (`active_sessions`, ADR-052), faixa "Continuar jogando" no Início e compras por cópia com custo por hora (`game_purchases`, ADR-053; valores pagos são privados). Prompt: `docs/PROMPT-FASE-8.5.md`.
+
 ## Fase 9 — Social
 
 Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `feed_preferences` e etapa de feed no onboarding, reações, comentários.
@@ -149,7 +153,7 @@ Dexie, fila de mutações, retry, conflitos por entidade (doc 09).
 
 ## Fase 11 — Integrações
 
-Steam → GOG/Epic/Playnite (o IGDB entrou na Fase 4.5). Staging, sugestões, saúde das conexões de cada fonte (a tela já existe). Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`.
+Steam → GOG/Epic/Playnite (o IGDB entrou na Fase 4.5). Staging, sugestões, saúde das conexões de cada fonte (a tela já existe). Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`. Tempo para zerar do IGDB (`game_time_to_beats`) comparado ao tempo do usuário; promoções e jogos grátis só por fonte oficial (doc 20).
 
 ## Fase 12 — Mobile
 
