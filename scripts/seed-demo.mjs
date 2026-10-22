@@ -786,14 +786,12 @@ async function seedCollections(client, userGames) {
   for (const [index, list] of lists.entries()) {
     const collectionId = uuidv7();
     must(
-      await client
-        .from('collections')
-        .insert({
-          id: collectionId,
-          name: list.name,
-          description: list.description,
-          sort_order: index,
-        }),
+      await client.from('collections').insert({
+        id: collectionId,
+        name: list.name,
+        description: list.description,
+        sort_order: index,
+      }),
       `lista ${list.name}`,
     );
     for (const title of list.games) {
