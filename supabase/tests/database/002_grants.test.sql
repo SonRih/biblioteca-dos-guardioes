@@ -62,7 +62,7 @@ select set_eq(
     'captures|anon|SELECT', 'captures|authenticated|SELECT',
     'user_game_achievements|anon|SELECT', 'user_game_achievements|authenticated|SELECT',
     'game_merges|authenticated|SELECT',
-    'v_journey_events|authenticated|SELECT',
+    'v_journey_events|anon|SELECT', 'v_journey_events|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).

@@ -49,5 +49,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [043](adr/ADR-043-estatisticas-rpcs-e-limites.md) | Estatísticas: RPCs, regras de período e limites | APROVADA | Fase 6, Etapa 6A |
 | [044](adr/ADR-044-graficos-em-svg-proprio.md) | Gráficos: componentes SVG próprios | APROVADA | Fase 6, Etapa 6B |
 | [045](adr/ADR-045-estatisticas-apresentacao.md) | Estatísticas: visões na URL, comparativo e o que ficou de fora | APROVADA | Fase 6, Etapa 6B |
+| [046](adr/ADR-046-estatisticas-no-perfil-publico.md) | Estatísticas no perfil público e leitura anônima (ajusta o item 1 da ADR-043) | APROVADA | Fase 6, Etapa 6C |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
