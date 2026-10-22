@@ -2,24 +2,36 @@ import { Link, useSearchParams } from 'react-router';
 
 import {
   filterHall,
-  groupHallByYear,
+  groupHall,
+  HALL_ORDERS,
   hallYears,
   parseHallFilters,
+  sortHall,
   type HallFilters,
+  type HallOrder,
 } from '../../domain/journey/hall-of-fame';
-import { PLAY_MODES } from '../../domain/journey/types';
+import { COMPLETION_KINDS, PLAY_MODES } from '../../domain/journey/types';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { PLAY_MODE_LABELS } from '../journey/labels';
+import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
 import { useHallOfFame } from '../journey/use-journey';
 import { usePlatforms } from '../library/library-queries';
 import { HallCard } from './HallCard';
+import { HallShelf } from './HallShelf';
+
+const ORDER_LABELS: Record<HallOrder, string> = {
+  recentes: 'Mais recentes',
+  nota: 'Maior nota',
+  tempo: 'Mais tempo',
+  replays: 'Mais replays',
+};
 
 /**
- * Hall da Fama (Fase 5C): a estante dos jogos concluídos, pela conclusão mais
- * recente, agrupada por ano, com "Sem data" no fim — nada fica escondido.
+ * Hall da Fama (Fase 5C; completo na 7C): a estante dos jogos concluídos, pela
+ * conclusão mais recente, agrupada por ano, com "Sem data" no fim — nada fica
+ * escondido. Ordenações, tipo e agrupamento ficam na URL (ADR-049).
  */
 export function HallOfFamePage() {
   const hall = useHallOfFame();
@@ -65,11 +77,11 @@ export function HallOfFamePage() {
 
   const cards = hall.data;
   const visible = filterHall(cards, filters);
-  const groups = groupHallByYear(visible);
+  const groups = groupHall(sortHall(visible, filters.ordem), filters.agrupar);
   const usedPlatforms = (platforms.data ?? []).filter((platform) =>
     cards.some((card) => card.platformIds.includes(platform.id)),
   );
-  const filtered = Boolean(filters.ano ?? filters.plataforma ?? filters.modo);
+  const filtered = Boolean(filters.ano ?? filters.plataforma ?? filters.modo ?? filters.tipo);
 
   return (
     <div className="flex flex-col gap-8">
@@ -96,6 +108,12 @@ export function HallOfFamePage() {
         />
       ) : (
         <>
+          <HallShelf
+            selectedYear={filters.ano}
+            onSelect={(year) => {
+              setFilter('ano', year);
+            }}
+          />
           <div role="group" aria-label="Filtros" className="flex flex-wrap items-end gap-4">
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted">Ano</span>
@@ -145,12 +163,59 @@ export function HallOfFamePage() {
                 ))}
               </Select>
             </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Tipo</span>
+              <Select
+                value={filters.tipo ?? ''}
+                onChange={(event) => {
+                  setFilter('tipo', event.target.value);
+                }}
+              >
+                <option value="">Todos</option>
+                {COMPLETION_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {COMPLETION_KIND_LABELS[kind]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Ordenar</span>
+              <Select
+                value={filters.ordem ?? 'recentes'}
+                onChange={(event) => {
+                  setFilter('ordem', event.target.value === 'recentes' ? '' : event.target.value);
+                }}
+              >
+                {HALL_ORDERS.map((order) => (
+                  <option key={order} value={order}>
+                    {ORDER_LABELS[order]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted">Agrupar</span>
+              <Select
+                value={filters.agrupar ?? 'ano'}
+                onChange={(event) => {
+                  setFilter('agrupar', event.target.value === 'ano' ? '' : event.target.value);
+                }}
+              >
+                <option value="ano">Por ano</option>
+                <option value="nenhum">Sem agrupar</option>
+              </Select>
+            </label>
             {filtered && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  setParams({}, { replace: true });
+                  // Limpa os filtros; ordem e agrupamento são preferência de leitura.
+                  const next = new URLSearchParams();
+                  if (filters.ordem) next.set('ordem', filters.ordem);
+                  if (filters.agrupar) next.set('agrupar', filters.agrupar);
+                  setParams(next, { replace: true });
                 }}
               >
                 Limpar filtros
@@ -161,7 +226,7 @@ export function HallOfFamePage() {
           {groups.length === 0 ? (
             <EmptyState
               title="Nenhum jogo com esses filtros"
-              description="Tente outro ano, plataforma ou modo."
+              description="Tente outro ano, plataforma, modo ou tipo."
             />
           ) : (
             groups.map((group) => (
@@ -170,7 +235,10 @@ export function HallOfFamePage() {
                 aria-labelledby={`hall-${group.key}`}
                 className="flex flex-col gap-4"
               >
-                <h2 id={`hall-${group.key}`} className="font-display text-2xl">
+                <h2
+                  id={`hall-${group.key}`}
+                  className={group.key === 'todos' ? 'sr-only' : 'font-display text-2xl'}
+                >
                   {group.label}
                   <span className="ml-2 text-base text-muted">
                     {group.cards.length === 1 ? '1 jogo' : `${String(group.cards.length)} jogos`}

@@ -169,6 +169,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/hall-da-fama/:userGameId',
+                lazy: page(
+                  () => import('../features/hall/HallGamePage'),
+                  (module) => module.HallGamePage,
+                ),
+              },
+              {
                 path: '/estatisticas/ano/:ano',
                 lazy: page(
                   () => import('../features/stats/YearRecapPage'),
