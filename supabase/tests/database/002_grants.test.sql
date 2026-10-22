@@ -71,6 +71,9 @@ select set_eq(
     'xp_rules|authenticated|SELECT', 'levels|authenticated|SELECT',
     'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',
     'user_level_ups|authenticated|SELECT',
+    -- medalhas (Fase 8B, ADR-051): catálogo e desbloqueios só para leitura
+    'platform_achievements|authenticated|SELECT', 'achievement_tiers|authenticated|SELECT',
+    'user_platform_achievements|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).

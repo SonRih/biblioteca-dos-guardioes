@@ -1,9 +1,29 @@
 import { z } from 'zod';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';
+import { ACHIEVEMENT_TIERS } from '../../domain/progress/achievements';
 import { XP_HISTORY_PAGE, type XpEventKind } from '../../domain/progress/xp';
 import type { AppSupabaseClient } from './client';
 import { run } from './library-adapter';
+
+const achievementsSchema = z.array(
+  z.object({
+    key: z.string(),
+    category: z.string(),
+    name: z.string(),
+    description: z.string(),
+    icon: z.string(),
+    value: z.number(),
+    tiers: z.array(
+      z.object({
+        tier: z.enum(ACHIEVEMENT_TIERS),
+        threshold: z.number(),
+        unlocked_at: z.string().nullable(),
+        unlock_id: z.string().nullable(),
+      }),
+    ),
+  }),
+);
 
 const progressSchema = z.object({
   total_xp: z.number(),
@@ -24,6 +44,24 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
         levelXp: parsed.level_xp,
         nextLevelXp: parsed.next_level_xp,
       };
+    },
+
+    async listAchievements() {
+      const { data } = await run(() => client.rpc('my_achievements'));
+      return achievementsSchema.parse(data).map((row) => ({
+        key: row.key,
+        category: row.category,
+        name: row.name,
+        description: row.description,
+        icon: row.icon,
+        value: row.value,
+        tiers: row.tiers.map((tier) => ({
+          tier: tier.tier,
+          threshold: tier.threshold,
+          unlockedAt: tier.unlocked_at,
+          unlockId: tier.unlock_id,
+        })),
+      }));
     },
 
     async listHistory(before) {

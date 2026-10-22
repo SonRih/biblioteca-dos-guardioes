@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      achievement_tiers: {
+        Row: {
+          achievement_id: string;
+          threshold: number;
+          tier: Database['public']['Enums']['achievement_tier'];
+        };
+        ComputedFields: never;
+        Insert: {
+          achievement_id: string;
+          threshold: number;
+          tier: Database['public']['Enums']['achievement_tier'];
+        };
+        Update: {
+          achievement_id?: string;
+          threshold?: number;
+          tier?: Database['public']['Enums']['achievement_tier'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'achievement_tiers_achievement_id_fkey';
+            columns: ['achievement_id'];
+            isOneToOne: false;
+            referencedRelation: 'platform_achievements';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       captures: {
         Row: {
           caption: string | null;
@@ -968,6 +995,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      platform_achievements: {
+        Row: {
+          active: boolean;
+          category: string;
+          created_at: string;
+          criteria_key: string;
+          description: string;
+          icon: string;
+          id: string;
+          key: string;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          category: string;
+          created_at?: string;
+          criteria_key: string;
+          description: string;
+          icon: string;
+          id?: string;
+          key: string;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          category?: string;
+          created_at?: string;
+          criteria_key?: string;
+          description?: string;
+          icon?: string;
+          id?: string;
+          key?: string;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       platforms: {
         Row: {
           created_at: string;
@@ -1635,6 +1705,58 @@ export type Database = {
           },
         ];
       };
+      user_platform_achievements: {
+        Row: {
+          achievement_id: string;
+          created_at: string;
+          evidence: NonNullable<Json>;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          tier: Database['public']['Enums']['achievement_tier'];
+          unlocked_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          achievement_id: string;
+          created_at?: string;
+          evidence: NonNullable<Json>;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          tier: Database['public']['Enums']['achievement_tier'];
+          unlocked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          achievement_id?: string;
+          created_at?: string;
+          evidence?: NonNullable<Json>;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          tier?: Database['public']['Enums']['achievement_tier'];
+          unlocked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_platform_achievements_achievement_id_fkey';
+            columns: ['achievement_id'];
+            isOneToOne: false;
+            referencedRelation: 'platform_achievements';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_platform_achievements_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           granted_at: string;
@@ -2284,6 +2406,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      my_achievements: { Args: Record<PropertyKey, never>; Returns: Json };
       my_library: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2617,6 +2740,7 @@ export type Database = {
       year_recap: { Args: { p_user_id?: string; p_year: number }; Returns: Json };
     };
     Enums: {
+      achievement_tier: 'BRONZE' | 'SILVER' | 'GOLD';
       app_role: 'CURATOR' | 'ADMIN';
       completion_kind: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
       data_origin: 'MANUAL' | 'IMPORT' | 'SUGGESTION_ACCEPTED' | 'SYSTEM';
@@ -2747,6 +2871,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      achievement_tier: ['BRONZE', 'SILVER', 'GOLD'],
       app_role: ['CURATOR', 'ADMIN'],
       completion_kind: ['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER'],
       data_origin: ['MANUAL', 'IMPORT', 'SUGGESTION_ACCEPTED', 'SYSTEM'],

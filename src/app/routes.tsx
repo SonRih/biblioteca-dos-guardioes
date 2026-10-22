@@ -176,6 +176,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/medalhas',
+                lazy: page(
+                  () => import('../features/progress/MedalsPage'),
+                  (module) => module.MedalsPage,
+                ),
+              },
+              {
                 path: '/progresso',
                 lazy: page(
                   () => import('../features/progress/ProgressPage'),

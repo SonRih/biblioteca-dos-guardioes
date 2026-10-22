@@ -1,3 +1,4 @@
+import type { Achievement } from '../progress/achievements';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
 /**
@@ -8,4 +9,6 @@ export interface ProgressPort {
   getProgress(): Promise<XpProgress>;
   /** Mais recentes primeiro; `before` pagina pelo `createdAt` do último. */
   listHistory(before?: string): Promise<XpHistoryEntry[]>;
+  /** Medalhas ativas com tiers, desbloqueios e o valor atual (ADR-051). */
+  listAchievements(): Promise<Achievement[]>;
 }

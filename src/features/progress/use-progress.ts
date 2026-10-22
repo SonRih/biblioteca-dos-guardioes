@@ -14,11 +14,23 @@ import { useDependencies } from '../core/dependencies-context';
 export const PROGRESS_KEY = ['progress'] as const;
 export const progressKey = (userId: string) => [...PROGRESS_KEY, userId, 'level'] as const;
 export const historyKey = (userId: string) => [...PROGRESS_KEY, userId, 'history'] as const;
+export const achievementsKey = (userId: string) =>
+  [...PROGRESS_KEY, userId, 'achievements'] as const;
 
 export function useXpProgress() {
   const { progress } = useDependencies();
   const userId = useCurrentUserId();
   return useQuery({ queryKey: progressKey(userId), queryFn: () => progress.getProgress() });
+}
+
+/** Medalhas com tiers e progresso (ADR-051); avaliadas no servidor. */
+export function useAchievements() {
+  const { progress } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: achievementsKey(userId),
+    queryFn: () => progress.listAchievements(),
+  });
 }
 
 export function useXpHistory() {
