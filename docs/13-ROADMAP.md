@@ -135,9 +135,15 @@ Coleções/listas pessoais, wishlist com preços manuais (ADR-034), Hall da Fama
 
 Relatório: `docs/relatorios/FASE-7.md`. **Pendências levadas adiante:** primeiro deploy com as três migrations da fase (dono); paginação do Hall se as medições pedirem; "ver tudo" do Hall público com a seção Biblioteca (Fase 9).
 
-## Fase 8 — Gamificação
+## Fase 8 — Gamificação ✅ concluída (2026-10-22, CI verde)
 
 `xp_rules`, `xp_events`, níveis, medalhas em tiers, recompensas (títulos, bordas, vitrine). Definição da curva de níveis e dos limiares.
+
+- **8A — XP e níveis** ([#37](https://github.com/SonRih/biblioteca-dos-guardioes/pull/37)): ledger com tetos pela data de registro, compensação e restauração na lixeira, `rebuild_xp`, curva `10 × (L² − 1)` (ADR-050), Seu progresso; ajustes da revisão da Fase 7 (datas reais, ordem das migrations no CI, aviso da conclusão, estante).
+- **8B — medalhas** ([#38](https://github.com/SonRih/biblioteca-dos-guardioes/pull/38)): nove medalhas em tiers, avaliadores SQL por comando, evidência e não revogação (ADR-051).
+- **8C — recompensas e vitrine** ([#39](https://github.com/SonRih/biblioteca-dos-guardioes/pull/39)): títulos e bordas próprios, `equip_reward`, vitrine e medalhas por `achievements_visibility`, sem a evidência (ADR-054).
+
+Relatório: `docs/relatorios/FASE-8.md`. **Pendências levadas adiante:** primeiro deploy com as três migrations da fase (dono); Anfitrião e FRIENDS na Fase 9; atividades de nível, medalha e recompensa (Fase 9).
 
 ## Fase 8.5 — Jornada viva
 
@@ -175,7 +181,7 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | ~~Tamanho máximo de captura e de avatar~~ | **decidido (Fase 1):** captura 10 MB, avatar 2 MB; JPEG/PNG/WebP; limite no bucket |
 | ~~Limites de `statement_timeout`/intervalo das RPCs de estatística~~ | **decidido (Fase 6):** ADR-043 |
 | ~~Biblioteca de gráficos~~ | **decidido (Fase 6):** SVG próprio (ADR-044) |
-| Curva de níveis, valores de XP e limiares de medalhas | Fase 8 |
+| ~~Curva de níveis, valores de XP e limiares de medalhas~~ | **decidido (Fase 8):** ADR-050, ADR-051 e ADR-054 |
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
 | Fonte de preços | Fase 11 |
 | Tecnologia mobile | Fase 12 |
