@@ -9,6 +9,7 @@ import type { GamePort } from '../../domain/ports/game-port';
 import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
+import type { StatsPort } from '../../domain/ports/stats-port';
 
 /**
  * Dependências montadas pela raiz de composição (`src/app/composition.ts`,
@@ -23,6 +24,8 @@ export interface AppDependencies {
   game: GamePort;
   /** Sessões, conclusões e momentos de um jogo (Fase 5). */
   journey: JourneyPort;
+  /** Estatísticas derivadas (Fase 6, doc 18). */
+  stats: StatsPort;
   /** Catálogo a partir do IGDB (Edge Functions, ADR-041). */
   catalog: CatalogPort;
   media: {

@@ -1,0 +1,212 @@
+import { vi } from 'vitest';
+
+import type { StatsPort } from '../../domain/ports/stats-port';
+import type {
+  BacklogStats,
+  CompletionStats,
+  Distribution,
+  Heatmap,
+  Milestones,
+  Overview,
+  PlaytimeStats,
+  Ranking,
+  YearRecap,
+} from '../../domain/stats/types';
+
+export function overviewFixture(overrides: Partial<Overview> = {}): Overview {
+  return {
+    library: {
+      total: 17,
+      by_status: { PLAYING: 6, BACKLOG: 6, COMPLETED: 4, ON_HOLD: 1 },
+      added_in_period: 3,
+    },
+    playtime: {
+      sessions_seconds: 40 * 3600,
+      session_count: 25,
+      approx_seconds: 2 * 3600,
+      lifetime_seconds: null,
+      declared_seconds: null,
+    },
+    completions: {
+      total: 3,
+      unique_games: 3,
+      first: 2,
+      replays: 1,
+      coop: 1,
+      outside: { unknown: 1, partial: 1 },
+    },
+    ...overrides,
+  };
+}
+
+export function playtimeFixture(overrides: Partial<PlaytimeStats> = {}): PlaytimeStats {
+  return {
+    bucket: 'month',
+    series: [
+      { start: '2026-01-01', seconds: 10 * 3600, sessions: 6, approx_seconds: 0 },
+      { start: '2026-02-01', seconds: 30 * 3600, sessions: 19, approx_seconds: 7200 },
+    ],
+    total_seconds: 40 * 3600,
+    approx_seconds: 7200,
+    session_count: 25,
+    avg_session_seconds: 5760,
+    longest_session_seconds: 4 * 3600,
+    by_weekday: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+      weekday,
+      seconds: weekday >= 6 ? 10 * 3600 : 4 * 3600,
+    })),
+    by_hour: [
+      { hour: 21, seconds: 20 * 3600 },
+      { hour: 23, seconds: 5 * 3600 },
+    ],
+    sessions_without_start: 20,
+    ...overrides,
+  };
+}
+
+export function completionsFixture(overrides: Partial<CompletionStats> = {}): CompletionStats {
+  return {
+    bucket: 'month',
+    series: [
+      { start: '2026-03-01', total: 2, first: 1, replays: 1 },
+      { start: '2026-06-01', total: 1, first: 1, replays: 0 },
+    ],
+    total: 3,
+    unique_games: 3,
+    first: 2,
+    replays: 1,
+    by_kind: { MAIN: 2, FULL: 1 },
+    by_mode: { SOLO: 2, COOP_ONLINE: 1 },
+    by_platform: [{ platform_id: 'p-steam', name: 'Steam', count: 3 }],
+    avg_duration_seconds: 20 * 3600,
+    with_duration: 2,
+    avg_rating: 8.5,
+    outside: { unknown: 1, partial: 0, not_in_series: 0 },
+    companions: [{ name: 'Bruno', count: 1 }],
+    ...overrides,
+  };
+}
+
+export function distributionFixture(overrides: Partial<Distribution> = {}): Distribution {
+  return {
+    dimension: 'genre',
+    measure: 'games',
+    games: 4,
+    total: 4,
+    multi_membership: true,
+    items: [
+      { key: 'g-tiro', label: 'Tiro', value: 3, games: 3 },
+      { key: 'g-aventura', label: 'Aventura', value: 2, games: 2 },
+      { key: null, label: null, value: 1, games: 1 },
+    ],
+    ...overrides,
+  };
+}
+
+export function heatmapFixture(overrides: Partial<Heatmap> = {}): Heatmap {
+  return {
+    year: 2026,
+    days: [
+      { date: '2026-01-05', events: 1, minutes: 90, by_type: { SESSION: 1 } },
+      { date: '2026-01-06', events: 3, minutes: 120, by_type: { SESSION: 2, COMPLETION: 1 } },
+    ],
+    active_days: 2,
+    total_minutes: 210,
+    longest_streak: 2,
+    excluded: { imports: 4, partial: 1 },
+    ...overrides,
+  };
+}
+
+const backlog: BacklogStats = {
+  period: { from: '2025-01-01', to: '2026-12-31' },
+  series: [
+    { at: '2026-01-31', backlog: 7 },
+    { at: '2026-02-28', backlog: 6 },
+  ],
+  backlog_now: 6,
+  backlog_avg_age_days: 120,
+  paused: [{ reason: 'WAITING_GROUP', count: 1, avg_days: 40 }],
+  paused_games: [
+    {
+      user_game_id: 'ug-bl2',
+      title: 'Borderlands 2',
+      reason: 'WAITING_GROUP',
+      since: '2026-09-01',
+    },
+  ],
+  dropped: [{ month: '2026-02-01', count: 1 }],
+  funnel: { backlog: 10, playing: 8, completed: 4 },
+};
+
+const milestones: Milestones = {
+  completion_counts: [
+    { number: 1, title: 'Alan Wake', cover_url: null, date: '2012-01-01', precision: 'YEAR' },
+  ],
+  first_coop: { title: 'Alan Wake', date: '2024-03-01', precision: 'MONTH' },
+  longest_session: { title: 'The Division 2', date: '2026-02-10', seconds: 4 * 3600 },
+  first_per_platform: [{ platform: 'Steam', title: 'Alan Wake', date: '2012-05-01' }],
+  game_milestones: [
+    {
+      title: 'Counter-Strike 2',
+      moment: 'Cheguei a 15.000',
+      date: '2026-09-01',
+      precision: 'MONTH',
+    },
+  ],
+};
+
+export function rankingFixture(kind: Ranking['kind']): Ranking {
+  return kind === 'top_games_by_time' || kind === 'most_replayed'
+    ? {
+        kind,
+        items: [
+          { user_game_id: 'ug-div2', title: 'The Division 2', cover_url: null, value: 30 * 3600 },
+          { user_game_id: 'ug-cs2', title: 'Counter-Strike 2', cover_url: null, value: 10 * 3600 },
+        ],
+      }
+    : kind === 'top_companions'
+      ? { kind, items: [{ name: 'Bruno', count: 1 }] }
+      : { kind, items: [{ key: 'k1', label: 'Tiro', value: 20 * 3600 }] };
+}
+
+/** StatsPort em memória com dados fixos; os testes trocam o retorno quando precisam. */
+export function createFakeStats() {
+  const stats = {
+    overview: vi.fn<StatsPort['overview']>(() => Promise.resolve(overviewFixture())),
+    playtime: vi.fn<StatsPort['playtime']>((_query, bucket) =>
+      Promise.resolve(playtimeFixture({ bucket })),
+    ),
+    completions: vi.fn<StatsPort['completions']>((_query, bucket) =>
+      Promise.resolve(completionsFixture({ bucket })),
+    ),
+    distribution: vi.fn<StatsPort['distribution']>((_query, dimension, measure) =>
+      Promise.resolve(distributionFixture({ dimension, measure })),
+    ),
+    rankings: vi.fn<StatsPort['rankings']>((_query, kind) => Promise.resolve(rankingFixture(kind))),
+    backlog: vi.fn<StatsPort['backlog']>(() => Promise.resolve(backlog)),
+    heatmap: vi.fn<StatsPort['heatmap']>((year) => Promise.resolve(heatmapFixture({ year }))),
+    milestones: vi.fn<StatsPort['milestones']>(() => Promise.resolve(milestones)),
+    yearRecap: vi.fn<StatsPort['yearRecap']>((year): Promise<YearRecap> =>
+      Promise.resolve({
+        year,
+        overview: overviewFixture(),
+        previous: overviewFixture({
+          completions: { ...overviewFixture().completions, total: 1 },
+        }),
+        completions: completionsFixture(),
+        playtime: playtimeFixture(),
+        top_games: rankingFixture('top_games_by_time').items,
+        top_genres: rankingFixture('top_genres_by_time').items,
+        activity: {
+          year,
+          active_days: 40,
+          total_minutes: 3000,
+          longest_streak: 5,
+          excluded: { imports: 0, partial: 2 },
+        },
+      }),
+    ),
+  } satisfies StatsPort;
+  return { stats };
+}

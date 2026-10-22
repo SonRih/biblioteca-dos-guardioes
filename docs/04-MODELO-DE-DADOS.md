@@ -406,6 +406,13 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 - Sessões continuam por INSERT/UPDATE com grants por coluna (`local_date` e `tz` enviados pelo cliente, no fuso do usuário) e `trash_item('session')`. Ordinal da conclusão e "rejogando" (`PLAYING` com conclusão ativa) seguem **derivados**.
 - O cliente passa a enviar a **data do fato** com precisão em `set_status` (`local_date`, `date_precision`) e expõe `user_games.progress_percent` (0–100, declarado, nunca usado para inferir status).
 
+### Fase 6A — estatísticas (doc 18, ADR-043)
+
+- **`v_journey_events`** (view `security_invoker`): `UNION ALL` de sessões, conclusões, eventos de status, momentos, capturas e conquistas do jogo, sem itens na lixeira nem filhos de jogo na lixeira. Colunas: `user_id`, `user_game_id`, `event_type`, `local_date`, `date_precision`, `origin`, `source_id`, `duration_seconds`, `platform_id`, `to_status`, `effective_visibility`. Só `authenticated` lê; a RLS das fontes vale.
+- **RPCs `SECURITY INVOKER`** (só `authenticated`; `p_user_id` padrão = quem chama; de outra pessoa só com `stats_visibility` visível, senão `42501`): `stats_overview`, `stats_playtime(bucket)`, `stats_completions(bucket)`, `stats_distribution(dimension, measure)`, `stats_rankings(kind, limit ≤ 50)`, `stats_backlog`, `activity_heatmap(ano, incluir importados = não)`, `journey_milestones`, `year_recap(ano)`. Filtros comuns: `p_from`/`p_to` (os dois ou nenhum), `p_platform_id` (família), `p_genre_id`, `p_status`, `p_tracking_mode`, `p_include_imports`. Devolvem `jsonb` agregado.
+- **Auxiliares em `private`**: `partial_end`, `fits_period`, `overlaps_period`, `stats_visibility`, `stats_owner`, `stats_check_period`, `stats_scope`, `stats_game_platform`, `platform_family`, `stats_game_on_platform`, `stats_snapshot_deltas`, `stats_sessions`, `stats_completions_base`.
+- Nada é armazenado; `user_stats_daily` não foi criado (medição na ADR-043 e no relatório da fase).
+
 ### Fase 5B — momentos, capturas e conquistas
 
 - **`game_moments.completion_id`** → `game_completions` **SET NULL**: vínculo opcional; trigger exige conclusão do mesmo `user_game` e do mesmo dono (`23503`). Grants de INSERT/UPDATE na coluna.
