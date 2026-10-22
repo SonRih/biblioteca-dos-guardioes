@@ -47,5 +47,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [041](adr/ADR-041-integracao-igdb.md) | Integração com o IGDB: busca e importação sob demanda | APROVADA | Fase 4.5, Etapa 4.5A |
 | [042](adr/ADR-042-miniaturas-de-capturas-no-cliente.md) | Capturas: compressão e miniaturas geradas no cliente | APROVADA | Fase 5, Etapa 5B |
 | [043](adr/ADR-043-estatisticas-rpcs-e-limites.md) | Estatísticas: RPCs, regras de período e limites | APROVADA | Fase 6, Etapa 6A |
+| [044](adr/ADR-044-graficos-em-svg-proprio.md) | Gráficos: componentes SVG próprios | APROVADA | Fase 6, Etapa 6B |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

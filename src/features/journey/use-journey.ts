@@ -103,6 +103,7 @@ function useJourneyMutation<V, R>(
         queryClient.invalidateQueries({ queryKey: gameDetailKey(userId, userGameId) }),
         queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
         queryClient.invalidateQueries({ queryKey: hallKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: ['stats', userId] }),
       ]),
   });
 }
@@ -125,6 +126,7 @@ function useUndoToast(userGameId: string) {
           queryClient.invalidateQueries({ queryKey: gameDetailKey(userId, userGameId) }),
           queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
           queryClient.invalidateQueries({ queryKey: hallKey(userId) }),
+          queryClient.invalidateQueries({ queryKey: ['stats', userId] }),
         ]);
       },
     },
