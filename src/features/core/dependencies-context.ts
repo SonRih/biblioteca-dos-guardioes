@@ -9,6 +9,7 @@ import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
 import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
+import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { WishlistPort } from '../../domain/ports/wishlist-port';
@@ -34,6 +35,8 @@ export interface AppDependencies {
   collections: CollectionsPort;
   /** Wishlist com preços manuais (Fase 7B, ADR-034, ADR-048). */
   wishlist: WishlistPort;
+  /** XP e níveis, só leitura (Fase 8A, ADR-028, ADR-050). */
+  progress: ProgressPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

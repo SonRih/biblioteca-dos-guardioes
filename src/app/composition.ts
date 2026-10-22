@@ -25,6 +25,7 @@ import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
 import { createSupabaseCollectionsAdapter } from '../infrastructure/supabase/collections-adapter';
+import { createSupabaseProgressAdapter } from '../infrastructure/supabase/progress-adapter';
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
 import { createSupabaseWishlistAdapter } from '../infrastructure/supabase/wishlist-adapter';
 import { cropSquare, prepareImage } from '../shared/image';
@@ -83,6 +84,7 @@ export function createDependencies(
     catalog: createSupabaseCatalogAdapter(client),
     collections: createSupabaseCollectionsAdapter(client),
     wishlist: createSupabaseWishlistAdapter(client),
+    progress: createSupabaseProgressAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

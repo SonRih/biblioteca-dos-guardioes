@@ -8,6 +8,8 @@ import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
 import { authErrorMessage } from '../auth/messages';
 import { useDependencies } from '../core/dependencies-context';
+import { LevelBadge } from '../progress/components';
+import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
@@ -15,7 +17,9 @@ import { Logo } from '../../shared/ui/Logo';
 export function AppLayout() {
   const { auth } = useDependencies();
   const account = useAccount();
+  const progress = useXpProgress();
   const toast = useToast();
+  useLevelUpNotice();
   const signOut = useMutation({
     mutationFn: () => auth.signOut(),
     onError: (error) => {
@@ -43,6 +47,7 @@ export function AppLayout() {
             <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-3">
+            {progress.data && <LevelBadge progress={progress.data} />}
             {profile && (
               <Link
                 to="/perfil"

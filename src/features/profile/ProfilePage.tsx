@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { Link } from 'react-router';
 
 import { changeAvatar, updateProfile } from '../../application/account/account-use-cases';
 import { profileEditSchema, type ProfileEditValues } from '../../domain/account/schemas';
@@ -17,6 +18,8 @@ import { Avatar } from '../account/components/Avatar';
 import { UsernameField } from '../account/components/UsernameField';
 import { accountErrorMessage, usernameServerError } from '../account/messages';
 import { useDependencies } from '../core/dependencies-context';
+import { LevelSummary } from '../progress/components';
+import { useXpProgress } from '../progress/use-progress';
 import { PublicVisibilityPanel } from './PublicVisibilityPanel';
 
 const BIO_MAX = 500;
@@ -176,6 +179,27 @@ function ProfileForm({ account }: { account: Account }) {
   );
 }
 
+/** Nível e barra no perfil do dono, com o caminho para o histórico. */
+function ProgressCard() {
+  const progress = useXpProgress();
+  if (!progress.data) {
+    return null;
+  }
+  return (
+    <Card aria-labelledby="titulo-progresso" role="region">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 id="titulo-progresso" className="font-display text-xl">
+          Seu progresso
+        </h2>
+        <Link to="/progresso" className="text-sm text-accent hover:underline">
+          Ver histórico de XP
+        </Link>
+      </div>
+      <LevelSummary progress={progress.data} />
+    </Card>
+  );
+}
+
 export function ProfilePage() {
   const account = useAccount();
 
@@ -206,6 +230,7 @@ export function ProfilePage() {
             </div>
             <AvatarSection account={account.data} />
           </Card>
+          <ProgressCard />
           <PublicVisibilityPanel
             username={account.data.profile.username}
             profileVisibility={account.data.settings.profileVisibility}
