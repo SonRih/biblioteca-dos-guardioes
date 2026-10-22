@@ -330,3 +330,62 @@ test('prints da Fase 8 (Gamificação)', async ({ page, browser }, testInfo) => 
   await shot(anonymous, project, '82-perfil-publico-anonimo');
   await visitor.close();
 });
+
+test('prints da Fase 8.5 (Jornada viva)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const demo = await admin.from('profiles').select('id').eq('username', 'guardiao_demo').single();
+
+  // Sessão iniciada pela tela; o início vai 72 min para trás só para o print (service role).
+  await page.goto('/biblioteca');
+  await page.getByRole('button', { name: 'Iniciar sessão de Tom Clancy’s The Division 2' }).click();
+  await expect(page.getByText(/Sessão de Tom Clancy’s The Division 2 iniciada/)).toBeVisible();
+  await admin
+    .from('active_sessions')
+    .update({ started_at: new Date(Date.now() - 72 * 60_000).toISOString() })
+    .eq('user_id', demo.data?.id ?? '');
+  await page.reload();
+  await expect(page.getByRole('complementary', { name: 'Sessão em andamento' })).toBeVisible();
+  await settle(page);
+  await page.screenshot({
+    path: `docs/relatorios/img/84-widget-flutuante-${project}.png`,
+    animations: 'disabled',
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Sessão atual' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Continuar jogando' })).toBeVisible();
+  await shot(page, project, '83-inicio-sessao-atual');
+  // A sessão do print é descartada: o demo continua só com a jornada do dono.
+  await admin
+    .from('active_sessions')
+    .delete()
+    .eq('user_id', demo.data?.id ?? '');
+
+  // Compra de exemplo digitada no print (o demo não tem preços pagos do dono); removida no fim.
+  await page.goto('/biblioteca');
+  await page
+    .getByRole('article', { name: 'Tom Clancy’s The Division 2' })
+    .getByRole('link', { name: 'Tom Clancy’s The Division 2' })
+    .click();
+  const purchases = page.getByRole('region', { name: 'Compras' });
+  await purchases.getByRole('button', { name: 'Registrar compra' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra' });
+  await dialog.getByLabel('Quanto você pagou (R$)').fill('49,90');
+  await dialog.getByLabel('Loja (opcional)').fill('Steam');
+  await dialog.getByRole('button', { name: 'Registrar compra' }).click();
+  await expect(purchases).toContainText(/Você pagou R\$\s49,90/);
+  await shot(page, project, '85-jogo-compras');
+
+  await page.goto('/estatisticas?visao=custo&periodo=vida');
+  await expect(page.getByRole('list', { name: 'Valeram cada centavo' })).toBeVisible();
+  await shot(page, project, '86-estatisticas-custo');
+
+  await admin
+    .from('game_purchases')
+    .delete()
+    .eq('user_id', demo.data?.id ?? '');
+});

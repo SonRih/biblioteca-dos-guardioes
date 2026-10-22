@@ -11,6 +11,7 @@ import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
+import type { PurchasesPort } from '../../domain/ports/purchases-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { TimerPort } from '../../domain/ports/timer-port';
 import type { WishlistPort } from '../../domain/ports/wishlist-port';
@@ -40,6 +41,8 @@ export interface AppDependencies {
   progress: ProgressPort;
   /** Cronômetro de sessão no servidor (Fase 8.5A, ADR-052). */
   timer: TimerPort;
+  /** Compras por cópia e custo por hora, privadas (Fase 8.5C, ADR-053). */
+  purchases: PurchasesPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

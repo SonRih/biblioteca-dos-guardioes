@@ -54,4 +54,23 @@ test('wishlist: IGDB, faixa, selo e Comprei', async ({ page }, testInfo) => {
     await page.goto('/biblioteca');
     await expect(page.getByRole('article', { name: title })).toBeVisible();
   });
+
+  // Fase 8.5C (ADR-053): "Comprei" com preço vira a compra da cópia.
+  await test.step('a página do jogo mostra o custo por hora', async () => {
+    await page.getByRole('article', { name: title }).getByRole('link', { name: title }).click();
+    const purchases = page.getByRole('region', { name: 'Compras' });
+    await expect(purchases).toContainText(/Você pagou R\$\s17,50/);
+    await expect(purchases).toContainText('pouco tempo jogado');
+    await page.getByRole('button', { name: 'Registrar sessão' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Registrar sessão' });
+    await dialog.getByRole('textbox', { name: 'Horas' }).fill('2');
+    await dialog.getByRole('button', { name: 'Registrar' }).click();
+    await expect(purchases).toContainText(/Você pagou R\$\s17,50 · 2 h · R\$\s8,75\/h/);
+  });
+
+  await test.step('as Estatísticas mostram o ranking', async () => {
+    await page.goto('/estatisticas?visao=custo&periodo=vida');
+    await expect(page.getByRole('list', { name: 'Valeram cada centavo' })).toContainText(title);
+    await expect(page.getByLabel('Gasto e custo por hora')).toContainText(/R\$\s8,75\/h/);
+  });
 });

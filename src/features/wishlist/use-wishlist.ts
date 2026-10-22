@@ -36,6 +36,8 @@ function useInvalidate() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: wishlistKey(userId) }),
       queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
+      // "Comprei" com preço cria a compra (ADR-053).
+      queryClient.invalidateQueries({ queryKey: ['purchases', userId] }),
     ]);
 }
 

@@ -22,6 +22,7 @@ import { GameCard, GameRow } from './components/GameCard';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
+import { usePricedGameIds } from '../purchases/use-purchases';
 import { useCollections } from '../collections/use-collections';
 
 const SORT_LABELS: Record<LibrarySort, string> = {
@@ -89,12 +90,16 @@ export function LibraryPage() {
     const chosen = (collections.data ?? []).find((item) => item.id === filters.lista);
     return chosen ? new Set(chosen.userGameIds) : undefined;
   }, [collections.data, filters.lista]);
+  const priced = usePricedGameIds(Boolean(filters.preco)).data;
   const scoped = useMemo(
-    () => applyNonStatusFilters(items, filters, members),
-    [items, filters, members],
+    () => applyNonStatusFilters(items, filters, members, priced),
+    [items, filters, members, priced],
   );
   const counts = useMemo(() => countByStatus(scoped), [scoped]);
-  const visible = useMemo(() => filterAndSort(items, filters, members), [items, filters, members]);
+  const visible = useMemo(
+    () => filterAndSort(items, filters, members, priced),
+    [items, filters, members, priced],
+  );
   const platformNames = useMemo(
     () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
     [platforms.data],
@@ -264,6 +269,17 @@ export function LibraryPage() {
                   }}
                 />
                 Só favoritos
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-accent"
+                  checked={Boolean(filters.preco)}
+                  onChange={(event) => {
+                    setFilter('preco', event.target.checked ? 'sem' : undefined);
+                  }}
+                />
+                Sem preço informado
               </label>
               {hasFilters && (
                 <Button
