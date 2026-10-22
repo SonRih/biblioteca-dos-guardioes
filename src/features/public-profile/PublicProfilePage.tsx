@@ -11,6 +11,7 @@ import { AvatarImage } from '../account/components/AvatarImage';
 import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
 import { SiteLayout } from '../landing/SiteLayout';
+import { PublicHallSection } from './PublicHallSection';
 import { PublicStatsSection } from './PublicStatsSection';
 import { PublicWishlistSection } from './PublicWishlistSection';
 
@@ -160,6 +161,7 @@ export function PublicProfilePage() {
             <PublicStatsSection userId={profile.data.id} viewer={viewer}>
               {(hasStats) => profile.data?.bio.visible && <FutureSections withStats={hasStats} />}
             </PublicStatsSection>
+            <PublicHallSection userId={profile.data.id} viewer={viewer} />
             <PublicWishlistSection userId={profile.data.id} viewer={viewer} />
           </>
         )}

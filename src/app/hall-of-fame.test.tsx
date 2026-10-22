@@ -210,14 +210,13 @@ describe('Hall da Fama', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Alan Wake' })).toBeVisible();
     const timeline = await screen.findByRole('list', { name: 'Linha do tempo das conclusões' });
-    const [first, replay] = within(timeline).getAllByRole('article');
-    expect(within(first!).getByRole('heading', { name: '1ª conclusão' })).toBeVisible();
-    expect(within(first!).getByText('Bruno')).toBeInTheDocument();
-    expect(within(first!).getByText('12 h')).toBeInTheDocument();
-    expect(within(first!).queryByRole('img')).not.toBeInTheDocument();
-    expect(within(replay!).getByRole('heading', { name: '2ª — replay' })).toBeVisible();
-    expect(within(replay!).getByText('Co-op online')).toBeInTheDocument();
-    expect(within(replay!).getByRole('img', { name: 'O farol' })).toBeVisible();
+    const first = within(timeline).getByRole('article', { name: '1ª conclusão' });
+    expect(within(first).getByText('Bruno')).toBeInTheDocument();
+    expect(within(first).getByText('12 h')).toBeInTheDocument();
+    expect(within(first).queryByRole('img')).not.toBeInTheDocument();
+    const replay = within(timeline).getByRole('article', { name: '2ª — replay' });
+    expect(within(replay).getByText('Co-op online')).toBeInTheDocument();
+    expect(within(replay).getByRole('img', { name: 'O farol' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Editar na página do jogo' })).toHaveAttribute(
       'href',
       '/biblioteca/jogo/ug-alan?aba=conclusoes',

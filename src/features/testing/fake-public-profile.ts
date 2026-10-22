@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import type { HallGame } from '../../domain/journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile } from '../../domain/profile/types';
 import type {
   PublicProfilePort,
@@ -15,6 +16,7 @@ export function createFakePublicProfiles(
   results: Partial<Record<ProfileViewer, Record<string, PublicProfile | null>>> = {},
   stats: Partial<Record<ProfileViewer, Record<string, PublicStats | null>>> = {},
   wishlists: Partial<Record<ProfileViewer, Record<string, PublicWishlistGame[]>>> = {},
+  halls: Partial<Record<ProfileViewer, Record<string, HallGame[]>>> = {},
 ) {
   const port = {
     getProfile: vi.fn((username: string, viewer: ProfileViewer) =>
@@ -23,6 +25,9 @@ export function createFakePublicProfiles(
     getAvatarUrl: vi.fn((path: string) => Promise.resolve(`https://storage.teste/${path}`)),
     getWishlist: vi.fn((userId: string, viewer: ProfileViewer) =>
       Promise.resolve(wishlists[viewer]?.[userId] ?? []),
+    ),
+    getHall: vi.fn((userId: string, viewer: ProfileViewer) =>
+      Promise.resolve(halls[viewer]?.[userId] ?? []),
     ),
     getStats: vi.fn((userId: string, _year: number, viewer: ProfileViewer) =>
       Promise.resolve(stats[viewer]?.[userId] ?? null),

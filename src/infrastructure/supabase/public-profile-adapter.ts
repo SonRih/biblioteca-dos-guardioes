@@ -1,3 +1,4 @@
+import type { HallGame } from '../../domain/journey/hall-of-fame';
 import type { ProfileViewer } from '../../domain/profile/types';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import { LibraryFailure } from '../../domain/library/types';
@@ -5,6 +6,8 @@ import type { AppSupabaseClient } from './client';
 import { createSupabaseStatsAdapter } from './stats-adapter';
 
 const AVATAR_URL_TTL_SECONDS = 60 * 60;
+/** Conclusões lidas para o Hall público: folga para uma vida de jogos. */
+const HALL_LIMIT = 2000;
 
 /**
  * `session`: cliente do app (o que o usuário logado pode ver).
@@ -81,6 +84,45 @@ export function createSupabasePublicProfileAdapter(
           precision: row.game.first_release_precision,
         },
       }));
+    },
+
+    async getHall(userId, viewer) {
+      // Só o que a RLS libera; colunas além de data, tipo e modo não são pedidas.
+      const { data, error } = await clientFor(viewer)
+        .from('game_completions')
+        .select(
+          'id, user_game_id, completed_on, date_precision, kind, mode, created_at, user_game:user_games!inner(game:games!inner(title, cover_url))',
+        )
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .order('completed_on', { ascending: false, nullsFirst: false })
+        .limit(HALL_LIMIT);
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      const games = new Map<string, HallGame>();
+      for (const row of data) {
+        const game = games.get(row.user_game_id) ?? {
+          userGameId: row.user_game_id,
+          title: row.user_game.game.title,
+          coverUrl: row.user_game.game.cover_url,
+          rating: null,
+          completions: [],
+          highlight: null,
+        };
+        game.completions.push({
+          id: row.id,
+          completedOn: { date: row.completed_on, precision: row.date_precision },
+          kind: row.kind,
+          mode: row.mode,
+          platformId: null,
+          durationSeconds: null,
+          rating: null,
+          createdAt: row.created_at,
+        });
+        games.set(row.user_game_id, game);
+      }
+      return [...games.values()];
     },
 
     async getStats(userId, year, viewer) {
