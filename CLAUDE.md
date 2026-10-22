@@ -19,7 +19,7 @@ Antes de alterar arquitetura, banco, autenticação, regras ou contratos importa
 7. `docs/06-REGRAS-DE-NEGOCIO.md`;
 8. o documento específico da funcionalidade (07–12, `18-ANALISE-DE-DADOS.md`);
 9. `docs/13-ROADMAP.md` (fase atual e escopo);
-10. `15-CONTEXTO-HISTORICO.md`, `16-REFERENCIA-GAMERCLUBE.md` e `17-DIRETRIZES-DO-PRODUTO.md` — histórico, referência externa e diretrizes do dono do produto. O doc 17 prevalece sobre referências externas.
+10. `15-CONTEXTO-HISTORICO.md`, `16-REFERENCIA-GAMERCLUBE.md`, `20-REFERENCIA-CHRONO.md` e `17-DIRETRIZES-DO-PRODUTO.md` — histórico, referências externas e diretrizes do dono do produto. O doc 17 prevalece sobre referências externas.
 
 Se surgir uma decisão que não está documentada, não invente uma solução estrutural silenciosamente. Explique-a e registre uma ADR quando aprovada.
 

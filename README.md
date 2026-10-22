@@ -59,6 +59,7 @@ pnpm dev                                  # http://127.0.0.1:3000
 - `docs/adr/` — uma ADR por arquivo.
 - `docs/15-CONTEXTO-HISTORICO.md` — histórico do projeto (contexto, não especificação).
 - `docs/16-REFERENCIA-GAMERCLUBE.md` — referência externa (inspiração, não requisito).
+- `docs/20-REFERENCIA-CHRONO.md` — referência externa: app Chrono (ideias e destino de cada uma).
 - `docs/17-DIRETRIZES-DO-PRODUTO.md` — diretrizes do dono do produto.
 - `docs/18-ANALISE-DE-DADOS.md` — estatísticas, regras de correção, RPCs e estratégia de custo.
 - `docs/PROMPT-*.md` — prompts históricos das etapas de definição e aprovação.
