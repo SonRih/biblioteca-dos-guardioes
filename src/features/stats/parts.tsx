@@ -1,0 +1,77 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+import { Button } from '../../shared/ui/Button';
+import { Skeleton } from '../../shared/ui/Skeleton';
+
+/** Carregando / erro / conteúdo de uma consulta de estatística. */
+export function QueryBlock<T>({
+  query,
+  label,
+  children,
+  className = 'h-56',
+}: {
+  query: UseQueryResult<T>;
+  label: string;
+  children: (data: T) => ReactNode;
+  className?: string;
+}) {
+  if (query.isPending) {
+    return (
+      <div aria-busy="true" aria-label={`Carregando ${label}`}>
+        <Skeleton className={className} />
+      </div>
+    );
+  }
+  if (query.isError) {
+    return (
+      <div className="flex flex-col items-start gap-2 rounded-xl border border-border bg-surface p-4 text-sm">
+        <p>Não foi possível carregar {label}.</p>
+        <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
+          Tentar de novo
+        </Button>
+      </div>
+    );
+  }
+  return <>{children(query.data)}</>;
+}
+
+export interface StatItem {
+  label: string;
+  value: string;
+  /** Linha extra: detalhe ou diferença para o período anterior. */
+  hint?: string | null;
+}
+
+/**
+ * Números principais como frases curtas numa lista de definição: valor
+ * grande, rótulo pessoal e, no comparativo, a diferença por extenso.
+ */
+export function StatList({ items, label }: { items: StatItem[]; label: string }) {
+  return (
+    <dl
+      aria-label={label}
+      className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3 lg:grid-cols-4"
+    >
+      {items.map((item) => (
+        <div key={item.label} className="flex flex-col-reverse gap-0.5">
+          <dt className="text-sm text-muted">
+            {item.label}
+            {item.hint && <span className="block text-xs">{item.hint}</span>}
+          </dt>
+          <dd className="font-display text-2xl tabular-nums text-text">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Título de grupo dentro de uma visão. */
+export function ViewSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-xl">{title}</h2>
+      {children}
+    </section>
+  );
+}

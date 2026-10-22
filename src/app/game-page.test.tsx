@@ -297,6 +297,34 @@ describe('página do jogo: navegação', () => {
     });
   });
 
+  it('sem tempo de jogo, mostra a duração das conclusões à parte, sem somar', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const library = createFakeLibrary([], [{ ...JC3, playtimeSeconds: 0, completionCount: 2 }]);
+    const journey = createFakeJourney({
+      'ug-jc3': {
+        completions: [
+          completion({ id: 'c-1', durationSeconds: 14 * 3600 }),
+          completion({ id: 'c-2', durationSeconds: 11 * 3600 }),
+        ],
+      },
+    });
+    renderApp(
+      '/biblioteca/jogo/ug-jc3',
+      createFakeDependencies(
+        auth,
+        {},
+        {
+          library: library.library,
+          game: createFakeGame({ 'ug-jc3': JC3_DETAIL }).game,
+          journey: journey.journey,
+        },
+      ),
+    );
+    expect(
+      await screen.findByText(/Sem tempo de jogo declarado · 25 h nas conclusões · 2 conclusões/),
+    ).toBeVisible();
+  });
+
   it('jogo que não está na biblioteca', async () => {
     setup('/biblioteca/jogo/outro');
     expect(await screen.findByText('Este jogo não está na sua biblioteca')).toBeInTheDocument();

@@ -1,0 +1,109 @@
+import { Link, useSearchParams } from 'react-router';
+
+import { bucketFor, bucketsFor } from '../../domain/stats/filters';
+import type { PlaytimeStats } from '../../domain/stats/types';
+import { cn } from '../../shared/cn';
+import { periodLabel } from './format';
+import { StatsFiltersBar } from './StatsFiltersBar';
+import { useStatsFilters } from './use-stats';
+import { BacklogView } from './views/BacklogView';
+import { CompletionsView } from './views/CompletionsView';
+import { DimensionsView } from './views/DimensionsView';
+import { MilestonesView } from './views/MilestonesView';
+import { PanoramaView } from './views/PanoramaView';
+import { TimeView } from './views/TimeView';
+
+const STATS_VIEWS = [
+  { id: 'panorama', label: 'Panorama' },
+  { id: 'tempo', label: 'Tempo' },
+  { id: 'conclusoes', label: 'Conclusões' },
+  { id: 'generos', label: 'Gêneros e plataformas' },
+  { id: 'backlog', label: 'Backlog e pausas' },
+  { id: 'marcos', label: 'Marcos' },
+] as const;
+type ViewId = (typeof STATS_VIEWS)[number]['id'];
+
+const isView = (value: string | null): value is ViewId =>
+  STATS_VIEWS.some((view) => view.id === value);
+
+/**
+ * Estatísticas (Fase 6B, doc 18 §3): análise rica com filtros globais na URL.
+ * Cada visão carrega só as próprias RPCs; a visão e o agrupamento também ficam
+ * na URL, para o link reabrir exatamente o que se via.
+ */
+export function StatsPage() {
+  const [params] = useSearchParams();
+  const { filters, query, setFilters, today, compare } = useStatsFilters();
+  const visao = params.get('visao');
+  const view: ViewId = isView(visao) ? visao : 'panorama';
+  const buckets = bucketsFor(query.period);
+  const fallback = bucketFor(query.period);
+  const bucket: PlaytimeStats['bucket'] =
+    filters.agrupar && buckets.includes(filters.agrupar)
+      ? filters.agrupar
+      : buckets.includes(fallback)
+        ? fallback
+        : (buckets[0] ?? 'month');
+
+  const viewLink = (id: ViewId) => {
+    const next = new URLSearchParams(params);
+    if (id === 'panorama') {
+      next.delete('visao');
+    } else {
+      next.set('visao', id);
+    }
+    const search = next.toString();
+    return search ? `?${search}` : '?';
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-display text-3xl">Estatísticas</h1>
+        <p className="text-muted">
+          Sua jornada {periodLabel(query.period)}: quanto, como e com quem você jogou.{' '}
+          <Link
+            to={`/estatisticas/ano/${today.slice(0, 4)}`}
+            className="text-accent hover:text-accent-hover"
+          >
+            Ver o resumo de {today.slice(0, 4)}
+          </Link>
+        </p>
+      </header>
+      <StatsFiltersBar filters={filters} today={today} onChange={setFilters} />
+      <nav aria-label="Visões" className="-mx-1 flex gap-1 overflow-x-auto border-b border-border">
+        {STATS_VIEWS.map((item) => (
+          <Link
+            key={item.id}
+            to={viewLink(item.id)}
+            replace
+            aria-current={item.id === view ? 'page' : undefined}
+            className={cn(
+              'shrink-0 border-b-2 px-3 py-2 text-sm',
+              item.id === view
+                ? 'border-accent text-text'
+                : 'border-transparent text-muted hover:text-text',
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      {view === 'panorama' && <PanoramaView query={query} compare={compare} />}
+      {view === 'tempo' && (
+        <TimeView
+          query={query}
+          compare={compare}
+          bucket={bucket}
+          onBucket={(value) => {
+            setFilters({ agrupar: value });
+          }}
+        />
+      )}
+      {view === 'conclusoes' && <CompletionsView query={query} compare={compare} />}
+      {view === 'generos' && <DimensionsView query={query} />}
+      {view === 'backlog' && <BacklogView query={query} today={today} />}
+      {view === 'marcos' && <MilestonesView />}
+    </div>
+  );
+}

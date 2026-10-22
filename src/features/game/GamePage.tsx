@@ -16,6 +16,7 @@ import { CapturesTab } from '../journey/components/CapturesTab';
 import { CompletionsTab } from '../journey/components/CompletionsTab';
 import { JourneyTab } from '../journey/components/JourneyTab';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
+import { useJourney } from '../journey/use-journey';
 import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
 import { MergeSection } from './components/MergeSection';
 import {
@@ -32,6 +33,12 @@ function GameHeader({ item }: { item: LibraryItem }) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const favorite = useToggleFavorite();
+  // Duração de conclusão não é tempo de jogo (ADR-016, ADR-045): informada à parte, nunca somada.
+  const journey = useJourney(item.userGameId);
+  const completionSeconds = (journey.data?.completions ?? []).reduce(
+    (sum, completion) => sum + (completion.durationSeconds ?? 0),
+    0,
+  );
   const year = item.firstRelease.date?.slice(0, 4);
   return (
     <header className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface">
@@ -65,7 +72,9 @@ function GameHeader({ item }: { item: LibraryItem }) {
           <p className="text-sm text-muted">
             {item.playtimeSeconds > 0
               ? `${formatDuration(item.playtimeSeconds)} jogadas`
-              : 'Sem tempo registrado'}
+              : completionSeconds > 0
+                ? `Sem tempo de jogo declarado · ${formatDuration(completionSeconds)} nas conclusões`
+                : 'Sem tempo registrado'}
             {item.completionCount > 0 &&
               ` · ${item.completionCount === 1 ? '1 conclusão' : `${String(item.completionCount)} conclusões`}`}
             {item.progressPercent !== null && ` · ${String(item.progressPercent)}% de progresso`}

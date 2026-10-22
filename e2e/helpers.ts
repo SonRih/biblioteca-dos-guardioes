@@ -166,3 +166,75 @@ export async function seedCatalogGame(title: string): Promise<void> {
     throw new Error('falha ao criar o jogo do catálogo');
   }
 }
+
+/** UUID v7 (as tabelas da jornada exigem). */
+function uuidv7(): string {
+  const hex = Date.now().toString(16).padStart(12, '0') + randomUUID().replace(/-/g, '').slice(12);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7${hex.slice(13, 16)}-${((parseInt(hex.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${hex.slice(18, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Estatísticas (Fase 6): dois jogos com sessões de ontem, um na Steam (2 h) e
+ * outro no PlayStation (1 h), para o filtro de plataforma mudar os números.
+ */
+export async function seedStatsUser(username: string): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const must = <T>(result: { data: T; error: unknown }, what: string): NonNullable<T> => {
+    if (result.error || result.data === null || result.data === undefined) {
+      throw new Error(`falha: ${what} (${JSON.stringify(result.error)})`);
+    }
+    return result.data;
+  };
+  const profile = must(
+    await admin.from('profiles').select('id').eq('username', username).single(),
+    'perfil',
+  );
+  const platforms = new Map(
+    must(await admin.from('platforms').select('id, slug'), 'plataformas').map((p) => [
+      p.slug,
+      p.id,
+    ]),
+  );
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  for (const [title, slug, hours] of [
+    ['Ilha das Horas', 'steam', 2],
+    ['Torre do Console', 'playstation', 1],
+  ] as const) {
+    const game = must(
+      await admin.from('games').insert({ title, owner_user_id: profile.id }).select('id').single(),
+      'jogo',
+    );
+    const userGameId = uuidv7();
+    must(
+      await admin
+        .from('user_games')
+        .insert({
+          id: userGameId,
+          user_id: profile.id,
+          game_id: game.id,
+          status: 'PLAYING',
+          visibility: 'PRIVATE',
+        })
+        .select('id')
+        .single(),
+      'biblioteca',
+    );
+    must(
+      await admin
+        .from('game_sessions')
+        .insert({
+          id: uuidv7(),
+          user_id: profile.id,
+          user_game_id: userGameId,
+          local_date: yesterday,
+          tz: 'America/Sao_Paulo',
+          duration_seconds: hours * 3600,
+          platform_id: platforms.get(slug) ?? null,
+        })
+        .select('id')
+        .single(),
+      'sessão',
+    );
+  }
+}
