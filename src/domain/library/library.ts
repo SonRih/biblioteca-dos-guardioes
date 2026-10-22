@@ -126,3 +126,31 @@ export function nextSecondarySlot(items: LibraryItem[]): number {
   const taken = new Set(items.map((item) => item.featuredSlot));
   return [2, 3, 4].find((slot) => !taken.has(slot)) ?? 4;
 }
+
+/** Data local (YYYY-MM-DD) de um instante, para comparar com `lastSessionOn`. */
+const dayOf = (iso: string) => iso.slice(0, 10);
+
+/**
+ * "Continuar jogando" (Fase 8.5B): os jogos `PLAYING`, do mais recente para o
+ * mais antigo pela última sessão; sem sessão, pela última mudança de status.
+ * Empate: o status mudado por último primeiro, depois o título.
+ */
+export function continuePlaying(items: LibraryItem[]): LibraryItem[] {
+  const key = (item: LibraryItem) => item.lastSessionOn ?? dayOf(item.statusChangedAt);
+  return items
+    .filter((item) => item.status === 'PLAYING')
+    .sort(
+      (a, b) =>
+        key(b).localeCompare(key(a)) ||
+        b.statusChangedAt.localeCompare(a.statusChangedAt) ||
+        a.title.localeCompare(b.title, 'pt-BR'),
+    );
+}
+
+/** Sugestões para o próximo jogo quando nada está em andamento: o backlog, os mais antigos primeiro. */
+export function backlogSuggestions(items: LibraryItem[], limit = 3): LibraryItem[] {
+  return items
+    .filter((item) => item.status === 'BACKLOG')
+    .sort((a, b) => a.statusChangedAt.localeCompare(b.statusChangedAt))
+    .slice(0, limit);
+}
