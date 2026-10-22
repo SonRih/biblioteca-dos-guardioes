@@ -8,7 +8,7 @@
 |---|---|---|
 | 8.5A — cronômetro de sessão | [#40](https://github.com/SonRih/biblioteca-dos-guardioes/pull/40) | verde (4 jobs, E2E incluído) |
 | 8.5B — Continuar jogando | [#41](https://github.com/SonRih/biblioteca-dos-guardioes/pull/41) | verde (4 jobs, E2E incluído) |
-| 8.5C — compras e custo por hora, e este relatório | [#42](https://github.com/SonRih/biblioteca-dos-guardioes/pull/42) | ver o PR |
+| 8.5C — compras e custo por hora, e este relatório | [#42](https://github.com/SonRih/biblioteca-dos-guardioes/pull/42) | verde (4 jobs, E2E da wishlist com custo por hora incluído) |
 
 ## Telas
 
@@ -74,7 +74,7 @@ Os prints 79 a 82 da Fase 8 foram refeitos: no mobile, o selo de nível passou a
 | pgTAP | 35 arquivos, 957 testes, verde | `230_cronometro` (22): só uma ativa, duração no servidor, `stop` idempotente, cancelar não registra, B e anônimo sem acesso, XP pelo ledger, status inalterado, curta e longa. `240_compras` (26): grátis, menos de 1 h, várias lojas, período parcial, outra moeda, lixeira, IDOR, privacidade com o jogo público, "Comprei" cria a compra e migração idempotente. Grants (`002`) e registro de dados pessoais atualizados |
 | Checagem de ordem das migrations | verde | as duas migrations da fase depois de `20261027150000` |
 | Vitest | 47 arquivos, 443 testes, verde | relógio por `started_at`, cartão e widget, sugestão de "Jogando", conflito, sessão longa, Continuar jogando e estados vazios, R$/h, compra, filtro "Sem preço", visão de custo |
-| Playwright | desktop e mobile | cronômetro: iniciar → recarregar → o tempo continua → encerrar → histórico → XP (local, verde); wishlist: "Comprei" com preço → R$/h na página do jogo → ranking nas Estatísticas (no CI, que tem o IGDB simulado) |
+| Playwright | desktop e mobile | cronômetro: iniciar → recarregar → o tempo continua → encerrar → histórico → XP (local, verde); wishlist: "Comprei" com preço → R$/h na página do jogo → ranking nas Estatísticas (no CI, que tem o IGDB simulado; verde) |
 
 ## Migrations
 
