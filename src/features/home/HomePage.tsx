@@ -9,6 +9,7 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { HallCard } from '../hall/HallCard';
 import { Chronicle } from './Chronicle';
+import { ContinuePlaying } from './ContinuePlaying';
 import { CurrentSessionCard } from '../timer/components';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { useHallOfFame } from '../journey/use-journey';
@@ -209,7 +210,7 @@ function RecentCompletions() {
   );
 }
 
-/** Início (doc 03, doc 18 §2): crônica, missão atual e últimos zerados. */
+/** Início (doc 03, doc 18 §2): sessão atual, crônica, missão atual, continuar jogando e últimos zerados. */
 export function HomePage() {
   return (
     <div className="flex flex-col gap-10">
@@ -227,6 +228,7 @@ export function HomePage() {
         </div>
         <MissionBlock />
       </section>
+      <ContinuePlaying />
       <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="titulo-zerados" className="font-display text-2xl">
