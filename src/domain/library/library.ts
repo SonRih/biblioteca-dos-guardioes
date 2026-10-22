@@ -52,6 +52,8 @@ export const libraryFiltersSchema = z.object({
   genero: z.string().max(64).optional().catch(undefined),
   modo: z.enum(TRACKING_MODES).optional().catch(undefined),
   favoritos: z.literal('1').optional().catch(undefined),
+  /** Id de uma lista pessoal (Fase 7A). */
+  lista: z.string().max(64).optional().catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
   ordem: z.enum(LIBRARY_SORTS).default('adicionado').catch('adicionado'),
   ver: z.enum(['grade', 'lista']).default('grade').catch('grade'),
@@ -71,9 +73,11 @@ function normalize(value: string): string {
 }
 
 /** Filtros que não são status (os contadores por status usam estes). */
+/** `members`: jogos da lista escolhida em `lista` (sem ela carregada, nada passa). */
 export function applyNonStatusFilters(
   items: LibraryItem[],
   filters: LibraryFilters,
+  members?: ReadonlySet<string>,
 ): LibraryItem[] {
   const query = filters.q ? normalize(filters.q) : '';
   return items.filter(
@@ -82,6 +86,7 @@ export function applyNonStatusFilters(
       (!filters.genero || item.genreIds.includes(filters.genero)) &&
       (!filters.modo || item.trackingMode === filters.modo) &&
       (!filters.favoritos || item.favorite) &&
+      (!filters.lista || (members?.has(item.userGameId) ?? false)) &&
       (!query || normalize(item.title).includes(query)),
   );
 }
@@ -95,8 +100,12 @@ const COMPARATORS: Record<LibrarySort, (a: LibraryItem, b: LibraryItem) => numbe
   nota: (a, b) => (b.rating ?? -1) - (a.rating ?? -1),
 };
 
-export function filterAndSort(items: LibraryItem[], filters: LibraryFilters): LibraryItem[] {
-  return applyNonStatusFilters(items, filters)
+export function filterAndSort(
+  items: LibraryItem[],
+  filters: LibraryFilters,
+  members?: ReadonlySet<string>,
+): LibraryItem[] {
+  return applyNonStatusFilters(items, filters, members)
     .filter((item) => !filters.status || item.status === filters.status)
     .sort((a, b) => COMPARATORS[filters.ordem](a, b) || a.title.localeCompare(b.title, 'pt-BR'));
 }
