@@ -125,9 +125,15 @@ Testes dourados (doc 18 §8) → RPCs e `v_journey_events` → Início em estilo
 
 Relatório: `docs/relatorios/FASE-6.md`. **Pendências levadas adiante:** primeiro deploy com as quatro migrations da fase (dono); data declarada na inclusão na biblioteca; separar o vendor do pacote inicial; compartilhamento do resumo do ano (futuro, opt-in).
 
-## Fase 7 — Coleção
+## Fase 7 — Coleção ✅ concluída (2026-10-26, CI verde)
 
 Coleções/listas pessoais, wishlist com preços manuais (ADR-034), Hall da Fama completo.
+
+- **7A — listas pessoais** ([#32](https://github.com/SonRih/biblioteca-dos-guardioes/pull/32)): `collections`/`collection_games` com RLS, ordem manual e lixeira (ADR-047); filtro Lista; demo fiel ao dono, eixos inteiros e vendor separado.
+- **7B — wishlist** ([#33](https://github.com/SonRih/biblioteca-dos-guardioes/pull/33)): `wishlist_items` com faixa aceita, menor histórico e preço atual manuais, selo "Na sua faixa!", próximos lançamentos, "Comprei" idempotente e seção pública sem preços (ADR-048).
+- **7C — Hall da Fama completo** ([#34](https://github.com/SonRih/biblioteca-dos-guardioes/pull/34)): detalhe com linha do tempo, ordenações, tipo e agrupamento na URL, estante por ano pela série anual (com co-op) e Hall no perfil público pela RLS das conclusões (ADR-049).
+
+Relatório: `docs/relatorios/FASE-7.md`. **Pendências levadas adiante:** primeiro deploy com as três migrations da fase (dono); paginação do Hall se as medições pedirem; "ver tudo" do Hall público com a seção Biblioteca (Fase 9).
 
 ## Fase 8 — Gamificação
 
