@@ -77,6 +77,8 @@ select set_eq(
     -- recompensas e vitrine (Fase 8C, ADR-054): catálogo público; vitrine pela RLS
     'rewards|anon|SELECT', 'rewards|authenticated|SELECT', 'user_rewards|authenticated|SELECT',
     'profile_showcase|anon|SELECT', 'profile_showcase|authenticated|SELECT',
+    -- cronômetro (Fase 8.5A, ADR-052): só o dono lê; escrita só por RPC
+    'active_sessions|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).

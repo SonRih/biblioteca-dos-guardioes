@@ -30,6 +30,56 @@ export type Database = {
           },
         ];
       };
+      active_sessions: {
+        Row: {
+          created_at: string;
+          id: string;
+          platform_id: string | null;
+          started_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id: string;
+          platform_id?: string | null;
+          started_at?: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          platform_id?: string | null;
+          started_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'active_sessions_platform_id_fkey';
+            columns: ['platform_id'];
+            isOneToOne: false;
+            referencedRelation: 'platforms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'active_sessions_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'active_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       captures: {
         Row: {
           caption: string | null;
@@ -2325,6 +2375,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_session: { Args: Record<PropertyKey, never>; Returns: boolean };
       catalog_cache_get: { Args: { p_key: string }; Returns: Json };
       catalog_cache_put: {
         Args: { p_key: string; p_payload: Json; p_ttl_seconds: number };
@@ -2500,6 +2551,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      current_session: { Args: Record<PropertyKey, never>; Returns: Json };
       equip_reward: {
         Args: { p_reward_id?: string; p_type: Database['public']['Enums']['reward_type'] };
         Returns: undefined;
@@ -2795,6 +2847,23 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      start_session: {
+        Args: { p_platform_id?: string; p_session_id: string; p_user_game_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          platform_id: string | null;
+          started_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'active_sessions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       stats_backlog: {
         Args: {
           p_from?: string;
@@ -2877,6 +2946,32 @@ export type Database = {
           p_user_id?: string;
         };
         Returns: Json;
+      };
+      stop_session: {
+        Args: {
+          p_confirm_long?: boolean;
+          p_duration_seconds?: number;
+          p_note?: string;
+          p_session_id: string;
+        };
+        Returns: Json;
+      };
+      switch_session_game: {
+        Args: { p_user_game_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          platform_id: string | null;
+          started_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'active_sessions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       trash_collection: { Args: { p_collection_id: string }; Returns: string };
       trash_item: {
