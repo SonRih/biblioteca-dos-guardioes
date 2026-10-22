@@ -541,9 +541,10 @@ Escrita apenas por funções do servidor; cliente só lê.
 | Tabela | Colunas principais | FKs / regras |
 |---|---|---|
 | `xp_rules` | `rule_key` PK, `amount` > 0, `daily_cap` NULL, `uniqueness` (`PER_SOURCE`/`PER_USER`/`NONE`), `active`, `version`, `description` | nunca apagada; desativada |
-| `xp_events` [E] | `rule_key`, `source_type`, `source_id`, `amount` (negativo em compensação), `voids_event_id` NULL | `rule_key` → `xp_rules` **RESTRICT**; `voids_event_id` → `xp_events` **RESTRICT**; `UNIQUE(user_id, rule_key, source_id) WHERE amount > 0` |
+| `xp_events` [E] | `rule_key`, `source_type`, `source_id`, `amount` (negativo em compensação), `voids_event_id` NULL, `local_date` (data local de registro, base do teto) | `rule_key` → `xp_rules` **RESTRICT**; `voids_event_id` → `xp_events` **NO ACTION** (ADR-050 §4); `UNIQUE(user_id, rule_key, source_id) WHERE amount > 0 AND voids_event_id IS NULL`; `UNIQUE(voids_event_id)` |
 | `levels` | `level` PK, `xp_required` UNIQUE | |
 | `user_levels` | `user_id` PK, `total_xp`, `level`, `updated_at` | → `profiles` **CASCADE**; cache reconstruível |
+| `user_level_ups` [E] | `level`, `xp_event_id`, `created_at` | → `profiles` **CASCADE**; `xp_event_id` → `xp_events` **CASCADE**; `UNIQUE(user_id, level)`: a primeira vez em cada nível (ADR-050 §5) |
 | `platform_achievements` | `id`, `key` UNIQUE, `category`, `name`, `description`, `icon`, `criteria_key`, `active` | |
 | `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
 | `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |
@@ -552,6 +553,14 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 
 `profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`.
+
+**Fase 8A — XP (ADR-050):**
+
+- Regras, tetos e curva (`xp_required(L) = 10 × (L² − 1)`, níveis 1–100) na ADR-050.
+- Crédito só por `private.grant_xp(user_id, rule_key, source_type, source_id, at)`, chamada por triggers `AFTER INSERT` em `user_games`, `user_game_status_events`, `game_sessions`, `game_completions`, `game_moments`, `captures` e `collections`. Só `origin = MANUAL` (e sessão `source = MANUAL`, ≥ 15 min) credita; UPDATE nunca credita.
+- Lixeira: `AFTER UPDATE OF deleted_at` nas mesmas fontes grava compensação (`private.void_xp`) ou restauração (`private.restore_xp`). O expurgo físico não mexe no ledger.
+- `private.rebuild_xp(user_id)` (só `service_role`/migration) reprocessa as fontes pela ordem de `created_at`, sob a flag local `app.xp_rebuild`.
+- RPCs `xp_progress()` e `xp_history(limit ≤ 200, before)` (invoker, só `authenticated`). `xp_rules` e `levels` são legíveis por autenticados; `xp_events`, `user_levels` e `user_level_ups`, só pelo dono.
 
 ---
 

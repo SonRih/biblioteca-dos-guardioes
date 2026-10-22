@@ -102,15 +102,23 @@ Três formas de evento no ledger:
 | 50 | 24 990 | 1 010 |
 | 100 | 99 990 | — |
 
-Simulação com os dados locais está no item 8.
+A simulação com os dados locais está no item 8.
 
 ### 8. Simulação
 
-Pelo `rebuild_xp` com os dados do seed e da carga (a tabela é preenchida no fim da etapa, com os números medidos):
+Medido no Supabase local em 2026-10-22, pelos triggers ao vivo (iguais ao `rebuild_xp`). O cenário "registrado ao jogar" recalcula com os mesmos tetos, usando a data do fato como data de registro.
 
-| Cenário | XP | Nível |
-|---|---|---|
-| _preenchido com a medição_ | | |
+| Cenário | Biblioteca | XP | Nível |
+|---|---|---|---|
+| Demo (`pnpm seed:demo`), tudo cadastrado num dia | 17 jogos, 6 começados, 307 sessões, 5 conclusões, 6 momentos, 5 capturas, 3 listas | 1 045 | **10** |
+| Demo, registrado ao jogar (312 dias com atividade) | a mesma | 5 755 | 24 |
+| Carga (`pnpm stats:load`), tudo num dia | 400 jogos, 8 000 sessões, 600 conclusões, 400 momentos | 1 185 | 10 |
+| Carga, registrada ao jogar (1 947 dias, ~10 anos) | a mesma | 139 320 | 100 (teto) |
+
+- Quem traz a biblioteca do demo chega ao nível 10 **no primeiro dia**. Os tetos cortam as 307 sessões e as conclusões além de 3, e o nível 10 já é dois dígitos baixos, sem precisar de meses.
+- Registrando no ritmo em que joga, a mesma pessoa passa de 20 em um ano.
+- A carga mostra que o lançamento em massa não compra nível: 400 jogos e 600 conclusões num dia rendem quase o mesmo que o demo.
+- Uma década de jogo pesado chega ao nível 100. É um teto honesto para uma vida de jogador; se for preciso, níveis acima de 100 vêm por migration, sem mudar o passado.
 
 ## Alternativas consideradas
 
