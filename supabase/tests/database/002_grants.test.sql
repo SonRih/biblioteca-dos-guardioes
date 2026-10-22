@@ -79,6 +79,8 @@ select set_eq(
     'profile_showcase|anon|SELECT', 'profile_showcase|authenticated|SELECT',
     -- cronômetro (Fase 8.5A, ADR-052): só o dono lê; escrita só por RPC
     'active_sessions|authenticated|SELECT',
+    -- compras (Fase 8.5C, ADR-053): só o dono, nunca anon
+    'game_purchases|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).
@@ -133,6 +135,9 @@ select set_eq(
     -- medalhas (Fase 8C): terceiros leem pela RLS, sem a evidência
     'user_platform_achievements|anon|SELECT|id,user_id,achievement_id,tier,unlocked_at',
     'user_platform_achievements|authenticated|SELECT|id,user_id,achievement_id,tier,unlocked_at',
+    -- compras (Fase 8.5C): wishlist_item_id e lixeira só pelo servidor
+    'game_purchases|authenticated|INSERT|id,user_id,user_game_id,platform_id,store,amount,currency,purchased_on,purchased_precision,note,client_created_at',
+    'game_purchases|authenticated|UPDATE|platform_id,store,amount,currency,purchased_on,purchased_precision,note',
     'wishlist_items|authenticated|UPDATE|priority,note,lowest_price_amount,lowest_price_on,lowest_price_store,accept_price_min,accept_price_max,current_price_amount,current_price_checked_at,currency,platform_id,visibility'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
