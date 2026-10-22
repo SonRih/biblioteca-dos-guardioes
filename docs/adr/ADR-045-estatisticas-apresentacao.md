@@ -17,6 +17,9 @@ A área Estatísticas (doc 18 §3) tem seis visões, filtros globais e comparati
 4. **Números principais em lista de definição**, como frases curtas ("42 h · jogados"), e não em cartões de KPI (doc 12).
 5. **Duração de conclusão ≠ tempo de jogo (ADR-016).** Quando o jogo não tem tempo de jogo, o cabeçalho diz "Sem tempo de jogo declarado · 25 h nas conclusões". A soma das durações é informada à parte e nunca vira tempo de jogo nem entra nas estatísticas de tempo.
 
+6. **Repetir o mesmo status não é fato novo** (migration `20261022090000`). No `stats_backlog`, um evento que declara o status em que o jogo já estava (por exemplo, o registro de inclusão na biblioteca depois de um histórico retroativo) continua a sequência: não conta abandono de novo nem reinicia a pausa. "Pausado há quanto tempo" e "idade do backlog" vêm da **data do fato** do início da sequência atual, e não mais de `status_changed_at` (data do registro), conforme a regra 1 do doc 18.
+7. **Ranking "Jogos mais jogados" em "Toda a vida"** usa o total da ADR-016 (inclui tempo sem data), e a figura diz isso. Com período ou plataforma, só sessões e deltas datados.
+
 ## Alternativas consideradas
 
 | Alternativa | Por que não |

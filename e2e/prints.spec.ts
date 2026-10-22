@@ -173,3 +173,27 @@ test('prints da Fase 4.5', async ({ page }, testInfo) => {
     .getByRole('region', { name: 'Saúde das conexões' })
     .screenshot({ path: `docs/relatorios/img/44-saude-das-conexoes-${project}.png` });
 });
+
+test('prints da Fase 6 (Estatísticas)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+
+  const views = [
+    ['', 'Panorama', '60-estatisticas-panorama'],
+    ['&visao=tempo', 'Tempo jogado', '61-estatisticas-tempo'],
+    ['&visao=conclusoes', 'Conclusões ao longo do tempo', '62-estatisticas-conclusoes'],
+    ['&visao=generos', 'Na biblioteca', '63-estatisticas-generos-plataformas'],
+    ['&visao=backlog', 'Tamanho do backlog', '64-estatisticas-backlog-pausas'],
+  ] as const;
+  for (const [query, ready, name] of views) {
+    await page.goto(`/estatisticas?periodo=vida${query}`);
+    await expect(page.getByRole('heading', { name: ready }).first()).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await shot(page, project, name);
+  }
+
+  await page.goto('/estatisticas?periodo=2025&comparar=1');
+  await expect(page.getByText(/Comparando com o período anterior/)).toBeVisible();
+  await shot(page, project, '65-estatisticas-comparativo');
+});

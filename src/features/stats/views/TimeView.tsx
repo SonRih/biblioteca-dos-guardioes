@@ -148,16 +148,20 @@ function RankingFigure({
   title,
   ranking,
   empty,
+  description,
+  noneLabel = 'Sem nome',
   covers = false,
 }: {
   title: string;
   ranking: Ranking;
   empty: string;
+  description?: string;
+  noneLabel?: string;
   covers?: boolean;
 }) {
   const items = ranking.items.map((item, index) => ({
     key: item.user_game_id ?? item.key ?? String(index),
-    label: item.title ?? item.label ?? item.name ?? 'Sem nome',
+    label: item.title ?? item.label ?? item.name ?? noneLabel,
     value: item.value ?? item.count ?? 0,
     leading: covers ? (
       <CoverImage title={item.title ?? ''} url={item.cover_url ?? null} className="w-6 shrink-0" />
@@ -166,6 +170,7 @@ function RankingFigure({
   return (
     <ChartFigure
       title={title}
+      description={description}
       table={{
         columns: ['', 'Tempo'],
         rows: items.map((item) => [item.label, formatTime(item.value)]),
@@ -195,6 +200,8 @@ export function TimeView({
   const topPlatforms = useRanking(query, 'top_platforms_by_time', 10);
   const topGenres = useRanking(query, 'top_genres_by_time', 10);
   const options = bucketsFor(query.period);
+  // Mesma regra do stats_rankings (ADR-043 §6): vida toda sem plataforma = total da ADR-016.
+  const lifetimeTotals = !query.period && !query.platformId;
   return (
     <ViewSection title="Tempo">
       <p className="text-sm text-muted">
@@ -230,14 +237,38 @@ export function TimeView({
       <div className="grid gap-4 lg:grid-cols-3">
         <QueryBlock query={topGames} label="os jogos mais jogados">
           {(data) => (
-            <RankingFigure title="Jogos mais jogados" ranking={data} empty="Nenhum tempo." covers />
+            <RankingFigure
+              title="Jogos mais jogados"
+              ranking={data}
+              empty="Nenhum tempo."
+              description={
+                lifetimeTotals
+                  ? 'Na vida toda, o total de cada jogo, incluindo o tempo sem data.'
+                  : 'Sessões e diferenças de registros de tempo, no período.'
+              }
+              covers
+            />
           )}
         </QueryBlock>
         <QueryBlock query={topPlatforms} label="as plataformas">
-          {(data) => <RankingFigure title="Plataformas" ranking={data} empty="Nenhum tempo." />}
+          {(data) => (
+            <RankingFigure
+              title="Plataformas"
+              ranking={data}
+              empty="Nenhum tempo."
+              noneLabel="Sem plataforma"
+            />
+          )}
         </QueryBlock>
         <QueryBlock query={topGenres} label="os gêneros">
-          {(data) => <RankingFigure title="Gêneros" ranking={data} empty="Nenhum tempo." />}
+          {(data) => (
+            <RankingFigure
+              title="Gêneros"
+              ranking={data}
+              empty="Nenhum tempo."
+              noneLabel="Sem gênero"
+            />
+          )}
         </QueryBlock>
       </div>
     </ViewSection>
