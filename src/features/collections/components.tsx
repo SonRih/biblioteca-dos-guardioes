@@ -40,7 +40,8 @@ export function CollectionCover({
       aria-hidden="true"
       className={cn(
         'grid aspect-[3/4] overflow-hidden rounded-lg border border-border bg-surface-raised',
-        urls.length > 1 && 'grid-cols-2 grid-rows-2',
+        urls.length === 2 && 'grid-cols-2',
+        urls.length > 2 && 'grid-cols-2 grid-rows-2',
         className,
       )}
     >
@@ -50,16 +51,10 @@ export function CollectionCover({
         </span>
       ) : (
         urls.map((url, index) => (
-          <img
+          <CollageTile
             key={`${url}-${String(index)}`}
-            src={url}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className={cn(
-              'size-full object-cover',
-              urls.length === 3 && index === 2 && 'col-span-2',
-            )}
+            url={url}
+            className={cn(urls.length === 3 && index === 2 && 'col-span-2')}
           />
         ))
       )}
@@ -324,5 +319,25 @@ export function GameCollectionsSection({ item }: { item: LibraryItem }) {
         }}
       />
     </section>
+  );
+}
+
+/** Pedaço da colagem; imagem que falha vira um bloco neutro (como no CoverImage). */
+function CollageTile({ url, className }: { url: string; className?: string | false }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <span className={cn('bg-surface-raised', className)} />;
+  }
+  return (
+    <img
+      src={url}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      className={cn('size-full object-cover', className)}
+      onError={() => {
+        setFailed(true);
+      }}
+    />
   );
 }

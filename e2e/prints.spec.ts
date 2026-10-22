@@ -218,3 +218,21 @@ test('prints da Fase 6 (crônica, atividade e resumo)', async ({ page }, testInf
   await expect(page.getByRole('heading', { name: /Estatísticas de/ })).toBeVisible();
   await shot(page, project, '69-perfil-publico-estatisticas');
 });
+
+test('prints da Fase 7A (Coleções)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+
+  await page.goto('/colecoes');
+  await expect(page.getByRole('list', { name: 'Suas listas' })).toBeVisible();
+  await shot(page, project, '70-colecoes-lista');
+
+  await page.getByRole('link', { name: /Jogos para jogar com a squad/ }).click();
+  await expect(page.getByRole('list', { name: /Jogos de / })).toBeVisible();
+  await shot(page, project, '71-colecoes-detalhe');
+
+  await page.goto('/estatisticas?periodo=vida&visao=conclusoes');
+  await expect(page.getByRole('figure', { name: 'Conclusões ao longo do tempo' })).toBeVisible();
+  await shot(page, project, '72-estatisticas-eixo-inteiro');
+});

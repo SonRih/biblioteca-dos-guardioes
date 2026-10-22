@@ -409,6 +409,8 @@ async function main() {
   const journey = await seedJourney(client, user.id, userGames, completions, platforms);
   const history = await seedHistory(client, userGames, platforms);
   console.log(`Histórico para as estatísticas: ${history}.`);
+  const lists = await seedCollections(client, userGames);
+  console.log(`Listas: ${lists}.`);
   console.log(
     `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
   );
@@ -755,4 +757,55 @@ async function seedHistory(client, userGames, platforms) {
   }
 
   return `${String(sessions.length)} sessões`;
+}
+
+/**
+ * Listas do demo (Fase 7A): só organização, pelo caminho do app (RLS e RPCs).
+ * Não mudam status nem criam conclusões (ADR-012).
+ */
+async function seedCollections(client, userGames) {
+  const lists = [
+    {
+      name: 'No radar',
+      description: 'Jogos que chamaram minha atenção.',
+      games: ['Sniper Elite 5', 'Dying Light', 'Injustice: Gods Among Us', 'skate.'],
+    },
+    {
+      name: 'Jogos para jogar com a squad',
+      description: 'Co-op e partidas com a galera.',
+      games: [
+        'Tom Clancy’s The Division 2',
+        'Borderlands 2',
+        'Left 4 Dead 2',
+        'Warhammer: Vermintide 2',
+        'SOS OPS!',
+      ],
+    },
+    { name: 'Me salve', description: null, games: ['Counter-Strike 2', 'Brawlhalla'] },
+  ];
+  for (const [index, list] of lists.entries()) {
+    const collectionId = uuidv7();
+    must(
+      await client
+        .from('collections')
+        .insert({
+          id: collectionId,
+          name: list.name,
+          description: list.description,
+          sort_order: index,
+        }),
+      `lista ${list.name}`,
+    );
+    for (const title of list.games) {
+      must(
+        await client.rpc('add_to_collection', {
+          p_entry_id: uuidv7(),
+          p_collection_id: collectionId,
+          p_user_game_id: userGames.get(title),
+        }),
+        `${title} em ${list.name}`,
+      );
+    }
+  }
+  return String(lists.length);
 }
