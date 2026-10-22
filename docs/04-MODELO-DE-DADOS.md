@@ -577,6 +577,21 @@ Escrita apenas por funções do servidor; cliente só lê.
 
 ---
 
+## 10.5 Fase 8.5 — Jornada viva
+
+### `active_sessions` (ADR-052)
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `user_id` | uuid PK | → `profiles` **CASCADE**; no máximo uma sessão por usuário |
+| `id` | uuid UNIQUE | UUID v7 do cliente; vira o id da `game_session` |
+| `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE**; jogo na lixeira descarta a sessão (trigger) |
+| `platform_id` | uuid NULL | → `platforms` **SET NULL** |
+| `started_at` | timestamptz NOT NULL | `now()` do servidor |
+| `created_at` | timestamptz NOT NULL | |
+
+Estado efêmero, sem colunas [S]. Só o dono lê; escrita só por `start_session`, `switch_session_game`, `stop_session` (calcula a duração; < 1 min descarta; > 12 h pede confirmação ou ajuste para menos; cria a `game_session` manual; idempotente) e `cancel_session`. `current_session()` devolve a sessão com `server_now` e o número da sessão no jogo.
+
 ## 11. Fase 9 — Social (ADR-035)
 
 | Tabela | Colunas principais | FKs / regras |

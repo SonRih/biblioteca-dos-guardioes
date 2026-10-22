@@ -12,6 +12,7 @@ import type { LibraryPort } from '../../domain/ports/library-port';
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
+import type { TimerPort } from '../../domain/ports/timer-port';
 import type { WishlistPort } from '../../domain/ports/wishlist-port';
 
 /**
@@ -37,6 +38,8 @@ export interface AppDependencies {
   wishlist: WishlistPort;
   /** XP e níveis, só leitura (Fase 8A, ADR-028, ADR-050). */
   progress: ProgressPort;
+  /** Cronômetro de sessão no servidor (Fase 8.5A, ADR-052). */
+  timer: TimerPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

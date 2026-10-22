@@ -7,6 +7,7 @@ import { formatDuration } from '../../../shared/format';
 import { CoverImage } from '../../../shared/ui/CoverImage';
 import { statusText } from '../labels';
 import { ListsButton } from '../../collections/components';
+import { StartSessionButton } from '../../timer/components';
 import { GameActionsDialog } from './GameActionsDialog';
 
 const STATUS_TONES: Record<LibraryItem['status'], string> = {
@@ -87,6 +88,9 @@ export function GameCard({ item }: { item: LibraryItem }) {
         {item.playtimeSeconds > 0 && (
           <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)} jogadas</p>
         )}
+        <div className="mt-2">
+          <StartSessionButton item={item} size="sm" />
+        </div>
       </div>
     </article>
   );

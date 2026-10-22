@@ -18,6 +18,7 @@ import { CapturesTab } from '../journey/components/CapturesTab';
 import { CompletionsTab } from '../journey/components/CompletionsTab';
 import { JourneyTab } from '../journey/components/JourneyTab';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
+import { StartSessionButton } from '../timer/components';
 import { useJourney } from '../journey/use-journey';
 import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
 import { MergeSection } from './components/MergeSection';
@@ -82,7 +83,9 @@ function GameHeader({ item }: { item: LibraryItem }) {
             {item.progressPercent !== null && ` · ${String(item.progressPercent)}% de progresso`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
+            <StartSessionButton item={item} />
             <Button
+              variant="secondary"
               onClick={() => {
                 setSessionOpen(true);
               }}

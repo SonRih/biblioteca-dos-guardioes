@@ -88,6 +88,8 @@ export type LibraryErrorCode =
   | 'invalid_input'
   | 'rejected'
   | 'forbidden'
+  /** Já há um cronômetro em andamento (ADR-052). */
+  | 'session_active'
   | 'network'
   | 'unknown';
 
