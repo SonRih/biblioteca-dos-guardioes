@@ -9,6 +9,7 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameCollectionsSection } from '../collections/components';
+import { GameWishlistSection } from '../wishlist/components';
 import { GameActionsDialog } from '../library/components/GameActionsDialog';
 import { statusText, TRACKING_LABELS } from '../library/labels';
 import { useMyLibrary, useToggleFavorite } from '../library/use-library';
@@ -162,6 +163,7 @@ function Overview({ item }: { item: LibraryItem }) {
           <PrivateNotes detail={detail.data} />
           <GameDetails item={item} detail={detail.data} />
           <GameCollectionsSection item={item} />
+          <GameWishlistSection gameId={item.gameId} title={item.title} />
           <MergeSection item={item} detail={detail.data} />
         </div>
       </div>

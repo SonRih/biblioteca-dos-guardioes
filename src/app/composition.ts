@@ -26,6 +26,7 @@ import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
 import { createSupabaseCollectionsAdapter } from '../infrastructure/supabase/collections-adapter';
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
+import { createSupabaseWishlistAdapter } from '../infrastructure/supabase/wishlist-adapter';
 import { cropSquare, prepareImage } from '../shared/image';
 
 const envSchema = z.object({
@@ -81,6 +82,7 @@ export function createDependencies(
     stats: createSupabaseStatsAdapter(client),
     catalog: createSupabaseCatalogAdapter(client),
     collections: createSupabaseCollectionsAdapter(client),
+    wishlist: createSupabaseWishlistAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

@@ -11,6 +11,7 @@ import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
+import type { WishlistPort } from '../../domain/ports/wishlist-port';
 
 /**
  * Dependências montadas pela raiz de composição (`src/app/composition.ts`,
@@ -31,6 +32,8 @@ export interface AppDependencies {
   catalog: CatalogPort;
   /** Listas pessoais (Fase 7A, ADR-047). */
   collections: CollectionsPort;
+  /** Wishlist com preços manuais (Fase 7B, ADR-034, ADR-048). */
+  wishlist: WishlistPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;
