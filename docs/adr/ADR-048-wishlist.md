@@ -21,7 +21,8 @@ A ADR-034 define a wishlist com preços manuais e o "Comprei". A Fase 7 pede ain
 4. **"Na sua faixa!"** quando há preço atual e máximo aceito e o preço atual ≤ máximo. É derivado na tela, sem coluna. Alertas continuam futuros (ADR-034 item 4).
 5. **Lançamentos.** "Lança em …" e "Próximos lançamentos" usam `games.first_release_on` com a precisão informada: um jogo é futuro se o fim do período da data (dia, mês ou ano) é depois de hoje. Sem data, não é "próximo lançamento".
 6. **Lixeira.** `trash_wishlist_item`; `restore_trash`, `purge_expired_trash` e `list_trash` conhecem o item (título = nome do jogo). Restaurar não cria um segundo item ativo do mesmo jogo.
-7. **Perfil público.** A seção mostra os itens que a RLS libera para quem olha, sem preços pagos (só capa, título, faixa aceita não aparece: preço é dado pessoal). Com a seção "Só eu", o espaço reservado de sempre.
+7. **Nada privado na linha.** Como a review em `user_games`, todos os campos do item (preços, nota, quanto pagou) são lidos por quem pode ver o item: a visibilidade do item é a do item inteiro, e o padrão é "Só eu". A tela de visibilidade diz isso. Uma anotação que nunca deva ser compartilhada exigiria tabela própria, como `user_game_private_notes` (não pedida agora).
+8. **Perfil público.** A seção mostra os itens que a RLS libera para quem olha, com capa, título e "lança em …" (preços ficam na tela do dono, por discrição). Com a seção "Só eu", o espaço reservado de sempre.
 
 ## Alternativas consideradas
 
