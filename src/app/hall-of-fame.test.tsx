@@ -187,8 +187,11 @@ describe('Hall da Fama', () => {
     const { user, router, stats } = setup('/hall-da-fama');
     const shelf = await screen.findByRole('region', { name: 'Estante por ano' });
     const y2024 = await within(shelf).findByRole('button', { name: /2024/ });
-    expect(y2024).toHaveTextContent('2 zerados');
+    // Replays somam nas conclusões; o rótulo não diz 'zerados' para não contar o mesmo jogo duas vezes.
+    expect(y2024).toHaveTextContent('2 conclusões');
     expect(y2024).toHaveTextContent('1 replay · 1 em co-op');
+    expect(y2024).not.toHaveTextContent('zerados');
+    expect(within(shelf).getByRole('button', { name: /2012/ })).toHaveTextContent('1 conclusão');
     expect(stats.completions).toHaveBeenCalledWith(
       expect.objectContaining({ period: null }),
       'year',

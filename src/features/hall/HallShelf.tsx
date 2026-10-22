@@ -64,7 +64,7 @@ export function HallShelf({
                 }`}
               >
                 <span className="font-display text-2xl">{year}</span>
-                <span className="text-sm">{plural(item.total, 'zerado', 'zerados')}</span>
+                <span className="text-sm">{plural(item.total, 'conclusão', 'conclusões')}</span>
                 <span className="text-xs text-muted">
                   {plural(item.replays, 'replay', 'replays')} · {item.coop} em co-op
                 </span>

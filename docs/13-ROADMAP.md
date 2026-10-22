@@ -115,7 +115,7 @@ Sessões, conclusões e replays (datas parciais), participantes por nome, moment
 
 Relatório: `docs/relatorios/FASE-5.md`. **Pendências levadas adiante:** primeiro deploy com as duas migrations da fase (dono); remoção de EXIF no servidor quando houver processamento de mídia; levar o Hall para RPC/paginação junto com as estatísticas (Fase 6); participantes cadastrados na Fase Social.
 
-## Fase 6 — Estatísticas ✅ concluída (2026-10-23, CI verde)
+## Fase 6 — Estatísticas ✅ concluída (2026-10-22, CI verde)
 
 Testes dourados (doc 18 §8) → RPCs e `v_journey_events` → Início em estilo crônica → área Estatísticas (filtros, comparativos, rankings, distribuições, linha do tempo, mapa de atividade, marcos) → Resumo anual. Avaliação e ADR da biblioteca de gráficos. `user_stats_daily` apenas se as medições justificarem.
 
@@ -125,7 +125,7 @@ Testes dourados (doc 18 §8) → RPCs e `v_journey_events` → Início em estilo
 
 Relatório: `docs/relatorios/FASE-6.md`. **Pendências levadas adiante:** primeiro deploy com as quatro migrations da fase (dono); data declarada na inclusão na biblioteca; separar o vendor do pacote inicial; compartilhamento do resumo do ano (futuro, opt-in).
 
-## Fase 7 — Coleção ✅ concluída (2026-10-26, CI verde)
+## Fase 7 — Coleção ✅ concluída (2026-10-22, CI verde)
 
 Coleções/listas pessoais, wishlist com preços manuais (ADR-034), Hall da Fama completo.
 
@@ -146,6 +146,8 @@ Ideias aprovadas a partir da referência Chrono (doc 20): cronômetro de sessão
 ## Fase 9 — Social
 
 Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `feed_preferences` e etapa de feed no onboarding, reações, comentários.
+
+**Pendência (revisão da Fase 7):** antes de amigos existirem, reavaliar se `notes`, `rating` e `duration_seconds` de `game_completions` devem ir para uma tabela privada do dono. Hoje são visíveis pela API para quem pode ler a conclusão (doc 04), e uma conclusão FRIENDS passa a ser lida por amigos. Exige ADR.
 
 ## Fase 10 — Offline
 

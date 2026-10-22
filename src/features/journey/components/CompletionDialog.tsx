@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 
+import { effectiveVisibility, type Settings, type Visibility } from '../../../domain/account/types';
 import {
   partialDateFromParts,
   partsFromPartialDate,
@@ -29,6 +30,7 @@ import { Input } from '../../../shared/ui/Input';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
+import { useAccount } from '../../account/account-queries';
 import { usePlatforms } from '../../library/library-queries';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
 import { useSaveCompletion, useUserClock } from '../use-journey';
@@ -71,6 +73,33 @@ function initialState(today: string, item: LibraryItem, completion?: Completion)
   };
 }
 
+const EXPOSURE_AUDIENCE: Record<Visibility, string> = {
+  PRIVATE: 'hoje, só você',
+  FRIENDS: 'hoje, você e seus amigos',
+  PUBLIC: 'hoje, qualquer pessoa',
+};
+
+/**
+ * Nota, duração e observações são lidas junto com a conclusão (doc 04): quem
+ * pode ver a conclusão pode ler esses campos. A frase mostra a visibilidade
+ * efetiva atual (conclusão ∧ jogo ∧ biblioteca).
+ */
+function completionExposureHint(
+  item: LibraryItem,
+  completion: Completion | undefined,
+  settings: Settings | undefined,
+): string {
+  const chain: Visibility[] = [item.visibility];
+  const own = completion?.visibility ?? settings?.defaultCompletionVisibility;
+  if (own) {
+    chain.push(own);
+  }
+  if (settings) {
+    chain.push(settings.libraryVisibility);
+  }
+  return `Nota, duração e observações aparecem para quem pode ver esta conclusão (${EXPOSURE_AUDIENCE[effectiveVisibility(...chain)]}).`;
+}
+
 interface CompletionDialogProps {
   item: LibraryItem;
   open: boolean;
@@ -88,12 +117,14 @@ export function CompletionDialog({ item, open, onClose, completion }: Completion
   const id = useId();
   const { today } = useUserClock();
   const platforms = usePlatforms();
+  const account = useAccount();
   const save = useSaveCompletion(item.userGameId);
   const [state, setState] = useState<FormState | null>(null);
   const [participant, setParticipant] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const current = state ?? initialState(today, item, completion);
   const creating = !completion;
+  const exposureHint = completionExposureHint(item, completion, account.data?.settings);
 
   const close = () => {
     setState(null);
@@ -349,7 +380,7 @@ export function CompletionDialog({ item, open, onClose, completion }: Completion
           </Field>
         </div>
 
-        <Field label="Observações (opcional)">
+        <Field label="Observações (opcional)" hint={exposureHint}>
           {(control) => (
             <Textarea
               {...control}

@@ -2,6 +2,15 @@
 export const VISIBILITIES = ['PRIVATE', 'FRIENDS', 'PUBLIC'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
+/** Visibilidade efetiva = a mais restritiva da cadeia (ADR-018), como no banco. */
+export function effectiveVisibility(...chain: Visibility[]): Visibility {
+  return chain.reduce<Visibility>(
+    (current, next) =>
+      VISIBILITIES.indexOf(next) < VISIBILITIES.indexOf(current) ? next : current,
+    'PUBLIC',
+  );
+}
+
 export interface Profile {
   id: string;
   username: string;

@@ -58,6 +58,13 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # Migration nova ordena depois da última da main (aplicadas são imutáveis).
+      - name: Ordem das migrations
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          node scripts/check-migration-order.mjs origin/main
+
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
