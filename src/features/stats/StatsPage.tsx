@@ -6,6 +6,7 @@ import { cn } from '../../shared/cn';
 import { periodLabel } from './format';
 import { StatsFiltersBar } from './StatsFiltersBar';
 import { useStatsFilters } from './use-stats';
+import { ActivityView } from './views/ActivityView';
 import { BacklogView } from './views/BacklogView';
 import { CompletionsView } from './views/CompletionsView';
 import { DimensionsView } from './views/DimensionsView';
@@ -19,6 +20,7 @@ const STATS_VIEWS = [
   { id: 'conclusoes', label: 'Conclusões' },
   { id: 'generos', label: 'Gêneros e plataformas' },
   { id: 'backlog', label: 'Backlog e pausas' },
+  { id: 'atividade', label: 'Atividade' },
   { id: 'marcos', label: 'Marcos' },
 ] as const;
 type ViewId = (typeof STATS_VIEWS)[number]['id'];
@@ -103,6 +105,13 @@ export function StatsPage() {
       {view === 'conclusoes' && <CompletionsView query={query} compare={compare} />}
       {view === 'generos' && <DimensionsView query={query} />}
       {view === 'backlog' && <BacklogView query={query} today={today} />}
+      {view === 'atividade' && (
+        <ActivityView
+          key={query.period?.from ?? 'vida'}
+          year={Number((query.period?.from ?? today).slice(0, 4))}
+          today={today}
+        />
+      )}
       {view === 'marcos' && <MilestonesView />}
     </div>
   );

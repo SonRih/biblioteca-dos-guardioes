@@ -5,6 +5,7 @@ import type { PublicProfile } from '../domain/profile/types';
 import { createFakeAccount, makeAccount } from '../features/testing/fake-account';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakePublicProfiles } from '../features/testing/fake-public-profile';
+import { heatmapFixture, overviewFixture } from '../features/testing/fake-stats';
 import { renderApp } from './test-utils';
 
 const BRUNO_PUBLIC: PublicProfile = {
@@ -121,5 +122,45 @@ describe('painel "Seu perfil público"', () => {
       'href',
       '/u/alice?como=visitante',
     );
+  });
+});
+
+describe('perfil público: estatísticas (Fase 6C, ADR-046)', () => {
+  it('com Estatísticas visível para o visitante: números do ano e mapa de atividade', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {
+        session: { [BRUNO_PUBLIC.id]: { overview: overviewFixture(), heatmap: heatmapFixture() } },
+      },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    const year = new Date().getFullYear();
+    expect(
+      await screen.findByRole('heading', { name: `Estatísticas de ${String(year)}` }),
+    ).toBeVisible();
+    expect(screen.getByLabelText(`Números de ${String(year)}`)).toHaveTextContent('42 h');
+    expect(screen.getByRole('figure', { name: /Atividade em/ })).toBeVisible();
+    const sections = screen.getByRole('list', { name: 'Outras seções' });
+    expect(within(sections).queryByText('Estatísticas')).toBeNull();
+  });
+
+  it('com "Só eu" (o banco nega): nenhuma estatística, só o espaço reservado', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' });
+    await waitFor(() => {
+      expect(profiles.port.getStats).toHaveBeenCalledWith(
+        BRUNO_PUBLIC.id,
+        expect.any(Number),
+        'session',
+      );
+    });
+    expect(screen.queryByRole('heading', { name: /Estatísticas de/ })).toBeNull();
+    const sections = screen.getByRole('list', { name: 'Outras seções' });
+    expect(within(sections).getByText('Estatísticas')).toBeInTheDocument();
   });
 });
