@@ -1,3 +1,4 @@
+import type { HallGame } from '../journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile } from '../profile/types';
 import type { PartialDate } from '../library/types';
 import type { Heatmap, Overview } from '../stats/types';
@@ -26,4 +27,10 @@ export interface PublicProfilePort {
   getStats(userId: string, year: number, viewer: ProfileViewer): Promise<PublicStats | null>;
   /** Wishlist visível para quem olha (ADR-048): só jogos, sem preços. Vazia se a seção não for visível. */
   getWishlist(userId: string, viewer: ProfileViewer): Promise<PublicWishlistGame[]>;
+  /**
+   * Hall da Fama visível para quem olha (Fase 7C): só as conclusões que a RLS
+   * libera (conclusão ∧ jogo ∧ biblioteca, a mais restritiva). Sem notas,
+   * nota, tempo, plataforma, participantes nem capturas.
+   */
+  getHall(userId: string, viewer: ProfileViewer): Promise<HallGame[]>;
 }

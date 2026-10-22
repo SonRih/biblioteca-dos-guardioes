@@ -3,7 +3,16 @@ import { z } from 'zod';
 import type { PartialDate } from '../library/types';
 import { numberCompletions } from './completions';
 import { comparePartialDates, NO_DATE, partialYear } from './dates';
-import { PLAY_MODES, type Completion, type PlayMode } from './types';
+import {
+  COMPLETION_KINDS,
+  PLAY_MODES,
+  type Capture,
+  type Completion,
+  type CompletionKind,
+  type Journey,
+  type Moment,
+  type PlayMode,
+} from './types';
 
 /** Captura de destaque do card (miniatura e original assinados). */
 export interface HallHighlight {
@@ -20,7 +29,14 @@ export interface HallGame {
   rating: number | null;
   completions: Pick<
     Completion,
-    'id' | 'completedOn' | 'mode' | 'platformId' | 'durationSeconds' | 'rating' | 'createdAt'
+    | 'id'
+    | 'completedOn'
+    | 'kind'
+    | 'mode'
+    | 'platformId'
+    | 'durationSeconds'
+    | 'rating'
+    | 'createdAt'
   >[];
   highlight: HallHighlight | null;
 }
@@ -38,6 +54,9 @@ export interface HallCard {
   lastDurationSeconds: number | null;
   lastMode: PlayMode;
   modes: PlayMode[];
+  kinds: CompletionKind[];
+  /** Soma do tempo informado nas conclusões; sem nenhum tempo, `null`. */
+  totalDurationSeconds: number | null;
   platformIds: string[];
   years: number[];
   rating: number | null;
@@ -61,6 +80,10 @@ export function buildHallCard(game: HallGame): HallCard | null {
     lastDurationSeconds: latest?.durationSeconds ?? null,
     lastMode: latest?.mode ?? 'SOLO',
     modes: PLAY_MODES.filter((mode) => numbered.some((item) => item.mode === mode)),
+    kinds: COMPLETION_KINDS.filter((kind) => numbered.some((item) => item.kind === kind)),
+    totalDurationSeconds: numbered.some((item) => item.durationSeconds !== null)
+      ? numbered.reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0)
+      : null,
     platformIds: [
       ...new Set(numbered.flatMap((item) => (item.platformId ? [item.platformId] : []))),
     ],
@@ -109,6 +132,45 @@ export function groupHallByYear(cards: HallCard[]): HallGroup[] {
   );
 }
 
+/** Ordenações do Hall (ADR-049); "recentes" é o padrão da Fase 5. */
+export const HALL_ORDERS = ['recentes', 'nota', 'tempo', 'replays'] as const;
+export type HallOrder = (typeof HALL_ORDERS)[number];
+
+/**
+ * Ordena sem perder ninguém: quem não tem nota ou tempo vai para o fim, e o
+ * empate cai na ordem de "recentes" (a ordem de entrada de `buildHallCards`).
+ */
+export function sortHall(cards: HallCard[], order: HallOrder = 'recentes'): HallCard[] {
+  const value = (card: HallCard): number | null =>
+    order === 'nota'
+      ? card.rating
+      : order === 'tempo'
+        ? card.totalDurationSeconds
+        : order === 'replays'
+          ? card.count
+          : null;
+  if (order === 'recentes') {
+    return cards;
+  }
+  return cards
+    .map((card, index) => ({ card, index, value: value(card) }))
+    .sort(
+      (a, b) =>
+        Number(a.value === null) - Number(b.value === null) ||
+        (b.value ?? 0) - (a.value ?? 0) ||
+        a.index - b.index,
+    )
+    .map((item) => item.card);
+}
+
+/** Sem agrupamento: um grupo só, com todos os cards na ordem pedida. */
+export function groupHall(cards: HallCard[], groupBy: 'ano' | 'nenhum' = 'ano'): HallGroup[] {
+  if (groupBy === 'nenhum') {
+    return cards.length === 0 ? [] : [{ key: 'todos', label: 'Todos', cards }];
+  }
+  return groupHallByYear(cards);
+}
+
 /** Filtros do Hall na URL (ADR-023); valor inválido vira "sem filtro". */
 export const hallFiltersSchema = z.object({
   ano: z
@@ -118,6 +180,9 @@ export const hallFiltersSchema = z.object({
     .catch(undefined),
   plataforma: z.string().max(64).optional().catch(undefined),
   modo: z.enum(PLAY_MODES).optional().catch(undefined),
+  tipo: z.enum(COMPLETION_KINDS).optional().catch(undefined),
+  ordem: z.enum(HALL_ORDERS).optional().catch(undefined),
+  agrupar: z.enum(['ano', 'nenhum']).optional().catch(undefined),
 });
 export type HallFilters = z.output<typeof hallFiltersSchema>;
 
@@ -131,8 +196,55 @@ export function filterHall(cards: HallCard[], filters: HallFilters): HallCard[] 
     (card) =>
       (!filters.ano || card.years.includes(Number(filters.ano))) &&
       (!filters.plataforma || card.platformIds.includes(filters.plataforma)) &&
-      (!filters.modo || card.modes.includes(filters.modo)),
+      (!filters.modo || card.modes.includes(filters.modo)) &&
+      (!filters.tipo || card.kinds.includes(filters.tipo)),
   );
+}
+
+/** Uma conclusão na linha do tempo do detalhe, com o que foi ligado a ela. */
+export interface HallTimelineEntry {
+  completion: Completion & { ordinal: number; isReplay: boolean };
+  captures: Capture[];
+  moments: Moment[];
+}
+
+/**
+ * Linha do tempo do detalhe (Fase 7C): conclusões em ordem cronológica (1ª,
+ * replays), cada uma com as capturas e os momentos ligados a ela.
+ */
+export function buildHallTimeline(
+  journey: Pick<Journey, 'completions' | 'captures' | 'moments'>,
+): HallTimelineEntry[] {
+  return numberCompletions(journey.completions).map((completion) => ({
+    completion,
+    captures: journey.captures.filter((item) => item.completionId === completion.id),
+    moments: journey.moments.filter((item) => item.completionId === completion.id),
+  }));
+}
+
+/** Uma prateleira da estante: números do ano vindos da série anual (doc 18). */
+export interface HallShelfYear {
+  year: number;
+  /** Conclusões no ano (primeiras + replays). */
+  total: number;
+  first: number;
+  replays: number;
+  coop: number;
+}
+
+/** Série anual de `stats_completions` → estante, do ano mais recente ao mais antigo. */
+export function hallShelf(
+  series: { start: string; total: number; first: number; replays: number; coop: number }[],
+): HallShelfYear[] {
+  return series
+    .map((item) => ({
+      year: Number(item.start.slice(0, 4)),
+      total: item.total,
+      first: item.first,
+      replays: item.replays,
+      coop: item.coop,
+    }))
+    .sort((a, b) => b.year - a.year);
 }
 
 /** Anos com conclusões, do mais recente ao mais antigo (opções do filtro). */

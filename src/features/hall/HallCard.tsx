@@ -27,10 +27,7 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 id={headingId} className="font-display text-lg leading-tight">
-          <Link
-            to={`/biblioteca/jogo/${card.userGameId}?aba=conclusoes`}
-            className="hover:text-accent"
-          >
+          <Link to={`/hall-da-fama/${card.userGameId}`} className="hover:text-accent">
             {card.title}
           </Link>
         </h3>

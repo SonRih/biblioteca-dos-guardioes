@@ -204,3 +204,74 @@ describe('perfil público: wishlist (Fase 7B, ADR-048)', () => {
     expect(screen.queryByRole('region', { name: 'Wishlist' })).toBeNull();
   });
 });
+
+describe('perfil público: Hall da Fama (Fase 7C)', () => {
+  const hallGame = (id: string, title: string, dates: string[]) => ({
+    userGameId: id,
+    title,
+    coverUrl: null,
+    rating: null,
+    highlight: null,
+    completions: dates.map((date, index) => ({
+      id: `${id}-${String(index)}`,
+      completedOn: { date, precision: 'DAY' as const },
+      kind: 'MAIN' as const,
+      mode: 'SOLO' as const,
+      platformId: null,
+      durationSeconds: null,
+      rating: null,
+      createdAt: `2026-01-0${String(index + 1)}T00:00:00Z`,
+    })),
+  });
+
+  it('mostra só o que a RLS libera para quem olha, com "Zerado N×"', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { anonymous: { bruno: BRUNO_PUBLIC }, session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {
+        session: {
+          [BRUNO_PUBLIC.id]: [
+            hallGame('ug-1', 'Alan Wake', ['2012-05-01', '2024-03-10']),
+            hallGame('ug-2', 'Green Hell', ['2024-06-12']),
+          ],
+        },
+        anonymous: { [BRUNO_PUBLIC.id]: [hallGame('ug-2', 'Green Hell', ['2024-06-12'])] },
+      },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    expect(within(section).getByText('2 jogos zerados')).toBeVisible();
+    expect(within(section).getByText('Zerado 2×')).toBeVisible();
+    expect(profiles.port.getHall).toHaveBeenCalledWith(BRUNO_PUBLIC.id, 'session');
+  });
+
+  it('na pré-visualização de visitante, só as conclusões públicas', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { anonymous: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      { anonymous: { [BRUNO_PUBLIC.id]: [hallGame('ug-2', 'Green Hell', ['2024-06-12'])] } },
+    );
+    renderApp(
+      '/u/bruno?como=visitante',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
+    );
+    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    expect(within(section).getByText('1 jogo zerado')).toBeVisible();
+    expect(within(section).queryByText('Alan Wake')).toBeNull();
+  });
+
+  it('sem conclusões visíveis, a seção não aparece', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' });
+    await waitFor(() => {
+      expect(profiles.port.getHall).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole('region', { name: /Hall da Fama/ })).toBeNull();
+  });
+});

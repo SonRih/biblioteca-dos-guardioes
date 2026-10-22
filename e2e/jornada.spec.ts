@@ -82,4 +82,11 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
     await expect(card.getByText('2019', { exact: true })).toBeVisible();
     await expect(card.getByText('Co-op online')).toBeVisible();
   });
+
+  await test.step('o detalhe no Hall mostra a linha do tempo com o replay', async () => {
+    await page.getByRole('article', { name: title }).getByRole('link', { name: title }).click();
+    const timeline = page.getByRole('list', { name: 'Linha do tempo das conclusões' });
+    await expect(timeline.getByRole('article', { name: '1ª conclusão' })).toBeVisible();
+    await expect(timeline.getByRole('article', { name: '2ª — replay' })).toBeVisible();
+  });
 });
