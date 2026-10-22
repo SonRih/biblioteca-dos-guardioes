@@ -115,9 +115,15 @@ Sessões, conclusões e replays (datas parciais), participantes por nome, moment
 
 Relatório: `docs/relatorios/FASE-5.md`. **Pendências levadas adiante:** primeiro deploy com as duas migrations da fase (dono); remoção de EXIF no servidor quando houver processamento de mídia; levar o Hall para RPC/paginação junto com as estatísticas (Fase 6); participantes cadastrados na Fase Social.
 
-## Fase 6 — Estatísticas
+## Fase 6 — Estatísticas ✅ concluída (2026-10-23, CI verde)
 
 Testes dourados (doc 18 §8) → RPCs e `v_journey_events` → Início em estilo crônica → área Estatísticas (filtros, comparativos, rankings, distribuições, linha do tempo, mapa de atividade, marcos) → Resumo anual. Avaliação e ADR da biblioteca de gráficos. `user_stats_daily` apenas se as medições justificarem.
+
+- **6A — fundação de dados** ([#28](https://github.com/SonRih/biblioteca-dos-guardioes/pull/28)): testes dourados (pgTAP + Vitest), `v_journey_events`, nove RPCs SECURITY INVOKER com limites (ADR-043), medição local (todas < 300 ms; sem `user_stats_daily`).
+- **6B — área Estatísticas** ([#29](https://github.com/SonRih/biblioteca-dos-guardioes/pull/29)): gráficos SVG acessíveis (ADR-044), filtros e visões na URL, comparativo, o que ficou de fora (ADR-045), correção da repetição de status no backlog.
+- **6C — crônica, mapa, resumo do ano e perfil público** ([#30](https://github.com/SonRih/biblioteca-dos-guardioes/pull/30)): crônica no Início, mapa de atividade, `/estatisticas/ano/:ano`, estatísticas no perfil público com leitura anônima só em PUBLIC (ADR-046).
+
+Relatório: `docs/relatorios/FASE-6.md`. **Pendências levadas adiante:** primeiro deploy com as quatro migrations da fase (dono); data declarada na inclusão na biblioteca; separar o vendor do pacote inicial; compartilhamento do resumo do ano (futuro, opt-in).
 
 ## Fase 7 — Coleção
 
@@ -155,8 +161,8 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 |---|---|
 | ~~Escala de avaliação~~ | **decidido (Fase 1):** inteiro 1–10, NULL = sem nota |
 | ~~Tamanho máximo de captura e de avatar~~ | **decidido (Fase 1):** captura 10 MB, avatar 2 MB; JPEG/PNG/WebP; limite no bucket |
-| Limites de `statement_timeout`/intervalo das RPCs de estatística | Fase 6 |
-| Biblioteca de gráficos | Fase 6 |
+| ~~Limites de `statement_timeout`/intervalo das RPCs de estatística~~ | **decidido (Fase 6):** ADR-043 |
+| ~~Biblioteca de gráficos~~ | **decidido (Fase 6):** SVG próprio (ADR-044) |
 | Curva de níveis, valores de XP e limiares de medalhas | Fase 8 |
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
 | Fonte de preços | Fase 11 |

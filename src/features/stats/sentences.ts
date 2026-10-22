@@ -30,7 +30,7 @@ export function recapSentences(recap: YearRecap): string[] {
   if (completions.total > 0) {
     const coop = (completions.by_mode.COOP_LOCAL ?? 0) + (completions.by_mode.COOP_ONLINE ?? 0);
     sentences.push(
-      `Zerou ${plural(completions.unique_games, 'jogo', 'jogos')}${completions.replays > 0 ? `, com ${plural(completions.replays, 'replay', 'replays')}` : ''}${coop > 0 ? `; ${formatCount(coop)} em co-op` : ''}.`,
+      `Foram ${plural(completions.total, 'conclusão', 'conclusões')} em ${plural(completions.unique_games, 'jogo', 'jogos')}${completions.replays > 0 ? ` (${plural(completions.replays, 'replay', 'replays')})` : ''}${coop > 0 ? `; ${formatCount(coop)} em co-op` : ''}.`,
     );
   }
   const best = [...playtime.series].sort((a, b) => b.seconds - a.seconds)[0];

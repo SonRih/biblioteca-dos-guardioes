@@ -8,7 +8,7 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Fases 0 (fundação), 1 (banco), 2 (conta), 3 (landing, perfil público e preparação de deploy) 4 (núcleo da biblioteca: adicionar jogos, biblioteca, missão atual, página do jogo e tempo de jogo), 4.5 (catálogo com IGDB: busca, importação sob demanda e vínculo sugerido) e 5 (jornada: sessões, conclusões e replays, momentos, capturas, conquistas manuais e Hall da Fama) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
+Fases 0 (fundação), 1 (banco), 2 (conta), 3 (landing, perfil público e preparação de deploy) 4 (núcleo da biblioteca: adicionar jogos, biblioteca, missão atual, página do jogo e tempo de jogo), 4.5 (catálogo com IGDB: busca, importação sob demanda e vínculo sugerido) 5 (jornada: sessões, conclusões e replays, momentos, capturas, conquistas manuais e Hall da Fama) e 6 (estatísticas: área com filtros e comparativos, crônica no Início, mapa de atividade, resumo do ano e estatísticas no perfil público) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
 
 ## Rodando localmente
 

@@ -121,7 +121,7 @@ describe('mapa de atividade e resumo do ano (Fase 6C)', () => {
     expect(
       await screen.findByText('Você jogou 42 h em 25 sessões (o mesmo que em 2024).'),
     ).toBeVisible();
-    expect(screen.getByText('Zerou 3 jogos, com 1 replay; 1 em co-op.')).toBeVisible();
+    expect(screen.getByText('Foram 3 conclusões em 3 jogos (1 replay); 1 em co-op.')).toBeVisible();
     expect(screen.getByLabelText('Números de 2025')).toHaveTextContent('+2 em relação a 2024');
     expect(screen.getByRole('link', { name: '← 2024' })).toBeVisible();
     expect(await screen.findByRole('figure', { name: 'Atividade em 2025' })).toBeVisible();

@@ -238,3 +238,37 @@ export async function seedStatsUser(username: string): Promise<void> {
     );
   }
 }
+
+/** Torna o perfil, a biblioteca, um jogo e as estatísticas públicos (Fase 6C). */
+export async function makeStatsPublic(username: string, title: string): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const profile = await admin.from('profiles').select('id').eq('username', username).single();
+  if (profile.error) {
+    throw new Error('falha: perfil');
+  }
+  const settings = await admin
+    .from('user_settings')
+    .update({
+      profile_visibility: 'PUBLIC',
+      library_visibility: 'PUBLIC',
+      stats_visibility: 'PUBLIC',
+    })
+    .eq('user_id', profile.data.id);
+  const game = await admin
+    .from('games')
+    .select('id')
+    .eq('owner_user_id', profile.data.id)
+    .eq('title', title)
+    .single();
+  if (settings.error || game.error) {
+    throw new Error('falha: visibilidade');
+  }
+  const item = await admin
+    .from('user_games')
+    .update({ visibility: 'PUBLIC' })
+    .eq('game_id', game.data.id);
+  if (item.error) {
+    throw new Error('falha: jogo público');
+  }
+}

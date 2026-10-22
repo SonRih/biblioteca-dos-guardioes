@@ -197,3 +197,24 @@ test('prints da Fase 6 (Estatísticas)', async ({ page }, testInfo) => {
   await expect(page.getByText(/Comparando com o período anterior/)).toBeVisible();
   await shot(page, project, '65-estatisticas-comparativo');
 });
+
+test('prints da Fase 6 (crônica, atividade e resumo)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  const chronicle = page.getByRole('region', { name: 'Sua crônica' });
+  await expect(chronicle.getByRole('figure')).toBeVisible();
+  await shot(page, project, '66-inicio-cronica');
+
+  await page.goto('/estatisticas?visao=atividade&periodo=2025');
+  await expect(page.getByRole('figure', { name: 'Atividade em 2025' })).toBeVisible();
+  await shot(page, project, '67-mapa-de-atividade');
+
+  await page.goto('/estatisticas/ano/2025');
+  await expect(page.getByRole('heading', { name: 'Seu 2025' })).toBeVisible();
+  await expect(page.getByRole('figure', { name: 'Atividade em 2025' })).toBeVisible();
+  await shot(page, project, '68-resumo-do-ano');
+
+  await page.goto('/u/guardiao_demo');
+  await expect(page.getByRole('heading', { name: /Estatísticas de/ })).toBeVisible();
+  await shot(page, project, '69-perfil-publico-estatisticas');
+});
