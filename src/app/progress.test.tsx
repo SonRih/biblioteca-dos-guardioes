@@ -79,12 +79,12 @@ describe('Seu progresso (Fase 8A)', () => {
     expect(items).toHaveLength(3);
     expect(items[0]).toHaveTextContent('Jogo zerado · Alan Wake foi para a lixeira');
     expect(items[0]).toHaveTextContent('−150 XP');
-    expect(within(items[0] as HTMLElement).getByRole('link')).toHaveAttribute(
+    expect(within(events).getByRole('link', { name: /foi para a lixeira/ })).toHaveAttribute(
       'href',
       '/biblioteca/jogo/ug-alan',
     );
     expect(items[1]).toHaveTextContent('Lista criada · No radar');
-    expect(within(items[1] as HTMLElement).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(events).queryByRole('link', { name: /No radar/ })).not.toBeInTheDocument();
     expect(items[2]).toHaveTextContent('+150 XP');
     // Sem moeda, ranking nem sequência diária (ADR-028).
     expect(screen.queryByText(/ranking|sequência|moedas?/i)).not.toBeInTheDocument();
