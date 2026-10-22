@@ -1,6 +1,6 @@
 # Relatório — Fase 6: Estatísticas
 
-> Concluída em 2026-10-23. Escopo: `docs/PROMPT-FASE-6.md`. Contrato: `docs/18-ANALISE-DE-DADOS.md`. Decisões: ADR-043, ADR-044, ADR-045 e ADR-046. Nada foi feito no Supabase em nuvem nem na Vercel: as quatro migrations da fase entram no primeiro deploy, que é do dono (`docs/19-DEPLOY.md`).
+> Concluída em 2026-10-22. Escopo: `docs/PROMPT-FASE-6.md`. Contrato: `docs/18-ANALISE-DE-DADOS.md`. Decisões: ADR-043, ADR-044, ADR-045 e ADR-046. Nada foi feito no Supabase em nuvem nem na Vercel: as quatro migrations da fase entram no primeiro deploy, que é do dono (`docs/19-DEPLOY.md`).
 
 ## Entregas
 

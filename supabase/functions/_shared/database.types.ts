@@ -952,6 +952,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      levels: {
+        Row: {
+          level: number;
+          xp_required: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          level: number;
+          xp_required: number;
+        };
+        Update: {
+          level?: number;
+          xp_required?: number;
+        };
+        Relationships: [];
+      };
       platforms: {
         Row: {
           created_at: string;
@@ -1529,6 +1545,96 @@ export type Database = {
           },
         ];
       };
+      user_level_ups: {
+        Row: {
+          created_at: string;
+          id: string;
+          level: number;
+          origin: Database['public']['Enums']['data_origin'];
+          server_seq: number;
+          user_id: string;
+          xp_event_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          level: number;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          user_id: string;
+          xp_event_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          level?: number;
+          origin?: Database['public']['Enums']['data_origin'];
+          server_seq?: number;
+          user_id?: string;
+          xp_event_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_level_ups_level_fkey';
+            columns: ['level'];
+            isOneToOne: false;
+            referencedRelation: 'levels';
+            referencedColumns: ['level'];
+          },
+          {
+            foreignKeyName: 'user_level_ups_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_level_ups_xp_event_id_fkey';
+            columns: ['xp_event_id'];
+            isOneToOne: false;
+            referencedRelation: 'xp_events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_levels: {
+        Row: {
+          level: number;
+          total_xp: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          level?: number;
+          total_xp?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          level?: number;
+          total_xp?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_levels_level_fkey';
+            columns: ['level'];
+            isOneToOne: false;
+            referencedRelation: 'levels';
+            referencedColumns: ['level'];
+          },
+          {
+            foreignKeyName: 'user_levels_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           granted_at: string;
@@ -1751,6 +1857,111 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      xp_events: {
+        Row: {
+          amount: number;
+          created_at: string;
+          id: string;
+          local_date: string;
+          origin: Database['public']['Enums']['data_origin'];
+          rule_key: string;
+          server_seq: number;
+          source_id: string;
+          source_type: string;
+          user_id: string;
+          voids_event_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          id?: string;
+          local_date: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          rule_key: string;
+          server_seq?: number;
+          source_id: string;
+          source_type: string;
+          user_id: string;
+          voids_event_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          id?: string;
+          local_date?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          rule_key?: string;
+          server_seq?: number;
+          source_id?: string;
+          source_type?: string;
+          user_id?: string;
+          voids_event_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'xp_events_rule_key_fkey';
+            columns: ['rule_key'];
+            isOneToOne: false;
+            referencedRelation: 'xp_rules';
+            referencedColumns: ['rule_key'];
+          },
+          {
+            foreignKeyName: 'xp_events_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'xp_events_voids_event_id_fkey';
+            columns: ['voids_event_id'];
+            isOneToOne: false;
+            referencedRelation: 'xp_events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      xp_rules: {
+        Row: {
+          active: boolean;
+          amount: number;
+          created_at: string;
+          daily_cap: number | null;
+          description: string;
+          rule_key: string;
+          source_type: string;
+          uniqueness: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          amount: number;
+          created_at?: string;
+          daily_cap?: number | null;
+          description: string;
+          rule_key: string;
+          source_type: string;
+          uniqueness?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          amount?: number;
+          created_at?: string;
+          daily_cap?: number | null;
+          description?: string;
+          rule_key?: string;
+          source_type?: string;
+          uniqueness?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [];
       };
     };
     Views: {
@@ -2387,6 +2598,22 @@ export type Database = {
         Returns: string;
       };
       trash_wishlist_item: { Args: { p_item_id: string }; Returns: string };
+      xp_history: {
+        Args: { p_before?: string; p_limit?: number };
+        Returns: {
+          amount: number;
+          created_at: string;
+          description: string;
+          id: string;
+          kind: string;
+          label: string;
+          rule_key: string;
+          source_id: string;
+          source_type: string;
+          user_game_id: string;
+        }[];
+      };
+      xp_progress: { Args: Record<PropertyKey, never>; Returns: Json };
       year_recap: { Args: { p_user_id?: string; p_year: number }; Returns: Json };
     };
     Enums: {

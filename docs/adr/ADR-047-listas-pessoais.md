@@ -1,7 +1,7 @@
 # ADR-047 — Listas pessoais (coleções)
 
 - **Status:** APROVADA
-- **Data:** 2026-10-24
+- **Data:** 2026-10-22
 - **Decisão de origem:** Fase 7, Etapa 7A (decisão técnica dentro do escopo autorizado)
 - **Relacionadas:** ADR-012, ADR-018, ADR-019, ADR-020, ADR-027, doc 04 §9 e §14, doc 16
 

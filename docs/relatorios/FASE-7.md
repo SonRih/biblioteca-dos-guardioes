@@ -1,6 +1,6 @@
 # Relatório — Fase 7: Coleção
 
-> Concluída em 2026-10-26. Escopo: `docs/PROMPT-FASE-7.md`. Decisões: ADR-047 (listas), ADR-048 (wishlist) e ADR-049 (Hall completo), sobre a ADR-034. Nada foi feito no Supabase em nuvem nem na Vercel. As três migrations da fase entram no primeiro deploy, que é do dono (`docs/19-DEPLOY.md`).
+> Concluída em 2026-10-22. Escopo: `docs/PROMPT-FASE-7.md`. Decisões: ADR-047 (listas), ADR-048 (wishlist) e ADR-049 (Hall completo), sobre a ADR-034. Nada foi feito no Supabase em nuvem nem na Vercel. As três migrations da fase entram no primeiro deploy, que é do dono (`docs/19-DEPLOY.md`).
 
 ## Entregas
 
@@ -48,7 +48,7 @@ Prints feitos com o demo (`pnpm seed:demo`) por `E2E_SCREENSHOTS=1 DEMO_PRINTS=1
 - **Detalhe** `/hall-da-fama/:userGameId`: linha do tempo das conclusões (1ª e replays) com tipo, modo, duração, nota, plataforma, com quem, notas, e os momentos e capturas ligados a cada conclusão. Para editar, o usuário segue para a página do jogo.
 - **Ordenações e agrupamento** na URL: mais recentes, maior nota, mais tempo (soma das durações das conclusões), mais replays. Agrupar por ano ou não agrupar. Novo filtro **Tipo** (história, história + extras, 100%, desafio, outro). "Limpar filtros" mantém a ordem e o agrupamento.
 - **Estante por ano** com zerados, replays e co-op do ano. Os contadores vêm de `stats_completions('year')`, cuja série ganhou `coop` (migration aditiva `20261026090000_hall_estante.sql`), e o cliente não conta as conclusões. Escolher um ano filtra o Hall.
-- **Hall no perfil público**: lê as conclusões que a RLS libera para quem olha (conclusão ∧ jogo ∧ biblioteca, sem a lixeira). Só data, tipo e modo saem do banco, e nota, tempo, notas, participantes e capturas ficam de fora. Sem nada visível, a seção não aparece.
+- **Hall no perfil público**: lê as conclusões que a RLS libera para quem olha (conclusão ∧ jogo ∧ biblioteca, sem a lixeira). O Hall pede só data, tipo e modo. Nota, tempo e notas não são exibidos no perfil, mas são visíveis pela API para quem pode ler a conclusão (doc 04); participantes e capturas seguem as próprias regras. Sem nada visível, a seção não aparece.
 - Cards do Hall e "Últimos zerados" do Início levam ao detalhe.
 
 ## Testes

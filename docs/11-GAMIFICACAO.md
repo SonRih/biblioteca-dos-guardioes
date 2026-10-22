@@ -10,7 +10,7 @@ Dar sensação de progresso sem criar grind excessivo e sem economia virtual.
 
 ### Fontes possíveis
 
-Adicionar jogo, iniciar jogo, sessão, conclusão, replay concluído, conquista do jogo, captura, momento, coleção, medalha e interação social válida. Valores e tetos são definidos em `xp_rules` na fase de Gamificação.
+Adicionar jogo, iniciar jogo, sessão, conclusão, replay concluído, conquista do jogo, captura, momento, coleção, medalha e interação social válida. Valores e tetos são definidos em `xp_rules` na fase de Gamificação. **Regras iniciais (Fase 8A):** jogo adicionado, primeira vez jogando, sessão de 15 min ou mais, conclusão, replay concluído, momento, captura e lista criada, com os valores e tetos da ADR-050.
 
 ### Ledger
 
@@ -40,7 +40,7 @@ Nunca `profile.xp += 10`.
 
 ## Níveis
 
-`levels(level, xp_required)`; `user_levels` é cache reconstruível. A curva é definida na fase de Gamificação, depois de mapear as fontes. A progressão deve ser acessível.
+`levels(level, xp_required)`; `user_levels` é cache reconstruível. A curva é definida na fase de Gamificação, depois de mapear as fontes. A progressão deve ser acessível. **Curva (ADR-050):** `xp_required(L) = 10 × (L² − 1)`, níveis 1 a 100. `user_level_ups` guarda a primeira vez em cada nível.
 
 ## Medalhas da plataforma
 

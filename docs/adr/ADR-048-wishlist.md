@@ -1,7 +1,7 @@
 # ADR-048 — Wishlist: detalhes de modelo, "Comprei" e lançamentos
 
 - **Status:** APROVADA
-- **Data:** 2026-10-25
+- **Data:** 2026-10-22
 - **Decisão de origem:** Fase 7, Etapa 7B (decisão técnica dentro do escopo autorizado)
 - **Relacionadas:** ADR-034 (decisão de produto), ADR-012, ADR-018, ADR-019, ADR-041, doc 04 §9 e §14
 

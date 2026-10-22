@@ -67,6 +67,10 @@ select set_eq(
     'collections|anon|SELECT', 'collections|authenticated|SELECT',
     'collection_games|anon|SELECT', 'collection_games|authenticated|SELECT',
     'wishlist_items|anon|SELECT', 'wishlist_items|authenticated|SELECT',
+    -- gamificação (Fase 8A, ADR-028): só leitura; nenhuma escrita do cliente
+    'xp_rules|authenticated|SELECT', 'levels|authenticated|SELECT',
+    'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',
+    'user_level_ups|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).

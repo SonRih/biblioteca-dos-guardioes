@@ -1,7 +1,7 @@
 # ADR-046 — Estatísticas no perfil público e leitura anônima
 
 - **Status:** APROVADA
-- **Data:** 2026-10-23
+- **Data:** 2026-10-22
 - **Decisão de origem:** Fase 6, Etapa 6C (ajuste da revisão da 6A: o perfil público deve seguir a escolha do dono)
 - **Relacionadas:** ADR-018, ADR-030, ADR-037, ADR-038, ADR-043 (item 1, ajustado aqui), doc 05, doc 18 §10
 
