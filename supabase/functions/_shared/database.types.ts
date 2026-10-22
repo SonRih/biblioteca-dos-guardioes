@@ -114,6 +114,147 @@ export type Database = {
           },
         ];
       };
+      collection_games: {
+        Row: {
+          client_created_at: string | null;
+          collection_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          position: number;
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          collection_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          position?: number;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_game_id: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          collection_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          position?: number;
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'collection_games_collection_id_fkey';
+            columns: ['collection_id'];
+            isOneToOne: false;
+            referencedRelation: 'collections';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'collection_games_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'collection_games_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      collections: {
+        Row: {
+          client_created_at: string | null;
+          cover_user_game_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          description: string | null;
+          id: string;
+          name: string;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          sort_order: number;
+          updated_at: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          cover_user_game_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          description?: string | null;
+          id: string;
+          name: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          sort_order?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Update: {
+          client_created_at?: string | null;
+          cover_user_game_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          sort_order?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'collections_cover_user_game_id_fkey';
+            columns: ['cover_user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'collections_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       completion_participants: {
         Row: {
           client_created_at: string | null;
@@ -1519,6 +1660,10 @@ export type Database = {
         Args: { p_include_imports?: boolean; p_user_id?: string; p_year: number };
         Returns: Json;
       };
+      add_to_collection: {
+        Args: { p_collection_id: string; p_entry_id: string; p_user_game_id: string };
+        Returns: string;
+      };
       add_to_library: {
         Args: {
           p_completed_on?: string;
@@ -1853,6 +1998,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      remove_from_collection: {
+        Args: { p_collection_id: string; p_user_game_id: string };
+        Returns: string;
+      };
+      reorder_collection: {
+        Args: { p_collection_id: string; p_user_game_ids: string[] };
+        Returns: undefined;
+      };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
       revert_merge: {
         Args: { p_merge_id: string };
@@ -2096,6 +2249,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      trash_collection: { Args: { p_collection_id: string }; Returns: string };
       trash_item: {
         Args: {
           p_entity: string;

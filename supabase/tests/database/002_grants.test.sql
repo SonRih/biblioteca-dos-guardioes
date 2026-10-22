@@ -63,6 +63,9 @@ select set_eq(
     'user_game_achievements|anon|SELECT', 'user_game_achievements|authenticated|SELECT',
     'game_merges|authenticated|SELECT',
     'v_journey_events|anon|SELECT', 'v_journey_events|authenticated|SELECT',
+    -- coleção (Fase 7A): anon lê só o que for visível, pela RLS
+    'collections|anon|SELECT', 'collections|authenticated|SELECT',
+    'collection_games|anon|SELECT', 'collection_games|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).
@@ -106,7 +109,12 @@ select set_eq(
     'captures|authenticated|INSERT|id,user_id,user_game_id,completion_id,moment_id,mime_type,size_bytes,width,height,caption,taken_on,date_precision,visibility,client_created_at,has_thumbnail',
     'captures|authenticated|UPDATE|completion_id,moment_id,caption,taken_on,date_precision,visibility',
     'user_game_achievements|authenticated|INSERT|id,user_id,user_game_id,custom_name,description,unlocked_on,date_precision,client_created_at,icon_url',
-    'user_game_achievements|authenticated|UPDATE|custom_name,description,unlocked_on,date_precision,icon_url'
+    'user_game_achievements|authenticated|UPDATE|custom_name,description,unlocked_on,date_precision,icon_url',
+    -- coleção (Fase 7A)
+    'collections|authenticated|INSERT|id,user_id,name,description,sort_order,visibility,cover_user_game_id,client_created_at',
+    'collections|authenticated|UPDATE|name,description,sort_order,visibility,cover_user_game_id',
+    'collection_games|authenticated|INSERT|id,user_id,collection_id,user_game_id,position,client_created_at',
+    'collection_games|authenticated|UPDATE|position'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
 );

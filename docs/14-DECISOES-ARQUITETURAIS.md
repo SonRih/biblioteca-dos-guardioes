@@ -50,5 +50,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [044](adr/ADR-044-graficos-em-svg-proprio.md) | Gráficos: componentes SVG próprios | APROVADA | Fase 6, Etapa 6B |
 | [045](adr/ADR-045-estatisticas-apresentacao.md) | Estatísticas: visões na URL, comparativo e o que ficou de fora | APROVADA | Fase 6, Etapa 6B |
 | [046](adr/ADR-046-estatisticas-no-perfil-publico.md) | Estatísticas no perfil público e leitura anônima (ajusta o item 1 da ADR-043) | APROVADA | Fase 6, Etapa 6C |
+| [047](adr/ADR-047-listas-pessoais.md) | Listas pessoais: visibilidade, capa, ordem e lixeira | APROVADA | Fase 7, Etapa 7A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
