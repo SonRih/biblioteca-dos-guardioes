@@ -55,7 +55,7 @@ export function ColumnChart({
   const { ref, width } = useWidth<HTMLDivElement>();
   const { active, setActive, containerProps } = useChartNav(data.length);
   const totals = data.map((datum) => datum.values.reduce((sum, value) => sum + value, 0));
-  const ticks = niceTicks(Math.max(0, ...totals));
+  const ticks = niceTicks(Math.max(0, ...totals), 4, totals.every(Number.isInteger));
   const top = ticks[ticks.length - 1] ?? 1;
   const plotWidth = Math.max(40, width - PAD.left - PAD.right);
   const plotHeight = height - PAD.top - PAD.bottom;

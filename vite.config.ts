@@ -52,6 +52,29 @@ export default defineConfig(({ mode }) => ({
   // Mesma origem de auth.site_url/additional_redirect_urls (supabase/config.toml).
   server: { host: '127.0.0.1', port: 3000, strictPort: true },
   preview: { host: '127.0.0.1', port: 3000, strictPort: true },
+  build: {
+    rollupOptions: {
+      output: {
+        // Bibliotecas estáveis em pedaços próprios: o cache do navegador sobrevive
+        // aos deploys do app e o pacote inicial fica abaixo do aviso de 500 kB.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) {
+            return undefined;
+          }
+          if (id.includes('@supabase')) {
+            return 'vendor-supabase';
+          }
+          if (/[\\/](react-router|@tanstack)[\\/]/.test(id)) {
+            return 'vendor-router-query';
+          }
+          if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'vendor-react';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],
