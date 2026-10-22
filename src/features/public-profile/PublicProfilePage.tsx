@@ -12,6 +12,7 @@ import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
 import { SiteLayout } from '../landing/SiteLayout';
 import { PublicStatsSection } from './PublicStatsSection';
+import { PublicWishlistSection } from './PublicWishlistSection';
 
 export const PUBLIC_PROFILE_PREVIEW_PARAM = 'como';
 
@@ -159,6 +160,7 @@ export function PublicProfilePage() {
             <PublicStatsSection userId={profile.data.id} viewer={viewer}>
               {(hasStats) => profile.data?.bio.visible && <FutureSections withStats={hasStats} />}
             </PublicStatsSection>
+            <PublicWishlistSection userId={profile.data.id} viewer={viewer} />
           </>
         )}
       </div>

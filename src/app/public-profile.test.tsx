@@ -164,3 +164,43 @@ describe('perfil público: estatísticas (Fase 6C, ADR-046)', () => {
     expect(within(sections).getByText('Estatísticas')).toBeInTheDocument();
   });
 });
+
+describe('perfil público: wishlist (Fase 7B, ADR-048)', () => {
+  it('mostra só os jogos visíveis, sem preços; nada visível, nada aparece', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {
+        session: {
+          [BRUNO_PUBLIC.id]: [
+            {
+              id: 'w1',
+              title: 'Grand Theft Auto VI',
+              coverUrl: null,
+              firstRelease: { date: '2099-01-01', precision: 'YEAR' },
+            },
+          ],
+        },
+      },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const section = await screen.findByRole('region', { name: 'Wishlist' });
+    expect(
+      within(section).getByText('Grand Theft Auto VI', { selector: 'li > span' }),
+    ).toBeVisible();
+    expect(within(section).getByText('Lança em 2099')).toBeVisible();
+    expect(within(section).queryByText(/R\$/)).toBeNull();
+  });
+
+  it('sem itens visíveis, a seção não aparece', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' });
+    await waitFor(() => {
+      expect(profiles.port.getWishlist).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole('region', { name: 'Wishlist' })).toBeNull();
+  });
+});

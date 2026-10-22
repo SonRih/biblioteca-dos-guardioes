@@ -66,6 +66,7 @@ select set_eq(
     -- coleção (Fase 7A): anon lê só o que for visível, pela RLS
     'collections|anon|SELECT', 'collections|authenticated|SELECT',
     'collection_games|anon|SELECT', 'collection_games|authenticated|SELECT',
+    'wishlist_items|anon|SELECT', 'wishlist_items|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).
@@ -114,7 +115,10 @@ select set_eq(
     'collections|authenticated|INSERT|id,user_id,name,description,sort_order,visibility,cover_user_game_id,client_created_at',
     'collections|authenticated|UPDATE|name,description,sort_order,visibility,cover_user_game_id',
     'collection_games|authenticated|INSERT|id,user_id,collection_id,user_game_id,position,client_created_at',
-    'collection_games|authenticated|UPDATE|position'
+    'collection_games|authenticated|UPDATE|position',
+    -- wishlist (Fase 7B): converted_*, paid_amount e lixeira só por RPC
+    'wishlist_items|authenticated|INSERT|id,user_id,game_id,priority,note,lowest_price_amount,lowest_price_on,lowest_price_store,accept_price_min,accept_price_max,current_price_amount,current_price_checked_at,currency,platform_id,visibility,client_created_at',
+    'wishlist_items|authenticated|UPDATE|priority,note,lowest_price_amount,lowest_price_on,lowest_price_store,accept_price_min,accept_price_max,current_price_amount,current_price_checked_at,currency,platform_id,visibility'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
 );

@@ -59,6 +59,30 @@ export function createSupabasePublicProfileAdapter(
       return error ? null : data.signedUrl;
     },
 
+    async getWishlist(userId, viewer) {
+      // Só o que a RLS libera (item ∧ seção Wishlist); preços não são pedidos.
+      const { data, error } = await clientFor(viewer)
+        .from('wishlist_items')
+        .select('id, game:games!inner(title, cover_url, first_release_on, first_release_precision)')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .is('converted_at', null)
+        .order('created_at', { ascending: false })
+        .limit(24);
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      return data.map((row) => ({
+        id: row.id,
+        title: row.game.title,
+        coverUrl: row.game.cover_url,
+        firstRelease: {
+          date: row.game.first_release_on,
+          precision: row.game.first_release_precision,
+        },
+      }));
+    },
+
     async getStats(userId, year, viewer) {
       // Mesmo cliente do visitante: anônimo só passa se a seção for PUBLIC (ADR-046).
       const stats = createSupabaseStatsAdapter(clientFor(viewer));
