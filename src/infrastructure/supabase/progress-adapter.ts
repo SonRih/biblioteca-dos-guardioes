@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import { ACHIEVEMENT_TIERS } from '../../domain/progress/achievements';
+import type { Reward } from '../../domain/progress/rewards';
 import { XP_HISTORY_PAGE, type XpEventKind } from '../../domain/progress/xp';
 import type { AppSupabaseClient } from './client';
 import { run } from './library-adapter';
@@ -22,6 +23,21 @@ const achievementsSchema = z.array(
         unlock_id: z.string().nullable(),
       }),
     ),
+  }),
+);
+
+const rewardsSchema = z.array(
+  z.object({
+    id: z.string(),
+    key: z.string(),
+    type: z.enum(['TITLE', 'AVATAR_BORDER']),
+    name: z.string(),
+    asset_ref: z.string().nullable(),
+    unlock_level: z.number().nullable(),
+    unlock_achievement: z.string().nullable(),
+    unlock_tier: z.enum(ACHIEVEMENT_TIERS).nullable(),
+    unlocked_at: z.string().nullable(),
+    equipped: z.boolean(),
   }),
 );
 
@@ -62,6 +78,35 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
           unlockId: tier.unlock_id,
         })),
       }));
+    },
+
+    async listRewards() {
+      const { data } = await run(() => client.rpc('my_rewards'));
+      return rewardsSchema.parse(data).map((row): Reward => ({
+        id: row.id,
+        key: row.key,
+        type: row.type,
+        name: row.name,
+        assetRef: row.asset_ref,
+        unlockLevel: row.unlock_level,
+        unlockAchievement: row.unlock_achievement,
+        unlockTier: row.unlock_tier,
+        unlockedAt: row.unlocked_at,
+        equipped: row.equipped,
+      }));
+    },
+
+    async equipReward(type, rewardId) {
+      await run(() =>
+        client.rpc('equip_reward', {
+          p_type: type,
+          ...(rewardId !== null && { p_reward_id: rewardId }),
+        }),
+      );
+    },
+
+    async setShowcase(unlockIds) {
+      await run(() => client.rpc('set_showcase', { p_unlock_ids: unlockIds }));
     },
 
     async listHistory(before) {

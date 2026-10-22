@@ -1,6 +1,7 @@
 import type { HallGame } from '../journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile } from '../profile/types';
 import type { PartialDate } from '../library/types';
+import type { ShowcaseMedal } from '../progress/rewards';
 import type { Heatmap, Overview } from '../stats/types';
 
 export interface PublicWishlistGame {
@@ -33,4 +34,6 @@ export interface PublicProfilePort {
    * nota, tempo, plataforma, participantes nem capturas.
    */
   getHall(userId: string, viewer: ProfileViewer): Promise<HallGame[]>;
+  /** Vitrine pela seção Medalhas (`achievements_visibility`, ADR-054). Vazia se não for visível. */
+  getShowcase(userId: string, viewer: ProfileViewer): Promise<ShowcaseMedal[]>;
 }

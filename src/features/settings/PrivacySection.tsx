@@ -47,7 +47,7 @@ const ITEMS: { key: keyof VisibilitySettings; legend: string; description: strin
   {
     key: 'achievementsVisibility',
     legend: 'Medalhas',
-    description: 'Medalhas da Biblioteca dos Guardiões.',
+    description: 'Medalhas da Biblioteca dos Guardiões e a vitrine do perfil.',
   },
 ];
 

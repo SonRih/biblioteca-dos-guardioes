@@ -7,6 +7,9 @@ export interface PublicProfile {
   username: string;
   displayName: string;
   avatarPath: string | null;
+  /** Título e borda equipados (ADR-054): do cartão, visíveis com ele. */
+  title?: string | null;
+  border?: string | null;
   /** `visible` = a RLS liberou a linha da bio para este visitante. */
   bio: { visible: true; text: string | null } | { visible: false };
 }

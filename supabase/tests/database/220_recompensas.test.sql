@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -27,6 +27,12 @@ select is(
   (select count(*)::integer from public.user_rewards where unlocked_at is not null),
   3,
   'desbloqueio tem data (fonte para atividade futura)'
+);
+
+select is(
+  (select count(*)::integer from jsonb_array_elements(public.my_rewards()) r where jsonb_typeof(r -> 'equipped') = 'boolean'),
+  22,
+  'equipped é sempre booleano, mesmo sem nada equipado'
 );
 
 -- Equipar.

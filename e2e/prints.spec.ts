@@ -2,7 +2,9 @@ import { mkdirSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { signIn } from './helpers';
+import { createClient } from '@supabase/supabase-js';
+
+import { localSupabase, signIn } from './helpers';
 
 /**
  * Prints do relatório com a biblioteca de demonstração (`pnpm seed:demo`).
@@ -280,4 +282,51 @@ test('prints da Fase 7C (Hall da Fama)', async ({ page }, testInfo) => {
   await page.goto('/u/guardiao_demo');
   await expect(page.getByRole('region', { name: /Hall da Fama/ })).toBeVisible();
   await shot(page, project, '78-perfil-hall');
+});
+
+test('prints da Fase 8 (Gamificação)', async ({ page, browser }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+
+  // XP e medalhas do demo vêm da jornada registrada (rebuild/triggers), nada inventado.
+  await page.goto('/progresso');
+  await expect(page.getByRole('list', { name: 'Eventos de XP' })).toBeVisible();
+  await shot(page, project, '79-seu-progresso');
+
+  await page.goto('/medalhas');
+  await expect(page.getByRole('article', { name: 'Squad Bronze' })).toBeVisible();
+  await shot(page, project, '80-medalhas');
+
+  // Escolhas do usuário: título, borda e vitrine (só o que o demo desbloqueou).
+  await page.goto('/perfil');
+  const region = page.getByRole('region', { name: 'Título, borda e vitrine' });
+  await region.getByLabel('Título').selectOption({ label: 'Parceiro de Squad' });
+  await expect(page.getByText('Título salvo.')).toBeVisible();
+  await region.getByLabel('Borda da foto').selectOption({ label: 'Moldura Bronze' });
+  await expect(page.getByText('Borda salva.')).toBeVisible();
+  for (const name of [/Squad Bronze/, /Zerador Bronze/, /Curador Prata/, /De novo! Bronze/]) {
+    const box = region.getByRole('checkbox', { name });
+    if (!(await box.isChecked())) {
+      await box.check();
+    }
+  }
+  await region.getByRole('button', { name: 'Salvar vitrine' }).click();
+  await expect(page.getByText('Vitrine salva.')).toBeVisible();
+  await shot(page, project, '81-perfil-recompensas');
+
+  // Visitante sem conta: perfil e Medalhas públicos neste ambiente local (configuração do usuário).
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const demo = await admin.from('profiles').select('id').eq('username', 'guardiao_demo').single();
+  await admin
+    .from('user_settings')
+    .update({ profile_visibility: 'PUBLIC', achievements_visibility: 'PUBLIC' })
+    .eq('user_id', demo.data?.id ?? '');
+  const visitor = await browser.newContext({ ...testInfo.project.use });
+  const anonymous = await visitor.newPage();
+  await anonymous.goto('/u/guardiao_demo');
+  await expect(anonymous.getByRole('region', { name: 'Vitrine' })).toBeVisible();
+  await shot(anonymous, project, '82-perfil-publico-anonimo');
+  await visitor.close();
 });

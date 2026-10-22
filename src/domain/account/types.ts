@@ -17,6 +17,10 @@ export interface Profile {
   displayName: string;
   avatarPath: string | null;
   bio: string | null;
+  /** Título equipado (ADR-054); faz parte do cartão. */
+  title?: string | null;
+  /** Borda equipada (`asset_ref`). */
+  border?: string | null;
 }
 
 /** Seções com visibilidade configurável (doc 04 §5). */

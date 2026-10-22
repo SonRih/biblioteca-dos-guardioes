@@ -1,4 +1,5 @@
 import type { Achievement } from '../progress/achievements';
+import type { Reward, RewardType } from '../progress/rewards';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
 /**
@@ -11,4 +12,10 @@ export interface ProgressPort {
   listHistory(before?: string): Promise<XpHistoryEntry[]>;
   /** Medalhas ativas com tiers, desbloqueios e o valor atual (ADR-051). */
   listAchievements(): Promise<Achievement[]>;
+  /** Catálogo de recompensas com o desbloqueado e o equipado (ADR-054). */
+  listRewards(): Promise<Reward[]>;
+  /** `null` tira o equipado. O banco recusa o que não foi desbloqueado. */
+  equipReward(type: RewardType, rewardId: string | null): Promise<void>;
+  /** Vitrine inteira, na ordem (até 6 desbloqueios de medalha do próprio usuário). */
+  setShowcase(unlockIds: string[]): Promise<void>;
 }

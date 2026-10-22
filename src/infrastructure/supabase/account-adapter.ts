@@ -129,7 +129,9 @@ export function createSupabaseAccountAdapter(client: AppSupabaseClient): Account
         runData(() =>
           client
             .from('profiles')
-            .select('id, username, display_name, avatar_path')
+            .select(
+              'id, username, display_name, avatar_path, title:rewards!profiles_equipped_title_reward_id_fkey(name), border:rewards!profiles_equipped_border_reward_id_fkey(asset_ref)',
+            )
             .eq('id', userId)
             .single(),
         ),
@@ -143,6 +145,8 @@ export function createSupabaseAccountAdapter(client: AppSupabaseClient): Account
           displayName: profile.display_name,
           avatarPath: profile.avatar_path,
           bio: bio.data?.bio ?? null,
+          title: profile.title?.name ?? null,
+          border: profile.border?.asset_ref ?? null,
         },
         settings: toSettings(settings),
       };

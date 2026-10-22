@@ -1,5 +1,6 @@
 import { cn } from '../../../shared/cn';
 import { initialsOf } from '../initials';
+import { avatarBorderClass } from './avatar-borders';
 
 const SIZES = { md: 'size-10 text-sm', lg: 'size-24 text-3xl' };
 
@@ -8,10 +9,11 @@ interface AvatarImageProps {
   /** URL já autorizada; sem ela, avatar padrão com as iniciais. */
   url: string | null | undefined;
   size?: 'md' | 'lg';
+  /** Borda equipada (`asset_ref`, ADR-054); desconhecida ou nula, sem borda. */
+  border?: string | null | undefined;
 }
 
-/** Parte visual do avatar: foto ou iniciais (avatar padrão gerado). */
-export function AvatarImage({ displayName, url, size = 'md' }: AvatarImageProps) {
+function Picture({ displayName, url, size = 'md' }: AvatarImageProps) {
   if (url) {
     return (
       <img
@@ -31,6 +33,19 @@ export function AvatarImage({ displayName, url, size = 'md' }: AvatarImageProps)
       )}
     >
       {initialsOf(displayName) || '?'}
+    </span>
+  );
+}
+
+/** Parte visual do avatar: foto ou iniciais (avatar padrão gerado), com a borda equipada. */
+export function AvatarImage(props: AvatarImageProps) {
+  const ring = avatarBorderClass(props.border);
+  if (!ring) {
+    return <Picture {...props} />;
+  }
+  return (
+    <span data-border={props.border} className={cn('inline-flex shrink-0 rounded-full', ring)}>
+      <Picture {...props} />
     </span>
   );
 }

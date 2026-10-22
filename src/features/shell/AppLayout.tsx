@@ -53,7 +53,11 @@ export function AppLayout() {
                 to="/perfil"
                 className="flex items-center gap-2 rounded-md px-1 text-sm text-muted hover:text-text"
               >
-                <Avatar displayName={profile.displayName} path={profile.avatarPath} />
+                <Avatar
+                  displayName={profile.displayName}
+                  path={profile.avatarPath}
+                  border={profile.border}
+                />
                 <span className="hidden sm:inline">{profile.displayName}</span>
               </Link>
             )}

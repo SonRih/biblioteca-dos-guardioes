@@ -12,13 +12,11 @@ import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
 import { SiteLayout } from '../landing/SiteLayout';
 import { PublicHallSection } from './PublicHallSection';
+import { PublicShowcaseSection } from './PublicShowcaseSection';
 import { PublicStatsSection } from './PublicStatsSection';
 import { PublicWishlistSection } from './PublicWishlistSection';
 
 export const PUBLIC_PROFILE_PREVIEW_PARAM = 'como';
-
-/** Seções que ainda não existem: espaço reservado discreto, sem promessa. */
-const FUTURE_SECTIONS = ['Biblioteca', 'Medalhas'];
 
 function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: ProfileViewer }) {
   const { publicProfile } = useDependencies();
@@ -32,10 +30,16 @@ function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: Prof
   return (
     <Card className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-        <AvatarImage displayName={profile.displayName} url={avatar.data} size="lg" />
+        <AvatarImage
+          displayName={profile.displayName}
+          url={avatar.data}
+          size="lg"
+          border={profile.border}
+        />
         <div>
           <h1 className="font-display text-3xl">{profile.displayName}</h1>
           <p className="text-muted">@{profile.username}</p>
+          {profile.title && <p className="mt-1 text-sm text-accent">{profile.title}</p>}
         </div>
       </div>
       {profile.bio.visible ? (
@@ -58,8 +62,13 @@ function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: Prof
   );
 }
 
-function FutureSections({ withStats }: { withStats: boolean }) {
-  const titles = withStats ? FUTURE_SECTIONS : ['Biblioteca', 'Estatísticas', 'Medalhas'];
+/** Seções sem nada visível: espaço reservado discreto, sem promessa. */
+function FutureSections({ withStats, withMedals }: { withStats: boolean; withMedals: boolean }) {
+  const titles = [
+    'Biblioteca',
+    ...(withStats ? [] : ['Estatísticas']),
+    ...(withMedals ? [] : ['Medalhas']),
+  ];
   return (
     <ul aria-label="Outras seções" className="grid gap-3 sm:grid-cols-3">
       {titles.map((title) => (
@@ -92,6 +101,14 @@ export function PublicProfilePage() {
     queryFn: () => publicProfile.getProfile(username ?? '', viewer),
     enabled: username !== null && session.status !== 'loading',
   });
+
+  const showcase = useQuery({
+    queryKey: ['public-showcase', viewer, profile.data?.id],
+    queryFn: () => publicProfile.getShowcase(profile.data?.id ?? '', viewer),
+    enabled: Boolean(profile.data),
+    staleTime: 5 * 60 * 1000,
+  });
+  const medals = showcase.data ?? [];
 
   const isOwner =
     !preview && session.status === 'authenticated' && profile.data?.id === session.session.userId;
@@ -159,8 +176,13 @@ export function PublicProfilePage() {
           <>
             <ProfileCard profile={profile.data} viewer={viewer} />
             <PublicStatsSection userId={profile.data.id} viewer={viewer}>
-              {(hasStats) => profile.data?.bio.visible && <FutureSections withStats={hasStats} />}
+              {(hasStats) =>
+                profile.data?.bio.visible && (
+                  <FutureSections withStats={hasStats} withMedals={medals.length > 0} />
+                )
+              }
             </PublicStatsSection>
+            <PublicShowcaseSection medals={medals} />
             <PublicHallSection userId={profile.data.id} viewer={viewer} />
             <PublicWishlistSection userId={profile.data.id} viewer={viewer} />
           </>

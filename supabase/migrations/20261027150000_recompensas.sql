@@ -324,7 +324,7 @@ as $$
     'unlock_achievement', a.name,
     'unlock_tier', r.unlock_tier,
     'unlocked_at', ur.unlocked_at,
-    'equipped', r.id in (p.equipped_title_reward_id, p.equipped_border_reward_id)
+    'equipped', coalesce(r.id in (p.equipped_title_reward_id, p.equipped_border_reward_id), false)
   ) order by r.sort_order), '[]'::jsonb)
   from public.rewards r
   left join public.platform_achievements a on a.id = r.unlock_achievement_id

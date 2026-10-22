@@ -1,4 +1,6 @@
 import type { HallGame } from '../../domain/journey/hall-of-fame';
+import { describeTier } from '../../domain/progress/achievements';
+import type { ShowcaseMedal } from '../../domain/progress/rewards';
 import type { ProfileViewer } from '../../domain/profile/types';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import { LibraryFailure } from '../../domain/library/types';
@@ -26,7 +28,9 @@ export function createSupabasePublicProfileAdapter(
       const client = clientFor(viewer);
       const profile = await client
         .from('profiles')
-        .select('id, username, display_name, avatar_path')
+        .select(
+          'id, username, display_name, avatar_path, title:rewards!profiles_equipped_title_reward_id_fkey(name), border:rewards!profiles_equipped_border_reward_id_fkey(asset_ref)',
+        )
         .eq('username', username)
         .maybeSingle();
       if (profile.error) {
@@ -50,6 +54,8 @@ export function createSupabasePublicProfileAdapter(
         username: profile.data.username,
         displayName: profile.data.display_name,
         avatarPath: profile.data.avatar_path,
+        title: profile.data.title?.name ?? null,
+        border: profile.data.border?.asset_ref ?? null,
         bio: bio.data ? { visible: true, text: bio.data.bio } : { visible: false },
       };
     },
@@ -123,6 +129,34 @@ export function createSupabasePublicProfileAdapter(
         games.set(row.user_game_id, game);
       }
       return [...games.values()];
+    },
+
+    async getShowcase(userId, viewer) {
+      // A RLS da vitrine e das medalhas segue achievements_visibility; evidence nunca é pedida.
+      const { data, error } = await clientFor(viewer)
+        .from('profile_showcase')
+        .select(
+          'slot, medal:user_platform_achievements!inner(id, tier, unlocked_at, achievement:platform_achievements!inner(key, name, description, icon, tiers:achievement_tiers(tier, threshold)))',
+        )
+        .eq('user_id', userId)
+        .order('slot');
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      return data.map((row): ShowcaseMedal => {
+        const { medal } = row;
+        const threshold =
+          medal.achievement.tiers.find((tier) => tier.tier === medal.tier)?.threshold ?? 1;
+        return {
+          unlockId: medal.id,
+          key: medal.achievement.key,
+          name: medal.achievement.name,
+          icon: medal.achievement.icon,
+          tier: medal.tier,
+          description: describeTier(medal.achievement.description, threshold),
+          unlockedAt: medal.unlocked_at,
+        };
+      });
     },
 
     async getStats(userId, year, viewer) {
