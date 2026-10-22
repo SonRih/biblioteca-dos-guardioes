@@ -1,15 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { addExternalGame } from '../../application/catalog/external-game';
 import { addExistingGame, addManualGame, newAddGameKeys } from '../../application/library/add-game';
-import {
-  isCatalogFailure,
-  releaseYear,
-  type ExternalCandidate,
-  type ExternalResult,
-} from '../../domain/catalog/types';
+import { isCatalogFailure, releaseYear, type ExternalCandidate } from '../../domain/catalog/types';
 import {
   manualGameFormSchema,
   toPartialDate,
@@ -19,7 +14,6 @@ import {
   isLibraryFailure,
   type AddToLibraryInput,
   type GameSearchResult,
-  type PartialDate,
 } from '../../domain/library/types';
 import { useZodForm } from '../../shared/forms';
 import { Button } from '../../shared/ui/Button';
@@ -27,23 +21,17 @@ import { Card } from '../../shared/ui/Card';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { TextField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
-import { Input } from '../../shared/ui/Input';
-import { Spinner } from '../../shared/ui/Spinner';
 import { useToast } from '../../shared/ui/toast-context';
 import { useAccount } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
-import { useExternalSearch } from './catalog-queries';
 import { ChipGroup } from './components/ChipGroup';
-import { ExternalResults, IgdbAttribution } from './components/ExternalResults';
+import { IgdbAttribution } from './components/ExternalResults';
+import { GameSearchPanel } from './components/GameSearchPanel';
 import { LibraryFields, type LibraryFieldsValue } from './components/LibraryFields';
-import { KIND_LABELS, RELATION_LABELS } from './labels';
-import { useGameSearch, useGenres } from './library-queries';
+import { KIND_LABELS, yearOf } from './labels';
+import { useGenres } from './library-queries';
 
 const YEAR = /^\d{4}$/;
-
-function yearOf(release: PartialDate): string {
-  return release.date && release.precision !== 'UNKNOWN' ? release.date.slice(0, 4) : '';
-}
 
 function libraryErrorMessage(error: unknown): string {
   if (isCatalogFailure(error)) {
@@ -386,165 +374,18 @@ function ManualGameForm({
   );
 }
 
-function SearchResults({
-  label,
-  results,
-  onChoose,
-}: {
-  label: string;
-  results: GameSearchResult[];
-  onChoose: (game: GameSearchResult) => void;
-}) {
-  return (
-    <ul aria-label={label} className="flex flex-col divide-y divide-border">
-      {results.map((game) => (
-        <li key={game.id} className="flex items-center gap-4 py-3">
-          <CoverImage title={game.title} url={game.coverUrl} className="w-14 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              {game.title}
-              {yearOf(game.firstRelease) && (
-                <span className="ml-2 text-sm font-normal text-muted">
-                  {yearOf(game.firstRelease)}
-                </span>
-              )}
-            </p>
-            <div className="mt-1 flex flex-wrap gap-2 text-xs">
-              {game.isManual && (
-                <span className="rounded-full border border-border-strong px-2 py-0.5 text-muted">
-                  Cadastrado por você
-                </span>
-              )}
-              {game.related.map((related) => (
-                <span key={related.id} className="text-muted">
-                  {related.direction === 'to'
-                    ? `${RELATION_LABELS[related.relation] ?? 'relacionado'} de ${related.title}`
-                    : `tem ${RELATION_LABELS[related.relation] ?? 'relacionado'}: ${related.title}`}
-                </span>
-              ))}
-            </div>
-          </div>
-          {game.userGameId ? (
-            <Link
-              to={`/biblioteca/jogo/${game.userGameId}`}
-              aria-label={`Abrir ${game.title} na biblioteca`}
-              className="text-sm text-accent hover:underline"
-            >
-              Abrir
-            </Link>
-          ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label={`Adicionar ${game.title}`}
-              onClick={() => {
-                onChoose(game);
-              }}
-            >
-              Adicionar
-            </Button>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 type Step = { kind: 'search' } | { kind: 'add'; chosen: Chosen } | { kind: 'manual' };
-
-/**
- * Três grupos (ADR-041): "Na sua biblioteca", "Catálogo" e "Do IGDB". Um
- * resultado do IGDB que já está no catálogo vai para o grupo do catálogo (ou da
- * biblioteca); se tiver edições que ainda não estão no catálogo, ele também
- * aparece no grupo do IGDB como cabeçalho delas ("Já no catálogo", sem botão).
- */
-function groupResults(local: GameSearchResult[], external: ExternalResult[]) {
-  const localIds = new Set(local.map((game) => game.id));
-  const promoted: GameSearchResult[] = external.flatMap((result) =>
-    result.catalogGameId && !localIds.has(result.catalogGameId)
-      ? [
-          {
-            id: result.catalogGameId,
-            title: result.title,
-            firstRelease: result.firstRelease,
-            coverUrl: result.coverUrl,
-            trackingHint: result.trackingHint,
-            isManual: false,
-            userGameId: result.userGameId,
-            related: [],
-          },
-        ]
-      : [],
-  );
-  const all = [...local, ...promoted];
-  return {
-    inLibrary: all.filter((game) => game.userGameId),
-    catalog: all.filter((game) => !game.userGameId),
-    igdb: external.flatMap((result): ExternalResult[] => {
-      const children = result.children.filter((child) => !child.catalogGameId);
-      // Já no catálogo: só volta aqui como cabeçalho das edições que ainda não estão.
-      return !result.catalogGameId || children.length > 0 ? [{ ...result, children }] : [];
-    }),
-  };
-}
-
-function ResultGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-1">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-muted">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** O IGDB fora do ar não é erro: explica com calma e o resto da tela segue. */
-function ExternalStatus({ search }: { search: ReturnType<typeof useExternalSearch> }) {
-  if (search.isError) {
-    const limited = isCatalogFailure(search.error) && search.error.code === 'rate_limited';
-    return (
-      <p className="text-sm text-muted">
-        {limited
-          ? 'Muitas buscas seguidas no IGDB. Espere um minuto; o catálogo continua aqui.'
-          : 'Não foi possível buscar no IGDB agora. O catálogo e o cadastro manual continuam funcionando.'}
-      </p>
-    );
-  }
-  if (search.data?.status === 'unavailable') {
-    return (
-      <p className="text-sm text-muted">
-        {search.data.reason === 'unconfigured'
-          ? 'A busca no IGDB não está ligada neste ambiente. O catálogo e o cadastro manual funcionam normalmente.'
-          : 'O IGDB não respondeu agora. Tente de novo em instantes; o catálogo e o cadastro manual continuam funcionando.'}
-      </p>
-    );
-  }
-  return null;
-}
 
 /** Adicionar jogo (doc 03 §Biblioteca): busca unificada (catálogo + IGDB) ou cadastro manual. */
 export function AddGamePage() {
   const [query, setQuery] = useState('');
   const [step, setStep] = useState<Step>({ kind: 'search' });
-  const search = useGameSearch(query);
-  const external = useExternalSearch(search.term, { enabled: step.kind === 'search' });
   const back = () => {
     setStep({ kind: 'search' });
   };
-  const groups = groupResults(
-    search.data ?? [],
-    external.data?.status === 'ok' ? external.data.results : [],
-  );
   const choose = (game: GameSearchResult) => {
     setStep({ kind: 'add', chosen: { kind: 'existing', game } });
   };
-  const searching = search.term.length >= 2;
-  const fetching = searching && (search.isFetching || external.isFetching);
-  const externalNotice = external.isError || external.data?.status === 'unavailable';
-  const nothing =
-    searching &&
-    !fetching &&
-    search.data !== undefined &&
-    groups.inLibrary.length + groups.catalog.length + groups.igdb.length === 0;
 
   return (
     <section aria-labelledby="titulo-adicionar" className="flex flex-col gap-6">
@@ -562,58 +403,14 @@ export function AddGamePage() {
 
       {step.kind === 'search' && (
         <Card className="flex flex-col gap-4">
-          <label htmlFor="busca-jogo" className="text-sm font-medium">
-            Buscar jogo
-          </label>
-          <Input
-            id="busca-jogo"
-            type="search"
-            autoComplete="off"
-            placeholder="Ex.: Hollow Knight"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
+          <GameSearchPanel
+            query={query}
+            onQuery={setQuery}
+            onChoose={choose}
+            onChooseExternal={(candidate) => {
+              setStep({ kind: 'add', chosen: { kind: 'external', candidate } });
             }}
           />
-          <div aria-live="polite" className="flex flex-col gap-5">
-            {fetching && <Spinner label="Buscando" />}
-            {search.isError && (
-              <FormError message="Não foi possível buscar no catálogo agora. Tente de novo em instantes." />
-            )}
-            {groups.inLibrary.length > 0 && (
-              <ResultGroup title="Na sua biblioteca">
-                <SearchResults
-                  label="Na sua biblioteca"
-                  results={groups.inLibrary}
-                  onChoose={choose}
-                />
-              </ResultGroup>
-            )}
-            {groups.catalog.length > 0 && (
-              <ResultGroup title="Catálogo">
-                <SearchResults label="Catálogo" results={groups.catalog} onChoose={choose} />
-              </ResultGroup>
-            )}
-            {searching && (groups.igdb.length > 0 || externalNotice) && (
-              <ResultGroup title="Do IGDB">
-                <ExternalStatus search={external} />
-                {groups.igdb.length > 0 && (
-                  <>
-                    <ExternalResults
-                      results={groups.igdb}
-                      onChoose={(candidate) => {
-                        setStep({ kind: 'add', chosen: { kind: 'external', candidate } });
-                      }}
-                    />
-                    <IgdbAttribution />
-                  </>
-                )}
-              </ResultGroup>
-            )}
-            {nothing && !externalNotice && (
-              <p className="text-muted">Nada encontrado para “{search.term}”.</p>
-            )}
-          </div>
           <div className="border-t border-border pt-4">
             <Button
               variant="ghost"

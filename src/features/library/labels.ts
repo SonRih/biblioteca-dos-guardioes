@@ -1,5 +1,10 @@
 import { releaseYear, type ExternalCandidate, type GameKind } from '../../domain/catalog/types';
-import type { HoldReason, TrackingMode, UserGameStatus } from '../../domain/library/types';
+import type {
+  HoldReason,
+  PartialDate,
+  TrackingMode,
+  UserGameStatus,
+} from '../../domain/library/types';
 
 /** Rótulos em PT-BR, na linguagem pessoal do doc 03. */
 export const STATUS_LABELS: Record<UserGameStatus, string> = {
@@ -70,4 +75,9 @@ export const IGDB_ATTRIBUTION = { label: 'IGDB.com', url: 'https://www.igdb.com'
 export function candidateLabel(candidate: Pick<ExternalCandidate, 'title' | 'firstRelease'>) {
   const year = releaseYear(candidate.firstRelease);
   return year ? `${candidate.title} (${String(year)})` : candidate.title;
+}
+
+/** Ano de lançamento para listas de busca ("" sem data). */
+export function yearOf(release: PartialDate): string {
+  return release.date && release.precision !== 'UNKNOWN' ? release.date.slice(0, 4) : '';
 }
