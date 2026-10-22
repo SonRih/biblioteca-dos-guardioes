@@ -19,6 +19,10 @@
   --color-on-accent: #1a1204;
   --color-danger: #f87171;
   --color-success: #86c79a;
+  /* Tiers das medalhas e bordas (Fase 8): metais foscos, sem neon. */
+  --color-bronze: #c58a5c;
+  --color-silver: #c9ccd3;
+  --color-gold: #e9c46a;
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Títulos com serifa: sensação de biblioteca/coleção pessoal. */

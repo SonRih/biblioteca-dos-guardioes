@@ -61,6 +61,9 @@ export function ProgressPage() {
         {progress.isPending && <Skeleton className="h-24" />}
         {progress.isError && <p className="text-muted">Não foi possível carregar o seu nível.</p>}
         {progress.data && <LevelSummary progress={progress.data} />}
+        <Link to="/medalhas" className="mt-4 inline-block text-sm text-accent hover:underline">
+          Ver suas medalhas
+        </Link>
       </Card>
 
       <section aria-labelledby="titulo-historico-xp" className="flex flex-col gap-3">

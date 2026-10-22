@@ -191,9 +191,14 @@ function ProgressCard() {
         <h2 id="titulo-progresso" className="font-display text-xl">
           Seu progresso
         </h2>
-        <Link to="/progresso" className="text-sm text-accent hover:underline">
-          Ver histórico de XP
-        </Link>
+        <div className="flex gap-4">
+          <Link to="/medalhas" className="text-sm text-accent hover:underline">
+            Medalhas
+          </Link>
+          <Link to="/progresso" className="text-sm text-accent hover:underline">
+            Ver histórico de XP
+          </Link>
+        </div>
       </div>
       <LevelSummary progress={progress.data} />
     </Card>

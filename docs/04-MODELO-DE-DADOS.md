@@ -562,6 +562,13 @@ Escrita apenas por funções do servidor; cliente só lê.
 - `private.rebuild_xp(user_id)` (só `service_role`/migration) reprocessa as fontes pela ordem de `created_at`, sob a flag local `app.xp_rebuild`.
 - RPCs `xp_progress()` e `xp_history(limit ≤ 200, before)` (invoker, só `authenticated`). `xp_rules` e `levels` são legíveis por autenticados; `xp_events`, `user_levels` e `user_level_ups`, só pelo dono.
 
+**Fase 8B — medalhas (ADR-051):**
+
+- Catálogo com `description` em modelo (`{n}`, `{singular|plural}`), `icon` (desenho próprio), `category`, `sort_order`; tiers em `achievement_tiers`. Anfitrião com `active = false` até a Fase 9.
+- `private.achievement_value(criteria_key, user_id, include_imports)` sobre `stats_completions_base` e `stats_scope` (ADR-031). `evidence = {value, threshold, imported}`.
+- `private.evaluate_achievements(user_id, keys[])` idempotente, chamada por triggers `FOR EACH STATEMENT` (tabela de transição `new_rows`) em `user_games`, `game_completions`, `game_moments`, `captures`, `collections` e `collection_games`. Desbloqueio nunca é revogado.
+- RPC `my_achievements()` (só `authenticated`): medalhas ativas, tiers com data e o valor atual.
+
 ---
 
 ## 11. Fase 9 — Social (ADR-035)
