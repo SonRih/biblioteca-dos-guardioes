@@ -96,3 +96,50 @@ describe('Estatísticas (Fase 6B)', () => {
     expect(screen.getByRole('link', { name: 'Panorama' })).toHaveAttribute('aria-current', 'page');
   });
 });
+
+describe('mapa de atividade e resumo do ano (Fase 6C)', () => {
+  it('mapa: resumo, o que ficou de fora, camada de minutos e importados', async () => {
+    const user = userEvent.setup();
+    const { stats } = setup('/estatisticas?periodo=2026&visao=atividade');
+    const figure = await screen.findByRole('figure', { name: 'Atividade em 2026' });
+    expect(within(figure).getByText(/2 dias ativos; maior sequência de 2 dias/)).toBeVisible();
+    expect(
+      within(figure).getByText(
+        'Fora do mapa: 4 eventos importados (filtro) e 1 evento sem dia exato.',
+      ),
+    ).toBeVisible();
+    expect(stats.heatmap).toHaveBeenLastCalledWith(2026, false, undefined);
+    await user.click(screen.getByRole('radio', { name: 'Minutos' }));
+    expect(within(figure).getByText(/Cor = minutos jogados/)).toBeVisible();
+    await user.click(screen.getByLabelText('Incluir importados', { selector: 'section input' }));
+    expect(stats.heatmap).toHaveBeenLastCalledWith(2026, true, undefined);
+  });
+
+  it('resumo do ano: frases, comparação com o ano anterior e navegação', async () => {
+    setup('/estatisticas/ano/2025');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Seu 2025' })).toBeVisible();
+    expect(
+      await screen.findByText('Você jogou 42 h em 25 sessões (o mesmo que em 2024).'),
+    ).toBeVisible();
+    expect(screen.getByText('Foram 3 conclusões em 3 jogos (1 replay); 1 em co-op.')).toBeVisible();
+    expect(screen.getByLabelText('Números de 2025')).toHaveTextContent('+2 em relação a 2024');
+    expect(screen.getByRole('link', { name: '← 2024' })).toBeVisible();
+    expect(await screen.findByRole('figure', { name: 'Atividade em 2025' })).toBeVisible();
+  });
+
+  it('resumo do ano: ano inválido não chama o banco', async () => {
+    const { stats } = setup('/estatisticas/ano/abc');
+    expect(await screen.findByText('Ano inválido')).toBeVisible();
+    expect(stats.yearRecap).not.toHaveBeenCalledWith(Number.NaN);
+  });
+
+  it('Início: crônica com frases e o mapa compacto', async () => {
+    setup('/');
+    const chronicle = await screen.findByRole('region', { name: 'Sua crônica' });
+    expect(
+      await within(chronicle).findByText(/você jogou 42 h em 25 sessões e zerou 3 jogos/),
+    ).toBeVisible();
+    expect(within(chronicle).getByRole('link', { name: /Resumo de \d{4}/ })).toBeVisible();
+    expect(await within(chronicle).findByRole('figure', { name: /Atividade em/ })).toBeVisible();
+  });
+});

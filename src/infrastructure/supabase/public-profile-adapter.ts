@@ -1,6 +1,8 @@
 import type { ProfileViewer } from '../../domain/profile/types';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
+import { LibraryFailure } from '../../domain/library/types';
 import type { AppSupabaseClient } from './client';
+import { createSupabaseStatsAdapter } from './stats-adapter';
 
 const AVATAR_URL_TTL_SECONDS = 60 * 60;
 
@@ -55,6 +57,31 @@ export function createSupabasePublicProfileAdapter(
         .createSignedUrl(path, AVATAR_URL_TTL_SECONDS);
       // Sem permissão (política do Storage), não há foto: o cartão usa as iniciais.
       return error ? null : data.signedUrl;
+    },
+
+    async getStats(userId, year, viewer) {
+      // Mesmo cliente do visitante: anônimo só passa se a seção for PUBLIC (ADR-046).
+      const stats = createSupabaseStatsAdapter(clientFor(viewer));
+      const query = {
+        period: { from: `${String(year)}-01-01`, to: `${String(year)}-12-31` },
+        platformId: null,
+        genreId: null,
+        status: null,
+        trackingMode: null,
+        includeImports: true,
+      };
+      try {
+        const [overview, heatmap] = await Promise.all([
+          stats.overview(query, userId),
+          stats.heatmap(year, false, userId),
+        ]);
+        return { overview, heatmap };
+      } catch (error) {
+        if (error instanceof LibraryFailure && error.code === 'forbidden') {
+          return null;
+        }
+        throw error;
+      }
     },
   };
 }

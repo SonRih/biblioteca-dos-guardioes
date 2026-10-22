@@ -29,13 +29,16 @@ prepare funcoes_executaveis_por_public as
     and a.grantee = 0
     and a.privilege_type = 'EXECUTE';
 
--- RPCs públicas a anônimos entram aqui uma a uma (nenhuma na Fase 1A).
+-- RPCs públicas a anônimos entram aqui uma a uma. Fase 6C (ADR-046): panorama e
+-- mapa de atividade do perfil público (stats_owner exige visibilidade PUBLIC) e
+-- playtime_breakdown, SECURITY INVOKER sob a RLS.
 prepare funcoes_public_para_anon as
   select format('%I.%I', n.nspname, p.proname)
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and has_function_privilege('anon', p.oid, 'EXECUTE');
+    and has_function_privilege('anon', p.oid, 'EXECUTE')
+    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown');
 
 prepare sequencias_para_clientes as
   select format('%I.%I', n.nspname, c.relname)
@@ -51,7 +54,7 @@ prepare sequencias_para_clientes as
 -- Inventário real.
 select is_empty('definer_sem_search_path_vazio', 'toda função SECURITY DEFINER tem search_path vazio');
 select is_empty('funcoes_executaveis_por_public', 'nenhuma função de public/private é executável por PUBLIC');
-select is_empty('funcoes_public_para_anon', 'nenhuma função de public é executável por anon');
+select is_empty('funcoes_public_para_anon', 'nenhuma função de public fora da allowlist é executável por anon');
 select is_empty('sequencias_para_clientes', 'nenhuma sequência é utilizável por anon/authenticated');
 
 -- Autoverificação dos detectores.

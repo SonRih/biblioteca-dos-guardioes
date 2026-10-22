@@ -8,6 +8,7 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { HallCard } from '../hall/HallCard';
+import { Chronicle } from './Chronicle';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
@@ -207,11 +208,12 @@ function RecentCompletions() {
   );
 }
 
-/** Início (doc 03): missão atual e últimos zerados; a crônica completa chega na Fase 6. */
+/** Início (doc 03, doc 18 §2): crônica, missão atual e últimos zerados. */
 export function HomePage() {
   return (
     <div className="flex flex-col gap-10">
       <h1 className="font-display text-3xl">Início</h1>
+      <Chronicle />
       <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="titulo-missao" className="font-display text-2xl">

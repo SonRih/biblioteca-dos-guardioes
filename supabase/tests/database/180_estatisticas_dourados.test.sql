@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(47);
+select plan(48);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -313,9 +313,13 @@ select is(
 reset role;
 set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
+select is(
+  (public.stats_overview('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') -> 'library' ->> 'total')::int, 1,
+  '8. anônimo com estatísticas públicas também só conta o jogo público (ADR-046)'
+);
 select throws_ok(
-  $$ select public.stats_overview('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') $$,
-  '42501', null, '8. anônimo não chama as RPCs de estatística'
+  $$ select public.stats_completions('year', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') $$,
+  '42501', null, '8. anônimo não chama as demais RPCs de estatística'
 );
 
 -- Parâmetros inválidos e intervalo máximo ---------------------------------------------------------------------

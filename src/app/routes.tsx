@@ -147,6 +147,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/estatisticas/ano/:ano',
+                lazy: page(
+                  () => import('../features/stats/YearRecapPage'),
+                  (module) => module.YearRecapPage,
+                ),
+              },
+              {
                 path: '/biblioteca/jogo/:userGameId',
                 lazy: page(
                   () => import('../features/game/GamePage'),

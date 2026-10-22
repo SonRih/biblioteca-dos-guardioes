@@ -11,11 +11,12 @@ import { AvatarImage } from '../account/components/AvatarImage';
 import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
 import { SiteLayout } from '../landing/SiteLayout';
+import { PublicStatsSection } from './PublicStatsSection';
 
 export const PUBLIC_PROFILE_PREVIEW_PARAM = 'como';
 
 /** Seções que ainda não existem: espaço reservado discreto, sem promessa. */
-const FUTURE_SECTIONS = ['Biblioteca', 'Estatísticas', 'Medalhas'];
+const FUTURE_SECTIONS = ['Biblioteca', 'Medalhas'];
 
 function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: ProfileViewer }) {
   const { publicProfile } = useDependencies();
@@ -55,10 +56,11 @@ function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: Prof
   );
 }
 
-function FutureSections() {
+function FutureSections({ withStats }: { withStats: boolean }) {
+  const titles = withStats ? FUTURE_SECTIONS : ['Biblioteca', 'Estatísticas', 'Medalhas'];
   return (
     <ul aria-label="Outras seções" className="grid gap-3 sm:grid-cols-3">
-      {FUTURE_SECTIONS.map((title) => (
+      {titles.map((title) => (
         <li key={title} className="rounded-lg border border-dashed border-border px-4 py-3">
           <h2 className="text-sm font-medium text-muted">{title}</h2>
           <p className="mt-1 text-xs text-muted/80">Nada para mostrar aqui ainda.</p>
@@ -154,7 +156,9 @@ export function PublicProfilePage() {
         {profile.data && (
           <>
             <ProfileCard profile={profile.data} viewer={viewer} />
-            {profile.data.bio.visible && <FutureSections />}
+            <PublicStatsSection userId={profile.data.id} viewer={viewer}>
+              {(hasStats) => profile.data?.bio.visible && <FutureSections withStats={hasStats} />}
+            </PublicStatsSection>
           </>
         )}
       </div>
