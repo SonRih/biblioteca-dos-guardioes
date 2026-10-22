@@ -6,6 +6,7 @@ import { BarList } from './BarList';
 import { CalendarHeatmap } from './CalendarHeatmap';
 import { ChartFigure } from './ChartFigure';
 import { ColumnChart } from './ColumnChart';
+import { niceTicks } from './scale';
 
 const DATA = [
   { label: 'janeiro de 2026', tick: 'jan', values: [3, 1] },
@@ -111,5 +112,28 @@ describe('gráficos (ADR-044)', () => {
     expect(live?.textContent).toMatch(/^2026-01-\d{2}: \d+ eventos$/);
     await user.keyboard('{Home}');
     expect(live).toHaveTextContent('2026-01-01: 2 eventos');
+  });
+});
+
+describe('eixo de contagens (ajuste da revisão da Fase 6)', () => {
+  it('contagens pequenas só têm ticks inteiros', () => {
+    expect(niceTicks(1, 4, true)).toEqual([0, 1]);
+    expect(niceTicks(3, 4, true)).toEqual([0, 1, 2, 3]);
+    expect(niceTicks(9, 4, true)).toEqual([0, 5, 10]);
+    expect(niceTicks(1)).toEqual([0, 0.25, 0.5, 0.75, 1]);
+  });
+
+  it('o gráfico de colunas com contagens não mostra 0,25 nem 0,5', () => {
+    render(
+      <ColumnChart
+        label="Conclusões por mês"
+        series={[{ name: 'Conclusões', tone: 'primary' }]}
+        data={[{ label: 'maio', tick: 'mai', values: [1] }]}
+        format={String}
+      />,
+    );
+    expect(screen.queryByText('0.25')).toBeNull();
+    expect(screen.queryByText('0.5')).toBeNull();
+    expect(screen.getByText('1')).toBeInTheDocument();
   });
 });

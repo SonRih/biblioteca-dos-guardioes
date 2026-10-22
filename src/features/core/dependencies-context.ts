@@ -4,6 +4,7 @@ import type { CaptureUpload } from '../../domain/journey/types';
 import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { CatalogPort } from '../../domain/ports/catalog-port';
+import type { CollectionsPort } from '../../domain/ports/collections-port';
 import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
 import type { JourneyPort } from '../../domain/ports/journey-port';
@@ -28,6 +29,8 @@ export interface AppDependencies {
   stats: StatsPort;
   /** Catálogo a partir do IGDB (Edge Functions, ADR-041). */
   catalog: CatalogPort;
+  /** Listas pessoais (Fase 7A, ADR-047). */
+  collections: CollectionsPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

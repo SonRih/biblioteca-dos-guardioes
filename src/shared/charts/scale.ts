@@ -1,11 +1,18 @@
-/** Teto "redondo" (1, 2, 2,5 ou 5 × 10ⁿ) e ticks do eixo, a partir de 0. */
-export function niceTicks(max: number, count = 4): number[] {
+/**
+ * Teto "redondo" (1, 2, 2,5 ou 5 × 10ⁿ) e ticks do eixo, a partir de 0.
+ * `integer`: contagens; o passo é inteiro e no mínimo 1 (nada de 0,25 jogo).
+ */
+export function niceTicks(max: number, count = 4, integer = false): number[] {
   if (!Number.isFinite(max) || max <= 0) {
     return [0, 1];
   }
   const rough = max / count;
   const power = 10 ** Math.floor(Math.log10(rough));
-  const step = ([1, 2, 2.5, 5, 10].find((factor) => factor * power >= rough) ?? 10) * power;
+  const factors = [1, 2, 2.5, 5, 10].filter(
+    (factor) => !integer || Number.isInteger(factor * power),
+  );
+  const found = (factors.find((factor) => factor * power >= rough) ?? 10) * power;
+  const step = integer ? Math.max(1, Math.round(found)) : found;
   const top = Math.ceil(max / step) * step;
   return Array.from({ length: Math.round(top / step) + 1 }, (_, index) => index * step);
 }

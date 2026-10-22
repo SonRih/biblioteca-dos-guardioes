@@ -24,6 +24,7 @@ import { createSupabaseGameAdapter } from '../infrastructure/supabase/game-adapt
 import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey-adapter';
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
 import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/public-profile-adapter';
+import { createSupabaseCollectionsAdapter } from '../infrastructure/supabase/collections-adapter';
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
 import { cropSquare, prepareImage } from '../shared/image';
 
@@ -79,6 +80,7 @@ export function createDependencies(
     journey: createSupabaseJourneyAdapter(client),
     stats: createSupabaseStatsAdapter(client),
     catalog: createSupabaseCatalogAdapter(client),
+    collections: createSupabaseCollectionsAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

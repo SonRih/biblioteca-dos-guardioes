@@ -69,7 +69,6 @@ const LIBRARY = [
       hours: 32,
       notes: 'Zerado no modo história, sem guia.',
     },
-    replays: [{ on: '2025-08-17', precision: 'DAY', hours: 24, mode: 'COOP_ONLINE' }],
     platforms: ['steam'],
     rating: 9,
   },
@@ -158,65 +157,32 @@ const LIBRARY = [
     year: 2015,
     steam: 239140,
     genre: 'adventure',
-    status: 'DROPPED',
-    platforms: ['playstation'],
-    history: [
-      ['BACKLOG', '2024-02-03'],
-      ['PLAYING', '2025-01-18'],
-      ['DROPPED', '2025-04-02'],
-    ],
+    status: 'BACKLOG',
+    platforms: ['steam'],
   },
   {
     title: 'Injustice: Gods Among Us',
     year: 2013,
     steam: 242700,
     genre: 'fighting',
-    status: 'ON_HOLD',
-    holdReason: 'TAKING_BREAK',
-    platforms: ['xbox'],
-    history: [
-      ['BACKLOG', '2024-05-11'],
-      ['PLAYING', '2026-05-02'],
-      ['ON_HOLD', '2026-06-20', 'TAKING_BREAK'],
-    ],
+    status: 'BACKLOG',
+    platforms: ['steam'],
   },
   {
     title: 'Left 4 Dead 2',
     year: 2009,
     steam: 550,
     genre: 'shooter',
-    status: 'COMPLETED',
-    completion: {
-      on: '2025-05-03',
-      precision: 'DAY',
-      hours: 9,
-      mode: 'COOP_ONLINE',
-      participants: ['Bruno'],
-    },
+    status: 'BACKLOG',
     platforms: ['steam'],
-    history: [
-      ['BACKLOG', '2024-01-20'],
-      ['PLAYING', '2025-04-12'],
-    ],
   },
   {
     title: 'Warhammer: Vermintide 2',
     year: 2018,
     steam: 552500,
     genre: 'hack-and-slash-beat-em-up',
-    status: 'COMPLETED',
-    completion: {
-      on: '2024-10-26',
-      precision: 'DAY',
-      hours: 31,
-      mode: 'COOP_ONLINE',
-      participants: ['Bruno', 'Carla'],
-    },
+    status: 'BACKLOG',
     platforms: ['steam'],
-    history: [
-      ['BACKLOG', '2024-03-09'],
-      ['PLAYING', '2024-09-14'],
-    ],
   },
   { title: 'skate.', year: 2025, manual: true, status: 'BACKLOG', platforms: ['steam'] },
   {
@@ -224,13 +190,8 @@ const LIBRARY = [
     year: 2022,
     steam: 1029690,
     genre: 'shooter',
-    status: 'COMPLETED',
-    completion: { on: '2026-02-14', precision: 'DAY', hours: 16, kind: 'FULL' },
-    platforms: ['steam', 'epic'],
-    history: [
-      ['BACKLOG', '2024-11-29'],
-      ['PLAYING', '2026-01-10'],
-    ],
+    status: 'BACKLOG',
+    platforms: ['steam'],
   },
 ];
 
@@ -446,8 +407,10 @@ async function main() {
   }
 
   const journey = await seedJourney(client, user.id, userGames, completions, platforms);
-  const history = await seedHistory(client, admin, user.id, userGames, platforms);
+  const history = await seedHistory(client, userGames, platforms);
   console.log(`Histórico para as estatísticas: ${history}.`);
+  const lists = await seedCollections(client, userGames);
+  console.log(`Listas: ${lists}.`);
   console.log(
     `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
   );
@@ -736,30 +699,23 @@ function seeded(seed) {
   };
 }
 
-/** Quando cada jogo foi jogado (Fase 6): [título, plataforma, de, até, peso]. */
+/** Quando cada jogo foi jogado (só os jogados de fato): [título, plataforma, de, até, peso]. */
 const PLAY_WINDOWS = [
   ['Tom Clancy’s The Division 2', 'steam', '2024-01-01', null, 3],
   ['Counter-Strike 2', 'steam', '2024-01-01', null, 2],
   ['Green Hell', 'steam', '2024-04-10', '2024-06-12', 5],
-  ['Green Hell', 'steam', '2025-07-20', '2025-08-17', 5],
-  ['Warhammer: Vermintide 2', 'steam', '2024-09-14', '2024-10-26', 5],
   ['Marvel Rivals', 'steam', '2025-01-05', null, 1],
-  ['Dying Light', 'playstation', '2025-01-18', '2025-04-02', 4],
-  ['Left 4 Dead 2', 'steam', '2025-04-12', '2025-05-03', 6],
   ['Brawlhalla', 'steam', '2025-06-01', null, 1],
-  ['Sniper Elite 5', 'epic', '2026-01-10', '2026-02-14', 6],
   ['The Crew Motorfest', 'steam', '2026-03-01', null, 2],
-  ['Injustice: Gods Among Us', 'xbox', '2026-05-02', '2026-06-20', 4],
 ];
 
 /**
- * Histórico crível para as estatísticas (Fase 6): sessões de 2024 até dez dias
- * atrás, com horário de início na maioria (noites na semana, tardes no fim de
- * semana), e o histórico de status datado das entradas com `history`.
- * Eventos de status são imutáveis e o add_to_library grava o de hoje; o
- * passado entra pelo admin, como no `stats:load` (só local).
+ * Sessões de 2024 até dez dias atrás, só nos jogos que o dono jogou de fato
+ * (doc 15/17), com horário de início na maioria. Nada de conclusão, pausa ou
+ * abandono inventado: o volume de estatística fica no usuário de carga
+ * (`pnpm stats:load`), não no demo dos prints.
  */
-async function seedHistory(client, admin, userId, userGames, platforms) {
+async function seedHistory(client, userGames, platforms) {
   const random = seeded(2026);
   const sessions = [];
   const last = localDay(10);
@@ -800,26 +756,54 @@ async function seedHistory(client, admin, userId, userGames, platforms) {
     );
   }
 
-  let events = 0;
-  for (const entry of LIBRARY.filter((item) => item.history)) {
-    let from = null;
-    for (const [status, date, reason] of entry.history) {
+  return `${String(sessions.length)} sessões`;
+}
+
+/**
+ * Listas do demo (Fase 7A): só organização, pelo caminho do app (RLS e RPCs).
+ * Não mudam status nem criam conclusões (ADR-012).
+ */
+async function seedCollections(client, userGames) {
+  const lists = [
+    {
+      name: 'No radar',
+      description: 'Jogos que chamaram minha atenção.',
+      games: ['Sniper Elite 5', 'Dying Light', 'Injustice: Gods Among Us', 'skate.'],
+    },
+    {
+      name: 'Jogos para jogar com a squad',
+      description: 'Co-op e partidas com a galera.',
+      games: [
+        'Tom Clancy’s The Division 2',
+        'Borderlands 2',
+        'Left 4 Dead 2',
+        'Warhammer: Vermintide 2',
+        'SOS OPS!',
+      ],
+    },
+    { name: 'Me salve', description: null, games: ['Counter-Strike 2', 'Brawlhalla'] },
+  ];
+  for (const [index, list] of lists.entries()) {
+    const collectionId = uuidv7();
+    must(
+      await client.from('collections').insert({
+        id: collectionId,
+        name: list.name,
+        description: list.description,
+        sort_order: index,
+      }),
+      `lista ${list.name}`,
+    );
+    for (const title of list.games) {
       must(
-        await admin.from('user_game_status_events').insert({
-          id: uuidv7(Date.parse(`${date}T12:00:00Z`)),
-          user_id: userId,
-          user_game_id: userGames.get(entry.title),
-          from_status: from,
-          to_status: status,
-          hold_reason: reason ?? null,
-          local_date: date,
-          date_precision: 'DAY',
+        await client.rpc('add_to_collection', {
+          p_entry_id: uuidv7(),
+          p_collection_id: collectionId,
+          p_user_game_id: userGames.get(title),
         }),
-        `histórico de ${entry.title}`,
+        `${title} em ${list.name}`,
       );
-      from = status;
-      events += 1;
     }
   }
-  return `${String(sessions.length)} sessões e ${String(events)} eventos de status`;
+  return String(lists.length);
 }

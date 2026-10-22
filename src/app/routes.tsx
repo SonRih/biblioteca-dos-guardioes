@@ -43,6 +43,10 @@ const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
     () => import('../features/stats/StatsPage'),
     (module) => module.StatsPage,
   ),
+  '/colecoes': page(
+    () => import('../features/collections/CollectionsPage'),
+    (module) => module.CollectionsPage,
+  ),
   '/hall-da-fama': page(
     () => import('../features/hall/HallOfFamePage'),
     (module) => module.HallOfFamePage,
@@ -144,6 +148,13 @@ const routes: RouteObject[] = [
                 lazy: page(
                   () => import('../features/library/AddGamePage'),
                   (module) => module.AddGamePage,
+                ),
+              },
+              {
+                path: '/colecoes/:collectionId',
+                lazy: page(
+                  () => import('../features/collections/CollectionDetailPage'),
+                  (module) => module.CollectionDetailPage,
                 ),
               },
               {

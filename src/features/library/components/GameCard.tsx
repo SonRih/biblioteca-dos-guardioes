@@ -6,6 +6,7 @@ import { cn } from '../../../shared/cn';
 import { formatDuration } from '../../../shared/format';
 import { CoverImage } from '../../../shared/ui/CoverImage';
 import { statusText } from '../labels';
+import { ListsButton } from '../../collections/components';
 import { GameActionsDialog } from './GameActionsDialog';
 
 const STATUS_TONES: Record<LibraryItem['status'], string> = {
@@ -73,6 +74,7 @@ export function GameCard({ item }: { item: LibraryItem }) {
             ★
           </span>
         )}
+        <ListsButton item={item} className="absolute bottom-2 left-2" />
         <ActionsButton item={item} className="absolute bottom-2 right-2" />
       </div>
       <div className="min-w-0">
@@ -120,6 +122,7 @@ export function GameRow({ item, platformNames }: { item: LibraryItem; platformNa
       <p className="hidden w-12 text-right text-sm text-muted sm:block">
         {item.rating ? `${String(item.rating)}/10` : '—'}
       </p>
+      <ListsButton item={item} />
       <ActionsButton item={item} />
     </li>
   );

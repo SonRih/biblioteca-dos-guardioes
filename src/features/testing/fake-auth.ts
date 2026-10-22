@@ -8,6 +8,7 @@ import { createFakeCatalog } from './fake-catalog';
 import { createFakeData } from './fake-data';
 import { createFakeGame } from './fake-game';
 import { createFakeJourney } from './fake-journey';
+import { createFakeCollections } from './fake-collections';
 import { createFakeStats } from './fake-stats';
 import { createFakeLibrary } from './fake-library';
 import { createFakePublicProfiles } from './fake-public-profile';
@@ -78,6 +79,7 @@ export function createFakeDependencies(
       | 'journey'
       | 'stats'
       | 'catalog'
+      | 'collections'
     >
   > = {},
 ): AppDependencies {
@@ -92,6 +94,7 @@ export function createFakeDependencies(
     journey: extras.journey ?? createFakeJourney().journey,
     stats: extras.stats ?? createFakeStats().stats,
     catalog: extras.catalog ?? createFakeCatalog().catalog,
+    collections: extras.collections ?? createFakeCollections().collections,
     media: extras.media ?? {
       cropAvatar: (file) => Promise.resolve(file),
       prepareCapture: (file) =>

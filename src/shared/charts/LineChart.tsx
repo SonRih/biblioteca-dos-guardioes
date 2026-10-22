@@ -27,7 +27,8 @@ export function LineChart({ label, data, format, height = 180 }: LineChartProps)
   const id = useId();
   const { ref, width } = useWidth<HTMLDivElement>();
   const { active, setActive, containerProps } = useChartNav(data.length);
-  const ticks = niceTicks(Math.max(0, ...data.map((point) => point.value)));
+  const values = data.map((point) => point.value);
+  const ticks = niceTicks(Math.max(0, ...values), 4, values.every(Number.isInteger));
   const top = ticks[ticks.length - 1] ?? 1;
   const plotWidth = Math.max(40, width - PAD.left - PAD.right);
   const plotHeight = height - PAD.top - PAD.bottom;

@@ -22,6 +22,7 @@ import { GameCard, GameRow } from './components/GameCard';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
+import { useCollections } from '../collections/use-collections';
 
 const SORT_LABELS: Record<LibrarySort, string> = {
   adicionado: 'Adicionados recentemente',
@@ -66,6 +67,7 @@ export function LibraryPage() {
   const library = useMyLibrary();
   const platforms = usePlatforms();
   const genres = useGenres();
+  const collections = useCollections();
 
   const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
     setParams(
@@ -83,9 +85,16 @@ export function LibraryPage() {
   };
 
   const items = useMemo(() => library.data ?? [], [library.data]);
-  const scoped = useMemo(() => applyNonStatusFilters(items, filters), [items, filters]);
+  const members = useMemo(() => {
+    const chosen = (collections.data ?? []).find((item) => item.id === filters.lista);
+    return chosen ? new Set(chosen.userGameIds) : undefined;
+  }, [collections.data, filters.lista]);
+  const scoped = useMemo(
+    () => applyNonStatusFilters(items, filters, members),
+    [items, filters, members],
+  );
   const counts = useMemo(() => countByStatus(scoped), [scoped]);
-  const visible = useMemo(() => filterAndSort(items, filters), [items, filters]);
+  const visible = useMemo(() => filterAndSort(items, filters, members), [items, filters, members]);
   const platformNames = useMemo(
     () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
     [platforms.data],
@@ -208,6 +217,24 @@ export function LibraryPage() {
                 <option value="OPEN_ENDED">{TRACKING_LABELS.OPEN_ENDED.label}</option>
               </Select>
             </label>
+            {(collections.data ?? []).length > 0 && (
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted">Lista</span>
+                <Select
+                  value={filters.lista ?? ''}
+                  onChange={(event) => {
+                    setFilter('lista', event.target.value);
+                  }}
+                >
+                  <option value="">Todas</option>
+                  {(collections.data ?? []).map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted">Ordenar por</span>
               <Select
