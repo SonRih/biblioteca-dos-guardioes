@@ -27,6 +27,7 @@ import { createSupabasePublicProfileAdapter } from '../infrastructure/supabase/p
 import { createSupabaseCollectionsAdapter } from '../infrastructure/supabase/collections-adapter';
 import { createSupabaseProgressAdapter } from '../infrastructure/supabase/progress-adapter';
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
+import { createSupabaseTimerAdapter } from '../infrastructure/supabase/timer-adapter';
 import { createSupabaseWishlistAdapter } from '../infrastructure/supabase/wishlist-adapter';
 import { cropSquare, prepareImage } from '../shared/image';
 
@@ -85,6 +86,7 @@ export function createDependencies(
     collections: createSupabaseCollectionsAdapter(client),
     wishlist: createSupabaseWishlistAdapter(client),
     progress: createSupabaseProgressAdapter(client),
+    timer: createSupabaseTimerAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

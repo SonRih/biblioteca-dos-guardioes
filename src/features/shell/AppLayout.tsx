@@ -10,6 +10,7 @@ import { authErrorMessage } from '../auth/messages';
 import { useDependencies } from '../core/dependencies-context';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
+import { SessionWidget } from '../timer/components';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
@@ -99,6 +100,7 @@ export function AppLayout() {
       <main id="conteudo" className="mx-auto max-w-6xl px-4 py-8">
         <Outlet />
       </main>
+      <SessionWidget />
     </div>
   );
 }
