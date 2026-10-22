@@ -255,3 +255,29 @@ test('prints da Fase 7B (Wishlist)', async ({ page }, testInfo) => {
     animations: 'disabled',
   });
 });
+
+test('prints da Fase 7C (Hall da Fama)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
+
+  await page.goto('/hall-da-fama');
+  await expect(page.getByRole('region', { name: 'Estante por ano' })).toBeVisible();
+  await shot(page, project, '75-hall-estante');
+
+  await page
+    .getByRole('article', { name: 'Alan Wake' })
+    .getByRole('link', { name: 'Alan Wake' })
+    .click();
+  await expect(page.getByRole('article', { name: '2ª — replay' })).toBeVisible();
+  await shot(page, project, '76-hall-detalhe-replay');
+
+  await page.goto('/hall-da-fama?agrupar=nenhum&ordem=nota&tipo=MAIN');
+  await expect(page.getByLabel('Ordenar')).toHaveValue('nota');
+  await shot(page, project, '77-hall-ordenado-por-nota');
+
+  // O dono vê o próprio perfil com tudo; a RLS das conclusões decide para os outros (pgTAP 192).
+  await page.goto('/u/guardiao_demo');
+  await expect(page.getByRole('region', { name: /Hall da Fama/ })).toBeVisible();
+  await shot(page, project, '78-perfil-hall');
+});

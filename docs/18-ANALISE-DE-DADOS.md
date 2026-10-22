@@ -112,7 +112,7 @@ Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devol
 |---|---|---|
 | `stats_overview` | período, filtros | contagens por status, totais de tempo e conclusões, itens fora de período por precisão |
 | `stats_playtime` | período, `bucket` (`day`/`week`/`month`/`year`), filtros | série de tempo + marcação de valores aproximados |
-| `stats_completions` | período, `bucket`, filtros | série; primeiras × replays; por `kind`, `mode`, plataforma |
+| `stats_completions` | período, `bucket`, filtros | série (total, primeiras, replays e `coop` por balde — ADR-049); primeiras × replays; por `kind`, `mode`, plataforma |
 | `stats_distribution` | `dimension` (`genre`, `platform`, `release_decade`, `status`, `tracking_mode`), `measure` (`games`, `completions`, `playtime`), período, filtros | distribuição |
 | `stats_rankings` | `kind` (`top_games_by_time`, `top_genres_by_time`, `top_platforms_by_time`, `top_companions`, `most_replayed`), período, `limit` ≤ 50 | ranking |
 | `stats_backlog` | período | série do tamanho do backlog, idade, pausas por motivo, DROPPED |

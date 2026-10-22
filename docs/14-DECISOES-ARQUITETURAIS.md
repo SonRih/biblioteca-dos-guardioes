@@ -52,5 +52,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [046](adr/ADR-046-estatisticas-no-perfil-publico.md) | Estatísticas no perfil público e leitura anônima (ajusta o item 1 da ADR-043) | APROVADA | Fase 6, Etapa 6C |
 | [047](adr/ADR-047-listas-pessoais.md) | Listas pessoais: visibilidade, capa, ordem e lixeira | APROVADA | Fase 7, Etapa 7A |
 | [048](adr/ADR-048-wishlist.md) | Wishlist: plataforma desejada, quanto pagou, "Comprei", faixa e lançamentos | APROVADA | Fase 7, Etapa 7B |
+| [049](adr/ADR-049-hall-completo.md) | Hall da Fama completo: detalhe, ordenações, estante por ano (série com co-op) e Hall no perfil público | APROVADA | Fase 7, Etapa 7C |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
