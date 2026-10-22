@@ -19,6 +19,7 @@ import { UsernameField } from '../account/components/UsernameField';
 import { accountErrorMessage, usernameServerError } from '../account/messages';
 import { useDependencies } from '../core/dependencies-context';
 import { LevelSummary } from '../progress/components';
+import { RewardsSection } from '../progress/RewardsSection';
 import { useXpProgress } from '../progress/use-progress';
 import { PublicVisibilityPanel } from './PublicVisibilityPanel';
 
@@ -53,7 +54,12 @@ function AvatarSection({ account }: { account: Account }) {
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <Avatar displayName={profile.displayName} path={profile.avatarPath} size="lg" />
+      <Avatar
+        displayName={profile.displayName}
+        path={profile.avatarPath}
+        size="lg"
+        border={profile.border}
+      />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <Button
@@ -232,10 +238,14 @@ export function ProfilePage() {
             <div className="mb-6">
               <p className="font-display text-2xl">{account.data.profile.displayName}</p>
               <p className="text-muted">@{account.data.profile.username}</p>
+              {account.data.profile.title && (
+                <p className="mt-1 text-sm text-accent">{account.data.profile.title}</p>
+              )}
             </div>
             <AvatarSection account={account.data} />
           </Card>
           <ProgressCard />
+          <RewardsSection />
           <PublicVisibilityPanel
             username={account.data.profile.username}
             profileVisibility={account.data.settings.profileVisibility}

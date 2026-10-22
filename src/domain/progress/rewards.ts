@@ -1,0 +1,51 @@
+import type { AchievementTier } from './achievements';
+
+/**
+ * Recompensas (ADR-054): títulos e bordas próprios, desbloqueados por nível ou
+ * por tier de medalha. Equipar e montar a vitrine só pelas RPCs do banco.
+ */
+export type RewardType = 'TITLE' | 'AVATAR_BORDER';
+
+/** Bordas próprias (CSS na paleta do produto); `asset_ref` do banco. */
+export const AVATAR_BORDERS = [
+  'border-graphite',
+  'border-bronze',
+  'border-silver',
+  'border-gold',
+  'border-amber',
+  'border-squad',
+] as const;
+export type AvatarBorder = (typeof AVATAR_BORDERS)[number];
+
+export function isAvatarBorder(value: string | null | undefined): value is AvatarBorder {
+  return AVATAR_BORDERS.includes(value as AvatarBorder);
+}
+
+export interface Reward {
+  id: string;
+  key: string;
+  type: RewardType;
+  name: string;
+  assetRef: string | null;
+  unlockLevel: number | null;
+  /** Nome da medalha que desbloqueia (quando a regra é por tier). */
+  unlockAchievement: string | null;
+  unlockTier: AchievementTier | null;
+  unlockedAt: string | null;
+  equipped: boolean;
+}
+
+/** Medalha na vitrine de um perfil, como a RLS devolveu para quem olha. */
+export interface ShowcaseMedal {
+  unlockId: string;
+  key: string;
+  name: string;
+  icon: string;
+  tier: AchievementTier;
+  /** Texto do tier já com o limiar ("Zerou 1 jogo em co-op"). */
+  description: string;
+  unlockedAt: string;
+}
+
+/** Até 6 medalhas na vitrine (ADR-054 §5). */
+export const SHOWCASE_MAX = 6;

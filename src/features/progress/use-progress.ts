@@ -1,10 +1,11 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 
+import type { RewardType } from '../../domain/progress/rewards';
 import { XP_HISTORY_PAGE } from '../../domain/progress/xp';
 import { useToast } from '../../shared/ui/toast-context';
-import { useCurrentUserId } from '../account/account-queries';
+import { accountKeys, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
 
 /**
@@ -73,4 +74,56 @@ export function useLevelUpNotice() {
     }
     seen.current = level;
   }, [level, toast, navigate]);
+}
+
+export const rewardsKey = (userId: string) => [...PROGRESS_KEY, userId, 'rewards'] as const;
+
+/** Títulos e bordas com o desbloqueado e o equipado (ADR-054). */
+export function useRewards() {
+  const { progress } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({ queryKey: rewardsKey(userId), queryFn: () => progress.listRewards() });
+}
+
+/** Vitrine atual do próprio usuário (a mesma leitura do perfil público). */
+export function useMyShowcase() {
+  const { publicProfile } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...PROGRESS_KEY, userId, 'showcase'],
+    queryFn: () => publicProfile.getShowcase(userId, 'session'),
+  });
+}
+
+/** Equipar e vitrine: o banco valida; depois, cartão e progresso são lidos de novo. */
+export function useEquipReward() {
+  const { progress } = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (variables: { type: RewardType; rewardId: string | null }) =>
+      progress.equipReward(variables.type, variables.rewardId),
+    onSuccess: (_result, { type }) => {
+      toast.show({ tone: 'success', title: type === 'TITLE' ? 'Título salvo.' : 'Borda salva.' });
+    },
+    onError: () => {
+      toast.show({ tone: 'error', title: 'Não foi possível salvar.', description: 'Nada mudou.' });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) }),
+  });
+}
+
+export function useSetShowcase() {
+  const { progress } = useDependencies();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (unlockIds: string[]) => progress.setShowcase(unlockIds),
+    onSuccess: () => {
+      toast.show({ tone: 'success', title: 'Vitrine salva.' });
+    },
+    onError: () => {
+      toast.show({ tone: 'error', title: 'Não foi possível salvar.', description: 'Nada mudou.' });
+    },
+  });
 }

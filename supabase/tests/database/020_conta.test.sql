@@ -77,7 +77,9 @@ select ok(
 );
 select columns_are(
   'public', 'profiles',
-  array['id', 'username', 'display_name', 'avatar_path', 'created_at', 'updated_at'],
+  -- Fase 8C: título e borda equipados são do cartão público (doc 04 §5).
+  array['id', 'username', 'display_name', 'avatar_path', 'created_at', 'updated_at',
+        'equipped_title_reward_id', 'equipped_border_reward_id'],
   'profiles é só o cartão: sem e-mail e sem bio'
 );
 

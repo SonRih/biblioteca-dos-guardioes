@@ -72,8 +72,11 @@ select set_eq(
     'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',
     'user_level_ups|authenticated|SELECT',
     -- medalhas (Fase 8B, ADR-051): catálogo e desbloqueios só para leitura
-    'platform_achievements|authenticated|SELECT', 'achievement_tiers|authenticated|SELECT',
-    'user_platform_achievements|authenticated|SELECT',
+    'platform_achievements|anon|SELECT', 'platform_achievements|authenticated|SELECT',
+    'achievement_tiers|anon|SELECT', 'achievement_tiers|authenticated|SELECT',
+    -- recompensas e vitrine (Fase 8C, ADR-054): catálogo público; vitrine pela RLS
+    'rewards|anon|SELECT', 'rewards|authenticated|SELECT', 'user_rewards|authenticated|SELECT',
+    'profile_showcase|anon|SELECT', 'profile_showcase|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).
@@ -125,6 +128,9 @@ select set_eq(
     'collection_games|authenticated|UPDATE|position',
     -- wishlist (Fase 7B): converted_*, paid_amount e lixeira só por RPC
     'wishlist_items|authenticated|INSERT|id,user_id,game_id,priority,note,lowest_price_amount,lowest_price_on,lowest_price_store,accept_price_min,accept_price_max,current_price_amount,current_price_checked_at,currency,platform_id,visibility,client_created_at',
+    -- medalhas (Fase 8C): terceiros leem pela RLS, sem a evidência
+    'user_platform_achievements|anon|SELECT|id,user_id,achievement_id,tier,unlocked_at',
+    'user_platform_achievements|authenticated|SELECT|id,user_id,achievement_id,tier,unlocked_at',
     'wishlist_items|authenticated|UPDATE|priority,note,lowest_price_amount,lowest_price_on,lowest_price_store,accept_price_min,accept_price_max,current_price_amount,current_price_checked_at,currency,platform_id,visibility'
   ],
   'privilégios de coluna de anon/authenticated são exatamente os esperados'
