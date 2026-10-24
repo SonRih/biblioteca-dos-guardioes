@@ -58,5 +58,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [052](adr/ADR-052-cronometro-de-sessao.md) | Cronômetro de sessão com estado no servidor (`active_sessions`, start/stop/cancel) | APROVADA | Fase 8.5, Etapa 8.5A |
 | [053](adr/ADR-053-compras-e-custo-por-hora.md) | Compras por cópia (privadas do dono) e custo por hora | APROVADA | Fase 8.5, Etapa 8.5C |
 | [054](adr/ADR-054-recompensas-e-vitrine.md) | Recompensas, equipar e vitrine; medalhas pela seção Medalhas, sem a evidência | APROVADA | Fase 8, Etapa 8C |
+| [055](adr/ADR-055-observacoes-da-conclusao-privadas.md) | Observações da conclusão em tabela própria, só do dono (emenda o doc 04 sobre `notes`) | APROVADA | Fase 9, decisão 1 do dono |
+| [056](adr/ADR-056-amizades-bloqueio-e-limites.md) | Amizades por RPC, recusa e bloqueio silenciosos, prazo, limite diário e Anfitrião (emenda à ADR-051) | APROVADA | Fase 9, Etapa 9A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

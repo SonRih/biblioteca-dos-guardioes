@@ -24,12 +24,12 @@ set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 
 select is(
   (select count(*)::integer from public.platform_achievements),
-  9,
-  'catálogo visível: 9 medalhas ativas (Anfitrião fica inativa até a Fase 9)'
+  10,
+  'catálogo visível: 10 medalhas ativas (Anfitrião ativado na Fase 9)'
 );
 select is(
   (select count(*)::integer from public.achievement_tiers),
-  27,
+  30,
   'três tiers por medalha ativa'
 );
 
@@ -101,8 +101,8 @@ select ok(
 -- Leitura do dono.
 select is(
   jsonb_array_length(public.my_achievements()),
-  9,
-  'my_achievements: as 9 medalhas ativas'
+  10,
+  'my_achievements: as 10 medalhas ativas'
 );
 select is(
   (select m -> 'value' from jsonb_array_elements(public.my_achievements()) m where m ->> 'key' = 'ZERADOR'),
@@ -160,7 +160,7 @@ select is(
   (select count(*)::integer from public.user_platform_achievements u join public.platform_achievements a on a.id = u.achievement_id
    where a.key = 'ANFITRIAO'),
   0,
-  'medalha inativa nunca é desbloqueada'
+  'Anfitrião sem amizades aceitas não é desbloqueado'
 );
 
 select * from finish();

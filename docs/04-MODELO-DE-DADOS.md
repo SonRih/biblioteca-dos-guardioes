@@ -314,7 +314,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `duration_seconds` | integer NULL | > 0, declarada |
 | `rating` | smallint NULL | 1–10 |
-| `notes` | text NULL | ≤ 5000, texto puro; **visível junto com a conclusão** |
+| ~~`notes`~~ | — | **removida na Fase 9A (ADR-055):** as observações vivem em `completion_notes`, só do dono |
 | `visibility` | `visibility` NOT NULL | default de `default_completion_visibility` |
 
 Índices: `(user_id, completed_on)`, `(user_game_id, completed_on)`. Ordinal não armazenado (ADR-013).
@@ -619,6 +619,14 @@ Várias por jogo (uma por cópia; R2). **Privada do dono**: só ele lê, qualque
 
 Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amizade aceita).
 
+**Fase 9A — amizades (ADR-056) e observações (ADR-055):**
+
+- `friendships` ganha `mutual_block`, `silenced_request_at` e `requested_at` (o prazo de 30 dias conta daqui). O cliente não tem grant na tabela: lê e escreve só pelas RPCs `request_friendship`, `respond_friendship`, `cancel_request`, `remove_friend`, `block_user`, `unblock_user`, `my_friends`, `my_friend_requests`, `my_blocked_users`, `relationship_with` e `social_counters`, que nunca revelam recusa nem bloqueio.
+- `private.are_friends` responde pela amizade `ACCEPTED`; `private.is_blocked` diz se há bloqueio em qualquer sentido.
+- `private.social_rate_events` (log de 1 dia) limita ações sociais; 20 pedidos de amizade por dia.
+- `completion_notes` [S]: `completion_id` → `game_completions` **CASCADE** (único), `body` 1–5000. Só o dono lê; escrita só por `save_completion`/`complete_game`. Sem lixeira própria: acompanha a conclusão.
+- Anfitrião ativo: `FRIENDS_BROUGHT` = amizades aceitas iniciadas pelo usuário (1/3/5).
+
 ---
 
 ## 12. Fase 11 — Integrações (ADR-017, ADR-034)
@@ -664,6 +672,8 @@ Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_b
 | `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
 | `completion_participants` (`GUEST`) | — | somente o dono (ADR-014) |
 | `user_game_private_notes` | — | **nunca** visível a terceiros |
+| `completion_notes` | — | **nunca** visível a terceiros (ADR-055) |
+| `friendships` | — | só pelas RPCs, como cada um vê (ADR-056) |
 | `collections` | sim | — |
 | `wishlist_items` | sim | `wishlist_visibility` |
 | `activities` | sim | fonte (nunca maior) |

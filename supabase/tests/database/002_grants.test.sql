@@ -62,6 +62,8 @@ select set_eq(
     'captures|anon|SELECT', 'captures|authenticated|SELECT',
     'user_game_achievements|anon|SELECT', 'user_game_achievements|authenticated|SELECT',
     'game_merges|authenticated|SELECT',
+    -- observações da conclusão (Fase 9A, ADR-055): só o dono lê; escrita só por RPC
+    'completion_notes|authenticated|SELECT',
     'v_journey_events|anon|SELECT', 'v_journey_events|authenticated|SELECT',
     -- coleção (Fase 7A): anon lê só o que for visível, pela RLS
     'collections|anon|SELECT', 'collections|authenticated|SELECT',
@@ -115,8 +117,8 @@ select set_eq(
     'game_sessions|authenticated|INSERT|id,user_id,user_game_id,local_date,tz,started_at,ended_at,duration_seconds,platform_id,note,client_created_at',
     'game_sessions|authenticated|UPDATE|local_date,tz,started_at,ended_at,duration_seconds,platform_id,note',
     'playtime_snapshots|authenticated|INSERT|id,user_id,user_game_id,source,total_seconds,as_of',
-    'game_completions|authenticated|INSERT|id,user_id,user_game_id,completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,notes,visibility,client_created_at',
-    'game_completions|authenticated|UPDATE|completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,notes,visibility',
+    'game_completions|authenticated|INSERT|id,user_id,user_game_id,completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,visibility,client_created_at',
+    'game_completions|authenticated|UPDATE|completed_on,date_precision,started_on,started_precision,kind,mode,platform_id,duration_seconds,rating,visibility',
     'completion_participants|authenticated|INSERT|id,user_id,completion_id,kind,display_name,client_created_at',
     'completion_participants|authenticated|UPDATE|display_name',
     'game_moments|authenticated|INSERT|id,user_id,user_game_id,type,title,body,occurred_on,date_precision,visibility,client_created_at,completion_id',
