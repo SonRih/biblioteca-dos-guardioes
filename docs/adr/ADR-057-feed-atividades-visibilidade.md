@@ -53,3 +53,7 @@ A ADR-035 define o que gera atividade e que "gerar atividade não é publicar": 
 - Migration `20261031090000_feed.sql`: `activity_type`, `feed_preferences`, `activities`, `reactions`, `comments`, triggers, RLS e RPCs. pgTAP `270_feed.test.sql`.
 - A leitura do feed depende da função `private.activity_visible` (security definer, `STABLE`); o custo cresce com o número de atividades de amigos, mitigado pelo filtro por usuário, pela ordenação indexada e pelo limite de 50 por página. Medir antes de abrir para muitos usuários.
 - "Com quem mais zerou" e demais estatísticas não leem o feed (as estatísticas seguem derivadas das fontes).
+
+## Emenda 9.1A (2026-12-15): `LEVEL_UP` agrupado por dia
+
+Uma subida de vários níveis no mesmo dia (comum ao importar ou registrar muita coisa) gerava um card por nível. Agora há **uma atividade `LEVEL_UP` por usuário e dia local**: `source_id` é o `user_id` e `aggregate_key` é o dia local (`private.local_date`). Nova subida no mesmo dia **atualiza** a atividade (maior nível no payload e `occurred_at`), de modo que reações e comentários são preservados. A visibilidade continua calculada na leitura, pela seção de medalhas e conquistas. A migration `20261101090000_feed_niveis_diarios.sql` junta os `LEVEL_UP` antigos do mesmo usuário e dia, mantendo o maior nível, movendo comentários e reações (sem repetir a mesma pessoa); a função de junção é idempotente. pgTAP `280_feed_niveis_diarios.test.sql`.

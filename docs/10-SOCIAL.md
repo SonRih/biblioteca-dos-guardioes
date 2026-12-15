@@ -28,7 +28,7 @@ Inspirado nos cards do site de referência (doc 16): capa do jogo, o que acontec
 | `COMPLETION` | "concluiu Far Cry 5" |
 | `REPLAY_COMPLETION` | "concluiu Far Cry 5 pela 2ª vez, em co-op" |
 | `PLATFORM_ACHIEVEMENT` | "conquistou Anfitrião Bronze" |
-| `LEVEL_UP` | "chegou ao nível 12" |
+| `LEVEL_UP` | "chegou ao nível 12" (uma atividade por dia local, com o maior nível do dia; nova subida no mesmo dia atualiza a atividade, preservando reações e comentários) |
 | `GAME_ACHIEVEMENTS_DAILY` | "desbloqueou 8 conquistas em Hades" (agrupadas por jogo e dia) |
 
 ### Não geram por padrão (o usuário pode ligar alguns)
