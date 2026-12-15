@@ -80,6 +80,61 @@ export type Database = {
           },
         ];
       };
+      activities: {
+        Row: {
+          aggregate_key: string | null;
+          created_at: string;
+          id: string;
+          occurred_at: string;
+          payload: NonNullable<Json>;
+          source_id: string;
+          source_type: string;
+          type: Database['public']['Enums']['activity_type'];
+          user_game_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          aggregate_key?: string | null;
+          created_at?: string;
+          id?: string;
+          occurred_at?: string;
+          payload?: NonNullable<Json>;
+          source_id: string;
+          source_type: string;
+          type: Database['public']['Enums']['activity_type'];
+          user_game_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          aggregate_key?: string | null;
+          created_at?: string;
+          id?: string;
+          occurred_at?: string;
+          payload?: NonNullable<Json>;
+          source_id?: string;
+          source_type?: string;
+          type?: Database['public']['Enums']['activity_type'];
+          user_game_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'activities_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activities_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       captures: {
         Row: {
           caption: string | null;
@@ -332,6 +387,46 @@ export type Database = {
           },
         ];
       };
+      comments: {
+        Row: {
+          activity_id: string;
+          author_id: string;
+          body: string;
+          created_at: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id: string;
+          author_id: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+        };
+        Update: {
+          activity_id?: string;
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_activity_id_fkey';
+            columns: ['activity_id'];
+            isOneToOne: false;
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       completion_notes: {
         Row: {
           body: string;
@@ -497,6 +592,66 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [];
+      };
+      feed_preferences: {
+        Row: {
+          capture: boolean;
+          completion: boolean;
+          confirmed_at: string | null;
+          created_at: string;
+          game_achievements_daily: boolean;
+          game_added: boolean;
+          game_started: boolean;
+          level_up: boolean;
+          moment: boolean;
+          news_seen_at: string | null;
+          platform_achievement: boolean;
+          replay_completion: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capture?: boolean;
+          completion?: boolean;
+          confirmed_at?: string | null;
+          created_at?: string;
+          game_achievements_daily?: boolean;
+          game_added?: boolean;
+          game_started?: boolean;
+          level_up?: boolean;
+          moment?: boolean;
+          news_seen_at?: string | null;
+          platform_achievement?: boolean;
+          replay_completion?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          capture?: boolean;
+          completion?: boolean;
+          confirmed_at?: string | null;
+          created_at?: string;
+          game_achievements_daily?: boolean;
+          game_added?: boolean;
+          game_started?: boolean;
+          level_up?: boolean;
+          moment?: boolean;
+          news_seen_at?: string | null;
+          platform_achievement?: boolean;
+          replay_completion?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feed_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       friendships: {
         Row: {
@@ -1557,6 +1712,43 @@ export type Database = {
           },
         ];
       };
+      reactions: {
+        Row: {
+          activity_id: string;
+          created_at: string;
+          kind: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id: string;
+          created_at?: string;
+          kind?: string;
+          user_id: string;
+        };
+        Update: {
+          activity_id?: string;
+          created_at?: string;
+          kind?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reactions_activity_id_fkey';
+            columns: ['activity_id'];
+            isOneToOne: false;
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       rewards: {
         Row: {
           asset_ref: string | null;
@@ -2531,10 +2723,24 @@ export type Database = {
       };
     };
     Functions: {
+      activity_comments: {
+        Args: { p_activity_id: string };
+        Returns: {
+          author_id: string;
+          avatar_path: string;
+          body: string;
+          can_delete: boolean;
+          comment_id: string;
+          created_at: string;
+          display_name: string;
+          username: string;
+        }[];
+      };
       activity_heatmap: {
         Args: { p_include_imports?: boolean; p_user_id?: string; p_year: number };
         Returns: Json;
       };
+      add_comment: { Args: { p_activity_id: string; p_body: string }; Returns: string };
       add_to_collection: {
         Args: { p_collection_id: string; p_entry_id: string; p_user_game_id: string };
         Returns: string;
@@ -2775,11 +2981,39 @@ export type Database = {
         };
       };
       current_session: { Args: Record<PropertyKey, never>; Returns: Json };
+      delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
       equip_reward: {
         Args: { p_reward_id?: string; p_type: Database['public']['Enums']['reward_type'] };
         Returns: undefined;
       };
       export_user_data: { Args: { p_user_id: string }; Returns: Json };
+      feed: {
+        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Returns: {
+          achievement_count: number;
+          achievement_icon: string;
+          achievement_name: string;
+          activity_id: string;
+          avatar_path: string;
+          comment_count: number;
+          completion_kind: Database['public']['Enums']['completion_kind'];
+          completion_mode: Database['public']['Enums']['play_mode'];
+          cover_url: string;
+          display_name: string;
+          game_id: string;
+          game_title: string;
+          i_reacted: boolean;
+          level: number;
+          occurred_at: string;
+          ordinal: number;
+          platform_name: string;
+          reaction_count: number;
+          tier: Database['public']['Enums']['achievement_tier'];
+          type: Database['public']['Enums']['activity_type'];
+          user_id: string;
+          username: string;
+        }[];
+      };
       integration_app_token: {
         Args: { p_source: Database['public']['Enums']['external_source'] };
         Returns: {
@@ -2821,6 +3055,7 @@ export type Database = {
           item_count: number;
         }[];
       };
+      mark_feed_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
       merge_game: {
         Args: {
           p_from_game_id: string;
@@ -2858,6 +3093,7 @@ export type Database = {
           username: string;
         }[];
       };
+      my_feed_preferences: { Args: Record<PropertyKey, never>; Returns: Json };
       my_friend_requests: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2945,6 +3181,7 @@ export type Database = {
       };
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
+      react_activity: { Args: { p_activity_id: string; p_on: boolean }; Returns: number };
       record_integration_health: {
         Args: {
           p_code?: string;
@@ -3062,6 +3299,7 @@ export type Database = {
         }[];
       };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
+      set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
       set_manual_playtime: {
         Args: { p_snapshot_id: string; p_total_seconds: number; p_user_game_id: string };
         Returns: {
@@ -3290,6 +3528,16 @@ export type Database = {
     };
     Enums: {
       achievement_tier: 'BRONZE' | 'SILVER' | 'GOLD';
+      activity_type:
+        | 'COMPLETION'
+        | 'REPLAY_COMPLETION'
+        | 'PLATFORM_ACHIEVEMENT'
+        | 'LEVEL_UP'
+        | 'GAME_ACHIEVEMENTS_DAILY'
+        | 'GAME_STARTED'
+        | 'GAME_ADDED'
+        | 'MOMENT'
+        | 'CAPTURE';
       app_role: 'CURATOR' | 'ADMIN';
       completion_kind: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
       data_origin: 'MANUAL' | 'IMPORT' | 'SUGGESTION_ACCEPTED' | 'SYSTEM';
@@ -3423,6 +3671,17 @@ export const Constants = {
   public: {
     Enums: {
       achievement_tier: ['BRONZE', 'SILVER', 'GOLD'],
+      activity_type: [
+        'COMPLETION',
+        'REPLAY_COMPLETION',
+        'PLATFORM_ACHIEVEMENT',
+        'LEVEL_UP',
+        'GAME_ACHIEVEMENTS_DAILY',
+        'GAME_STARTED',
+        'GAME_ADDED',
+        'MOMENT',
+        'CAPTURE',
+      ],
       app_role: ['CURATOR', 'ADMIN'],
       completion_kind: ['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER'],
       data_origin: ['MANUAL', 'IMPORT', 'SUGGESTION_ACCEPTED', 'SYSTEM'],
