@@ -1,6 +1,6 @@
 # 19 — Deploy (staging e produção)
 
-> Preparado na Fase 3C. **Nada disto foi executado:** todo passo em nuvem é do dono do produto (ADR-024).
+> Preparado na Fase 3C e revisado na Fase 9.1C (2026-12-15), com o que as Fases 7 a 9 acrescentaram. **Nada disto foi executado:** todo passo em nuvem é do dono do produto (ADR-024).
 > Ambientes: local (Docker + Supabase CLI), **staging** (projeto Supabase existente + preview da Vercel) e **produção** (projeto Supabase próprio + domínio da Vercel). Todos em PostgreSQL 17 (ADR-020).
 
 ## 0. Antes de tudo (bloqueios do dono)
@@ -8,6 +8,28 @@
 - [ ] **Rotacionar** a secret key do Supabase e o Client Secret do Google do projeto existente (pendente desde a Fase 0; doc 05).
 - [ ] **Revisão jurídica** dos rascunhos `/termos` e `/privacidade` e definição do canal de contato (antes de abrir para outras pessoas).
 - [ ] **SMTP próprio** (o SMTP padrão do Supabase serve só para testes e tem limite muito baixo).
+
+## 0.1 Conferência local (antes de qualquer passo em nuvem)
+
+Rode `pnpm deploy:check`. É um script **só de leitura**: não chama a nuvem, não usa credenciais e nunca imprime valores de `.env.local`. Ele confere:
+
+- migrations em ordem (nome, carimbos únicos e crescentes);
+- nenhum segredo ou chave de serviço em `src/`, `.env.example` e `vercel.json`;
+- `vercel.json` e CSP (cabeçalhos de segurança e rewrite da SPA);
+- `verify_jwt` desligado **somente** na `purge-trash` e todas as Edge Functions citadas neste doc;
+- buckets `avatars`, `captures`, `exports` e o job `purge-trash-daily` nas migrations;
+- `seed:demo` com a guarda de Supabase local;
+- build de produção.
+
+Só siga se terminar com "Tudo certo".
+
+### O que as Fases 7 a 9 acrescentaram ao deploy
+
+Nada novo em nuvem além das migrations (`supabase db push` já as aplica em ordem): Hall e estante (7), compras/custos e catálogo (8), amizades, participantes e feed (9, 9.1). **Sem novas Edge Functions, buckets, secrets ou agendamentos.** O social usa só tabelas, RLS e RPCs. As Edge Functions continuam as seis: `export-data`, `delete-account`, `purge-trash`, `catalog-search`, `catalog-import` e `connections-health`. Conferir após o `db push`: `select count(*) from public.friendships;` e `public.activities` existem (vazias).
+
+### O staging começa vazio
+
+Nenhum dado de demonstração vai para a nuvem. `pnpm seed:demo` **recusa** qualquer Supabase que não seja o local (`127.0.0.1`/`localhost`) e nunca deve ser adaptado para staging. Depois do deploy, o dono cadastra a própria conta pelo app (e-mail ou Google), passa pelo onboarding e monta a biblioteca (manual, busca no catálogo ou IGDB). Para testar amizade e feed é preciso uma segunda conta real.
 
 ## 1. Supabase (staging e, depois, produção)
 
@@ -71,6 +93,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 
 ## 3. Ordem sugerida do primeiro deploy
 
+0. `pnpm deploy:check` verde.
 1. Staging: passos 1.1–1.7 no projeto existente (depois da rotação de segredos).
 2. Vercel com as variáveis de Preview → abrir um preview e testar cadastro, e-mail, onboarding, perfil público, exportação e exclusão de conta.
 3. Produção: projeto Supabase novo, repetir 1.1–1.7; variáveis de Production; domínio.
