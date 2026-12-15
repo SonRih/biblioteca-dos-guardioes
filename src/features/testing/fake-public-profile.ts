@@ -4,6 +4,7 @@ import type { HallGame } from '../../domain/journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile } from '../../domain/profile/types';
 import type { ShowcaseMedal } from '../../domain/progress/rewards';
 import type {
+  ConfirmedParticipant,
   PublicLibraryGame,
   PublicProfilePort,
   PublicStats,
@@ -21,6 +22,7 @@ export function createFakePublicProfiles(
   halls: Partial<Record<ProfileViewer, Record<string, HallGame[]>>> = {},
   showcases: Partial<Record<ProfileViewer, Record<string, ShowcaseMedal[]>>> = {},
   libraries: Partial<Record<ProfileViewer, Record<string, PublicLibraryGame[]>>> = {},
+  participants: Record<string, ConfirmedParticipant[]> = {},
 ) {
   const port = {
     getProfile: vi.fn((username: string, viewer: ProfileViewer) =>
@@ -35,6 +37,9 @@ export function createFakePublicProfiles(
     ),
     getLibrary: vi.fn((userId: string, viewer: ProfileViewer) =>
       Promise.resolve(libraries[viewer]?.[userId] ?? []),
+    ),
+    getConfirmedParticipants: vi.fn((completionId: string, viewer: ProfileViewer) =>
+      Promise.resolve(viewer === 'anonymous' ? [] : (participants[completionId] ?? [])),
     ),
     getShowcase: vi.fn((userId: string, viewer: ProfileViewer) =>
       Promise.resolve(showcases[viewer]?.[userId] ?? []),

@@ -17,6 +17,8 @@ Perfil, biblioteca, conclusões, medalhas e atividades **conforme a visibilidade
 
 Marcar um amigo exige amizade aceita e o aceite dele. O aceite não copia nada; oferece "registrar minha própria conclusão" (ADR-014).
 
+No Hall do perfil de outra pessoa, "Conclusões" mostra os amigos que **confirmaram** (nome de exibição e @, com link). Pendentes e recusados nunca aparecem; visitante sem conta não vê. Fonte: `completion_confirmed_participants` (Fase 9.1B).
+
 ## Feed
 
 Inspirado nos cards do site de referência (doc 16): capa do jogo, o que aconteceu, contexto (plataforma, tempo, ícones).

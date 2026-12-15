@@ -153,6 +153,22 @@ export function createSupabasePublicProfileAdapter(
       return [...games.values()];
     },
 
+    async getConfirmedParticipants(completionId, viewer) {
+      // O banco só entrega a quem está autenticado e pode ler a conclusão.
+      if (viewer === 'anonymous') return [];
+      const { data, error } = await sessionClient.rpc('completion_confirmed_participants', {
+        p_completion_id: completionId,
+      });
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      return data.map((row) => ({
+        userId: row.user_id,
+        username: row.username,
+        displayName: row.display_name,
+      }));
+    },
+
     async getShowcase(userId, viewer) {
       // A RLS da vitrine e das medalhas segue achievements_visibility; evidence nunca é pedida.
       const { data, error } = await clientFor(viewer)

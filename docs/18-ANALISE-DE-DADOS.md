@@ -88,6 +88,7 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 16. **Custo médio por hora** = Σ custo ÷ Σ horas dos jogos que entram na regra 15 (não é a média dos R$/h).
 17. **Gasto por ano** usa a data da compra com a precisão (regra 2): `UNKNOWN` só no total da vida. O período filtra o gasto por `fits_period`; o custo por hora de cada jogo usa todas as compras dele (as horas são da vida toda).
 18. **Rankings** "valeram cada centavo" (menor R$/h) e "ainda não se pagaram" (maior R$/h): até 5 jogos, empate pelo título.
+19. **"Com quem mais zerou"** (9.1B) soma nomes soltos (`GUEST`, só do dono) e amigos que **confirmaram** a participação (`ACCEPTED`). Agrupa pelo nome, sem diferenciar maiúsculas, e conta **uma vez por conclusão**: a mesma pessoa como nome solto e como amigo na mesma conclusão não conta em dobro. Pendente e recusado nunca entram; bloquear ou desfazer a amizade vira nome solto com o nome da época (ADR-014). Só para quem está autenticado e pode ler a conclusão; visitante sem conta não vê nomes de terceiros.
 
 ---
 

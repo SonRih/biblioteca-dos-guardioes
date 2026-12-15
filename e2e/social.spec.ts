@@ -149,6 +149,15 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
     await expect(pageA.getByText('(aguardando)')).toHaveCount(0);
   });
 
+  await test.step('no Hall público de A, B aparece como amigo que confirmou (9.1B)', async () => {
+    await pageB.goto(`/u/${a.username}`);
+    const hall = pageB.getByRole('region', { name: /^Hall da Fama/ });
+    await hall.getByRole('button', { name: 'Conclusões' }).click();
+    const link = hall.getByRole('link', { name: `${nameB} (@${b.username})` });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', `/u/${b.username}`);
+  });
+
   await test.step('a atividade de A aparece no feed de B, que reage e comenta', async () => {
     await pageB.goto('/feed');
     const card = pageB.getByRole('article', { name: `${nameA} concluiu ${title}` });
