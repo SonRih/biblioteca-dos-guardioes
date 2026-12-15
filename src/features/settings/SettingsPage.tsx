@@ -5,6 +5,7 @@ import { DeleteAccountSection } from '../data/DeleteAccountSection';
 import { ExportSection } from '../data/ExportSection';
 import { TrashSection } from '../data/TrashSection';
 import { accountErrorMessage } from '../account/messages';
+import { FeedSection } from './FeedSection';
 import { ConnectionsSection } from './ConnectionsSection';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
@@ -33,6 +34,7 @@ export function SettingsPage() {
           <TimezoneSection settings={account.data.settings} />
         </>
       )}
+      <FeedSection />
       <PasswordSection />
       <SessionSection />
       <ConnectionsSection />

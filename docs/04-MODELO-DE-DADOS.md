@@ -613,9 +613,9 @@ Várias por jogo (uma por cópia; R2). **Privada do dono**: só ele lê, qualque
 |---|---|---|
 | `friendships` | `id`, `requester_id`, `addressee_id`, `status`, `blocked_by` NULL, `created_at`, `responded_at` | ambos → `profiles` **CASCADE**; CHECK `requester ≠ addressee`; UNIQUE no par não ordenado |
 | `feed_preferences` | `user_id` PK; um boolean por `activity_type` | → `profiles` **CASCADE**; defaults: `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY` = true; demais = false |
-| `activities` | `id`, `user_id`, `type`, `user_game_id` NULL, `source_type`, `source_id`, `aggregate_key` NULL, `payload jsonb` (só ids e contagens), `visibility`, `occurred_at`, `created_at`, `deleted_at` | `user_id` → `profiles` **CASCADE**; `user_game_id` → `user_games` **CASCADE**; UNIQUE `(user_id, type, source_id)` e `aggregate_key` |
+| `activities` | `id`, `user_id`, `type`, `user_game_id` NULL, `source_type`, `source_id`, `aggregate_key` NULL, `payload jsonb` (só ids e contagens), `occurred_at`, `created_at` — **sem `visibility` nem `deleted_at`: a visibilidade é calculada na leitura pela RLS a partir da fonte (ADR-057)** | `user_id` → `profiles` **CASCADE**; `user_game_id` → `user_games` **CASCADE**; UNIQUE `(user_id, type, source_id)` e `aggregate_key` |
 | `reactions` | `activity_id`, `user_id`, `kind`, `created_at` | → `activities` **CASCADE**; → `profiles` **CASCADE**; PK `(activity_id, user_id)` |
-| `comments` | `id`, `activity_id`, `author_id`, `body` (≤ 1000, texto puro), `created_at`, `edited_at`, `deleted_at` | → `activities` **CASCADE**; `author_id` → `profiles` **CASCADE** |
+| `comments` | `id`, `activity_id`, `author_id`, `body` (≤ 1000, texto puro), `created_at` (apagar é apagar de vez; sem edição; ADR-057) | → `activities` **CASCADE**; `author_id` → `profiles` **CASCADE** |
 
 Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amizade aceita; **entregue na 9B**, ver ADR-014).
 

@@ -61,6 +61,8 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
       .getByText('Público', { exact: true })
       .click();
     await capture(page, testInfo, '05-onboarding-visibilidade');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('heading', { name: 'Seu feed' })).toBeVisible();
     await page.getByRole('button', { name: 'Confirmar e entrar' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   });
