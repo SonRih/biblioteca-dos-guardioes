@@ -163,6 +163,10 @@ Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `fee
 
 **Pendência (revisão da Fase 7):** antes de amigos existirem, reavaliar se `notes`, `rating` e `duration_seconds` de `game_completions` devem ir para uma tabela privada do dono. Hoje são visíveis pela API para quem pode ler a conclusão (doc 04), e uma conclusão FRIENDS passa a ser lida por amigos. Exige ADR.
 
+## Fase 9.1 — Acabamento do social e preparação do deploy
+
+Feed com subida de nível agrupada por dia, participantes confirmados no perfil público e em "Com quem mais zerou", revisão do doc 19, `pnpm deploy:check` e prints com o demo. Prompt: `docs/PROMPT-FASE-9.1.md`.
+
 ## Fase 10 — Offline
 
 Dexie, fila de mutações, retry, conflitos por entidade (doc 09).
