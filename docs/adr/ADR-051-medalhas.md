@@ -28,6 +28,7 @@ A ADR-028 define medalhas em tiers (`BRONZE`, `SILVER`, `GOLD`), avaliadas no se
 
 - Os limiares são alcançáveis com uma biblioteca comum e sem lançamento em massa. O bronze vem cedo em quase todas as medalhas: a primeira conclusão, o primeiro co-op, a primeira lista.
 - O Anfitrião existe no catálogo com `active = false` até a Fase 9 (Social). Ninguém o vê nem o desbloqueia antes disso.
+- **Emenda (Fase 9A, ADR-056 §7):** o Anfitrião foi ativado com o critério "amizades aceitas que você iniciou" e limiares Bronze 1, Prata 3 e Ouro 5.
 - A descrição é escrita no estilo do doc 17 ("**Squad Bronze** — Zerou 1 jogo em co-op"). O texto fica em `description` com `{n}` para o limiar e `{singular|plural}` para a concordância, e a tela só substitui.
 
 ### 2. Avaliadores SQL por `criteria_key`

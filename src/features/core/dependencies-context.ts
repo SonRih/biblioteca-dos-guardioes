@@ -12,6 +12,7 @@ import type { LibraryPort } from '../../domain/ports/library-port';
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { PurchasesPort } from '../../domain/ports/purchases-port';
+import type { SocialPort } from '../../domain/ports/social-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { TimerPort } from '../../domain/ports/timer-port';
 import type { WishlistPort } from '../../domain/ports/wishlist-port';
@@ -43,6 +44,8 @@ export interface AppDependencies {
   timer: TimerPort;
   /** Compras por cópia e custo por hora, privadas (Fase 8.5C, ADR-053). */
   purchases: PurchasesPort;
+  /** Amizades e bloqueios (Fase 9A, ADR-056). */
+  social: SocialPort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

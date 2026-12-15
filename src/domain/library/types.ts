@@ -90,6 +90,8 @@ export type LibraryErrorCode =
   | 'forbidden'
   /** Já há um cronômetro em andamento (ADR-052). */
   | 'session_active'
+  /** Limite de ações sociais atingido (ADR-056 §5). */
+  | 'rate_limited'
   | 'network'
   | 'unknown';
 

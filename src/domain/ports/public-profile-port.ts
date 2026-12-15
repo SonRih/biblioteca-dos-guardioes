@@ -1,6 +1,6 @@
 import type { HallGame } from '../journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile } from '../profile/types';
-import type { PartialDate } from '../library/types';
+import type { PartialDate, UserGameStatus } from '../library/types';
 import type { ShowcaseMedal } from '../progress/rewards';
 import type { Heatmap, Overview } from '../stats/types';
 
@@ -9,6 +9,14 @@ export interface PublicWishlistGame {
   title: string;
   coverUrl: string | null;
   firstRelease: PartialDate;
+}
+
+/** Jogo da seção Biblioteca do perfil (Fase 9A): só título, capa e status. */
+export interface PublicLibraryGame {
+  userGameId: string;
+  title: string;
+  coverUrl: string | null;
+  status: UserGameStatus;
 }
 
 /** Estatísticas do perfil público (ADR-046): números do ano e mapa de atividade. */
@@ -34,6 +42,12 @@ export interface PublicProfilePort {
    * nota, tempo, plataforma, participantes nem capturas.
    */
   getHall(userId: string, viewer: ProfileViewer): Promise<HallGame[]>;
+  /**
+   * Biblioteca visível para quem olha (Fase 9A): a RLS de `user_games` decide
+   * (jogo ∧ seção Biblioteca, a mais restritiva). Sem nota, review, horas,
+   * observações nem compras. Vazia se a seção não for visível.
+   */
+  getLibrary(userId: string, viewer: ProfileViewer): Promise<PublicLibraryGame[]>;
   /** Vitrine pela seção Medalhas (`achievements_visibility`, ADR-054). Vazia se não for visível. */
   getShowcase(userId: string, viewer: ProfileViewer): Promise<ShowcaseMedal[]>;
 }

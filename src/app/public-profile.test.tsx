@@ -1,10 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+
+import type { HallGame } from '../domain/journey/hall-of-fame';
+import type { PublicLibraryGame } from '../domain/ports/public-profile-port';
 
 import type { PublicProfile } from '../domain/profile/types';
 import { createFakeAccount, makeAccount } from '../features/testing/fake-account';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakePublicProfiles } from '../features/testing/fake-public-profile';
+import { createFakeSocial, profileCard } from '../features/testing/fake-social';
 import { heatmapFixture, overviewFixture } from '../features/testing/fake-stats';
 import { renderApp } from './test-utils';
 
@@ -30,7 +35,9 @@ describe('perfil público', () => {
     expect(screen.getByRole('img', { name: 'Avatar de Bruno Lima' })).toHaveTextContent('BL');
     expect(screen.getByText('Zero tudo da Soulsborne.')).toBeInTheDocument();
     const sections = screen.getByRole('list', { name: 'Outras seções' });
-    expect(within(sections).getAllByText('Nada para mostrar aqui ainda.')).toHaveLength(3);
+    // Biblioteca virou seção de verdade (Fase 9A); sem nada visível, ela não aparece.
+    expect(within(sections).getAllByText('Nada para mostrar aqui ainda.')).toHaveLength(2);
+    expect(screen.queryByRole('region', { name: /^Biblioteca/ })).toBeNull();
     expect(document.title).toContain('Bruno Lima (@bruno)');
   });
 
@@ -273,5 +280,102 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
       expect(profiles.port.getHall).toHaveBeenCalled();
     });
     expect(screen.queryByRole('region', { name: /Hall da Fama/ })).toBeNull();
+  });
+});
+
+function libraryGames(count: number): PublicLibraryGame[] {
+  return Array.from({ length: count }, (_, index) => ({
+    userGameId: `ug-${String(index)}`,
+    title: `Jogo ${String(index + 1)}`,
+    coverUrl: null,
+    status: index === 0 ? 'PLAYING' : 'BACKLOG',
+  }));
+}
+
+function hallGames(count: number): HallGame[] {
+  return Array.from({ length: count }, (_, index) => ({
+    userGameId: `hg-${String(index)}`,
+    title: `Zerado ${String(index + 1)}`,
+    coverUrl: null,
+    rating: null,
+    highlight: null,
+    completions: [
+      {
+        id: `c-${String(index)}`,
+        completedOn: { date: `2026-0${String((index % 9) + 1)}-10`, precision: 'DAY' },
+        kind: 'MAIN',
+        mode: 'SOLO',
+        platformId: null,
+        durationSeconds: null,
+        rating: null,
+        createdAt: '2026-10-01T12:00:00Z',
+      },
+    ],
+  }));
+}
+
+describe('perfil público: Biblioteca, Hall e amizade (Fase 9A)', () => {
+  it('Biblioteca com status e "Ver tudo"; Hall com "Ver tudo"', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      { session: { [BRUNO_PUBLIC.id]: hallGames(14) } },
+      {},
+      { session: { [BRUNO_PUBLIC.id]: libraryGames(15) } },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const user = userEvent.setup();
+
+    const library = await screen.findByRole('region', { name: /^Biblioteca\s*15 jogos/ });
+    expect(within(library).getAllByRole('listitem')).toHaveLength(12);
+    expect(within(library).getByText('Jogando')).toBeVisible();
+    await user.click(within(library).getByRole('button', { name: 'Ver tudo (15)' }));
+    expect(within(library).getAllByRole('listitem')).toHaveLength(15);
+    expect(within(library).getByRole('button', { name: 'Ver menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    const hall = screen.getByRole('region', { name: /^Hall da Fama/ });
+    expect(within(hall).getAllByRole('listitem')).toHaveLength(12);
+    await user.click(within(hall).getByRole('button', { name: 'Ver tudo (14)' }));
+    expect(within(hall).getAllByRole('listitem')).toHaveLength(14);
+    expect(profiles.port.getLibrary).toHaveBeenCalledWith(BRUNO_PUBLIC.id, 'session');
+  });
+
+  it('logado no perfil de outra pessoa: "Adicionar amigo" envia o pedido pelo nome de usuário', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
+    const { social } = createFakeSocial({
+      directory: [
+        profileCard({ userId: BRUNO_PUBLIC.id, username: 'bruno', displayName: 'Bruno Lima' }),
+      ],
+    });
+    renderApp(
+      '/u/bruno',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port, social }),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Adicionar amigo' }));
+    expect(social.request).toHaveBeenCalledWith('bruno');
+    expect(await screen.findByText('Pedido enviado')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Cancelar pedido' })).toBeVisible();
+  });
+
+  it('sem sessão, na pré-visualização ou no próprio perfil não há botão de amizade', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const { social } = createFakeSocial();
+    const profiles = createFakePublicProfiles({
+      session: { alice: { ...BRUNO_PUBLIC, id: SESSION_A.userId, username: 'alice' } },
+    });
+    renderApp(
+      '/u/alice',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port, social }),
+    );
+    expect(await screen.findByText(/Este é o seu perfil/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Adicionar amigo' })).toBeNull();
+    expect(social.relationship).not.toHaveBeenCalled();
   });
 });

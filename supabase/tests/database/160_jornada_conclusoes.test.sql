@@ -137,11 +137,12 @@ select lives_ok(
   'edita campos e troca participantes'
 );
 select results_eq(
-  $$ select date_precision::text, completed_on, kind::text, mode::text, duration_seconds, rating, notes
-     from public.game_completions where id = '01920000-0000-7000-8000-00000000c002' $$,
+  $$ select c.date_precision::text, c.completed_on, c.kind::text, c.mode::text, c.duration_seconds, c.rating, n.body
+     from public.game_completions c left join public.completion_notes n on n.completion_id = c.id
+     where c.id = '01920000-0000-7000-8000-00000000c002' $$,
   $$ values ('MONTH'::text, '2026-10-01'::date, 'MAIN_PLUS_EXTRAS'::text, 'COOP_LOCAL'::text, 7200, 10::smallint,
              'Com a galera.'::text) $$,
-  'a edição grava os campos'
+  'a edição grava os campos (observação na tabela própria, ADR-055)'
 );
 select results_eq(
   $$ select display_name from public.completion_participants

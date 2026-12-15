@@ -8,11 +8,29 @@ import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
 import { authErrorMessage } from '../auth/messages';
 import { useDependencies } from '../core/dependencies-context';
+import { useSocialCounters } from '../friends/use-social';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
 import { SessionWidget } from '../timer/components';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
+
+/** Pedidos de amizade pendentes ao lado de "Amigos" (sem tempo real, ADR-056). */
+function PendingBadge() {
+  const counters = useSocialCounters();
+  const pending = counters.data?.pendingRequests ?? 0;
+  if (pending === 0) {
+    return null;
+  }
+  return (
+    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-on-accent">
+      {pending > 99 ? '99+' : pending}
+      <span className="sr-only">
+        {pending === 1 ? ' pedido de amizade pendente' : ' pedidos de amizade pendentes'}
+      </span>
+    </span>
+  );
+}
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
@@ -91,6 +109,7 @@ export function AppLayout() {
                   }
                 >
                   {area.label}
+                  {area.path === '/amigos' && <PendingBadge />}
                 </NavLink>
               </li>
             ))}

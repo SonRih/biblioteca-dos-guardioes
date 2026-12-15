@@ -145,7 +145,8 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           client
             .from('game_completions')
             .select(
-              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, notes, visibility, created_at, participants:completion_participants(id, kind, display_name, deleted_at, created_at)',
+              // Observações em tabela só do dono (ADR-055): o embed volta vazio para terceiros.
+              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, deleted_at, created_at)',
             )
             .eq('user_game_id', userGameId)
             .is('deleted_at', null),
@@ -218,7 +219,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           platformId: row.platform_id,
           durationSeconds: row.duration_seconds,
           rating: row.rating,
-          notes: row.notes,
+          notes: row.note?.body ?? null,
           visibility: row.visibility,
           // Fase 5: só participantes por nome (GUEST), ativos, na ordem em que entraram.
           participants: row.participants

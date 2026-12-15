@@ -10,15 +10,26 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { AvatarImage } from '../account/components/AvatarImage';
 import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
+import { FriendshipButton } from '../friends/FriendshipButton';
 import { SiteLayout } from '../landing/SiteLayout';
 import { PublicHallSection } from './PublicHallSection';
+import { PublicLibrarySection } from './PublicLibrarySection';
 import { PublicShowcaseSection } from './PublicShowcaseSection';
 import { PublicStatsSection } from './PublicStatsSection';
 import { PublicWishlistSection } from './PublicWishlistSection';
 
 export const PUBLIC_PROFILE_PREVIEW_PARAM = 'como';
 
-function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: ProfileViewer }) {
+function ProfileCard({
+  profile,
+  viewer,
+  canBefriend,
+}: {
+  profile: PublicProfile;
+  viewer: ProfileViewer;
+  /** Logado, olhando o perfil de outra pessoa, fora da pré-visualização. */
+  canBefriend: boolean;
+}) {
   const { publicProfile } = useDependencies();
   const avatar = useQuery({
     queryKey: ['public-avatar', viewer, profile.avatarPath],
@@ -42,6 +53,13 @@ function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: Prof
           {profile.title && <p className="mt-1 text-sm text-accent">{profile.title}</p>}
         </div>
       </div>
+      {canBefriend && (
+        <FriendshipButton
+          userId={profile.id}
+          username={profile.username}
+          displayName={profile.displayName}
+        />
+      )}
       {profile.bio.visible ? (
         <section aria-label="Bio">
           {profile.bio.text ? (
@@ -64,13 +82,12 @@ function ProfileCard({ profile, viewer }: { profile: PublicProfile; viewer: Prof
 
 /** Seções sem nada visível: espaço reservado discreto, sem promessa. */
 function FutureSections({ withStats, withMedals }: { withStats: boolean; withMedals: boolean }) {
-  const titles = [
-    'Biblioteca',
-    ...(withStats ? [] : ['Estatísticas']),
-    ...(withMedals ? [] : ['Medalhas']),
-  ];
+  const titles = [...(withStats ? [] : ['Estatísticas']), ...(withMedals ? [] : ['Medalhas'])];
+  if (titles.length === 0) {
+    return null;
+  }
   return (
-    <ul aria-label="Outras seções" className="grid gap-3 sm:grid-cols-3">
+    <ul aria-label="Outras seções" className="grid gap-3 sm:grid-cols-2">
       {titles.map((title) => (
         <li key={title} className="rounded-lg border border-dashed border-border px-4 py-3">
           <h2 className="text-sm font-medium text-muted">{title}</h2>
@@ -174,7 +191,11 @@ export function PublicProfilePage() {
         )}
         {profile.data && (
           <>
-            <ProfileCard profile={profile.data} viewer={viewer} />
+            <ProfileCard
+              profile={profile.data}
+              viewer={viewer}
+              canBefriend={!preview && session.status === 'authenticated' && !isOwner}
+            />
             <PublicStatsSection userId={profile.data.id} viewer={viewer}>
               {(hasStats) =>
                 profile.data?.bio.visible && (
@@ -183,6 +204,7 @@ export function PublicProfilePage() {
               }
             </PublicStatsSection>
             <PublicShowcaseSection medals={medals} />
+            <PublicLibrarySection userId={profile.data.id} viewer={viewer} />
             <PublicHallSection userId={profile.data.id} viewer={viewer} />
             <PublicWishlistSection userId={profile.data.id} viewer={viewer} />
           </>

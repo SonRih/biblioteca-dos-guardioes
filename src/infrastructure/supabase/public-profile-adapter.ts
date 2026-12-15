@@ -10,6 +10,8 @@ import { createSupabaseStatsAdapter } from './stats-adapter';
 const AVATAR_URL_TTL_SECONDS = 60 * 60;
 /** Conclusões lidas para o Hall público: folga para uma vida de jogos. */
 const HALL_LIMIT = 2000;
+/** Jogos lidos para a seção Biblioteca do perfil, os mais recentes primeiro. */
+const LIBRARY_LIMIT = 500;
 
 /**
  * `session`: cliente do app (o que o usuário logado pode ver).
@@ -89,6 +91,26 @@ export function createSupabasePublicProfileAdapter(
           date: row.game.first_release_on,
           precision: row.game.first_release_precision,
         },
+      }));
+    },
+
+    async getLibrary(userId, viewer) {
+      // Só o que a RLS libera; nada além de status, título e capa é pedido.
+      const { data, error } = await clientFor(viewer)
+        .from('user_games')
+        .select('id, status, game:games!inner(title, cover_url)')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .order('status_changed_at', { ascending: false })
+        .limit(LIBRARY_LIMIT);
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      return data.map((row) => ({
+        userGameId: row.id,
+        title: row.game.title,
+        coverUrl: row.game.cover_url,
+        status: row.status,
       }));
     },
 

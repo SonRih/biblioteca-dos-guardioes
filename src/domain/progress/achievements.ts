@@ -44,6 +44,11 @@ export function currentTier(achievement: Achievement): AchievementTierState | nu
   return achievement.tiers.filter((tier) => tier.unlockedAt !== null).at(-1) ?? null;
 }
 
+/** Tiers obtidos abaixo do atual, do menor para o maior: o histórico da medalha. */
+export function earlierTiers(achievement: Achievement): AchievementTierState[] {
+  return achievement.tiers.filter((tier) => tier.unlockedAt !== null).slice(0, -1);
+}
+
 /** Próximo tier por obter, ou `null` com todos obtidos. */
 export function nextTier(achievement: Achievement): AchievementTierState | null {
   return achievement.tiers.find((tier) => tier.unlockedAt === null) ?? null;

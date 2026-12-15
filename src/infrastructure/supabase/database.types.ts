@@ -332,6 +332,61 @@ export type Database = {
           },
         ];
       };
+      completion_notes: {
+        Row: {
+          body: string;
+          client_created_at: string | null;
+          completion_id: string;
+          created_at: string;
+          id: string;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          client_created_at?: string | null;
+          completion_id: string;
+          created_at?: string;
+          id: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          client_created_at?: string | null;
+          completion_id?: string;
+          created_at?: string;
+          id?: string;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'completion_notes_completion_id_fkey';
+            columns: ['completion_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_completions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'completion_notes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       completion_participants: {
         Row: {
           client_created_at: string | null;
@@ -443,6 +498,71 @@ export type Database = {
         };
         Relationships: [];
       };
+      friendships: {
+        Row: {
+          addressee_id: string;
+          blocked_by: string | null;
+          created_at: string;
+          id: string;
+          mutual_block: boolean;
+          requested_at: string;
+          requester_id: string;
+          responded_at: string | null;
+          silenced_request_at: string | null;
+          status: Database['public']['Enums']['friendship_status'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          addressee_id: string;
+          blocked_by?: string | null;
+          created_at?: string;
+          id?: string;
+          mutual_block?: boolean;
+          requested_at?: string;
+          requester_id: string;
+          responded_at?: string | null;
+          silenced_request_at?: string | null;
+          status?: Database['public']['Enums']['friendship_status'];
+          updated_at?: string;
+        };
+        Update: {
+          addressee_id?: string;
+          blocked_by?: string | null;
+          created_at?: string;
+          id?: string;
+          mutual_block?: boolean;
+          requested_at?: string;
+          requester_id?: string;
+          responded_at?: string | null;
+          silenced_request_at?: string | null;
+          status?: Database['public']['Enums']['friendship_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_addressee_id_fkey';
+            columns: ['addressee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_blocked_by_fkey';
+            columns: ['blocked_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       game_completions: {
         Row: {
           client_created_at: string | null;
@@ -455,7 +575,6 @@ export type Database = {
           id: string;
           kind: Database['public']['Enums']['completion_kind'];
           mode: Database['public']['Enums']['play_mode'];
-          notes: string | null;
           origin: Database['public']['Enums']['data_origin'];
           platform_id: string | null;
           rating: number | null;
@@ -480,7 +599,6 @@ export type Database = {
           id: string;
           kind?: Database['public']['Enums']['completion_kind'];
           mode?: Database['public']['Enums']['play_mode'];
-          notes?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           platform_id?: string | null;
           rating?: number | null;
@@ -504,7 +622,6 @@ export type Database = {
           id?: string;
           kind?: Database['public']['Enums']['completion_kind'];
           mode?: Database['public']['Enums']['play_mode'];
-          notes?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           platform_id?: string | null;
           rating?: number | null;
@@ -2471,6 +2588,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      block_user: { Args: { p_user_id: string }; Returns: undefined };
+      cancel_request: { Args: { p_friendship_id: string }; Returns: undefined };
       cancel_session: { Args: Record<PropertyKey, never>; Returns: boolean };
       catalog_cache_get: { Args: { p_key: string }; Returns: Json };
       catalog_cache_put: {
@@ -2537,7 +2656,6 @@ export type Database = {
           id: string;
           kind: Database['public']['Enums']['completion_kind'];
           mode: Database['public']['Enums']['play_mode'];
-          notes: string | null;
           origin: Database['public']['Enums']['data_origin'];
           platform_id: string | null;
           rating: number | null;
@@ -2721,6 +2839,38 @@ export type Database = {
         };
       };
       my_achievements: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_blocked_users: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          blocked_at: string;
+          display_name: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      my_friend_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          direction: string;
+          display_name: string;
+          friendship_id: string;
+          requested_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      my_friends: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          since: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       my_library: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2774,6 +2924,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      relationship_with: { Args: { p_user_id: string }; Returns: Json };
+      remove_friend: { Args: { p_user_id: string }; Returns: undefined };
       remove_from_collection: {
         Args: { p_collection_id: string; p_user_game_id: string };
         Returns: string;
@@ -2782,6 +2934,8 @@ export type Database = {
         Args: { p_collection_id: string; p_user_game_ids: string[] };
         Returns: undefined;
       };
+      request_friendship: { Args: { p_username: string }; Returns: string };
+      respond_friendship: { Args: { p_accept: boolean; p_friendship_id: string }; Returns: string };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
       revert_merge: {
         Args: { p_merge_id: string };
@@ -2831,7 +2985,6 @@ export type Database = {
           id: string;
           kind: Database['public']['Enums']['completion_kind'];
           mode: Database['public']['Enums']['play_mode'];
-          notes: string | null;
           origin: Database['public']['Enums']['data_origin'];
           platform_id: string | null;
           rating: number | null;
@@ -2943,6 +3096,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      social_counters: { Args: Record<PropertyKey, never>; Returns: Json };
       start_session: {
         Args: { p_platform_id?: string; p_session_id: string; p_user_game_id: string };
         Returns: {
@@ -3081,6 +3235,7 @@ export type Database = {
         Returns: string;
       };
       trash_wishlist_item: { Args: { p_item_id: string }; Returns: string };
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined };
       xp_history: {
         Args: { p_before?: string; p_limit?: number };
         Returns: {
@@ -3108,6 +3263,7 @@ export type Database = {
       data_request_type: 'EXPORT' | 'DELETE_ACCOUNT';
       date_precision: 'DAY' | 'MONTH' | 'YEAR' | 'UNKNOWN';
       external_source: 'IGDB' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
+      friendship_status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'BLOCKED';
       game_relation_type: 'REMAKE_OF' | 'REMASTER_OF' | 'PORT_OF' | 'EDITION_OF' | 'SEQUEL_OF';
       hold_reason: 'WAITING_GROUP' | 'WAITING_CONTENT' | 'TAKING_BREAK' | 'OTHER';
       moment_type: 'MOMENT' | 'MILESTONE' | 'FUNNY' | 'OTHER';
@@ -3240,6 +3396,7 @@ export const Constants = {
       data_request_type: ['EXPORT', 'DELETE_ACCOUNT'],
       date_precision: ['DAY', 'MONTH', 'YEAR', 'UNKNOWN'],
       external_source: ['IGDB', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
+      friendship_status: ['PENDING', 'ACCEPTED', 'DECLINED', 'BLOCKED'],
       game_relation_type: ['REMAKE_OF', 'REMASTER_OF', 'PORT_OF', 'EDITION_OF', 'SEQUEL_OF'],
       hold_reason: ['WAITING_GROUP', 'WAITING_CONTENT', 'TAKING_BREAK', 'OTHER'],
       moment_type: ['MOMENT', 'MILESTONE', 'FUNNY', 'OTHER'],

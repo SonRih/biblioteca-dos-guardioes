@@ -155,6 +155,27 @@ export function continuePlaying(items: LibraryItem[]): LibraryItem[] {
     );
 }
 
+/** Jogo principal do Início: o destaque no slot 1, se houver. */
+export function mainMission(items: LibraryItem[]): LibraryItem | null {
+  return items.find((item) => item.featuredSlot === 1) ?? null;
+}
+
+/**
+ * Faixa "Continuar jogando" do Início unificado (Fase 9A): os outros destaques
+ * (pelo slot) e depois os demais `PLAYING` (como em `continuePlaying`), sem o
+ * jogo principal e sem repetir ninguém.
+ */
+export function homeStrip(items: LibraryItem[]): LibraryItem[] {
+  const featured = items
+    .filter((item) => item.featuredSlot !== null && item.featuredSlot !== 1)
+    .sort((a, b) => (a.featuredSlot ?? 0) - (b.featuredSlot ?? 0));
+  const seen = new Set(featured.map((item) => item.userGameId));
+  const playing = continuePlaying(items).filter(
+    (item) => item.featuredSlot !== 1 && !seen.has(item.userGameId),
+  );
+  return [...featured, ...playing];
+}
+
 /** Sugestões para o próximo jogo quando nada está em andamento: o backlog, os mais antigos primeiro. */
 export function backlogSuggestions(items: LibraryItem[], limit = 3): LibraryItem[] {
   return items

@@ -80,8 +80,9 @@ const EXPOSURE_AUDIENCE: Record<Visibility, string> = {
 };
 
 /**
- * Nota, duração e observações são lidas junto com a conclusão (doc 04): quem
- * pode ver a conclusão pode ler esses campos. A frase mostra a visibilidade
+ * Nota e duração são lidas junto com a conclusão (doc 04): quem pode ver a
+ * conclusão pode ler esses campos. Observações ficam numa tabela só do dono
+ * (ADR-055). A frase mostra a visibilidade
  * efetiva atual (conclusão ∧ jogo ∧ biblioteca).
  */
 function completionExposureHint(
@@ -97,7 +98,7 @@ function completionExposureHint(
   if (settings) {
     chain.push(settings.libraryVisibility);
   }
-  return `Nota, duração e observações aparecem para quem pode ver esta conclusão (${EXPOSURE_AUDIENCE[effectiveVisibility(...chain)]}).`;
+  return `Só você vê as observações. Nota e duração aparecem para quem pode ver esta conclusão (${EXPOSURE_AUDIENCE[effectiveVisibility(...chain)]}).`;
 }
 
 interface CompletionDialogProps {

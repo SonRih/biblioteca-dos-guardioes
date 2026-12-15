@@ -251,9 +251,9 @@ describe('aba Conclusões', () => {
     const { user, journey } = setup('/biblioteca/jogo/ug-alan?aba=conclusoes');
     await user.click(await screen.findByRole('button', { name: 'Registrar conclusão' }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar conclusão' });
-    // Honestidade (doc 04): nota e observações são lidas junto com a conclusão.
+    // Honestidade (doc 04, ADR-055): observações só do dono; nota e duração vão com a conclusão.
     expect(within(dialog).getByLabelText('Observações (opcional)')).toHaveAccessibleDescription(
-      'Nota, duração e observações aparecem para quem pode ver esta conclusão (hoje, só você).',
+      'Só você vê as observações. Nota e duração aparecem para quem pode ver esta conclusão (hoje, só você).',
     );
 
     await user.click(within(dialog).getByRole('radio', { name: 'Não lembro' }));

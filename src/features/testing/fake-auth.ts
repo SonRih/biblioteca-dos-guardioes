@@ -13,6 +13,7 @@ import { createFakeStats } from './fake-stats';
 import { createFakeProgress } from './fake-progress';
 import { createFakePurchases } from './fake-purchases';
 import { createFakeTimer } from './fake-timer';
+import { createFakeSocial } from './fake-social';
 import { createFakeWishlist } from './fake-wishlist';
 import { createFakeLibrary } from './fake-library';
 import { createFakePublicProfiles } from './fake-public-profile';
@@ -88,6 +89,7 @@ export function createFakeDependencies(
       | 'progress'
       | 'timer'
       | 'purchases'
+      | 'social'
     >
   > = {},
 ): AppDependencies {
@@ -107,6 +109,7 @@ export function createFakeDependencies(
     progress: extras.progress ?? createFakeProgress().progress,
     timer: extras.timer ?? createFakeTimer().timer,
     purchases: extras.purchases ?? createFakePurchases().purchases,
+    social: extras.social ?? createFakeSocial().social,
     media: extras.media ?? {
       cropAvatar: (file) => Promise.resolve(file),
       prepareCapture: (file) =>
