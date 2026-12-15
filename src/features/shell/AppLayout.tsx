@@ -15,19 +15,17 @@ import { SessionWidget } from '../timer/components';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
-/** Pedidos de amizade pendentes ao lado de "Amigos" (sem tempo real, ADR-056). */
+/** Pedidos de amizade e convites de participação pendentes ao lado de "Amigos" (sem tempo real, ADR-056). */
 function PendingBadge() {
   const counters = useSocialCounters();
-  const pending = counters.data?.pendingRequests ?? 0;
+  const pending = (counters.data?.pendingRequests ?? 0) + (counters.data?.pendingInvites ?? 0);
   if (pending === 0) {
     return null;
   }
   return (
     <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-on-accent">
       {pending > 99 ? '99+' : pending}
-      <span className="sr-only">
-        {pending === 1 ? ' pedido de amizade pendente' : ' pedidos de amizade pendentes'}
-      </span>
+      <span className="sr-only">{pending === 1 ? ' pendência social' : ' pendências sociais'}</span>
     </span>
   );
 }

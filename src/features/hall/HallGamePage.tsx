@@ -9,7 +9,12 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { usePlatforms } from '../library/library-queries';
-import { COMPLETION_KIND_LABELS, MOMENT_TYPE_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
+import {
+  COMPLETION_KIND_LABELS,
+  MOMENT_TYPE_LABELS,
+  participantLabel,
+  PLAY_MODE_LABELS,
+} from '../journey/labels';
 import { useHallOfFame, useJourney } from '../journey/use-journey';
 
 function TimelineItem({
@@ -66,7 +71,7 @@ function TimelineItem({
           {completion.participants.length > 0 && (
             <div className="col-span-2">
               <dt className="text-muted">Com quem</dt>
-              <dd>{completion.participants.map((participant) => participant.name).join(', ')}</dd>
+              <dd>{completion.participants.map(participantLabel).join(', ')}</dd>
             </div>
           )}
         </dl>

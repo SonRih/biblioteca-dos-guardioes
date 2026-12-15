@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 import type { HallGame } from '../../domain/journey/hall-of-fame';
-import type { Completion, Journey } from '../../domain/journey/types';
+import { participantsFromInput, type Completion, type Journey } from '../../domain/journey/types';
 import type { HoldReason, UserGameStatus } from '../../domain/library/types';
 import type { JourneyPort } from '../../domain/ports/journey-port';
 import { LibraryFailure } from '../../domain/library/types';
@@ -138,10 +138,7 @@ export function createFakeJourney(
         rating: input.rating,
         notes: input.notes,
         visibility: input.visibility ?? existing?.visibility ?? 'PRIVATE',
-        participants: input.participants.map((name, index) => ({
-          id: `${completionId}-p${String(index)}`,
-          name,
-        })),
+        participants: participantsFromInput(completionId, input, existing?.participants),
         createdAt: existing?.createdAt ?? new Date().toISOString(),
       });
       set(userGameId, {

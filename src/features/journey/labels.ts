@@ -1,4 +1,4 @@
-import type { CompletionKind, MomentType, PlayMode } from '../../domain/journey/types';
+import type { CompletionKind, MomentType, Participant, PlayMode } from '../../domain/journey/types';
 import type { DatePrecision } from '../../domain/library/types';
 
 export const COMPLETION_KIND_LABELS: Record<CompletionKind, string> = {
@@ -32,4 +32,11 @@ export const PRECISION_LABELS: Record<DatePrecision, string> = {
 /** Selo de data parcial ao lado da data (doc 18 §4.2: nada fingido como dia exato). */
 export function precisionHint(precision: DatePrecision): string | null {
   return precision === 'MONTH' ? 'só o mês' : precision === 'YEAR' ? 'só o ano' : null;
+}
+
+/** Participante como o dono lê: amigo marcado mostra a resposta ("aguardando" até aceitar). */
+export function participantLabel(participant: Participant): string {
+  if (participant.status === 'PENDING') return `${participant.name} (aguardando)`;
+  if (participant.status === 'DECLINED') return `${participant.name} (recusou)`;
+  return participant.name;
 }

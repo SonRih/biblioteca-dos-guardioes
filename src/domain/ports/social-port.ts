@@ -2,6 +2,7 @@ import type {
   BlockedUser,
   Friend,
   FriendRequest,
+  ParticipationInvite,
   ProfileCard,
   Relationship,
   RelationshipState,
@@ -24,4 +25,8 @@ export interface SocialPort {
   remove(userId: string): Promise<void>;
   block(userId: string): Promise<void>;
   unblock(userId: string): Promise<void>;
+  /** Convites de participação (pendentes e aceitos) de conclusões de amigos. */
+  listInvites(): Promise<ParticipationInvite[]>;
+  /** Aceitar só vale para convite pendente; recusar também desfaz um aceite. */
+  respondInvite(participantId: string, accept: boolean): Promise<void>;
 }

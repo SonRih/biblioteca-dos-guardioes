@@ -19,8 +19,10 @@ import {
   PLAY_MODES,
   type Completion,
   type CompletionKind,
+  type ParticipantInviteStatus,
   type PlayMode,
 } from '../../../domain/journey/types';
+import type { PartialDate } from '../../../domain/library/types';
 import type { LibraryItem } from '../../../domain/library/library';
 import { uuidv7 } from '../../../shared/id';
 import { Button } from '../../../shared/ui/Button';
@@ -31,6 +33,7 @@ import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { useAccount } from '../../account/account-queries';
+import { useFriends } from '../../friends/use-social';
 import { usePlatforms } from '../../library/library-queries';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
 import { useSaveCompletion, useUserClock } from '../use-journey';
@@ -48,17 +51,40 @@ interface FormState {
   rating: string;
   notes: string;
   participants: string[];
+  friendIds: string[];
   markCompleted: boolean;
 }
 
+/** Dados do convite de um amigo: o aceite não copia nada, só abre o formulário preenchido (ADR-014). */
+export interface CompletionPrefill {
+  completedOn: PartialDate;
+  kind: CompletionKind;
+  mode: PlayMode;
+}
+
+const INVITE_STATUS_LABELS: Record<ParticipantInviteStatus, string> = {
+  PENDING: 'aguardando',
+  ACCEPTED: 'confirmou',
+  DECLINED: 'recusou',
+};
+
 type Errors = Partial<Record<'date' | 'duration' | 'participant', string>>;
 
-function initialState(today: string, item: LibraryItem, completion?: Completion): FormState {
+function initialState(
+  today: string,
+  item: LibraryItem,
+  completion?: Completion,
+  prefill?: CompletionPrefill,
+): FormState {
   const duration = partsFromDuration(completion?.durationSeconds ?? null);
   return {
-    date: completion ? partsFromPartialDate(completion.completedOn, today) : todayParts(today),
-    kind: completion?.kind ?? 'MAIN',
-    mode: completion?.mode ?? 'SOLO',
+    date: completion
+      ? partsFromPartialDate(completion.completedOn, today)
+      : prefill
+        ? partsFromPartialDate(prefill.completedOn, today)
+        : todayParts(today),
+    kind: completion?.kind ?? prefill?.kind ?? 'MAIN',
+    mode: completion?.mode ?? prefill?.mode ?? 'SOLO',
     platformId: completion
       ? (completion.platformId ?? '')
       : item.platformIds.length === 1
@@ -68,7 +94,14 @@ function initialState(today: string, item: LibraryItem, completion?: Completion)
     minutes: duration.minutes,
     rating: completion?.rating ? String(completion.rating) : '',
     notes: completion?.notes ?? '',
-    participants: completion?.participants.map((participant) => participant.name) ?? [],
+    participants:
+      completion?.participants
+        .filter((participant) => !participant.userId)
+        .map((participant) => participant.name) ?? [],
+    friendIds:
+      completion?.participants.flatMap((participant) =>
+        participant.userId ? [participant.userId] : [],
+      ) ?? [],
     markCompleted: true,
   };
 }
@@ -107,6 +140,8 @@ interface CompletionDialogProps {
   onClose: () => void;
   /** Editar; ausente = nova conclusão. */
   completion?: Completion;
+  /** Nova conclusão já preenchida a partir do convite de um amigo. */
+  prefill?: CompletionPrefill;
 }
 
 /**
@@ -114,16 +149,23 @@ interface CompletionDialogProps {
  * duração, nota, observações e "com quem?" por nome (privado ao dono, ADR-014).
  * Uma nova conclusão nunca toca nas anteriores.
  */
-export function CompletionDialog({ item, open, onClose, completion }: CompletionDialogProps) {
+export function CompletionDialog({
+  item,
+  open,
+  onClose,
+  completion,
+  prefill,
+}: CompletionDialogProps) {
   const id = useId();
   const { today } = useUserClock();
   const platforms = usePlatforms();
   const account = useAccount();
+  const friends = useFriends();
   const save = useSaveCompletion(item.userGameId);
   const [state, setState] = useState<FormState | null>(null);
   const [participant, setParticipant] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const current = state ?? initialState(today, item, completion);
+  const current = state ?? initialState(today, item, completion, prefill);
   const creating = !completion;
   const exposureHint = completionExposureHint(item, completion, account.data?.settings);
 
@@ -205,6 +247,8 @@ export function CompletionDialog({ item, open, onClose, completion }: Completion
               notes: current.notes.trim() || null,
               visibility: completion?.visibility ?? null,
               participants,
+              // Sem a lista de amigos carregada, não mexe nas marcações (nulo).
+              friendIds: friends.data ? current.friendIds : null,
               markCompleted: creating && item.status !== 'COMPLETED' && current.markCompleted,
             },
           });
@@ -265,6 +309,47 @@ export function CompletionDialog({ item, open, onClose, completion }: Completion
             set({ mode });
           }}
         />
+
+        {(friends.data?.length ?? 0) > 0 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium">Amigos que jogaram com você (opcional)</legend>
+            <p className="text-xs text-muted">
+              Cada amigo marcado recebe um convite. Só quem aceitar aparece para os outros, e o
+              aceite não copia nada para a biblioteca dele.
+            </p>
+            <ul className="flex flex-col gap-1">
+              {friends.data?.map((friend) => {
+                const marked = current.friendIds.includes(friend.userId);
+                const status = completion?.participants.find(
+                  (participant) => participant.userId === friend.userId,
+                )?.status;
+                return (
+                  <li key={friend.userId}>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={marked}
+                        onChange={(event) => {
+                          set({
+                            friendIds: event.target.checked
+                              ? [...current.friendIds, friend.userId]
+                              : current.friendIds.filter((other) => other !== friend.userId),
+                          });
+                        }}
+                      />
+                      <span>
+                        {friend.displayName} <span className="text-muted">@{friend.username}</span>
+                      </span>
+                      {marked && status && (
+                        <span className="text-xs text-muted">({INVITE_STATUS_LABELS[status]})</span>
+                      )}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </fieldset>
+        )}
 
         <div className="flex flex-col gap-2">
           <label htmlFor={`${id}-participante`} className="text-sm font-medium">

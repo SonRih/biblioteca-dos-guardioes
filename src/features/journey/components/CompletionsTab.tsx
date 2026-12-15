@@ -16,7 +16,12 @@ import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Skeleton } from '../../../shared/ui/Skeleton';
 import { HOLD_REASON_LABELS, STATUS_LABELS } from '../../library/labels';
 import { usePlatforms } from '../../library/library-queries';
-import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS, precisionHint } from '../labels';
+import {
+  COMPLETION_KIND_LABELS,
+  participantLabel,
+  PLAY_MODE_LABELS,
+  precisionHint,
+} from '../labels';
 import { useJourney, useTrashCompletion } from '../use-journey';
 import { CompletionDialog } from './CompletionDialog';
 
@@ -154,7 +159,7 @@ function CompletionCard({
         {completion.participants.length > 0 && (
           <p className="text-sm">
             <span className="text-muted">Com </span>
-            {completion.participants.map((participant) => participant.name).join(', ')}
+            {completion.participants.map(participantLabel).join(', ')}
           </p>
         )}
         {completion.notes && <p className="whitespace-pre-line text-sm">{completion.notes}</p>}

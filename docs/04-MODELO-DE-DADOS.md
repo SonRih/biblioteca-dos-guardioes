@@ -335,9 +335,9 @@ CHECK:
 - `GUEST` ⇒ `display_name` NOT NULL e `participant_user_id` NULL;
 - `REMOVED` ⇒ ambos NULL.
 
-O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de exclusão de conta a anonimizar (`REMOVED`) antes de apagar o perfil (ADR-019). `UNIQUE(completion_id, participant_user_id)`. `user_id` é o dono da conclusão. **Fase 1 aceita apenas `GUEST`** (política de INSERT `kind = GUEST`; sem grant em `participant_user_id`/`invite_status`).
+O `SET NULL` com `kind = USER` viola o CHECK de propósito: força o job de exclusão de conta a anonimizar (`REMOVED`) antes de apagar o perfil (ADR-019). `UNIQUE(completion_id, participant_user_id)`. `user_id` é o dono da conclusão. **O cliente só insere `GUEST`** (política de INSERT `kind = GUEST`; sem grant em `participant_user_id`/`invite_status`). Desde a Fase 9B, `USER` nasce `PENDING` por `save_completion(p_friend_ids)` (só amigo aceito, sem bloqueio), o amigo responde por `respond_participation`, e desfazer a amizade ou bloquear converte a marcação em `GUEST` com o nome da época (ADR-014, emenda 9B).
 
-**Leitura:** somente o dono. Participante por nome é "dado privado do dono da conclusão" (ADR-014, doc 06 §3.1), o que prevalece sobre "herda de `user_game`" (§14), por ser o mais restritivo. A Fase Social revê isso para `USER`.
+**Leitura:** somente o dono (o amigo marcado vê o convite por `my_participation_invites()` e terceiros veem só os `ACCEPTED` por `completion_confirmed_participants()`, nunca pela tabela). Participante por nome é "dado privado do dono da conclusão" (ADR-014, doc 06 §3.1), o que prevalece sobre "herda de `user_game`" (§14), por ser o mais restritivo. A Fase Social revê isso para `USER`.
 
 ### `game_moments` [S]
 
@@ -617,7 +617,7 @@ Várias por jogo (uma por cópia; R2). **Privada do dono**: só ele lê, qualque
 | `reactions` | `activity_id`, `user_id`, `kind`, `created_at` | → `activities` **CASCADE**; → `profiles` **CASCADE**; PK `(activity_id, user_id)` |
 | `comments` | `id`, `activity_id`, `author_id`, `body` (≤ 1000, texto puro), `created_at`, `edited_at`, `deleted_at` | → `activities` **CASCADE**; `author_id` → `profiles` **CASCADE** |
 
-Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amizade aceita).
+Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amizade aceita; **entregue na 9B**, ver ADR-014).
 
 **Fase 9A — amizades (ADR-056) e observações (ADR-055):**
 
@@ -670,7 +670,8 @@ Exclusão lógica (lixeira) não usa FK: a RPC propaga `deleted_at` e `deleted_b
 | `user_games` | sim | biblioteca |
 | `game_completions`, `game_moments`, `captures` | sim | `user_game` |
 | `game_sessions`, `playtime_snapshots`, `user_game_status_events`, `user_game_achievements`, `user_game_platforms` | não | `user_game` |
-| `completion_participants` (`GUEST`) | — | somente o dono (ADR-014) |
+| `completion_participants` (`GUEST`; `USER` pendente ou recusado) | — | somente o dono (ADR-014) |
+| `completion_participants` (`USER` aceito) | — | quem lê a conclusão, só por `completion_confirmed_participants()`; bloqueio esconde (ADR-014, 9B) |
 | `user_game_private_notes` | — | **nunca** visível a terceiros |
 | `completion_notes` | — | **nunca** visível a terceiros (ADR-055) |
 | `friendships` | — | só pelas RPCs, como cada um vê (ADR-056) |

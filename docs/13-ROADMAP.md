@@ -157,6 +157,8 @@ Relatório: `docs/relatorios/FASE-8.5.md`. **Pendências levadas adiante:** prim
 
 ## Fase 9 — Social
 
+**Em andamento:** 9A amizades ([#44](https://github.com/SonRih/biblioteca-dos-guardioes/pull/44), mergeada), 9B participantes cadastrados (`feat/participantes-amigos`), 9C feed, reações e comentários (a fazer).
+
 Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `feed_preferences` e etapa de feed no onboarding, reações, comentários.
 
 **Pendência (revisão da Fase 7):** antes de amigos existirem, reavaliar se `notes`, `rating` e `duration_seconds` de `game_completions` devem ir para uma tabela privada do dono. Hoje são visíveis pela API para quem pode ler a conclusão (doc 04), e uma conclusão FRIENDS passa a ser lida por amigos. Exige ADR.

@@ -14,10 +14,12 @@ import { Input } from '../../shared/ui/Input';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useCurrentUserId } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
+import { ParticipationInvites } from './ParticipationInvites';
 import {
   useBlockedUsers,
   useFriendRequests,
   useFriends,
+  useParticipationInvites,
   useProfileSearch,
   useSocialActions,
 } from './use-social';
@@ -184,6 +186,7 @@ export function FriendsPage() {
   const friends = useFriends();
   const requests = useFriendRequests();
   const blocked = useBlockedUsers();
+  const invites = useParticipationInvites();
   const actions = useSocialActions();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -272,6 +275,12 @@ export function FriendsPage() {
             ))}
           </ul>
           <p className="text-xs text-muted">Recusar não avisa ninguém.</p>
+        </Section>
+      )}
+
+      {(invites.data?.length ?? 0) > 0 && (
+        <Section id="titulo-convites" title="Convites de conclusão" count={invites.data?.length}>
+          <ParticipationInvites invites={invites.data ?? []} />
         </Section>
       )}
 

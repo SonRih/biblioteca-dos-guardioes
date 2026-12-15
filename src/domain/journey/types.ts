@@ -22,10 +22,44 @@ export interface Session {
   createdAt: string;
 }
 
-/** Participante por nome (GUEST): dado privado do dono da conclusão (ADR-014). */
+/** Resposta do amigo marcado (ADR-014). O dono vê o estado real; terceiros só `ACCEPTED`. */
+export type ParticipantInviteStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED';
+
+/**
+ * Participante da conclusão. Sem `userId`, é um nome solto (GUEST), dado privado do
+ * dono (ADR-014). Com `userId`, é um amigo marcado (USER): nasce pendente e `name`
+ * é o nome de exibição atual dele.
+ */
 export interface Participant {
   id: string;
   name: string;
+  userId?: string;
+  status?: ParticipantInviteStatus;
+}
+
+/** Nomes soltos e amigos marcados como a tela os mostra logo após salvar (o servidor confirma depois). */
+export function participantsFromInput(
+  completionId: string,
+  input: Pick<CompletionInput, 'participants' | 'friendIds'>,
+  existing: readonly Participant[] = [],
+  friendNames: ReadonlyMap<string, string> = new Map(),
+): Participant[] {
+  const friendIds =
+    input.friendIds ?? existing.flatMap((item) => (item.userId ? [item.userId] : []));
+  const friends = friendIds.map(
+    (userId): Participant =>
+      existing.find((item) => item.userId === userId) ?? {
+        id: `${completionId}-u-${userId}`,
+        name: friendNames.get(userId) ?? 'Amigo',
+        userId,
+        status: 'PENDING',
+      },
+  );
+  const guests = input.participants.map((name, index) => ({
+    id: `${completionId}-p${String(index)}`,
+    name,
+  }));
+  return [...guests, ...friends];
 }
 
 export interface Completion {
@@ -145,6 +179,8 @@ export interface CompletionInput {
   /** Nulo = padrão do usuário (ao criar) ou manter (ao editar). */
   visibility: Visibility | null;
   participants: string[];
+  /** Amigos marcados (ids de perfil). Nulo = não mexer; vazio = nenhum. */
+  friendIds: string[] | null;
   /** Só ao criar: marca o jogo como Concluído se ainda não estiver. */
   markCompleted: boolean;
 }

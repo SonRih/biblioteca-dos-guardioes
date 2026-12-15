@@ -281,6 +281,7 @@ describe('aba Conclusões', () => {
         notes: null,
         visibility: null,
         participants: ['Ana', 'Caio'],
+        friendIds: [],
         markCompleted: false,
       },
     );

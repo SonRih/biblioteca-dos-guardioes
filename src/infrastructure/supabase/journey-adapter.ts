@@ -6,6 +6,7 @@ import type {
   Completion,
   Journey,
   Moment,
+  Participant,
   Session,
 } from '../../domain/journey/types';
 import { LibraryFailure } from '../../domain/library/types';
@@ -146,7 +147,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
             .from('game_completions')
             .select(
               // Observações em tabela só do dono (ADR-055): o embed volta vazio para terceiros.
-              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, deleted_at, created_at)',
+              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, participant_user_id, invite_status, deleted_at, created_at, friend:profiles!participant_user_id(display_name))',
             )
             .eq('user_game_id', userGameId)
             .is('deleted_at', null),
@@ -221,11 +222,25 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           rating: row.rating,
           notes: row.note?.body ?? null,
           visibility: row.visibility,
-          // Fase 5: só participantes por nome (GUEST), ativos, na ordem em que entraram.
+          // Nomes soltos (GUEST) e amigos marcados (USER), ativos, na ordem em que entraram.
           participants: row.participants
-            .filter((p) => p.deleted_at === null && p.kind === 'GUEST' && p.display_name)
+            .filter((p) => p.deleted_at === null && (p.kind === 'GUEST' || p.kind === 'USER'))
             .sort((a, b) => a.created_at.localeCompare(b.created_at))
-            .map((p) => ({ id: p.id, name: p.display_name ?? '' })),
+            .flatMap((p): Participant[] => {
+              if (p.kind === 'USER' && p.participant_user_id && p.invite_status) {
+                return [
+                  {
+                    id: p.id,
+                    name: p.friend?.display_name ?? 'Amigo',
+                    userId: p.participant_user_id,
+                    status: p.invite_status,
+                  },
+                ];
+              }
+              return p.kind === 'GUEST' && p.display_name
+                ? [{ id: p.id, name: p.display_name }]
+                : [];
+            }),
           createdAt: row.created_at,
         })),
         moments: (moments.data ?? []).map((row): Moment => ({
@@ -433,6 +448,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           p_notes: input.notes ?? undefined,
           p_visibility: input.visibility ?? undefined,
           p_participants: input.participants,
+          p_friend_ids: input.friendIds ?? undefined,
           p_mark_completed: input.markCompleted,
         }),
       );

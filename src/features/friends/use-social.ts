@@ -34,6 +34,15 @@ export function useBlockedUsers() {
   return useQuery({ queryKey: socialKey(userId, 'blocked'), queryFn: () => social.listBlocked() });
 }
 
+export function useParticipationInvites() {
+  const { social } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: socialKey(userId, 'invites'),
+    queryFn: () => social.listInvites(),
+  });
+}
+
 export function useProfileSearch(query: string) {
   const { social } = useDependencies();
   const userId = useCurrentUserId();
@@ -138,5 +147,17 @@ export function useSocialActions() {
     ...options,
   });
 
-  return { request, respond, cancel, remove, block, unblock };
+  const respondInvite = useMutation({
+    mutationFn: ({ participantId, accept }: { participantId: string; accept: boolean }) =>
+      social.respondInvite(participantId, accept),
+    ...options,
+    onSuccess: (_data, { accept }) => {
+      toast.show({
+        tone: 'success',
+        title: accept ? 'Participação confirmada.' : 'Participação removida.',
+      });
+    },
+  });
+
+  return { request, respond, cancel, remove, block, unblock, respondInvite };
 }

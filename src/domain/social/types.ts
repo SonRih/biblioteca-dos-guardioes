@@ -1,3 +1,6 @@
+import type { CompletionKind, PlayMode } from '../journey/types';
+import type { PartialDate } from '../library/types';
+
 /**
  * Social (Fase 9, doc 10, ADR-056). O banco devolve o relacionamento como
  * quem pede o vê: recusa e bloqueio de outra pessoa nunca aparecem.
@@ -37,6 +40,26 @@ export interface BlockedUser extends ProfileCard {
 /** Contadores do menu, sem tempo real (a tela refaz a consulta). */
 export interface SocialCounters {
   pendingRequests: number;
+  /** Convites de participação em conclusões de amigos, ainda sem resposta (9B). */
+  pendingInvites: number;
+}
+
+/**
+ * Convite de um amigo que marcou você numa conclusão dele (ADR-014). Só traz o que ele
+ * marcou: jogo, data e modo. Aceitar não copia nada para a sua biblioteca.
+ */
+export interface ParticipationInvite {
+  participantId: string;
+  status: 'PENDING' | 'ACCEPTED';
+  invitedAt: string;
+  completionId: string;
+  completedOn: PartialDate;
+  completionKind: CompletionKind;
+  mode: PlayMode;
+  gameId: string;
+  gameTitle: string;
+  coverUrl: string | null;
+  owner: ProfileCard;
 }
 
 /** Busca por nome de usuário: sem "@", minúsculas, só os caracteres válidos. */
