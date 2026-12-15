@@ -10,7 +10,11 @@ const SEARCH_LIMIT = 10;
 
 const stateSchema = z.enum(['SELF', 'NONE', 'OUTGOING', 'INCOMING', 'FRIENDS', 'BLOCKED']);
 const relationshipSchema = z.object({ state: stateSchema, friendship_id: z.string().nullable() });
-const countersSchema = z.object({ pending_requests: z.number(), pending_invites: z.number() });
+const countersSchema = z.object({
+  pending_requests: z.number(),
+  pending_invites: z.number(),
+  feed_news: z.number(),
+});
 
 /** `_` e `%` são curingas do LIKE; nomes de usuário usam `_`. */
 function likePrefix(query: string): string {
@@ -100,7 +104,11 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
     async counters() {
       const { data } = await run(() => client.rpc('social_counters'));
       const parsed = countersSchema.parse(data);
-      return { pendingRequests: parsed.pending_requests, pendingInvites: parsed.pending_invites };
+      return {
+        pendingRequests: parsed.pending_requests,
+        pendingInvites: parsed.pending_invites,
+        feedNews: parsed.feed_news,
+      };
     },
 
     async request(username) {

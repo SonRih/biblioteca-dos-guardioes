@@ -30,6 +30,21 @@ function PendingBadge() {
   );
 }
 
+/** Reações e comentários novos nas suas atividades ao lado de "Feed" (sem tempo real, ADR-057). */
+function FeedBadge() {
+  const counters = useSocialCounters();
+  const news = counters.data?.feedNews ?? 0;
+  if (news === 0) {
+    return null;
+  }
+  return (
+    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-on-accent">
+      {news > 99 ? '99+' : news}
+      <span className="sr-only">{news === 1 ? ' novidade no feed' : ' novidades no feed'}</span>
+    </span>
+  );
+}
+
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
   const { auth } = useDependencies();
@@ -108,6 +123,7 @@ export function AppLayout() {
                 >
                   {area.label}
                   {area.path === '/amigos' && <PendingBadge />}
+                  {area.path === '/feed' && <FeedBadge />}
                 </NavLink>
               </li>
             ))}

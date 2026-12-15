@@ -9,6 +9,7 @@ import {
   type IdentityValues,
 } from '../../domain/account/schemas';
 import type { Account, VisibilitySettings } from '../../domain/account/types';
+import { ACTIVITY_TYPES, DEFAULT_ON_TYPES, type ActivityType } from '../../domain/feed/types';
 import { useZodForm } from '../../shared/forms';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -22,6 +23,8 @@ import { accountErrorMessage, usernameServerError } from '../account/messages';
 import { detectTimezone, listTimezones } from '../account/timezones';
 import { FormError } from '../../shared/ui/FormError';
 import { useDependencies } from '../core/dependencies-context';
+import { FEED_EXPLANATION } from '../feed/feed-choice';
+import { FeedTypesChoice } from '../feed/FeedPreferencesForm';
 
 /** Placeholder do cadastro (ADR-037): não vale como username escolhido. */
 const PLACEHOLDER_USERNAME = /^guardiao_[0-9a-f]{8}$/;
@@ -69,7 +72,13 @@ function OnboardingForm({ account }: { account: Account }) {
   const userId = useCurrentUserId();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [feedTypes, setFeedTypes] = useState<Record<ActivityType, boolean>>(
+    () =>
+      Object.fromEntries(
+        ACTIVITY_TYPES.map((type) => [type, DEFAULT_ON_TYPES.includes(type)]),
+      ) as Record<ActivityType, boolean>,
+  );
   const [visibility, setVisibility] = useState<VisibilitySettings>(ONBOARDING_VISIBILITY_PRESET);
   const [timezones] = useState(() => listTimezones(detectTimezone()));
   const form = useZodForm<IdentityValues>(identitySchema, {
@@ -79,7 +88,11 @@ function OnboardingForm({ account }: { account: Account }) {
   });
 
   const mutation = useMutation({
-    mutationFn: () => completeOnboarding(deps.account, { ...form.values, visibility }),
+    mutationFn: async () => {
+      await completeOnboarding(deps.account, { ...form.values, visibility });
+      // A escolha do feed é a última etapa. Se falhar, o aviso no Início pergunta de novo.
+      await deps.feed.savePreferences(feedTypes).catch(() => undefined);
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
       void navigate('/', { replace: true });
@@ -97,7 +110,7 @@ function OnboardingForm({ account }: { account: Account }) {
 
   return (
     <Card className="w-full max-w-xl">
-      <p className="text-sm text-muted">Passo {step} de 2</p>
+      <p className="text-sm text-muted">Passo {step} de 3</p>
       {step === 1 ? (
         <>
           <h1 className="mt-1 font-display text-2xl">Boas-vindas à sua biblioteca</h1>
@@ -155,7 +168,7 @@ function OnboardingForm({ account }: { account: Account }) {
             </Button>
           </form>
         </>
-      ) : (
+      ) : step === 2 ? (
         <>
           <h1 className="mt-1 font-display text-2xl">Quem pode ver o quê</h1>
           <p className="mt-1 text-muted">
@@ -177,12 +190,8 @@ function OnboardingForm({ account }: { account: Account }) {
             ))}
           </div>
           <p className="mt-4 text-sm text-muted">
-            "Amigos" vale para quem você aceitar como amigo; a área de amigos chega numa próxima
-            etapa.
+            "Amigos" vale para quem você aceitar como amigo, na tela Amigos.
           </p>
-          <div className="mt-4">
-            <FormError message={mutation.isError ? accountErrorMessage(mutation.error) : null} />
-          </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-2">
               <Button
@@ -202,6 +211,34 @@ function OnboardingForm({ account }: { account: Account }) {
                 Deixar tudo como "Só eu"
               </Button>
             </div>
+            <Button
+              onClick={() => {
+                setStep(3);
+              }}
+            >
+              Continuar
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className="mt-1 font-display text-2xl">Seu feed</h1>
+          <p className="mt-1 text-muted">{FEED_EXPLANATION}</p>
+          <div className="mt-6">
+            <FeedTypesChoice value={feedTypes} onChange={setFeedTypes} />
+          </div>
+          <div className="mt-4">
+            <FormError message={mutation.isError ? accountErrorMessage(mutation.error) : null} />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setStep(2);
+              }}
+            >
+              Voltar
+            </Button>
             <Button
               loading={mutation.isPending}
               onClick={() => {

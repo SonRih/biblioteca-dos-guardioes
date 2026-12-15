@@ -1,0 +1,82 @@
+import type { CompletionKind, PlayMode } from '../journey/types';
+import type { ProfileCard } from '../social/types';
+
+/**
+ * Feed (Fase 9C, ADR-035, ADR-057). Atividades nascem de eventos reais da jornada;
+ * gerar atividade não é publicar: quem vê é decidido pela fonte (visibilidade
+ * efetiva) e o servidor calcula isso na leitura.
+ */
+export const ACTIVITY_TYPES = [
+  'COMPLETION',
+  'REPLAY_COMPLETION',
+  'PLATFORM_ACHIEVEMENT',
+  'LEVEL_UP',
+  'GAME_ACHIEVEMENTS_DAILY',
+  'GAME_STARTED',
+  'GAME_ADDED',
+  'MOMENT',
+  'CAPTURE',
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+export type AchievementTier = 'BRONZE' | 'SILVER' | 'GOLD';
+
+/** Tipos que o sistema liga por padrão (ADR-035 §1); os demais são opcionais. */
+export const DEFAULT_ON_TYPES: readonly ActivityType[] = [
+  'COMPLETION',
+  'REPLAY_COMPLETION',
+  'PLATFORM_ACHIEVEMENT',
+  'LEVEL_UP',
+  'GAME_ACHIEVEMENTS_DAILY',
+];
+
+export interface FeedPreferences {
+  types: Record<ActivityType, boolean>;
+  /** Já passou pela etapa de feed (onboarding ou aviso no Início). */
+  confirmed: boolean;
+}
+
+export type FeedScope = 'ALL' | 'ME' | 'FRIENDS';
+
+export interface FeedItem {
+  activityId: string;
+  occurredAt: string;
+  type: ActivityType;
+  author: ProfileCard;
+  game: { id: string; title: string; coverUrl: string | null } | null;
+  platformName: string | null;
+  mode: PlayMode | null;
+  kind: CompletionKind | null;
+  /** Conclusão pela N-ésima vez (REPLAY_COMPLETION). */
+  ordinal: number | null;
+  tier: AchievementTier | null;
+  achievementName: string | null;
+  level: number | null;
+  /** GAME_ACHIEVEMENTS_DAILY: quantas conquistas naquele dia. */
+  achievementCount: number | null;
+  reactionCount: number;
+  commentCount: number;
+  iReacted: boolean;
+}
+
+export interface FeedCursor {
+  before: string;
+  beforeId: string;
+}
+
+export interface FeedPageData {
+  items: FeedItem[];
+  /** Nulo quando acabou. */
+  next: FeedCursor | null;
+}
+
+export interface FeedComment {
+  commentId: string;
+  createdAt: string;
+  body: string;
+  author: ProfileCard;
+  canDelete: boolean;
+}
+
+export const FEED_PAGE_SIZE = 20;
+export const COMMENT_MAX = 1000;

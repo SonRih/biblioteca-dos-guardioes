@@ -157,7 +157,7 @@ Relatório: `docs/relatorios/FASE-8.5.md`. **Pendências levadas adiante:** prim
 
 ## Fase 9 — Social
 
-**Em andamento:** 9A amizades ([#44](https://github.com/SonRih/biblioteca-dos-guardioes/pull/44), mergeada), 9B participantes cadastrados (`feat/participantes-amigos`), 9C feed, reações e comentários (a fazer).
+**Concluída em 2026-12-15:** 9A amizades ([#44](https://github.com/SonRih/biblioteca-dos-guardioes/pull/44)), 9B participantes cadastrados ([#45](https://github.com/SonRih/biblioteca-dos-guardioes/pull/45)), 9C feed, reações e comentários (`feat/feed`). Relatório: `docs/relatorios/FASE-9.md`.
 
 Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `feed_preferences` e etapa de feed no onboarding, reações, comentários.
 

@@ -20,6 +20,7 @@ import {
   createSupabaseBrowserClient,
 } from '../infrastructure/supabase/client';
 import { createSupabaseDataAdapter } from '../infrastructure/supabase/data-adapter';
+import { createSupabaseFeedAdapter } from '../infrastructure/supabase/feed-adapter';
 import { createSupabaseGameAdapter } from '../infrastructure/supabase/game-adapter';
 import { createSupabaseJourneyAdapter } from '../infrastructure/supabase/journey-adapter';
 import { createSupabaseLibraryAdapter } from '../infrastructure/supabase/library-adapter';
@@ -91,6 +92,7 @@ export function createDependencies(
     timer: createSupabaseTimerAdapter(client),
     purchases: createSupabasePurchasesAdapter(client),
     social: createSupabaseSocialAdapter(client),
+    feed: createSupabaseFeedAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
       client,
       createSupabaseAnonymousClient({

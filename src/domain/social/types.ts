@@ -42,6 +42,8 @@ export interface SocialCounters {
   pendingRequests: number;
   /** Convites de participação em conclusões de amigos, ainda sem resposta (9B). */
   pendingInvites: number;
+  /** Reações e comentários novos nas suas atividades (Fase 9C). */
+  feedNews: number;
 }
 
 /**

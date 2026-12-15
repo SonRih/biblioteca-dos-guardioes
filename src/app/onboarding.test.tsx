@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { AccountFailure } from '../domain/account/types';
 import { createFakeAccount, makeAccount } from '../features/testing/fake-account';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeFeed } from '../features/testing/fake-feed';
 import { renderApp } from './test-utils';
 
 function setup(onboarded = false) {
@@ -17,8 +18,12 @@ function setup(onboarded = false) {
   fake.account.isUsernameAvailable.mockImplementation((username: string) =>
     Promise.resolve(username === 'admin' ? 'reserved' : 'available'),
   );
-  const view = renderApp('/', createFakeDependencies(auth, {}, { account: fake.account }));
-  return { ...view, fake };
+  const feed = createFakeFeed({ confirmed: false });
+  const view = renderApp(
+    '/',
+    createFakeDependencies(auth, {}, { account: fake.account, feed: feed.feed }),
+  );
+  return { ...view, fake, feed: feed.feed };
 }
 
 function group(name: string) {
@@ -53,7 +58,7 @@ describe('onboarding', () => {
   });
 
   it('pré-seleciona Amigos, só grava ao confirmar e então entra', async () => {
-    const { fake, router } = setup();
+    const { fake, feed, router } = setup();
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText('Nome de usuário'), 'Alice_RPG');
@@ -71,6 +76,10 @@ describe('onboarding', () => {
     expect(fake.account.completeOnboarding).not.toHaveBeenCalled();
 
     await user.click(within(group('Capturas')).getByRole('radio', { name: 'Público' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByRole('heading', { name: 'Seu feed' })).toBeInTheDocument();
+    expect(fake.account.completeOnboarding).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('checkbox', { name: /Momentos/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar e entrar' }));
 
     await waitFor(() => {
@@ -91,6 +100,9 @@ describe('onboarding', () => {
         achievementsVisibility: 'FRIENDS',
       },
     });
+    expect(feed.savePreferences).toHaveBeenCalledWith(
+      expect.objectContaining({ COMPLETION: true, LEVEL_UP: true, MOMENT: true, CAPTURE: false }),
+    );
     expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
   });
 
@@ -114,6 +126,7 @@ describe('onboarding', () => {
     await user.type(await screen.findByLabelText('Nome de usuário'), 'alice');
     await user.type(screen.getByLabelText('Nome de exibição'), 'Alice');
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }));
     await user.click(await screen.findByRole('button', { name: 'Confirmar e entrar' }));
 
     expect(await screen.findByText('Esse nome de usuário já está em uso.')).toBeInTheDocument();

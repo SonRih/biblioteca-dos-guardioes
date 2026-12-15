@@ -82,6 +82,7 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
       Promise.resolve({
         pendingRequests: requests.filter((item) => item.direction === 'INCOMING').length,
         pendingInvites: invites.filter((item) => item.status === 'PENDING').length,
+        feedNews: 0,
       }),
     ),
     request: vi.fn<SocialPort['request']>((username) => {

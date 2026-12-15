@@ -10,6 +10,7 @@ import { Chronicle } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
+import { FeedNotice } from '../feed/FeedNotice';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
@@ -146,6 +147,7 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-10">
       <h1 className="font-display text-3xl">Início</h1>
+      <FeedNotice />
       <CurrentSessionCard />
       <Chronicle />
       <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
