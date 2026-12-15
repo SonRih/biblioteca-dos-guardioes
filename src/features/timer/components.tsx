@@ -125,7 +125,13 @@ function LongSessionDialog({
 }
 
 /** "Encerrar sessão": o servidor calcula a duração (ADR-052). */
-export function StopSessionButton({ session, size }: { session: ActiveSession; size?: 'sm' }) {
+export function StopSessionButton({
+  session,
+  size,
+}: {
+  session: ActiveSession;
+  size?: 'sm' | 'md';
+}) {
   const stop = useStopSession();
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
@@ -219,7 +225,16 @@ function ConflictDialog({
 }
 
 /** "Iniciar sessão" (página do jogo e card da biblioteca); com a sessão dele rodando, vira "Encerrar". */
-export function StartSessionButton({ item, size }: { item: LibraryItem; size?: 'sm' }) {
+export function StartSessionButton({
+  item,
+  size,
+  variant = 'secondary',
+}: {
+  item: LibraryItem;
+  size?: 'sm' | 'md';
+  /** `primary` quando é a ação principal do card (Início unificado). */
+  variant?: 'primary' | 'secondary';
+}) {
   const active = useActiveSession();
   const start = useStartSession();
   const [conflict, setConflict] = useState(false);
@@ -232,7 +247,7 @@ export function StartSessionButton({ item, size }: { item: LibraryItem; size?: '
     <>
       <Button
         size={size}
-        variant="secondary"
+        variant={variant}
         loading={start.isPending}
         aria-label={`Iniciar sessão de ${item.title}`}
         onClick={() => {

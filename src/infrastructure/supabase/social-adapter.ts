@@ -48,7 +48,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
           .order('username')
           .limit(SEARCH_LIMIT),
       );
-      return data.map((row) => ({
+      return (data ?? []).map((row) => ({
         userId: row.id,
         username: row.username,
         displayName: row.display_name,
@@ -58,7 +58,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
 
     async listFriends() {
       const { data } = await run(() => client.rpc('my_friends'));
-      return data.map((row) => ({
+      return (data ?? []).map((row) => ({
         userId: row.user_id,
         username: row.username,
         displayName: row.display_name,
@@ -69,7 +69,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
 
     async listRequests() {
       const { data } = await run(() => client.rpc('my_friend_requests'));
-      return data.map((row) => ({
+      return (data ?? []).map((row) => ({
         friendshipId: row.friendship_id,
         direction: row.direction === 'INCOMING' ? 'INCOMING' : 'OUTGOING',
         userId: row.user_id,
@@ -82,7 +82,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
 
     async listBlocked() {
       const { data } = await run(() => client.rpc('my_blocked_users'));
-      return data.map((row) => ({
+      return (data ?? []).map((row) => ({
         userId: row.user_id,
         username: row.username,
         displayName: row.display_name,
@@ -104,9 +104,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
     },
 
     async request(username) {
-      const { data } = await rpc(() =>
-        client.rpc('request_friendship', { p_username: username }),
-      );
+      const { data } = await rpc(() => client.rpc('request_friendship', { p_username: username }));
       return stateSchema.parse(data) satisfies RelationshipState;
     },
 

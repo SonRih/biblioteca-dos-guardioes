@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { buildHallCards } from '../../domain/journey/hall-of-fame';
 import type { ProfileViewer } from '../../domain/profile/types';
 import { formatPartialDate } from '../../shared/format';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { useDependencies } from '../core/dependencies-context';
+import { ShowAllButton } from './ShowAllButton';
 
-/** Jogos mostrados no perfil; o Hall completo é do dono. */
+/** Jogos mostrados antes de "Ver tudo" (Fase 9A). */
 const SHOWN = 12;
 
 /**
@@ -16,6 +18,7 @@ const SHOWN = 12;
  */
 export function PublicHallSection({ userId, viewer }: { userId: string; viewer: ProfileViewer }) {
   const { publicProfile } = useDependencies();
+  const [expanded, setExpanded] = useState(false);
   const hall = useQuery({
     queryKey: ['public-hall', viewer, userId],
     queryFn: async () => buildHallCards(await publicProfile.getHall(userId, viewer)),
@@ -33,8 +36,8 @@ export function PublicHallSection({ userId, viewer }: { userId: string; viewer: 
           {cards.length === 1 ? '1 jogo zerado' : `${String(cards.length)} jogos zerados`}
         </span>
       </h2>
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-        {cards.slice(0, SHOWN).map((card) => (
+      <ul id="lista-hall-publico" className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        {(expanded ? cards : cards.slice(0, SHOWN)).map((card) => (
           <li key={card.userGameId} className="flex flex-col gap-1 text-sm">
             <CoverImage title={card.title} url={card.coverUrl} />
             <span className="truncate">{card.title}</span>
@@ -47,6 +50,16 @@ export function PublicHallSection({ userId, viewer }: { userId: string; viewer: 
           </li>
         ))}
       </ul>
+      {cards.length > SHOWN && (
+        <ShowAllButton
+          expanded={expanded}
+          total={cards.length}
+          controls="lista-hall-publico"
+          onToggle={() => {
+            setExpanded((value) => !value);
+          }}
+        />
+      )}
     </section>
   );
 }

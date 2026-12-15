@@ -1,46 +1,18 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 
-import type { LibraryItem } from '../../domain/library/library';
+import { mainMission, type LibraryItem } from '../../domain/library/library';
 import { formatDuration, formatLocalDate } from '../../shared/format';
-import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { HallCard } from '../hall/HallCard';
 import { Chronicle } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
+import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
-import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
-
-/** Atalho de sessão nos cards da missão: o registro mais frequente do dia. */
-function LogSessionButton({ item, size }: { item: LibraryItem; size?: 'sm' }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        size={size}
-        variant={size ? 'secondary' : 'primary'}
-        aria-label={`Registrar sessão de ${item.title}`}
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        Registrar sessão
-      </Button>
-      <LogSessionDialog
-        game={item}
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-      />
-    </>
-  );
-}
 
 function MainMission({ item }: { item: LibraryItem }) {
   return (
@@ -90,33 +62,11 @@ function MainMission({ item }: { item: LibraryItem }) {
             )}
           </dl>
           <div className="mt-3">
-            <LogSessionButton item={item} />
+            <SessionActions item={item} />
           </div>
         </div>
       </div>
     </article>
-  );
-}
-
-function SecondaryMission({ item }: { item: LibraryItem }) {
-  return (
-    <li className="flex items-center gap-4 rounded-xl border border-border bg-surface p-3">
-      <CoverImage title={item.title} url={item.coverUrl} className="w-14 shrink-0" />
-      <div className="min-w-0">
-        <p className="truncate font-medium">
-          <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
-            {item.title}
-          </Link>
-        </p>
-        <p className="truncate text-sm text-muted">{statusText(item)}</p>
-        {item.playtimeSeconds > 0 && (
-          <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)}</p>
-        )}
-        <div className="mt-2">
-          <LogSessionButton item={item} size="sm" />
-        </div>
-      </div>
-    </li>
   );
 }
 
@@ -135,20 +85,16 @@ function MissionBlock() {
     );
   }
 
-  const featured = library.data
-    .filter((item) => item.featuredSlot !== null)
-    .sort((a, b) => (a.featuredSlot ?? 0) - (b.featuredSlot ?? 0));
-  const main = featured.find((item) => item.featuredSlot === 1);
-  const secondaries = featured.filter((item) => item.featuredSlot !== 1);
+  const main = mainMission(library.data);
 
-  if (featured.length === 0) {
+  if (!main) {
     return (
       <EmptyState
         title="Qual é a missão de agora?"
         description={
           library.data.length === 0
             ? 'Adicione o jogo que você está jogando e marque-o como jogo principal.'
-            : 'Na biblioteca, abra as ações de um jogo e escolha "Definir como jogo principal".'
+            : 'Na biblioteca, abra as ações de um jogo e escolha "Definir como jogo principal". Os demais em andamento estão em "Continuar jogando".'
         }
         action={
           <Link
@@ -162,25 +108,7 @@ function MissionBlock() {
     );
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      {main ? (
-        <MainMission item={main} />
-      ) : (
-        <p className="text-muted">Nenhum jogo principal definido: seus destaques estão abaixo.</p>
-      )}
-      {secondaries.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-muted">Também em andamento</h3>
-          <ul className="grid gap-3 sm:grid-cols-3">
-            {secondaries.map((item) => (
-              <SecondaryMission key={item.userGameId} item={item} />
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
+  return <MainMission item={main} />;
 }
 
 /** Prévia leve do Hall da Fama: os 4 jogos zerados mais recentes (doc 17). */
@@ -210,7 +138,10 @@ function RecentCompletions() {
   );
 }
 
-/** Início (doc 03, doc 18 §2): sessão atual, crônica, missão atual, continuar jogando e últimos zerados. */
+/**
+ * Início (doc 03, doc 18 §2): sessão atual, crônica, missão atual (só o jogo
+ * principal), continuar jogando (os demais, sem repetir) e últimos zerados.
+ */
 export function HomePage() {
   return (
     <div className="flex flex-col gap-10">

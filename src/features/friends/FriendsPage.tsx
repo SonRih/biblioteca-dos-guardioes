@@ -93,7 +93,11 @@ function ConfirmDialog({
     <Dialog
       open
       onClose={onClose}
-      title={kind === 'remove' ? `Desfazer amizade com ${person.displayName}?` : `Bloquear ${person.displayName}?`}
+      title={
+        kind === 'remove'
+          ? `Desfazer amizade com ${person.displayName}?`
+          : `Bloquear ${person.displayName}?`
+      }
       description={
         kind === 'remove'
           ? 'Vocês deixam de ver o que é só para amigos. Ninguém é avisado.'
@@ -137,7 +141,9 @@ function SearchResults({
     return <p className="text-sm text-muted">Não foi possível buscar agora.</p>;
   }
   if (search.data.length === 0) {
-    return <p className="text-sm text-muted">Ninguém com um nome de usuário começando por “{query}”.</p>;
+    return (
+      <p className="text-sm text-muted">Ninguém com um nome de usuário começando por “{query}”.</p>
+    );
   }
   return (
     <ul aria-label="Resultados da busca" className="flex flex-col gap-2">
@@ -209,8 +215,8 @@ export function FriendsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl">Amigos</h1>
         <p className="max-w-2xl text-muted">
-          Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é
-          “Só eu” continua só seu.
+          Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é “Só
+          eu” continua só seu.
         </p>
       </header>
 
@@ -234,11 +240,18 @@ export function FriendsPage() {
         <Section id="titulo-recebidos" title="Pedidos recebidos" count={incoming.length}>
           <ul className="flex flex-col gap-2">
             {incoming.map((item) => (
-              <PersonRow key={item.friendshipId} person={item} detail={formatInstantDate(item.requestedAt)}>
+              <PersonRow
+                key={item.friendshipId}
+                person={item}
+                detail={formatInstantDate(item.requestedAt)}
+              >
                 <Button
                   size="sm"
                   aria-label={`Aceitar ${item.displayName}`}
-                  loading={actions.respond.isPending && actions.respond.variables.friendshipId === item.friendshipId}
+                  loading={
+                    actions.respond.isPending &&
+                    actions.respond.variables.friendshipId === item.friendshipId
+                  }
                   onClick={() => {
                     actions.respond.mutate({ friendshipId: item.friendshipId, accept: true });
                   }}
@@ -310,7 +323,11 @@ export function FriendsPage() {
         <Section id="titulo-enviados" title="Pedidos enviados" count={outgoing.length}>
           <ul className="flex flex-col gap-2">
             {outgoing.map((item) => (
-              <PersonRow key={item.friendshipId} person={item} detail={`enviado em ${formatInstantDate(item.requestedAt)}`}>
+              <PersonRow
+                key={item.friendshipId}
+                person={item}
+                detail={`enviado em ${formatInstantDate(item.requestedAt)}`}
+              >
                 <Button
                   size="sm"
                   variant="ghost"

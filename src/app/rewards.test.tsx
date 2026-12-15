@@ -88,6 +88,53 @@ describe('Título, borda e vitrine (Fase 8C)', () => {
     expect(await screen.findByText('Vitrine salva.')).toBeVisible();
   });
 
+  it('vitrine: só o maior tier de cada medalha; a escolha antiga de tier menor passa para o maior', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const squadSilver = achievement({
+      value: 6,
+      tiers: [
+        { tier: 'BRONZE', threshold: 1, unlockedAt: '2026-10-20T15:00:00Z', unlockId: 'u-squad-b' },
+        { tier: 'SILVER', threshold: 5, unlockedAt: '2026-11-02T15:00:00Z', unlockId: 'u-squad-s' },
+        { tier: 'GOLD', threshold: 15, unlockedAt: null, unlockId: null },
+      ],
+    });
+    const fake = createFakeProgress(undefined, [], [squadSilver], REWARDS);
+    const profiles = createFakePublicProfiles(
+      {},
+      {},
+      {},
+      {},
+      {
+        session: {
+          [SESSION_A.userId]: [
+            {
+              unlockId: 'u-squad-b',
+              key: 'SQUAD',
+              name: 'Squad',
+              icon: 'squad',
+              tier: 'BRONZE',
+              description: 'Zerou 1 jogo em co-op',
+              unlockedAt: '2026-10-20T15:00:00Z',
+            },
+          ],
+        },
+      },
+    );
+    renderApp(
+      '/perfil',
+      createFakeDependencies(auth, {}, { progress: fake.progress, publicProfile: profiles.port }),
+    );
+    const user = userEvent.setup();
+    const region = await screen.findByRole('region', { name: 'Título, borda e vitrine' });
+    const silver = await within(region).findByRole('checkbox', { name: /Squad Prata/ });
+    expect(silver).toBeChecked();
+    expect(within(region).queryByRole('checkbox', { name: /Squad Bronze/ })).toBeNull();
+    await user.click(within(region).getByRole('button', { name: 'Salvar vitrine' }));
+    await waitFor(() => {
+      expect(fake.progress.setShowcase).toHaveBeenCalledWith(['u-squad-s']);
+    });
+  });
+
   it('cabeçalho e perfil mostram o título e a borda equipados', async () => {
     const { auth } = createFakeAuth(SESSION_A);
     const { account } = createFakeAccount();
@@ -145,6 +192,33 @@ describe('perfil público: vitrine (Fase 8C)', () => {
     expect(document.querySelector('[data-border="border-bronze"]')).not.toBeNull();
     const sections = screen.getByRole('list', { name: 'Outras seções' });
     expect(within(sections).queryByText('Medalhas')).toBeNull();
+  });
+
+  it('vitrine salva com dois tiers da mesma medalha mostra só o maior', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { ana: ANA } },
+      {},
+      {},
+      {},
+      {
+        session: {
+          'user-ana': [
+            MEDAL,
+            {
+              ...MEDAL,
+              unlockId: 'u-squad-s',
+              tier: 'SILVER',
+              description: 'Zerou 5 jogos em co-op',
+            },
+          ],
+        },
+      },
+    );
+    renderApp('/u/ana', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const showcase = await screen.findByRole('region', { name: 'Vitrine' });
+    expect(within(showcase).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(showcase).getByText('Squad Prata')).toBeVisible();
   });
 
   it('com "Só eu" (o banco não devolve nada): sem vitrine, só o espaço reservado', async () => {

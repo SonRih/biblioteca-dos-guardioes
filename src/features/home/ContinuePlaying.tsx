@@ -1,15 +1,16 @@
 import { Link } from 'react-router';
 
-import { backlogSuggestions, continuePlaying } from '../../domain/library/library';
+import { backlogSuggestions, homeStrip, mainMission } from '../../domain/library/library';
 import { formatDuration, formatLocalDate } from '../../shared/format';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useMyLibrary } from '../library/use-library';
-import { StartSessionButton } from '../timer/components';
+import { SessionActions } from './SessionActions';
 
 /**
- * "Continuar jogando" (Fase 8.5B), no estilo crônica do Início: capas em
- * destaque, sem cards de KPI. Vazio, sugere escolher o próximo do backlog.
+ * "Continuar jogando" (Fase 8.5B, unificado na 9A), no estilo crônica do
+ * Início: os demais em andamento, sem o jogo principal. Vazio e sem jogo
+ * principal, sugere escolher o próximo do backlog.
  */
 export function ContinuePlaying() {
   const library = useMyLibrary();
@@ -19,7 +20,10 @@ export function ContinuePlaying() {
   if (library.isError) {
     return null;
   }
-  const playing = continuePlaying(library.data);
+  const playing = homeStrip(library.data);
+  if (playing.length === 0 && mainMission(library.data)) {
+    return null;
+  }
   const suggestions = backlogSuggestions(library.data);
 
   return (
@@ -45,7 +49,7 @@ export function ContinuePlaying() {
                   : 'Ainda sem sessão'}
                 {item.playtimeSeconds > 0 && ` · ${formatDuration(item.playtimeSeconds)}`}
               </p>
-              <StartSessionButton item={item} size="sm" />
+              <SessionActions item={item} size="sm" />
             </li>
           ))}
         </ul>

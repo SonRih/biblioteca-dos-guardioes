@@ -1,4 +1,4 @@
-import type { ShowcaseMedal } from '../../domain/progress/rewards';
+import { bestShowcaseMedals, type ShowcaseMedal } from '../../domain/progress/rewards';
 import { TIER_LABELS } from '../../domain/progress/achievements';
 import { formatInstantDate } from '../../shared/format';
 import { MedalIcon } from '../progress/MedalIcon';
@@ -17,7 +17,7 @@ export function PublicShowcaseSection({ medals }: { medals: ShowcaseMedal[] }) {
         Vitrine
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {medals.map((medal) => (
+        {bestShowcaseMedals(medals).map((medal) => (
           <li
             key={medal.unlockId}
             className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3"

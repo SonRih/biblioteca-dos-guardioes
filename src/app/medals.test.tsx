@@ -76,6 +76,24 @@ describe('Medalhas (Fase 8B)', () => {
     expect(photo).toHaveTextContent('1 de 3');
   });
 
+  it('mostra só o maior tier obtido; os menores ficam no histórico', async () => {
+    setup([
+      achievement({
+        value: 6,
+        tiers: [
+          { tier: 'BRONZE', threshold: 1, unlockedAt: '2026-10-20T15:00:00Z', unlockId: 'u-s-b' },
+          { tier: 'SILVER', threshold: 5, unlockedAt: '2026-11-02T15:00:00Z', unlockId: 'u-s-s' },
+          { tier: 'GOLD', threshold: 15, unlockedAt: null, unlockId: null },
+        ],
+      }),
+    ]);
+    const earned = await screen.findByRole('region', { name: 'Obtidas (1)' });
+    expect(within(earned).getAllByRole('article')).toHaveLength(1);
+    const squad = within(earned).getByRole('article', { name: 'Squad Prata' });
+    expect(squad).toHaveTextContent('Histórico: Bronze em');
+    expect(within(earned).queryByRole('article', { name: 'Squad Bronze' })).toBeNull();
+  });
+
   it('separa das conquistas do jogo e explica quando ainda não há nenhuma', async () => {
     setup([FOTOGRAFO]);
     expect(await screen.findByText(/A primeira costuma vir/)).toBeVisible();

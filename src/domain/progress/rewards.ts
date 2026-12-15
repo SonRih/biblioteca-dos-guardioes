@@ -1,4 +1,4 @@
-import type { AchievementTier } from './achievements';
+import { ACHIEVEMENT_TIERS, type AchievementTier } from './achievements';
 
 /**
  * Recompensas (ADR-054): títulos e bordas próprios, desbloqueados por nível ou
@@ -45,6 +45,25 @@ export interface ShowcaseMedal {
   /** Texto do tier já com o limiar ("Zerou 1 jogo em co-op"). */
   description: string;
   unlockedAt: string;
+}
+
+/**
+ * Vitrine sem tier repetido (Fase 9A): uma medalha por chave, com o maior tier
+ * guardado, na posição da primeira vez em que ela aparece.
+ */
+export function bestShowcaseMedals(medals: ShowcaseMedal[]): ShowcaseMedal[] {
+  const rank = (tier: AchievementTier) => ACHIEVEMENT_TIERS.indexOf(tier);
+  const best = new Map<string, ShowcaseMedal>();
+  for (const medal of medals) {
+    const seen = best.get(medal.key);
+    if (!seen || rank(medal.tier) > rank(seen.tier)) {
+      best.set(medal.key, medal);
+    }
+  }
+  return [...new Set(medals.map((medal) => medal.key))].flatMap((key) => {
+    const medal = best.get(key);
+    return medal ? [medal] : [];
+  });
 }
 
 /** Até 6 medalhas na vitrine (ADR-054 §5). */

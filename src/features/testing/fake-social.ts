@@ -94,7 +94,12 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
       sequence += 1;
       requests = [
         ...requests,
-        { ...card, friendshipId: `pedido-${String(sequence)}`, direction: 'OUTGOING', requestedAt: now() },
+        {
+          ...card,
+          friendshipId: `pedido-${String(sequence)}`,
+          direction: 'OUTGOING',
+          requestedAt: now(),
+        },
       ];
       return Promise.resolve('OUTGOING');
     }),

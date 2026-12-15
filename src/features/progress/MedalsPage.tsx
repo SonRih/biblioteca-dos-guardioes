@@ -1,6 +1,7 @@
 import {
   currentTier,
   describeTier,
+  earlierTiers,
   nextTier,
   sortAchievements,
   TIER_LABELS,
@@ -18,6 +19,7 @@ function MedalCard({ achievement }: { achievement: Achievement }) {
   const current = currentTier(achievement);
   const next = nextTier(achievement);
   const progress = tierProgress(achievement);
+  const history = earlierTiers(achievement);
   const title = current ? `${achievement.name} ${TIER_LABELS[current.tier]}` : achievement.name;
   return (
     <li>
@@ -40,6 +42,17 @@ function MedalCard({ achievement }: { achievement: Achievement }) {
           ) : (
             <p className="text-sm text-muted">
               Por obter: {describeTier(achievement.description, next?.threshold ?? 1)}
+            </p>
+          )}
+          {history.length > 0 && (
+            <p className="text-xs text-muted">
+              Histórico:{' '}
+              {history
+                .map(
+                  (tier) =>
+                    `${TIER_LABELS[tier.tier]}${tier.unlockedAt ? ` em ${formatInstantDate(tier.unlockedAt)}` : ''}`,
+                )
+                .join(' · ')}
             </p>
           )}
           {next && progress ? (

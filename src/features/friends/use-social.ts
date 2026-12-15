@@ -56,13 +56,13 @@ export function useSocialCounters() {
   });
 }
 
-/** Relacionamento com outra pessoa (botão do perfil). Só para quem está logado. */
-export function useRelationship(otherUserId: string | null, enabled: boolean) {
+/** Relacionamento com outra pessoa (botão do perfil). Só dentro da sessão. */
+export function useRelationship(otherUserId: string) {
   const { social } = useDependencies();
+  const userId = useCurrentUserId();
   return useQuery({
-    queryKey: [...SOCIAL_KEY, 'relationship', otherUserId],
-    queryFn: () => social.relationship(otherUserId ?? ''),
-    enabled: enabled && otherUserId !== null,
+    queryKey: socialKey(userId, 'relationship', otherUserId),
+    queryFn: () => social.relationship(otherUserId),
   });
 }
 
@@ -93,7 +93,14 @@ export function useSocialActions() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const options = {
-    onSettled: () => queryClient.invalidateQueries({ queryKey: SOCIAL_KEY }),
+    // Amizade muda o que a RLS libera (FRIENDS): o perfil público é relido também.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SOCIAL_KEY }),
+        queryClient.invalidateQueries({
+          predicate: (query) => String(query.queryKey[0]).startsWith('public-'),
+        }),
+      ]),
     onError: (error: unknown) => {
       toast.show({ tone: 'error', title: socialErrorMessage(error) });
     },

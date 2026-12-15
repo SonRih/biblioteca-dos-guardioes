@@ -298,7 +298,7 @@ describe('biblioteca: ações rápidas', () => {
 });
 
 describe('início: missão atual', () => {
-  it('destaca o jogo principal e lista os secundários', async () => {
+  it('destaca o jogo principal e leva os demais só para Continuar jogando, sem repetir', async () => {
     setup('/', [
       libraryItem({
         userGameId: 'ug-div2',
@@ -314,13 +314,29 @@ describe('início: missão atual', () => {
         status: 'PLAYING',
         featuredSlot: 2,
       }),
+      libraryItem({ userGameId: 'ug-crew', title: 'The Crew Motorfest', status: 'PLAYING' }),
       libraryItem({ userGameId: 'ug-x', title: 'Fora do destaque' }),
     ]);
     expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
     const main = await screen.findByRole('article', { name: 'Jogo principal: The Division 2' });
     expect(within(main).getByText('40 h')).toBeInTheDocument();
     expect(within(main).getByText('10 de out. de 2026')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Capa de SOS OPS!' })).toBeInTheDocument();
+    // Uma ação principal por card; lançar à mão fica como secundária.
+    expect(
+      within(main).getByRole('button', { name: 'Iniciar sessão de The Division 2' }),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole('button', { name: 'Registrar sessão de The Division 2' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Também em andamento')).toBeNull();
+
+    const strip = screen.getByRole('region', { name: 'Continuar jogando' });
+    const titles = within(strip)
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('p')?.textContent);
+    // Destaque secundário primeiro, depois os demais em andamento; o principal não se repete.
+    expect(titles).toEqual(['SOS OPS!', 'The Crew Motorfest']);
+    expect(screen.getAllByRole('button', { name: /^Iniciar sessão de / })).toHaveLength(3);
     expect(screen.queryByText('Fora do destaque')).toBeNull();
   });
 

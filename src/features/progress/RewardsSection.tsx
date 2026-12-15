@@ -68,20 +68,38 @@ function RewardPicker({ type, rewards }: { type: RewardType; rewards: Reward[] }
   );
 }
 
-/** Desbloqueios de medalha que podem ir para a vitrine (o maior tier de cada uma vem primeiro). */
+/**
+ * Medalhas que podem ir para a vitrine: só o maior tier obtido de cada uma
+ * (Fase 9A). Os menores ficam no histórico da medalha.
+ */
 function showcaseOptions(achievements: Achievement[]) {
-  return achievements.flatMap((achievement) =>
-    achievement.tiers
-      .filter((tier) => tier.unlockId !== null)
-      .reverse()
-      .map((tier) => ({
-        unlockId: tier.unlockId ?? '',
+  return achievements.flatMap((achievement) => {
+    const tier = currentTier(achievement);
+    if (!tier?.unlockId) {
+      return [];
+    }
+    return [
+      {
+        unlockId: tier.unlockId,
+        /** Desbloqueios menores da mesma medalha, que passam a valer como este. */
+        olderIds: achievement.tiers.flatMap((other) =>
+          other.unlockId && other.unlockId !== tier.unlockId ? [other.unlockId] : [],
+        ),
         label: `${achievement.name} ${TIER_LABELS[tier.tier]}`,
         description: describeTier(achievement.description, tier.threshold),
         icon: achievement.icon,
         tier: tier.tier,
-      })),
+      },
+    ];
+  });
+}
+
+/** Seleção salva com tier menor passa para o maior da mesma medalha, sem repetir. */
+function upgradeSelection(initial: string[], options: ReturnType<typeof showcaseOptions>) {
+  const upgraded = initial.map(
+    (id) => options.find((option) => option.olderIds.includes(id))?.unlockId ?? id,
   );
+  return [...new Set(upgraded)].filter((id) => options.some((option) => option.unlockId === id));
 }
 
 function ShowcasePicker({
@@ -92,8 +110,8 @@ function ShowcasePicker({
   initial: string[];
 }) {
   const save = useSetShowcase();
-  const [selected, setSelected] = useState(initial);
   const options = showcaseOptions(achievements);
+  const [selected, setSelected] = useState(() => upgradeSelection(initial, options));
   const full = selected.length >= SHOWCASE_MAX;
 
   if (options.length === 0) {
