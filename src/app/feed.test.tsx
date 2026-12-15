@@ -69,6 +69,15 @@ describe('frases do feed (domínio)', () => {
 });
 
 describe('Feed (Fase 9C)', () => {
+  it('subidas de nível do dia chegam como um card só, com o maior nível (9.1A)', async () => {
+    setup({ items: [{ ...LEVEL, level: 4 }] });
+    const list = await screen.findByRole('list', { name: 'Atividades' });
+    const cards = within(list).getAllByRole('article');
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveAccessibleName('Você chegou ao nível 4');
+    expect(list).not.toHaveTextContent(/nível [23]\b/);
+  });
+
   it('lista cards em ordem, com o que aconteceu e o contexto', async () => {
     setup({ items: [COMPLETION, REPLAY, MEDAL, LEVEL, DAILY] });
     const list = await screen.findByRole('list', { name: 'Atividades' });
