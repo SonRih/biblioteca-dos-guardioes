@@ -76,7 +76,7 @@ describe('Amigos (Fase 9A)', () => {
     const nav = await screen.findByRole('navigation', { name: 'Áreas' });
     await waitFor(() => {
       expect(within(nav).getByRole('link', { name: /Amigos/ })).toHaveTextContent(
-        '1 pedido de amizade pendente',
+        '1 pendência social',
       );
     });
     const incoming = await screen.findByRole('region', { name: /^Pedidos recebidos/ });
@@ -149,5 +149,68 @@ describe('Amigos (Fase 9A)', () => {
     expect(
       await screen.findByText('Você chegou ao limite de pedidos de hoje. Tente de novo amanhã.'),
     ).toBeVisible();
+  });
+});
+
+const INVITE = {
+  participantId: 'part-1',
+  status: 'PENDING' as const,
+  invitedAt: '2026-12-10T12:00:00Z',
+  completionId: 'c-bruna-1',
+  completedOn: { date: '2026-11-20', precision: 'DAY' as const },
+  completionKind: 'MAIN' as const,
+  mode: 'COOP_ONLINE' as const,
+  gameId: 'game-alan',
+  gameTitle: 'Alan Wake',
+  coverUrl: null,
+  owner: BRUNA,
+};
+
+describe('Convites de conclusão (Fase 9B)', () => {
+  it('pendente: o contador do menu conta o convite; confirmar mostra "Registrar minha própria conclusão"', async () => {
+    const { social, user } = setup({
+      friends: [{ ...BRUNA, since: '2026-11-01T12:00:00Z' }],
+      invites: [INVITE],
+    });
+    const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+    await waitFor(() => {
+      expect(within(nav).getByRole('link', { name: /Amigos/ })).toHaveTextContent(
+        '1 pendência social',
+      );
+    });
+    const section = await screen.findByRole('region', { name: /^Convites de conclusão/ });
+    expect(within(section).getByText(/marcou você em/)).toHaveTextContent(
+      'Bruna (exemplo) marcou você em Alan Wake',
+    );
+    // Nada é copiado antes do aceite: só confirmar ou recusar.
+    expect(
+      within(section).queryByRole('button', { name: /Registrar minha própria conclusão/ }),
+    ).toBeNull();
+    await user.click(
+      within(section).getByRole('button', { name: 'Confirmar participação em Alan Wake' }),
+    );
+    expect(social.respondInvite).toHaveBeenCalledWith('part-1', true);
+    expect(await screen.findByText('Participação confirmada.')).toBeVisible();
+    await waitFor(() => {
+      expect(within(nav).getByRole('link', { name: /^Amigos$/ })).toBeVisible();
+    });
+    // O jogo não está na biblioteca de quem aceitou: o caminho é adicioná-lo antes.
+    expect(
+      await within(section).findByRole('link', { name: 'adicione o jogo à sua biblioteca' }),
+    ).toBeVisible();
+  });
+
+  it('recusar remove o convite sem copiar nada', async () => {
+    const { social, user } = setup({
+      friends: [{ ...BRUNA, since: '2026-11-01T12:00:00Z' }],
+      invites: [INVITE],
+    });
+    await user.click(
+      await screen.findByRole('button', { name: 'Recusar participação em Alan Wake' }),
+    );
+    expect(social.respondInvite).toHaveBeenCalledWith('part-1', false);
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: /^Convites de conclusão/ })).toBeNull();
+    });
   });
 });

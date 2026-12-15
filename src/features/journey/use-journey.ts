@@ -15,10 +15,12 @@ import type {
   MomentInput,
   SessionInput,
 } from '../../domain/journey/types';
+import { participantsFromInput } from '../../domain/journey/types';
 import { isLibraryFailure, type HoldReason, type UserGameStatus } from '../../domain/library/types';
 import { useToast } from '../../shared/ui/toast-context';
 import { useAccount, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
+import { useFriends } from '../friends/use-social';
 import { gameDetailKey } from '../game/use-game';
 import { myLibraryKey } from '../library/use-library';
 
@@ -209,6 +211,10 @@ export interface CompletionVariables {
 
 export function useSaveCompletion(userGameId: string) {
   const { journey } = useDependencies();
+  const friends = useFriends();
+  const friendNames = new Map(
+    (friends.data ?? []).map((friend) => [friend.userId, friend.displayName]),
+  );
   return useJourneyMutation(
     userGameId,
     ({ completionId, input }: CompletionVariables) =>
@@ -226,10 +232,12 @@ export function useSaveCompletion(userGameId: string) {
           rating: input.rating,
           notes: input.notes,
           visibility: input.visibility ?? existing?.visibility ?? 'PRIVATE',
-          participants: input.participants.map((name, index) => ({
-            id: `${completionId}-p${String(index)}`,
-            name,
-          })),
+          participants: participantsFromInput(
+            completionId,
+            input,
+            existing?.participants,
+            friendNames,
+          ),
           createdAt: existing?.createdAt ?? new Date().toISOString(),
         };
         return {

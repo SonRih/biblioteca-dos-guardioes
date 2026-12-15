@@ -6,6 +6,7 @@ import type {
   BlockedUser,
   Friend,
   FriendRequest,
+  ParticipationInvite,
   ProfileCard,
   RelationshipState,
 } from '../../domain/social/types';
@@ -26,6 +27,7 @@ interface FakeSocialState {
   friends?: Friend[];
   requests?: FriendRequest[];
   blocked?: BlockedUser[];
+  invites?: ParticipationInvite[];
 }
 
 /**
@@ -38,6 +40,7 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
   let friends = [...(initial.friends ?? [])];
   let requests = [...(initial.requests ?? [])];
   let blocked = [...(initial.blocked ?? [])];
+  let invites = [...(initial.invites ?? [])];
   let sequence = 0;
   const now = () => new Date().toISOString();
 
@@ -78,6 +81,7 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
     counters: vi.fn(() =>
       Promise.resolve({
         pendingRequests: requests.filter((item) => item.direction === 'INCOMING').length,
+        pendingInvites: invites.filter((item) => item.status === 'PENDING').length,
       }),
     ),
     request: vi.fn<SocialPort['request']>((username) => {
@@ -129,6 +133,19 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
     }),
     unblock: vi.fn<SocialPort['unblock']>((userId) => {
       blocked = blocked.filter((item) => item.userId !== userId);
+      return Promise.resolve();
+    }),
+    listInvites: vi.fn(() => Promise.resolve([...invites])),
+    respondInvite: vi.fn<SocialPort['respondInvite']>((participantId, accept) => {
+      const invite = invites.find((item) => item.participantId === participantId);
+      if (!invite) return Promise.reject(new LibraryFailure('not_found'));
+      if (accept && invite.status !== 'PENDING')
+        return Promise.reject(new LibraryFailure('rejected'));
+      invites = accept
+        ? invites.map((item) =>
+            item.participantId === participantId ? { ...item, status: 'ACCEPTED' as const } : item,
+          )
+        : invites.filter((item) => item.participantId !== participantId);
       return Promise.resolve();
     }),
   } satisfies SocialPort;

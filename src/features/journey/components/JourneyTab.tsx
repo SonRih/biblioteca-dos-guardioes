@@ -14,6 +14,7 @@ import { usePlatforms } from '../../library/library-queries';
 import {
   COMPLETION_KIND_LABELS,
   MOMENT_TYPE_LABELS,
+  participantLabel,
   PLAY_MODE_LABELS,
   precisionHint,
 } from '../labels';
@@ -107,7 +108,7 @@ function EntryBody({
               PLAY_MODE_LABELS[completion.mode],
               completion.durationSeconds ? formatDuration(completion.durationSeconds) : null,
               completion.participants.length > 0
-                ? `com ${completion.participants.map((participant) => participant.name).join(', ')}`
+                ? `com ${completion.participants.map(participantLabel).join(', ')}`
                 : null,
             ]
               .filter(Boolean)

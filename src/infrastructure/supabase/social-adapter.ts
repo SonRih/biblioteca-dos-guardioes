@@ -10,7 +10,7 @@ const SEARCH_LIMIT = 10;
 
 const stateSchema = z.enum(['SELF', 'NONE', 'OUTGOING', 'INCOMING', 'FRIENDS', 'BLOCKED']);
 const relationshipSchema = z.object({ state: stateSchema, friendship_id: z.string().nullable() });
-const countersSchema = z.object({ pending_requests: z.number() });
+const countersSchema = z.object({ pending_requests: z.number(), pending_invites: z.number() });
 
 /** `_` e `%` são curingas do LIKE; nomes de usuário usam `_`. */
 function likePrefix(query: string): string {
@@ -100,7 +100,7 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
     async counters() {
       const { data } = await run(() => client.rpc('social_counters'));
       const parsed = countersSchema.parse(data);
-      return { pendingRequests: parsed.pending_requests };
+      return { pendingRequests: parsed.pending_requests, pendingInvites: parsed.pending_invites };
     },
 
     async request(username) {
@@ -128,6 +128,34 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
 
     async unblock(userId) {
       await rpc(() => client.rpc('unblock_user', { p_user_id: userId }));
+    },
+
+    async listInvites() {
+      const { data } = await run(() => client.rpc('my_participation_invites'));
+      return (data ?? []).map((row) => ({
+        participantId: row.participant_id,
+        status: row.invite_status === 'ACCEPTED' ? 'ACCEPTED' : 'PENDING',
+        invitedAt: row.invited_at,
+        completionId: row.completion_id,
+        completedOn: { date: row.completed_on, precision: row.date_precision },
+        completionKind: row.completion_kind,
+        mode: row.mode,
+        gameId: row.game_id,
+        gameTitle: row.game_title,
+        coverUrl: row.cover_url,
+        owner: {
+          userId: row.owner_id,
+          username: row.owner_username,
+          displayName: row.owner_display_name,
+          avatarPath: row.owner_avatar_path,
+        },
+      }));
+    },
+
+    async respondInvite(participantId, accept) {
+      await rpc(() =>
+        client.rpc('respond_participation', { p_participant_id: participantId, p_accept: accept }),
+      );
     },
   };
 }
