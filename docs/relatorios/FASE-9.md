@@ -27,7 +27,7 @@ Data: 2026-12-15. ADRs: 055, 056, 057 (e emenda da ADR-014).
 
 ## Prints
 
-Em `docs/relatorios/img/` (desktop e mobile; usuários de teste fictícios, não o demo do dono): `social-amigos`, `social-perfil-adicionar-amigo`, `social-feed`, `social-feed-dono`, `social-onboarding-feed`, `social-conclusao-amigo-marcado`, `social-inicio-unificado`.
+Em `docs/relatorios/img/` (desktop e mobile; usuários de teste fictícios). Os prints com o demo do dono e uma amiga de exemplo estão em `FASE-9.1.md` e substituem estes como referência visual: `social-amigos`, `social-perfil-adicionar-amigo`, `social-feed`, `social-feed-dono`, `social-onboarding-feed`, `social-conclusao-amigo-marcado`, `social-inicio-unificado`.
 
 ## Riscos e pendências
 

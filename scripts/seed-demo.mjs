@@ -19,6 +19,10 @@ import { createClient } from '@supabase/supabase-js';
 const EMAIL = 'demo@guardioes.local';
 const PASSWORD = 'guardiao-demo-123';
 const USERNAME = 'guardiao_demo';
+// Amiga fictícia, claramente de exemplo (Fase 9.1C): só existe no Supabase local.
+const FRIEND_EMAIL = 'bruna.exemplo@guardioes.local';
+const FRIEND_USERNAME = 'exemplo_bruna';
+const FRIEND_NAME = 'Bruna (exemplo)';
 
 const steamCover = (appId) =>
   `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`;
@@ -233,7 +237,9 @@ async function main() {
 
   // Usuário demo, do zero.
   const existing = must(await admin.auth.admin.listUsers({ perPage: 1000 }), 'listar usuários');
-  for (const user of existing.users.filter((candidate) => candidate.email === EMAIL)) {
+  for (const user of existing.users.filter((candidate) =>
+    [EMAIL, FRIEND_EMAIL].includes(candidate.email),
+  )) {
     must(await admin.auth.admin.deleteUser(user.id), 'apagar usuário demo antigo');
   }
   const { user } = must(
@@ -248,7 +254,17 @@ async function main() {
   must(
     await admin
       .from('user_settings')
-      .update({ timezone: 'America/Sao_Paulo', onboarding_completed_at: new Date().toISOString() })
+      .update({
+        timezone: 'America/Sao_Paulo',
+        onboarding_completed_at: new Date().toISOString(),
+        // Como o onboarding sugere: amigos veem a biblioteca e as conclusões (Fase 9.1C).
+        profile_visibility: 'FRIENDS',
+        library_visibility: 'FRIENDS',
+        stats_visibility: 'FRIENDS',
+        achievements_visibility: 'FRIENDS',
+        default_game_visibility: 'FRIENDS',
+        default_completion_visibility: 'FRIENDS',
+      })
       .eq('user_id', user.id),
     'concluir onboarding',
   );
@@ -413,6 +429,7 @@ async function main() {
   const wishes = await seedWishlist(client, admin, platforms);
   console.log(`Wishlist: ${wishes}.`);
   console.log(`Listas: ${lists}.`);
+  console.log(`Social: ${await seedSocial(admin, url, anonKey, client, userGames, platforms)}.`);
   console.log(
     `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
   );
@@ -683,6 +700,116 @@ async function seedJourney(client, userId, userGames, completions, platforms) {
   return Object.entries(counts)
     .map(([name, count]) => `${String(count)} ${name}`)
     .join(', ');
+}
+
+/**
+ * Amiga fictícia "Bruna (exemplo)" (Fase 9.1C): amizade aceita, uma conclusão recente dela e
+ * uma conclusão recente do demo com ela marcada e confirmada. Alimenta o feed, o Amigos e o
+ * Hall com participantes nos prints. Tudo pelas RPCs, com a sessão de cada pessoa.
+ */
+async function seedSocial(admin, url, anonKey, client, userGames, platforms) {
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  const password = randomBytes(18).toString('base64url');
+  const { user: friend } = must(
+    await admin.auth.admin.createUser({
+      email: FRIEND_EMAIL,
+      password,
+      email_confirm: true,
+      user_metadata: { username: FRIEND_USERNAME, display_name: FRIEND_NAME },
+    }),
+    'criar amiga de exemplo',
+  );
+  must(
+    await admin
+      .from('user_settings')
+      .update({
+        timezone: 'America/Sao_Paulo',
+        onboarding_completed_at: new Date().toISOString(),
+        profile_visibility: 'FRIENDS',
+        library_visibility: 'FRIENDS',
+        default_game_visibility: 'FRIENDS',
+        default_completion_visibility: 'FRIENDS',
+      })
+      .eq('user_id', friend.id),
+    'configurar amiga',
+  );
+  const friendClient = createClient(url, anonKey, options);
+  must(
+    await friendClient.auth.signInWithPassword({ email: FRIEND_EMAIL, password }),
+    'entrar como amiga',
+  );
+
+  // Amizade: o demo pede, Bruna aceita.
+  must(await client.rpc('request_friendship', { p_username: FRIEND_USERNAME }), 'pedir amizade');
+  const request = must(
+    await admin.from('friendships').select('id').eq('addressee_id', friend.id).single(),
+    'achar o pedido',
+  );
+  must(
+    await friendClient.rpc('respond_friendship', { p_friendship_id: request.id, p_accept: true }),
+    'aceitar amizade',
+  );
+
+  // Conclusão recente da Bruna (jogo do catálogo que o demo também tem).
+  const catalog = must(
+    await admin
+      .from('games')
+      .select('id')
+      .is('owner_user_id', null)
+      .eq('title', 'Brawlhalla')
+      .limit(1),
+    'jogo do catálogo',
+  );
+  const friendGame = uuidv7();
+  must(
+    await admin.from('user_games').insert({
+      id: friendGame,
+      user_id: friend.id,
+      game_id: catalog[0].id,
+      server_seq: 0,
+      visibility: 'FRIENDS',
+      status: 'PLAYING',
+    }),
+    'jogo da amiga',
+  );
+  must(
+    await friendClient.rpc('save_completion', {
+      p_completion_id: uuidv7(),
+      p_user_game_id: friendGame,
+      p_date_precision: 'DAY',
+      p_completed_on: localDay(1),
+      p_mode: 'COOP_ONLINE',
+      p_visibility: 'FRIENDS',
+    }),
+    'conclusão da amiga',
+  );
+
+  // Conclusão recente do demo com a Bruna marcada; ela confirma.
+  const target = [...userGames.entries()].find(([title]) => title === 'Brawlhalla');
+  must(
+    await client.rpc('save_completion', {
+      p_completion_id: uuidv7(),
+      p_user_game_id: target?.[1],
+      p_date_precision: 'DAY',
+      p_completed_on: localDay(0),
+      p_mode: 'COOP_ONLINE',
+      p_platform_id: platforms.get('steam'),
+      p_visibility: 'FRIENDS',
+      p_friend_ids: [friend.id],
+    }),
+    'conclusão com amiga marcada',
+  );
+  const invites = must(await friendClient.rpc('my_participation_invites'), 'convites');
+  for (const invite of invites) {
+    must(
+      await friendClient.rpc('respond_participation', {
+        p_participant_id: invite.participant_id,
+        p_accept: true,
+      }),
+      'confirmar participação',
+    );
+  }
+  return `${FRIEND_NAME} (@${FRIEND_USERNAME}) é amiga, concluiu um jogo ontem e confirmou a participação na conclusão de hoje`;
 }
 
 main().catch((error) => {

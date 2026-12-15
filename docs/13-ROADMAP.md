@@ -167,6 +167,8 @@ Amizades, participantes cadastrados com aceite, feed (padrões da ADR-035), `fee
 
 Feed com subida de nível agrupada por dia, participantes confirmados no perfil público e em "Com quem mais zerou", revisão do doc 19, `pnpm deploy:check` e prints com o demo. Prompt: `docs/PROMPT-FASE-9.1.md`.
 
+**Concluída em 2026-12-15:** 9.1A níveis por dia ([#48](https://github.com/SonRih/biblioteca-dos-guardioes/pull/48)), 9.1B participantes confirmados ([#49](https://github.com/SonRih/biblioteca-dos-guardioes/pull/49)), 9.1C preparação do deploy (`chore/preparar-deploy`). Relatório: `docs/relatorios/FASE-9.1.md`. **Pendências:** primeiro deploy (dono, doc 19); medir o custo de leitura do feed antes de abrir para muitos usuários.
+
 ## Fase 10 — Offline
 
 Dexie, fila de mutações, retry, conflitos por entidade (doc 09).

@@ -389,3 +389,27 @@ test('prints da Fase 8.5 (Jornada viva)', async ({ page }, testInfo) => {
     .delete()
     .eq('user_id', demo.data?.id ?? '');
 });
+
+test('prints da Fase 9.1 (social com a amiga de exemplo)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await shot(page, project, '90-inicio');
+
+  await page.goto('/feed');
+  await expect(page.getByRole('article', { name: /Bruna \(exemplo\)/ }).first()).toBeVisible();
+  await shot(page, project, '91-feed');
+
+  await page.goto('/amigos');
+  await expect(page.getByRole('region', { name: /^Seus amigos/ })).toContainText('Bruna (exemplo)');
+  await shot(page, project, '92-amigos');
+
+  // Perfil público do demo como os amigos veem; "Conclusões" mostra quem confirmou.
+  await page.goto('/u/guardiao_demo');
+  const hall = page.getByRole('region', { name: /^Hall da Fama/ });
+  await expect(hall).toBeVisible();
+  const card = hall.getByRole('listitem').filter({ hasText: 'Brawlhalla' });
+  await card.getByRole('button', { name: 'Conclusões' }).click();
+  await expect(card.getByRole('link', { name: /Bruna \(exemplo\)/ })).toBeVisible();
+  await shot(page, project, '93-perfil-publico');
+});
