@@ -254,6 +254,50 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
     expect(profiles.port.getHall).toHaveBeenCalledWith(BRUNO_PUBLIC.id, 'session');
   });
 
+  it('mostra só os amigos que confirmaram, com nome e @ e link (9.1B)', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC }, anonymous: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {
+        session: { [BRUNO_PUBLIC.id]: [hallGame('ug-1', 'Alan Wake', ['2012-05-01'])] },
+        anonymous: { [BRUNO_PUBLIC.id]: [hallGame('ug-1', 'Alan Wake', ['2012-05-01'])] },
+      },
+      {},
+      {},
+      {
+        'ug-1-0': [{ userId: 'u-bia', username: 'bia_teste', displayName: 'Bia' }],
+      },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    await userEvent.click(within(section).getByRole('button', { name: 'Conclusões' }));
+    const link = await within(section).findByRole('link', { name: 'Bia (@bia_teste)' });
+    expect(link).toHaveAttribute('href', '/u/bia_teste');
+    expect(profiles.port.getConfirmedParticipants).toHaveBeenCalledWith('ug-1-0', 'session');
+  });
+
+  it('visitante sem conta não vê participantes', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { anonymous: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      { anonymous: { [BRUNO_PUBLIC.id]: [hallGame('ug-1', 'Alan Wake', ['2012-05-01'])] } },
+      {},
+      {},
+      { 'ug-1-0': [{ userId: 'u-bia', username: 'bia_teste', displayName: 'Bia' }] },
+    );
+    renderApp(
+      '/u/bruno?como=visitante',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
+    );
+    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    expect(within(section).queryByRole('button', { name: 'Conclusões' })).toBeNull();
+    expect(within(section).queryByText(/Com quem/)).toBeNull();
+  });
+
   it('na pré-visualização de visitante, só as conclusões públicas', async () => {
     const { auth } = createFakeAuth(null);
     const profiles = createFakePublicProfiles(

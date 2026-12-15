@@ -4,6 +4,13 @@ import type { PartialDate, UserGameStatus } from '../library/types';
 import type { ShowcaseMedal } from '../progress/rewards';
 import type { Heatmap, Overview } from '../stats/types';
 
+/** Amigo que confirmou a participação numa conclusão (Fase 9.1B): só nome e @. */
+export interface ConfirmedParticipant {
+  userId: string;
+  username: string;
+  displayName: string;
+}
+
 export interface PublicWishlistGame {
   id: string;
   title: string;
@@ -48,6 +55,15 @@ export interface PublicProfilePort {
    * observações nem compras. Vazia se a seção não for visível.
    */
   getLibrary(userId: string, viewer: ProfileViewer): Promise<PublicLibraryGame[]>;
+  /**
+   * Amigos que confirmaram participação numa conclusão (Fase 9.1B, RPC
+   * `completion_confirmed_participants`): só nome de exibição e @. Pendente e recusado
+   * nunca vêm. Visitante sem conta recebe lista vazia.
+   */
+  getConfirmedParticipants(
+    completionId: string,
+    viewer: ProfileViewer,
+  ): Promise<ConfirmedParticipant[]>;
   /** Vitrine pela seção Medalhas (`achievements_visibility`, ADR-054). Vazia se não for visível. */
   getShowcase(userId: string, viewer: ProfileViewer): Promise<ShowcaseMedal[]>;
 }
