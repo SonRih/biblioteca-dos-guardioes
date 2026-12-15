@@ -15,13 +15,13 @@ insert into public.games (id, title) values
 
 select ok(
   has_function_privilege('authenticated',
-    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean)',
+    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean, uuid[])',
     'execute'),
   'authenticated pode chamar save_completion'
 );
 select ok(
   not has_function_privilege('anon',
-    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean)',
+    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean, uuid[])',
     'execute'),
   'anon não chama save_completion'
 );

@@ -2715,6 +2715,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      completion_confirmed_participants: {
+        Args: { p_completion_id: string };
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       consume_catalog_quota: {
         Args: { p_action: string; p_limit: number; p_user_id: string; p_window_seconds: number };
         Returns: boolean;
@@ -2902,6 +2911,26 @@ export type Database = {
           visibility: Database['public']['Enums']['visibility'];
         }[];
       };
+      my_participation_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          completed_on: string;
+          completion_id: string;
+          completion_kind: Database['public']['Enums']['completion_kind'];
+          cover_url: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          game_id: string;
+          game_title: string;
+          invite_status: Database['public']['Enums']['participant_status'];
+          invited_at: string;
+          mode: Database['public']['Enums']['play_mode'];
+          owner_avatar_path: string;
+          owner_display_name: string;
+          owner_id: string;
+          owner_username: string;
+          participant_id: string;
+        }[];
+      };
       my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
       playtime_breakdown: {
         Args: { p_user_game_ids: string[] };
@@ -2936,6 +2965,10 @@ export type Database = {
       };
       request_friendship: { Args: { p_username: string }; Returns: string };
       respond_friendship: { Args: { p_accept: boolean; p_friendship_id: string }; Returns: string };
+      respond_participation: {
+        Args: { p_accept: boolean; p_participant_id: string };
+        Returns: Database['public']['Enums']['participant_status'];
+      };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
       revert_merge: {
         Args: { p_merge_id: string };
@@ -2964,6 +2997,7 @@ export type Database = {
           p_completion_id: string;
           p_date_precision: Database['public']['Enums']['date_precision'];
           p_duration_seconds?: number;
+          p_friend_ids?: string[];
           p_kind?: Database['public']['Enums']['completion_kind'];
           p_mark_completed?: boolean;
           p_mode?: Database['public']['Enums']['play_mode'];
