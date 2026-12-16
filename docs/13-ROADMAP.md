@@ -179,6 +179,8 @@ Dexie, fila de mutações, retry, conflitos por entidade (doc 09). Prompt: `docs
 
 Direção do doc 17 §0. Menu enxuto sem remover nada, "Hall da Fama" vira **Zerados**, sessões com pausar/retomar e correção de "esqueci o jogo aberto", tempo real × tempo do save, "tenho esse jogo?" e aviso de jogo repetido. Prompt: `docs/PROMPT-FASE-11.md`.
 
+**Concluída em 2026-12-16:** 11A menu e Zerados ([#59](https://github.com/SonRih/biblioteca-dos-guardioes/pull/59)), 11B sessões com pausa ([#60](https://github.com/SonRih/biblioteca-dos-guardioes/pull/60)), 11C tempo real e "onde está meu jogo" ([#61](https://github.com/SonRih/biblioteca-dos-guardioes/pull/61)). ADR-060. Relatório: `docs/relatorios/FASE-11.md`. **Pendência:** `db push` da migration `20261105090000` (dono).
+
 **Ideia futura (fora da Fase 11):** agrupar coleções por franquia automaticamente a partir do IGDB. Hoje as coleções são listas manuais.
 
 ## Fase 12 — Importação e integrações
