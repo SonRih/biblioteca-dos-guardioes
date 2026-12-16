@@ -588,9 +588,13 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `user_game_id` | uuid NOT NULL | → `user_games` **CASCADE**; jogo na lixeira descarta a sessão (trigger) |
 | `platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `started_at` | timestamptz NOT NULL | `now()` do servidor |
+| `state` | text NOT NULL default `RUNNING` | `RUNNING` \| `PAUSED` (ADR-060) |
+| `accumulated_seconds` | integer NOT NULL default 0 | segundos jogados nos trechos já fechados (ADR-060) |
+| `resumed_at` | timestamptz NOT NULL | início do trecho atual (ADR-060) |
+| `paused_at` | timestamptz NULL | só em `PAUSED` (CHECK) |
 | `created_at` | timestamptz NOT NULL | |
 
-Estado efêmero, sem colunas [S]. Só o dono lê; escrita só por `start_session`, `switch_session_game`, `stop_session` (calcula a duração; < 1 min descarta; > 12 h pede confirmação ou ajuste para menos; cria a `game_session` manual; idempotente) e `cancel_session`. `current_session()` devolve a sessão com `server_now` e o número da sessão no jogo.
+Estado efêmero, sem colunas [S]. Só o dono lê; escrita só por `start_session`, `switch_session_game`, `stop_session` (calcula a duração; < 1 min descarta; > 12 h pede confirmação ou ajuste para menos; cria a `game_session` manual; idempotente) e `cancel_session`. **ADR-060:** `pause_session`/`resume_session` (idempotentes); `stop_session` soma só os trechos `RUNNING` e aceita `p_stopped_at` ("parei às", entre o último retomar e agora). `current_session()` devolve a sessão com `state`, `accumulated_seconds`, `resumed_at`, `server_now` e o número da sessão no jogo.
 
 ### `game_purchases` [S] (ADR-053)
 

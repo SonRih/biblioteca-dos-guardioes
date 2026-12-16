@@ -12,6 +12,10 @@ const currentSchema = z
     user_game_id: z.string(),
     platform_id: z.string().nullable(),
     started_at: z.string(),
+    state: z.enum(['RUNNING', 'PAUSED']),
+    accumulated_seconds: z.number(),
+    resumed_at: z.string(),
+    paused_at: z.string().nullable(),
     server_now: z.string(),
     title: z.string(),
     cover_url: z.string().nullable(),
@@ -42,6 +46,10 @@ export function createSupabaseTimerAdapter(client: AppSupabaseClient): TimerPort
         title: parsed.title,
         coverUrl: parsed.cover_url,
         startedAt: parsed.started_at,
+        state: parsed.state,
+        accumulatedSeconds: parsed.accumulated_seconds,
+        resumedAt: parsed.resumed_at,
+        pausedAt: parsed.paused_at,
         sessionNumber: parsed.session_number,
         clockOffsetMs: Date.parse(parsed.server_now) - receivedAt,
       };
@@ -66,6 +74,14 @@ export function createSupabaseTimerAdapter(client: AppSupabaseClient): TimerPort
       }
     },
 
+    async pause() {
+      await run(() => client.rpc('pause_session'));
+    },
+
+    async resume() {
+      await run(() => client.rpc('resume_session'));
+    },
+
     async switchGame(userGameId) {
       await run(() => client.rpc('switch_session_game', { p_user_game_id: userGameId }));
     },
@@ -79,6 +95,7 @@ export function createSupabaseTimerAdapter(client: AppSupabaseClient): TimerPort
           ...(options.durationSeconds != null
             ? { p_duration_seconds: options.durationSeconds }
             : {}),
+          ...(options.stoppedAt ? { p_stopped_at: options.stoppedAt } : {}),
         }),
       );
       const parsed = stopSchema.parse(data);

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
-  elapsedSeconds,
+  playedSeconds,
   type ActiveSession,
   type StopOptions,
   type StopResult,
@@ -34,11 +34,15 @@ export function useActiveSession() {
   });
 }
 
-/** Segundos do cronômetro, recalculados a cada segundo a partir do início do servidor. */
-export function useElapsed(session: ActiveSession | null | undefined): number {
+/** Segundos jogados (sem pausas), recalculados a cada segundo a partir do servidor. */
+export function usePlayed(session: ActiveSession | null | undefined): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!session) {
+      return undefined;
+    }
+    // Pausada, o relógio não corre: nada a recalcular.
+    if (session.state === 'PAUSED') {
       return undefined;
     }
     const id = setInterval(() => {
@@ -48,7 +52,7 @@ export function useElapsed(session: ActiveSession | null | undefined): number {
       clearInterval(id);
     };
   }, [session]);
-  return session ? elapsedSeconds(session, now) : 0;
+  return session ? playedSeconds(session, now) : 0;
 }
 
 /** Depois de gravar a sessão, o servidor é a verdade: biblioteca, jornada, jogo e estatísticas. */
@@ -131,8 +135,14 @@ export function useStopSession() {
         });
       }
     },
-    onError: () => {
-      toast.show({ tone: 'error', title: 'Não foi possível encerrar a sessão.' });
+    onError: (error) => {
+      toast.show({
+        tone: 'error',
+        title:
+          isLibraryFailure(error) && error.code === 'invalid_input'
+            ? 'Essa hora não vale: precisa ficar entre o último retomar e agora, com pelo menos 1 min jogado.'
+            : 'Não foi possível encerrar a sessão.',
+      });
     },
     onSettled: refresh,
   });
@@ -159,6 +169,21 @@ export function useSwitchSessionGame() {
     mutationFn: (item: LibraryItem) => timer.switchGame(item.userGameId),
     onSuccess: (_result, item) => {
       toast.show({ tone: 'success', title: `A sessão agora é de ${item.title}.` });
+    },
+    onSettled: refresh,
+  });
+}
+
+/** Pausar e retomar (ADR-060): idempotentes; não geram XP. */
+export function usePauseResume() {
+  const { timer } = useDependencies();
+  const toast = useToast();
+  const refresh = useRefreshJourney();
+  return useMutation({
+    mutationFn: (action: 'pause' | 'resume') =>
+      action === 'pause' ? timer.pause() : timer.resume(),
+    onError: () => {
+      toast.show({ tone: 'error', title: 'Não foi possível pausar ou retomar a sessão.' });
     },
     onSettled: refresh,
   });

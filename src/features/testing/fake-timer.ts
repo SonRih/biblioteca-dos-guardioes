@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import {
   SESSION_CONFIRM_SECONDS,
   SESSION_MIN_SECONDS,
+  playedSeconds,
   type ActiveSession,
 } from '../../domain/journey/active-session';
 import { LibraryFailure } from '../../domain/library/types';
@@ -16,6 +17,10 @@ export function activeSession(overrides: Partial<ActiveSession> = {}): ActiveSes
     title: 'Alan Wake',
     coverUrl: null,
     startedAt: new Date(Date.now() - 72 * 60_000).toISOString(),
+    state: 'RUNNING',
+    accumulatedSeconds: 0,
+    resumedAt: new Date(Date.now() - 72 * 60_000).toISOString(),
+    pausedAt: null,
     sessionNumber: 3,
     clockOffsetMs: 0,
     ...overrides,
@@ -39,8 +44,37 @@ export function createFakeTimer(initial: ActiveSession | null = null) {
         userGameId,
         platformId,
         startedAt: new Date().toISOString(),
+        resumedAt: new Date().toISOString(),
         sessionNumber: 1,
       });
+      return Promise.resolve();
+    }),
+    pause: vi.fn(() => {
+      if (!current) {
+        return Promise.reject(new LibraryFailure('not_found'));
+      }
+      if (current.state === 'RUNNING') {
+        current = {
+          ...current,
+          state: 'PAUSED',
+          accumulatedSeconds: playedSeconds(current, Date.now()),
+          pausedAt: new Date().toISOString(),
+        };
+      }
+      return Promise.resolve();
+    }),
+    resume: vi.fn(() => {
+      if (!current) {
+        return Promise.reject(new LibraryFailure('not_found'));
+      }
+      if (current.state === 'PAUSED') {
+        current = {
+          ...current,
+          state: 'RUNNING',
+          resumedAt: new Date().toISOString(),
+          pausedAt: null,
+        };
+      }
       return Promise.resolve();
     }),
     switchGame: vi.fn<TimerPort['switchGame']>((userGameId) => {
@@ -53,7 +87,22 @@ export function createFakeTimer(initial: ActiveSession | null = null) {
       if (current?.id !== sessionId) {
         return Promise.reject(new LibraryFailure('not_found'));
       }
-      const elapsed = Math.floor((Date.now() - Date.parse(current.startedAt)) / 1000);
+      let elapsed = playedSeconds(current, Date.now());
+      if (options.stoppedAt) {
+        const stopped = Date.parse(options.stoppedAt);
+        if (
+          current.state === 'PAUSED' ||
+          stopped < Date.parse(current.resumedAt) ||
+          stopped > Date.now()
+        ) {
+          return Promise.reject(new LibraryFailure('invalid_input'));
+        }
+        elapsed =
+          current.accumulatedSeconds + Math.floor((stopped - Date.parse(current.resumedAt)) / 1000);
+        if (elapsed < SESSION_MIN_SECONDS) {
+          return Promise.reject(new LibraryFailure('invalid_input'));
+        }
+      }
       if (elapsed < SESSION_MIN_SECONDS) {
         current = null;
         return Promise.resolve({ status: 'TOO_SHORT', sessionId, durationSeconds: elapsed });

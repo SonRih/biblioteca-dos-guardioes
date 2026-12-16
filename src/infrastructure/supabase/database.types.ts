@@ -32,27 +32,39 @@ export type Database = {
       };
       active_sessions: {
         Row: {
+          accumulated_seconds: number;
           created_at: string;
           id: string;
+          paused_at: string | null;
           platform_id: string | null;
+          resumed_at: string;
           started_at: string;
+          state: string;
           user_game_id: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          accumulated_seconds?: number;
           created_at?: string;
           id: string;
+          paused_at?: string | null;
           platform_id?: string | null;
+          resumed_at?: string;
           started_at?: string;
+          state?: string;
           user_game_id: string;
           user_id: string;
         };
         Update: {
+          accumulated_seconds?: number;
           created_at?: string;
           id?: string;
+          paused_at?: string | null;
           platform_id?: string | null;
+          resumed_at?: string;
           started_at?: string;
+          state?: string;
           user_game_id?: string;
           user_id?: string;
         };
@@ -3168,6 +3180,27 @@ export type Database = {
         }[];
       };
       my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
+      pause_session: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          accumulated_seconds: number;
+          created_at: string;
+          id: string;
+          paused_at: string | null;
+          platform_id: string | null;
+          resumed_at: string;
+          started_at: string;
+          state: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'active_sessions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       playtime_breakdown: {
         Args: { p_user_game_ids: string[] };
         Returns: {
@@ -3207,6 +3240,27 @@ export type Database = {
         Returns: Database['public']['Enums']['participant_status'];
       };
       restore_trash: { Args: { p_batch_id: string }; Returns: number };
+      resume_session: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          accumulated_seconds: number;
+          created_at: string;
+          id: string;
+          paused_at: string | null;
+          platform_id: string | null;
+          resumed_at: string;
+          started_at: string;
+          state: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'active_sessions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       revert_merge: {
         Args: { p_merge_id: string };
         Returns: {
@@ -3372,10 +3426,14 @@ export type Database = {
       start_session: {
         Args: { p_platform_id?: string; p_session_id: string; p_user_game_id: string };
         Returns: {
+          accumulated_seconds: number;
           created_at: string;
           id: string;
+          paused_at: string | null;
           platform_id: string | null;
+          resumed_at: string;
           started_at: string;
+          state: string;
           user_game_id: string;
           user_id: string;
         };
@@ -3476,16 +3534,21 @@ export type Database = {
           p_duration_seconds?: number;
           p_note?: string;
           p_session_id: string;
+          p_stopped_at?: string;
         };
         Returns: Json;
       };
       switch_session_game: {
         Args: { p_user_game_id: string };
         Returns: {
+          accumulated_seconds: number;
           created_at: string;
           id: string;
+          paused_at: string | null;
           platform_id: string | null;
+          resumed_at: string;
           started_at: string;
+          state: string;
           user_game_id: string;
           user_id: string;
         };
