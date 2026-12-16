@@ -46,8 +46,15 @@ export function ConnectionIndicator() {
           (tone === 'warn' || tone === 'alert') && 'bg-accent',
         )}
       />
-      <span className="hidden sm:inline">{text}</span>
-      <span className="sr-only sm:hidden">{text}</span>
+      {/* No celular, só o que pede atenção aparece por extenso; o resto é um ponto (texto para leitores de tela). */}
+      <span
+        className={cn(
+          'max-w-[11rem] truncate sm:max-w-none',
+          (tone === 'ok' || tone === 'busy') && 'sr-only sm:not-sr-only',
+        )}
+      >
+        {text}
+      </span>
     </Link>
   );
 }

@@ -18,6 +18,7 @@ import { CapturesTab } from '../journey/components/CapturesTab';
 import { CompletionsTab } from '../journey/components/CompletionsTab';
 import { JourneyTab } from '../journey/components/JourneyTab';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
+import { GameConflicts } from '../sync/ConflictNotice';
 import { StartSessionButton } from '../timer/components';
 import { useJourney } from '../journey/use-journey';
 import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
@@ -276,6 +277,7 @@ export function GamePage() {
       <Link to="/biblioteca" className="text-sm text-accent hover:underline">
         ← Biblioteca
       </Link>
+      <GameConflicts userGameId={item.userGameId} />
       <GameHeader item={item} />
       <Tabs
         active={tab}

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import type { SyncSnapshot } from '../../domain/sync/types';
+import type { OutboxItem, SyncSnapshot } from '../../domain/sync/types';
 import { useDependencies } from '../core/dependencies-context';
 
 /** Estado da sincronização (conexão, fila, última sincronização), sempre atual. */
@@ -35,4 +35,27 @@ export function useRefreshOnSyncData(): void {
 /** "3 alterações" / "1 alteração". */
 export function changesLabel(count: number): string {
   return `${String(count)} ${count === 1 ? 'alteração' : 'alterações'}`;
+}
+
+/** Itens da fila (pendentes, falhas e conflitos), relidos quando algo muda. */
+export function useOutboxItems(): OutboxItem[] {
+  const { sync } = useDependencies();
+  const [items, setItems] = useState<OutboxItem[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      void sync.listItems().then((next) => {
+        if (alive) setItems(next);
+      });
+    };
+    load();
+    const stopSnapshot = sync.subscribe(load);
+    const stopData = sync.subscribeData(load);
+    return () => {
+      alive = false;
+      stopSnapshot();
+      stopData();
+    };
+  }, [sync]);
+  return items;
 }
