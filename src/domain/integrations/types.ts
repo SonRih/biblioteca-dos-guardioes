@@ -161,3 +161,28 @@ export interface CompletionRowResult {
   gameTitle: string | null;
   inLibrary: boolean;
 }
+
+export type SteamErrorCode =
+  | 'invalid_profile'
+  | 'profile_not_found'
+  | 'profile_private'
+  | 'unavailable'
+  | 'rate_limited'
+  | 'not_configured'
+  | 'not_connected';
+
+/** Resultado da conexão/sincronização com a Steam: falhas esperadas não são exceções. */
+export type SteamOutcome =
+  { status: 'ok'; games: number } | { status: 'error'; code: SteamErrorCode };
+
+export const STEAM_ERROR_MESSAGES: Record<SteamErrorCode, string> = {
+  invalid_profile:
+    'Não reconheci esse perfil. Use o SteamID64 (17 números), o link do seu perfil ou o seu nome personalizado.',
+  profile_not_found: 'Não encontrei esse perfil na Steam. Confira o link ou o nome.',
+  profile_private:
+    'Não consegui ver seus jogos. Na Steam, abra Perfil → Editar perfil → Configurações de privacidade e deixe os "Detalhes de jogos" como Público. Depois, sincronize de novo (pode voltar a privado em seguida).',
+  unavailable: 'A Steam não respondeu agora. Nada foi alterado; tente de novo em alguns minutos.',
+  rate_limited: 'Muitas leituras seguidas. Espere alguns minutos e tente de novo.',
+  not_configured: 'A Steam ainda não está configurada neste ambiente.',
+  not_connected: 'Conecte o seu perfil da Steam primeiro.',
+};

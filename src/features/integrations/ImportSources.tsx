@@ -10,6 +10,7 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { useIntegrationActions } from './integration-queries';
+import { SteamConnect } from './SteamConnect';
 import { ZeradosImport } from './ZeradosImport';
 
 /** Passo a passo oficial do Playnite (script do próprio Playnite; doc 08, ADR-062). */
@@ -155,6 +156,7 @@ function PlayniteImport() {
 export function ImportSources() {
   return (
     <div className="flex flex-col gap-4">
+      <SteamConnect />
       <PlayniteImport />
       <ZeradosImport />
     </div>

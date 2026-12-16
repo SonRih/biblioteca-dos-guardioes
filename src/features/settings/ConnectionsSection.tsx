@@ -5,6 +5,19 @@ import { useConnectionsHealth } from '../library/catalog-queries';
 import { IgdbAttribution } from '../library/components/ExternalResults';
 import { SettingsSection } from './SettingsSection';
 
+const SOURCE_NAMES: Record<string, string> = {
+  IGDB: 'IGDB (catálogo de jogos)',
+  STEAM: 'Steam (biblioteca e tempo de jogo)',
+};
+
+const STEAM_STATUS: Record<ConnectionStatus, string> = {
+  available: 'Pronta: você pode conectar o seu perfil e sincronizar a biblioteca.',
+  unconfigured:
+    'A Steam ainda não está configurada neste ambiente. A importação pelo Playnite e por planilha continua funcionando.',
+  unstable:
+    'A Steam falhou há pouco. Seus jogos já importados continuam aqui; tente sincronizar de novo mais tarde.',
+};
+
 const STATUS: Record<ConnectionStatus, { label: string; tone: string; description: string }> = {
   available: {
     label: 'Funcionando',
@@ -50,10 +63,14 @@ export function ConnectionsSection() {
             return (
               <li key={connection.source} className="flex flex-col gap-1">
                 <p className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-medium">IGDB (catálogo de jogos)</span>
+                  <span className="font-medium">{SOURCE_NAMES[connection.source]}</span>
                   <span className={cn('text-sm', status.tone)}>{status.label}</span>
                 </p>
-                <p className="text-sm text-muted">{status.description}</p>
+                <p className="text-sm text-muted">
+                  {connection.source === 'STEAM'
+                    ? STEAM_STATUS[connection.status]
+                    : status.description}
+                </p>
               </li>
             );
           })}

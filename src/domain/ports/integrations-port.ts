@@ -13,6 +13,7 @@ import type {
   ReviewEntry,
   ReviewFilter,
   StagedEntry,
+  SteamOutcome,
   UndoResult,
 } from '../integrations/types';
 
@@ -46,6 +47,10 @@ export interface IntegrationsPort {
   resolveSuggestion(suggestionId: string, accept: boolean): Promise<void>;
   lastRun(): Promise<LastRun | null>;
   undoLast(): Promise<UndoResult>;
+  /** Conecta pelo SteamID64, link do perfil ou nome personalizado e lê a biblioteca (Edge Function). */
+  steamConnect(profile: string): Promise<SteamOutcome>;
+  /** Relê a biblioteca da conta Steam já conectada. */
+  steamSync(): Promise<SteamOutcome>;
   /** Prévia da planilha de zerados: não grava nada. */
   previewCompletions(rows: CompletionImportRow[]): Promise<CompletionRowResult[]>;
   /** Confirma (origin IMPORT, sem XP); `runId` agrupa os lotes para desfazer de uma vez. */

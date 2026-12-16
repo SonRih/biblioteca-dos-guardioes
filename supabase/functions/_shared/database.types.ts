@@ -3172,6 +3172,10 @@ export type Database = {
           game_id: string;
         }[];
       };
+      catalog_link_external_refs: {
+        Args: { p_pairs: Json; p_source: Database['public']['Enums']['external_source'] };
+        Returns: number;
+      };
       catalog_lookup: {
         Args: {
           p_external_ids: string[];

@@ -104,9 +104,19 @@ export function PrivacyPage() {
           infraestrutura.
         </li>
       </ul>
+      <h2>Dados importados (Steam, Playnite, planilhas)</h2>
+      <p>
+        Só importamos o que você pede. Da Steam lemos, pela API oficial, a lista de jogos da conta
+        que você informa, com o tempo de jogo e a última vez jogada; não pedimos a sua senha da
+        Steam. Do Playnite e das planilhas, lemos o arquivo no seu navegador e guardamos só os dados
+        dos jogos. Esses dados ficam privados, no mesmo provedor da sua conta, e você pode apagar a
+        conexão e os dados ainda não importados em Configurações. Jogos que você aceitou entrar na
+        biblioteca seguem as regras da sua jornada (exportação, lixeira e exclusão da conta).
+      </p>
       <h2>Provedores</h2>
       <p>
-        Usamos Supabase (banco de dados, autenticação e arquivos) e Vercel (hospedagem do site). Se
+        Usamos Supabase (banco de dados, autenticação e arquivos), Vercel (hospedagem do site), IGDB
+        (informações de jogos) e a Steam Web API (somente quando você conecta a sua conta Steam). Se
         você entrar com Google, recebemos dele apenas seu e-mail e a confirmação de identidade.
       </p>
       <h2>Contato</h2>

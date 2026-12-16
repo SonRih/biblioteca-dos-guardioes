@@ -38,6 +38,13 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 30_000,
     },
+    // Steam simulada (ADR-064), como o IGDB: sem chave nem rede reais.
+    {
+      command: 'node supabase/functions/tests/fake-steam.ts',
+      url: 'http://127.0.0.1:54398/health',
+      reuseExistingServer: true,
+      timeout: 30_000,
+    },
     {
       command: 'pnpm build && pnpm preview',
       url: 'http://127.0.0.1:3000',

@@ -118,6 +118,29 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         send(200, id ? fixture(`game-${id}`) : '[]');
         return;
       }
+      if (request.method === 'POST' && request.url === '/v4/external_games') {
+        if (
+          !request.headers['client-id'] ||
+          request.headers.authorization !== `Bearer ${FAKE_IGDB_TOKEN}`
+        ) {
+          send(401, '{"message":"Authorization Failure"}');
+          return;
+        }
+        // appid da Steam → id do IGDB (fixtures/igdb/external-games.json).
+        const map = JSON.parse(
+          fixture('external-games') === '[]' ? '{}' : fixture('external-games'),
+        ) as Record<string, number>;
+        const uids = [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '');
+        send(
+          200,
+          JSON.stringify(
+            uids.flatMap((uid) =>
+              map[uid] === undefined ? [] : [{ id: Number(uid), uid, game: map[uid] }],
+            ),
+          ),
+        );
+        return;
+      }
       send(404, '{"message":"not found"}');
     });
   });

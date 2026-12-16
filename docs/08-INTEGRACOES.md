@@ -88,6 +88,18 @@ Em **Importar e conectar → Planilha de zerados**: escolha o CSV (vírgula, pon
 - Conclusões entram com `origin = IMPORT`, tipo principal, visíveis só como o jogo (privado, para jogos novos); **sem XP, sem feed, sem medalhas**. Jogo que você já tinha mantém o status.
 - Reimportar a mesma planilha não duplica. Limites: 2 MB e 5 000 linhas; lotes de 200 (servidor: 500). **Desfazer a última importação** leva os jogos e conclusões criados, se você não mexeu neles.
 
+### Steam (ADR-064)
+
+Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o nome personalizado. Não há login com senha da Steam. A Edge Function `steam-sync` (JWT obrigatório) usa a **Steam Web API oficial** com a chave `STEAM_WEB_API_KEY`, que existe só nos secrets das funções.
+
+- **Perfil público:** a Steam só devolve os jogos se os "Detalhes de jogos" do perfil estiverem públicos. Se estiverem privados, a tela explica o caminho (Perfil → Editar perfil → Configurações de privacidade). Pode voltar a privado depois de sincronizar.
+- **O que é lido:** `ResolveVanityURL` (nome → SteamID64) e `GetOwnedGames` (com nome e jogos gratuitos jogados): appid, nome, minutos jogados e última vez jogada. O tempo vira o snapshot `STEAM` (um por jogo e por dia).
+- **Matching:** o appid é consultado em `external_games` do IGDB (fonte Steam) e ligado, por referência exata, a jogos que **já estão no catálogo**; o resto fica como sugestão ou "sem par". Nada é criado em massa. Sem IGDB, a revisão continua funcionando.
+- **Revisão:** a mesma da 12B (status escolhido, desfazer, sugestões). A Steam nunca altera status, conclusões, notas ou XP.
+- **Limites e backoff:** 6 leituras por usuário a cada 10 minutos; uma nova tentativa em 429/5xx com espera curta; depois erro claro. Saúde das conexões mostra Steam *Funcionando*, *Sem credencial* ou *Instável*.
+- **Sincronização diária automática:** fica para depois (a leitura é a pedido do dono, "Sincronizar agora"; o termo da Steam exige que os dados sejam lidos "a pedido do usuário").
+- **Termos da Steam Web API** (lidos em 2026-12-16; a página diz "última atualização julho de 2010", confirmar no formulário da chave): limite de 100 000 chamadas por dia para a chave; a chave é pessoal, confidencial e não pode ser compartilhada nem ir ao cliente; os dados são para uso pessoal do usuário final, lidos a pedido dele; é preciso informar o usuário sobre o que se guarda (política de privacidade atualizada) e tratar os dados conforme ela; não sugerir afiliação com a Valve (a tela diz que não há); sem exigência de atribuição visual no texto dos termos, e o documento de "Network Branding Requirements" que ele cita não estava na página. Descadastrar: "Desconectar" apaga as credenciais (a Steam não tem credencial) e, marcando a opção, os jogos ainda não importados.
+
 ## Futuras fontes
 
 | Fonte | Pode fornecer |
