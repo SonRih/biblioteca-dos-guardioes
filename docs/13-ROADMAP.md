@@ -204,6 +204,10 @@ Importar a biblioteca do **Playnite** (posse por loja, tempo por fonte, sem dupl
 **Fora desta fase (registrado):** sincronização diária automática da Steam; importar do IGDB em lote jogos que ainda não estão no catálogo.
 
 
+## Fase 12.1 — Importação que liga os jogos de verdade
+
+Trazer do IGDB, em lote e a pedido do dono, os jogos sem par da importação (appid da Steam = vínculo exato; título + ano = sugestão lado a lado; aceite em lote de alta confiança) e corrigir textos desatualizados sobre integrações. Prompt: `docs/PROMPT-FASE-12.1.md`.
+
 ## Fase 13 — Valor da biblioteca
 
 Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
