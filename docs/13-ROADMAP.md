@@ -175,11 +175,19 @@ Dexie, fila de mutações, retry, conflitos por entidade (doc 09). Prompt: `docs
 
 **Concluída em 2026-12-16:** 10A fundação ([#53](https://github.com/SonRih/biblioteca-dos-guardioes/pull/53)), 10B jornada offline ([#54](https://github.com/SonRih/biblioteca-dos-guardioes/pull/54)), 10C capturas e listas ([#55](https://github.com/SonRih/biblioteca-dos-guardioes/pull/55)), 10D experiência (`feat/offline-experiencia`). ADR-058 e ADR-059. Relatório: `docs/relatorios/FASE-10.md`. **Pendências:** `db push` da migration `20261104090000` (dono); aviso explícito quando a visibilidade é ajustada pelo servidor; medir o espaço usado por capturas na fila em aparelhos com pouco armazenamento.
 
-## Fase 11 — Integrações
+## Fase 11 — Uso diário
 
-Steam → GOG/Epic/Playnite (o IGDB entrou na Fase 4.5). Staging, sugestões, saúde das conexões de cada fonte (a tela já existe). Pesquisa de fonte de preços (SteamDB, IsThereAnyDeal) e `price_observations`. Tempo para zerar do IGDB (`game_time_to_beats`) comparado ao tempo do usuário; promoções e jogos grátis só por fonte oficial (doc 20).
+Direção do doc 17 §0. Menu enxuto sem remover nada, "Hall da Fama" vira **Zerados**, sessões com pausar/retomar e correção de "esqueci o jogo aberto", tempo real × tempo do save, "tenho esse jogo?" e aviso de jogo repetido. Prompt: `docs/PROMPT-FASE-11.md`.
 
-## Fase 12 — Mobile
+## Fase 12 — Importação e integrações
+
+Importar a biblioteca do **Playnite** (posse por loja, tempo por fonte, sem duplicar jogos) e sincronizar a **Steam** pela Steam Web API oficial (jogos e horas). GOG e Epic entram pelo Playnite enquanto não houver API oficial. Integrações sugerem; nunca mudam status nem geram XP. Staging, sugestões e saúde das conexões (a tela já existe).
+
+## Fase 13 — Valor da biblioteca
+
+Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
+
+## Fase 14 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
 
@@ -199,6 +207,6 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | ~~Biblioteca de gráficos~~ | **decidido (Fase 6):** SVG próprio (ADR-044) |
 | ~~Curva de níveis, valores de XP e limiares de medalhas~~ | **decidido (Fase 8):** ADR-050, ADR-051 e ADR-054 |
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
-| Fonte de preços | Fase 11 |
-| Tecnologia mobile | Fase 12 |
-| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; precisam de revisão jurídica e de um canal de contato | antes de abrir para outros usuários |
+| Fonte de preços | Fase 13 |
+| Tecnologia mobile | Fase 14 |
+| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; viram texto simples de projeto pessoal (idade mínima 16 anos, responsável Richard Souza, e-mail de contato próprio que o dono vai criar); revisão jurídica só se abrir ao público | quando o dono criar o e-mail de contato |
