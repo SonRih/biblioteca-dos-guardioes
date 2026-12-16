@@ -3,6 +3,20 @@
 > Registradas em 08/10/2026, após análise do histórico (doc 15) e da referência Gamer Clube (doc 16).
 > Estas diretrizes complementam os docs 00–14. Onde detalharem algo, valem como direção aprovada; a implementação ainda passa pelas decisões D1–D20 e ADRs.
 
+## 0. Atualização de 16/12/2026 — uso pessoal primeiro
+
+O dono revisou a direção: a Biblioteca é, antes de tudo, **a ferramenta dele**, que ele usa todo dia. Amigos podem usar, mas o produto não é pensado para o público em geral. Nada do que já existe é removido nem desligado; o que muda é a prioridade e o destaque.
+
+O que importa no dia a dia, em ordem:
+
+1. **Tempo real de jogo.** Ele costuma deixar o jogo aberto e sair; o tempo do save não é o tempo jogado. Sessões precisam de iniciar, **pausar, retomar** e encerrar com rapidez, e de um jeito fácil de corrigir quando esqueceu o jogo aberto.
+2. **Onde está cada jogo.** Saber em que loja/plataforma ele tem cada jogo (Steam, Epic, GOG…), para jogar pela certa e **não comprar repetido**.
+3. **Zerados.** A lista de jogos zerados (a planilha original) bem cuidada. Na interface, "Hall da Fama" passa a se chamar **Zerados**.
+4. **Integrações para não digitar tudo:** importar a biblioteca do **Playnite** (que já junta Steam, Epic, GOG e outras) e sincronizar a **Steam** pela API oficial.
+5. **Valor da biblioteca:** um painel discreto por plataforma — jogos, zerados, horas, quanto custou, quanto vale hoje e custo por hora ("valeu a pena?"), no espírito da calculadora do SteamDB, usando só fontes com API e termos que permitam.
+
+Gamificação (XP, medalhas), amigos e feed continuam existindo e funcionando, como complemento — sem disputar espaço com os itens acima. Termos de uso e política de privacidade seguem em versão simples de projeto pessoal; revisão jurídica só se um dia abrir para o público.
+
 ## 1. Foco do produto
 
 Ordem de importância:
