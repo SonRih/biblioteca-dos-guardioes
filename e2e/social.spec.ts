@@ -140,6 +140,8 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
       .getByRole('button', { name: `Registrar minha própria conclusão de ${title}` })
       .click();
     const dialog = pageB.getByRole('dialog', { name: 'Registrar conclusão' });
+    // O aviso anterior pode cobrir o botão em telas pequenas: espera sumir.
+    await expect(pageB.getByText('Participação confirmada.')).toBeHidden({ timeout: 15_000 });
     await dialog.getByRole('button', { name: 'Registrar conclusão' }).click();
     await expect(pageB.getByText('Conclusão salva.')).toBeVisible();
 
@@ -174,6 +176,11 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
 
     // A vê o contador de novidades e o comentário no próprio card.
     await pageA.goto('/');
+    const more = pageA
+      .getByRole('navigation', { name: 'Áreas' })
+      .getByRole('button', { name: /^Mais/ });
+    await expect(more).toContainText('pendências');
+    await more.click();
     await expect(pageA.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
     await capture(pageA, testInfo, 'social-inicio-unificado');
     await pageA.goto('/feed');
