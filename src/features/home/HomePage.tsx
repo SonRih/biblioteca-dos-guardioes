@@ -63,7 +63,7 @@ function MainMission({ item }: { item: LibraryItem }) {
             )}
           </dl>
           <div className="mt-3">
-            <SessionActions item={item} />
+            <SessionActions item={item} placement="mission" />
           </div>
         </div>
       </div>

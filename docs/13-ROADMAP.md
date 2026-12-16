@@ -181,6 +181,8 @@ Direção do doc 17 §0. Menu enxuto sem remover nada, "Hall da Fama" vira **Zer
 
 **Concluída em 2026-12-16:** 11A menu e Zerados ([#59](https://github.com/SonRih/biblioteca-dos-guardioes/pull/59)), 11B sessões com pausa ([#60](https://github.com/SonRih/biblioteca-dos-guardioes/pull/60)), 11C tempo real e "onde está meu jogo" ([#61](https://github.com/SonRih/biblioteca-dos-guardioes/pull/61)). ADR-060. Relatório: `docs/relatorios/FASE-11.md`. **Pendência:** `db push` da migration `20261105090000` (dono).
 
+**Melhoria futura (registrada na Fase 11.1):** aproveitar a largura em monitores grandes (ultrawide/QHD): layouts com colunas laterais na Biblioteca, nas Estatísticas e no Início. Na 11.1A só o conteúdo ganhou largura útil maior a partir de `2xl`.
+
 **Ideia futura (fora da Fase 11):** agrupar coleções por franquia automaticamente a partir do IGDB. Hoje as coleções são listas manuais.
 
 ## Fase 11.1 — Acabamento do uso diário e identidade visual

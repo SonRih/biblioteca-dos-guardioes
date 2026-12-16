@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import {
@@ -18,6 +18,7 @@ import { Input } from '../../shared/ui/Input';
 import { useMyLibrary } from '../library/use-library';
 import { useSyncSnapshot } from '../sync/use-sync';
 import { useReminderHours } from './reminder-setting';
+import { useReportSessionCardVisibility, useSessionCardVisible } from './session-card-visibility';
 import {
   useActiveSession,
   useCancelSession,
@@ -533,12 +534,15 @@ export function CurrentSessionCard() {
   const active = useActiveSession();
   const library = useMyLibrary();
   const session = active.data;
+  const ref = useRef<HTMLElement>(null);
+  useReportSessionCardVisibility(ref, Boolean(session));
   if (!session) {
     return null;
   }
   const item = library.data?.find((game) => game.userGameId === session.userGameId);
   return (
     <section
+      ref={ref}
       aria-labelledby="titulo-sessao-atual"
       className="flex flex-col gap-4 rounded-2xl border border-accent/50 bg-surface p-5 sm:flex-row sm:items-center"
     >
@@ -566,12 +570,16 @@ export function CurrentSessionCard() {
   );
 }
 
-/** Widget flutuante nas outras telas: tempo e encerrar. No Início, o cartão já mostra. */
+/**
+ * Widget flutuante em todas as telas com sessão ativa (rodando ou pausada). No Início,
+ * fica oculto só enquanto o cartão "Sessão atual" está na tela (Fase 11.1A).
+ */
 export function SessionWidget() {
   const active = useActiveSession();
   const location = useLocation();
+  const cardVisible = useSessionCardVisible();
   const session = active.data;
-  if (!session || location.pathname === '/') {
+  if (!session || (location.pathname === '/' && cardVisible)) {
     return null;
   }
   return (

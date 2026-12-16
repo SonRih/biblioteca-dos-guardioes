@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   formatClock,
@@ -387,5 +387,90 @@ describe('lembrete configurável (Fase 11B)', () => {
     await user.selectOptions(select, '6');
     expect(localStorage.getItem(`bdg.sessionReminderHours.${SESSION_A.userId}`)).toBe('6');
     localStorage.clear();
+  });
+});
+
+/** IntersectionObserver controlável: o teste decide quando o cartão entra e sai da vista. */
+function mockObserver() {
+  const callbacks: ((entries: { isIntersecting: boolean }[]) => void)[] = [];
+  class FakeObserver {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      callbacks.push(callback);
+    }
+    observe() {
+      return undefined;
+    }
+    disconnect() {
+      return undefined;
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', FakeObserver);
+  return (isIntersecting: boolean) => {
+    act(() => {
+      callbacks.forEach((callback) => {
+        callback([{ isIntersecting }]);
+      });
+    });
+  };
+}
+
+describe('widget no Início (Fase 11.1A)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('só aparece no Início quando o cartão "Sessão atual" sai da vista', async () => {
+    const setVisible = mockObserver();
+    setup('/', activeSession());
+    await screen.findByRole('region', { name: 'Sessão atual' });
+    setVisible(true);
+    expect(screen.queryByRole('complementary', { name: 'Sessão em andamento' })).toBeNull();
+    setVisible(false);
+    const widget = await screen.findByRole('complementary', { name: 'Sessão em andamento' });
+    expect(within(widget).getByRole('button', { name: /^Pausar sessão de/ })).toBeVisible();
+    setVisible(true);
+    await waitFor(() => {
+      expect(screen.queryByRole('complementary', { name: 'Sessão em andamento' })).toBeNull();
+    });
+  });
+
+  it('pausada também aparece fora da vista', async () => {
+    const setVisible = mockObserver();
+    setup('/', activeSession({ state: 'PAUSED', accumulatedSeconds: 600 }));
+    await screen.findByRole('region', { name: 'Sessão atual' });
+    setVisible(false);
+    const widget = await screen.findByRole('complementary', { name: 'Sessão em andamento' });
+    expect(within(widget).getByText('Pausada')).toBeVisible();
+  });
+});
+
+describe('Início sem repetição (Fase 11.1A)', () => {
+  it('o jogo principal em sessão troca os botões por "Sessão em andamento acima"', async () => {
+    const main = libraryItem({
+      userGameId: 'ug-alan',
+      title: 'Alan Wake',
+      status: 'PLAYING',
+      featuredSlot: 1,
+    });
+    setup('/', activeSession(), [main, DIV2]);
+    const mission = await screen.findByRole('article', { name: 'Jogo principal: Alan Wake' });
+    expect(within(mission).getByText('Sessão em andamento acima')).toBeVisible();
+    expect(within(mission).queryByRole('button')).toBeNull();
+    // Controles num lugar só: o cartão "Sessão atual".
+    expect(screen.getAllByRole('button', { name: 'Encerrar sessão de Alan Wake' })).toHaveLength(1);
+  });
+
+  it('em "Continuar jogando", o jogo da sessão ganha só o selo "Em sessão"', async () => {
+    const main = libraryItem({
+      userGameId: 'ug-main',
+      title: 'Hades',
+      status: 'PLAYING',
+      featuredSlot: 1,
+    });
+    const alan = libraryItem({ userGameId: 'ug-alan', title: 'Alan Wake', status: 'PLAYING' });
+    setup('/', activeSession(), [main, alan]);
+    const strip = await screen.findByRole('region', { name: 'Continuar jogando' });
+    expect(within(strip).getByText('Em sessão')).toBeVisible();
+    expect(within(strip).queryByRole('button', { name: /sessão de Alan Wake/ })).toBeNull();
   });
 });
