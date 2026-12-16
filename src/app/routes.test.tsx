@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { renderApp } from './test-utils';
@@ -113,5 +113,37 @@ describe('guard de rota', () => {
     renderApp('/nao-existe', createFakeDependencies(auth));
 
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument();
+  });
+
+  it('a partir de lg mostra os dez itens em linha, sem o "Mais" (11.1A)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      const { auth } = createFakeAuth(SESSION_A);
+      renderApp('/biblioteca', createFakeDependencies(auth));
+      const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+      const labels = within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+      expect(labels).toEqual([
+        'Início',
+        'Biblioteca',
+        'Zerados',
+        'Estatísticas',
+        'Wishlist',
+        'Coleções',
+        'Amigos',
+        'Feed',
+        'Perfil',
+        'Configurações',
+      ]);
+      expect(within(nav).queryByRole('button', { name: /^Mais/ })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

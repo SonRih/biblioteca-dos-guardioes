@@ -556,10 +556,13 @@ test('prints da Fase 11 (uso diário com o demo)', async ({ page }, testInfo) =>
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
 
   // 1. Menu enxuto e o "Mais" aberto.
-  await page.getByRole('button', { name: /^Mais/ }).click();
-  await expect(page.locator('#menu-mais')).toBeVisible();
-  await shot(page, project, '110-menu-mais');
-  await page.keyboard.press('Escape');
+  const more = page.getByRole('button', { name: /^Mais/ });
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await more.click();
+    await expect(page.locator('#menu-mais')).toBeVisible();
+    await shot(page, project, '110-menu-mais');
+    await page.keyboard.press('Escape');
+  }
 
   // 2. Zerados.
   await page.goto('/zerados');

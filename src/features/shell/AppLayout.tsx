@@ -15,6 +15,7 @@ import { UpdateBanner } from '../sync/UpdateBanner';
 import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
 import { SessionReminder, SessionWidget } from '../timer/components';
 import { MAIN_AREAS, MORE_AREAS } from './navigation';
+import { useWideMenu } from './use-wide-menu';
 import { Logo } from '../../shared/ui/Logo';
 
 /** Contador discreto (sem tempo real, ADR-056/057). */
@@ -172,6 +173,7 @@ export function AppLayout() {
   useOfflineSavedToast();
 
   const profile = account.data?.profile;
+  const wide = useWideMenu();
 
   return (
     <div className="min-h-dvh">
@@ -184,7 +186,7 @@ export function AppLayout() {
       <UpdateBanner />
       {signOut.dialog}
       <header className="border-b border-border bg-surface/80">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Link to="/" aria-label="Início">
             <Logo />
           </Link>
@@ -217,7 +219,7 @@ export function AppLayout() {
             </Button>
           </div>
         </div>
-        <nav aria-label="Áreas" className="mx-auto max-w-6xl px-2">
+        <nav aria-label="Áreas" className="mx-auto max-w-6xl 2xl:max-w-7xl px-2">
           <ul className="flex flex-wrap gap-1 pb-2">
             {MAIN_AREAS.map((area) => (
               <li key={area.path}>
@@ -226,13 +228,28 @@ export function AppLayout() {
                 </NavLink>
               </li>
             ))}
-            <li className="ml-auto">
-              <MoreMenu />
-            </li>
+            {wide ? (
+              MORE_AREAS.map((area, index) => (
+                <li
+                  key={area.path}
+                  className={cn(index === 0 && 'ml-2 border-l border-border pl-3')}
+                >
+                  <NavLink to={area.path} className={NAV_LINK_CLASS}>
+                    {area.label}
+                    {area.path === '/amigos' && <PendingBadge />}
+                    {area.path === '/feed' && <FeedBadge />}
+                  </NavLink>
+                </li>
+              ))
+            ) : (
+              <li className="ml-auto">
+                <MoreMenu />
+              </li>
+            )}
           </ul>
         </nav>
       </header>
-      <main id="conteudo" className="mx-auto max-w-6xl px-4 py-8">
+      <main id="conteudo" className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-8">
         <Outlet />
       </main>
       <SessionReminder />

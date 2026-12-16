@@ -49,7 +49,7 @@ export function ContinuePlaying() {
                   : 'Ainda sem sessão'}
                 {item.playtimeSeconds > 0 && ` · ${formatDuration(item.playtimeSeconds)}`}
               </p>
-              <SessionActions item={item} size="sm" />
+              <SessionActions item={item} size="sm" placement="strip" />
             </li>
           ))}
         </ul>

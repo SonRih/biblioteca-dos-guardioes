@@ -179,8 +179,11 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
     const more = pageA
       .getByRole('navigation', { name: 'Áreas' })
       .getByRole('button', { name: /^Mais/ });
-    await expect(more).toContainText('pendências');
-    await more.click();
+    // Largo (lg+): os itens ficam em linha, com os contadores; estreito: dentro do "Mais".
+    if ((pageA.viewportSize()?.width ?? 0) < 1024) {
+      await expect(more).toContainText('pendências');
+      await more.click();
+    }
     await expect(pageA.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
     await capture(pageA, testInfo, 'social-inicio-unificado');
     await pageA.goto('/feed');
