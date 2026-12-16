@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -35,13 +35,27 @@ describe('guard de rota', () => {
       await screen.findByRole('heading', { level: 1, name: 'Biblioteca' }),
     ).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Áreas' });
-    for (const label of ['Início', 'Biblioteca', 'Estatísticas', 'Perfil', 'Configurações']) {
+    for (const label of ['Início', 'Biblioteca', 'Zerados', 'Estatísticas', 'Wishlist', 'Mais']) {
       expect(nav).toHaveTextContent(label);
     }
     expect(screen.getByRole('link', { name: 'Biblioteca' })).toHaveAttribute(
       'aria-current',
       'page',
     );
+    // O resto continua acessível pelo "Mais".
+    await userEvent.setup().click(within(nav).getByRole('button', { name: /^Mais/ }));
+    for (const label of ['Coleções', 'Amigos', 'Feed', 'Perfil', 'Configurações']) {
+      expect(within(nav).getByRole('link', { name: new RegExp(label) })).toBeVisible();
+    }
+  });
+
+  it('o link antigo /hall-da-fama leva aos Zerados', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const { router } = renderApp('/hall-da-fama?ordem=nota', createFakeDependencies(auth));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/zerados');
+    });
+    expect(router.state.location.search).toBe('?ordem=nota');
   });
 
   it('depois de entrar, segue para o destino guardado', async () => {

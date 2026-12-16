@@ -151,7 +151,7 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
 
   await test.step('no Hall público de A, B aparece como amigo que confirmou (9.1B)', async () => {
     await pageB.goto(`/u/${a.username}`);
-    const hall = pageB.getByRole('region', { name: /^Hall da Fama/ });
+    const hall = pageB.getByRole('region', { name: /^Zerados/ });
     await hall.getByRole('button', { name: 'Conclusões' }).click();
     const link = hall.getByRole('link', { name: `${nameB} (@${b.username})` });
     await expect(link).toBeVisible();

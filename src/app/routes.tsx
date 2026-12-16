@@ -10,6 +10,7 @@ import { SignUpPage } from '../features/auth/pages/SignUpPage';
 import { ACCOUNT_DELETED_PATH } from '../features/data/DeleteAccountSection';
 import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
 import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
+import { LegacyHallRedirect } from '../features/shell/LegacyHallRedirect';
 import { AppLayout } from '../features/shell/AppLayout';
 import { APP_AREAS } from '../features/shell/navigation';
 import { PlaceholderPage } from '../features/shell/PlaceholderPage';
@@ -51,7 +52,7 @@ const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
     () => import('../features/wishlist/WishlistPage'),
     (module) => module.WishlistPage,
   ),
-  '/hall-da-fama': page(
+  '/zerados': page(
     () => import('../features/hall/HallOfFamePage'),
     (module) => module.HallOfFamePage,
   ),
@@ -177,7 +178,15 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/hall-da-fama',
+                element: <LegacyHallRedirect />,
+              },
+              {
                 path: '/hall-da-fama/:userGameId',
+                element: <LegacyHallRedirect />,
+              },
+              {
+                path: '/zerados/:userGameId',
                 lazy: page(
                   () => import('../features/hall/HallGamePage'),
                   (module) => module.HallGamePage,

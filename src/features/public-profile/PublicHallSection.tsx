@@ -15,7 +15,7 @@ import { ShowAllButton } from './ShowAllButton';
 const SHOWN = 12;
 
 /**
- * Hall da Fama no perfil público (Fase 7C): os jogos com conclusões que a RLS
+ * Zerados no perfil público (Fase 7C): os jogos com conclusões que a RLS
  * libera para quem olha (conclusão ∧ jogo ∧ biblioteca). Conta só as
  * conclusões visíveis; nada visível, nada aparece.
  */
@@ -41,7 +41,7 @@ export function PublicHallSection({ userId, viewer }: { userId: string; viewer: 
   return (
     <section aria-labelledby="titulo-hall-publico" className="flex flex-col gap-4">
       <h2 id="titulo-hall-publico" className="font-display text-2xl">
-        Hall da Fama
+        Zerados
         <span className="ml-2 text-base text-muted">
           {cards.length === 1 ? '1 jogo zerado' : `${String(cards.length)} jogos zerados`}
         </span>

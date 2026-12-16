@@ -30,7 +30,7 @@ export interface FakeJourneyEffects {
     userGameId: string,
     newStatus: { status: UserGameStatus; holdReason: HoldReason | null } | undefined,
   ) => void;
-  /** Título, capa e nota do jogo para o Hall da Fama (ligue ao fake da biblioteca). */
+  /** Título, capa e nota do jogo para o Zerados (ligue ao fake da biblioteca). */
   gameInfo?: (
     userGameId: string,
   ) => { title: string; coverUrl: string | null; rating: number | null } | undefined;

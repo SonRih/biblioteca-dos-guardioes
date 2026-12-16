@@ -456,7 +456,7 @@ export function useTrashAchievement(userGameId: string) {
 
 export const hallKey = (userId: string) => ['hall', userId] as const;
 
-/** Jogos com conclusões (Hall da Fama e "Últimos zerados" do Início). */
+/** Jogos com conclusões (Zerados e "Últimos zerados" do Início). */
 export function useHallOfFame() {
   const { journey } = useDependencies();
   const userId = useCurrentUserId();

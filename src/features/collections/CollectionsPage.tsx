@@ -63,7 +63,8 @@ export function CollectionsPage() {
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-3xl">Coleções</h1>
           <p className="text-muted">
-            Suas listas, do seu jeito. Elas só organizam: nada muda no status.
+            Listas que você monta — por exemplo, uma franquia ou jogos para jogar com a squad. Elas
+            só organizam: nada muda no status.
           </p>
         </div>
         <Button

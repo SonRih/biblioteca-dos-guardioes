@@ -226,6 +226,7 @@ describe('contador de novidades no menu', () => {
     });
     renderApp('/', createFakeDependencies(auth, {}, { social: social.social }));
     const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+    await userEvent.setup().click(await within(nav).findByRole('button', { name: /^Mais/ }));
     await waitFor(() => {
       expect(within(nav).getByRole('link', { name: /Feed/ })).toHaveTextContent(
         '3 novidades no feed',

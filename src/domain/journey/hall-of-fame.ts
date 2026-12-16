@@ -20,7 +20,7 @@ export interface HallHighlight {
   caption: string | null;
 }
 
-/** Um jogo com conclusões ativas, como o Hall da Fama lê. */
+/** Um jogo com conclusões ativas, como o Zerados lê. */
 export interface HallGame {
   userGameId: string;
   title: string;

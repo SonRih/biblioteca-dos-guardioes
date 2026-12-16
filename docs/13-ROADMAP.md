@@ -179,6 +179,8 @@ Dexie, fila de mutações, retry, conflitos por entidade (doc 09). Prompt: `docs
 
 Direção do doc 17 §0. Menu enxuto sem remover nada, "Hall da Fama" vira **Zerados**, sessões com pausar/retomar e correção de "esqueci o jogo aberto", tempo real × tempo do save, "tenho esse jogo?" e aviso de jogo repetido. Prompt: `docs/PROMPT-FASE-11.md`.
 
+**Ideia futura (fora da Fase 11):** agrupar coleções por franquia automaticamente a partir do IGDB. Hoje as coleções são listas manuais.
+
 ## Fase 12 — Importação e integrações
 
 Importar a biblioteca do **Playnite** (posse por loja, tempo por fonte, sem duplicar jogos) e sincronizar a **Steam** pela Steam Web API oficial (jogos e horas). GOG e Epic entram pelo Playnite enquanto não houver API oficial. Integrações sugerem; nunca mudam status nem geram XP. Staging, sugestões e saúde das conexões (a tela já existe).

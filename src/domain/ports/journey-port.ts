@@ -19,7 +19,7 @@ import type {
 export interface JourneyPort {
   /**
    * Jogos do usuário com conclusões ativas e uma captura de destaque cada
-   * (Hall da Fama). Só dados do próprio usuário.
+   * (Zerados). Só dados do próprio usuário.
    */
   listHallOfFame(): Promise<HallGame[]>;
 

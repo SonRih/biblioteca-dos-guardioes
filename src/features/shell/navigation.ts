@@ -4,6 +4,8 @@ export interface AppArea {
   label: string;
   /** Frase do placeholder, na linguagem pessoal do doc 03. */
   description: string;
+  /** Menu principal (cinco itens, doc 17 §0) ou menu "Mais": nada é removido, só reagrupado. */
+  group: 'main' | 'more';
 }
 
 export const APP_AREAS: AppArea[] = [
@@ -11,38 +13,54 @@ export const APP_AREAS: AppArea[] = [
     path: '/',
     label: 'Início',
     description: 'Sua crônica: a missão atual, os últimos zerados e os marcos recentes.',
+    group: 'main',
   },
   {
     path: '/biblioteca',
     label: 'Biblioteca',
     description: 'Todos os seus jogos, com status, plataformas e notas.',
+    group: 'main',
+  },
+  {
+    path: '/zerados',
+    label: 'Zerados',
+    description: 'Os jogos que você zerou, a estante da sua jornada.',
+    group: 'main',
   },
   {
     path: '/estatisticas',
     label: 'Estatísticas',
     description: 'Quanto, como e com quem você jogou, com filtros e comparativos.',
-  },
-  {
-    path: '/hall-da-fama',
-    label: 'Hall da Fama',
-    description: 'Os jogos que marcaram a sua jornada.',
-  },
-  {
-    path: '/colecoes',
-    label: 'Coleções',
-    description: 'Suas listas, do seu jeito: "No radar", "Dando uma pausa"…',
+    group: 'main',
   },
   {
     path: '/wishlist',
     label: 'Wishlist',
     description: 'Os jogos que você quer, com preços que você acompanha.',
+    group: 'main',
   },
-  { path: '/amigos', label: 'Amigos', description: 'Quem joga com você.' },
-  { path: '/feed', label: 'Feed', description: 'O que seus amigos andam jogando e concluindo.' },
-  { path: '/perfil', label: 'Perfil', description: 'Como os outros veem você.' },
+  {
+    path: '/colecoes',
+    label: 'Coleções',
+    description:
+      'Listas que você monta — por exemplo, uma franquia ou jogos para jogar com a squad.',
+    group: 'more',
+  },
+  { path: '/amigos', label: 'Amigos', description: 'Quem joga com você.', group: 'more' },
+  {
+    path: '/feed',
+    label: 'Feed',
+    description: 'O que seus amigos andam jogando e concluindo.',
+    group: 'more',
+  },
+  { path: '/perfil', label: 'Perfil', description: 'Como os outros veem você.', group: 'more' },
   {
     path: '/configuracoes',
     label: 'Configurações',
     description: 'Privacidade, conta, lixeira e seus dados.',
+    group: 'more',
   },
 ];
+
+export const MAIN_AREAS = APP_AREAS.filter((area) => area.group === 'main');
+export const MORE_AREAS = APP_AREAS.filter((area) => area.group === 'more');

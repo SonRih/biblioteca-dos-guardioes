@@ -74,6 +74,7 @@ describe('Amigos (Fase 9A)', () => {
       ],
     });
     const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+    await user.click(await within(nav).findByRole('button', { name: /^Mais/ }));
     await waitFor(() => {
       expect(within(nav).getByRole('link', { name: /Amigos/ })).toHaveTextContent(
         '1 pendência social',
@@ -86,7 +87,7 @@ describe('Amigos (Fase 9A)', () => {
     const friends = await screen.findByRole('region', { name: /^Seus amigos/ });
     expect(await within(friends).findByText('Bruna (exemplo)')).toBeVisible();
     await waitFor(() => {
-      expect(within(nav).getByRole('link', { name: 'Amigos' })).not.toHaveTextContent('pendente');
+      expect(within(nav).getByRole('button', { name: /^Mais/ })).not.toHaveTextContent('pendência');
     });
   });
 
@@ -173,6 +174,7 @@ describe('Convites de conclusão (Fase 9B)', () => {
       invites: [INVITE],
     });
     const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+    await user.click(await within(nav).findByRole('button', { name: /^Mais/ }));
     await waitFor(() => {
       expect(within(nav).getByRole('link', { name: /Amigos/ })).toHaveTextContent(
         '1 pendência social',
@@ -192,7 +194,7 @@ describe('Convites de conclusão (Fase 9B)', () => {
     expect(social.respondInvite).toHaveBeenCalledWith('part-1', true);
     expect(await screen.findByText('Participação confirmada.')).toBeVisible();
     await waitFor(() => {
-      expect(within(nav).getByRole('link', { name: /^Amigos$/ })).toBeVisible();
+      expect(within(nav).getByRole('button', { name: /^Mais/ })).not.toHaveTextContent('pendência');
     });
     // O jogo não está na biblioteca de quem aceitou: o caminho é adicioná-lo antes.
     expect(
