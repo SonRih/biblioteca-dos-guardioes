@@ -197,6 +197,13 @@ Widget do cronômetro em todas as telas (no Início, quando o cartão sai da vis
 
 Importar a biblioteca do **Playnite** (posse por loja, tempo por fonte, sem duplicar jogos) e sincronizar a **Steam** pela Steam Web API oficial (jogos e horas). GOG e Epic entram pelo Playnite enquanto não houver API oficial. Integrações sugerem; nunca mudam status nem geram XP. Staging, sugestões e saúde das conexões (a tela já existe).
 
+### Fase 12 — Importação e integrações
+
+**Concluída em 2026-12-16:** 12A prateleira maior na landing ([#68](https://github.com/SonRih/biblioteca-dos-guardioes/pull/68)); 12B fundação das integrações e tela "Importar e conectar" ([#69](https://github.com/SonRih/biblioteca-dos-guardioes/pull/69), ADR-061); 12C importação do Playnite ([#70](https://github.com/SonRih/biblioteca-dos-guardioes/pull/70), ADR-062); 12D planilha de zerados em CSV ([#71](https://github.com/SonRih/biblioteca-dos-guardioes/pull/71), ADR-063); 12E Steam ([#72](https://github.com/SonRih/biblioteca-dos-guardioes/pull/72), ADR-064). Migrations `20261106090000`, `20261107090000` e `20261108090000`; segredo novo `STEAM_WEB_API_KEY` (só nas Edge Functions, a cargo do dono). Relatório: `docs/relatorios/FASE-12.md`.
+
+**Fora desta fase (registrado):** sincronização diária automática da Steam; importar do IGDB em lote jogos que ainda não estão no catálogo.
+
+
 ## Fase 13 — Valor da biblioteca
 
 Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
