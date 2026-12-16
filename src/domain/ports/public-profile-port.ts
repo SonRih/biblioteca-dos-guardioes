@@ -44,7 +44,7 @@ export interface PublicProfilePort {
   /** Wishlist visível para quem olha (ADR-048): só jogos, sem preços. Vazia se a seção não for visível. */
   getWishlist(userId: string, viewer: ProfileViewer): Promise<PublicWishlistGame[]>;
   /**
-   * Hall da Fama visível para quem olha (Fase 7C): só as conclusões que a RLS
+   * Zerados visível para quem olha (Fase 7C): só as conclusões que a RLS
    * libera (conclusão ∧ jogo ∧ biblioteca, a mais restritiva). Sem notas,
    * nota, tempo, plataforma, participantes nem capturas.
    */

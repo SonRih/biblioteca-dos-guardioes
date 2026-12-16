@@ -29,7 +29,7 @@ const ORDER_LABELS: Record<HallOrder, string> = {
 };
 
 /**
- * Hall da Fama (Fase 5C; completo na 7C): a estante dos jogos concluídos, pela
+ * Zerados (Fase 5C; completo na 7C): a estante dos jogos concluídos, pela
  * conclusão mais recente, agrupada por ano, com "Sem data" no fim — nada fica
  * escondido. Ordenações, tipo e agrupamento ficam na URL (ADR-049).
  */
@@ -51,7 +51,7 @@ export function HallOfFamePage() {
 
   if (hall.isPending) {
     return (
-      <div aria-busy="true" aria-label="Carregando o Hall da Fama" className="flex flex-col gap-6">
+      <div aria-busy="true" aria-label="Carregando os Zerados" className="flex flex-col gap-6">
         <Skeleton className="h-10 w-64" />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           <Skeleton className="aspect-[2/3]" />
@@ -64,7 +64,7 @@ export function HallOfFamePage() {
   if (hall.isError) {
     return (
       <EmptyState
-        title="Não foi possível carregar o Hall da Fama"
+        title="Não foi possível carregar os Zerados"
         description="Verifique a conexão e tente de novo."
         action={
           <Button variant="secondary" onClick={() => void hall.refetch()}>
@@ -86,7 +86,7 @@ export function HallOfFamePage() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Hall da Fama</h1>
+        <h1 className="font-display text-3xl">Zerados</h1>
         <p className="text-muted">
           {cards.length === 0
             ? 'Os jogos que você zerar ficam aqui, com cada conclusão contada.'

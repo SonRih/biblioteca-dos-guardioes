@@ -74,8 +74,8 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
     await expect(page.getByText('2ª — replay')).toBeVisible();
   });
 
-  await test.step('aparece no Hall da Fama como "Zerado 2×"', async () => {
-    await page.goto('/hall-da-fama');
+  await test.step('aparece nos Zerados como "Zerado 2×"', async () => {
+    await page.goto('/zerados');
     const card = page.getByRole('article', { name: title });
     await expect(card.getByText('Zerado 2×')).toBeVisible();
     // Primeira conclusão só com o ano (data parcial respeitada).

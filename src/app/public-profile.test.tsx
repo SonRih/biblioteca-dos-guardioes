@@ -212,7 +212,7 @@ describe('perfil público: wishlist (Fase 7B, ADR-048)', () => {
   });
 });
 
-describe('perfil público: Hall da Fama (Fase 7C)', () => {
+describe('perfil público: Zerados (Fase 7C)', () => {
   const hallGame = (id: string, title: string, dates: string[]) => ({
     userGameId: id,
     title,
@@ -248,7 +248,7 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
       },
     );
     renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
-    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    const section = await screen.findByRole('region', { name: /Zerados/ });
     expect(within(section).getByText('2 jogos zerados')).toBeVisible();
     expect(within(section).getByText('Zerado 2×')).toBeVisible();
     expect(profiles.port.getHall).toHaveBeenCalledWith(BRUNO_PUBLIC.id, 'session');
@@ -271,7 +271,7 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
       },
     );
     renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
-    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    const section = await screen.findByRole('region', { name: /Zerados/ });
     await userEvent.click(within(section).getByRole('button', { name: 'Conclusões' }));
     const link = await within(section).findByRole('link', { name: 'Bia (@bia_teste)' });
     expect(link).toHaveAttribute('href', '/u/bia_teste');
@@ -293,7 +293,7 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
       '/u/bruno?como=visitante',
       createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
     );
-    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    const section = await screen.findByRole('region', { name: /Zerados/ });
     expect(within(section).queryByRole('button', { name: 'Conclusões' })).toBeNull();
     expect(within(section).queryByText(/Com quem/)).toBeNull();
   });
@@ -310,7 +310,7 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
       '/u/bruno?como=visitante',
       createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
     );
-    const section = await screen.findByRole('region', { name: /Hall da Fama/ });
+    const section = await screen.findByRole('region', { name: /Zerados/ });
     expect(within(section).getByText('1 jogo zerado')).toBeVisible();
     expect(within(section).queryByText('Alan Wake')).toBeNull();
   });
@@ -323,7 +323,7 @@ describe('perfil público: Hall da Fama (Fase 7C)', () => {
     await waitFor(() => {
       expect(profiles.port.getHall).toHaveBeenCalled();
     });
-    expect(screen.queryByRole('region', { name: /Hall da Fama/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: /Zerados/ })).toBeNull();
   });
 });
 
@@ -382,7 +382,7 @@ describe('perfil público: Biblioteca, Hall e amizade (Fase 9A)', () => {
       'true',
     );
 
-    const hall = screen.getByRole('region', { name: /^Hall da Fama/ });
+    const hall = screen.getByRole('region', { name: /^Zerados/ });
     expect(within(hall).getAllByRole('listitem')).toHaveLength(12);
     await user.click(within(hall).getByRole('button', { name: 'Ver tudo (14)' }));
     expect(within(hall).getAllByRole('listitem')).toHaveLength(14);

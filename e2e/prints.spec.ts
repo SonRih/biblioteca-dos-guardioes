@@ -122,8 +122,8 @@ test('prints da Fase 5', async ({ page }, testInfo) => {
   await expect(page.getByText('Caçador de garrafas')).toBeVisible();
   await shot(page, project, '56-conquistas');
 
-  await page.goto('/hall-da-fama');
-  await expect(page.getByRole('heading', { level: 1, name: 'Hall da Fama' })).toBeVisible();
+  await page.goto('/zerados');
+  await expect(page.getByRole('heading', { level: 1, name: 'Zerados' })).toBeVisible();
   await shot(page, project, '57-hall-da-fama');
 
   await page.goto('/biblioteca');
@@ -258,12 +258,12 @@ test('prints da Fase 7B (Wishlist)', async ({ page }, testInfo) => {
   });
 });
 
-test('prints da Fase 7C (Hall da Fama)', async ({ page }, testInfo) => {
+test('prints da Fase 7C (Zerados)', async ({ page }, testInfo) => {
   const project = testInfo.project.name;
   await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
   await expect(page.getByRole('heading', { name: 'Missão atual' })).toBeVisible();
 
-  await page.goto('/hall-da-fama');
+  await page.goto('/zerados');
   await expect(page.getByRole('region', { name: 'Estante por ano' })).toBeVisible();
   await shot(page, project, '75-hall-estante');
 
@@ -274,13 +274,13 @@ test('prints da Fase 7C (Hall da Fama)', async ({ page }, testInfo) => {
   await expect(page.getByRole('article', { name: '2ª — replay' })).toBeVisible();
   await shot(page, project, '76-hall-detalhe-replay');
 
-  await page.goto('/hall-da-fama?agrupar=nenhum&ordem=nota&tipo=MAIN');
+  await page.goto('/zerados?agrupar=nenhum&ordem=nota&tipo=MAIN');
   await expect(page.getByLabel('Ordenar')).toHaveValue('nota');
   await shot(page, project, '77-hall-ordenado-por-nota');
 
   // O dono vê o próprio perfil com tudo; a RLS das conclusões decide para os outros (pgTAP 192).
   await page.goto('/u/guardiao_demo');
-  await expect(page.getByRole('region', { name: /Hall da Fama/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: /Zerados/ })).toBeVisible();
   await shot(page, project, '78-perfil-hall');
 });
 
@@ -406,7 +406,7 @@ test('prints da Fase 9.1 (social com a amiga de exemplo)', async ({ page }, test
 
   // Perfil público do demo como os amigos veem; "Conclusões" mostra quem confirmou.
   await page.goto('/u/guardiao_demo');
-  const hall = page.getByRole('region', { name: /^Hall da Fama/ });
+  const hall = page.getByRole('region', { name: /^Zerados/ });
   await expect(hall).toBeVisible();
   const card = hall.getByRole('listitem').filter({ hasText: 'Alan Wake' });
   await card.getByRole('button', { name: 'Conclusões' }).click();

@@ -112,7 +112,7 @@ function MissionBlock() {
   return <MainMission item={main} />;
 }
 
-/** Prévia leve do Hall da Fama: os 4 jogos zerados mais recentes (doc 17). */
+/** Prévia leve do Zerados: os 4 jogos zerados mais recentes (doc 17). */
 function RecentCompletions() {
   const hall = useHallOfFame();
   if (hall.isPending) {
@@ -167,8 +167,8 @@ export function HomePage() {
           <h2 id="titulo-zerados" className="font-display text-2xl">
             Últimos zerados
           </h2>
-          <Link to="/hall-da-fama" className="text-sm text-accent hover:underline">
-            Ver Hall da Fama
+          <Link to="/zerados" className="text-sm text-accent hover:underline">
+            Ver Zerados
           </Link>
         </div>
         <RecentCompletions />

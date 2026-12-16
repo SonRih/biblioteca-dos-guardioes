@@ -136,8 +136,8 @@ export function LandingPage() {
             </div>
             <p className="mt-6 max-w-xl rounded-md border border-border bg-surface/60 px-4 py-3 text-sm text-muted">
               <strong className="text-text">O que já funciona:</strong> biblioteca, jornada com
-              conclusões, estatísticas, Hall da Fama, coleções, wishlist, medalhas e amigos. Ainda
-              não há uso sem internet nem integrações com lojas.
+              conclusões, estatísticas, Zerados, coleções, wishlist, medalhas e amigos. Ainda não há
+              uso sem internet nem integrações com lojas.
             </p>
           </div>
           <Shelf />

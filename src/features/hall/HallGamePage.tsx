@@ -123,7 +123,7 @@ function TimelineItem({
 }
 
 /**
- * Detalhe de um jogo no Hall da Fama (Fase 7C): a linha do tempo das
+ * Detalhe de um jogo nos Zerados (Fase 7C): a linha do tempo das
  * conclusões (1ª e replays), com quem, duração, nota, tipo e as capturas e
  * momentos ligados a cada uma. Só leitura; editar fica na página do jogo.
  */
@@ -136,7 +136,7 @@ export function HallGamePage() {
 
   useEffect(() => {
     if (card) {
-      document.title = `${card.title} — Hall da Fama`;
+      document.title = `${card.title} — Zerados`;
     }
   }, [card]);
 
@@ -170,11 +170,11 @@ export function HallGamePage() {
   if (!card || !journey.data) {
     return (
       <EmptyState
-        title="Este jogo não está no Hall da Fama"
+        title="Este jogo não está nos Zerados"
         description="Só jogos com conclusões registradas aparecem aqui."
         action={
-          <Link to="/hall-da-fama" className="text-accent hover:underline">
-            Voltar ao Hall da Fama
+          <Link to="/zerados" className="text-accent hover:underline">
+            Voltar aos Zerados
           </Link>
         }
       />
@@ -187,8 +187,8 @@ export function HallGamePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Link to="/hall-da-fama" className="text-sm text-accent hover:underline">
-        ← Hall da Fama
+      <Link to="/zerados" className="text-sm text-accent hover:underline">
+        ← Zerados
       </Link>
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
         <CoverImage title={card.title} url={card.coverUrl} className="w-40 shrink-0" />

@@ -7,7 +7,7 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { PLAY_MODE_LABELS } from '../journey/labels';
 
 /**
- * Card do Hall da Fama (doc 17: "últimos zerados" com informações úteis e
+ * Card do Zerados (doc 17: "últimos zerados" com informações úteis e
  * cards maiores): capa grande, "Zerado N×", primeira e última data com a
  * precisão informada, tempo e modo da última conclusão, nota e uma captura.
  */
@@ -27,7 +27,7 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 id={headingId} className="font-display text-lg leading-tight">
-          <Link to={`/hall-da-fama/${card.userGameId}`} className="hover:text-accent">
+          <Link to={`/zerados/${card.userGameId}`} className="hover:text-accent">
             {card.title}
           </Link>
         </h3>

@@ -116,10 +116,10 @@ function setup(path: string, journeys = JOURNEYS) {
   return { ...view, stats, user: userEvent.setup() };
 }
 
-describe('Hall da Fama', () => {
+describe('Zerados', () => {
   it('estante por ano, cards informativos e "Sem data" no fim', async () => {
-    setup('/hall-da-fama');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hall da Fama' })).toBeVisible();
+    setup('/zerados');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Zerados' })).toBeVisible();
     expect(screen.getByText('3 jogos zerados.')).toBeInTheDocument();
     const years = screen
       .getAllByRole('heading', { level: 2 })
@@ -147,7 +147,7 @@ describe('Hall da Fama', () => {
   });
 
   it('filtra por ano, plataforma e modo, com a URL', async () => {
-    const { user, router } = setup('/hall-da-fama');
+    const { user, router } = setup('/zerados');
     await user.selectOptions(await screen.findByLabelText('Ano'), '2012');
     expect(router.state.location.search).toBe('?ano=2012');
     expect(
@@ -165,7 +165,7 @@ describe('Hall da Fama', () => {
   });
 
   it('filtra por tipo e ordena por nota, tempo ou replays, sem agrupar', async () => {
-    const { user, router } = setup('/hall-da-fama');
+    const { user, router } = setup('/zerados');
     await user.selectOptions(await screen.findByLabelText('Tipo'), 'FULL');
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(screen.getByRole('article', { name: 'Green Hell' })).toBeVisible();
@@ -184,7 +184,7 @@ describe('Hall da Fama', () => {
   });
 
   it('estante por ano vem da série anual e filtra o Hall pelo ano escolhido', async () => {
-    const { user, router, stats } = setup('/hall-da-fama');
+    const { user, router, stats } = setup('/zerados');
     const shelf = await screen.findByRole('region', { name: 'Estante por ano' });
     const y2024 = await within(shelf).findByRole('button', { name: /2024/ });
     // Replays somam nas conclusões; o rótulo não diz 'zerados' para não contar o mesmo jogo duas vezes.
@@ -207,7 +207,7 @@ describe('Hall da Fama', () => {
   });
 
   it('detalhe: linha do tempo com replay, com quem, duração, tipo e captura ligada', async () => {
-    const { user } = setup('/hall-da-fama');
+    const { user } = setup('/zerados');
     const alan = await screen.findByRole('article', { name: 'Alan Wake' });
     await user.click(within(alan).getByRole('link', { name: 'Alan Wake' }));
 
@@ -227,27 +227,24 @@ describe('Hall da Fama', () => {
   });
 
   it('detalhe de jogo sem conclusões explica e volta ao Hall', async () => {
-    setup('/hall-da-fama/ug-div2');
-    expect(await screen.findByText('Este jogo não está no Hall da Fama')).toBeInTheDocument();
+    setup('/zerados/ug-div2');
+    expect(await screen.findByText('Este jogo não está nos Zerados')).toBeInTheDocument();
   });
 
   it('estante vazia convida a concluir', async () => {
-    setup('/hall-da-fama', {});
+    setup('/zerados', {});
     expect(await screen.findByText('A estante ainda está vazia')).toBeInTheDocument();
   });
 });
 
 describe('Início: últimos zerados', () => {
-  it('mostra a prévia com link para o Hall da Fama', async () => {
+  it('mostra a prévia com link para o Zerados', async () => {
     setup('/');
     const section = await screen.findByRole('region', { name: 'Últimos zerados' });
     expect(await within(section).findByRole('article', { name: 'Green Hell' })).toBeVisible();
     expect(within(section).getAllByRole('article')).toHaveLength(3);
     expect(within(section).getByText('Zerado 2×')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver Hall da Fama' })).toHaveAttribute(
-      'href',
-      '/hall-da-fama',
-    );
+    expect(screen.getByRole('link', { name: 'Ver Zerados' })).toHaveAttribute('href', '/zerados');
   });
 
   it('rejogar e concluir de novo vira "Zerado 2×"', async () => {
@@ -257,7 +254,7 @@ describe('Início: últimos zerados', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Registrar conclusão' }));
     expect(await screen.findByText('2ª — replay')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Hall da Fama' }));
+    await user.click(screen.getByRole('link', { name: 'Zerados' }));
     const card = await screen.findByRole('article', { name: 'Green Hell' });
     expect(await within(card).findByText('Zerado 2×')).toBeInTheDocument();
   });

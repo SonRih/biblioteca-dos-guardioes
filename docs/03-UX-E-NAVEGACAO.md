@@ -2,18 +2,14 @@
 
 ## Áreas
 
-- **Início / Grande Salão** — crônica pessoal
-- **Biblioteca**
-- **Jogo** (página do jogo)
-- **Estatísticas** — análise rica (doc 18)
-- **Resumo do ano**
-- **Hall da Fama**
-- **Coleções**
-- **Wishlist**
-- **Perfil**
-- **Amigos**
-- **Feed**
-- **Configurações**
+**Menu principal** (Fase 11A, doc 17 §0), nesta ordem: **Início**, **Biblioteca**, **Zerados**, **Estatísticas**, **Wishlist**.
+
+**Menu "Mais"** (nada foi removido): Coleções, Amigos (com o contador de pendências), Feed (com o contador de novidades), Perfil (medalhas e progresso) e Configurações. O contador total aparece no "Mais" e ao lado do avatar.
+
+Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
+
+- **Zerados** (antes "Hall da Fama"): rota `/zerados`; `/hall-da-fama` redireciona, preservando a busca.
+- **Coleções** são listas manuais ("uma franquia ou jogos para jogar com a squad"). Agrupar franquias automaticamente pelo IGDB é ideia futura, fora da Fase 11.
 
 ## Landing e páginas públicas (Fase 3)
 

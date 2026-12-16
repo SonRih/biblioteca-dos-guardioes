@@ -63,7 +63,7 @@ const GAMES = [
   game('vazio', 'Sem conclusões', []),
 ];
 
-describe('Hall da Fama', () => {
+describe('Zerados', () => {
   it('um card por jogo com conclusões, pela conclusão mais recente; sem data no fim', () => {
     const cards = buildHallCards(GAMES);
     expect(cards.map((card) => card.userGameId)).toEqual(['gh', 'alan', 'jc3', 'batman']);
