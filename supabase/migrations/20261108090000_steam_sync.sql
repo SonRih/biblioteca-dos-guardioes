@@ -44,3 +44,8 @@ $$;
 
 revoke all on function public.catalog_link_external_refs(public.external_source, jsonb) from public, anon, authenticated;
 grant execute on function public.catalog_link_external_refs(public.external_source, jsonb) to service_role;
+
+-- A cota por usuário da Steam usa o mesmo registro operacional de abuso do catálogo.
+alter table private.catalog_rate_events drop constraint catalog_rate_events_action;
+alter table private.catalog_rate_events
+  add constraint catalog_rate_events_action check (action in ('search', 'import', 'steam'));
