@@ -2,9 +2,11 @@ import { vi } from 'vitest';
 
 import type {
   CompletionRowResult,
+  IgdbSuggestion,
   ImportSuggestion,
   ImportSummary,
   IntegrationAccount,
+  ManualGame,
   ReviewEntry,
   SteamOutcome,
 } from '../../domain/integrations/types';
@@ -22,6 +24,9 @@ export function reviewEntry(overrides: Partial<ReviewEntry> = {}): ReviewEntry {
     favoriteHint: false,
     matchStatus: 'EXACT',
     state: 'PENDING',
+    igdb: null,
+    igdbChecked: false,
+    highConfidence: false,
     game: {
       id: 'g1',
       title: 'Hades',
@@ -60,8 +65,20 @@ function summaryOf(accountId: string, entries: ReviewEntry[]): ImportSummary {
     unmatched: pending('NONE'),
     imported: entries.filter((e) => e.state === 'IMPORTED').length,
     dismissed: entries.filter((e) => e.state === 'DISMISSED').length,
+    igdbPending: entries.filter(
+      (e) => e.state === 'PENDING' && e.matchStatus === 'NONE' && !e.igdbChecked,
+    ).length,
+    highConfidence: entries.filter((e) => e.state === 'PENDING' && e.highConfidence).length,
   };
 }
+
+const normalized = (title: string) =>
+  title
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 
 export interface FakeIntegrationsOptions {
   accounts?: IntegrationAccount[];
@@ -71,6 +88,15 @@ export interface FakeIntegrationsOptions {
   steamOutcome?: SteamOutcome;
   /** Status da prévia por título (padrão: NOT_FOUND). */
   completionStatus?: Record<string, CompletionRowResult['status']>;
+  /**
+   * Busca no IGDB por título: 'exact' = vínculo exato; objeto = sugestão; ausente = sem par.
+   * Também responde ao `igdbSuggest`.
+   */
+  igdbLookup?: Record<string, 'exact' | IgdbSuggestion>;
+  /** O IGDB não responde (a busca em lote volta "unavailable"). */
+  igdbDown?: boolean;
+  /** Jogos manuais da biblioteca. */
+  manualGames?: ManualGame[];
 }
 
 /** Importação em memória: aceitar marca como importado; sem rede. */
@@ -200,6 +226,130 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
           inLibrary: false,
         })),
       ),
+    ),
+    igdbSearchBatch: spy<IntegrationsPort['igdbSearchBatch']>(() => {
+      const todo = entries.filter(
+        (e) => e.state === 'PENDING' && e.matchStatus === 'NONE' && !e.igdbChecked,
+      );
+      if (options.igdbDown) {
+        return Promise.resolve({
+          status: 'unavailable',
+          reason: 'unstable',
+          processed: 0,
+          remaining: todo.length,
+        });
+      }
+      const batch = todo.slice(0, 15);
+      entries = entries.map((e): ReviewEntry => {
+        if (!batch.includes(e)) return e;
+        const found = options.igdbLookup?.[e.title];
+        if (found === 'exact') {
+          return {
+            ...e,
+            igdbChecked: true,
+            matchStatus: 'EXACT',
+            game: {
+              id: `g-${e.id}`,
+              title: e.title,
+              coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/fake.jpg',
+              year: e.releaseYear,
+              isManual: false,
+              inLibrary: false,
+            },
+          };
+        }
+        if (found) {
+          return {
+            ...e,
+            igdbChecked: true,
+            matchStatus: 'SUGGESTED',
+            igdb: found,
+            highConfidence:
+              normalized(found.title) === normalized(e.title) &&
+              found.year !== null &&
+              found.year === e.releaseYear,
+          };
+        }
+        return { ...e, igdbChecked: true };
+      });
+      return Promise.resolve({
+        status: 'ok',
+        processed: batch.length,
+        remaining: todo.length - batch.length,
+      });
+    }),
+    igdbAcceptEntry: spy<IntegrationsPort['igdbAcceptEntry']>((entryId) => {
+      const entry = entries.find((e) => e.id === entryId);
+      if (!entry?.igdb) return Promise.resolve({ status: 'not_found' });
+      const igdb = entry.igdb;
+      entries = entries.map((e) =>
+        e.id === entryId
+          ? {
+              ...e,
+              matchStatus: 'CONFIRMED',
+              igdb: null,
+              highConfidence: false,
+              game: {
+                id: `igdb-${igdb.id}`,
+                title: igdb.title,
+                coverUrl: igdb.coverUrl,
+                year: igdb.year,
+                isManual: false,
+                inLibrary: false,
+              },
+            }
+          : e,
+      );
+      return Promise.resolve({ status: 'ok', gameId: `igdb-${igdb.id}` });
+    }),
+    igdbAcceptHigh: spy<IntegrationsPort['igdbAcceptHigh']>(() => {
+      const all = entries.filter((e) => e.state === 'PENDING' && e.highConfidence && e.igdb);
+      const batch = all.slice(0, 10);
+      entries = entries.map((e) => {
+        const igdb = e.igdb;
+        return batch.includes(e) && igdb
+          ? {
+              ...e,
+              matchStatus: 'CONFIRMED',
+              igdb: null,
+              highConfidence: false,
+              game: {
+                id: `igdb-${igdb.id}`,
+                title: igdb.title,
+                coverUrl: igdb.coverUrl,
+                year: igdb.year,
+                isManual: false,
+                inLibrary: false,
+              },
+            }
+          : e;
+      });
+      return Promise.resolve({
+        status: 'ok',
+        processed: batch.length,
+        remaining: all.length - batch.length,
+      });
+    }),
+    igdbReject: spy<IntegrationsPort['igdbReject']>((entryId) => {
+      entries = entries.map((e) =>
+        e.id === entryId
+          ? { ...e, matchStatus: 'NONE', igdb: null, highConfidence: false, igdbChecked: true }
+          : e,
+      );
+      return Promise.resolve();
+    }),
+    igdbSuggest: spy<IntegrationsPort['igdbSuggest']>((items) => {
+      if (options.igdbDown) return Promise.resolve({ status: 'unavailable', reason: 'unstable' });
+      return Promise.resolve({
+        status: 'ok',
+        results: items.map((item) => {
+          const found = options.igdbLookup?.[item.title];
+          return { key: item.key, candidate: found && found !== 'exact' ? found : null };
+        }),
+      });
+    }),
+    manualGames: spy<IntegrationsPort['manualGames']>((limit, offset) =>
+      Promise.resolve((options.manualGames ?? []).slice(offset, offset + limit)),
     ),
     gameSources: spy<IntegrationsPort['gameSources']>(() => Promise.resolve([])),
   } satisfies IntegrationsPort;

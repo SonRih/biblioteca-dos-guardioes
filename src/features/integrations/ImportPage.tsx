@@ -26,12 +26,27 @@ import {
   useIntegrationActions,
   useLastImportRun,
 } from './integration-queries';
+import {
+  IgdbPicker,
+  IgdbSearchPanel,
+  IgdbSuggestionActions,
+  ManualGamesPanel,
+  SideBySide,
+} from './IgdbLink';
 import { ImportSources } from './ImportSources';
 
 const FILTERS: { value: ReviewFilter; label: string; hint: string }[] = [
   { value: 'linked', label: 'Já ligados', hint: 'Reconhecidos com certeza pelo catálogo.' },
-  { value: 'suggested', label: 'Sugestões', hint: 'Mesmo título e ano: você confirma um a um.' },
-  { value: 'unmatched', label: 'Sem par', hint: 'Não achamos no catálogo.' },
+  {
+    value: 'suggested',
+    label: 'Sugestões',
+    hint: 'Do catálogo ou do IGDB, por título e ano: você confirma um a um.',
+  },
+  {
+    value: 'unmatched',
+    label: 'Sem par',
+    hint: 'Não achamos no catálogo nem no IGDB. Dá para buscar à mão ou criar como jogo manual.',
+  },
   { value: 'imported', label: 'Importados', hint: 'Já estão na sua biblioteca.' },
   { value: 'dismissed', label: 'Ignorados', hint: 'Você escolheu não importar.' },
 ];
@@ -49,6 +64,7 @@ function storeLabel(store: string) {
 
 function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string }) {
   const { resolveEntry, accept } = useIntegrationActions();
+  const [picking, setPicking] = useState(false);
   const failed = resolveEntry.isError || accept.isError;
   return (
     <li className="flex flex-col gap-2 py-3">
@@ -68,13 +84,29 @@ function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string 
           {entry.game.inLibrary ? ' — você já tem esse jogo' : ''}.
         </p>
       )}
+      {entry.state === 'PENDING' && entry.matchStatus === 'SUGGESTED' && entry.igdb && (
+        <>
+          <SideBySide
+            title={entry.title}
+            year={entry.releaseYear}
+            label={`Na sua biblioteca (${storeLabel(entry.store)})`}
+            igdb={entry.igdb}
+          />
+          {entry.highConfidence && (
+            <p className="text-xs text-muted">
+              Alta confiança: o título é idêntico e o ano é igual.
+            </p>
+          )}
+          <IgdbSuggestionActions entry={entry} />
+        </>
+      )}
       {entry.completedHint && (
         <p className="text-xs text-muted">
           A fonte marca como concluído. Isso só vira sugestão depois de importar.
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {entry.state === 'PENDING' && entry.matchStatus === 'SUGGESTED' && (
+        {entry.state === 'PENDING' && entry.matchStatus === 'SUGGESTED' && !entry.igdb && (
           <Button
             size="sm"
             loading={resolveEntry.isPending}
@@ -83,6 +115,17 @@ function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string 
             }}
           >
             É esse jogo
+          </Button>
+        )}
+        {entry.state === 'PENDING' && entry.matchStatus === 'NONE' && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setPicking((value) => !value);
+            }}
+          >
+            Buscar no IGDB
           </Button>
         )}
         {entry.state === 'PENDING' && entry.matchStatus === 'NONE' && (
@@ -133,6 +176,14 @@ function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string 
           </Button>
         )}
       </div>
+      {picking && entry.matchStatus === 'NONE' && (
+        <IgdbPicker
+          entry={entry}
+          onDone={() => {
+            setPicking(false);
+          }}
+        />
+      )}
       <FormError message={failed ? importErrorMessage(resolveEntry.error ?? accept.error) : null} />
     </li>
   );
@@ -215,6 +266,7 @@ function AccountPanel({ account }: { account: IntegrationAccount }) {
           {s.imported > 0 ? ` · ${String(s.imported)} importados` : ''}
         </p>
       )}
+      {s && !disconnected && <IgdbSearchPanel accountId={account.id} summary={s} />}
       {s && s.linked > 0 && (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3">
           <label className="flex flex-col gap-1 text-sm">
@@ -384,6 +436,7 @@ export function ImportPage() {
         <AccountPanel key={account.id} account={account} />
       ))}
       <Suggestions />
+      <ManualGamesPanel />
       <UndoLast />
     </section>
   );

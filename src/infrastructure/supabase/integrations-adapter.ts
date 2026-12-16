@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { LibraryFailure } from '../../domain/library/types';
@@ -7,6 +8,11 @@ import type {
   CompletionRowResult,
   ImportSummary,
   IntegrationAccount,
+  IgdbSuggestion,
+  LinkAcceptOutcome,
+  LinkOutcome,
+  ManualGame,
+  SuggestOutcome,
   ReviewEntry,
   SteamOutcome,
 } from '../../domain/integrations/types';
@@ -21,6 +27,26 @@ const summarySchema = z.object({
   unmatched: z.number(),
   imported: z.number(),
   dismissed: z.number(),
+  igdb_pending: z.number(),
+  high_confidence: z.number(),
+});
+
+const igdbSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  year: z.number().nullable(),
+  // Só a capa do domínio de imagens do IGDB (também validado no banco e na função).
+  cover_url: z
+    .string()
+    .regex(/^https:\/\/images\.igdb\.com\//)
+    .nullable(),
+});
+
+const toSuggestion = (raw: z.infer<typeof igdbSchema>): IgdbSuggestion => ({
+  id: raw.id,
+  title: raw.title,
+  year: raw.year,
+  coverUrl: raw.cover_url,
 });
 
 const reviewSchema = z.array(
@@ -35,6 +61,9 @@ const reviewSchema = z.array(
     favorite_hint: z.boolean(),
     match_status: z.enum(['EXACT', 'CONFIRMED', 'SUGGESTED', 'NONE']),
     state: z.enum(['PENDING', 'IMPORTED', 'DISMISSED']),
+    igdb: igdbSchema.nullable(),
+    igdb_checked: z.boolean(),
+    high_confidence: z.boolean(),
     game: z
       .object({
         id: z.string(),
@@ -142,6 +171,8 @@ const toSummary = (raw: unknown): ImportSummary => {
     unmatched: s.unmatched,
     imported: s.imported,
     dismissed: s.dismissed,
+    igdbPending: s.igdb_pending,
+    highConfidence: s.high_confidence,
   };
 };
 
@@ -176,6 +207,79 @@ async function invokeSteam(client: AppSupabaseClient, body: object): Promise<Ste
     throw new LibraryFailure('unknown');
   }
   return parsed.data;
+}
+
+const reasonSchema = z.enum(['unconfigured', 'unstable']);
+const suggestionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  year: z.number().nullable(),
+  coverUrl: z
+    .string()
+    .regex(/^https:\/\/images\.igdb\.com\//)
+    .nullable(),
+});
+
+const linkSchema = z.union([
+  z.object({ status: z.literal('ok'), processed: z.number(), remaining: z.number() }),
+  z.object({
+    status: z.literal('ok'),
+    action: z.literal('accept_high'),
+    accepted: z.number(),
+    remaining: z.number(),
+  }),
+  z.object({
+    status: z.literal('unavailable'),
+    reason: reasonSchema,
+    processed: z.number(),
+    remaining: z.number(),
+  }),
+]);
+
+const acceptLinkSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ok'), gameId: z.string() }),
+  z.object({ status: z.literal('not_in_igdb') }),
+  z.object({ status: z.literal('unavailable'), reason: reasonSchema }),
+]);
+
+const suggestSchema = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('ok'),
+    results: z.array(z.object({ key: z.string(), candidate: suggestionSchema.nullable() })),
+  }),
+  z.object({ status: z.literal('unavailable'), reason: reasonSchema }),
+]);
+
+const manualGamesSchema = z.array(
+  z.object({
+    game_id: z.string(),
+    user_game_id: z.string(),
+    title: z.string(),
+    year: z.number().nullable(),
+  }),
+);
+
+type FunctionResult =
+  { kind: 'data'; data: unknown } | { kind: 'rate_limited' } | { kind: 'not_found' };
+
+/** `import-link`: 429 (cota) e 404 são resultados esperados; o resto é falha de rede. */
+async function invokeLink(client: AppSupabaseClient, body: object): Promise<FunctionResult> {
+  let response: { data: unknown; error: unknown };
+  try {
+    response = await client.functions.invoke('import-link', { method: 'POST', body });
+  } catch {
+    throw new LibraryFailure('network');
+  }
+  if (response.error) {
+    if (response.error instanceof FunctionsHttpError) {
+      const status = (response.error.context as Response).status;
+      if (status === 429) return { kind: 'rate_limited' };
+      if (status === 404) return { kind: 'not_found' };
+      throw new LibraryFailure('unknown');
+    }
+    throw new LibraryFailure('network');
+  }
+  return { kind: 'data', data: response.data };
 }
 
 /** Integrações (ADR-061): RPCs do dono; as credenciais não passam pelo cliente. */
@@ -257,6 +361,9 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         favoriteHint: row.favorite_hint,
         matchStatus: row.match_status,
         state: row.state,
+        igdb: row.igdb && toSuggestion(row.igdb),
+        igdbChecked: row.igdb_checked,
+        highConfidence: row.high_confidence,
         game: row.game && {
           id: row.game.id,
           title: row.game.title,
@@ -341,6 +448,64 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         undoneCompletions: r.undone_completions,
         kept: r.kept,
       };
+    },
+
+    async igdbSearchBatch(accountId): Promise<LinkOutcome> {
+      const result = await invokeLink(client, { action: 'run', accountId });
+      if (result.kind === 'rate_limited') return { status: 'rate_limited' };
+      if (result.kind === 'not_found') throw new LibraryFailure('unknown');
+      const parsed = linkSchema.safeParse(result.data);
+      if (!parsed.success) throw new LibraryFailure('unknown');
+      const value = parsed.data;
+      return value.status === 'ok' && 'accepted' in value
+        ? { status: 'ok', processed: value.accepted, remaining: value.remaining }
+        : value;
+    },
+
+    async igdbAcceptHigh(accountId): Promise<LinkOutcome> {
+      const result = await invokeLink(client, { action: 'accept_high', accountId });
+      if (result.kind === 'rate_limited') return { status: 'rate_limited' };
+      if (result.kind === 'not_found') throw new LibraryFailure('unknown');
+      const parsed = linkSchema.safeParse(result.data);
+      if (!parsed.success) throw new LibraryFailure('unknown');
+      const value = parsed.data;
+      return value.status === 'ok' && 'accepted' in value
+        ? { status: 'ok', processed: value.accepted, remaining: value.remaining }
+        : value;
+    },
+
+    async igdbAcceptEntry(entryId): Promise<LinkAcceptOutcome> {
+      const result = await invokeLink(client, { action: 'accept', entryId });
+      if (result.kind === 'rate_limited') return { status: 'rate_limited' };
+      if (result.kind === 'not_found') return { status: 'not_found' };
+      const parsed = acceptLinkSchema.safeParse(result.data);
+      if (!parsed.success) throw new LibraryFailure('unknown');
+      return parsed.data;
+    },
+
+    async igdbReject(entryId) {
+      await run(() => client.rpc('import_igdb_reject', { p_entry_id: entryId }));
+    },
+
+    async igdbSuggest(items): Promise<SuggestOutcome> {
+      const result = await invokeLink(client, { action: 'suggest', items });
+      if (result.kind === 'rate_limited') return { status: 'rate_limited' };
+      if (result.kind === 'not_found') throw new LibraryFailure('unknown');
+      const parsed = suggestSchema.safeParse(result.data);
+      if (!parsed.success) throw new LibraryFailure('unknown');
+      return parsed.data;
+    },
+
+    async manualGames(limit, offset): Promise<ManualGame[]> {
+      const { data } = await run(() =>
+        client.rpc('import_manual_games', { p_limit: limit, p_offset: offset }),
+      );
+      return manualGamesSchema.parse(data).map((row) => ({
+        gameId: row.game_id,
+        userGameId: row.user_game_id,
+        title: row.title,
+        year: row.year,
+      }));
     },
 
     async steamConnect(profile) {
