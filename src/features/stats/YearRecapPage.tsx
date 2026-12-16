@@ -12,6 +12,7 @@ import { played, recapSentences, versus } from './sentences';
 import { QueryBlock, StatList } from './parts';
 import { useHeatmap, useYearRecap } from './use-stats';
 import { ActivityMap } from './views/ActivityView';
+import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 
 function Recap({ recap }: { recap: YearRecap }) {
   const { overview, previous, completions, playtime, year } = recap;
@@ -203,6 +204,7 @@ export function YearRecapPage() {
           )}
         </nav>
       </header>
+      <OfflineDataNotice port="stats" />
       <QueryBlock query={recap} label="o resumo do ano" className="h-96">
         {(data) => <Recap recap={data} />}
       </QueryBlock>

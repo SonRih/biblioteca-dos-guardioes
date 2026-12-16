@@ -14,6 +14,7 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { MedalIcon } from './MedalIcon';
 import { useAchievements } from './use-progress';
+import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 
 function MedalCard({ achievement }: { achievement: Achievement }) {
   const current = currentTier(achievement);
@@ -124,6 +125,7 @@ export function MedalsPage() {
           página do jogo.
         </p>
       </header>
+      <OfflineDataNotice port="progress" />
       <section aria-labelledby="titulo-obtidas" className="flex flex-col gap-3">
         <h2 id="titulo-obtidas" className="font-display text-xl">
           Obtidas ({earned.length})

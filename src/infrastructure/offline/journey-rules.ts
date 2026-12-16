@@ -9,7 +9,14 @@ import {
   type PartialDate,
   type UserGameStatus,
 } from '../../domain/library/types';
-import type { Completion, CompletionInput, Journey } from '../../domain/journey/types';
+import type {
+  AchievementInput,
+  CaptureDetails,
+  CaptureUpload,
+  Completion,
+  CompletionInput,
+  Journey,
+} from '../../domain/journey/types';
 import type { ConflictInfo } from '../../domain/sync/types';
 import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort, GameUpdate } from '../../domain/ports/game-port';
@@ -33,11 +40,22 @@ import type { Executor, OfflineEngine, Rebaser } from './engine';
  * leituras e como reenviar. Status e campos declarados usam as RPCs com base de conflito.
  */
 
+/** Prévia local de uma captura ainda não enviada (uma URL por captura, enquanto a página viver). */
+const previews = new Map<string, string>();
+function localPreview(captureId: string, blob: Blob): string {
+  const known = previews.get(captureId);
+  if (known) return known;
+  const url = URL.createObjectURL(blob);
+  previews.set(captureId, url);
+  return url;
+}
+
 export const JOURNEY_DUPLICATE_OK: ReadonlySet<string> = new Set([
   'library.createManualGame',
   'library.addToLibrary',
   'game.addPlatform',
   'journey.logSession',
+  'journey.uploadCapture',
 ]);
 
 const STATUS_LABEL: Record<UserGameStatus, string> = {
@@ -663,6 +681,122 @@ export function createJourneyOffline(
         },
       ],
     },
+    uploadCapture: {
+      op: 'journey.uploadCapture',
+      keys: ([id, captureId]: [string, string]) => [existsKey(id), `capture:${captureId}`],
+      label: () => 'Enviar uma captura',
+      userGameId: ([id]: [string]) => id,
+      overlays: [
+        {
+          read: 'journey.getJourney',
+          apply: (
+            journey: Journey,
+            [id, captureId, upload, details]: [string, string, CaptureUpload, CaptureDetails],
+          ) =>
+            journeyPatch(journey, id, (j) => {
+              const preview = localPreview(captureId, upload.thumbnail ?? upload.image);
+              return {
+                captures: upsert(j.captures, {
+                  id: captureId,
+                  caption: details.caption,
+                  takenOn: details.takenOn,
+                  completionId: details.completionId,
+                  momentId: details.momentId,
+                  visibility: details.visibility ?? 'PRIVATE',
+                  width: upload.width,
+                  height: upload.height,
+                  url: preview,
+                  thumbUrl: preview,
+                  createdAt: new Date().toISOString(),
+                }),
+              };
+            }),
+        },
+      ],
+    },
+    updateCapture: {
+      op: 'journey.updateCapture',
+      keys: ([captureId]: [string]) => [`capture:${captureId}`],
+      label: () => 'Editar uma captura',
+      overlays: [
+        {
+          read: 'journey.getJourney',
+          apply: (journey: Journey, [captureId, details]: [string, CaptureDetails]) => ({
+            ...journey,
+            captures: journey.captures.map((c) =>
+              c.id === captureId
+                ? {
+                    ...c,
+                    caption: details.caption,
+                    takenOn: details.takenOn,
+                    completionId: details.completionId,
+                    momentId: details.momentId,
+                    visibility: details.visibility ?? c.visibility,
+                  }
+                : c,
+            ),
+          }),
+        },
+      ],
+    },
+    trashCapture: {
+      op: 'journey.trashCapture',
+      keys: ([captureId]: [string]) => [`capture:${captureId}`],
+      label: () => 'Apagar uma captura',
+      queued: (_args: unknown, seq: number) => offlineBatchId(seq),
+      overlays: [
+        {
+          read: 'journey.getJourney',
+          apply: (journey: Journey, [captureId]: [string]) => ({
+            ...journey,
+            captures: journey.captures.filter((c) => c.id !== captureId),
+          }),
+        },
+      ],
+    },
+    saveAchievement: {
+      op: 'journey.saveAchievement',
+      keys: ([id, achievementId]: [string, string]) => [
+        existsKey(id),
+        `achievement:${achievementId}`,
+      ],
+      label: () => 'Salvar uma conquista',
+      userGameId: ([id]: [string]) => id,
+      overlays: [
+        {
+          read: 'journey.getJourney',
+          apply: (
+            journey: Journey,
+            [id, achievementId, input]: [string, string, AchievementInput],
+          ) =>
+            journeyPatch(journey, id, (j) => ({
+              achievements: upsert(j.achievements, {
+                id: achievementId,
+                name: input.name,
+                description: input.description,
+                unlockedOn: input.unlockedOn,
+                iconUrl: input.iconUrl,
+                createdAt: new Date().toISOString(),
+              }),
+            })),
+        },
+      ],
+    },
+    trashAchievement: {
+      op: 'journey.trashAchievement',
+      keys: ([achievementId]: [string]) => [`achievement:${achievementId}`],
+      label: () => 'Apagar uma conquista',
+      queued: (_args: unknown, seq: number) => offlineBatchId(seq),
+      overlays: [
+        {
+          read: 'journey.getJourney',
+          apply: (journey: Journey, [achievementId]: [string]) => ({
+            ...journey,
+            achievements: journey.achievements.filter((a) => a.id !== achievementId),
+          }),
+        },
+      ],
+    },
     trashMoment: {
       op: 'journey.trashMoment',
       keys: ([momentId]: [string]) => [`moment:${momentId}`],
@@ -717,7 +851,7 @@ export function createJourneyOffline(
         const seq = parseOfflineBatchId(batchId);
         if (seq !== null) {
           await engine.discard(seq);
-          return undefined;
+          return 1;
         }
         return (original as (...args: unknown[]) => Promise<unknown>).call(
           target,

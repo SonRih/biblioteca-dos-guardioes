@@ -11,11 +11,14 @@ export function ConnectionIndicator() {
   let text: string;
   let tone: 'warn' | 'busy' | 'ok' | 'alert';
   if (!snapshot.online) {
-    text = unsent > 0 ? `Offline · ${changesLabel(unsent)} pendentes` : 'Offline';
+    text =
+      unsent > 0
+        ? `Offline · ${changesLabel(unsent)} ${unsent === 1 ? 'pendente' : 'pendentes'}`
+        : 'Offline';
     tone = 'warn';
   } else if (snapshot.conflicts > 0 || snapshot.failed > 0) {
     const problems = snapshot.conflicts + snapshot.failed;
-    text = `${changesLabel(problems)} precisam de você`;
+    text = `${changesLabel(problems)} ${problems === 1 ? 'precisa' : 'precisam'} de você`;
     tone = 'alert';
   } else if (snapshot.syncing || snapshot.pending > 0) {
     text = 'Sincronizando…';

@@ -7,6 +7,7 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
+import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 import { LevelSummary } from './components';
 import { useXpHistory, useXpProgress } from './use-progress';
 
@@ -56,6 +57,8 @@ export function ProgressPage() {
           lixeira devolve o XP dele enquanto estiver lá.
         </p>
       </header>
+
+      <OfflineDataNotice port="progress" />
 
       <Card>
         {progress.isPending && <Skeleton className="h-24" />}
