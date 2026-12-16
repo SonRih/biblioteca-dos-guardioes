@@ -686,3 +686,10 @@ test('prints da Fase 11.1 (identidade e acabamento)', async ({ page }, testInfo)
   });
   await admin.from('active_sessions').delete().eq('user_id', demoId);
 });
+
+/** Fase 12A: prateleira maior da landing (print "depois"; o "antes" é o 130-landing-antes). */
+test('prints da Fase 12A (landing)', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await shot(page, testInfo.project.name, '131-landing-depois');
+});

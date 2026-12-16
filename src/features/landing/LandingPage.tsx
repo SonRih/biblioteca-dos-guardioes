@@ -76,7 +76,7 @@ export function LandingPage() {
         aria-labelledby="titulo-hero"
         className="bg-[radial-gradient(ellipse_at_top,rgba(240,166,58,0.10),transparent_65%)]"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-[1fr_1.05fr] md:py-24">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-accent">
               Biblioteca pessoal de jogos
