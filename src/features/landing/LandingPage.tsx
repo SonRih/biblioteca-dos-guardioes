@@ -1,39 +1,7 @@
 import { Link } from 'react-router';
 
-import { cn } from '../../shared/cn';
+import { GameShelf } from './GameShelf';
 import { SiteLayout } from './SiteLayout';
-
-/** Prateleira decorativa (só CSS): lombadas de livros em grafite e âmbar. */
-function Shelf() {
-  // Larguras e alturas variadas e um livro inclinado: estante, não gráfico.
-  const spines = [
-    'h-40 w-7 bg-accent/80',
-    'h-32 w-5 bg-surface-raised',
-    'h-44 w-8 bg-[#3a2a12]',
-    'h-36 w-6 bg-border-strong',
-    'h-28 w-9 bg-accent/40',
-    'h-40 w-5 bg-surface-raised',
-    'h-48 w-7 bg-[#2a2016]',
-    'h-34 w-6 bg-accent/60',
-    'h-38 w-6 origin-bottom-left rotate-[14deg] bg-border-strong',
-  ];
-  return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-sm">
-      <div className="flex items-end justify-center gap-1 px-6">
-        {spines.map((style, index) => (
-          <div
-            key={index}
-            className={cn('rounded-t-sm border-x border-t border-black/40 shadow-inner', style)}
-          >
-            <div className="mx-1 mt-3 h-1 rounded-full bg-black/25" />
-            <div className="mx-1 mt-1 h-px bg-black/20" />
-          </div>
-        ))}
-      </div>
-      <div className="h-3 rounded-sm bg-gradient-to-b from-border-strong to-surface shadow-lg shadow-black/50" />
-    </div>
-  );
-}
 
 const PILLARS = [
   {
@@ -135,12 +103,12 @@ export function LandingPage() {
               </Link>
             </div>
             <p className="mt-6 max-w-xl rounded-md border border-border bg-surface/60 px-4 py-3 text-sm text-muted">
-              <strong className="text-text">O que já funciona:</strong> biblioteca, jornada com
-              conclusões, estatísticas, Zerados, coleções, wishlist, medalhas e amigos. Ainda não há
-              uso sem internet nem integrações com lojas.
+              <strong className="text-text">O que já funciona:</strong> sua biblioteca, com a busca
+              “Tenho esse jogo?”; sessões com pausa; Zerados; estatísticas; wishlist e coleções; uso
+              sem internet; medalhas e amigos. A importação do Playnite e da Steam ainda vem.
             </p>
           </div>
-          <Shelf />
+          <GameShelf />
         </div>
       </section>
 

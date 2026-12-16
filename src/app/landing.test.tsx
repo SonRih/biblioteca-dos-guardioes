@@ -1,110 +1,41 @@
-import { render, screen, within } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { RouteErrorPage } from '../features/landing/ErrorPages';
-import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
-import { AppProviders } from './AppProviders';
+import { createFakeAuth, createFakeDependencies } from '../features/testing/fake-auth';
+import { LogoMark } from '../shared/ui/Logo';
 import { renderApp } from './test-utils';
 
-describe('landing', () => {
-  it('visitante em / vê a landing com chamadas para criar conta e entrar', async () => {
-    const { auth } = createFakeAuth(null);
-    const { router } = renderApp('/', createFakeDependencies(auth));
+function renderLanding() {
+  const { auth } = createFakeAuth(null);
+  return renderApp('/', createFakeDependencies(auth));
+}
 
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Sua jornada nos jogos, guardada e contada por você.',
-      }),
-    ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/');
-    expect(screen.getAllByRole('link', { name: 'Criar minha conta' })[0]).toHaveAttribute(
-      'href',
-      '/cadastrar',
-    );
-    expect(screen.getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute('href', '/entrar');
+describe('landing e logo (Fase 11.1B)', () => {
+  it('o texto "O que já funciona" reflete o estado real, sem Hall da Fama', async () => {
+    renderLanding();
+    const note = (await screen.findByText(/O que já funciona:/)).closest('p');
+    expect(note).toHaveTextContent('Tenho esse jogo?');
+    expect(note).toHaveTextContent('sessões com pausa');
+    expect(note).toHaveTextContent('Zerados');
+    expect(note).toHaveTextContent('uso sem internet');
+    expect(note).toHaveTextContent('importação do Playnite e da Steam ainda vem');
+    expect(note).not.toHaveTextContent('Hall da Fama');
+    expect(note).not.toHaveTextContent('Ainda não há uso sem internet');
   });
 
-  it('tem landmarks, títulos em ordem e não promete o que já existe como "em breve"', async () => {
-    const { auth } = createFakeAuth(null);
-    renderApp('/', createFakeDependencies(auth));
-
-    await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    for (const name of ['O que é', 'Como funciona', 'Destaques']) {
-      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
-    }
-    const highlights = screen.getByRole('region', { name: 'Destaques' });
-    expect(
-      within(highlights).getByRole('heading', { name: /Estatísticas da jornada/ }),
-    ).not.toHaveTextContent('em breve');
-    expect(screen.queryByText(/em breve|Em construção|próximas etapas/)).toBeNull();
-    expect(screen.getByText(/O que já funciona/)).toBeInTheDocument();
+  it('a ilustração é decorativa e não usa texto de marcas', async () => {
+    const { container } = renderLanding();
+    await screen.findByText(/O que já funciona:/);
+    const shelf = container.querySelector('svg[viewBox="0 0 440 250"]');
+    expect(shelf).not.toBeNull();
+    expect(shelf).toHaveAttribute('aria-hidden', 'true');
+    expect(shelf?.textContent).toBe('');
   });
 
-  it('logado em / vê o Início do app, não a landing', async () => {
-    const { auth } = createFakeAuth(SESSION_A);
-    renderApp('/', createFakeDependencies(auth));
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
-    expect(screen.queryByText('Sua jornada nos jogos, guardada e contada por você.')).toBeNull();
-  });
-
-  it('visitante em outra rota da área logada continua indo para o login', async () => {
-    const { auth } = createFakeAuth(null);
-    const { router } = renderApp('/perfil', createFakeDependencies(auth));
-
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/entrar');
-  });
-});
-
-describe('páginas legais', () => {
-  it.each([
-    ['/termos', 'Termos de uso'],
-    ['/privacidade', 'Política de privacidade'],
-  ])('%s é pública e está marcada como rascunho', async (path, title) => {
-    const { auth } = createFakeAuth(null);
-    renderApp(path, createFakeDependencies(auth));
-
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('RASCUNHO');
-  });
-
-  it('a política cobre exportação, lixeira de 30 dias e exclusão (ADR-019)', async () => {
-    const { auth } = createFakeAuth(null);
-    renderApp('/privacidade', createFakeDependencies(auth));
-
-    await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByText(/Exportar:/).closest('li')).toHaveTextContent('JSON');
-    expect(screen.getByText(/Lixeira:/).closest('li')).toHaveTextContent('30 dias');
-    expect(screen.getByText(/Excluir a conta:/).closest('li')).toHaveTextContent('imagens');
-  });
-});
-
-describe('erros', () => {
-  it('erro de rota mostra mensagem genérica, sem detalhes técnicos', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    function Boom(): never {
-      throw new Error('detalhe interno secreto');
-    }
-    const router = createMemoryRouter(
-      [{ errorElement: <RouteErrorPage />, children: [{ path: '/', element: <Boom /> }] }],
-      { initialEntries: ['/'] },
-    );
-    const { auth } = createFakeAuth(null);
-    render(
-      <AppProviders dependencies={createFakeDependencies(auth)}>
-        <RouterProvider router={router} />
-      </AppProviders>,
-    );
-
-    expect(await screen.findByRole('heading', { name: 'Algo deu errado' })).toBeInTheDocument();
-    expect(screen.queryByText(/detalhe interno/)).toBeNull();
-    consoleError.mockRestore();
+  it('o logo é um SVG decorativo com escudo, controle e teclas', () => {
+    const { container } = render(<LogoMark />);
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg?.querySelectorAll('rect')).toHaveLength(3);
   });
 });

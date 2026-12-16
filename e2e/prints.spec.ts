@@ -630,3 +630,56 @@ test('prints da Fase 11 (uso diário com o demo)', async ({ page }, testInfo) =>
   await expect(page.getByText(/Você já tem este jogo/)).toBeVisible();
   await shot(page, project, '116-aviso-repetido');
 });
+
+/** Fase 11.1: identidade (landing, logo, favicon) e acabamento do uso diário com o demo. */
+test('prints da Fase 11.1 (identidade e acabamento)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const demo = await admin.from('profiles').select('id').eq('username', 'guardiao_demo').single();
+  const demoId = String(demo.data?.id);
+  await admin.from('active_sessions').delete().eq('user_id', demoId);
+
+  // 1. Landing nova (visitante) e favicon ampliado.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await shot(page, project, '120-landing');
+  await page.evaluate(() => {
+    document.body.innerHTML = `<div style="display:flex;gap:32px;align-items:flex-end;padding:32px;background:#0b0b0d">${[
+      16, 32, 64, 256,
+    ]
+      .map((size) => `<img src="/favicon.svg" width="${size}" height="${size}" alt="" />`)
+      .join('')}</div>`;
+  });
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({
+    path: `docs/relatorios/img/121-favicon-${project}.png`,
+    animations: 'disabled',
+  });
+
+  // 2. Início com a sessão no jogo principal: sem controles repetidos; widget ao rolar.
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await expect(page.getByRole('banner')).toBeVisible();
+  await page.screenshot({
+    path: `docs/relatorios/img/122-cabecalho-${project}.png`,
+    clip: { x: 0, y: 0, width: page.viewportSize()?.width ?? 1280, height: 170 },
+    animations: 'disabled',
+  });
+  const mission = page.getByRole('article', { name: /^Jogo principal:/ });
+  await mission.getByRole('button', { name: /^Iniciar sessão de / }).click();
+  await expect(page.getByRole('region', { name: 'Sessão atual' })).toBeVisible();
+  await expect(mission.getByText('Sessão em andamento acima')).toBeVisible();
+  await shot(page, project, '123-missao-sem-repeticao');
+  await page.evaluate(() => {
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+  await expect(page.getByRole('complementary', { name: 'Sessão em andamento' })).toBeVisible();
+  await expect(page.getByText(/Sessão de .* iniciada\./)).toBeHidden({ timeout: 20_000 });
+  await page.mouse.move(0, 0);
+  await page.screenshot({
+    path: `docs/relatorios/img/124-widget-ao-rolar-${project}.png`,
+    animations: 'disabled',
+  });
+  await admin.from('active_sessions').delete().eq('user_id', demoId);
+});
