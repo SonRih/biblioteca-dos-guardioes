@@ -184,7 +184,7 @@ export function AppLayout() {
       <UpdateBanner />
       {signOut.dialog}
       <header className="border-b border-border bg-surface/80">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Link to="/" aria-label="Início">
             <Logo />
           </Link>
