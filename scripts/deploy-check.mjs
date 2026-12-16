@@ -188,6 +188,51 @@ check('Build de produção', () => {
   return 'tsc -b && vite build passou';
 });
 
+// 8. Service worker do app shell (ADR-059): sem cache de API, sw.js sem cache, CSP com worker-src.
+check('Service worker do app shell: sem cache de API, sw.js sem cache e CSP com worker-src', () => {
+  const template = readFileSync('sw/sw.template.js', 'utf8');
+  for (const path of ['/auth/', '/rest/', '/functions/', '/storage/', '/realtime/', '/api/']) {
+    if (!template.includes(`'${path}'`)) throw new Error(`o service worker não recusa ${path}`);
+  }
+  if (!/request\.method !== 'GET'/.test(template))
+    throw new Error('o service worker deve tratar só GET');
+  if (/skipWaiting\(\);\s*\n\}\);\s*\nself\.addEventListener\('activate'/.test(template)) {
+    throw new Error('skipWaiting automático no install');
+  }
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const rules = vercel.headers ?? [];
+  const swRule = rules.find((rule) => rule.source === '/sw.js');
+  const cacheControl = (swRule?.headers ?? []).find(
+    (header) => header.key.toLowerCase() === 'cache-control',
+  )?.value;
+  if (!cacheControl || !/no-cache|no-store/.test(cacheControl)) {
+    throw new Error('vercel.json: /sw.js precisa de Cache-Control sem cache');
+  }
+  const csp = rules
+    .flatMap((rule) => rule.headers ?? [])
+    .find((header) => header.key.toLowerCase() === 'content-security-policy')?.value;
+  if (!csp || !/worker-src 'self'/.test(csp))
+    throw new Error("vercel.json: CSP sem worker-src 'self'");
+  if (!/worker-src 'self'/.test(readFileSync('vite.config.ts', 'utf8'))) {
+    throw new Error("vite.config.ts: CSP de desenvolvimento/preview sem worker-src 'self'");
+  }
+  return "NEVER cobre as 6 rotas de API, /sw.js sem cache, worker-src 'self' nos dois lugares";
+});
+
+// 9. O sw.js do build existe e só pré-carrega arquivos do app (nunca API).
+check('sw.js gerado no build só pré-carrega arquivos do app', () => {
+  if (!existsSync('dist/sw.js')) throw new Error('dist/sw.js não foi gerado');
+  const built = readFileSync('dist/sw.js', 'utf8');
+  const list = /const PRECACHE = (\[[^\]]*\]);/.exec(built)?.[1];
+  if (!list) throw new Error('lista de pré-cache não encontrada');
+  const entries = JSON.parse(list);
+  const bad = entries.filter((entry) =>
+    /\/(auth|rest|functions|storage|realtime|api)\//.test(entry),
+  );
+  if (bad.length > 0) throw new Error(`pré-cache com rota de API: ${bad.join(', ')}`);
+  return `${String(entries.length)} arquivos no pré-cache`;
+});
+
 console.log('Conferência local antes do deploy (nada foi enviado à nuvem)\n');
 for (const { ok, name, detail } of results) {
   console.log(`${ok ? '[ok]    ' : '[FALHOU]'} ${name}${detail ? ` — ${detail}` : ''}`);

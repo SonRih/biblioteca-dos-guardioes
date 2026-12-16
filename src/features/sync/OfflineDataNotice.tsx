@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { useDependencies } from '../core/dependencies-context';
+import { formatCachedAt } from './format';
 import { changesLabel, useSyncSnapshot } from './use-sync';
-
-/** "15/12, 21h" (no fuso do aparelho). */
-function formatCachedAt(iso: string): string {
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}, ${String(date.getHours())}h`;
-}
 
 /**
  * Aviso das telas que só leem (XP, medalhas, estatísticas — ADR-058): sem conexão, mostram
