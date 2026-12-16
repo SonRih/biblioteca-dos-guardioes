@@ -1,5 +1,7 @@
 import type {
   AcceptResult,
+  CompletionImportRow,
+  CompletionRowResult,
   GameSourceTime,
   ImportStatus,
   ImportSuggestion,
@@ -44,6 +46,10 @@ export interface IntegrationsPort {
   resolveSuggestion(suggestionId: string, accept: boolean): Promise<void>;
   lastRun(): Promise<LastRun | null>;
   undoLast(): Promise<UndoResult>;
+  /** Prévia da planilha de zerados: não grava nada. */
+  previewCompletions(rows: CompletionImportRow[]): Promise<CompletionRowResult[]>;
+  /** Confirma (origin IMPORT, sem XP); `runId` agrupa os lotes para desfazer de uma vez. */
+  commitCompletions(rows: CompletionImportRow[], runId: string): Promise<CompletionRowResult[]>;
   /** Tempo por fonte/loja de um jogo da biblioteca. */
   gameSources(userGameId: string): Promise<GameSourceTime[]>;
 }

@@ -3397,6 +3397,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      import_completions: {
+        Args: { p_commit?: boolean; p_rows: Json; p_run_id?: string };
+        Returns: Json;
+      };
       import_last_run: { Args: Record<PropertyKey, never>; Returns: Json };
       import_resolve_entry: {
         Args: { p_action: string; p_entry_id: string; p_game_id?: string };

@@ -10,6 +10,7 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { useIntegrationActions } from './integration-queries';
+import { ZeradosImport } from './ZeradosImport';
 
 /** Passo a passo oficial do Playnite (script do próprio Playnite; doc 08, ADR-062). */
 export const PLAYNITE_SCRIPT = `$games = $PlayniteApi.Database.Games | ForEach-Object {
@@ -155,6 +156,7 @@ export function ImportSources() {
   return (
     <div className="flex flex-col gap-4">
       <PlayniteImport />
+      <ZeradosImport />
     </div>
   );
 }

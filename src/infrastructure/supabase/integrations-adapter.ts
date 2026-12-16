@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 import type {
+  CompletionImportRow,
+  CompletionRowResult,
   ImportSummary,
   IntegrationAccount,
   ReviewEntry,
@@ -64,6 +66,40 @@ const undoSchema = z.object({
   undone_completions: z.number(),
   kept: z.array(z.object({ title: z.string(), reason: z.string() })),
 });
+
+const resultsSchema = z.array(
+  z.object({
+    line: z.number(),
+    title: z.string(),
+    status: z.enum(['FOUND', 'SUGGESTED', 'NOT_FOUND', 'DUPLICATE', 'IMPORTED', 'SKIPPED']),
+    game_id: z.string().nullable(),
+    game_title: z.string().nullable(),
+    in_library: z.boolean(),
+  }),
+);
+
+const toResult = (row: z.infer<typeof resultsSchema>[number]): CompletionRowResult => ({
+  line: row.line,
+  title: row.title,
+  status: row.status,
+  gameId: row.game_id,
+  gameTitle: row.game_title,
+  inLibrary: row.in_library,
+});
+
+const toRpcRows = (rows: CompletionImportRow[]) =>
+  rows.map((row) => ({
+    line: row.line,
+    title: row.title,
+    date_on: row.date,
+    precision: row.precision,
+    platform: row.platform,
+    mode: row.mode,
+    rating: row.rating,
+    note: row.note,
+    game_id: row.gameId ?? null,
+    create: row.create ?? false,
+  }));
 
 const sourcesSchema = z.array(
   z.object({
@@ -270,6 +306,24 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         undoneCompletions: r.undone_completions,
         kept: r.kept,
       };
+    },
+
+    async previewCompletions(rows) {
+      const { data } = await run(() =>
+        client.rpc('import_completions', { p_rows: toRpcRows(rows), p_commit: false }),
+      );
+      return resultsSchema.parse(data).map(toResult);
+    },
+
+    async commitCompletions(rows, runId) {
+      const { data } = await run(() =>
+        client.rpc('import_completions', {
+          p_rows: toRpcRows(rows),
+          p_commit: true,
+          p_run_id: runId,
+        }),
+      );
+      return resultsSchema.parse(data).map(toResult);
     },
 
     async gameSources(userGameId) {

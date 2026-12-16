@@ -79,6 +79,15 @@ Exportação: o **script do próprio Playnite** (menu principal → Extensões �
 
 Limites: arquivo até 8 MB e 20 000 jogos; enviado em lotes de 200 (o servidor aceita até 500 por chamada). O arquivo é lido no navegador, validado (Zod; linhas inválidas são ignoradas e listadas) e **descartado** (não vai ao Storage). Cada loja do Playnite vira uma plataforma do jogo (Steam, Epic, GOG, Xbox, Ubisoft Connect, EA app, Battle.net, itch.io, Amazon Games, Humble; as demais viram "Outra loja").
 
+### Planilha de zerados em CSV (ADR-063)
+
+Em **Importar e conectar → Planilha de zerados**: escolha o CSV (vírgula, ponto e vírgula ou tab) ou cole as linhas com o cabeçalho. O app sugere a coluna de cada informação (jogo, data, plataforma, modo, nota, observação) e você pode trocar. Só o jogo é obrigatório.
+
+- **Datas** aceitas: `15/03/2023`, `2023-03-15`, `05/2022`, `mai/2022`, `maio de 2022`, `2022`; vazio = sem data. A precisão é preservada (dia, mês ou ano) e nada é inventado. Data impossível ou futura, nota fora de 1 a 10 e linha sem nome ficam de fora e são listadas.
+- **Prévia linha a linha** (nada é gravado antes da confirmação): *Na sua biblioteca* (mesmo título normalizado), *Sugestão do catálogo* (você marca "é esse jogo"), *Não encontrado* (você escolhe adicionar como **Concluído**, declarado na tela) e *Já registrada* (mesmo jogo, data, precisão e tipo; não repete, inclusive conclusões manuais).
+- Conclusões entram com `origin = IMPORT`, tipo principal, visíveis só como o jogo (privado, para jogos novos); **sem XP, sem feed, sem medalhas**. Jogo que você já tinha mantém o status.
+- Reimportar a mesma planilha não duplica. Limites: 2 MB e 5 000 linhas; lotes de 200 (servidor: 500). **Desfazer a última importação** leva os jogos e conclusões criados, se você não mexeu neles.
+
 ## Futuras fontes
 
 | Fonte | Pode fornecer |
