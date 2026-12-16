@@ -82,6 +82,50 @@ function fictionalToIgdb(game: FictionalGame): unknown {
   };
 }
 
+/**
+ * Variantes: "<nome> 482" é o mesmo jogo fictício com id, appid e id do GOG próprios (sufixo de
+ * três dígitos). Cada execução do E2E usa um sufixo novo, então o catálogo compartilhado nunca
+ * já tem os jogos da vez.
+ */
+const VARIANT = 1000;
+
+function variantOf(game: FictionalGame, variant: number): FictionalGame {
+  if (variant === 0) {
+    return game;
+  }
+  const pad = String(variant).padStart(3, '0');
+  return {
+    ...game,
+    id: game.id * VARIANT + variant,
+    name: `${game.name} ${String(variant)}`,
+    ...(game.steam ? { steam: `${game.steam}${pad}` } : {}),
+    ...(game.gog ? { gog: `${game.gog}${pad}` } : {}),
+  };
+}
+
+function fictionalByTerm(term: string): FictionalGame[] {
+  const wanted = slug(term);
+  return fictionalGames().flatMap((game) => {
+    const base = slug(game.name);
+    if (wanted === base) {
+      return [game];
+    }
+    const rest = wanted.startsWith(`${base}-`) ? wanted.slice(base.length + 1) : '';
+    return /^[1-9]\d{0,2}$/.test(rest) ? [variantOf(game, Number(rest))] : [];
+  });
+}
+
+function fictionalById(id: string): FictionalGame | undefined {
+  const games = fictionalGames();
+  const plain = games.find((game) => String(game.id) === id);
+  if (plain) {
+    return plain;
+  }
+  const number = Number(id);
+  const base = games.find((game) => game.id === Math.floor(number / VARIANT));
+  return base && number % VARIANT > 0 ? variantOf(base, number % VARIANT) : undefined;
+}
+
 const SYNTHETIC = /^teste-e2e-(9\d{8})$/;
 
 function fixture(name: string): string {
@@ -135,7 +179,7 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
             return;
           }
           const synthetic = SYNTHETIC.exec(slug(term))?.[1];
-          const fictional = fictionalGames().filter((game) => slug(game.name) === slug(term));
+          const fictional = fictionalByTerm(term);
           send(
             200,
             synthetic
@@ -151,7 +195,7 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
           send(200, JSON.stringify([syntheticGame(Number(id))]));
           return;
         }
-        const fictional = fictionalGames().find((game) => String(game.id) === id);
+        const fictional = id ? fictionalById(id) : undefined;
         send(
           200,
           fictional
@@ -176,10 +220,17 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         ) as Record<string, number>;
         // Steam (fonte 1) e GOG (fonte 5) dos jogos fictícios.
         const source = /external_game_source = (\d+)/.exec(body)?.[1];
-        for (const game of fictionalGames()) {
-          const uid = source === '5' ? game.gog : game.steam;
-          if (uid) {
-            map[uid] = game.id;
+        for (const base of fictionalGames()) {
+          const root = source === '5' ? base.gog : base.steam;
+          if (!root) {
+            continue;
+          }
+          map[root] = base.id;
+          for (const uid of [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '')) {
+            const rest = uid.startsWith(root) ? uid.slice(root.length) : '';
+            if (/^\d{3}$/.test(rest) && Number(rest) > 0) {
+              map[uid] = base.id * VARIANT + Number(rest);
+            }
           }
         }
         const uids = [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '');

@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { createClient } from '@supabase/supabase-js';
 
+import { uniqueIgdbFixture } from './igdb-fixture';
 import { localSupabase, readyUser, signIn } from './helpers';
 
 /**
@@ -775,4 +776,31 @@ test('prints da Fase 12 (importação)', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Ver a prévia' }).click();
   await expect(page.getByLabel('Prévia das conclusões')).toBeVisible();
   await shot(page, project, '145-importar-zerados-previa');
+});
+
+/** Fase 12.1A: importação que liga os jogos de verdade — resumo antes e depois da busca no IGDB. */
+test('prints da Fase 12.1 (importação com IGDB)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const fixture = uniqueIgdbFixture();
+  const user = await readyUser(project === 'mobile' ? 'prim' : 'prid');
+  await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+
+  await page.goto('/configuracoes/importar');
+  await page.getByLabel('Arquivo do Playnite').setInputFiles(fixture.file);
+  await page.getByRole('button', { name: 'Enviar 30 jogos para revisão' }).click();
+  await expect(page.getByLabel('Resumo da importação')).toContainText('30 sem par');
+  await page.getByLabel('Resumo da importação').scrollIntoViewIfNeeded();
+  await shot(page, project, '150-igdb-antes');
+
+  await page.getByRole('button', { name: 'Procurar no IGDB os 30 jogos sem par' }).click();
+  await expect(page.getByText(/a busca no IGDB terminou/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByLabel('Resumo da importação')).toContainText('15 já ligados');
+  await page.getByLabel('Resumo da importação').scrollIntoViewIfNeeded();
+  await shot(page, project, '151-igdb-depois');
+
+  await page.getByRole('tab', { name: 'Sugestões' }).click();
+  await expect(page.getByRole('group', { name: /Comparar .* com o IGDB/ }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Sugestões' }).scrollIntoViewIfNeeded();
+  await shot(page, project, '152-igdb-lado-a-lado');
 });

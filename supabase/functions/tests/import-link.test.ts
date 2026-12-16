@@ -59,6 +59,13 @@ async function rows(user: TestUser, accountId: string) {
   return new Map((result.data ?? []).map((row) => [row.external_game_id, row]));
 }
 
+/** Jogos sintéticos do IGDB simulado, novos a cada execução (o catálogo local é reaproveitado entre execuções). */
+const BASE = 900_000_000 + Math.floor(Math.random() * 99_000_000);
+/** Variante do jogo fictício do IGDB simulado ("<nome> <n>", com appid e id do GOG próprios). */
+const VARIANT = 1 + Math.floor(Math.random() * 998);
+const PAD = String(VARIANT).padStart(3, '0');
+const synthetic = (n: number) => `Teste E2E ${String(BASE + n)}`;
+
 describe('import-link', () => {
   let a: TestUser;
   let b: TestUser;
@@ -68,28 +75,28 @@ describe('import-link', () => {
     a = await createUser('ila');
     b = await createUser('ilb');
     accountA = await account(a, [
-      // appid da Steam que o IGDB simulado conhece (jogo fictício "Vale das Lanternas").
+      // appid da Steam que o IGDB simulado conhece (jogo fictício "Vale das Lanternas Oeste").
       {
         id: 'steam1',
-        title: 'Vale das Lanternas',
+        title: `Vale das Lanternas Oeste ${String(VARIANT)}`,
         store: 'steam',
         ref_source: 'STEAM',
-        ref_id: '100007',
+        ref_id: `200007${PAD}`,
         release_year: 2016,
       },
       // GOG com id conhecido.
       {
         id: 'gog1',
-        title: 'Ecos do Sal',
+        title: `Ecos do Sal Oeste ${String(VARIANT)}`,
         store: 'gog',
         ref_source: 'GOG',
-        ref_id: '2000000003',
+        ref_id: `3000000003${PAD}`,
         release_year: 2015,
       },
       // Sem id de loja: título + ano (jogo sintético do IGDB simulado, lançado em 2024).
-      { id: 'epic1', title: 'Teste E2E 900000101', store: 'epic', release_year: 2024 },
+      { id: 'epic1', title: synthetic(1), store: 'epic', release_year: 2024 },
       // Ano diferente do IGDB: sugestão, mas não de alta confiança.
-      { id: 'epic2', title: 'Teste E2E 900000102', store: 'epic', release_year: 2019 },
+      { id: 'epic2', title: synthetic(2), store: 'epic', release_year: 2019 },
       { id: 'none1', title: 'Jogo Que Nenhuma Fonte Conhece', store: 'epic', release_year: 2020 },
     ]);
   });
@@ -116,7 +123,7 @@ describe('import-link', () => {
       .select('title, cover_url')
       .eq('id', map.get('steam1')?.matched_game_id ?? '')
       .single();
-    expect(catalog.data?.title).toBe('Vale das Lanternas');
+    expect(catalog.data?.title).toBe(`Vale das Lanternas Oeste ${String(VARIANT)}`);
     expect(catalog.data?.cover_url).toContain('https://images.igdb.com/');
     const refs = await admin()
       .from('game_external_refs')
@@ -133,7 +140,7 @@ describe('import-link', () => {
     }
     expect(map.get('none1')?.match_status).toBe('NONE');
     expect(map.get('none1')?.igdb_checked_at).not.toBeNull();
-    const created = await admin().from('games').select('id').eq('title', 'Teste E2E 900000101');
+    const created = await admin().from('games').select('id').eq('title', synthetic(1));
     expect(created.data).toHaveLength(0);
   });
 
@@ -166,7 +173,7 @@ describe('import-link', () => {
       .select('id, title, cover_url')
       .eq('id', map.get('epic1')?.matched_game_id ?? '')
       .single();
-    expect(game.data?.title).toBe('Teste E2E 900000101');
+    expect(game.data?.title).toBe(synthetic(1));
     expect(game.data?.cover_url).not.toBeNull();
     // A de ano diferente continua esperando a decisão do dono.
     expect(map.get('epic2')?.match_status).toBe('SUGGESTED');
@@ -176,7 +183,7 @@ describe('import-link', () => {
       body: { action: 'accept_high', accountId: accountA },
     });
     expect(again.body).toEqual({ status: 'ok', action: 'accept_high', accepted: 0, remaining: 0 });
-    const copies = await admin().from('games').select('id').eq('title', 'Teste E2E 900000101');
+    const copies = await admin().from('games').select('id').eq('title', synthetic(1));
     expect(copies.data).toHaveLength(1);
   });
 
@@ -227,7 +234,7 @@ describe('import-link', () => {
   it('IGDB instável no meio do lote: o que já foi ligado fica, e a retomada continua', async () => {
     const user = await createUser('ilf');
     const id = await account(user, [
-      { id: 'ok1', title: 'Teste E2E 900000104', store: 'epic', release_year: 2024 },
+      { id: 'ok1', title: synthetic(4), store: 'epic', release_year: 2024 },
       { id: 'down', title: 'Teste Z falha', store: 'epic', release_year: 2024 },
     ]);
     const first = await callFunction('import-link', {
@@ -265,7 +272,7 @@ describe('import-link', () => {
       body: {
         action: 'suggest',
         items: [
-          { key: 'k1', title: 'Teste E2E 900000105', year: 2024 },
+          { key: 'k1', title: synthetic(5), year: 2024 },
           { key: 'k2', title: 'Titulo Que Ninguem Conhece' },
         ],
       },
@@ -274,7 +281,7 @@ describe('import-link', () => {
       status: 'ok',
       action: 'suggest',
       results: [
-        { key: 'k1', candidate: { id: '900000105', year: 2024 } },
+        { key: 'k1', candidate: { id: String(BASE + 5), year: 2024 } },
         { key: 'k2', candidate: null },
       ],
     });
@@ -284,7 +291,7 @@ describe('import-link', () => {
 
   it('limite por usuário: a chamada 101 em 10 minutos é recusada', async () => {
     const user = await createUser('ilq');
-    const id = await account(user, [{ id: 'q1', title: 'Teste E2E 900000106', store: 'epic' }]);
+    const id = await account(user, [{ id: 'q1', title: synthetic(6), store: 'epic' }]);
     let last = { status: 0, body: {} as Record<string, unknown> };
     for (let index = 0; index < 101; index += 1) {
       last = await callFunction('import-link', {
