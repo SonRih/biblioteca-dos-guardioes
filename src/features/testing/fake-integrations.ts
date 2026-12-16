@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 
 import type {
+  CompletionRowResult,
   ImportSuggestion,
   ImportSummary,
   IntegrationAccount,
@@ -65,6 +66,8 @@ export interface FakeIntegrationsOptions {
   accounts?: IntegrationAccount[];
   entries?: ReviewEntry[];
   suggestions?: ImportSuggestion[];
+  /** Status da prévia por título (padrão: NOT_FOUND). */
+  completionStatus?: Record<string, CompletionRowResult['status']>;
 }
 
 /** Importação em memória: aceitar marca como importado; sem rede. */
@@ -153,6 +156,30 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
       lastRun = null;
       return Promise.resolve({ undoneGames: games, undoneCompletions: 0, kept: [] });
     }),
+    previewCompletions: spy<IntegrationsPort['previewCompletions']>((rows) =>
+      Promise.resolve(
+        rows.map((row) => ({
+          line: row.line,
+          title: row.title,
+          status: options.completionStatus?.[row.title] ?? 'NOT_FOUND',
+          gameId: null,
+          gameTitle: null,
+          inLibrary: false,
+        })),
+      ),
+    ),
+    commitCompletions: spy<IntegrationsPort['commitCompletions']>((rows) =>
+      Promise.resolve(
+        rows.map((row) => ({
+          line: row.line,
+          title: row.title,
+          status: options.completionStatus?.[row.title] === 'DUPLICATE' ? 'DUPLICATE' : 'IMPORTED',
+          gameId: null,
+          gameTitle: null,
+          inLibrary: false,
+        })),
+      ),
+    ),
     gameSources: spy<IntegrationsPort['gameSources']>(() => Promise.resolve([])),
   } satisfies IntegrationsPort;
   return { integrations };

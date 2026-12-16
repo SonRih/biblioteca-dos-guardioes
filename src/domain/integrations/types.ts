@@ -133,3 +133,31 @@ export const SOURCE_LABELS: Record<IntegrationSource, string> = {
   PLAYNITE: 'Playnite',
   CSV: 'Planilha',
 };
+
+/** Linha da planilha de zerados enviada ao servidor (Fase 12D). */
+export interface CompletionImportRow {
+  line: number;
+  title: string;
+  date: string | null;
+  precision: 'DAY' | 'MONTH' | 'YEAR' | 'UNKNOWN';
+  platform: string | null;
+  mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
+  rating: number | null;
+  note: string | null;
+  /** Jogo confirmado pelo dono (sugestão do catálogo aceita). */
+  gameId?: string | null;
+  /** Criar jogo novo como Concluído (declarado na tela). */
+  create?: boolean;
+}
+
+export type CompletionRowStatus =
+  'FOUND' | 'SUGGESTED' | 'NOT_FOUND' | 'DUPLICATE' | 'IMPORTED' | 'SKIPPED';
+
+export interface CompletionRowResult {
+  line: number;
+  title: string;
+  status: CompletionRowStatus;
+  gameId: string | null;
+  gameTitle: string | null;
+  inLibrary: boolean;
+}
