@@ -12,9 +12,11 @@ insert into public.games (id, title) values
   ('01920000-0000-7000-8000-000000000bc1', 'The Division 2'),
   ('01920000-0000-7000-8000-000000000bc2', 'Borderlands 2');
 
--- Leva o início da sessão ativa para trás (só o servidor grava started_at).
+-- Leva o início da sessão ativa para trás (só o servidor grava started_at/resumed_at).
 create function pg_temp.rewind(p_user uuid, p_minutes integer) returns void language sql as $$
-  update public.active_sessions set started_at = now() - make_interval(mins => p_minutes) where user_id = p_user
+  update public.active_sessions
+  set started_at = now() - make_interval(mins => p_minutes), resumed_at = now() - make_interval(mins => p_minutes)
+  where user_id = p_user
 $$;
 
 set local role authenticated;

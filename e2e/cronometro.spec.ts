@@ -13,7 +13,10 @@ async function rewindActiveSession(username: string) {
   const profile = await admin.from('profiles').select('id').eq('username', username).single();
   const updated = await admin
     .from('active_sessions')
-    .update({ started_at: new Date(Date.now() - 20 * 60_000).toISOString() })
+    .update({
+      started_at: new Date(Date.now() - 20 * 60_000).toISOString(),
+      resumed_at: new Date(Date.now() - 20 * 60_000).toISOString(),
+    })
     .eq('user_id', profile.data?.id ?? '');
   if (profile.error || updated.error) {
     throw new Error('falha ao ajustar a sessão ativa');

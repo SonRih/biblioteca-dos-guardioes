@@ -9,6 +9,7 @@ import { FeedSection } from './FeedSection';
 import { ConnectionsSection } from './ConnectionsSection';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
+import { SessionReminderSection } from './SessionReminderSection';
 import { SessionSection } from './SessionSection';
 import { SyncSection } from '../sync/SyncSection';
 import { TimezoneSection } from './TimezoneSection';
@@ -35,6 +36,7 @@ export function SettingsPage() {
           <TimezoneSection settings={account.data.settings} />
         </>
       )}
+      <SessionReminderSection />
       <FeedSection />
       <PasswordSection />
       <SessionSection />

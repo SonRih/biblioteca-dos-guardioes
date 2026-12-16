@@ -13,7 +13,7 @@ import { useGuardedSignOut } from '../sync/useGuardedSignOut';
 import { useRefreshOnSyncData } from '../sync/use-sync';
 import { UpdateBanner } from '../sync/UpdateBanner';
 import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
-import { SessionWidget } from '../timer/components';
+import { SessionReminder, SessionWidget } from '../timer/components';
 import { MAIN_AREAS, MORE_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
@@ -235,6 +235,7 @@ export function AppLayout() {
       <main id="conteudo" className="mx-auto max-w-6xl px-4 py-8">
         <Outlet />
       </main>
+      <SessionReminder />
       <SessionWidget />
     </div>
   );
