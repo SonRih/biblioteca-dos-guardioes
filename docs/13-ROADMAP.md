@@ -189,6 +189,10 @@ Direção do doc 17 §0. Menu enxuto sem remover nada, "Hall da Fama" vira **Zer
 
 Widget do cronômetro em todas as telas (no Início, quando o cartão sai da vista), menu completo no desktop, Início sem repetição, landing com prateleira de caixas de jogos e logo controle + teclado. Prompt: `docs/PROMPT-FASE-11.1.md`.
 
+### Fase 11.1 — Acabamento do uso diário e identidade visual
+
+**Concluída em 2026-12-16:** 11.1A widget à vista, menu completo e Início sem repetição ([#64](https://github.com/SonRih/biblioteca-dos-guardioes/pull/64)); 11.1B landing de jogos e novo logo ([#65](https://github.com/SonRih/biblioteca-dos-guardioes/pull/65)). Sem migrations. Relatório: `docs/relatorios/FASE-11.1.md`.
+
 ## Fase 12 — Importação e integrações
 
 Importar a biblioteca do **Playnite** (posse por loja, tempo por fonte, sem duplicar jogos) e sincronizar a **Steam** pela Steam Web API oficial (jogos e horas). GOG e Epic entram pelo Playnite enquanto não houver API oficial. Integrações sugerem; nunca mudam status nem geram XP. Staging, sugestões e saúde das conexões (a tela já existe).
