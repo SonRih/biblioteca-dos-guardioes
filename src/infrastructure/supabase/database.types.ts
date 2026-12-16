@@ -3496,6 +3496,27 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      sync_pull: {
+        Args: { p_cursor?: number; p_limit?: number; p_with_progress?: boolean };
+        Returns: Json;
+      };
+      sync_set_status: {
+        Args: {
+          p_date_precision?: Database['public']['Enums']['date_precision'];
+          p_event_id: string;
+          p_expected_status: Database['public']['Enums']['user_game_status'];
+          p_hold_reason?: Database['public']['Enums']['hold_reason'];
+          p_local_date?: string;
+          p_note?: string;
+          p_status: Database['public']['Enums']['user_game_status'];
+          p_user_game_id: string;
+        };
+        Returns: Json;
+      };
+      sync_update_user_game: {
+        Args: { p_base: Json; p_base_version: number; p_changes: Json; p_user_game_id: string };
+        Returns: Json;
+      };
       trash_collection: { Args: { p_collection_id: string }; Returns: string };
       trash_item: {
         Args: {
