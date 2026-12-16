@@ -13,9 +13,24 @@ import { LibraryFailure } from '../../domain/library/types';
 import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { AppSupabaseClient } from './client';
 import type { TablesInsert } from './database.types';
-import { run } from './library-adapter';
+import { run, toLibraryFailure } from './library-adapter';
+import { isNetworkFailure } from '../offline/network';
 
 const CAPTURE_BUCKET = 'captures';
+
+/** O Storage recusou por já haver um arquivo no caminho (envio anterior da mesma captura). */
+function isAlreadyUploaded(error: unknown): boolean {
+  const { statusCode, status, message } = (error ?? {}) as {
+    statusCode?: unknown;
+    status?: unknown;
+    message?: unknown;
+  };
+  return (
+    String(statusCode) === '409' ||
+    status === 409 ||
+    (typeof message === 'string' && /already exists|duplicate/i.test(message))
+  );
+}
 const CAPTURE_URL_TTL_SECONDS = 3600;
 
 /**
@@ -320,9 +335,14 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
       const thumbPath = `${base}.thumb.webp`;
       const bucket = client.storage.from(CAPTURE_BUCKET);
 
-      await run(() =>
-        bucket.upload(imagePath, upload.image, { contentType: upload.mimeType, upsert: false }),
-      );
+      // Retomável (ADR-058): o caminho vem do id da captura, então um envio anterior que
+      // chegou ao Storage mas não à linha é reaproveitado em vez de falhar por "já existe".
+      const sent = await bucket
+        .upload(imagePath, upload.image, { contentType: upload.mimeType, upsert: false })
+        .catch((error: unknown) => ({ data: null, error }));
+      if (sent.error && !isAlreadyUploaded(sent.error)) {
+        throw toLibraryFailure(sent.error);
+      }
       let hasThumbnail = false;
       if (upload.thumbnail) {
         // Miniatura é conveniência: se falhar, a galeria usa o original.
@@ -330,7 +350,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           contentType: 'image/webp',
           upsert: false,
         });
-        hasThumbnail = !error;
+        hasThumbnail = !error || isAlreadyUploaded(error);
       }
 
       const row: ServerFilled<'captures', 'visibility' | 'storage_path'> = {
@@ -351,8 +371,11 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
       try {
         await run(() => client.from('captures').insert(row as TablesInsert<'captures'>));
       } catch (error) {
-        // Sem linha, os arquivos são órfãos: a política permite apagá-los.
-        await bucket.remove(hasThumbnail ? [imagePath, thumbPath] : [imagePath]);
+        // Rejeitada pelo servidor: sem linha, os arquivos são órfãos e a política permite apagá-los.
+        // Falha de rede: os arquivos ficam para a próxima tentativa reaproveitar.
+        if (!isNetworkFailure(error)) {
+          await bucket.remove(hasThumbnail ? [imagePath, thumbPath] : [imagePath]);
+        }
         throw error;
       }
     },

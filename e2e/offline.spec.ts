@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
-import { capture, localSupabase, readyUser, signIn } from './helpers';
+import { capture, localSupabase, makeAvatarPng, readyUser, signIn } from './helpers';
 
 /** Envia o formulário do diálogo (em telas pequenas o botão pode ficar sob a borda rolável). */
 async function submit(button: Locator) {
@@ -74,7 +74,9 @@ test('offline: status, sessão e conclusão na fila, recarga offline e envio sem
     await expect(page.getByRole('heading', { name: '1ª conclusão' })).toBeVisible();
     await expect(page.getByText('Com Bruno')).toBeVisible();
 
-    await expect(page.getByText(/Offline · \d+ alterações? pendentes/).first()).toBeVisible();
+    await expect(
+      page.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+    ).toBeVisible();
     await capture(page, testInfo, '10-offline-pendentes');
   });
 
@@ -83,7 +85,9 @@ test('offline: status, sessão e conclusão na fila, recarga offline e envio sem
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await page.getByRole('tab', { name: 'Conclusões' }).click();
     await expect(page.getByRole('heading', { name: '1ª conclusão' })).toBeVisible();
-    await expect(page.getByText(/Offline · \d+ alterações? pendentes/).first()).toBeVisible();
+    await expect(
+      page.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+    ).toBeVisible();
   });
 
   await test.step('voltar online: sincroniza sem duplicar', async () => {
@@ -126,4 +130,56 @@ test('offline: status, sessão e conclusão na fila, recarga offline e envio sem
     const again = await admin.from('xp_events').select('id').eq('user_id', userId);
     expect(again.data).toHaveLength(xp.data?.length ?? -1);
   });
+});
+
+/**
+ * Capturas e momentos offline (Fase 10C): o arquivo fica no aparelho até o envio; a linha só
+ * existe depois do upload; ao voltar a conexão, a captura chega uma única vez.
+ */
+test('offline: captura e momento aguardam o envio e chegam uma vez', async ({
+  page,
+  context,
+}, testInfo) => {
+  const user = await readyUser(testInfo.project.name === 'mobile' ? 'ofcm' : 'ofcd');
+  const title = `Arena Offline ${user.username.slice(-4)}`;
+
+  await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await page.goto('/biblioteca/adicionar');
+  await page.getByLabel('Buscar jogo').fill('nao existe zzz');
+  await page.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }).click();
+  await page.getByLabel('Título').fill(title);
+  await page.getByRole('button', { name: 'Cadastrar e adicionar' }).click();
+  await page.getByRole('link', { name: title }).first().click();
+  await page.getByRole('tab', { name: 'Capturas' }).click();
+  await page.getByRole('tab', { name: 'Jornada' }).click();
+  await page.getByRole('tab', { name: 'Capturas' }).click();
+  await expect(page.getByText('Tudo sincronizado').first()).toBeVisible();
+
+  await context.setOffline(true);
+  const png = await makeAvatarPng(page);
+  await page
+    .getByLabel('Enviar captura')
+    .setInputFiles({ name: 'print.png', mimeType: 'image/png', buffer: png });
+  const dialog = page.getByRole('dialog', { name: 'Nova captura' });
+  await dialog.getByLabel('Legenda (opcional)').fill('Sem internet');
+  await submit(dialog.getByRole('button', { name: 'Enviar captura' }));
+  await expect(page.getByRole('button', { name: 'Ampliar Sem internet' })).toBeVisible();
+  await expect(
+    page.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+  ).toBeVisible();
+  await capture(page, testInfo, '10-captura-aguardando');
+
+  await context.setOffline(false);
+  await expect(page.getByText('Tudo sincronizado').first()).toBeVisible({ timeout: 30_000 });
+
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const profile = await admin.from('profiles').select('id').eq('username', user.username).single();
+  const rows = await admin
+    .from('captures')
+    .select('id, caption')
+    .eq('user_id', String(profile.data?.id));
+  expect(rows.data).toHaveLength(1);
+  expect(rows.data?.[0]?.caption).toBe('Sem internet');
 });

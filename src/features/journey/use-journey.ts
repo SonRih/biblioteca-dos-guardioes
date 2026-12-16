@@ -53,6 +53,9 @@ function failureDescription(error: unknown): string {
   if (isLibraryFailure(error) && error.code === 'network') {
     return 'Sem conexão. Nada mudou; tente de novo.';
   }
+  if (isLibraryFailure(error) && error.code === 'storage_unavailable') {
+    return 'Sem conexão e sem como guardar neste aparelho (pouco espaço ou armazenamento bloqueado pelo navegador). Libere espaço ou permita o armazenamento do site e tente de novo.';
+  }
   return 'Nada mudou. Tente de novo.';
 }
 

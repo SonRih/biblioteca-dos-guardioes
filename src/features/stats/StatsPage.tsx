@@ -14,6 +14,7 @@ import { DimensionsView } from './views/DimensionsView';
 import { MilestonesView } from './views/MilestonesView';
 import { PanoramaView } from './views/PanoramaView';
 import { TimeView } from './views/TimeView';
+import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 
 const STATS_VIEWS = [
   { id: 'panorama', label: 'Panorama' },
@@ -74,6 +75,7 @@ export function StatsPage() {
           </Link>
         </p>
       </header>
+      <OfflineDataNotice port="stats" />
       <StatsFiltersBar filters={filters} today={today} onChange={setFilters} />
       <nav aria-label="Visões" className="-mx-1 flex gap-1 overflow-x-auto border-b border-border">
         {STATS_VIEWS.map((item) => (

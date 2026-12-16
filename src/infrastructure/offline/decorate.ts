@@ -124,6 +124,8 @@ export function decoratePort<P extends object>(
             try {
               const data = await call(...args);
               await engine.saveRead(key, data);
+              // Quando a tela mostra "dados de 15/12, 21h", vem daqui (último resultado da porta).
+              await engine.saveRead(`stamp:${spec.name}`, Date.now());
               return await withOverlays(registry, engine, readId, args, data);
             } catch (error) {
               if (!isNetworkFailure(error)) throw error;
@@ -163,8 +165,8 @@ export function decoratePort<P extends object>(
               userGameId: rule.userGameId?.(args as never) ?? null,
             });
           } catch {
-            // Sem armazenamento local: não dá para guardar neste aparelho.
-            throw new LibraryFailure('network');
+            // Sem armazenamento local (sem espaço ou bloqueado pelo navegador): não dá para guardar aqui.
+            throw new LibraryFailure('storage_unavailable');
           }
           return rule.queued ? rule.queued(args as never, seq) : undefined;
         };

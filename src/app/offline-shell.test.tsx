@@ -62,12 +62,12 @@ describe('indicador de conexão (Fase 10)', () => {
     act(() => {
       fake.set({ online: false, pending: 1 });
     });
-    expect(screen.getAllByText('Offline · 1 alteração pendentes').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Offline · 1 alteração pendente').length).toBeGreaterThan(0);
 
     act(() => {
       fake.set({ online: true, pending: 0, conflicts: 1 });
     });
-    expect(screen.getAllByText('1 alteração precisam de você').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('1 alteração precisa de você').length).toBeGreaterThan(0);
   });
 });
 

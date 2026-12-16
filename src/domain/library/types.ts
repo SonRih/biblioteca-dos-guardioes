@@ -93,6 +93,8 @@ export type LibraryErrorCode =
   /** Limite de ações sociais atingido (ADR-056 §5). */
   | 'rate_limited'
   | 'network'
+  /** Offline e o aparelho não pôde guardar a mudança (sem espaço ou armazenamento bloqueado). */
+  | 'storage_unavailable'
   | 'unknown';
 
 export class LibraryFailure extends Error {

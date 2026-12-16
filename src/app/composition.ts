@@ -37,6 +37,7 @@ import { createRegistry } from '../infrastructure/offline/decorate';
 import { describeSyncError, isDuplicateFailure } from '../infrastructure/offline/messages';
 import { browserConnectivity } from '../infrastructure/offline/network';
 import { createAppUpdate } from '../infrastructure/offline/service-worker';
+import { LISTS_DUPLICATE_OK, createListsOffline } from '../infrastructure/offline/lists-rules';
 import {
   JOURNEY_DUPLICATE_OK,
   createJourneyOffline,
@@ -96,7 +97,7 @@ export function createDependencies(
     connectivity: browserConnectivity(),
     executors: registry.executors,
     rebasers,
-    duplicateIsOk: JOURNEY_DUPLICATE_OK,
+    duplicateIsOk: new Set([...JOURNEY_DUPLICATE_OK, ...LISTS_DUPLICATE_OK]),
     pull: createSupabasePull(client),
     describeError: describeSyncError,
     isDuplicate: isDuplicateFailure,
@@ -125,6 +126,15 @@ export function createDependencies(
     registry,
     rebasers,
   );
+  const lists = createListsOffline(
+    {
+      collections: createSupabaseCollectionsAdapter(client),
+      wishlist: createSupabaseWishlistAdapter(client),
+      purchases: createSupabasePurchasesAdapter(client),
+    },
+    engine,
+    registry,
+  );
   // Depois de cada sincronização completa, baixa o que o aparelho precisa para o modo offline.
   let prefetchedAt: string | null = null;
   engine.subscribe(() => {
@@ -132,6 +142,7 @@ export function createDependencies(
     if (lastSyncAt && lastSyncAt !== prefetchedAt) {
       prefetchedAt = lastSyncAt;
       void offline.prefetch();
+      void lists.prefetch();
     }
   });
 
@@ -149,11 +160,11 @@ export function createDependencies(
     journey: offline.journey,
     stats: cacheStats(createSupabaseStatsAdapter(client), engine, registry),
     catalog: createSupabaseCatalogAdapter(client),
-    collections: createSupabaseCollectionsAdapter(client),
-    wishlist: createSupabaseWishlistAdapter(client),
+    collections: lists.collections,
+    wishlist: lists.wishlist,
     progress: cacheProgress(createSupabaseProgressAdapter(client), engine, registry),
     timer: createSupabaseTimerAdapter(client),
-    purchases: createSupabasePurchasesAdapter(client),
+    purchases: lists.purchases,
     social: createSupabaseSocialAdapter(client),
     feed: createSupabaseFeedAdapter(client),
     publicProfile: createSupabasePublicProfileAdapter(
