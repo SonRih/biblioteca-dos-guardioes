@@ -413,3 +413,127 @@ test('prints da Fase 9.1 (social com a amiga de exemplo)', async ({ page }, test
   await expect(card.getByRole('link', { name: /Bruna \(exemplo\)/ })).toBeVisible();
   await shot(page, project, '93-perfil-publico');
 });
+
+/** Sem rede as capas externas não carregam: o print não espera por elas (a capa vira o placeholder). */
+async function shotOffline(page: Page, project: string, name: string) {
+  mkdirSync('docs/relatorios/img', { recursive: true });
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: `docs/relatorios/img/${name}-${project}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+}
+
+test('prints da Fase 10 (offline com o demo)', async ({ page, context }, testInfo) => {
+  const project = testInfo.project.name;
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const demo = await admin.from('profiles').select('id').eq('username', 'guardiao_demo').single();
+  const demoId = String(demo.data?.id);
+  const click = (locator: import('@playwright/test').Locator) =>
+    locator.evaluate((element) => {
+      (element as HTMLElement).click();
+    });
+
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+
+  // Aquece o cache: biblioteca, jogos, estatísticas e progresso.
+  await page.goto('/biblioteca');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await page.goto('/estatisticas');
+  await expect(page.getByRole('heading', { level: 1, name: 'Estatísticas' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.goto('/progresso');
+  await expect(page.getByRole('heading', { level: 1, name: 'Seu progresso' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.goto('/biblioteca');
+  await page.getByRole('link', { name: 'Alan Wake', exact: true }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Alan Wake' })).toBeVisible();
+  for (const tab of ['Jornada', 'Conclusões', 'Capturas', 'Visão geral']) {
+    await page.getByRole('tab', { name: tab }).click();
+  }
+  const alanUrl = page.url();
+  await page.goto('/biblioteca');
+  await page
+    .getByRole('link', { name: /Division 2/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: /Division 2/ })).toBeVisible();
+  const divisionUrl = page.url();
+  await expect(page.getByText('Tudo sincronizado').first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(3000);
+
+  await context.setOffline(true);
+
+  // 1. Capturas e sessão na fila, indicador com pendências.
+  await page.goto(alanUrl);
+  await expect(page.getByRole('heading', { level: 1, name: 'Alan Wake' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Capturas' }).click();
+  const png = await makeAvatarPngFor(page);
+  await page
+    .getByLabel('Enviar captura')
+    .setInputFiles({ name: 'print.png', mimeType: 'image/png', buffer: png });
+  const dialog = page.getByRole('dialog', { name: 'Nova captura' });
+  await dialog.getByLabel('Legenda (opcional)').fill('Capturada sem internet (exemplo)');
+  await click(dialog.getByRole('button', { name: 'Enviar captura' }));
+  await expect(page.getByRole('button', { name: /Ampliar Capturada sem internet/ })).toBeVisible();
+  await shotOffline(page, project, '100-captura-aguardando');
+
+  await page.getByRole('button', { name: 'Registrar sessão' }).click();
+  const session = page.getByRole('dialog', { name: 'Registrar sessão' });
+  await session.getByRole('textbox', { name: 'Horas' }).fill('1');
+  await session.getByLabel('Nota curta (opcional)').fill('Sessão sem internet (exemplo)');
+  await click(session.getByRole('button', { name: 'Registrar' }));
+  await expect(
+    page.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Jornada' }).click();
+  await shotOffline(page, project, '101-offline-pendencias');
+
+  // 2. Tela Sincronização.
+  await page.goto('/configuracoes#sincronizacao');
+  await expect(page.getByRole('region', { name: 'Sincronização' })).toBeVisible();
+  await shotOffline(page, project, '102-sincronizacao');
+
+  // 3. Estatísticas em cache, com a data.
+  await page.goto('/estatisticas');
+  await expect(page.getByText(/Sem conexão — dados de/)).toBeVisible();
+  await shotOffline(page, project, '103-estatisticas-em-cache');
+
+  // 4. Conflito: outro aparelho (a service role) muda o status enquanto este está offline.
+  await page.goto(divisionUrl);
+  await page.getByRole('button', { name: 'Mudar status e destaque' }).click();
+  await click(page.getByRole('button', { name: 'Na fila' }));
+  const divisionId = divisionUrl.split('/').pop() ?? '';
+  const row = await admin.from('user_games').select('status').eq('id', divisionId).single();
+  const original = (row.data?.status ?? 'PLAYING') as 'PLAYING' | 'BACKLOG';
+  await admin.from('user_games').update({ status: 'DROPPED' }).eq('id', divisionId);
+  await context.setOffline(false);
+  const notice = page.getByRole('region', { name: 'Este jogo mudou em outro aparelho' });
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await shotOffline(page, project, '104-conflito-status');
+
+  // Limpeza: o demo volta ao que era.
+  await click(notice.getByRole('button', { name: 'Usar a do servidor' }));
+  await admin.from('user_games').update({ status: original }).eq('id', divisionId);
+  await expect(page.getByText('Tudo sincronizado').first()).toBeVisible({ timeout: 30_000 });
+  await admin
+    .from('game_sessions')
+    .delete()
+    .eq('user_id', demoId)
+    .eq('note', 'Sessão sem internet (exemplo)');
+  await admin
+    .from('captures')
+    .delete()
+    .eq('user_id', demoId)
+    .eq('caption', 'Capturada sem internet (exemplo)');
+});
+
+/** Imagem de exemplo gerada no navegador (nada de terceiros). */
+async function makeAvatarPngFor(page: Page): Promise<Buffer> {
+  const { makeAvatarPng } = await import('./helpers');
+  return makeAvatarPng(page);
+}

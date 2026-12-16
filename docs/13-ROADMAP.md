@@ -171,7 +171,9 @@ Feed com subida de nível agrupada por dia, participantes confirmados no perfil 
 
 ## Fase 10 — Offline
 
-Dexie, fila de mutações, retry, conflitos por entidade (doc 09).
+Dexie, fila de mutações, retry, conflitos por entidade (doc 09). Prompt: `docs/PROMPT-FASE-10.md`.
+
+**Concluída em 2026-12-16:** 10A fundação ([#53](https://github.com/SonRih/biblioteca-dos-guardioes/pull/53)), 10B jornada offline ([#54](https://github.com/SonRih/biblioteca-dos-guardioes/pull/54)), 10C capturas e listas ([#55](https://github.com/SonRih/biblioteca-dos-guardioes/pull/55)), 10D experiência (`feat/offline-experiencia`). ADR-058 e ADR-059. Relatório: `docs/relatorios/FASE-10.md`. **Pendências:** `db push` da migration `20261104090000` (dono); aviso explícito quando a visibilidade é ajustada pelo servidor; medir o espaço usado por capturas na fila em aparelhos com pouco armazenamento.
 
 ## Fase 11 — Integrações
 

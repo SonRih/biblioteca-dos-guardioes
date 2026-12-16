@@ -128,6 +128,13 @@ describe('service worker do app shell (ADR-059)', () => {
     await expect(asset.respondWith.mock.calls[0]?.[0] as Promise<unknown>).resolves.toBe('HIT');
   });
 
+  it('assets: o cache ignora `Vary` (módulos pedem com Origin; o pré-cache baixou sem)', () => {
+    const { handlers, caches } = boot();
+    const asset = fetchEvent('https://app.teste/assets/nunca-aberto-online.js');
+    handlers.get('fetch')?.(asset.event);
+    expect(caches.match).toHaveBeenCalledWith(expect.anything(), { ignoreVary: true });
+  });
+
   it('ativação apaga só os caches antigos do app shell', async () => {
     const { handlers, caches } = boot();
     const waitUntil = vi.fn();

@@ -18,11 +18,24 @@ export function OfflineDataNotice({ port }: { port: 'stats' | 'progress' }) {
   useEffect(() => {
     if (online) return;
     let alive = true;
-    void sync.cachedAt(`stamp:${port}`).then((value) => {
-      if (alive) setStamp(value);
-    });
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    // O banco local abre um instante depois de a página subir (a sessão chega por último): tenta de novo.
+    const load = () => {
+      void sync.cachedAt(`stamp:${port}`).then((value) => {
+        if (!alive) return;
+        if (value) {
+          setStamp(value);
+        } else if (attempts < 8) {
+          attempts += 1;
+          timer = setTimeout(load, 500);
+        }
+      });
+    };
+    load();
     return () => {
       alive = false;
+      if (timer) clearTimeout(timer);
     };
   }, [sync, port, online]);
 
