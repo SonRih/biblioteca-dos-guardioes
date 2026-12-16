@@ -75,7 +75,7 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
   let lastRun: { id: string; createdAt: string; games: number; completions: number } | null = null;
 
   const spy = <T extends (...args: never[]) => unknown>(impl: T) => vi.fn(impl);
-  const integrations: IntegrationsPort = {
+  const integrations = {
     listAccounts: spy<IntegrationsPort['listAccounts']>(() => Promise.resolve([...accounts])),
     connect: spy<IntegrationsPort['connect']>((source, externalAccountId, displayName) => {
       const account = integrationAccount({
@@ -154,6 +154,6 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
       return Promise.resolve({ undoneGames: games, undoneCompletions: 0, kept: [] });
     }),
     gameSources: spy<IntegrationsPort['gameSources']>(() => Promise.resolve([])),
-  };
+  } satisfies IntegrationsPort;
   return { integrations };
 }
