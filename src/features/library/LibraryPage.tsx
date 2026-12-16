@@ -115,7 +115,12 @@ export function LibraryPage() {
         <h1 id="titulo-biblioteca" className="font-display text-3xl">
           Biblioteca
         </h1>
-        <AddGameLink />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/configuracoes/importar" className="text-sm text-muted hover:text-text">
+            Importar jogos
+          </Link>
+          <AddGameLink />
+        </div>
       </div>
 
       {library.isPending ? (
@@ -333,7 +338,12 @@ export function LibraryPage() {
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {visible.map((item) => (
                 <li key={item.userGameId}>
-                  <GameCard item={item} />
+                  <GameCard
+                    item={item}
+                    stores={item.platformIds
+                      .map((id) => platformNames.get(id))
+                      .filter((name): name is string => Boolean(name))}
+                  />
                 </li>
               ))}
             </ul>

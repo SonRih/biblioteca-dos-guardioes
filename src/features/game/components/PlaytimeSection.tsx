@@ -11,6 +11,11 @@ import { formatDuration, formatInstantDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
 import { TextField } from '../../../shared/ui/Field';
 import { SOURCE_LABELS } from '../labels';
+import {
+  STORE_LABELS,
+  SOURCE_LABELS as IMPORT_SOURCE_LABELS,
+} from '../../../domain/integrations/types';
+import { useGameSources } from '../../integrations/integration-queries';
 import { useManualPlaytime, useUpdateGame } from '../use-game';
 
 const ORDER: PlaytimeEntry['source'][] = [
@@ -105,6 +110,23 @@ function ManualTotalForm({ userGameId, current }: { userGameId: string; current:
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Detalhe por loja do que veio de importação (Fase 12): "Playnite · Steam 40 h · Epic 10 h". */
+function ImportedStoreTimes({ userGameId }: { userGameId: string }) {
+  const sources = useGameSources(userGameId);
+  const rows = (sources.data ?? []).filter((row) => row.playtimeSeconds > 0);
+  if (rows.length === 0) return null;
+  return (
+    <ul aria-label="Tempo por loja importada" className="flex flex-col gap-1 text-sm text-muted">
+      {rows.map((row) => (
+        <li key={`${row.source}-${row.store}`}>
+          {IMPORT_SOURCE_LABELS[row.source]} · {STORE_LABELS[row.store] ?? row.store}{' '}
+          <span className="tabular-nums">{formatDuration(row.playtimeSeconds)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -204,6 +226,7 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         </p>
       )}
 
+      <ImportedStoreTimes userGameId={detail.userGameId} />
       <ManualTotalForm userGameId={detail.userGameId} current={manual} />
     </section>
   );

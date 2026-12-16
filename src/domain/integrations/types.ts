@@ -1,0 +1,135 @@
+/** Integrações e importação (Fase 12, ADR-061). Fontes só sugerem; nada aqui altera status ou nota. */
+
+export type IntegrationSource = 'STEAM' | 'PLAYNITE' | 'CSV';
+export type IntegrationStatus = 'CONNECTED' | 'ERROR' | 'DISCONNECTED';
+
+export interface IntegrationAccount {
+  id: string;
+  source: IntegrationSource;
+  displayName: string | null;
+  externalAccountId: string;
+  status: IntegrationStatus;
+  lastSyncAt: string | null;
+  lastErrorCode: string | null;
+}
+
+export type ReviewFilter = 'linked' | 'suggested' | 'unmatched' | 'imported' | 'dismissed';
+
+export interface ImportSummary {
+  accountId: string;
+  total: number;
+  /** Já ligados ao catálogo por referência exata. */
+  linked: number;
+  /** Título + ano: o dono decide. */
+  suggested: number;
+  unmatched: number;
+  imported: number;
+  dismissed: number;
+}
+
+export interface StagedEntry {
+  /** Identificador do jogo na fonte (appid, id do Playnite…), estável entre importações. */
+  id: string;
+  title: string;
+  store: string;
+  platformHint?: string | null;
+  refSource?: 'STEAM' | 'GOG' | 'EPIC' | null;
+  refId?: string | null;
+  releaseYear?: number | null;
+  playtimeSeconds: number;
+  lastPlayedAt?: string | null;
+  completedHint?: boolean;
+  favoriteHint?: boolean;
+}
+
+export type MatchStatus = 'EXACT' | 'CONFIRMED' | 'SUGGESTED' | 'NONE';
+
+export interface ReviewEntry {
+  id: string;
+  title: string;
+  store: string;
+  playtimeSeconds: number;
+  lastPlayedAt: string | null;
+  releaseYear: number | null;
+  completedHint: boolean;
+  favoriteHint: boolean;
+  matchStatus: MatchStatus;
+  state: 'PENDING' | 'IMPORTED' | 'DISMISSED';
+  game: {
+    id: string;
+    title: string;
+    coverUrl: string | null;
+    year: number | null;
+    isManual: boolean;
+    inLibrary: boolean;
+  } | null;
+}
+
+/** Status inicial permitido na importação: nunca "Concluído" (doc 08). */
+export type ImportStatus = 'BACKLOG' | 'PLAYING' | 'ON_HOLD' | 'DROPPED';
+
+export const IMPORT_STATUS_OPTIONS: { value: ImportStatus; label: string }[] = [
+  { value: 'BACKLOG', label: 'Na fila' },
+  { value: 'PLAYING', label: 'Jogando' },
+  { value: 'ON_HOLD', label: 'Em pausa' },
+  { value: 'DROPPED', label: 'Abandonado' },
+];
+
+export type ResolveAction = 'confirm' | 'link' | 'create_manual' | 'dismiss' | 'restore';
+
+export interface AcceptResult {
+  runId: string | null;
+  created: number;
+  linkedExisting: number;
+}
+
+export interface ImportSuggestion {
+  id: string;
+  kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
+  title: string;
+  source: string | null;
+  hint: string | null;
+}
+
+export interface LastRun {
+  id: string;
+  createdAt: string;
+  games: number;
+  completions: number;
+}
+
+export interface UndoResult {
+  undoneGames: number;
+  undoneCompletions: number;
+  kept: { title: string; reason: string }[];
+}
+
+/** Tempo e loja de um jogo, por fonte. */
+export interface GameSourceTime {
+  source: IntegrationSource;
+  store: string;
+  playtimeSeconds: number;
+  lastPlayedAt: string | null;
+}
+
+export const STORE_LABELS: Record<string, string> = {
+  steam: 'Steam',
+  epic: 'Epic',
+  gog: 'GOG',
+  xbox: 'Xbox',
+  playstation: 'PlayStation',
+  nintendo: 'Nintendo',
+  ubisoft: 'Ubisoft Connect',
+  ea: 'EA app',
+  battlenet: 'Battle.net',
+  itch: 'itch.io',
+  amazon: 'Amazon Games',
+  humble: 'Humble',
+  other: 'Outra loja',
+};
+
+export const SOURCE_LABELS: Record<IntegrationSource, string> = {
+  STEAM: 'Steam',
+  PLAYNITE: 'Playnite',
+  CSV: 'Planilha',
+};
