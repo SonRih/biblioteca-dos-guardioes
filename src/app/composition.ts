@@ -37,6 +37,12 @@ import { createRegistry } from '../infrastructure/offline/decorate';
 import { describeSyncError, isDuplicateFailure } from '../infrastructure/offline/messages';
 import { browserConnectivity } from '../infrastructure/offline/network';
 import { createAppUpdate } from '../infrastructure/offline/service-worker';
+import {
+  JOURNEY_DUPLICATE_OK,
+  createJourneyOffline,
+} from '../infrastructure/offline/journey-rules';
+import type { Rebaser } from '../infrastructure/offline/engine';
+import { cacheAccount, cacheProgress, cacheStats } from '../infrastructure/offline/cached-reads';
 import { createSupabasePull } from '../infrastructure/offline/supabase-sync';
 import { cropSquare, prepareImage } from '../shared/image';
 
@@ -85,9 +91,12 @@ export function createDependencies(
 
   // Motor offline (ADR-058): fila, espelho e leituras em cache, num IndexedDB por usuário.
   const registry = createRegistry();
+  const rebasers: Record<string, Rebaser> = {};
   const engine = createOfflineEngine({
     connectivity: browserConnectivity(),
     executors: registry.executors,
+    rebasers,
+    duplicateIsOk: JOURNEY_DUPLICATE_OK,
     pull: createSupabasePull(client),
     describeError: describeSyncError,
     isDuplicate: isDuplicateFailure,
@@ -105,6 +114,27 @@ export function createDependencies(
     follow(session?.user.id ?? null);
   });
 
+  const onlineLibrary = createSupabaseLibraryAdapter(client);
+  const onlineGame = createSupabaseGameAdapter(client);
+  const onlineJourney = createSupabaseJourneyAdapter(client);
+  const onlineData = createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL);
+  const offline = createJourneyOffline(
+    { library: onlineLibrary, game: onlineGame, journey: onlineJourney, data: onlineData },
+    client,
+    engine,
+    registry,
+    rebasers,
+  );
+  // Depois de cada sincronização completa, baixa o que o aparelho precisa para o modo offline.
+  let prefetchedAt: string | null = null;
+  engine.subscribe(() => {
+    const { lastSyncAt } = engine.getSnapshot();
+    if (lastSyncAt && lastSyncAt !== prefetchedAt) {
+      prefetchedAt = lastSyncAt;
+      void offline.prefetch();
+    }
+  });
+
   const appUpdate = createAppUpdate();
   appUpdate.register();
 
@@ -112,16 +142,16 @@ export function createDependencies(
     sync: engine,
     appUpdate,
     auth: createSupabaseAuthAdapter(client),
-    account: createSupabaseAccountAdapter(client),
-    data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),
-    library: createSupabaseLibraryAdapter(client),
-    game: createSupabaseGameAdapter(client),
-    journey: createSupabaseJourneyAdapter(client),
-    stats: createSupabaseStatsAdapter(client),
+    account: cacheAccount(createSupabaseAccountAdapter(client), engine, registry),
+    data: offline.data,
+    library: offline.library,
+    game: offline.game,
+    journey: offline.journey,
+    stats: cacheStats(createSupabaseStatsAdapter(client), engine, registry),
     catalog: createSupabaseCatalogAdapter(client),
     collections: createSupabaseCollectionsAdapter(client),
     wishlist: createSupabaseWishlistAdapter(client),
-    progress: createSupabaseProgressAdapter(client),
+    progress: cacheProgress(createSupabaseProgressAdapter(client), engine, registry),
     timer: createSupabaseTimerAdapter(client),
     purchases: createSupabasePurchasesAdapter(client),
     social: createSupabaseSocialAdapter(client),

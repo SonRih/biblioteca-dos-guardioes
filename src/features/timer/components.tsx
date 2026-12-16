@@ -11,6 +11,7 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Input } from '../../shared/ui/Input';
 import { useMyLibrary } from '../library/use-library';
+import { useSyncSnapshot } from '../sync/use-sync';
 import {
   useActiveSession,
   useCancelSession,
@@ -133,12 +134,19 @@ export function StopSessionButton({
   size?: 'sm' | 'md';
 }) {
   const stop = useStopSession();
+  const { online } = useSyncSnapshot();
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
     <>
       <Button
         size={size}
         loading={stop.isPending}
+        disabled={!online}
+        title={
+          online
+            ? undefined
+            : 'Sem conexão — o cronômetro continua no servidor; encerre quando a conexão voltar.'
+        }
         aria-label={`Encerrar sessão de ${session.title}`}
         onClick={() => {
           stop.mutate(
@@ -155,6 +163,11 @@ export function StopSessionButton({
       >
         Encerrar sessão
       </Button>
+      {!online && (
+        <span className="text-xs text-muted">
+          Sem conexão — o cronômetro segue no servidor; encerre quando voltar.
+        </span>
+      )}
       {confirm !== null && (
         <LongSessionDialog
           session={session}
@@ -238,6 +251,7 @@ export function StartSessionButton({
   const active = useActiveSession();
   const start = useStartSession();
   const [conflict, setConflict] = useState(false);
+  const { online } = useSyncSnapshot();
   const current = active.data ?? null;
 
   if (current?.userGameId === item.userGameId) {
@@ -249,6 +263,8 @@ export function StartSessionButton({
         size={size}
         variant={variant}
         loading={start.isPending}
+        disabled={!online}
+        title={online ? undefined : 'Sem conexão — registre a sessão manualmente.'}
         aria-label={`Iniciar sessão de ${item.title}`}
         onClick={() => {
           start.mutate(item, {
@@ -264,6 +280,9 @@ export function StartSessionButton({
       >
         Iniciar sessão
       </Button>
+      {!online && (
+        <span className="text-xs text-muted">Sem conexão — registre a sessão manualmente.</span>
+      )}
       {conflict && current && (
         <ConflictDialog
           current={current}

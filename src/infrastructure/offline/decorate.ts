@@ -16,7 +16,7 @@ import { isNetworkFailure } from './network';
 export interface Overlay {
   /** `porta.método` da leitura. */
   read: string;
-  apply(data: never, writeArgs: never, readArgs: never): unknown;
+  apply(data: never, writeArgs: never, readArgs: never, meta: never): unknown;
 }
 
 export interface WriteRule {
@@ -39,6 +39,11 @@ export interface PortSpec<P> {
   /** Leituras com cache (último resultado + sobreposição das pendências). */
   reads: (keyof P & string)[];
   writes: Partial<Record<keyof P & string, WriteRule>>;
+  /**
+   * A leitura pode ir para o IndexedDB? Dados de terceiros (perfis e estatísticas de outra
+   * pessoa) nunca são guardados no aparelho (ADR-058). Padrão: sim.
+   */
+  cacheable?: (method: string, args: unknown[]) => boolean;
 }
 
 export interface OfflineRegistry {
@@ -66,7 +71,12 @@ async function withOverlays(
   for (const entry of await engine.active()) {
     for (const overlay of overlays) {
       if (overlay.op === entry.op) {
-        result = overlay.apply(result as never, entry.args as never, readArgs as never);
+        result = overlay.apply(
+          result as never,
+          entry.args as never,
+          readArgs as never,
+          entry.meta as never,
+        );
       }
     }
   }
@@ -92,7 +102,7 @@ export function decoratePort<P extends object>(
       const list = registry.overlays.get(overlay.read) ?? [];
       list.push({
         op: rule.op,
-        apply: (data, writeArgs, readArgs) => overlay.apply(data, writeArgs, readArgs),
+        apply: (data, writeArgs, readArgs, meta) => overlay.apply(data, writeArgs, readArgs, meta),
       });
       registry.overlays.set(overlay.read, list);
     }
@@ -107,6 +117,7 @@ export function decoratePort<P extends object>(
 
       if ((spec.reads as string[]).includes(method)) {
         return async (...args: unknown[]) => {
+          if (spec.cacheable && !spec.cacheable(method, args)) return call(...args);
           const key = readKey(spec.name, method, args);
           const readId = `${spec.name}.${method}`;
           if (engine.isOnline()) {
