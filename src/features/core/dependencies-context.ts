@@ -8,6 +8,7 @@ import type { CatalogPort } from '../../domain/ports/catalog-port';
 import type { CollectionsPort } from '../../domain/ports/collections-port';
 import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
+import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 import type { JourneyPort } from '../../domain/ports/journey-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { ProgressPort } from '../../domain/ports/progress-port';
@@ -47,6 +48,8 @@ export interface AppDependencies {
   timer: TimerPort;
   /** Compras por cópia e custo por hora, privadas (Fase 8.5C, ADR-053). */
   purchases: PurchasesPort;
+  /** Importação e contas de integração (Fase 12, ADR-061). */
+  integrations: IntegrationsPort;
   /** Amizades e bloqueios (Fase 9A, ADR-056). */
   social: SocialPort;
   /** Feed, reações e comentários (Fase 9C, ADR-057). */

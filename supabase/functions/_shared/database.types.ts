@@ -605,6 +605,118 @@ export type Database = {
         };
         Relationships: [];
       };
+      external_library_entries: {
+        Row: {
+          candidate_game_id: string | null;
+          completed_hint: boolean;
+          created_at: string;
+          external_game_id: string;
+          favorite_hint: boolean;
+          fetched_at: string;
+          id: string;
+          imported_user_game_id: string | null;
+          integration_account_id: string;
+          last_played_at: string | null;
+          match_status: string;
+          matched_game_id: string | null;
+          platform_hint: string | null;
+          playtime_seconds: number;
+          raw: NonNullable<Json>;
+          ref_id: string | null;
+          ref_source: Database['public']['Enums']['external_source'] | null;
+          release_year: number | null;
+          state: string;
+          store: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          candidate_game_id?: string | null;
+          completed_hint?: boolean;
+          created_at?: string;
+          external_game_id: string;
+          favorite_hint?: boolean;
+          fetched_at?: string;
+          id?: string;
+          imported_user_game_id?: string | null;
+          integration_account_id: string;
+          last_played_at?: string | null;
+          match_status?: string;
+          matched_game_id?: string | null;
+          platform_hint?: string | null;
+          playtime_seconds?: number;
+          raw?: NonNullable<Json>;
+          ref_id?: string | null;
+          ref_source?: Database['public']['Enums']['external_source'] | null;
+          release_year?: number | null;
+          state?: string;
+          store?: string;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          candidate_game_id?: string | null;
+          completed_hint?: boolean;
+          created_at?: string;
+          external_game_id?: string;
+          favorite_hint?: boolean;
+          fetched_at?: string;
+          id?: string;
+          imported_user_game_id?: string | null;
+          integration_account_id?: string;
+          last_played_at?: string | null;
+          match_status?: string;
+          matched_game_id?: string | null;
+          platform_hint?: string | null;
+          playtime_seconds?: number;
+          raw?: NonNullable<Json>;
+          ref_id?: string | null;
+          ref_source?: Database['public']['Enums']['external_source'] | null;
+          release_year?: number | null;
+          state?: string;
+          store?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'external_library_entries_candidate_game_id_fkey';
+            columns: ['candidate_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'external_library_entries_imported_user_game_id_fkey';
+            columns: ['imported_user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'external_library_entries_integration_account_id_fkey';
+            columns: ['integration_account_id'];
+            isOneToOne: false;
+            referencedRelation: 'integration_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'external_library_entries_matched_game_id_fkey';
+            columns: ['matched_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'external_library_entries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       feed_preferences: {
         Row: {
           capture: boolean;
@@ -1409,6 +1521,222 @@ export type Database = {
         };
         Relationships: [];
       };
+      import_runs: {
+        Row: {
+          counts: NonNullable<Json>;
+          created_at: string;
+          created_completion_ids: string[];
+          created_user_game_ids: string[];
+          id: string;
+          integration_account_id: string | null;
+          kind: string;
+          undone_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          counts?: NonNullable<Json>;
+          created_at?: string;
+          created_completion_ids?: string[];
+          created_user_game_ids?: string[];
+          id?: string;
+          integration_account_id?: string | null;
+          kind: string;
+          undone_at?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          counts?: NonNullable<Json>;
+          created_at?: string;
+          created_completion_ids?: string[];
+          created_user_game_ids?: string[];
+          id?: string;
+          integration_account_id?: string | null;
+          kind?: string;
+          undone_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'import_runs_integration_account_id_fkey';
+            columns: ['integration_account_id'];
+            isOneToOne: false;
+            referencedRelation: 'integration_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'import_runs_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      import_suggestions: {
+        Row: {
+          candidate_game_id: string | null;
+          created_at: string;
+          entry_id: string | null;
+          id: string;
+          integration_account_id: string | null;
+          kind: Database['public']['Enums']['suggestion_kind'];
+          payload: NonNullable<Json>;
+          resolved_at: string | null;
+          status: Database['public']['Enums']['suggestion_status'];
+          target_user_game_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          candidate_game_id?: string | null;
+          created_at?: string;
+          entry_id?: string | null;
+          id?: string;
+          integration_account_id?: string | null;
+          kind: Database['public']['Enums']['suggestion_kind'];
+          payload?: NonNullable<Json>;
+          resolved_at?: string | null;
+          status?: Database['public']['Enums']['suggestion_status'];
+          target_user_game_id?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          candidate_game_id?: string | null;
+          created_at?: string;
+          entry_id?: string | null;
+          id?: string;
+          integration_account_id?: string | null;
+          kind?: Database['public']['Enums']['suggestion_kind'];
+          payload?: NonNullable<Json>;
+          resolved_at?: string | null;
+          status?: Database['public']['Enums']['suggestion_status'];
+          target_user_game_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'import_suggestions_candidate_game_id_fkey';
+            columns: ['candidate_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'import_suggestions_entry_id_fkey';
+            columns: ['entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'external_library_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'import_suggestions_integration_account_id_fkey';
+            columns: ['integration_account_id'];
+            isOneToOne: false;
+            referencedRelation: 'integration_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'import_suggestions_target_user_game_id_fkey';
+            columns: ['target_user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'import_suggestions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      integration_accounts: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          external_account_id: string;
+          id: string;
+          last_error_code: string | null;
+          last_sync_at: string | null;
+          source: Database['public']['Enums']['integration_source'];
+          status: Database['public']['Enums']['integration_status'];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          external_account_id: string;
+          id?: string;
+          last_error_code?: string | null;
+          last_sync_at?: string | null;
+          source: Database['public']['Enums']['integration_source'];
+          status?: Database['public']['Enums']['integration_status'];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          external_account_id?: string;
+          id?: string;
+          last_error_code?: string | null;
+          last_sync_at?: string | null;
+          source?: Database['public']['Enums']['integration_source'];
+          status?: Database['public']['Enums']['integration_status'];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'integration_accounts_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      integration_credentials: {
+        Row: {
+          created_at: string;
+          integration_account_id: string;
+          user_id: string;
+          vault_secret_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          integration_account_id: string;
+          user_id: string;
+          vault_secret_id: string;
+        };
+        Update: {
+          created_at?: string;
+          integration_account_id?: string;
+          user_id?: string;
+          vault_secret_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'integration_credentials_integration_account_id_fkey';
+            columns: ['integration_account_id'];
+            isOneToOne: true;
+            referencedRelation: 'integration_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'integration_credentials_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       levels: {
         Row: {
           level: number;
@@ -1559,6 +1887,7 @@ export type Database = {
           as_of_date: string;
           created_at: string;
           id: string;
+          integration_account_id: string | null;
           origin: Database['public']['Enums']['data_origin'];
           server_seq: number;
           source: Database['public']['Enums']['playtime_source'];
@@ -1572,6 +1901,7 @@ export type Database = {
           as_of_date?: never;
           created_at?: string;
           id: string;
+          integration_account_id?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           server_seq?: number;
           source: Database['public']['Enums']['playtime_source'];
@@ -1584,6 +1914,7 @@ export type Database = {
           as_of_date?: never;
           created_at?: string;
           id?: string;
+          integration_account_id?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           server_seq?: number;
           source?: Database['public']['Enums']['playtime_source'];
@@ -1592,6 +1923,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'playtime_snapshots_integration_account_id_fkey';
+            columns: ['integration_account_id'];
+            isOneToOne: false;
+            referencedRelation: 'integration_accounts';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'playtime_snapshots_user_game_id_fkey';
             columns: ['user_game_id'];
@@ -2994,6 +3332,30 @@ export type Database = {
       };
       current_session: { Args: Record<PropertyKey, never>; Returns: Json };
       delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
+      disconnect_integration: {
+        Args: {
+          p_remove_staging?: boolean;
+          p_source: Database['public']['Enums']['integration_source'];
+        };
+        Returns: {
+          created_at: string;
+          display_name: string | null;
+          external_account_id: string;
+          id: string;
+          last_error_code: string | null;
+          last_sync_at: string | null;
+          source: Database['public']['Enums']['integration_source'];
+          status: Database['public']['Enums']['integration_status'];
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'integration_accounts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       equip_reward: {
         Args: { p_reward_id?: string; p_type: Database['public']['Enums']['reward_type'] };
         Returns: undefined;
@@ -3026,6 +3388,78 @@ export type Database = {
           username: string;
         }[];
       };
+      game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };
+      import_accept: {
+        Args: {
+          p_account_id: string;
+          p_entry_ids?: string[];
+          p_status?: Database['public']['Enums']['user_game_status'];
+        };
+        Returns: Json;
+      };
+      import_last_run: { Args: Record<PropertyKey, never>; Returns: Json };
+      import_resolve_entry: {
+        Args: { p_action: string; p_entry_id: string; p_game_id?: string };
+        Returns: {
+          candidate_game_id: string | null;
+          completed_hint: boolean;
+          created_at: string;
+          external_game_id: string;
+          favorite_hint: boolean;
+          fetched_at: string;
+          id: string;
+          imported_user_game_id: string | null;
+          integration_account_id: string;
+          last_played_at: string | null;
+          match_status: string;
+          matched_game_id: string | null;
+          platform_hint: string | null;
+          playtime_seconds: number;
+          raw: NonNullable<Json>;
+          ref_id: string | null;
+          ref_source: Database['public']['Enums']['external_source'] | null;
+          release_year: number | null;
+          state: string;
+          store: string;
+          title: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'external_library_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      import_resolve_suggestion: {
+        Args: { p_accept: boolean; p_suggestion_id: string };
+        Returns: {
+          candidate_game_id: string | null;
+          created_at: string;
+          entry_id: string | null;
+          id: string;
+          integration_account_id: string | null;
+          kind: Database['public']['Enums']['suggestion_kind'];
+          payload: NonNullable<Json>;
+          resolved_at: string | null;
+          status: Database['public']['Enums']['suggestion_status'];
+          target_user_game_id: string | null;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'import_suggestions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      import_review: {
+        Args: { p_account_id: string; p_filter?: string; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      import_stage_entries: { Args: { p_account_id: string; p_entries: Json }; Returns: Json };
+      import_summary: { Args: { p_account_id: string }; Returns: Json };
+      import_undo_last: { Args: Record<PropertyKey, never>; Returns: Json };
       integration_app_token: {
         Args: { p_source: Database['public']['Enums']['external_source'] };
         Returns: {
@@ -3039,6 +3473,35 @@ export type Database = {
           last_failure_at: string;
           last_success_at: string;
         }[];
+      };
+      integration_record_error: {
+        Args: { p_account_id: string; p_code: string };
+        Returns: undefined;
+      };
+      integration_upsert_account: {
+        Args: {
+          p_display_name?: string;
+          p_external_account_id: string;
+          p_source: Database['public']['Enums']['integration_source'];
+        };
+        Returns: {
+          created_at: string;
+          display_name: string | null;
+          external_account_id: string;
+          id: string;
+          last_error_code: string | null;
+          last_sync_at: string | null;
+          source: Database['public']['Enums']['integration_source'];
+          status: Database['public']['Enums']['integration_status'];
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'integration_accounts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       is_username_available: { Args: { p_username: string }; Returns: string };
       journey_milestones: { Args: { p_user_id?: string }; Returns: Json };
@@ -3361,6 +3824,7 @@ export type Database = {
           as_of_date: string;
           created_at: string;
           id: string;
+          integration_account_id: string | null;
           origin: Database['public']['Enums']['data_origin'];
           server_seq: number;
           source: Database['public']['Enums']['playtime_source'];
@@ -3632,6 +4096,8 @@ export type Database = {
       friendship_status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'BLOCKED';
       game_relation_type: 'REMAKE_OF' | 'REMASTER_OF' | 'PORT_OF' | 'EDITION_OF' | 'SEQUEL_OF';
       hold_reason: 'WAITING_GROUP' | 'WAITING_CONTENT' | 'TAKING_BREAK' | 'OTHER';
+      integration_source: 'STEAM' | 'PLAYNITE' | 'CSV';
+      integration_status: 'CONNECTED' | 'ERROR' | 'DISCONNECTED';
       moment_type: 'MOMENT' | 'MILESTONE' | 'FUNNY' | 'OTHER';
       participant_kind: 'USER' | 'GUEST' | 'REMOVED';
       participant_status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
@@ -3640,6 +4106,8 @@ export type Database = {
       playtime_source: 'MANUAL' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
       reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE';
       session_source: 'MANUAL' | 'IMPORT';
+      suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
+      suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
       tracking_mode: 'STORY' | 'OPEN_ENDED';
       user_game_status: 'BACKLOG' | 'PLAYING' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED';
       visibility: 'PRIVATE' | 'FRIENDS' | 'PUBLIC';
@@ -3776,6 +4244,8 @@ export const Constants = {
       friendship_status: ['PENDING', 'ACCEPTED', 'DECLINED', 'BLOCKED'],
       game_relation_type: ['REMAKE_OF', 'REMASTER_OF', 'PORT_OF', 'EDITION_OF', 'SEQUEL_OF'],
       hold_reason: ['WAITING_GROUP', 'WAITING_CONTENT', 'TAKING_BREAK', 'OTHER'],
+      integration_source: ['STEAM', 'PLAYNITE', 'CSV'],
+      integration_status: ['CONNECTED', 'ERROR', 'DISCONNECTED'],
       moment_type: ['MOMENT', 'MILESTONE', 'FUNNY', 'OTHER'],
       participant_kind: ['USER', 'GUEST', 'REMOVED'],
       participant_status: ['PENDING', 'ACCEPTED', 'DECLINED'],
@@ -3784,6 +4254,8 @@ export const Constants = {
       playtime_source: ['MANUAL', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
       reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE'],
       session_source: ['MANUAL', 'IMPORT'],
+      suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],
+      suggestion_status: ['PENDING', 'ACCEPTED', 'DISMISSED'],
       tracking_mode: ['STORY', 'OPEN_ENDED'],
       user_game_status: ['BACKLOG', 'PLAYING', 'ON_HOLD', 'DROPPED', 'COMPLETED'],
       visibility: ['PRIVATE', 'FRIENDS', 'PUBLIC'],

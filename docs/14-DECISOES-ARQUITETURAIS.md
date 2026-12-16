@@ -64,5 +64,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [058](adr/ADR-058-motor-de-sincronizacao-offline.md) | Motor de sincronização offline: Dexie por usuário, fila de mutações, estados, backoff, conflitos e pull agregado | APROVADA | Fase 10 |
 | [059](adr/ADR-059-service-worker-do-app-shell.md) | Service worker só do app shell (próprio, sem cache de API) | APROVADA | Fase 10 |
 | [060](adr/ADR-060-sessao-com-pausa.md) | Sessão com pausa (`RUNNING`/`PAUSED`), "parei às" e lembrete de 3 h (emenda da ADR-052) | APROVADA | Fase 11, Etapa 11B |
+| [061](adr/ADR-061-fundacao-das-integracoes.md) | Fundação das integrações: contas, staging, matching no servidor, revisão em lote e desfazer | APROVADA | Fase 12, Etapa 12B |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

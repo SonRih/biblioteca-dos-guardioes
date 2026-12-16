@@ -57,8 +57,26 @@ function ActionsButton({ item, className }: { item: LibraryItem; className?: str
   );
 }
 
+/** Lojas/plataformas do jogo, em selos discretos (Fase 12): onde você tem esse jogo. */
+export function StoreBadges({ stores }: { stores: string[] }) {
+  if (stores.length === 0) return null;
+  const shown = stores.slice(0, 3);
+  return (
+    <ul aria-label="Lojas e plataformas" className="mt-1 flex flex-wrap gap-1">
+      {shown.map((name) => (
+        <li key={name} className="rounded-full border border-border-strong px-2 text-xs text-muted">
+          {name}
+        </li>
+      ))}
+      {stores.length > shown.length && (
+        <li className="px-1 text-xs text-muted">+{stores.length - shown.length}</li>
+      )}
+    </ul>
+  );
+}
+
 /** Cartão da grade: a capa é a protagonista (doc 12). */
-export function GameCard({ item }: { item: LibraryItem }) {
+export function GameCard({ item, stores = [] }: { item: LibraryItem; stores?: string[] }) {
   return (
     <article aria-label={item.title} className="group flex flex-col gap-2">
       <div className="relative">
@@ -88,6 +106,7 @@ export function GameCard({ item }: { item: LibraryItem }) {
         {item.playtimeSeconds > 0 && (
           <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)} jogadas</p>
         )}
+        <StoreBadges stores={stores} />
         <div className="mt-2">
           <StartSessionButton item={item} size="sm" />
         </div>

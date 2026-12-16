@@ -164,6 +164,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/configuracoes/importar',
+                lazy: page(
+                  () => import('../features/integrations/ImportPage'),
+                  (module) => module.ImportPage,
+                ),
+              },
+              {
                 path: '/wishlist/adicionar',
                 lazy: page(
                   () => import('../features/wishlist/WishlistAddPage'),

@@ -59,7 +59,7 @@ set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 
 select is((select count(*) from public.games where id in ('01920000-0000-7000-8000-0000000000c1', '01920000-0000-7000-8000-0000000000c2', '01920000-0000-7000-8000-0000000000a1')), 2::bigint, 'anônimo lê o catálogo');
-select is((select count(*) from public.platforms), 32::bigint, 'anônimo lê plataformas (8 famílias e 24 do IGDB)');
+select is((select count(*) from public.platforms), 38::bigint, 'anônimo lê plataformas (8 famílias e 24 do IGDB)');
 select is((select count(*) from public.game_genres), 1::bigint, 'anônimo lê gêneros de jogo do catálogo');
 select is((select count(*) from public.game_external_refs where game_id = '01920000-0000-7000-8000-0000000000c1'), 1::bigint, 'anônimo lê refs externas');
 select throws_ok($$ insert into public.games (title) values ('x') $$, '42501', null, 'anônimo não insere jogo');

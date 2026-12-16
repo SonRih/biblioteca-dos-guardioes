@@ -633,18 +633,21 @@ Nesta fase, `completion_participants` passa a aceitar `kind = USER` (exige amiza
 
 ---
 
-## 12. Fase 11 — Integrações (ADR-017, ADR-034)
+## 12. Integrações e importação (Fase 12, ADR-017, ADR-034, ADR-061)
+
+Enums: `integration_source` (`STEAM`, `PLAYNITE`, `CSV`), `integration_status` (`CONNECTED`, `ERROR`, `DISCONNECTED`), `suggestion_kind` (`ADD_GAME`, `LINK_GAME`, `MARK_COMPLETED`, `OTHER`), `suggestion_status`.
 
 | Tabela | Colunas principais | FKs / regras |
 |---|---|---|
-| `integration_accounts` | `id`, `user_id`, `source`, `external_account_id`, `display_name`, `status`, `last_sync_at`, `last_error_code` | → `profiles` **CASCADE**; `UNIQUE(user_id, source)` |
-| `integration_credentials` | `integration_account_id` PK, `vault_secret_id` | → `integration_accounts` **CASCADE**; **sem grants ao cliente** |
-| `external_library_entries` | `id`, `user_id`, `integration_account_id`, `external_game_id`, `title`, `playtime_seconds`, `last_played_at`, `raw jsonb` (minimizado), `matched_game_id` NULL, `fetched_at` | → `integration_accounts` **CASCADE**; `matched_game_id` → `games` **SET NULL**; `UNIQUE(integration_account_id, external_game_id)` |
-| `import_suggestions` | `id`, `user_id`, `integration_account_id` NULL, `kind`, `target_user_game_id` NULL, `payload jsonb`, `status`, `created_at`, `resolved_at` | → `integration_accounts` **SET NULL**; → `user_games` **CASCADE** |
-| `game_achievements` (catálogo) | `id`, `game_id`, `source`, `external_id`, `name`, `description`, `icon_url`, `hidden` | → `games` **CASCADE**; `UNIQUE(game_id, source, external_id)` |
-| `price_observations` (global) | `id`, `game_id`, `source`, `store`, `price_amount`, `currency`, `observed_at`, `is_historical_low` | → `games` **CASCADE** |
+| `integration_accounts` | `id`, `user_id`, `source`, `external_account_id`, `display_name`, `status`, `last_sync_at`, `last_error_code` | → `profiles` **CASCADE**; `UNIQUE(user_id, source)`; cliente só **SELECT** |
+| `integration_credentials` | `integration_account_id` PK, `user_id`, `vault_secret_id` | → `integration_accounts` **CASCADE**; RLS sem política e **sem grants ao cliente**; fora da exportação |
+| `external_library_entries` | `id`, `user_id`, `integration_account_id`, `external_game_id`, `title`, `store`, `platform_hint`, `ref_source`/`ref_id`, `release_year`, `playtime_seconds`, `last_played_at`, `completed_hint`, `favorite_hint`, `raw jsonb` (≤ 2 KB), `matched_game_id`, `candidate_game_id`, `match_status` (`EXACT`/`CONFIRMED`/`SUGGESTED`/`NONE`), `state` (`PENDING`/`IMPORTED`/`DISMISSED`), `imported_user_game_id` | → `integration_accounts` **CASCADE**; jogos **SET NULL**; `UNIQUE(integration_account_id, external_game_id)` (reimportar atualiza); cliente só **SELECT** |
+| `import_runs` | `id`, `user_id`, `integration_account_id`, `kind` (`LIBRARY`/`COMPLETIONS`), `created_user_game_ids[]`, `created_completion_ids[]`, `counts`, `undone_at` | base do "desfazer a última importação"; cliente só **SELECT** |
+| `import_suggestions` | `id`, `user_id`, `integration_account_id`, `entry_id`, `kind`, `candidate_game_id`, `target_user_game_id`, `payload jsonb` (≤ 2 KB), `status` | `UNIQUE(entry_id, kind)`; cliente só **SELECT** |
+| `game_achievements` (catálogo) | `id`, `game_id`, `source`, `external_id`, `name`, `description`, `icon_url`, `hidden` | → `games` **CASCADE**; `UNIQUE(game_id, source, external_id)` (fase futura) |
+| `price_observations` (global) | `id`, `game_id`, `source`, `store`, `price_amount`, `currency`, `observed_at`, `is_historical_low` | → `games` **CASCADE** (fase futura) |
 
-Também nesta fase: `playtime_snapshots.integration_account_id` e `user_game_achievements.game_achievement_id`.
+Também: `playtime_snapshots.integration_account_id` (FK **SET NULL**; um snapshot por jogo, fonte e dia; o Playnite grava uma soma só, as lojas ficam em `external_library_entries`). Lojas de PC novas (`ubisoft`, `ea`, `battlenet`, `itch`, `amazon`, `humble`) entram como filhas da família `pc` em `platforms`. Toda escrita é por RPC (`integration_upsert_account`, `import_stage_entries`, `import_review`, `import_resolve_entry`, `import_accept`, `import_resolve_suggestion`, `import_last_run`, `import_undo_last`, `disconnect_integration`, `game_import_sources`). Tudo está em `private.personal_data_registry` (credenciais nunca exportadas).
 
 ---
 
