@@ -16,6 +16,7 @@ import { createFakeTimer } from './fake-timer';
 import { createFakeFeed } from './fake-feed';
 import { createFakeSocial } from './fake-social';
 import { createFakeWishlist } from './fake-wishlist';
+import { createFakeSync } from './fake-sync';
 import { createFakeLibrary } from './fake-library';
 import { createFakePublicProfiles } from './fake-public-profile';
 
@@ -92,6 +93,8 @@ export function createFakeDependencies(
       | 'purchases'
       | 'social'
       | 'feed'
+      | 'sync'
+      | 'appUpdate'
     >
   > = {},
 ): AppDependencies {
@@ -113,6 +116,12 @@ export function createFakeDependencies(
     purchases: extras.purchases ?? createFakePurchases().purchases,
     social: extras.social ?? createFakeSocial().social,
     feed: extras.feed ?? createFakeFeed().feed,
+    sync: extras.sync ?? createFakeSync().sync,
+    appUpdate: extras.appUpdate ?? {
+      getSnapshot: () => false,
+      subscribe: () => () => undefined,
+      apply: () => undefined,
+    },
     media: extras.media ?? {
       cropAvatar: (file) => Promise.resolve(file),
       prepareCapture: (file) =>

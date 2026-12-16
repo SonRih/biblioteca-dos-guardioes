@@ -429,7 +429,9 @@ async function main() {
   const wishes = await seedWishlist(client, admin, platforms);
   console.log(`Wishlist: ${wishes}.`);
   console.log(`Listas: ${lists}.`);
-  console.log(`Social: ${await seedSocial(admin, url, anonKey, client, userGames, platforms)}.`);
+  console.log(
+    `Social: ${await seedSocial(admin, url, anonKey, client, userGames, completions, platforms)}.`,
+  );
   console.log(
     `Demo pronto: ${String(added)} jogos para ${EMAIL} (senha: ${PASSWORD}); jornada: ${journey}.`,
   );
@@ -704,10 +706,10 @@ async function seedJourney(client, userId, userGames, completions, platforms) {
 
 /**
  * Amiga fictícia "Bruna (exemplo)" (Fase 9.1C): amizade aceita, uma conclusão recente dela e
- * uma conclusão recente do demo com ela marcada e confirmada. Alimenta o feed, o Amigos e o
+ * o replay real do Alan Wake em co-op com ela marcada e confirmada. Alimenta o feed, o Amigos e o
  * Hall com participantes nos prints. Tudo pelas RPCs, com a sessão de cada pessoa.
  */
-async function seedSocial(admin, url, anonKey, client, userGames, platforms) {
+async function seedSocial(admin, url, anonKey, client, userGames, completions, platforms) {
   const options = { auth: { persistSession: false, autoRefreshToken: false } };
   const password = randomBytes(18).toString('base64url');
   const { user: friend } = must(
@@ -784,20 +786,28 @@ async function seedSocial(admin, url, anonKey, client, userGames, platforms) {
     'conclusão da amiga',
   );
 
-  // Conclusão recente do demo com a Bruna marcada; ela confirma.
-  const target = [...userGames.entries()].find(([title]) => title === 'Brawlhalla');
+  // O demo não inventa conclusões para o dono (docs 15 e 17): a Bruna é marcada no replay REAL do
+  // Alan Wake em co-op (já existente, com o Bruno por nome) e confirma a participação.
+  const replayId = completions.get('Alan Wake#2');
+  const replay = LIBRARY.find((entry) => entry.title === 'Alan Wake')?.replays?.[0];
+  if (!replayId || !replay) {
+    throw new Error('replay do Alan Wake não encontrado no demo');
+  }
   must(
     await client.rpc('save_completion', {
-      p_completion_id: uuidv7(),
-      p_user_game_id: target?.[1],
-      p_date_precision: 'DAY',
-      p_completed_on: localDay(0),
-      p_mode: 'COOP_ONLINE',
+      p_completion_id: replayId,
+      p_user_game_id: userGames.get('Alan Wake'),
+      p_date_precision: replay.precision,
+      p_completed_on: replay.on,
+      p_mode: replay.mode,
       p_platform_id: platforms.get('steam'),
-      p_visibility: 'FRIENDS',
+      p_duration_seconds: replay.hours * 3600,
+      p_notes: replay.notes,
+      p_participants: replay.participants,
+      p_mark_completed: false,
       p_friend_ids: [friend.id],
     }),
-    'conclusão com amiga marcada',
+    'marcar a amiga no replay do Alan Wake',
   );
   const invites = must(await friendClient.rpc('my_participation_invites'), 'convites');
   for (const invite of invites) {
@@ -809,7 +819,7 @@ async function seedSocial(admin, url, anonKey, client, userGames, platforms) {
       'confirmar participação',
     );
   }
-  return `${FRIEND_NAME} (@${FRIEND_USERNAME}) é amiga, concluiu um jogo ontem e confirmou a participação na conclusão de hoje`;
+  return `${FRIEND_NAME} (@${FRIEND_USERNAME}) é amiga (de exemplo), concluiu um jogo ontem e confirmou a participação no replay do Alan Wake em co-op`;
 }
 
 main().catch((error) => {

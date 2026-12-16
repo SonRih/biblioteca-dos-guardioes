@@ -3,6 +3,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { LibraryFailure, type RelatedGame } from '../../domain/library/types';
 import type { LibraryItem } from '../../domain/library/library';
 import type { LibraryPort } from '../../domain/ports/library-port';
+import { isNetworkFailure } from '../offline/network';
 import type { AppSupabaseClient } from './client';
 
 export function toLibraryFailure(error: unknown): LibraryFailure {
@@ -12,7 +13,11 @@ export function toLibraryFailure(error: unknown): LibraryFailure {
   if (error instanceof TypeError) {
     return new LibraryFailure('network');
   }
-  const { code } = (error ?? {}) as Partial<PostgrestError>;
+  const { code, message } = (error ?? {}) as Partial<PostgrestError>;
+  // supabase-js devolve a falha de rede como erro comum, não como exceção.
+  if (!code && typeof message === 'string' && isNetworkFailure(error)) {
+    return new LibraryFailure('network');
+  }
   if (code === '23505') {
     return new LibraryFailure('already_in_library');
   }

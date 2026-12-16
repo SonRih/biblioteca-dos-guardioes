@@ -1,16 +1,16 @@
-import { useMutation } from '@tanstack/react-query';
 import { Link, NavLink, Outlet } from 'react-router';
 
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
-import { useToast } from '../../shared/ui/toast-context';
 import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
-import { authErrorMessage } from '../auth/messages';
-import { useDependencies } from '../core/dependencies-context';
 import { useSocialCounters } from '../friends/use-social';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
+import { ConnectionIndicator } from '../sync/ConnectionIndicator';
+import { useGuardedSignOut } from '../sync/useGuardedSignOut';
+import { useRefreshOnSyncData } from '../sync/use-sync';
+import { UpdateBanner } from '../sync/UpdateBanner';
 import { SessionWidget } from '../timer/components';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
@@ -47,21 +47,11 @@ function FeedBadge() {
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
-  const { auth } = useDependencies();
   const account = useAccount();
   const progress = useXpProgress();
-  const toast = useToast();
+  const signOut = useGuardedSignOut();
   useLevelUpNotice();
-  const signOut = useMutation({
-    mutationFn: () => auth.signOut(),
-    onError: (error) => {
-      toast.show({
-        tone: 'error',
-        title: 'Não foi possível sair.',
-        description: authErrorMessage(error),
-      });
-    },
-  });
+  useRefreshOnSyncData();
 
   const profile = account.data?.profile;
 
@@ -73,12 +63,15 @@ export function AppLayout() {
       >
         Ir para o conteúdo
       </a>
+      <UpdateBanner />
+      {signOut.dialog}
       <header className="border-b border-border bg-surface/80">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link to="/" aria-label="Início">
             <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
+            <ConnectionIndicator />
             {progress.data && <LevelBadge progress={progress.data} />}
             {profile && (
               <Link
@@ -96,9 +89,9 @@ export function AppLayout() {
             <Button
               variant="ghost"
               size="sm"
-              loading={signOut.isPending}
+              loading={signOut.pending}
               onClick={() => {
-                signOut.mutate();
+                signOut.start();
               }}
             >
               Sair

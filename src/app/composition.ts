@@ -32,6 +32,12 @@ import { createSupabaseSocialAdapter } from '../infrastructure/supabase/social-a
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
 import { createSupabaseTimerAdapter } from '../infrastructure/supabase/timer-adapter';
 import { createSupabaseWishlistAdapter } from '../infrastructure/supabase/wishlist-adapter';
+import { createOfflineEngine } from '../infrastructure/offline/engine';
+import { createRegistry } from '../infrastructure/offline/decorate';
+import { describeSyncError, isDuplicateFailure } from '../infrastructure/offline/messages';
+import { browserConnectivity } from '../infrastructure/offline/network';
+import { createAppUpdate } from '../infrastructure/offline/service-worker';
+import { createSupabasePull } from '../infrastructure/offline/supabase-sync';
 import { cropSquare, prepareImage } from '../shared/image';
 
 const envSchema = z.object({
@@ -77,7 +83,34 @@ export function createDependencies(
     publishableKey: parsed.data.VITE_SUPABASE_PUBLISHABLE_KEY,
   });
 
+  // Motor offline (ADR-058): fila, espelho e leituras em cache, num IndexedDB por usuário.
+  const registry = createRegistry();
+  const engine = createOfflineEngine({
+    connectivity: browserConnectivity(),
+    executors: registry.executors,
+    pull: createSupabasePull(client),
+    describeError: describeSyncError,
+    isDuplicate: isDuplicateFailure,
+  });
+  // Adiado: o Auth não pode ser chamado de dentro do próprio callback de mudança de sessão.
+  const follow = (userId: string | null) => {
+    setTimeout(() => {
+      void engine.setUser(userId);
+    }, 0);
+  };
+  void client.auth.getSession().then(({ data }) => {
+    follow(data.session?.user.id ?? null);
+  });
+  client.auth.onAuthStateChange((_event, session) => {
+    follow(session?.user.id ?? null);
+  });
+
+  const appUpdate = createAppUpdate();
+  appUpdate.register();
+
   return {
+    sync: engine,
+    appUpdate,
     auth: createSupabaseAuthAdapter(client),
     account: createSupabaseAccountAdapter(client),
     data: createSupabaseDataAdapter(client, parsed.data.VITE_SUPABASE_URL),

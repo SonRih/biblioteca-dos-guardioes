@@ -1,0 +1,53 @@
+import { Link } from 'react-router';
+
+import { cn } from '../../shared/cn';
+import { changesLabel, useSyncSnapshot } from './use-sync';
+
+/** Indicador discreto no cabeçalho: offline com pendências, sincronizando ou tudo sincronizado. */
+export function ConnectionIndicator() {
+  const snapshot = useSyncSnapshot();
+  const unsent = snapshot.pending + snapshot.failed + snapshot.conflicts;
+
+  let text: string;
+  let tone: 'warn' | 'busy' | 'ok' | 'alert';
+  if (!snapshot.online) {
+    text = unsent > 0 ? `Offline · ${changesLabel(unsent)} pendentes` : 'Offline';
+    tone = 'warn';
+  } else if (snapshot.conflicts > 0 || snapshot.failed > 0) {
+    const problems = snapshot.conflicts + snapshot.failed;
+    text = `${changesLabel(problems)} precisam de você`;
+    tone = 'alert';
+  } else if (snapshot.syncing || snapshot.pending > 0) {
+    text = 'Sincronizando…';
+    tone = 'busy';
+  } else {
+    text = 'Tudo sincronizado';
+    tone = 'ok';
+  }
+
+  return (
+    <Link
+      to="/configuracoes#sincronizacao"
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-surface-raised',
+        tone === 'ok' && 'text-muted/70',
+        tone === 'busy' && 'text-muted',
+        (tone === 'warn' || tone === 'alert') && 'text-accent',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'size-2 rounded-full',
+          tone === 'ok' && 'bg-emerald-500/70',
+          tone === 'busy' && 'animate-pulse bg-muted',
+          (tone === 'warn' || tone === 'alert') && 'bg-accent',
+        )}
+      />
+      <span className="hidden sm:inline">{text}</span>
+      <span className="sr-only sm:hidden">{text}</span>
+    </Link>
+  );
+}

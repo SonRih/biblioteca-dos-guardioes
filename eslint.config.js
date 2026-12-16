@@ -55,6 +55,21 @@ export default defineConfig([
     extends: [js.configs.recommended],
   },
 
+  // Service worker do app shell (ADR-059): JS puro, com os globais de worker.
+  {
+    files: ['sw/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        __PRECACHE__: 'readonly',
+      },
+    },
+  },
+
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],

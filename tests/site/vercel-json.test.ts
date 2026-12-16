@@ -43,6 +43,7 @@ describe('vercel.json', () => {
     ]);
     // Capas por URL externa (ADR-040): imagens https de qualquer host.
     expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:', 'https:']);
+    expect(csp.get('worker-src')).toEqual(["'self'"]);
     expect(csp.has('upgrade-insecure-requests')).toBe(true);
     // Nada de fontes inseguras.
     expect(header('Content-Security-Policy')).not.toMatch(/unsafe-inline|unsafe-eval|\*\s|'\*'/);
@@ -70,6 +71,15 @@ describe('vercel.json', () => {
     }
   });
 
+  it('sw.js nunca fica em cache (ADR-059)', () => {
+    const worker = config.headers.find((entry) => entry.source === '/sw.js');
+    expect(worker?.headers).toContainEqual({
+      key: 'Cache-Control',
+      value: 'no-cache, no-store, must-revalidate',
+    });
+    expect(worker?.headers).toContainEqual({ key: 'Service-Worker-Allowed', value: '/' });
+  });
+
   it('assets com hash têm cache imutável', () => {
     const assets = config.headers.find((entry) => entry.source === '/assets/(.*)');
     expect(assets?.headers).toEqual([
@@ -94,6 +104,7 @@ describe('CSP do build (meta)', () => {
       'https://abcdefgh.supabase.co',
     ]);
     expect(csp.get('script-src')).toEqual(["'self'"]);
+    expect(csp.get('worker-src')).toEqual(["'self'"]);
   });
 
   it('funciona com o Supabase local', () => {

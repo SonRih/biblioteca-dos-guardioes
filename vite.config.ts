@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
@@ -21,6 +25,7 @@ export function buildCsp(supabaseUrl: string): string {
     `img-src 'self' data: blob: https: ${origin}`,
     `connect-src 'self' ${origin} ${websocket}`,
     "font-src 'self'",
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -47,8 +52,50 @@ function contentSecurityPolicy(mode: string): Plugin {
   };
 }
 
+/**
+ * Gera `dist/sw.js` a partir de `sw/sw.template.js` (ADR-059): lista de arquivos do build para o
+ * pré-cache e versão = hash do conteúdo. Sem dependência nova; só o app shell, nunca API.
+ */
+export function buildServiceWorker(template: string, files: { path: string; content: Buffer }[]) {
+  const sorted = [...files].sort((a, b) => a.path.localeCompare(b.path));
+  const hash = createHash('sha256');
+  for (const file of sorted) {
+    hash.update(file.path).update(file.content);
+  }
+  const precache = sorted.map((file) => `/${file.path}`).filter((path) => path !== '/sw.js');
+  return template
+    .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+    .replace('__PRECACHE__', JSON.stringify(precache));
+}
+
+function listFiles(root: string, dir = root): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? listFiles(root, path) : [path];
+  });
+}
+
+function appShellServiceWorker(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'bdg-service-worker',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      const files = listFiles(outDir)
+        .map((path) => ({ path: relative(outDir, path).split('\\').join('/'), absolute: path }))
+        .filter((file) => file.path !== 'sw.js' && !file.path.endsWith('.map'))
+        .map((file) => ({ path: file.path, content: readFileSync(file.absolute) }));
+      const template = readFileSync('sw/sw.template.js', 'utf8');
+      writeFileSync(join(outDir, 'sw.js'), buildServiceWorker(template, files));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), contentSecurityPolicy(mode)],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(mode), appShellServiceWorker()],
   // Mesma origem de auth.site_url/additional_redirect_urls (supabase/config.toml).
   server: { host: '127.0.0.1', port: 3000, strictPort: true },
   preview: { host: '127.0.0.1', port: 3000, strictPort: true },
