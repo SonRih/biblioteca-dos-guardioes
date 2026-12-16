@@ -537,3 +537,93 @@ async function makeAvatarPngFor(page: Page): Promise<Buffer> {
   const { makeAvatarPng } = await import('./helpers');
   return makeAvatarPng(page);
 }
+
+/** Fase 11 (uso diário) com o demo: menu, Zerados, sessão pausada, lembrete, "parei às" e repetido. */
+test('prints da Fase 11 (uso diário com o demo)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const demo = await admin.from('profiles').select('id').eq('username', 'guardiao_demo').single();
+  const demoId = String(demo.data?.id);
+  const minutesAgo = (minutes: number) => {
+    const moment = new Date(Date.now() - minutes * 60_000);
+    moment.setSeconds(0, 0);
+    return moment.toISOString();
+  };
+  await admin.from('active_sessions').delete().eq('user_id', demoId);
+
+  await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+
+  // 1. Menu enxuto e o "Mais" aberto.
+  await page.getByRole('button', { name: /^Mais/ }).click();
+  await expect(page.locator('#menu-mais')).toBeVisible();
+  await shot(page, project, '110-menu-mais');
+  await page.keyboard.press('Escape');
+
+  // 2. Zerados.
+  await page.goto('/zerados');
+  await expect(page.getByRole('heading', { level: 1, name: /Zerados/ })).toBeVisible();
+  await shot(page, project, '111-zerados');
+
+  // 3. Sessão pausada.
+  await page.goto('/biblioteca');
+  await page
+    .getByRole('link', { name: /Division 2/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: /Division 2/ })).toBeVisible();
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^Iniciar sessão de / })
+    .click();
+  await expect(page.getByText(/Sessão de .* iniciada/)).toBeVisible();
+  await admin
+    .from('active_sessions')
+    .update({ started_at: minutesAgo(75), resumed_at: minutesAgo(45) })
+    .eq('user_id', demoId);
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Sessão atual' });
+  await card.getByRole('button', { name: /^Pausar sessão de / }).click();
+  await expect(card.getByText('Pausada')).toBeVisible();
+  await shot(page, project, '112-sessao-pausada');
+  await card.getByRole('button', { name: /^Retomar sessão de / }).click();
+
+  // 4. "Parei às".
+  await card.getByRole('button', { name: 'Parei às…' }).click();
+  const stop = page.getByRole('dialog', { name: 'Parei de jogar às…' });
+  await expect(stop).toBeVisible();
+  const hhmm = await page.evaluate(() => {
+    const moment = new Date(Date.now() - 20 * 60_000);
+    return `${String(moment.getHours()).padStart(2, '0')}:${String(moment.getMinutes()).padStart(2, '0')}`;
+  });
+  await stop.getByLabel('Parei de jogar às').fill(hhmm);
+  await shot(page, project, '114-parei-as');
+  await stop.getByRole('button', { name: 'Cancelar' }).click();
+
+  // 5. Lembrete de 3 h.
+  await admin
+    .from('active_sessions')
+    .update({ started_at: minutesAgo(260), resumed_at: minutesAgo(250) })
+    .eq('user_id', demoId);
+  await page.goto('/');
+  await expect(page.getByRole('dialog', { name: /^Ainda jogando/ })).toBeVisible();
+  await shot(page, project, '113-lembrete');
+  await admin.from('active_sessions').delete().eq('user_id', demoId);
+
+  // 6. "Tenho esse jogo?".
+  await page.goto('/biblioteca');
+  const search = page.getByRole('region', { name: 'Tenho esse jogo?' });
+  await search.getByRole('searchbox').fill('division');
+  await expect(search.getByRole('list', { name: 'Onde está' })).toBeVisible();
+  await shot(page, project, '115-tenho-esse-jogo');
+
+  // 7. Aviso de repetido na wishlist.
+  await page.goto('/wishlist/adicionar?q=Division');
+  await page
+    .getByRole('button', { name: /^Adicionar .*Division 2/, exact: false })
+    .first()
+    .click();
+  await expect(page.getByText(/Você já tem este jogo/)).toBeVisible();
+  await shot(page, project, '116-aviso-repetido');
+});
