@@ -139,6 +139,13 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         )}
       </div>
 
+      <p className="text-sm text-muted">
+        <strong className="font-medium text-text">Tempo real</strong> é a soma das sessões que você
+        registrou aqui. <strong className="font-medium text-text">Tempo do save/loja</strong> é o
+        total que você declara ou que vem de uma loja; pode incluir horas de antes de usar a
+        Biblioteca.
+      </p>
+
       {hasDoubleCountRisk(entries) && (
         <p role="note" className="rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
           Possível dupla contagem: uma loja e o seu total declarado (ou as sessões) podem estar

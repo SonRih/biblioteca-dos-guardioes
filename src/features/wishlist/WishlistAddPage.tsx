@@ -1,15 +1,19 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { resolveExternalGame } from '../../application/catalog/external-game';
 import type { ExternalCandidate } from '../../domain/catalog/types';
 import type { GameSearchResult } from '../../domain/library/types';
+import { ownedPlatformNames, ownershipNotice } from '../../domain/library/library';
 import { formValuesOf } from '../../domain/wishlist/wishlist';
+import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { useDependencies } from '../core/dependencies-context';
 import { IgdbAttribution } from '../library/components/ExternalResults';
 import { GameSearchPanel } from '../library/components/GameSearchPanel';
+import { usePlatforms } from '../library/library-queries';
+import { useMyLibrary } from '../library/use-library';
 import { WishlistForm } from './components';
 import { useAddToWishlist } from './use-wishlist';
 
@@ -24,8 +28,26 @@ export function WishlistAddPage() {
   const { catalog } = useDependencies();
   const navigate = useNavigate();
   const add = useAddToWishlist();
-  const [query, setQuery] = useState('');
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(() => params.get('q')?.slice(0, 100) ?? '');
   const [chosen, setChosen] = useState<Chosen | null>(null);
+  const [confirmedOwned, setConfirmedOwned] = useState(false);
+  const library = useMyLibrary();
+  const platforms = usePlatforms();
+  const owned =
+    chosen && library.data
+      ? library.data.find((item) =>
+          chosen.kind === 'existing'
+            ? item.gameId === chosen.game.id
+            : item.userGameId === chosen.candidate.userGameId,
+        )
+      : undefined;
+  const ownedNames = owned
+    ? ownedPlatformNames(
+        owned,
+        new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
+      )
+    : [];
   const title = chosen
     ? chosen.kind === 'existing'
       ? chosen.game.title
@@ -56,39 +78,71 @@ export function WishlistAddPage() {
               {chosen.kind === 'external' && <IgdbAttribution />}
             </div>
           </div>
-          <WishlistForm
-            initial={formValuesOf()}
-            submitLabel="Adicionar à wishlist"
-            pending={add.isPending}
-            error={add.error}
-            onCancel={() => {
-              setChosen(null);
-              add.reset();
-            }}
-            onSubmit={(input) => {
-              add.mutate(
-                {
-                  title,
-                  input,
-                  gameId: async () =>
-                    chosen.kind === 'existing'
-                      ? chosen.game.id
-                      : (await resolveExternalGame(catalog, chosen.candidate)).gameId,
-                },
-                { onSuccess: () => void navigate('/wishlist') },
-              );
-            }}
-          />
+          {owned && !confirmedOwned ? (
+            <div
+              role="alert"
+              className="flex flex-col gap-3 rounded-lg border border-accent/50 bg-accent/10 p-4"
+            >
+              <p className="font-medium">{ownershipNotice(ownedNames)}</p>
+              <p className="text-sm text-muted">
+                Pôr na wishlist mesmo assim é permitido, por exemplo para comprar em outra loja.
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setChosen(null);
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={() => {
+                    setConfirmedOwned(true);
+                  }}
+                >
+                  Adicionar mesmo assim
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <WishlistForm
+              initial={formValuesOf()}
+              submitLabel="Adicionar à wishlist"
+              pending={add.isPending}
+              error={add.error}
+              onCancel={() => {
+                setChosen(null);
+                add.reset();
+              }}
+              onSubmit={(input) => {
+                add.mutate(
+                  {
+                    title,
+                    input,
+                    gameId: async () =>
+                      chosen.kind === 'existing'
+                        ? chosen.game.id
+                        : (await resolveExternalGame(catalog, chosen.candidate)).gameId,
+                  },
+                  { onSuccess: () => void navigate('/wishlist') },
+                );
+              }}
+            />
+          )}
         </Card>
       ) : (
         <Card className="flex flex-col gap-4">
           <GameSearchPanel
             query={query}
             onQuery={setQuery}
+            allowOwned
             onChoose={(game) => {
+              setConfirmedOwned(false);
               setChosen({ kind: 'existing', game });
             }}
             onChooseExternal={(candidate) => {
+              setConfirmedOwned(false);
               setChosen({ kind: 'external', candidate });
             }}
           />

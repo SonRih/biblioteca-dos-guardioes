@@ -1,8 +1,8 @@
 import type { PlaytimeEntry } from '../../domain/game/types';
 
 export const SOURCE_LABELS: Record<PlaytimeEntry['source'], string> = {
-  SESSIONS: 'Sessões registradas',
-  MANUAL: 'Total declarado por você',
+  SESSIONS: 'Tempo real',
+  MANUAL: 'Tempo do save (declarado por você)',
   STEAM: 'Steam',
   GOG: 'GOG',
   EPIC: 'Epic Games Store',

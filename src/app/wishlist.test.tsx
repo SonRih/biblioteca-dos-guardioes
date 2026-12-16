@@ -10,7 +10,7 @@ import {
   wishlistFormSchema,
 } from '../domain/wishlist/wishlist';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
-import { createFakeLibrary, searchResult } from '../features/testing/fake-library';
+import { createFakeLibrary, libraryItem, searchResult } from '../features/testing/fake-library';
 import { createFakeWishlist, wishlistItem } from '../features/testing/fake-wishlist';
 import { renderApp } from './test-utils';
 
@@ -158,5 +158,29 @@ describe('Wishlist (Fase 7B)', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/wishlist');
     });
+  });
+});
+
+describe('Wishlist: aviso de repetido (11C)', () => {
+  it('jogo que já está na biblioteca avisa as lojas e só segue após confirmar', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const { library } = createFakeLibrary(
+      [searchResult({ id: 'game-hades', title: 'Hades II', userGameId: 'ug-hades' })],
+      [libraryItem({ userGameId: 'ug-hades', gameId: 'game-hades', platformIds: ['p-steam'] })],
+    );
+    const { wishlist } = createFakeWishlist([]);
+    renderApp('/wishlist/adicionar', createFakeDependencies(auth, {}, { library, wishlist }));
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'Hades');
+    await user.click(await screen.findByRole('button', { name: 'Adicionar Hades II' }));
+    expect(await screen.findByText('Você já tem este jogo na Steam.')).toBeVisible();
+    expect(screen.queryByLabelText('Máximo (R$)')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Adicionar mesmo assim' }));
+    expect(await screen.findByLabelText('Máximo (R$)')).toBeVisible();
+  });
+
+  it('o atalho "Pôr na wishlist" já traz o título na busca', async () => {
+    setup('/wishlist/adicionar?q=zelda', []);
+    expect(await screen.findByLabelText('Buscar jogo')).toHaveValue('zelda');
   });
 });

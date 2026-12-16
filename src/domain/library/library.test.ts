@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { formatDuration } from '../../shared/format';
 import {
+  countByPlatform,
   countByStatus,
+  findOwnedByTitle,
   filterAndSort,
   nextSecondarySlot,
+  ownedPlatformNames,
+  ownershipNotice,
   parseLibraryFilters,
   type LibraryItem,
 } from './library';
@@ -125,5 +129,38 @@ describe('formatDuration', () => {
     [108000, '30 h'],
   ])('%i s → %s', (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
+  });
+});
+
+describe('"Tenho esse jogo?" e aviso de repetido (11C)', () => {
+  const names = new Map([
+    ['p-steam', 'Steam'],
+    ['p-gog', 'GOG'],
+  ]);
+  const items = [
+    item({ userGameId: 'a', title: 'Pokémon Ruby', platformIds: ['p-gog', 'p-steam'] }),
+    item({ userGameId: 'b', title: 'Hades', platformIds: ['p-steam'] }),
+    item({ userGameId: 'c', title: 'Celeste', platformIds: [] }),
+  ];
+
+  it('busca por título sem acento nem caixa, a partir de 2 letras', () => {
+    expect(findOwnedByTitle(items, 'pokemon').map((i) => i.userGameId)).toEqual(['a']);
+    expect(findOwnedByTitle(items, 'h')).toEqual([]);
+    expect(findOwnedByTitle(items, 'zzz')).toEqual([]);
+  });
+
+  it('lista as lojas do jogo e conta jogos por loja', () => {
+    expect(ownedPlatformNames({ platformIds: ['p-gog', 'p-steam'] }, names)).toEqual([
+      'GOG',
+      'Steam',
+    ]);
+    expect(countByPlatform(items).get('p-steam')).toBe(2);
+    expect(countByPlatform(items).get('p-gog')).toBe(1);
+  });
+
+  it('monta o aviso de repetido', () => {
+    expect(ownershipNotice(['GOG'])).toBe('Você já tem este jogo na GOG.');
+    expect(ownershipNotice(['GOG', 'Steam'])).toBe('Você já tem este jogo na GOG e Steam.');
+    expect(ownershipNotice([])).toBe('Você já tem este jogo na sua biblioteca.');
   });
 });
