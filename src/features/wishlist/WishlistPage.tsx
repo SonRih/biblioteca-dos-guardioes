@@ -54,7 +54,7 @@ function EditDialog({ item, onClose }: { item: WishlistItem; onClose: () => void
 /**
  * Wishlist (Fase 7B, ADR-034/048): faixa que você aceita pagar, preços que
  * você viu, "Na sua faixa!", próximos lançamentos e "Comprei". Nada de preço
- * automático: as integrações chegam na Fase 11.
+ * automático: a busca de preços em lojas ainda não existe.
  */
 export function WishlistPage() {
   const wishlist = useWishlist();

@@ -18,7 +18,9 @@ describe('landing e logo (Fase 11.1B)', () => {
     expect(note).toHaveTextContent('sessões com pausa');
     expect(note).toHaveTextContent('Zerados');
     expect(note).toHaveTextContent('uso sem internet');
-    expect(note).toHaveTextContent('importação do Playnite e da Steam ainda vem');
+    expect(note).toHaveTextContent(
+      'importação do Playnite (GOG, Epic e outras lojas), sincronização com a Steam e planilha de zerados',
+    );
     expect(note).not.toHaveTextContent('Hall da Fama');
     expect(note).not.toHaveTextContent('Ainda não há uso sem internet');
   });

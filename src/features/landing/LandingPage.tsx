@@ -56,7 +56,7 @@ const HIGHLIGHTS = [
   },
   {
     title: 'Manual primeiro',
-    text: 'Funciona sem conectar nenhuma conta. Integrações com lojas virão como sugestão, nunca como dona dos seus dados.',
+    text: 'Funciona sem conectar nenhuma conta. Importações e a Steam entram como sugestão, nunca como dona dos seus dados.',
   },
 ];
 
@@ -105,7 +105,8 @@ export function LandingPage() {
             <p className="mt-6 max-w-xl rounded-md border border-border bg-surface/60 px-4 py-3 text-sm text-muted">
               <strong className="text-text">O que já funciona:</strong> sua biblioteca, com a busca
               “Tenho esse jogo?”; sessões com pausa; Zerados; estatísticas; wishlist e coleções; uso
-              sem internet; medalhas e amigos. A importação do Playnite e da Steam ainda vem.
+              sem internet; medalhas e amigos; importação do Playnite (GOG, Epic e outras lojas),
+              sincronização com a Steam e planilha de zerados.
             </p>
           </div>
           <GameShelf />

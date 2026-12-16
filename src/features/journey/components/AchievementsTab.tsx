@@ -183,8 +183,8 @@ function AchievementIcon({ url }: { url: string | null }) {
 }
 
 /**
- * Aba Conquistas: as do jogo que você marcar à mão (ADR-027). Integrações
- * (Steam etc.) chegam na fase de Integrações.
+ * Aba Conquistas: as do jogo que você marcar à mão (ADR-027). A importação de
+ * conquistas das lojas ainda não existe (a Steam traz só biblioteca e tempo).
  */
 export function AchievementsTab({ item }: { item: LibraryItem }) {
   const journey = useJourney(item.userGameId);
@@ -239,7 +239,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
       {achievements.length === 0 ? (
         <EmptyState
           title="Ainda sem conquistas"
-          description="Marque à mão as conquistas que importam para você. Integrações chegam depois."
+          description="Marque à mão as conquistas que importam para você. A importação de conquistas das lojas ainda não existe."
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
