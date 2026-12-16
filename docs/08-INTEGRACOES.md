@@ -60,6 +60,25 @@ Busca e enriquecimento (Fase 4.5, ADR-041): capa, banner, plataformas, gêneros 
 - **Testes sem rede:** respostas reais gravadas (`scripts/record-igdb-fixtures.mjs`) e um IGDB simulado (`supabase/functions/tests/fake-igdb.ts`) para integração e E2E.
 - **Demo:** `pnpm link:demo-igdb` (só local) vincula os jogos do seed ao IGDB com confirmação.
 
+## Importar e conectar (Fase 12, ADR-061)
+
+Tela em **Configurações → Importar e conectar** (atalho na Biblioteca). Regras:
+
+- **Fontes só sugerem.** Importar cria jogos com o status que o dono escolhe na tela (Na fila, Jogando, Em pausa, Abandonado; nunca Concluído), privados, com `origin = IMPORT`, sem XP. "Concluído" e favorito da fonte viram sugestões que o dono aceita ou dispensa.
+- **Sem duplicar.** Ref externa exata (Steam appid, GOG) liga ao catálogo; título + ano é só sugestão ("É esse jogo"); sem par pode virar jogo manual ou ser ignorado. O mesmo jogo em duas lojas é um jogo com duas plataformas.
+- **Reimportar é seguro:** atualiza tempo e não duplica.
+- **Resumo** ("312 jogos · 260 já ligados ao catálogo · 30 sugestões · 22 sem par"), revisão por abas e **desfazer a última importação** (só o que o dono ainda não mexeu; vai para a lixeira por 30 dias).
+- **Tempo por fonte:** cada fonte tem seu tempo; o Playnite agrega as lojas e fica fora do total quando existe fonte específica. A página do jogo mostra o detalhe por loja ("Playnite · Steam 10 h · Epic 1 h"). O tempo real das sessões continua separado.
+- **Desconectar** apaga credenciais; jogos, tempos, conclusões e `origin` permanecem.
+
+### Playnite (ADR-062)
+
+Exportação: o **script do próprio Playnite** (menu principal → Extensões → *Interactive SDK PowerShell*), que usa só a API oficial (`$PlayniteApi.Database.Games`); nunca lemos os arquivos internos do Playnite. O script (mostrado na própria tela) gera `playnite-biblioteca.json` na Área de Trabalho com: id, nome, loja (plugin e fonte), id do jogo na loja (Steam appid), plataformas, tempo jogado (segundos), última atividade, status de conclusão (só sugestão), favorito (só sugestão) e ano.
+
+**Passo a passo para o dono:** 1) abrir o Playnite no modo Desktop; 2) Menu → Extensões → Interactive SDK PowerShell; 3) colar o script da tela e dar Enter; 4) escolher `playnite-biblioteca.json` em *Importar e conectar*; 5) enviar, revisar e importar.
+
+Limites: arquivo até 8 MB e 20 000 jogos; enviado em lotes de 200 (o servidor aceita até 500 por chamada). O arquivo é lido no navegador, validado (Zod; linhas inválidas são ignoradas e listadas) e **descartado** (não vai ao Storage). Cada loja do Playnite vira uma plataforma do jogo (Steam, Epic, GOG, Xbox, Ubisoft Connect, EA app, Battle.net, itch.io, Amazon Games, Humble; as demais viram "Outra loja").
+
 ## Futuras fontes
 
 | Fonte | Pode fornecer |

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "a6a3a450-6513-470e-a69e-0d37f2a74de4",
+    "name": "Torre de Cobre",
+    "source": "Steam",
+    "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
+    "gameId": "100000",
+    "platforms": ["PC (Windows)"],
+    "playtime": 84890,
+    "lastActivity": "2026-03-01T10:00:00.0000000Z",
+    "completion": "Beaten",
+    "favorite": true,
+    "year": 2015
+  },
+  {
+    "id": "1818e811-892f-402b-923f-0824128b2f33",
+    "name": "Vale das Lanternas",
+    "source": "Steam",
+    "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
+    "gameId": "100007",
+    "platforms": ["PC (Windows)"],
+    "playtime": 12657,
+    "lastActivity": "2026-03-01T10:00:00.0000000Z",
+    "completion": "Played",
+    "favorite": false,
+    "year": 2016
+  },
+  {
+    "id": "81e74ef5-e8e2-4d94-8ed9-04759531985d",
+    "name": "Rota Zero",
+    "source": "Epic",
+    "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
+    "gameId": "epic-2",
+    "platforms": ["PC (Windows)"],
+    "playtime": 47931,
+    "lastActivity": "2026-03-01T10:00:00.0000000Z",
+    "completion": "Not Played",
+    "favorite": false,
+    "year": 2020
+  },
+  {
+    "id": "x",
+    "name": ""
+  },
+  {
+    "name": "Sem id"
+  },
+  {
+    "id": "y",
+    "name": "Tempo ruim",
+    "playtime": -5
+  },
+  "texto solto",
+  null,
+  {
+    "id": "a6a3a450-6513-470e-a69e-0d37f2a74de4",
+    "name": "Repetido"
+  }
+]
