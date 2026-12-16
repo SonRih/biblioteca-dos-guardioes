@@ -23,3 +23,7 @@ Para o app abrir sem internet, o HTML, o JS, o CSS, as fontes e os ícones preci
 
 - O `deploy:check` confere que o worker não referencia APIs, que `sw.js` não é cacheado e que a CSP tem `worker-src`.
 - Em desenvolvimento (`vite dev`) não há worker.
+
+## Emenda (Fase 10D)
+
+O cache de `/assets/` usa `ignoreVary`: os módulos pedem com `Origin` e o pré-cache baixa sem; um `Vary: Origin` do servidor faria o cache errar justo nos chunks nunca abertos online. Teste em `tests/site/service-worker.test.ts`.

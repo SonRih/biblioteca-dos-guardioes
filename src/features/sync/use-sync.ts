@@ -59,3 +59,13 @@ export function useOutboxItems(): OutboxItem[] {
   }, [sync]);
   return items;
 }
+
+/**
+ * Exportar e excluir a conta exigem conexão e tudo enviado (ou descartado): senão a cópia
+ * sairia sem as últimas mudanças, ou a exclusão perderia o que ainda não chegou ao servidor.
+ */
+export function useDataGate(): { blocked: boolean; offline: boolean; unsent: number } {
+  const snapshot = useSyncSnapshot();
+  const unsent = useOutboxItems().length;
+  return { blocked: !snapshot.online || unsent > 0, offline: !snapshot.online, unsent };
+}

@@ -240,6 +240,12 @@ async function main() {
   for (const user of existing.users.filter((candidate) =>
     [EMAIL, FRIEND_EMAIL].includes(candidate.email),
   )) {
+    // Mesmo passo 1 da exclusão de conta (ADR-019): participações em conclusões alheias viram
+    // REMOVED antes de apagar o perfil (senão o CHECK de `completion_participants` recusa).
+    must(
+      await admin.rpc('prepare_account_deletion', { p_user_id: user.id }),
+      'anonimizar participações',
+    );
     must(await admin.auth.admin.deleteUser(user.id), 'apagar usuário demo antigo');
   }
   const { user } = must(

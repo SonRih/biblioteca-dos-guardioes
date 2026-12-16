@@ -10,6 +10,7 @@ import { ConnectionsSection } from './ConnectionsSection';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
 import { SessionSection } from './SessionSection';
+import { SyncSection } from '../sync/SyncSection';
 import { TimezoneSection } from './TimezoneSection';
 
 export function SettingsPage() {
@@ -38,6 +39,7 @@ export function SettingsPage() {
       <PasswordSection />
       <SessionSection />
       <ConnectionsSection />
+      <SyncSection />
       <TrashSection />
       <ExportSection />
       {account.data && <DeleteAccountSection username={account.data.profile.username} />}

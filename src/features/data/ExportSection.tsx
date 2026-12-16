@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '../../shared/ui/Button';
 import { FormError } from '../../shared/ui/FormError';
 import { useDependencies } from '../core/dependencies-context';
+import { DataGateNotice } from '../sync/DataGate';
+import { useDataGate } from '../sync/use-sync';
 import { SettingsSection } from '../settings/SettingsSection';
 import { dataErrorMessage } from './messages';
 
@@ -12,12 +14,14 @@ const timeFormat = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
 export function ExportSection() {
   const { data } = useDependencies();
   const mutation = useMutation({ mutationFn: () => data.requestExport() });
+  const gate = useDataGate();
 
   return (
     <SettingsSection
       title="Seus dados"
       description="Baixe tudo o que a Biblioteca guarda sobre você: biblioteca, jornada, perfil e configurações, em JSON e planilhas CSV, com a lista das imagens enviadas."
     >
+      <DataGateNotice action="exportar" />
       {mutation.isSuccess ? (
         <div role="status" className="flex flex-col gap-2">
           <p>Sua exportação está pronta.</p>
@@ -37,6 +41,7 @@ export function ExportSection() {
           variant="secondary"
           className="self-start"
           loading={mutation.isPending}
+          disabled={gate.blocked}
           onClick={() => {
             mutation.mutate();
           }}

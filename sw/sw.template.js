@@ -50,7 +50,9 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/assets/') || PRECACHE.includes(url.pathname)) {
     event.respondWith(
-      caches.match(request).then(
+      // `ignoreVary`: o pré-cache baixou o arquivo sem `Origin`; o <script type=module> pede com `Origin`
+      // e um `Vary: Origin` do servidor faria o cache "errar" justo nos chunks nunca abertos online.
+      caches.match(request, { ignoreVary: true }).then(
         (hit) =>
           hit ||
           fetch(request).then((response) => {

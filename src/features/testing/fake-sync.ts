@@ -46,6 +46,9 @@ export function createFakeSync(initial: Partial<SyncSnapshot> = {}, items: Outbo
     discardAll: vi.fn(() => Promise.resolve()),
     clearLocalData: vi.fn(() => Promise.resolve()),
     cachedAt: vi.fn((): Promise<string | null> => Promise.resolve(null)),
+    storageEstimate: vi.fn((): Promise<{ usage: number; quota: number } | null> =>
+      Promise.resolve({ usage: 5 * 1024 * 1024, quota: 2 * 1024 * 1024 * 1024 }),
+    ),
   } satisfies SyncPort;
 
   return {

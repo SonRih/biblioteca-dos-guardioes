@@ -11,6 +11,7 @@ import { ConnectionIndicator } from '../sync/ConnectionIndicator';
 import { useGuardedSignOut } from '../sync/useGuardedSignOut';
 import { useRefreshOnSyncData } from '../sync/use-sync';
 import { UpdateBanner } from '../sync/UpdateBanner';
+import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
 import { SessionWidget } from '../timer/components';
 import { APP_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
@@ -52,6 +53,7 @@ export function AppLayout() {
   const signOut = useGuardedSignOut();
   useLevelUpNotice();
   useRefreshOnSyncData();
+  useOfflineSavedToast();
 
   const profile = account.data?.profile;
 

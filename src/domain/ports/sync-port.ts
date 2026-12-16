@@ -26,4 +26,6 @@ export interface SyncPort {
   clearLocalData(): Promise<void>;
   /** Último resultado guardado de uma leitura (para mostrar "dados de 15/12, 21h"). */
   cachedAt(key: string): Promise<string | null>;
+  /** Uso e cota do armazenamento do navegador (nulo se o navegador não informa). */
+  storageEstimate(): Promise<{ usage: number; quota: number } | null>;
 }

@@ -73,3 +73,14 @@ RPCs de domínio devem ser **idempotentes** (reenviar a mesma mutação não dup
 ## Regra permanente
 
 Não adotar "última escrita vence" genericamente. Cada entidade nova declara fonte da verdade, se é mutável ou evento, política de conflito e se o merge é possível.
+
+## Como ficou (Fase 10, ADR-058 e ADR-059)
+
+- **Motor:** Dexie por usuário (`bdg-offline-<user_id>`), com fila (`outbox`), espelho de versões (`mirror`), leituras em cache (`reads`) e metadados. As portas da jornada são *decoradas* na composição: online, a escrita vai direto; vai para a fila se estiver offline, a chamada falhar por rede ou já houver pendência na mesma entidade (a ordem se preserva por chaves de entidade).
+- **Estados:** `PENDING → SYNCING → (apagada) | RETRYING | FAILED | CONFLICT`. Backoff exponencial de 2 s a 5 min com jitter, 8 tentativas; `FAILED` e `CONFLICT` seguram só as entradas da mesma entidade.
+- **Pull:** `sync_pull(cursor, limite)` agregado por `server_seq`, só do próprio usuário, com tombstones. Alimenta o espelho (base de conflito) e a UI relê as telas.
+- **Escritas com base:** `sync_set_status` (status) e `sync_update_user_game` (modo, avaliação, progresso, resenha, visibilidade…). Mudança em só um lado é mesclada campo a campo; o mesmo campo mudado nos dois lados com valores diferentes é conflito e o usuário escolhe; na visibilidade, a mais restritiva vence.
+- **Offline:** biblioteca, status, favorito/destaque, plataformas, notas privadas, sessões manuais, conclusões (participantes por nome), momentos, conquistas, capturas (arquivo no IndexedDB até o envio, retomável), coleções, wishlist e compras ("Comprei" é uma operação só). **Só online:** cronômetro, busca no catálogo/IGDB, marcar amigo cadastrado, feed e social, exportação e exclusão de conta.
+- **Somente leitura em cache:** conta, XP/medalhas e estatísticas próprias, com "dados de 15/12, 21h" e aviso de pendências. Dados de terceiros nunca vão ao IndexedDB.
+- **Segurança:** o service worker só guarda o app shell (nunca API); logout limpa o IndexedDB, avisa das pendências e troca de conta não vê nada anterior.
+- **Tela:** Configurações → Sincronização (fila, falhas, conflitos, espaço, "Sincronizar agora").

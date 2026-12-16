@@ -7,6 +7,8 @@ import { TextField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
 import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
+import { DataGateNotice } from '../sync/DataGate';
+import { useDataGate } from '../sync/use-sync';
 import { SettingsSection } from '../settings/SettingsSection';
 import { dataErrorMessage } from './messages';
 
@@ -20,6 +22,7 @@ export function DeleteAccountSection({ username }: { username: string }) {
   const { data } = useDependencies();
   const session = useSessionState();
   const navigate = useNavigate();
+  const gate = useDataGate();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [password, setPassword] = useState('');
@@ -44,10 +47,12 @@ export function DeleteAccountSection({ username }: { username: string }) {
       title="Excluir conta"
       description="Apaga sua conta e todos os seus dados de uma vez, inclusive as imagens. Não dá para desfazer. Se quiser guardar uma cópia, exporte seus dados antes."
     >
+      <DataGateNotice action="excluir" />
       {!open ? (
         <Button
           variant="danger"
           className="self-start"
+          disabled={gate.blocked}
           onClick={() => {
             setOpen(true);
           }}

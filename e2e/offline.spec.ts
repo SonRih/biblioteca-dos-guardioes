@@ -183,3 +183,141 @@ test('offline: captura e momento aguardam o envio e chegam uma vez', async ({
   expect(rows.data).toHaveLength(1);
   expect(rows.data?.[0]?.caption).toBe('Sem internet');
 });
+
+async function addManualGame(page: import('@playwright/test').Page, title: string) {
+  await page.goto('/biblioteca/adicionar');
+  await page.getByLabel('Buscar jogo').fill('nao existe zzz');
+  await page.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }).click();
+  await page.getByLabel('Título').fill(title);
+  await page.getByRole('button', { name: 'Cadastrar e adicionar' }).click();
+  await page.getByRole('link', { name: title }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+}
+
+/**
+ * Conflito (Fase 10B/10D): o mesmo jogo muda de status em dois aparelhos do mesmo usuário,
+ * um deles offline. Ao voltar, nada é sobrescrito: o usuário vê as duas versões e escolhe.
+ */
+test('offline: status mudado em dois aparelhos vira conflito e o usuário escolhe', async ({
+  browser,
+}, testInfo) => {
+  const user = await readyUser(testInfo.project.name === 'mobile' ? 'ofkm' : 'ofkd');
+  const title = `Torre Conflito ${user.username.slice(-4)}`;
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const owner = await admin.from('profiles').select('id').eq('username', user.username).single();
+  const userId = String(owner.data?.id);
+  const contextA = await browser.newContext(testInfo.project.use);
+  const contextB = await browser.newContext(testInfo.project.use);
+  const pageA = await contextA.newPage();
+  const pageB = await contextB.newPage();
+
+  await signIn(pageA, user);
+  await expect(pageA.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await addManualGame(pageA, title);
+
+  await signIn(pageB, user);
+  await expect(pageB.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await pageB.goto('/biblioteca');
+  await pageB.getByRole('link', { name: title }).first().click();
+  await expect(pageB.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(pageB.getByText('Tudo sincronizado').first()).toBeVisible();
+
+  await test.step('B fica offline e pausa o jogo', async () => {
+    await contextB.setOffline(true);
+    await pageB.getByRole('button', { name: 'Mudar status e destaque' }).click();
+    await pageB.getByRole('button', { name: 'Pausar…' }).click();
+    await submit(pageB.getByRole('button', { name: 'Pausar', exact: true }));
+    await expect(
+      pageB.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+    ).toBeVisible();
+  });
+
+  await test.step('A, online, passa o jogo para "Jogando"', async () => {
+    await pageA.getByRole('button', { name: 'Mudar status e destaque' }).click();
+    await pageA.getByRole('button', { name: 'Jogando' }).click();
+    await expect(pageA.getByText('Jogando').first()).toBeVisible();
+    // Só reconecta o B depois que o servidor realmente recebeu a mudança do A.
+    await expect
+      .poll(async () => {
+        const rows = await admin.from('user_games').select('status').eq('user_id', userId);
+        return String(rows.data?.[0]?.status);
+      })
+      .toBe('PLAYING');
+  });
+
+  await test.step('B volta e vê o conflito, sem nada sobrescrito', async () => {
+    await contextB.setOffline(false);
+    const notice = pageB.getByRole('region', { name: 'Este jogo mudou em outro aparelho' });
+    await expect(notice).toBeVisible({ timeout: 30_000 });
+    await expect(notice).toContainText('Pausado');
+    await expect(notice).toContainText('Jogando');
+    await capture(pageB, testInfo, '10-conflito-status');
+
+    const before = await admin.from('user_games').select('status').eq('user_id', userId).single();
+    expect(before.data?.status).toBe('PLAYING');
+
+    await submit(notice.getByRole('button', { name: 'Manter a minha' }));
+    await expect(notice).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(async () => {
+        const after = await admin
+          .from('user_games')
+          .select('status')
+          .eq('user_id', userId)
+          .single();
+        return String(after.data?.status);
+      })
+      .toBe('ON_HOLD');
+  });
+
+  await contextA.close();
+  await contextB.close();
+});
+
+/**
+ * Isolamento (ADR-058): sair com pendências avisa; "sair e descartar" apaga o aparelho; outra
+ * pessoa que entre no mesmo navegador não vê nada da anterior.
+ */
+test('offline: sair com pendências avisa e outro usuário no mesmo navegador não vê nada', async ({
+  page,
+  context,
+}, testInfo) => {
+  const prefix = testInfo.project.name === 'mobile' ? 'ofim' : 'ofid';
+  const first = await readyUser(`${prefix}a`);
+  const second = await readyUser(`${prefix}b`);
+  const title = `Segredo ${first.username.slice(-4)}`;
+
+  await signIn(page, first);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+  await addManualGame(page, title);
+  await expect(page.getByText('Tudo sincronizado').first()).toBeVisible();
+
+  await context.setOffline(true);
+  await submit(page.getByRole('button', { name: '☆ Favoritar' }));
+  await expect(
+    page.getByText(/Offline · \d+ (alteração|alterações) (pendente|pendentes)/).first(),
+  ).toBeVisible();
+
+  await test.step('sair avisa das alterações não enviadas', async () => {
+    await submit(page.getByRole('button', { name: 'Sair', exact: true }).first());
+    const dialog = page.getByRole('dialog', { name: 'Há alterações não enviadas' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('1 alteração ainda não foi enviada');
+    await submit(dialog.getByRole('button', { name: 'Sair e descartar' }));
+  });
+
+  await context.setOffline(false);
+  await page.waitForURL(/entrar|\/$/, { timeout: 30_000 });
+
+  await test.step('outro usuário no mesmo navegador não vê nada do primeiro', async () => {
+    await signIn(page, second);
+    await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+    await page.goto('/biblioteca');
+    await expect(page.getByText(title)).toHaveCount(0);
+    const databases = await page.evaluate(async () =>
+      (await indexedDB.databases()).map((db) => db.name ?? ''),
+    );
+    expect(databases.filter((name) => name.startsWith('bdg-offline-'))).toHaveLength(1);
+  });
+});
