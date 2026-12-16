@@ -6,6 +6,11 @@ import type {
   ImportStatus,
   ImportSuggestion,
   ImportSummary,
+  LinkAcceptOutcome,
+  LinkOutcome,
+  ManualGame,
+  SuggestItem,
+  SuggestOutcome,
   IntegrationAccount,
   IntegrationSource,
   LastRun,
@@ -55,6 +60,21 @@ export interface IntegrationsPort {
   previewCompletions(rows: CompletionImportRow[]): Promise<CompletionRowResult[]>;
   /** Confirma (origin IMPORT, sem XP); `runId` agrupa os lotes para desfazer de uma vez. */
   commitCompletions(rows: CompletionImportRow[], runId: string): Promise<CompletionRowResult[]>;
+  /**
+   * Um lote da busca no IGDB para os jogos sem par (Fase 12.1, ADR-065): vínculo exato por
+   * appid/GOG e sugestão por título + ano. O estado fica no servidor; repetir retoma.
+   */
+  igdbSearchBatch(accountId: string): Promise<LinkOutcome>;
+  /** Aceita a sugestão do IGDB de uma entrada: importa o jogo para o catálogo e liga. */
+  igdbAcceptEntry(entryId: string): Promise<LinkAcceptOutcome>;
+  /** Um lote do "aceitar alta confiança" (título idêntico e ano igual); `processed` = aceitas. */
+  igdbAcceptHigh(accountId: string): Promise<LinkOutcome>;
+  /** "Não é este": a entrada volta para "sem par". */
+  igdbReject(entryId: string): Promise<void>;
+  /** Melhor candidato do IGDB para cada item (até 10), sem gravar nada. */
+  igdbSuggest(items: SuggestItem[]): Promise<SuggestOutcome>;
+  /** Jogos manuais do dono que estão na biblioteca. */
+  manualGames(limit: number, offset: number): Promise<ManualGame[]>;
   /** Tempo por fonte/loja de um jogo da biblioteca. */
   gameSources(userGameId: string): Promise<GameSourceTime[]>;
 }

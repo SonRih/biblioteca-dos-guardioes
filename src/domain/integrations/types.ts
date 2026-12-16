@@ -25,6 +25,10 @@ export interface ImportSummary {
   unmatched: number;
   imported: number;
   dismissed: number;
+  /** Sem par que ainda não foram procurados no IGDB (Fase 12.1). */
+  igdbPending: number;
+  /** Sugestões do IGDB com título idêntico e ano igual. */
+  highConfidence: number;
 }
 
 export interface StagedEntry {
@@ -44,6 +48,14 @@ export interface StagedEntry {
 
 export type MatchStatus = 'EXACT' | 'CONFIRMED' | 'SUGGESTED' | 'NONE';
 
+/** Candidato do IGDB para uma entrada: ainda não é um jogo do catálogo (ADR-065). */
+export interface IgdbSuggestion {
+  id: string;
+  title: string;
+  year: number | null;
+  coverUrl: string | null;
+}
+
 export interface ReviewEntry {
   id: string;
   title: string;
@@ -55,6 +67,12 @@ export interface ReviewEntry {
   favoriteHint: boolean;
   matchStatus: MatchStatus;
   state: 'PENDING' | 'IMPORTED' | 'DISMISSED';
+  /** Sugestão do IGDB (título + ano) aguardando o dono. */
+  igdb: IgdbSuggestion | null;
+  /** A busca no IGDB já passou por esta entrada. */
+  igdbChecked: boolean;
+  /** Título idêntico e ano igual: entra no "aceitar em lote". */
+  highConfidence: boolean;
   game: {
     id: string;
     title: string;
@@ -186,3 +204,48 @@ export const STEAM_ERROR_MESSAGES: Record<SteamErrorCode, string> = {
   not_configured: 'A Steam ainda não está configurada neste ambiente.',
   not_connected: 'Conecte o seu perfil da Steam primeiro.',
 };
+
+/** Resultado de um lote da busca no IGDB. Falhas esperadas não são exceções (ADR-065). */
+export type LinkOutcome =
+  | { status: 'ok'; processed: number; remaining: number }
+  | {
+      status: 'unavailable';
+      reason: 'unconfigured' | 'unstable';
+      processed: number;
+      remaining: number;
+    }
+  | { status: 'rate_limited' };
+
+export type LinkAcceptOutcome =
+  | { status: 'ok'; gameId: string }
+  | { status: 'not_in_igdb' }
+  | { status: 'not_found' }
+  | { status: 'unavailable'; reason: 'unconfigured' | 'unstable' }
+  | { status: 'rate_limited' };
+
+export interface SuggestItem {
+  key: string;
+  title: string;
+  year?: number | null;
+}
+
+export type SuggestOutcome =
+  | { status: 'ok'; results: { key: string; candidate: IgdbSuggestion | null }[] }
+  | { status: 'unavailable'; reason: 'unconfigured' | 'unstable' }
+  | { status: 'rate_limited' };
+
+/** Jogo manual do dono, candidato a ser ligado ao catálogo pela fusão reversível. */
+export interface ManualGame {
+  gameId: string;
+  userGameId: string;
+  title: string;
+  year: number | null;
+}
+
+export const LINK_MESSAGES = {
+  unstable:
+    'O IGDB não respondeu agora. O que já foi ligado ficou salvo; tente de novo em alguns minutos.',
+  unconfigured: 'A busca no IGDB ainda não está configurada neste ambiente.',
+  rate_limited:
+    'Muitas buscas seguidas. Espere alguns minutos e continue de onde parou: nada se perdeu.',
+} as const;

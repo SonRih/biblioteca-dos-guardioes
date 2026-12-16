@@ -5,7 +5,9 @@
  * - POST /oauth2/token → token falso (exige client_id e client_secret).
  * - POST /v4/games → exige Client-ID e o token falso; `search "<termo>"` serve
  *   `search-<termo>.json`, `where id = N` serve `game-N.json` (sem arquivo: []).
- * - O termo "falha" responde 503 (fonte instável).
+ * - O termo "falha" (ou terminado em "falha") responde 503 (fonte instável).
+ * - fixtures/igdb/ficticios.json: jogos fictícios da importação (Fase 12.1), achados por título
+ *   (`search`), por id (`where id`) e por loja (`external_games`: campos `steam` e `gog`).
  * - "Teste E2E <n>" responde um jogo sintético de id <n> (E2E repetível: cada
  *   execução importa um jogo que ainda não está no catálogo).
  *
@@ -47,6 +49,81 @@ export function syntheticGame(id: number): unknown {
     release_dates: [{ date: released, date_format: 0 }],
     url: `https://www.igdb.com/games/teste-e2e-${String(id)}`,
   };
+}
+
+interface FictionalGame {
+  id: number;
+  name: string;
+  year: number;
+  steam?: string;
+  gog?: string;
+}
+
+function fictionalGames(): FictionalGame[] {
+  const raw = fixture('ficticios');
+  return raw === '[]' ? [] : (JSON.parse(raw) as FictionalGame[]);
+}
+
+/** Jogo fictício no formato do IGDB (lançado em 1º de janeiro do ano informado). */
+function fictionalToIgdb(game: FictionalGame): unknown {
+  const released = Date.UTC(game.year, 0, 1) / 1000;
+  return {
+    id: game.id,
+    name: game.name,
+    first_release_date: released,
+    game_type: 0,
+    cover: { image_id: `fic${String(game.id)}` },
+    artworks: [{ image_id: `ficar${String(game.id)}` }],
+    platforms: [6],
+    genres: [31],
+    game_modes: [1],
+    release_dates: [{ date: released, date_format: 0 }],
+    url: `https://www.igdb.com/games/ficticio-${String(game.id)}`,
+  };
+}
+
+/**
+ * Variantes: "<nome> 482" é o mesmo jogo fictício com id, appid e id do GOG próprios (sufixo de
+ * três dígitos). Cada execução do E2E usa um sufixo novo, então o catálogo compartilhado nunca
+ * já tem os jogos da vez.
+ */
+const VARIANT = 1000;
+
+function variantOf(game: FictionalGame, variant: number): FictionalGame {
+  if (variant === 0) {
+    return game;
+  }
+  const pad = String(variant).padStart(3, '0');
+  return {
+    ...game,
+    id: game.id * VARIANT + variant,
+    name: `${game.name} ${String(variant)}`,
+    ...(game.steam ? { steam: `${game.steam}${pad}` } : {}),
+    ...(game.gog ? { gog: `${game.gog}${pad}` } : {}),
+  };
+}
+
+function fictionalByTerm(term: string): FictionalGame[] {
+  const wanted = slug(term);
+  return fictionalGames().flatMap((game) => {
+    const base = slug(game.name);
+    if (wanted === base) {
+      return [game];
+    }
+    const rest = wanted.startsWith(`${base}-`) ? wanted.slice(base.length + 1) : '';
+    return /^[1-9]\d{0,2}$/.test(rest) ? [variantOf(game, Number(rest))] : [];
+  });
+}
+
+function fictionalById(id: string): FictionalGame | undefined {
+  const games = fictionalGames();
+  const plain = games.find((game) => String(game.id) === id);
+  if (plain) {
+    return plain;
+  }
+  const number = Number(id);
+  const base = games.find((game) => game.id === Math.floor(number / VARIANT));
+  return base && number % VARIANT > 0 ? variantOf(base, number % VARIANT) : undefined;
 }
 
 const SYNTHETIC = /^teste-e2e-(9\d{8})$/;
@@ -97,16 +174,19 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         }
         const term = /search "([^"]*)"/.exec(body)?.[1];
         if (term !== undefined) {
-          if (slug(term) === 'falha') {
+          if (slug(term) === 'falha' || slug(term).endsWith('-falha')) {
             send(503, '{"message":"unavailable"}');
             return;
           }
           const synthetic = SYNTHETIC.exec(slug(term))?.[1];
+          const fictional = fictionalByTerm(term);
           send(
             200,
             synthetic
               ? JSON.stringify([syntheticGame(Number(synthetic))])
-              : fixture(`search-${slug(term)}`),
+              : fictional.length > 0
+                ? JSON.stringify(fictional.map(fictionalToIgdb))
+                : fixture(`search-${slug(term)}`),
           );
           return;
         }
@@ -115,7 +195,15 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
           send(200, JSON.stringify([syntheticGame(Number(id))]));
           return;
         }
-        send(200, id ? fixture(`game-${id}`) : '[]');
+        const fictional = id ? fictionalById(id) : undefined;
+        send(
+          200,
+          fictional
+            ? JSON.stringify([fictionalToIgdb(fictional)])
+            : id
+              ? fixture(`game-${id}`)
+              : '[]',
+        );
         return;
       }
       if (request.method === 'POST' && request.url === '/v4/external_games') {
@@ -130,6 +218,21 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         const map = JSON.parse(
           fixture('external-games') === '[]' ? '{}' : fixture('external-games'),
         ) as Record<string, number>;
+        // Steam (fonte 1) e GOG (fonte 5) dos jogos fictícios.
+        const source = /external_game_source = (\d+)/.exec(body)?.[1];
+        for (const base of fictionalGames()) {
+          const root = source === '5' ? base.gog : base.steam;
+          if (!root) {
+            continue;
+          }
+          map[root] = base.id;
+          for (const uid of [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '')) {
+            const rest = uid.startsWith(root) ? uid.slice(root.length) : '';
+            if (/^\d{3}$/.test(rest) && Number(rest) > 0) {
+              map[uid] = base.id * VARIANT + Number(rest);
+            }
+          }
+        }
         const uids = [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '');
         send(
           200,

@@ -6,6 +6,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.1
 
 import { configured, igdbRawClient } from '../catalog-runtime.ts';
 import type { Database, Json } from '../database.types.ts';
+import { igdbIdsForStore } from '../igdb/external-games.ts';
 import type { AdminClient } from '../supabase.ts';
 import { resolveSteamEndpoint, SteamClient, type SteamPort } from './client.ts';
 import type { SteamSyncDeps } from './sync.ts';
@@ -13,7 +14,6 @@ import type { SteamSyncDeps } from './sync.ts';
 /** Cota por usuário: 6 leituras a cada 10 minutos (a Steam limita a 100 000 chamadas por dia no total). */
 const QUOTA = { limit: 6, windowSeconds: 600 };
 const REQUEST_TIMEOUT_MS = 10000;
-const IGDB_STEAM_SOURCE = 1;
 const LINK_CHUNK = 100;
 
 const sleep = (ms: number) =>
@@ -47,31 +47,10 @@ export function userClient(token: string): SupabaseClient<Database> {
   });
 }
 
-/** appid da Steam → id do jogo no IGDB (`external_games`, fonte 1 = Steam). */
+/** appid da Steam → id do jogo no IGDB (`external_games`). */
 async function igdbIdsForApps(admin: AdminClient, appids: string[]): Promise<Map<string, string>> {
   const client = igdbRawClient(admin);
-  const found = new Map<string, string>();
-  if (!client) {
-    return found;
-  }
-  for (let start = 0; start < appids.length; start += 500) {
-    const chunk = appids.slice(start, start + 500);
-    const list = chunk.map((id) => `"${id}"`).join(',');
-    const rows = await client.query(
-      'external_games',
-      `fields uid,game; where external_game_source = ${String(IGDB_STEAM_SOURCE)} & uid = (${list}); limit 500;`,
-    );
-    if (!Array.isArray(rows)) {
-      continue;
-    }
-    for (const row of rows) {
-      const item = row as { uid?: unknown; game?: unknown };
-      if (typeof item.uid === 'string' && typeof item.game === 'number') {
-        found.set(item.uid, String(item.game));
-      }
-    }
-  }
-  return found;
+  return client ? igdbIdsForStore(client, 'STEAM', appids) : new Map<string, string>();
 }
 
 export function steamDeps(admin: AdminClient, token: string, userId: string): SteamSyncDeps {

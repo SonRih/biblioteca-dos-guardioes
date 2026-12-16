@@ -1,7 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, type ChangeEvent } from 'react';
 
-import type { CompletionImportRow, CompletionRowResult } from '../../domain/integrations/types';
+import { resolveExternalGame } from '../../application/catalog/external-game';
+import {
+  LINK_MESSAGES,
+  type CompletionImportRow,
+  type CompletionRowResult,
+  type IgdbSuggestion,
+} from '../../domain/integrations/types';
 import {
   ZERADOS_BATCH_SIZE,
   ZERADOS_FIELDS,
@@ -45,8 +51,12 @@ interface Decision {
 
 /** Planilha de zerados (Fase 12D, ADR-063): mapeia colunas, mostra a prévia linha a linha e só então grava. */
 export function ZeradosImport() {
-  const { integrations } = useDependencies();
+  const { integrations, catalog } = useDependencies();
   const queryClient = useQueryClient();
+  const [igdbFound, setIgdbFound] = useState<Record<number, IgdbSuggestion>>({});
+  const [picked, setPicked] = useState<Record<number, { gameId: string }>>({});
+  const [igdbBusy, setIgdbBusy] = useState(false);
+  const [igdbMessage, setIgdbMessage] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [table, setTable] = useState<ParsedTable | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>({});
@@ -64,6 +74,9 @@ export function ZeradosImport() {
     setDone(null);
     setError(null);
     setDecisions({});
+    setIgdbFound({});
+    setPicked({});
+    setIgdbMessage(null);
   };
 
   const readText = (value: string, bytes: number) => {
@@ -99,7 +112,7 @@ export function ZeradosImport() {
       return [
         {
           ...row,
-          gameId: decision?.link ? result.gameId : null,
+          gameId: decision?.link ? (picked[result.line]?.gameId ?? result.gameId) : null,
           create: decision?.create ?? false,
         },
       ];
@@ -138,7 +151,9 @@ export function ZeradosImport() {
     const decision = decisions[item.line];
     if (item.status === 'FOUND') return true;
     if (item.status === 'SUGGESTED') return decision?.link ?? false;
-    if (item.status === 'NOT_FOUND') return decision?.create ?? false;
+    if (item.status === 'NOT_FOUND') {
+      return (decision?.create ?? false) || ((decision?.link ?? false) && item.line in picked);
+    }
     return false;
   };
   const importCount = (preview ?? []).filter(willImport).length;
@@ -167,6 +182,69 @@ export function ZeradosImport() {
       setError('Não foi possível importar agora. Confira a prévia e tente de novo.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const notFound = (preview ?? []).filter(
+    (item) => item.status === 'NOT_FOUND' && !(item.line in igdbFound),
+  );
+
+  /** Procura no IGDB as linhas não encontradas: só sugere; escolher importa o jogo para o catálogo. */
+  const searchIgdb = async () => {
+    setIgdbBusy(true);
+    setIgdbMessage(null);
+    try {
+      const found: Record<number, IgdbSuggestion> = {};
+      for (let start = 0; start < notFound.length; start += 10) {
+        const chunk = notFound.slice(start, start + 10);
+        const outcome = await integrations.igdbSuggest(
+          chunk.map((item) => {
+            const row = rowsByLine.get(item.line);
+            const year =
+              row?.date && row.precision !== 'UNKNOWN' ? Number(row.date.slice(0, 4)) : null;
+            return { key: String(item.line), title: item.title, year };
+          }),
+        );
+        if (outcome.status !== 'ok') {
+          setIgdbMessage(
+            outcome.status === 'rate_limited'
+              ? LINK_MESSAGES.rate_limited
+              : LINK_MESSAGES[outcome.reason],
+          );
+          break;
+        }
+        for (const result of outcome.results) {
+          if (result.candidate) found[Number(result.key)] = result.candidate;
+        }
+        setIgdbFound((current) => ({ ...current, ...found }));
+      }
+      if (Object.keys(found).length === 0) {
+        setIgdbMessage((current) => current ?? 'O IGDB não sugeriu nenhum jogo para essas linhas.');
+      }
+    } catch {
+      setIgdbMessage('Sem conexão agora. Nada foi alterado; tente de novo depois.');
+    } finally {
+      setIgdbBusy(false);
+    }
+  };
+
+  const pickIgdb = async (line: number, candidate: IgdbSuggestion, checked: boolean) => {
+    if (!checked) {
+      setPicked((current) =>
+        Object.fromEntries(Object.entries(current).filter(([key]) => key !== String(line))),
+      );
+      setDecision(line, { link: false });
+      return;
+    }
+    try {
+      const { gameId } = await resolveExternalGame(catalog, {
+        source: 'IGDB',
+        externalId: candidate.id,
+      });
+      setPicked((current) => ({ ...current, [line]: { gameId } }));
+      setDecision(line, { link: true, create: false });
+    } catch {
+      setIgdbMessage(LINK_MESSAGES.unstable);
     }
   };
 
@@ -275,6 +353,21 @@ export function ZeradosImport() {
       )}
       {preview && (
         <div className="flex flex-col gap-3">
+          {notFound.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="secondary" loading={igdbBusy} onClick={() => void searchIgdb()}>
+                Procurar no IGDB as {String(notFound.length)} linhas não encontradas
+              </Button>
+              <p className="text-xs text-muted">
+                O IGDB só sugere; você escolhe. Nada é importado sem a sua confirmação.
+              </p>
+            </div>
+          )}
+          {igdbMessage && (
+            <p role="status" className="text-sm text-muted">
+              {igdbMessage}
+            </p>
+          )}
           <ul aria-label="Prévia das conclusões" className="divide-y divide-border text-sm">
             {preview.map((item) => {
               const row = rowsByLine.get(item.line);
@@ -304,6 +397,24 @@ export function ZeradosImport() {
                       É o jogo {item.gameTitle ?? ''} do catálogo (entra como Concluído)
                     </label>
                   )}
+                  {item.status === 'NOT_FOUND' && igdbFound[item.line] && (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-accent"
+                        checked={item.line in picked}
+                        onChange={(event) => {
+                          const candidate = igdbFound[item.line];
+                          if (candidate) void pickIgdb(item.line, candidate, event.target.checked);
+                        }}
+                      />
+                      É o jogo {igdbFound[item.line]?.title}
+                      {igdbFound[item.line]?.year
+                        ? ` (${String(igdbFound[item.line]?.year)})`
+                        : ''}{' '}
+                      do IGDB (entra como Concluído)
+                    </label>
+                  )}
                   {item.status === 'NOT_FOUND' && (
                     <label className="flex items-center gap-2">
                       <input
@@ -311,10 +422,15 @@ export function ZeradosImport() {
                         className="size-4 accent-accent"
                         checked={decisions[item.line]?.create ?? false}
                         onChange={(event) => {
-                          setDecision(item.line, { create: event.target.checked });
+                          setPicked((current) =>
+                            Object.fromEntries(
+                              Object.entries(current).filter(([key]) => key !== String(item.line)),
+                            ),
+                          );
+                          setDecision(item.line, { create: event.target.checked, link: false });
                         }}
                       />
-                      Adicionar à biblioteca como Concluído
+                      Adicionar à biblioteca como Concluído (jogo manual)
                     </label>
                   )}
                 </li>

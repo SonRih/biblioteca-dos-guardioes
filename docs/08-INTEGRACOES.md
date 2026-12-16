@@ -88,13 +88,26 @@ Em **Importar e conectar → Planilha de zerados**: escolha o CSV (vírgula, pon
 - Conclusões entram com `origin = IMPORT`, tipo principal, visíveis só como o jogo (privado, para jogos novos); **sem XP, sem feed, sem medalhas**. Jogo que você já tinha mantém o status.
 - Reimportar a mesma planilha não duplica. Limites: 2 MB e 5 000 linhas; lotes de 200 (servidor: 500). **Desfazer a última importação** leva os jogos e conclusões criados, se você não mexeu neles.
 
+### Procurar no IGDB os jogos sem par (Fase 12.1, ADR-065)
+
+Na revisão, o botão **"Procurar no IGDB os N jogos sem par"** (com progresso "120 de 290…" e "Pausar") traz do IGDB os jogos **da biblioteca do dono**, em lotes, a pedido dele. A regra "sem importar o IGDB em massa" (ADR-041) continua valendo para a busca; aqui é "sob demanda" em lote, só para o que o dono pediu.
+
+- **Com appid da Steam ou id do GOG** (entradas da Steam e do Playnite): o IGDB `external_games` resolve o jogo, que é importado para o catálogo pelo mesmo caminho do `catalog-import` (capa, gêneros, plataformas, ano, relações; idempotente) e ligado por referência exata. Vai para **Já ligados**. O id da Epic do Playnite não casa com o do IGDB e não é usado como vínculo exato.
+- **Sem id de loja** (Epic, Ubisoft, EA, manuais do Playnite): busca por título normalizado, priorizando ano e PC. O melhor resultado vira **sugestão**, lado a lado (a fonte não traz capa: usamos a capa gerada do título; do IGDB, a capa, o título e o ano). O jogo só entra no catálogo quando o dono aceita.
+- **Aceite:** "É este", "Não é" ou "Buscar outro" (busca à mão), um a um; ou **"Aceitar as sugestões de alta confiança"** (título normalizado idêntico e ano igual), com a contagem mostrada antes de confirmar. Aceitar liga a entrada; importar para a biblioteca continua sendo o passo seguinte, com o status que o dono escolhe.
+- **Sem par** continua com "Buscar no IGDB" à mão ou "Criar como jogo manual".
+- **Planilha de zerados:** linhas "não encontradas" ganham "Procurar no IGDB"; escolher uma sugestão importa o jogo e a linha entra como Concluído declarado pelo dono.
+- **Jogos já criados à mão** (Importar e conectar → "Jogos criados à mão"): "Procurar no IGDB" sugere o vínculo; "É este" usa a fusão existente (reversível, sem duplicar).
+- **Robustez:** Edge Function `import-link` (lotes de 15, um de cada vez, o IGDB aceita ~4 requisições/s); 100 chamadas por usuário a cada 10 min; se a página fechar ou o IGDB cair, o que já foi resolvido fica salvo e é só continuar. Mensagem calma: "O IGDB não respondeu agora… tente de novo em alguns minutos."
+- **Sempre sugestão:** nada aqui muda status, conclusões, notas ou XP.
+
 ### Steam (ADR-064)
 
 Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o nome personalizado. Não há login com senha da Steam. A Edge Function `steam-sync` (JWT obrigatório) usa a **Steam Web API oficial** com a chave `STEAM_WEB_API_KEY`, que existe só nos secrets das funções.
 
 - **Perfil público:** a Steam só devolve os jogos se os "Detalhes de jogos" do perfil estiverem públicos. Se estiverem privados, a tela explica o caminho (Perfil → Editar perfil → Configurações de privacidade). Pode voltar a privado depois de sincronizar.
 - **O que é lido:** `ResolveVanityURL` (nome → SteamID64) e `GetOwnedGames` (com nome e jogos gratuitos jogados): appid, nome, minutos jogados e última vez jogada. O tempo vira o snapshot `STEAM` (um por jogo e por dia).
-- **Matching:** o appid é consultado em `external_games` do IGDB (fonte Steam) e ligado, por referência exata, a jogos que **já estão no catálogo**; o resto fica como sugestão ou "sem par". Nada é criado em massa. Sem IGDB, a revisão continua funcionando.
+- **Matching:** o appid é consultado em `external_games` do IGDB (fonte Steam) e ligado, por referência exata, a jogos que **já estão no catálogo**; o resto fica como sugestão ou "sem par". Para trazer do IGDB os jogos que faltam, o dono usa "Procurar no IGDB" na revisão (ADR-065). Sem IGDB, a revisão continua funcionando.
 - **Revisão:** a mesma da 12B (status escolhido, desfazer, sugestões). A Steam nunca altera status, conclusões, notas ou XP.
 - **Limites e backoff:** 6 leituras por usuário a cada 10 minutos; uma nova tentativa em 429/5xx com espera curta; depois erro claro. Saúde das conexões mostra Steam *Funcionando*, *Sem credencial* ou *Instável*.
 - **Sincronização diária automática:** fica para depois (a leitura é a pedido do dono, "Sincronizar agora"; o termo da Steam exige que os dados sejam lidos "a pedido do usuário").
