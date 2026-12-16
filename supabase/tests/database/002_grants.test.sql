@@ -84,6 +84,9 @@ select set_eq(
     'active_sessions|authenticated|SELECT',
     -- compras (Fase 8.5C, ADR-053): só o dono, nunca anon
     'game_purchases|authenticated|SELECT',
+    -- integrações (Fase 12, ADR-061): só leitura do dono; credenciais sem acesso
+    'integration_accounts|authenticated|SELECT', 'external_library_entries|authenticated|SELECT',
+    'import_runs|authenticated|SELECT', 'import_suggestions|authenticated|SELECT',
     -- feed (Fase 9C, ADR-057): só leitura sob a RLS; escrita só por RPC; feed_preferences sem grant
     'activities|authenticated|SELECT', 'reactions|authenticated|SELECT', 'comments|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
