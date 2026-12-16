@@ -3,6 +3,7 @@
 -- Mass assignment se previne por grants por coluna: este teste falha se
 -- qualquer privilégio for adicionado ou removido sem atualizar a lista abaixo.
 -- Toda tabela nova entra aqui no mesmo PR da migration.
+-- (service_role fica em 003_service_role_grants.test.sql, que não depende do padrão do ambiente.)
 
 begin;
 

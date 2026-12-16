@@ -29,3 +29,12 @@ No Supabase, toda função do schema `public` vira endpoint `/rpc` da API, e tod
 
 - Políticas referenciam funções qualificadas (`private.can_view(...)`).
 - Um esquecimento de grant aparece como falha do teste de retrato, não como exposição silenciosa.
+
+## Emenda 9.2 (2026-12-15): nenhuma permissão depende de padrão do ambiente
+
+No primeiro staging (projeto novo com "Grant API access to new tables automatically" desligado), `service_role` só tinha TRIGGER, REFERENCES e TRUNCATE nas tabelas de `public`, e as Edge Functions falharam (`catalog-search`: "falha ao ler as dimensões"). Localmente passava porque o Docker concede esses privilégios por padrão, e nenhuma migration os concedia.
+
+Decisão: a migration `20261103090000_grants_service_role.sql` concede **explicitamente** a `service_role` SELECT, INSERT, UPDATE e DELETE em todas as tabelas de `public` (USAGE e SELECT nas sequências) e EXECUTE nas RPCs de `public` que as Edge Functions chamam; `alter default privileges for role postgres in schema public` cobre tabelas e sequências futuras. Auth e Storage são serviços com papéis próprios e não dependem desses grants; as Edge Functions só acessam tabelas de `public`. Os grants de `anon` e `authenticated` não mudam.
+
+Regra: todo grant de que o app precisa vem de migration, para qualquer papel. O pgTAP `003_service_role_grants.test.sql` lê `relacl`, `proacl` e `pg_default_acl` (não o padrão do ambiente) e falha se alguma tabela de `public` ficar sem os quatro privilégios explícitos. O `pnpm deploy:check` confere que a migration existe e cobre as tabelas.
+

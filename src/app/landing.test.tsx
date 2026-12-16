@@ -26,7 +26,7 @@ describe('landing', () => {
     expect(screen.getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute('href', '/entrar');
   });
 
-  it('tem landmarks, títulos em ordem e marca o que ainda não existe como "em breve"', async () => {
+  it('tem landmarks, títulos em ordem e não promete o que já existe como "em breve"', async () => {
     const { auth } = createFakeAuth(null);
     renderApp('/', createFakeDependencies(auth));
 
@@ -39,10 +39,11 @@ describe('landing', () => {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
     const highlights = screen.getByRole('region', { name: 'Destaques' });
-    const stats = within(highlights).getByRole('heading', { name: /Estatísticas da jornada/ });
-    expect(stats).toHaveTextContent('em breve');
-    const privacy = within(highlights).getByRole('heading', { name: 'Privacidade por padrão' });
-    expect(privacy).not.toHaveTextContent('em breve');
+    expect(
+      within(highlights).getByRole('heading', { name: /Estatísticas da jornada/ }),
+    ).not.toHaveTextContent('em breve');
+    expect(screen.queryByText(/em breve|Em construção|próximas etapas/)).toBeNull();
+    expect(screen.getByText(/O que já funciona/)).toBeInTheDocument();
   });
 
   it('logado em / vê o Início do app, não a landing', async () => {

@@ -33,8 +33,11 @@ export function AuthCallbackPage() {
   return (
     <AuthCard title="Não foi possível entrar">
       <p className="text-muted">
-        O link é inválido, expirou ou já foi usado. Tente entrar de novo; se precisar, peça um novo
-        link.
+        O link é inválido, expirou ou já foi usado. O link de confirmação precisa ser aberto no
+        mesmo navegador em que você se cadastrou.
+      </p>
+      <p className="mt-3 text-muted">
+        Se o e-mail já foi confirmado, basta entrar com e-mail e senha. Se não, peça um novo link.
       </p>
       <Link
         to="/entrar"

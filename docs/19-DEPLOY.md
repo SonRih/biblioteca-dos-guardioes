@@ -19,6 +19,7 @@ Rode `pnpm deploy:check`. É um script **só de leitura**: não chama a nuvem, n
 - `verify_jwt` desligado **somente** na `purge-trash` e todas as Edge Functions citadas neste doc;
 - buckets `avatars`, `captures`, `exports` e o job `purge-trash-daily` nas migrations;
 - `seed:demo` com a guarda de Supabase local;
+- grants explícitos de `service_role` nas migrations (ADR-038, emenda 9.2);
 - build de produção.
 
 Só siga se terminar com "Tudo certo".

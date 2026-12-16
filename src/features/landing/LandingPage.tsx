@@ -3,14 +3,6 @@ import { Link } from 'react-router';
 import { cn } from '../../shared/cn';
 import { SiteLayout } from './SiteLayout';
 
-function SoonBadge() {
-  return (
-    <span className="ml-2 inline-block rounded-full border border-accent/40 px-2 py-0.5 align-middle text-xs font-normal text-accent">
-      em breve
-    </span>
-  );
-}
-
 /** Prateleira decorativa (só CSS): lombadas de livros em grafite e âmbar. */
 function Shelf() {
   // Larguras e alturas variadas e um livro inclinado: estante, não gráfico.
@@ -47,17 +39,14 @@ const PILLARS = [
   {
     title: 'Sua biblioteca e o que ela conta',
     text: 'Registre o que você joga, zera, pausa e revisita. Depois, veja padrões, marcos e comparativos da sua própria história como jogador.',
-    soon: true,
   },
   {
     title: 'Progresso que é seu',
     text: 'Medalhas, níveis e títulos que nascem do que você realmente fez. Sem moeda, sem loja, sem ranking para te pressionar.',
-    soon: true,
   },
   {
     title: 'Amigos, se você quiser',
     text: 'Compartilhe conclusões e conquistas com quem você escolher. O social complementa a sua jornada; não é o centro dela.',
-    soon: true,
   },
 ];
 
@@ -65,17 +54,14 @@ const STEPS = [
   {
     title: 'Crie sua conta',
     text: 'E escolha quem vê o quê. Tudo começa privado.',
-    soon: false,
   },
   {
     title: 'Monte sua biblioteca',
     text: 'Adicione seus jogos à mão e registre status, sessões e conclusões, até as que você não lembra a data exata.',
-    soon: true,
   },
   {
     title: 'Acompanhe sua jornada',
     text: 'Quanto, como e com quem você jogou, mês a mês e ano a ano.',
-    soon: true,
   },
 ];
 
@@ -83,32 +69,26 @@ const HIGHLIGHTS = [
   {
     title: 'Conclusões e replays',
     text: 'Zerou de novo? Cada conclusão fica guardada, com data (mesmo aproximada), modo e com quem.',
-    soon: true,
   },
   {
     title: 'Pausa com contexto',
     text: '"Aguardando a squad" não é abandono. Você declara o status; nada é decidido por inatividade.',
-    soon: true,
   },
   {
     title: 'Estatísticas da jornada',
     text: 'Seus gêneros, seu tempo, seus marcos, contados a partir das datas reais dos acontecimentos.',
-    soon: true,
   },
   {
     title: 'Medalhas e títulos',
     text: 'Recompensas pessoais em bronze, prata e ouro, para exibir no seu perfil.',
-    soon: true,
   },
   {
     title: 'Privacidade por padrão',
     text: 'Nada é público sem você escolher. Exporte seus dados ou exclua sua conta quando quiser.',
-    soon: false,
   },
   {
     title: 'Manual primeiro',
     text: 'Funciona sem conectar nenhuma conta. Integrações com lojas virão como sugestão, nunca como dona dos seus dados.',
-    soon: false,
   },
 ];
 
@@ -155,8 +135,9 @@ export function LandingPage() {
               </Link>
             </div>
             <p className="mt-6 max-w-xl rounded-md border border-border bg-surface/60 px-4 py-3 text-sm text-muted">
-              <strong className="text-text">Em construção.</strong> Já dá para criar a conta e
-              escolher sua privacidade. A biblioteca e as estatísticas abrem nas próximas etapas.
+              <strong className="text-text">O que já funciona:</strong> biblioteca, jornada com
+              conclusões, estatísticas, Hall da Fama, coleções, wishlist, medalhas e amigos. Ainda
+              não há uso sem internet nem integrações com lojas.
             </p>
           </div>
           <Shelf />
@@ -169,10 +150,7 @@ export function LandingPage() {
           {PILLARS.map((pillar, index) => (
             <li key={pillar.title} className="rounded-xl border border-border bg-surface p-6">
               <p className="font-display text-accent">{index + 1}º</p>
-              <h3 className="mt-2 text-lg font-medium">
-                {pillar.title}
-                {pillar.soon && <SoonBadge />}
-              </h3>
+              <h3 className="mt-2 text-lg font-medium">{pillar.title}</h3>
               <p className="mt-2 text-muted">{pillar.text}</p>
             </li>
           ))}
@@ -195,10 +173,7 @@ export function LandingPage() {
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="text-lg font-medium">
-                    {step.title}
-                    {step.soon && <SoonBadge />}
-                  </h3>
+                  <h3 className="text-lg font-medium">{step.title}</h3>
                   <p className="mt-1 text-muted">{step.text}</p>
                 </div>
               </li>
@@ -212,10 +187,7 @@ export function LandingPage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {HIGHLIGHTS.map((item) => (
             <li key={item.title} className="rounded-xl border border-border p-6">
-              <h3 className="font-medium">
-                {item.title}
-                {item.soon && <SoonBadge />}
-              </h3>
+              <h3 className="font-medium">{item.title}</h3>
               <p className="mt-2 text-sm text-muted">{item.text}</p>
             </li>
           ))}

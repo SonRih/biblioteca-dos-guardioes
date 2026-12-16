@@ -21,7 +21,7 @@ create function pg_temp.level_up(p_level integer) returns void language sql as $
   with e as (
     insert into public.xp_events (user_id, rule_key, source_type, source_id, amount, local_date)
     select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', (select rule_key from public.xp_rules limit 1), 'user_game',
-           private.uuid_generate_v7(), 1, current_date
+           private.uuid_generate_v7(), 1, private.local_date('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now())
     returning id)
   insert into public.user_level_ups (user_id, level, xp_event_id)
   select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', p_level, id from e;
@@ -62,7 +62,7 @@ select is((select count(*)::integer from public.activities where type = 'LEVEL_U
 
 -- Dia diferente: outra atividade -----------------------------------------------------------------
 
-update public.activities set aggregate_key = to_char(current_date - 1, 'YYYY-MM-DD'), occurred_at = now() - interval '1 day'
+update public.activities set aggregate_key = to_char(private.local_date('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now()) - 1, 'YYYY-MM-DD'), occurred_at = now() - interval '1 day'
 where type = 'LEVEL_UP';
 select pg_temp.level_up(5);
 select is(
