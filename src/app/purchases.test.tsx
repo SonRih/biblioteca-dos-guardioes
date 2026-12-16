@@ -133,6 +133,30 @@ describe('Compras (Fase 8.5C)', () => {
     expect(await within(section).findByText(/pouco tempo jogado/)).toBeVisible();
   });
 
+  it('aviso de repetido: comprar de novo na plataforma que o jogo já tem pede confirmação', async () => {
+    const owned = libraryItem({
+      userGameId: 'ug-hades',
+      title: 'Hades II',
+      platformIds: ['p-steam'],
+    });
+    const { purchases, user } = setup('/biblioteca/jogo/ug-hades', [], [owned]);
+    const section = await screen.findByRole('region', { name: 'Compras' });
+    await user.click(await within(section).findByRole('button', { name: 'Registrar compra' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Registrar compra' });
+    await user.type(within(dialog).getByLabelText('Quanto você pagou (R$)'), '50');
+    await user.selectOptions(
+      await within(dialog).findByLabelText('Plataforma (opcional)'),
+      'p-steam',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar compra' }));
+    expect(await within(dialog).findByText(/Você já tem este jogo na Steam\./)).toBeVisible();
+    expect(purchases.save).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar mesmo assim' }));
+    await waitFor(() => {
+      expect(purchases.save).toHaveBeenCalled();
+    });
+  });
+
   it('biblioteca: filtro "Sem preço informado"', async () => {
     const { user } = setup('/biblioteca');
     await screen.findByRole('article', { name: 'Hades II' });

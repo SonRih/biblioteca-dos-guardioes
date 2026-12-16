@@ -183,3 +183,47 @@ export function backlogSuggestions(items: LibraryItem[], limit = 3): LibraryItem
     .sort((a, b) => a.statusChangedAt.localeCompare(b.statusChangedAt))
     .slice(0, limit);
 }
+
+/** Jogos da biblioteca cujo título contém o termo (sem acento, sem caixa). */
+export function findOwnedByTitle(items: LibraryItem[], term: string): LibraryItem[] {
+  const query = normalize(term.trim());
+  if (query.length < 2) {
+    return [];
+  }
+  return items
+    .filter((item) => normalize(item.title).includes(query))
+    .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+}
+
+/** Nomes (ordenados) das plataformas/lojas em que o jogo está. */
+export function ownedPlatformNames(
+  item: Pick<LibraryItem, 'platformIds'>,
+  platformNames: ReadonlyMap<string, string>,
+): string[] {
+  return item.platformIds
+    .flatMap((id) => platformNames.get(id) ?? [])
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/** Contagem de jogos por plataforma/loja (uma entrada por jogo). */
+export function countByPlatform(items: LibraryItem[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    for (const id of new Set(item.platformIds)) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+/** "Você já tem este jogo na GOG e na Steam." (aviso de repetido, Fase 11C). */
+export function ownershipNotice(names: string[]): string {
+  if (names.length === 0) {
+    return 'Você já tem este jogo na sua biblioteca.';
+  }
+  const list =
+    names.length === 1
+      ? (names[0] ?? '')
+      : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1] ?? ''}`;
+  return `Você já tem este jogo na ${list}.`;
+}

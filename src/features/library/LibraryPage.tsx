@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import {
   LIBRARY_SORTS,
   applyNonStatusFilters,
+  countByPlatform,
   countByStatus,
   filterAndSort,
   parseLibraryFilters,
@@ -19,6 +20,7 @@ import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameCard, GameRow } from './components/GameCard';
+import { OwnershipSearch } from './components/OwnershipSearch';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
@@ -104,6 +106,7 @@ export function LibraryPage() {
     () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
     [platforms.data],
   );
+  const platformCounts = useMemo(() => countByPlatform(items), [items]);
   const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
 
   return (
@@ -143,6 +146,8 @@ export function LibraryPage() {
         />
       ) : (
         <>
+          <OwnershipSearch items={items} platformNames={platformNames} />
+
           <nav aria-label="Filtrar por status" className="flex flex-wrap gap-2">
             <StatusChip
               label="Todos"
@@ -188,7 +193,7 @@ export function LibraryPage() {
                 <option value="">Todas</option>
                 {(platforms.data ?? []).map((platform) => (
                   <option key={platform.id} value={platform.id}>
-                    {platform.name}
+                    {platform.name} ({String(platformCounts.get(platform.id) ?? 0)})
                   </option>
                 ))}
               </Select>

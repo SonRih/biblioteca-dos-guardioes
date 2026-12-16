@@ -6,7 +6,11 @@ import {
   todayParts,
   type PartialDateParts,
 } from '../../domain/journey/dates';
-import type { LibraryItem } from '../../domain/library/library';
+import {
+  ownershipNotice,
+  ownedPlatformNames,
+  type LibraryItem,
+} from '../../domain/library/library';
 import {
   costPerHour,
   formatCostPerHour,
@@ -58,9 +62,20 @@ function PurchaseDialog({
     note: purchase?.note ?? '',
   }));
   const [errors, setErrors] = useState<{ amount?: string; date?: string }>({});
+  const [confirmedRepeat, setConfirmedRepeat] = useState(false);
+  // Aviso de repetido (11C): nova compra na plataforma em que o jogo já está.
+  const repeated =
+    !purchase && state.platformId !== '' && item.platformIds.includes(state.platformId);
+  const repeatedName = ownedPlatformNames(
+    { platformIds: [state.platformId] },
+    new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
+  );
   const set = (changes: Partial<FormState>) => {
     setState({ ...state, ...changes });
     setErrors({});
+    if ('platformId' in changes) {
+      setConfirmedRepeat(false);
+    }
   };
 
   return (
@@ -85,6 +100,10 @@ function PurchaseDialog({
                   : undefined,
               date: date.ok ? undefined : date.error,
             });
+            return;
+          }
+          if (repeated && !confirmedRepeat) {
+            setConfirmedRepeat(true);
             return;
           }
           save.mutate(
@@ -153,6 +172,12 @@ function PurchaseDialog({
             )}
           </Field>
         </div>
+        {repeated && confirmedRepeat && (
+          <p role="alert" className="rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
+            {ownershipNotice(repeatedName)} Clique em “Registrar mesmo assim” para confirmar, ou
+            escolha outra loja.
+          </p>
+        )}
         <PartialDateField
           label="Quando comprou?"
           value={state.date}
@@ -180,7 +205,11 @@ function PurchaseDialog({
             Cancelar
           </Button>
           <Button type="submit" loading={save.isPending}>
-            {purchase ? 'Salvar compra' : 'Registrar compra'}
+            {purchase
+              ? 'Salvar compra'
+              : repeated && confirmedRepeat
+                ? 'Registrar mesmo assim'
+                : 'Registrar compra'}
           </Button>
         </div>
       </form>

@@ -73,4 +73,23 @@ test('wishlist: IGDB, faixa, selo e Comprei', async ({ page }, testInfo) => {
     await expect(page.getByRole('list', { name: 'Valeram cada centavo' })).toContainText(title);
     await expect(page.getByLabel('Gasto e custo por hora')).toContainText(/R\$\s8,75\/h/);
   });
+
+  // Fase 11C: "Tenho esse jogo?" e aviso de repetido.
+  await test.step('"Tenho esse jogo?" acha o jogo na biblioteca', async () => {
+    await page.goto('/biblioteca');
+    const search = page.getByRole('region', { name: 'Tenho esse jogo?' });
+    await search.getByRole('searchbox').fill(title);
+    await expect(search.getByRole('list', { name: 'Onde está' })).toContainText(title);
+    await search.getByRole('searchbox').fill('jogo-que-nao-existe-xyz');
+    await expect(search).toContainText('Você não tem');
+  });
+
+  await test.step('wishlist de um jogo que já tenho mostra o aviso', async () => {
+    await page.goto('/wishlist/adicionar');
+    await page.getByLabel('Buscar jogo').fill(title);
+    await page.getByRole('button', { name: `Adicionar ${title}`, exact: true }).click();
+    await expect(page.getByText(/Você já tem este jogo/)).toBeVisible();
+    await page.getByRole('button', { name: 'Adicionar mesmo assim' }).click();
+    await expect(page.getByLabel('Máximo (R$)')).toBeVisible();
+  });
 });

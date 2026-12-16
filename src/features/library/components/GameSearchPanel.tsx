@@ -21,10 +21,12 @@ function SearchResults({
   label,
   results,
   onChoose,
+  allowOwned,
 }: {
   label: string;
   results: GameSearchResult[];
   onChoose: (game: GameSearchResult) => void;
+  allowOwned?: boolean;
 }) {
   return (
     <ul aria-label={label} className="flex flex-col divide-y divide-border">
@@ -56,13 +58,27 @@ function SearchResults({
             </div>
           </div>
           {game.userGameId ? (
-            <Link
-              to={`/biblioteca/jogo/${game.userGameId}`}
-              aria-label={`Abrir ${game.title} na biblioteca`}
-              className="text-sm text-accent hover:underline"
-            >
-              Abrir
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                to={`/biblioteca/jogo/${game.userGameId}`}
+                aria-label={`Abrir ${game.title} na biblioteca`}
+                className="text-sm text-accent hover:underline"
+              >
+                Abrir
+              </Link>
+              {allowOwned && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`Adicionar ${game.title}`}
+                  onClick={() => {
+                    onChoose(game);
+                  }}
+                >
+                  Adicionar
+                </Button>
+              )}
+            </div>
           ) : (
             <Button
               variant="secondary"
@@ -159,11 +175,14 @@ export function GameSearchPanel({
   onQuery,
   onChoose,
   onChooseExternal,
+  allowOwned,
 }: {
   query: string;
   onQuery: (value: string) => void;
   onChoose: (game: GameSearchResult) => void;
   onChooseExternal: (candidate: ExternalCandidate) => void;
+  /** Jogos que o usuário já tem continuam escolhíveis (wishlist, com aviso de repetido). */
+  allowOwned?: boolean;
 }) {
   const search = useGameSearch(query);
   const external = useExternalSearch(search.term);
@@ -205,6 +224,7 @@ export function GameSearchPanel({
               label="Na sua biblioteca"
               results={groups.inLibrary}
               onChoose={onChoose}
+              allowOwned={allowOwned}
             />
           </ResultGroup>
         )}

@@ -349,3 +349,29 @@ describe('início: missão atual', () => {
     );
   });
 });
+
+describe('biblioteca: "Tenho esse jogo?" (11C)', () => {
+  it('mostra as lojas onde o jogo está e a contagem por loja', async () => {
+    const { user } = setup();
+    const search = await screen.findByRole('region', { name: 'Tenho esse jogo?' });
+    await user.type(within(search).getByRole('searchbox'), 'division');
+    const list = await within(search).findByRole('list', { name: 'Onde está' });
+    expect(within(list).getByText('The Division 2')).toBeInTheDocument();
+    expect(within(list).getByText('Steam')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Steam (2)' })).toBeInTheDocument();
+  });
+
+  it('sem o jogo, mostra "Você não tem" com atalhos', async () => {
+    const { user } = setup();
+    const search = await screen.findByRole('region', { name: 'Tenho esse jogo?' });
+    await user.type(within(search).getByRole('searchbox'), 'zelda');
+    expect(await within(search).findByText(/Você não tem “zelda”/)).toBeInTheDocument();
+    expect(within(search).getByRole('link', { name: 'Pôr na wishlist' })).toHaveAttribute(
+      'href',
+      '/wishlist/adicionar?q=zelda',
+    );
+    expect(
+      within(search).getByRole('link', { name: 'Adicionar à biblioteca' }),
+    ).toBeInTheDocument();
+  });
+});
