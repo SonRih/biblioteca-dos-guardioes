@@ -201,3 +201,15 @@ describe('Recuperar e redefinir senha', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('diferente da atual');
   });
 });
+
+describe('Retorno do link (/auth/callback)', () => {
+  it('com erro, explica o mesmo navegador e que basta entrar se o e-mail já foi confirmado', async () => {
+    const { auth } = createFakeAuth(null);
+    renderApp('/auth/callback?error=access_denied', createFakeDependencies(auth));
+
+    expect(await screen.findByRole('heading', { name: 'Não foi possível entrar' })).toBeVisible();
+    expect(screen.getByText(/mesmo navegador em que você se cadastrou/)).toBeVisible();
+    expect(screen.getByText(/já foi confirmado, basta entrar com e-mail e senha/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ir para entrar' })).toHaveAttribute('href', '/entrar');
+  });
+});

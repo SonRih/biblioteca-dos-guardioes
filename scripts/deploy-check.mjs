@@ -135,6 +135,34 @@ check('Buckets e job do expurgo nas migrations', () => {
   return 'avatars, captures, exports e purge-trash-daily';
 });
 
+// 5b. service_role com grants explícitos (Fase 9.2, ADR-038): nenhum privilégio pode depender
+// do padrão do ambiente (um projeto com "Grant API access to new tables" desligado não o tem).
+check('Grants explícitos para service_role cobrem as tabelas das migrations', () => {
+  const names = readdirSync('supabase/migrations').filter((name) => name.endsWith('.sql'));
+  const read = (name) => readFileSync(join('supabase/migrations', name), 'utf8');
+  const blanket =
+    /grant\s+select,\s*insert,\s*update,\s*delete\s+on\s+all\s+tables\s+in\s+schema\s+public\s+to\s+service_role/i;
+  const defaults =
+    /alter\s+default\s+privileges\s+for\s+role\s+postgres\s+in\s+schema\s+public\s+grant\s+select,\s*insert,\s*update,\s*delete\s+on\s+tables\s+to\s+service_role/i;
+  const grantFile = names.find((name) => blanket.test(read(name)));
+  if (!grantFile)
+    throw new Error('nenhuma migration concede SELECT/INSERT/UPDATE/DELETE a service_role');
+  if (!names.some((name) => defaults.test(read(name)))) {
+    throw new Error(
+      'falta "alter default privileges for role postgres in schema public" para service_role',
+    );
+  }
+  const create = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\./gi;
+  let before = 0;
+  let after = 0;
+  for (const name of names) {
+    const count = [...read(name).matchAll(create)].length;
+    if (name <= grantFile) before += count;
+    else after += count;
+  }
+  return `${grantFile}: ${String(before)} tabelas cobertas pelo grant e ${String(after)} pelos privilégios padrão`;
+});
+
 // 6. O seed de demonstração só aceita o Supabase local.
 check('seed:demo recusa Supabase que não é o local', () => {
   const source = readFileSync('scripts/seed-demo.mjs', 'utf8');
