@@ -648,7 +648,7 @@ test('prints da Fase 11.1 (identidade e acabamento)', async ({ page }, testInfo)
     document.body.innerHTML = `<div style="display:flex;gap:32px;align-items:flex-end;padding:32px;background:#0b0b0d">${[
       16, 32, 64, 256,
     ]
-      .map((size) => `<img src="/favicon.svg" width="${size}" height="${size}" alt="" />`)
+      .map((size) => `<img src="/favicon.svg" width="${String(size)}" height="${String(size)}" alt="" />`)
       .join('')}</div>`;
   });
   await page.waitForLoadState('networkidle');
