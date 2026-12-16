@@ -68,5 +68,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [062](adr/ADR-062-importacao-do-playnite.md) | Importação do Playnite por script oficial (Interactive SDK PowerShell) e arquivo JSON | APROVADA | Fase 12, Etapa 12C |
 | [063](adr/ADR-063-importacao-de-zerados-csv.md) | Importação da planilha de zerados em CSV: prévia, confirmação, sem duplicar | APROVADA | Fase 12, Etapa 12D |
 | [064](adr/ADR-064-sincronizacao-com-a-steam.md) | Sincronização com a Steam pela Web API (`steam-sync`), matching por appid via IGDB | APROVADA | Fase 12, Etapa 12E |
+| [065](adr/ADR-065-importacao-liga-os-jogos-no-igdb.md) | Importação que liga os jogos da biblioteca ao IGDB em lote, a pedido do dono (emenda das ADR-061/064) | APROVADA | Fase 12.1, Etapa 12.1A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

@@ -5,9 +5,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200000",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 84890,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Beaten",
@@ -20,9 +18,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200007",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 12657,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -35,9 +31,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-2",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 47931,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -50,9 +44,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000003",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 14070,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Completed",
@@ -65,9 +57,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 2289,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
@@ -80,9 +70,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200035",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 15495,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -95,9 +83,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200042",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 58520,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Beaten",
@@ -110,9 +96,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-7",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 8108,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -125,9 +109,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000008",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 14488,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Playing",
@@ -140,9 +122,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 9489,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
@@ -155,9 +135,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200070",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 149661,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -170,9 +148,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200077",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 47376,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -185,9 +161,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-12",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 24624,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -200,9 +174,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000013",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 4114,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Playing",
@@ -215,9 +187,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 16266,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
@@ -230,9 +200,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200105",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 82351,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -245,9 +213,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200112",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 94786,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -260,9 +226,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-17",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 31994,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -275,9 +239,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000018",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 32447,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Playing",
@@ -290,9 +252,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 9435,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
@@ -305,9 +265,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200140",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 134200,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -320,9 +278,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200147",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 39841,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -335,9 +291,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-22",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 87584,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -350,9 +304,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000023",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 20561,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Completed",
@@ -365,9 +317,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 16275,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
@@ -380,9 +330,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200175",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 24535,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -395,9 +343,7 @@
     "source": "Steam",
     "plugin": "cb91dfc9-b977-43bf-8e70-55f46e410fab",
     "gameId": "200182",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 174103,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Played",
@@ -410,9 +356,7 @@
     "source": "Epic",
     "plugin": "00000002-dbd1-46c6-b5d0-b1ba559d10e4",
     "gameId": "oeste-27",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 40580,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Not Played",
@@ -425,9 +369,7 @@
     "source": "GOG",
     "plugin": "03689811-3f33-4dfb-a121-2ee168fb9a5c",
     "gameId": "3000000028",
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 29205,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": "Playing",
@@ -440,9 +382,7 @@
     "source": null,
     "plugin": null,
     "gameId": null,
-    "platforms": [
-      "PC (Windows)"
-    ],
+    "platforms": ["PC (Windows)"],
     "playtime": 21910,
     "lastActivity": "2026-03-01T10:00:00.0000000Z",
     "completion": null,
