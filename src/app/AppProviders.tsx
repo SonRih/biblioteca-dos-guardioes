@@ -15,9 +15,11 @@ function createQueryClient() {
       onSettled: () => client.invalidateQueries({ queryKey: PROGRESS_KEY }),
     }),
     defaultOptions: {
-      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+      // `always`: offline as leituras vêm do cache local e as escritas vão para a fila
+      // (ADR-058); o TanStack não pode pausá-las só porque o navegador está sem rede.
+      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false, networkMode: 'always' },
       // Mutações não repetem sozinhas: o usuário decide reenviar.
-      mutations: { retry: false },
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
   return client;

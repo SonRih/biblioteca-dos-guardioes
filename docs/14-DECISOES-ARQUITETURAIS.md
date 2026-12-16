@@ -61,5 +61,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [055](adr/ADR-055-observacoes-da-conclusao-privadas.md) | Observações da conclusão em tabela própria, só do dono (emenda o doc 04 sobre `notes`) | APROVADA | Fase 9, decisão 1 do dono |
 | [056](adr/ADR-056-amizades-bloqueio-e-limites.md) | Amizades por RPC, recusa e bloqueio silenciosos, prazo, limite diário e Anfitrião (emenda à ADR-051) | APROVADA | Fase 9, Etapa 9A |
 | [057](adr/ADR-057-feed-atividades-visibilidade.md) | Feed: geração por triggers, visibilidade calculada na leitura, reclassificação, preferências, reações e comentários | APROVADA | Fase 9, Etapa 9C |
+| [058](adr/ADR-058-motor-de-sincronizacao-offline.md) | Motor de sincronização offline: Dexie por usuário, fila de mutações, estados, backoff, conflitos e pull agregado | APROVADA | Fase 10 |
+| [059](adr/ADR-059-service-worker-do-app-shell.md) | Service worker só do app shell (próprio, sem cache de API) | APROVADA | Fase 10 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

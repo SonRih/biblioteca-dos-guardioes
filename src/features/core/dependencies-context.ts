@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 
 import type { CaptureUpload } from '../../domain/journey/types';
+import type { AppUpdatePort } from '../../domain/ports/app-update-port';
 import type { AccountPort } from '../../domain/ports/account-port';
 import type { AuthPort } from '../../domain/ports/auth-port';
 import type { CatalogPort } from '../../domain/ports/catalog-port';
@@ -14,6 +15,7 @@ import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { PurchasesPort } from '../../domain/ports/purchases-port';
 import type { FeedPort } from '../../domain/ports/feed-port';
 import type { SocialPort } from '../../domain/ports/social-port';
+import type { SyncPort } from '../../domain/ports/sync-port';
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { TimerPort } from '../../domain/ports/timer-port';
 import type { WishlistPort } from '../../domain/ports/wishlist-port';
@@ -49,6 +51,10 @@ export interface AppDependencies {
   social: SocialPort;
   /** Feed, reações e comentários (Fase 9C, ADR-057). */
   feed: FeedPort;
+  /** Fila offline e sincronização da jornada (Fase 10, ADR-058). */
+  sync: SyncPort;
+  /** Aviso de nova versão do app (service worker, ADR-059). */
+  appUpdate: AppUpdatePort;
   media: {
     /** Recorte quadrado centralizado do avatar (canvas no navegador). */
     cropAvatar(file: Blob): Promise<Blob>;

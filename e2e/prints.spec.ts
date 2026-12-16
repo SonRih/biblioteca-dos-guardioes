@@ -408,7 +408,7 @@ test('prints da Fase 9.1 (social com a amiga de exemplo)', async ({ page }, test
   await page.goto('/u/guardiao_demo');
   const hall = page.getByRole('region', { name: /^Hall da Fama/ });
   await expect(hall).toBeVisible();
-  const card = hall.getByRole('listitem').filter({ hasText: 'Brawlhalla' });
+  const card = hall.getByRole('listitem').filter({ hasText: 'Alan Wake' });
   await card.getByRole('button', { name: 'Conclusões' }).click();
   await expect(card.getByRole('link', { name: /Bruna \(exemplo\)/ })).toBeVisible();
   await shot(page, project, '93-perfil-publico');

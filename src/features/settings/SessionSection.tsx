@@ -1,38 +1,31 @@
-import { useMutation } from '@tanstack/react-query';
-
 import { Button } from '../../shared/ui/Button';
-import { FormError } from '../../shared/ui/FormError';
-import { authErrorMessage } from '../auth/messages';
-import { useDependencies } from '../core/dependencies-context';
+import { useGuardedSignOut } from '../sync/useGuardedSignOut';
 import { SettingsSection } from './SettingsSection';
 
 export function SessionSection() {
-  const { auth } = useDependencies();
-  const local = useMutation({ mutationFn: () => auth.signOut('local') });
-  const global = useMutation({ mutationFn: () => auth.signOut('global') });
-  const error = local.error ?? global.error;
+  const signOut = useGuardedSignOut();
 
   return (
     <SettingsSection
       title="Sessão"
       description="Saia deste aparelho ou encerre o acesso em todos os lugares onde você entrou."
     >
-      <FormError message={error ? authErrorMessage(error) : null} />
+      {signOut.dialog}
       <div className="flex flex-wrap gap-3">
         <Button
           variant="secondary"
-          loading={local.isPending}
+          loading={signOut.pending}
           onClick={() => {
-            local.mutate();
+            signOut.start('local');
           }}
         >
           Sair deste dispositivo
         </Button>
         <Button
           variant="danger"
-          loading={global.isPending}
+          loading={signOut.pending}
           onClick={() => {
-            global.mutate();
+            signOut.start('global');
           }}
         >
           Sair de todos os dispositivos
