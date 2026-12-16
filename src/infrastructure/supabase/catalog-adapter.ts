@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   CatalogFailure,
   EXTERNAL_SOURCES,
+  HEALTH_SOURCES,
   GAME_KINDS,
   type CatalogErrorCode,
 } from '../../domain/catalog/types';
@@ -51,7 +52,7 @@ const importSchema = z.discriminatedUnion('status', [
 const healthSchema = z.object({
   connections: z.array(
     z.object({
-      source: z.enum(EXTERNAL_SOURCES),
+      source: z.enum(HEALTH_SOURCES),
       status: z.enum(['available', 'unconfigured', 'unstable']),
     }),
   ),

@@ -171,9 +171,10 @@ describe('connections-health', () => {
     const response = await callFunction('connections-health', { token: user.token });
     expect(response.status).toBe(200);
     const connections = response.body.connections as { source: string; status: string }[];
-    expect(connections).toHaveLength(1);
-    expect(Object.keys(connections[0] ?? {}).sort()).toEqual(['source', 'status']);
-    expect(connections[0]?.source).toBe('IGDB');
-    expect(['available', 'unstable']).toContain(connections[0]?.status);
+    expect(connections.map((item) => item.source)).toEqual(['IGDB', 'STEAM']);
+    for (const connection of connections) {
+      expect(Object.keys(connection).sort()).toEqual(['source', 'status']);
+      expect(['available', 'unstable']).toContain(connection.status);
+    }
   });
 });

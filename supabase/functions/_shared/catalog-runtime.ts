@@ -40,12 +40,13 @@ const limiter = new RateLimiter({
 });
 
 let source: GameMetadataSource | null | undefined;
+let igdbClient: IgdbClient | null | undefined;
 
 /**
  * Variável preenchida. Sem valor no .env local, o CLI pode repassar o texto
  * `env(NOME)` sem substituir: isso também conta como ausente.
  */
-function configured(name: string): string | undefined {
+export function configured(name: string): string | undefined {
   const value = Deno.env.get(name)?.trim();
   return value && !value.startsWith('env(') ? value : undefined;
 }
@@ -73,32 +74,40 @@ function vaultTokenStore(admin: AdminClient): TokenStore {
   };
 }
 
+/** Cliente IGDB da instância; `null` quando as credenciais não existem neste ambiente. */
+export function igdbRawClient(admin: AdminClient): IgdbClient | null {
+  if (igdbClient !== undefined) {
+    return igdbClient;
+  }
+  const clientId = configured('IGDB_CLIENT_ID');
+  const clientSecret = configured('IGDB_CLIENT_SECRET');
+  if (!clientId || !clientSecret) {
+    igdbClient = null;
+    return igdbClient;
+  }
+  igdbClient = new IgdbClient({
+    clientId,
+    clientSecret,
+    // Vazios em produção; o CI e o E2E apontam para o IGDB simulado.
+    apiUrl: resolveEndpoint(configured('IGDB_API_URL'), IGDB_API_URL),
+    tokenUrl: resolveEndpoint(configured('IGDB_TOKEN_URL'), TWITCH_TOKEN_URL),
+    fetch: (input, init) => fetch(input, init),
+    now: () => Date.now(),
+    sleep,
+    limiter,
+    tokenStore: vaultTokenStore(admin),
+    timeoutMs: REQUEST_TIMEOUT_MS,
+  });
+  return igdbClient;
+}
+
 /** Fonte IGDB da instância; `null` quando as credenciais não existem neste ambiente. */
 export function metadataSource(admin: AdminClient): GameMetadataSource | null {
   if (source !== undefined) {
     return source;
   }
-  const clientId = configured('IGDB_CLIENT_ID');
-  const clientSecret = configured('IGDB_CLIENT_SECRET');
-  if (!clientId || !clientSecret) {
-    source = null;
-    return source;
-  }
-  source = new IgdbMetadataSource(
-    new IgdbClient({
-      clientId,
-      clientSecret,
-      // Vazios em produção; o CI e o E2E apontam para o IGDB simulado.
-      apiUrl: resolveEndpoint(configured('IGDB_API_URL'), IGDB_API_URL),
-      tokenUrl: resolveEndpoint(configured('IGDB_TOKEN_URL'), TWITCH_TOKEN_URL),
-      fetch: (input, init) => fetch(input, init),
-      now: () => Date.now(),
-      sleep,
-      limiter,
-      tokenStore: vaultTokenStore(admin),
-      timeoutMs: REQUEST_TIMEOUT_MS,
-    }),
-  );
+  const client = igdbRawClient(admin);
+  source = client ? new IgdbMetadataSource(client) : null;
   return source;
 }
 

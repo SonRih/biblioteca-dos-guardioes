@@ -8,14 +8,24 @@ import {
   integrationAccount,
   reviewEntry,
 } from '../features/testing/fake-integrations';
+import { createFakeCatalog } from '../features/testing/fake-catalog';
 import { renderApp } from './test-utils';
 
-function setup(options: Parameters<typeof createFakeIntegrations>[0]) {
+function setup(
+  options: Parameters<typeof createFakeIntegrations>[0],
+  steamHealth: 'available' | 'unconfigured' | 'unstable' = 'available',
+) {
   const { auth } = createFakeAuth({ ...SESSION_A });
   const fake = createFakeIntegrations(options);
+  const catalog = createFakeCatalog([], {
+    health: [
+      { source: 'IGDB', status: 'available' },
+      { source: 'STEAM', status: steamHealth },
+    ],
+  });
   const view = renderApp(
     '/configuracoes/importar',
-    createFakeDependencies(auth, {}, { integrations: fake.integrations }),
+    createFakeDependencies(auth, {}, { integrations: fake.integrations, catalog: catalog.catalog }),
   );
   return { ...view, fake };
 }
@@ -97,5 +107,56 @@ describe('importar e conectar', () => {
     await user.click(await screen.findByRole('button', { name: 'Desfazer a última importação' }));
     expect(fake.integrations.undoLast).toHaveBeenCalled();
     expect(await screen.findByText(/Desfeito: 1 jogos/)).toBeInTheDocument();
+  });
+
+  describe('Steam', () => {
+    it('conecta pelo perfil, lê a biblioteca e manda para a revisão', async () => {
+      const { fake } = setup({});
+      const user = userEvent.setup();
+      await user.type(
+        await screen.findByLabelText(/SteamID64, link do perfil/),
+        'https://steamcommunity.com/id/guardiao-fake',
+      );
+      await user.click(screen.getByRole('button', { name: 'Conectar e ler a biblioteca' }));
+      expect(fake.integrations.steamConnect).toHaveBeenCalledWith(
+        'https://steamcommunity.com/id/guardiao-fake',
+      );
+      expect(await screen.findByText(/3 jogos lidos da Steam/)).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Sincronizar agora' })).toBeInTheDocument();
+    });
+
+    it('perfil privado: explica como deixar os detalhes de jogos públicos', async () => {
+      setup({ steamOutcome: { status: 'error', code: 'profile_private' } });
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText(/SteamID64, link do perfil/), 'guardiao-fake');
+      await user.click(screen.getByRole('button', { name: 'Conectar e ler a biblioteca' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Detalhes de jogos');
+      expect(screen.getByRole('alert')).toHaveTextContent('Público');
+    });
+
+    it('conta com erro mostra o motivo e "Sincronizar agora"', async () => {
+      const { fake } = setup({
+        accounts: [
+          integrationAccount({
+            id: 'acc-steam',
+            source: 'STEAM',
+            displayName: 'Steam',
+            externalAccountId: '76561198000000001',
+            status: 'ERROR',
+            lastErrorCode: 'unavailable',
+          }),
+        ],
+      });
+      const user = userEvent.setup();
+      expect(await screen.findByRole('alert')).toHaveTextContent('A Steam não respondeu');
+      await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
+      expect(fake.integrations.steamSync).toHaveBeenCalled();
+    });
+
+    it('sem credencial neste ambiente: avisa e não deixa conectar', async () => {
+      setup({}, 'unconfigured');
+      expect(await screen.findByText(/ainda não está configurada/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Conectar e ler a biblioteca' })).toBeDisabled();
+    });
   });
 });

@@ -4,6 +4,8 @@
  * mensagens do provedor). Não chama a fonte: lê o último resultado registrado.
  */
 import { igdbStatus } from '../_shared/catalog-runtime.ts';
+import { steamConfigured } from '../_shared/steam/runtime.ts';
+import { connectionStatus } from '../_shared/catalog/health.ts';
 import { allowedOrigins, corsHeaders, errorResponse, json } from '../_shared/http.ts';
 import { adminClient, authenticate } from '../_shared/supabase.ts';
 
@@ -23,7 +25,25 @@ Deno.serve(async (request) => {
   }
 
   try {
-    return json({ connections: [{ source: 'IGDB', status: await igdbStatus(admin) }] }, 200, cors);
+    const steam = await admin.rpc('integration_health', { p_source: 'STEAM' });
+    const record = steam.data?.[0];
+    const steamStatus = connectionStatus(
+      steamConfigured(),
+      record
+        ? { lastSuccessAt: record.last_success_at, lastFailureAt: record.last_failure_at }
+        : null,
+      Date.now(),
+    );
+    return json(
+      {
+        connections: [
+          { source: 'IGDB', status: await igdbStatus(admin) },
+          { source: 'STEAM', status: steamStatus },
+        ],
+      },
+      200,
+      cors,
+    );
   } catch (error) {
     console.error('connections-health falhou', {
       error: error instanceof Error ? error.name : 'erro',

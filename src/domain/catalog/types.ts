@@ -7,6 +7,10 @@ import type { PartialDate, TrackingMode } from '../library/types';
 export const EXTERNAL_SOURCES = ['IGDB'] as const;
 export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
 
+/** Fontes que aparecem em "Saúde das conexões" (a Steam só sugere biblioteca e tempo, ADR-064). */
+export const HEALTH_SOURCES = ['IGDB', 'STEAM'] as const;
+export type HealthSource = (typeof HEALTH_SOURCES)[number];
+
 /** O que o título é em relação a outros (edições e DLCs ficam agrupados). */
 export const GAME_KINDS = [
   'MAIN',
@@ -58,7 +62,7 @@ export type ImportOutcome =
 export type ConnectionStatus = 'available' | 'unconfigured' | 'unstable';
 
 export interface ConnectionHealth {
-  source: ExternalSource;
+  source: HealthSource;
   status: ConnectionStatus;
 }
 

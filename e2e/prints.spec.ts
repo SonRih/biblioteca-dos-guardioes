@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { createClient } from '@supabase/supabase-js';
 
-import { localSupabase, signIn } from './helpers';
+import { localSupabase, readyUser, signIn } from './helpers';
 
 /**
  * Prints do relatório com a biblioteca de demonstração (`pnpm seed:demo`).
@@ -692,4 +692,87 @@ test('prints da Fase 12A (landing)', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await shot(page, testInfo.project.name, '131-landing-depois');
+});
+
+test('prints da Fase 12 (importação)', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  // Torre de Cobre no catálogo com o appid do arquivo fictício: ligação exata.
+  const known = await admin
+    .from('game_external_refs')
+    .select('id')
+    .eq('source', 'STEAM')
+    .eq('external_id', '100000')
+    .maybeSingle();
+  if (!known.data) {
+    const game = await admin
+      .from('games')
+      .insert({
+        title: 'Torre de Cobre',
+        first_release_on: '2015-01-01',
+        first_release_precision: 'YEAR',
+      })
+      .select('id')
+      .single();
+    await admin
+      .from('game_external_refs')
+      .insert({ game_id: String(game.data?.id), source: 'STEAM', external_id: '100000' });
+  }
+  const user = await readyUser(project === 'mobile' ? 'prtm' : 'prtd');
+  await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+
+  // 1. Tela inicial de importação (fontes e Steam desconectada).
+  await page.goto('/configuracoes/importar');
+  await expect(page.getByRole('heading', { name: 'Steam', exact: true })).toBeVisible();
+  await shot(page, project, '140-importar-fontes');
+
+  // 2. Arquivo do Playnite: resumo e revisão.
+  await page
+    .getByLabel('Arquivo do Playnite')
+    .setInputFiles('src/features/testing/fixtures/playnite-ficticio.json');
+  await page.getByRole('button', { name: 'Enviar 31 jogos para revisão' }).click();
+  await expect(page.getByLabel('Resumo da importação')).toContainText('31 jogos');
+  await shot(page, project, '141-importar-resumo-revisao');
+
+  // 3. Sugestão por título e ano (Torre de Cobre na Epic) e sem par.
+  await page.getByRole('tab', { name: 'Sem par' }).click();
+  await expect(page.getByLabel('Jogos para revisar')).toBeVisible();
+  await shot(page, project, '142-importar-sem-par');
+
+  // 4. Importar o que está ligado e criar alguns manuais; biblioteca com selos de loja.
+  await page.getByLabel('Status inicial dos jogos importados').selectOption('BACKLOG');
+  await page.getByRole('button', { name: /Importar os 1 já ligados/ }).click();
+  await expect(page.getByLabel('Resumo da importação')).toContainText('1 importados');
+  await page.getByRole('tab', { name: 'Sugestões' }).click();
+  await page.getByRole('button', { name: 'É esse jogo' }).click();
+  await page.getByRole('tab', { name: 'Sem par' }).click();
+  for (const title of ['Rota Zero', 'Ecos do Sal', 'Vale das Lanternas']) {
+    const row = page.getByRole('listitem').filter({ hasText: title }).first();
+    await row.getByRole('button', { name: 'Criar como jogo manual' }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: title })).toHaveCount(0);
+  }
+  await page.getByRole('button', { name: /Importar os \d+ já ligados/ }).click();
+  await expect(page.getByLabel('Resumo da importação')).toContainText('5 importados');
+  await page.goto('/biblioteca');
+  await expect(page.getByRole('article', { name: 'Torre de Cobre' })).toBeVisible();
+  await shot(page, project, '143-biblioteca-selos-de-loja');
+
+  // 5. Jogo em duas lojas: tempo por fonte e por loja.
+  await page.getByRole('link', { name: 'Torre de Cobre' }).first().click();
+  await expect(page.getByLabel('Tempo por loja importada')).toBeVisible();
+  await shot(page, project, '144-jogo-tempo-por-fonte');
+
+  // 6. Planilha de zerados: prévia linha a linha.
+  await page.goto('/configuracoes/importar');
+  await page
+    .getByLabel('Ou cole a planilha aqui (com a linha de cabeçalho)')
+    .fill(
+      'Jogo;Zerado em;Plataforma;Modo;Nota;Observação\nFarol de Vidro;15/03/2023;Steam;Solo;9;Final bom\nVale das Lanternas;05/2022;PS5;Coop local;8;\nCódigo Safira;2019;PC;Solo;7;\nIlha dos Faróis;31/02/2020;PC;Solo;6;Data impossível',
+    );
+  await page.getByRole('button', { name: 'Ler o texto colado' }).click();
+  await page.getByRole('button', { name: 'Ver a prévia' }).click();
+  await expect(page.getByLabel('Prévia das conclusões')).toBeVisible();
+  await shot(page, project, '145-importar-zerados-previa');
 });

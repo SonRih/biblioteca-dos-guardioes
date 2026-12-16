@@ -6,6 +6,7 @@ import type {
   ImportSummary,
   IntegrationAccount,
   ReviewEntry,
+  SteamOutcome,
 } from '../../domain/integrations/types';
 import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 
@@ -66,6 +67,8 @@ export interface FakeIntegrationsOptions {
   accounts?: IntegrationAccount[];
   entries?: ReviewEntry[];
   suggestions?: ImportSuggestion[];
+  /** Resultado fixo da Steam (padrão: ok com 3 jogos). */
+  steamOutcome?: SteamOutcome;
   /** Status da prévia por título (padrão: NOT_FOUND). */
   completionStatus?: Record<string, CompletionRowResult['status']>;
 }
@@ -156,6 +159,24 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
       lastRun = null;
       return Promise.resolve({ undoneGames: games, undoneCompletions: 0, kept: [] });
     }),
+    steamConnect: spy<IntegrationsPort['steamConnect']>((profile) => {
+      if (options.steamOutcome?.status === 'error') {
+        return Promise.resolve(options.steamOutcome);
+      }
+      accounts.push(
+        integrationAccount({
+          id: 'acc-steam',
+          source: 'STEAM',
+          displayName: 'Steam',
+          externalAccountId: profile,
+          lastSyncAt: '2026-12-16T12:00:00Z',
+        }),
+      );
+      return Promise.resolve(options.steamOutcome ?? { status: 'ok', games: 3 });
+    }),
+    steamSync: spy<IntegrationsPort['steamSync']>(() =>
+      Promise.resolve(options.steamOutcome ?? { status: 'ok', games: 3 }),
+    ),
     previewCompletions: spy<IntegrationsPort['previewCompletions']>((rows) =>
       Promise.resolve(
         rows.map((row) => ({

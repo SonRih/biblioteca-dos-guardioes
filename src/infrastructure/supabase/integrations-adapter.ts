@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LibraryFailure } from '../../domain/library/types';
 import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 import type {
   CompletionImportRow,
@@ -7,6 +8,7 @@ import type {
   ImportSummary,
   IntegrationAccount,
   ReviewEntry,
+  SteamOutcome,
 } from '../../domain/integrations/types';
 import type { AppSupabaseClient } from './client';
 import { run } from './library-adapter';
@@ -142,6 +144,39 @@ const toSummary = (raw: unknown): ImportSummary => {
     dismissed: s.dismissed,
   };
 };
+
+const steamSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ok'), games: z.number() }),
+  z.object({
+    status: z.literal('error'),
+    code: z.enum([
+      'invalid_profile',
+      'profile_not_found',
+      'profile_private',
+      'unavailable',
+      'rate_limited',
+      'not_configured',
+      'not_connected',
+    ]),
+  }),
+]);
+
+async function invokeSteam(client: AppSupabaseClient, body: object): Promise<SteamOutcome> {
+  let response: { data: unknown; error: unknown };
+  try {
+    response = await client.functions.invoke('steam-sync', { method: 'POST', body });
+  } catch {
+    throw new LibraryFailure('network');
+  }
+  if (response.error) {
+    throw new LibraryFailure('network');
+  }
+  const parsed = steamSchema.safeParse(response.data);
+  if (!parsed.success) {
+    throw new LibraryFailure('unknown');
+  }
+  return parsed.data;
+}
 
 /** Integrações (ADR-061): RPCs do dono; as credenciais não passam pelo cliente. */
 export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): IntegrationsPort {
@@ -306,6 +341,14 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         undoneCompletions: r.undone_completions,
         kept: r.kept,
       };
+    },
+
+    async steamConnect(profile) {
+      return invokeSteam(client, { action: 'connect', profile });
+    },
+
+    async steamSync() {
+      return invokeSteam(client, { action: 'sync' });
     },
 
     async previewCompletions(rows) {

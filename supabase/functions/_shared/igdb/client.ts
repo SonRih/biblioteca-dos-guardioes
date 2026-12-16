@@ -75,7 +75,7 @@ export class IgdbClient {
   }
 
   /** POST no endpoint do IGDB com a consulta Apicalypse; devolve o JSON cru (validado por quem chama). */
-  async query(endpoint: 'games', body: string): Promise<unknown> {
+  async query(endpoint: 'games' | 'external_games', body: string): Promise<unknown> {
     let token = await this.token(false);
     let renewed = false;
     let waited = false;
