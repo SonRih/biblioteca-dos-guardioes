@@ -1,0 +1,142 @@
+[
+  {
+    "id": 910000001,
+    "name": "Torre de Cobre",
+    "year": 2015,
+    "steam": "100000"
+  },
+  {
+    "id": 910000002,
+    "name": "Vale das Lanternas",
+    "year": 2016,
+    "steam": "100007"
+  },
+  {
+    "id": 910000003,
+    "name": "Rota Zero",
+    "year": 2020
+  },
+  {
+    "id": 910000004,
+    "name": "Ecos do Sal",
+    "year": 2015,
+    "gog": "2000000003"
+  },
+  {
+    "id": 910000005,
+    "name": "Cinza e Aurora",
+    "year": 2019
+  },
+  {
+    "id": 910000006,
+    "name": "Forja Mínima",
+    "year": 2020,
+    "steam": "100035"
+  },
+  {
+    "id": 910000007,
+    "name": "Ilha dos Faróis",
+    "year": 2021,
+    "steam": "100042"
+  },
+  {
+    "id": 910000008,
+    "name": "Código Safira",
+    "year": 2020
+  },
+  {
+    "id": 910000009,
+    "name": "Último Trem",
+    "year": 2020,
+    "gog": "2000000008"
+  },
+  {
+    "id": 910000010,
+    "name": "Jardim de Vidro",
+    "year": 2019
+  },
+  {
+    "id": 910000011,
+    "name": "Noite no Mercado",
+    "year": 2015,
+    "steam": "100070"
+  },
+  {
+    "id": 910000012,
+    "name": "Pulso Azul",
+    "year": 2016
+  },
+  {
+    "id": 910000013,
+    "name": "Mar de Papel",
+    "year": 2018
+  },
+  {
+    "id": 910000014,
+    "name": "Reino Quebrado",
+    "year": 2014
+  },
+  {
+    "id": 910000015,
+    "name": "Linha 9",
+    "year": 2019
+  },
+  {
+    "id": 910000016,
+    "name": "Oficina do Vento",
+    "year": 2020,
+    "steam": "100105"
+  },
+  {
+    "id": 910000017,
+    "name": "Coroa de Musgo",
+    "year": 2021,
+    "steam": "100112"
+  },
+  {
+    "id": 910000018,
+    "name": "Caçadores de Eco",
+    "year": 2018,
+    "gog": "2000000018"
+  },
+  {
+    "id": 910000019,
+    "name": "Cofre Oco",
+    "year": 2015,
+    "steam": "100140"
+  },
+  {
+    "id": 910000020,
+    "name": "Rastro de Neon",
+    "year": 2016,
+    "steam": "100147"
+  },
+  {
+    "id": 910000021,
+    "name": "Casa dos Ventos",
+    "year": 2022
+  },
+  {
+    "id": 910000022,
+    "name": "Sombra Doce",
+    "year": 2023,
+    "gog": "2000000023"
+  },
+  {
+    "id": 910000023,
+    "name": "Fio de Prata",
+    "year": 2021,
+    "steam": "100182"
+  },
+  {
+    "id": 910000024,
+    "name": "Cidade Submersa",
+    "year": 2021
+  },
+  {
+    "id": 910000025,
+    "name": "Dia de Feira",
+    "year": 2016,
+    "gog": "2000000028"
+  }
+]

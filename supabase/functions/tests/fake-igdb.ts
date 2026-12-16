@@ -5,7 +5,9 @@
  * - POST /oauth2/token → token falso (exige client_id e client_secret).
  * - POST /v4/games → exige Client-ID e o token falso; `search "<termo>"` serve
  *   `search-<termo>.json`, `where id = N` serve `game-N.json` (sem arquivo: []).
- * - O termo "falha" responde 503 (fonte instável).
+ * - O termo "falha" (ou terminado em "falha") responde 503 (fonte instável).
+ * - fixtures/igdb/ficticios.json: jogos fictícios da importação (Fase 12.1), achados por título
+ *   (`search`), por id (`where id`) e por loja (`external_games`: campos `steam` e `gog`).
  * - "Teste E2E <n>" responde um jogo sintético de id <n> (E2E repetível: cada
  *   execução importa um jogo que ainda não está no catálogo).
  *
@@ -46,6 +48,37 @@ export function syntheticGame(id: number): unknown {
     game_modes: [1],
     release_dates: [{ date: released, date_format: 0 }],
     url: `https://www.igdb.com/games/teste-e2e-${String(id)}`,
+  };
+}
+
+interface FictionalGame {
+  id: number;
+  name: string;
+  year: number;
+  steam?: string;
+  gog?: string;
+}
+
+function fictionalGames(): FictionalGame[] {
+  const raw = fixture('ficticios');
+  return raw === '[]' ? [] : (JSON.parse(raw) as FictionalGame[]);
+}
+
+/** Jogo fictício no formato do IGDB (lançado em 1º de janeiro do ano informado). */
+function fictionalToIgdb(game: FictionalGame): unknown {
+  const released = Date.UTC(game.year, 0, 1) / 1000;
+  return {
+    id: game.id,
+    name: game.name,
+    first_release_date: released,
+    game_type: 0,
+    cover: { image_id: `fic${String(game.id)}` },
+    artworks: [{ image_id: `ficar${String(game.id)}` }],
+    platforms: [6],
+    genres: [31],
+    game_modes: [1],
+    release_dates: [{ date: released, date_format: 0 }],
+    url: `https://www.igdb.com/games/ficticio-${String(game.id)}`,
   };
 }
 
@@ -97,16 +130,19 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         }
         const term = /search "([^"]*)"/.exec(body)?.[1];
         if (term !== undefined) {
-          if (slug(term) === 'falha') {
+          if (slug(term) === 'falha' || slug(term).endsWith('-falha')) {
             send(503, '{"message":"unavailable"}');
             return;
           }
           const synthetic = SYNTHETIC.exec(slug(term))?.[1];
+          const fictional = fictionalGames().filter((game) => slug(game.name) === slug(term));
           send(
             200,
             synthetic
               ? JSON.stringify([syntheticGame(Number(synthetic))])
-              : fixture(`search-${slug(term)}`),
+              : fictional.length > 0
+                ? JSON.stringify(fictional.map(fictionalToIgdb))
+                : fixture(`search-${slug(term)}`),
           );
           return;
         }
@@ -115,7 +151,15 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
           send(200, JSON.stringify([syntheticGame(Number(id))]));
           return;
         }
-        send(200, id ? fixture(`game-${id}`) : '[]');
+        const fictional = fictionalGames().find((game) => String(game.id) === id);
+        send(
+          200,
+          fictional
+            ? JSON.stringify([fictionalToIgdb(fictional)])
+            : id
+              ? fixture(`game-${id}`)
+              : '[]',
+        );
         return;
       }
       if (request.method === 'POST' && request.url === '/v4/external_games') {
@@ -130,6 +174,14 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
         const map = JSON.parse(
           fixture('external-games') === '[]' ? '{}' : fixture('external-games'),
         ) as Record<string, number>;
+        // Steam (fonte 1) e GOG (fonte 5) dos jogos fictícios.
+        const source = /external_game_source = (\d+)/.exec(body)?.[1];
+        for (const game of fictionalGames()) {
+          const uid = source === '5' ? game.gog : game.steam;
+          if (uid) {
+            map[uid] = game.id;
+          }
+        }
         const uids = [...body.matchAll(/"(\d+)"/g)].map((match) => match[1] ?? '');
         send(
           200,

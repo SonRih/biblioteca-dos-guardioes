@@ -614,6 +614,8 @@ export type Database = {
           favorite_hint: boolean;
           fetched_at: string;
           id: string;
+          igdb_candidate: Json | null;
+          igdb_checked_at: string | null;
           imported_user_game_id: string | null;
           integration_account_id: string;
           last_played_at: string | null;
@@ -639,6 +641,8 @@ export type Database = {
           favorite_hint?: boolean;
           fetched_at?: string;
           id?: string;
+          igdb_candidate?: Json | null;
+          igdb_checked_at?: string | null;
           imported_user_game_id?: string | null;
           integration_account_id: string;
           last_played_at?: string | null;
@@ -663,6 +667,8 @@ export type Database = {
           favorite_hint?: boolean;
           fetched_at?: string;
           id?: string;
+          igdb_candidate?: Json | null;
+          igdb_checked_at?: string | null;
           imported_user_game_id?: string | null;
           integration_account_id?: string;
           last_played_at?: string | null;
@@ -3405,7 +3411,11 @@ export type Database = {
         Args: { p_commit?: boolean; p_rows: Json; p_run_id?: string };
         Returns: Json;
       };
+      import_high_confidence: { Args: { p_account_id: string; p_limit?: number }; Returns: Json };
+      import_igdb_reject: { Args: { p_entry_id: string }; Returns: undefined };
       import_last_run: { Args: Record<PropertyKey, never>; Returns: Json };
+      import_link_record: { Args: { p_account_id: string; p_results: Json }; Returns: Json };
+      import_manual_games: { Args: { p_limit?: number; p_offset?: number }; Returns: Json };
       import_resolve_entry: {
         Args: { p_action: string; p_entry_id: string; p_game_id?: string };
         Returns: {
@@ -3416,6 +3426,8 @@ export type Database = {
           favorite_hint: boolean;
           fetched_at: string;
           id: string;
+          igdb_candidate: Json | null;
+          igdb_checked_at: string | null;
           imported_user_game_id: string | null;
           integration_account_id: string;
           last_played_at: string | null;
