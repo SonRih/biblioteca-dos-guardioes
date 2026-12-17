@@ -51,6 +51,9 @@ export function levelProgress(progress: XpProgress): {
 
 /** Frase do histórico, com o motivo e o que aconteceu com a fonte. */
 export function xpEntryReason(entry: XpHistoryEntry): string {
+  if (entry.ruleKey === 'LIBRARY_MILESTONE' && entry.label) {
+    return entry.label;
+  }
   const subject = entry.label ?? 'item removido';
   if (entry.kind === 'COMPENSATION') {
     return `${entry.description} · ${subject} foi para a lixeira`;

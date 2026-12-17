@@ -34,7 +34,7 @@ A ADR-028 define o XP por ledger, concedido só pelo servidor, idempotente, com 
 
 - `private.grant_xp(user_id, rule_key, source_type, source_id, at)` é a **única** porta de crédito. O valor vem sempre de `xp_rules`, e o cliente não tem grant em nenhuma tabela de gamificação nem execução nas funções.
 - A ADR-028 diz "chamada pelas RPCs de domínio". Sessões, momentos, capturas e listas, porém, entram por INSERT com grants por coluna, e não por RPC. Por isso a chamada fica em **triggers `AFTER INSERT`** nas tabelas de fonte. Eles rodam na mesma transação da escrita, por qualquer caminho, inclusive o das RPCs (`add_to_library`, `save_completion`, `set_status`, `convert_wishlist_item`), e o cliente não tem como contorná-los.
-- **Nunca geram XP:**
+- **Nunca geram XP:** (emenda ADR-066: os marcos de tamanho da biblioteca são a única exceção, concedidos por `private.xp_library_milestones`, não por item)
   - `origin` diferente de `MANUAL` e sessão com `source = IMPORT`;
   - UPDATE de qualquer tipo (edição), porque não há trigger de UPDATE que credite;
   - mudança de status que não seja a primeira em `PLAYING` (a unicidade por fonte barra as demais);

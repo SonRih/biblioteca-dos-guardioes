@@ -71,7 +71,7 @@ select set_eq(
     'collection_games|anon|SELECT', 'collection_games|authenticated|SELECT',
     'wishlist_items|anon|SELECT', 'wishlist_items|authenticated|SELECT',
     -- gamificação (Fase 8A, ADR-028): só leitura; nenhuma escrita do cliente
-    'xp_rules|authenticated|SELECT', 'levels|authenticated|SELECT',
+    'xp_rules|authenticated|SELECT', 'library_milestones|authenticated|SELECT', 'levels|authenticated|SELECT',
     'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',
     'user_level_ups|authenticated|SELECT',
     -- medalhas (Fase 8B, ADR-051): catálogo e desbloqueios só para leitura

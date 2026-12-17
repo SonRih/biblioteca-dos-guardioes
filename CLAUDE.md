@@ -42,7 +42,7 @@ Nenhuma integração externa pode ser requisito para o funcionamento básico.
 - Um jogo pode ser concluído várias vezes; replays preservam histórico.
 - Jogos recorrentes/infinitos não são forçados a um modelo narrativo (`tracking_mode`).
 - Capturas, momentos, conquistas e sessões registram a jornada sem exigir controle perfeito de horas.
-- Integrações **sugerem**; nunca alteram status, conclusões, notas ou avaliações; nunca geram XP.
+- Integrações **sugerem**; nunca alteram status, conclusões, notas ou avaliações; nunca geram XP por item importado. Marcos de tamanho da biblioteca, de qualquer origem, podem gerar XP (ADR-066).
 - Dados de usuários diferentes nunca devem ser misturados.
 - Privado por padrão; visibilidade efetiva é a mais restritiva da cadeia.
 - Segurança não depende do frontend; autorização existe no banco (RLS, grants, RPC).
