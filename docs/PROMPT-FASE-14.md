@@ -129,6 +129,8 @@ Exemplo do dono: The Crew Motorfest aparece a R$ 259 no SteamDB, mas ele pagou ~
 
 **Doc 18:** registre as regras numeradas novas. Nada de recalcular no cliente: RPC própria, reconstruível.
 
+**Perfil (pedido do dono em 17/12):** o bloco "Estatísticas de 2026" do perfil (próprio e público) mostra horas só das sessões. Ele passa a usar a mesma leitura da aba Tempo (13D): no ano, "Tempo registrado" mais o **total por jogo** dos jogos jogados no ano, com o rótulo "total acumulado"; em "toda a vida", o total consolidado de todas as fontes. Isso vale com as mesmas regras do doc 18 e só para os jogos visíveis ao leitor.
+
 ### 14C — Wishlist com preços automáticos (`feat/wishlist-precos`)
 
 Para cada item, mostre **automaticamente**:
