@@ -3780,6 +3780,8 @@ export type Database = {
         }[];
       };
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
+      profile_preview_data: { Args: { p_as: string }; Returns: Json };
+      public_profile_state: { Args: { p_as?: string; p_user_id: string }; Returns: Json };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       react_activity: { Args: { p_activity_id: string; p_on: boolean }; Returns: number };
       record_integration_health: {

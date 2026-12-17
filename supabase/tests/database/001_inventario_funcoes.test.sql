@@ -31,14 +31,15 @@ prepare funcoes_executaveis_por_public as
 
 -- RPCs públicas a anônimos entram aqui uma a uma. Fase 6C (ADR-046): panorama e
 -- mapa de atividade do perfil público (stats_owner exige visibilidade PUBLIC) e
--- playtime_breakdown, SECURITY INVOKER sob a RLS.
+-- playtime_breakdown, SECURITY INVOKER sob a RLS. Fase 13.1B (ADR-068): public_profile_state,
+-- estado das seções do perfil para quem olha (nunca devolve o total do dono nem de seção fechada).
 prepare funcoes_public_para_anon as
   select format('%I.%I', n.nspname, p.proname)
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and has_function_privilege('anon', p.oid, 'EXECUTE')
-    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown');
+    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown', 'public_profile_state');
 
 prepare sequencias_para_clientes as
   select format('%I.%I', n.nspname, c.relname)

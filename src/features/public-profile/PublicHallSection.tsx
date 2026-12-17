@@ -9,7 +9,10 @@ import type { ProfileViewer } from '../../domain/profile/types';
 import { formatPartialDate } from '../../shared/format';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { useDependencies } from '../core/dependencies-context';
+import { SectionNote } from './SectionNote';
+import { sectionMessage } from './section-message';
 import { ShowAllButton } from './ShowAllButton';
+import { usePublicProfileState } from './use-profile-state';
 
 /** Jogos mostrados antes de "Ver tudo" (Fase 9A). */
 const SHOWN = 12;
@@ -23,11 +26,14 @@ export function PublicHallSection({
   userId,
   viewer,
   heading = 'Zerados',
+  name = '',
 }: {
   userId: string;
   viewer: ProfileViewer;
   heading?: string;
+  name?: string;
 }) {
+  const state = usePublicProfileState(userId, viewer);
   const { publicProfile } = useDependencies();
   const [expanded, setExpanded] = useState(false);
   const hall = useQuery({
@@ -40,11 +46,32 @@ export function PublicHallSection({
       };
     },
     staleTime: 5 * 60 * 1000,
+    enabled: state.data?.hall.open ?? false,
   });
   const cards = hall.data?.cards ?? [];
   const games = hall.data?.games;
-  if (cards.length === 0) {
+  const section = state.data?.hall;
+  if (!state.data || !section || (section.open && hall.isPending)) {
     return null;
+  }
+  if (!section.open || cards.length === 0) {
+    if (state.data.level >= 3) {
+      return null;
+    }
+    return (
+      <SectionNote id="titulo-hall-publico" title={heading}>
+        {sectionMessage(
+          name,
+          {
+            closed: 'Os zerados de {nome} são privados.',
+            empty: '{nome} ainda não registrou jogos zerados.',
+            unit: 'jogos zerados',
+          },
+          section,
+          state.data,
+        )}
+      </SectionNote>
+    );
   }
   return (
     <section aria-labelledby="titulo-hall-publico" className="flex flex-col gap-4">

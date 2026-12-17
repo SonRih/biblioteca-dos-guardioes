@@ -1,7 +1,9 @@
+import { z } from 'zod';
+
 import type { HallGame } from '../../domain/journey/hall-of-fame';
 import { describeTier } from '../../domain/progress/achievements';
 import type { ShowcaseMedal } from '../../domain/progress/rewards';
-import type { ProfileViewer } from '../../domain/profile/types';
+import type { ProfileViewer, PublicProfileState } from '../../domain/profile/types';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import { LibraryFailure } from '../../domain/library/types';
 import type { AppSupabaseClient } from './client';
@@ -11,19 +13,117 @@ const AVATAR_URL_TTL_SECONDS = 60 * 60;
 /** Conclusões lidas para o Hall público: folga para uma vida de jogos. */
 const HALL_LIMIT = 2000;
 /** Jogos lidos para a seção Biblioteca do perfil, os mais recentes primeiro. */
-const LIBRARY_LIMIT = 500;
+const LIBRARY_LIMIT = 2000;
 
 /**
  * `session`: cliente do app (o que o usuário logado pode ver).
  * `anonymous`: cliente sem sessão (o que um visitante sem conta vê), usado na
  * pré-visualização. Os dois passam pela mesma RLS; nenhum filtra no cliente.
  */
+const sectionSchema = z.object({ open: z.boolean(), visible: z.number(), has_hidden: z.boolean() });
+const stateSchema = z.object({
+  level: z.number(),
+  profile_open: z.boolean(),
+  stats_open: z.boolean(),
+  medals_open: z.boolean(),
+  library: sectionSchema,
+  hall: sectionSchema,
+  wishlist: sectionSchema,
+});
+const toSection = (s: z.infer<typeof sectionSchema>) => ({
+  open: s.open,
+  visible: s.visible,
+  hasHidden: s.has_hidden,
+});
+
+const gameDate = z.string().nullable();
+const previewSchema = z.object({
+  library: z.array(
+    z.object({
+      id: z.string(),
+      status: z.enum(['BACKLOG', 'PLAYING', 'ON_HOLD', 'COMPLETED', 'DROPPED']),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+    }),
+  ),
+  hall: z.array(
+    z.object({
+      id: z.string(),
+      user_game_id: z.string(),
+      completed_on: gameDate,
+      date_precision: z.enum(['DAY', 'MONTH', 'YEAR', 'UNKNOWN']),
+      kind: z.enum(['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER']),
+      mode: z.enum(['SOLO', 'COOP_LOCAL', 'COOP_ONLINE']),
+      created_at: z.string(),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+    }),
+  ),
+  wishlist: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+      first_release_on: gameDate,
+      first_release_precision: z.enum(['DAY', 'MONTH', 'YEAR', 'UNKNOWN']),
+    }),
+  ),
+  bio: z.object({ text: z.string().nullable() }).nullable(),
+});
+
 export function createSupabasePublicProfileAdapter(
   sessionClient: AppSupabaseClient,
   anonymousClient: AppSupabaseClient,
 ): PublicProfilePort {
+  // `friend` não é outro cliente: é o dono pedindo ao servidor o que um amigo veria (ADR-068).
   const clientFor = (viewer: ProfileViewer) =>
     viewer === 'anonymous' ? anonymousClient : sessionClient;
+
+  const stateOf = async (
+    userId: string,
+    viewer: ProfileViewer,
+  ): Promise<PublicProfileState | null> => {
+    const { data, error } = await clientFor(viewer).rpc('public_profile_state', {
+      p_user_id: userId,
+      ...(viewer === 'friend' ? { p_as: 'FRIENDS' } : {}),
+    });
+    if (error) {
+      throw new Error('profile_lookup_failed');
+    }
+    if (data === null) {
+      return null;
+    }
+    const row = stateSchema.parse(data);
+    return {
+      level: row.level,
+      profileOpen: row.profile_open,
+      statsOpen: row.stats_open,
+      medalsOpen: row.medals_open,
+      library: toSection(row.library),
+      hall: toSection(row.hall),
+      wishlist: toSection(row.wishlist),
+    };
+  };
+
+  // Os itens do amigo simulado vêm do servidor; uma leitura serve às quatro seções da página.
+  let previewCache: { at: number; data: Promise<z.infer<typeof previewSchema>> } | null = null;
+  const friendPreview = () => {
+    if (!previewCache || Date.now() - previewCache.at > 10_000) {
+      previewCache = {
+        at: Date.now(),
+        data: (async () => {
+          const { data, error } = await sessionClient.rpc('profile_preview_data', {
+            p_as: 'FRIENDS',
+          });
+          if (error) {
+            throw new Error('profile_lookup_failed');
+          }
+          return previewSchema.parse(data);
+        })(),
+      };
+    }
+    return previewCache.data;
+  };
 
   return {
     async getProfile(username, viewer) {
@@ -42,21 +142,30 @@ export function createSupabasePublicProfileAdapter(
         return null;
       }
 
-      const bio = await client
-        .from('profile_bios')
-        .select('bio')
-        .eq('user_id', profile.data.id)
-        .maybeSingle();
+      // Amigo simulado: a bio e o banner só vêm se o servidor diz que ele os veria.
+      const simulated = viewer === 'friend' ? await friendPreview() : null;
+      const state = viewer === 'friend' ? await stateOf(profile.data.id, viewer) : null;
+      const bio =
+        simulated !== null
+          ? { error: null, data: simulated.bio ? { bio: simulated.bio.text } : null }
+          : await client
+              .from('profile_bios')
+              .select('bio')
+              .eq('user_id', profile.data.id)
+              .maybeSingle();
       if (bio.error) {
         throw new Error('profile_lookup_failed');
       }
 
       // O banner segue a seção Medalhas (achievements_visibility): a RLS decide.
-      const banner = await client
-        .from('profile_banners')
-        .select('reward:rewards!inner(asset_ref)')
-        .eq('user_id', profile.data.id)
-        .maybeSingle();
+      const banner =
+        state && !state.medalsOpen
+          ? { error: null, data: null }
+          : await client
+              .from('profile_banners')
+              .select('reward:rewards!inner(asset_ref)')
+              .eq('user_id', profile.data.id)
+              .maybeSingle();
 
       return {
         id: profile.data.id,
@@ -70,6 +179,8 @@ export function createSupabasePublicProfileAdapter(
       };
     },
 
+    getState: stateOf,
+
     async getAvatarUrl(path, viewer) {
       const { data, error } = await clientFor(viewer)
         .storage.from('avatars')
@@ -79,6 +190,15 @@ export function createSupabasePublicProfileAdapter(
     },
 
     async getWishlist(userId, viewer) {
+      if (viewer === 'friend') {
+        const preview = await friendPreview();
+        return preview.wishlist.map((row) => ({
+          id: row.id,
+          title: row.title,
+          coverUrl: row.cover_url,
+          firstRelease: { date: row.first_release_on, precision: row.first_release_precision },
+        }));
+      }
       // Só o que a RLS libera (item ∧ seção Wishlist); preços não são pedidos.
       const { data, error } = await clientFor(viewer)
         .from('wishlist_items')
@@ -103,6 +223,15 @@ export function createSupabasePublicProfileAdapter(
     },
 
     async getLibrary(userId, viewer) {
+      if (viewer === 'friend') {
+        const preview = await friendPreview();
+        return preview.library.map((row) => ({
+          userGameId: row.id,
+          title: row.title,
+          coverUrl: row.cover_url,
+          status: row.status,
+        }));
+      }
       // Só o que a RLS libera; nada além de status, título e capa é pedido.
       const { data, error } = await clientFor(viewer)
         .from('user_games')
@@ -123,6 +252,32 @@ export function createSupabasePublicProfileAdapter(
     },
 
     async getHall(userId, viewer) {
+      if (viewer === 'friend') {
+        const preview = await friendPreview();
+        const byGame = new Map<string, HallGame>();
+        for (const row of preview.hall) {
+          const game = byGame.get(row.user_game_id) ?? {
+            userGameId: row.user_game_id,
+            title: row.title,
+            coverUrl: row.cover_url,
+            rating: null,
+            completions: [],
+            highlight: null,
+          };
+          game.completions.push({
+            id: row.id,
+            completedOn: { date: row.completed_on, precision: row.date_precision },
+            kind: row.kind,
+            mode: row.mode,
+            platformId: null,
+            durationSeconds: null,
+            rating: null,
+            createdAt: row.created_at,
+          });
+          byGame.set(row.user_game_id, game);
+        }
+        return [...byGame.values()];
+      }
       // Só o que a RLS libera; colunas além de data, tipo e modo não são pedidas.
       const { data, error } = await clientFor(viewer)
         .from('game_completions')
@@ -178,6 +333,10 @@ export function createSupabasePublicProfileAdapter(
     },
 
     async getShowcase(userId, viewer) {
+      // Amigo simulado: a vitrine segue a seção Medalhas, decidida pelo servidor.
+      if (viewer === 'friend' && !(await stateOf(userId, viewer))?.medalsOpen) {
+        return [];
+      }
       // A RLS da vitrine e das medalhas segue achievements_visibility; evidence nunca é pedida.
       const { data, error } = await clientFor(viewer)
         .from('profile_showcase')
@@ -206,6 +365,9 @@ export function createSupabasePublicProfileAdapter(
     },
 
     async getStats(userId, year, viewer) {
+      if (viewer === 'friend' && !(await stateOf(userId, viewer))?.statsOpen) {
+        return null;
+      }
       // Mesmo cliente do visitante: anônimo só passa se a seção for PUBLIC (ADR-046).
       const stats = createSupabaseStatsAdapter(clientFor(viewer));
       const query = {

@@ -1,5 +1,5 @@
 import type { HallGame } from '../journey/hall-of-fame';
-import type { ProfileViewer, PublicProfile } from '../profile/types';
+import type { ProfileViewer, PublicProfile, PublicProfileState } from '../profile/types';
 import type { PartialDate, UserGameStatus } from '../library/types';
 import type { ShowcaseMedal } from '../progress/rewards';
 import type { Heatmap, Overview } from '../stats/types';
@@ -39,6 +39,11 @@ export interface PublicStats {
 export interface PublicProfilePort {
   getProfile(username: string, viewer: ProfileViewer): Promise<PublicProfile | null>;
   getAvatarUrl(path: string, viewer: ProfileViewer): Promise<string | null>;
+  /**
+   * Estado das seções para quem olha (RPC `public_profile_state`): aberta ou fechada e quantos
+   * itens esse leitor vê. `friend` só funciona para o dono olhando o próprio perfil.
+   */
+  getState(userId: string, viewer: ProfileViewer): Promise<PublicProfileState | null>;
   /** `null` = a seção Estatísticas não é visível para quem olha (o banco decide). */
   getStats(userId: string, year: number, viewer: ProfileViewer): Promise<PublicStats | null>;
   /** Wishlist visível para quem olha (ADR-048): só jogos, sem preços. Vazia se a seção não for visível. */

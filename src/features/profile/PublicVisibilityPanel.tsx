@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import type { Visibility } from '../../domain/account/types';
 import { Card } from '../../shared/ui/Card';
+import { PreviewAsLinks } from './PreviewAsLinks';
 
 interface Audience {
   who: string;
@@ -60,12 +61,7 @@ export function PublicVisibilityPanel({
         >
           Ver meu perfil público
         </Link>
-        <Link
-          to={`${path}?como=visitante`}
-          className="rounded-md border border-border-strong px-3 py-2 hover:border-accent/60"
-        >
-          Ver como visitante sem conta
-        </Link>
+        <PreviewAsLinks username={username} className="flex flex-wrap items-center gap-2" />
       </div>
     </Card>
   );

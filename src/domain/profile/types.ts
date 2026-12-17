@@ -16,5 +16,30 @@ export interface PublicProfile {
   bio: { visible: true; text: string | null } | { visible: false };
 }
 
-/** Quem está olhando: a sessão atual, ou um visitante sem conta (pré-visualização). */
-export type ProfileViewer = 'session' | 'anonymous';
+/**
+ * Quem está olhando: a sessão atual, um visitante sem conta (pré-visualização: leitura real sem
+ * sessão) ou um amigo simulado (pré-visualização do dono; o servidor aplica a regra de amigo,
+ * ADR-068). A simulação só restringe o que o dono já vê.
+ */
+export type ProfileViewer = 'session' | 'anonymous' | 'friend';
+
+/** Estado de uma seção do perfil para quem olha (RPC `public_profile_state`). */
+export interface SectionState {
+  /** A seção está aberta para este leitor (a visibilidade da seção o permite). */
+  open: boolean;
+  /** Quantos itens este leitor vê (nunca o total do dono). */
+  visible: number;
+  /** Há itens que este leitor não vê (só informado com a seção aberta). */
+  hasHidden: boolean;
+}
+
+export interface PublicProfileState {
+  /** 0 = qualquer pessoa, 1 = amigo, 3 = o próprio dono. */
+  level: number;
+  profileOpen: boolean;
+  statsOpen: boolean;
+  medalsOpen: boolean;
+  library: SectionState;
+  hall: SectionState;
+  wishlist: SectionState;
+}
