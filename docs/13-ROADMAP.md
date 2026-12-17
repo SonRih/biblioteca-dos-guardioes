@@ -210,6 +210,10 @@ Trazer do IGDB, em lote e a pedido do dono, os jogos sem par da importação (ap
 
 **Concluída em 2026-12-16:** 12.1A procurar no IGDB os jogos sem par, em lote e a pedido do dono ([#75](https://github.com/SonRih/biblioteca-dos-guardioes/pull/75), ADR-065); 12.1B textos de integrações atualizados ([#76](https://github.com/SonRih/biblioteca-dos-guardioes/pull/76)). Migration `20261109090000`; Edge Function nova `import-link`; sem variáveis novas. Relatório: `docs/relatorios/FASE-12.1.md`.
 
+## Fase 13 — Experiência de uso
+
+Retorno do dono após usar as integrações (doc 17 §0.1): Configurações em seções, Perfil de verdade com cabeçalho e banner por nível, recorte da foto, senha atual para trocar a senha, sair com confirmação, plataformas por console e personalizadas, XP por marcos da biblioteca, tempo das lojas nas estatísticas sem inventar horas por ano, rankings clicáveis, importação guiada para iniciantes e varredura de UX. Prompt: `docs/PROMPT-FASE-13.md`.
+
 ## Backlog do dono (próximas sprints)
 
 Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
@@ -217,13 +221,15 @@ Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
 - **Perfil — recorte da foto:** ao trocar a foto, abrir uma janela de recorte (como no WhatsApp) com zoom, arrastar para enquadrar e prévia redonda, em vez do recorte automático a partir do centro. O recorte acontece no navegador e só a imagem final é enviada (mesmos limites de tipo e tamanho).
 - **Perfil — cabeçalho único com banner:** juntar identidade (foto maior, nome, @, título) e progresso (nível, XP, quanto falta) num só bloco, com um **banner de fundo** desbloqueado por nível, como as molduras (nova categoria de recompensa, arte própria). Some o bloco preto vazio.
 - **Telas largas:** colunas laterais na Biblioteca, nas Estatísticas e no Início para monitores ultrawide/QHD.
+- **Extensão do Playnite:** botão "Enviar para a Biblioteca dos Guardiões" com o SDK oficial do Playnite e um token do app só para importar (GOG, Epic, Amazon sem guardar login de loja no servidor).
+- **Personalização visual avançada:** temas e layout escolhidos pelo usuário.
 - **CI:** a Steam simulada às vezes falha com "porta em uso" (54398) no job de integração; usar porta livre ou esperar a anterior liberar.
 
-## Fase 13 — Valor da biblioteca
+## Fase 14 — Valor da biblioteca
 
 Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
 
-## Fase 14 — Mobile
+## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
 
@@ -243,6 +249,6 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | ~~Biblioteca de gráficos~~ | **decidido (Fase 6):** SVG próprio (ADR-044) |
 | ~~Curva de níveis, valores de XP e limiares de medalhas~~ | **decidido (Fase 8):** ADR-050, ADR-051 e ADR-054 |
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
-| Fonte de preços | Fase 13 |
-| Tecnologia mobile | Fase 14 |
+| Fonte de preços | Fase 14 |
+| Tecnologia mobile | Fase 15 |
 | Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; viram texto simples de projeto pessoal (idade mínima 16 anos, responsável Richard Souza, e-mail de contato próprio que o dono vai criar); revisão jurídica só se abrir ao público | quando o dono criar o e-mail de contato |
