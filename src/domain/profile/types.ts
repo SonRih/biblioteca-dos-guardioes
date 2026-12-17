@@ -10,6 +10,8 @@ export interface PublicProfile {
   /** Título e borda equipados (ADR-054): do cartão, visíveis com ele. */
   title?: string | null;
   border?: string | null;
+  /** Banner equipado (`asset_ref`); só vem se `achievements_visibility` liberar para quem olha. */
+  banner?: string | null;
   /** `visible` = a RLS liberou a linha da bio para este visitante. */
   bio: { visible: true; text: string | null } | { visible: false };
 }

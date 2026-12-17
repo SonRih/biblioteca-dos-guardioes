@@ -111,7 +111,7 @@ const WAITING: OutboxItem = {
 
 describe('experiência offline (Fase 10D)', () => {
   it('Configurações → Sincronização: fila, falha com "tentar de novo"/"descartar" e conflito', async () => {
-    const { fake, user } = setup('/configuracoes', [FAILED, WAITING, CONFLICT]);
+    const { fake, user } = setup('/configuracoes/sincronizacao', [FAILED, WAITING, CONFLICT]);
     const section = await screen.findByRole('region', { name: 'Sincronização' });
     expect(within(section).getByText('Registrar uma sessão')).toBeVisible();
     expect(within(section).getByText('Salvo neste aparelho — aguardando envio')).toBeVisible();
@@ -130,7 +130,7 @@ describe('experiência offline (Fase 10D)', () => {
   });
 
   it('"descartar tudo" pede confirmação antes de perder as pendências', async () => {
-    const { fake, user } = setup('/configuracoes', [WAITING]);
+    const { fake, user } = setup('/configuracoes/sincronizacao', [WAITING]);
     const section = await screen.findByRole('region', { name: 'Sincronização' });
     await user.click(
       await within(section).findByRole('button', { name: 'Descartar tudo o que não foi enviado' }),
@@ -142,7 +142,7 @@ describe('experiência offline (Fase 10D)', () => {
   });
 
   it('exportar e excluir a conta exigem conexão e tudo enviado', async () => {
-    const { fake, user } = setup('/configuracoes');
+    const { fake, user } = setup('/configuracoes/dados');
     const exportButton = await screen.findByRole('button', { name: 'Exportar meus dados' });
     const deleteButton = screen.getByRole('button', { name: 'Quero excluir minha conta' });
     expect(exportButton).toBeEnabled();

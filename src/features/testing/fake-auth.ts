@@ -66,6 +66,9 @@ export function createFakeAuth(initial: AuthSession | null = null) {
     updatePassword: vi.fn<(password: string, nonce?: string) => Promise<void>>(() =>
       Promise.resolve(),
     ),
+    changePassword: vi.fn<(currentPassword: string, newPassword: string) => Promise<void>>(() =>
+      Promise.resolve(),
+    ),
     requestReauthentication: vi.fn(() => Promise.resolve()),
   } satisfies AuthPort;
 

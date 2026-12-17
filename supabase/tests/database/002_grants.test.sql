@@ -80,6 +80,7 @@ select set_eq(
     -- recompensas e vitrine (Fase 8C, ADR-054): catálogo público; vitrine pela RLS
     'rewards|anon|SELECT', 'rewards|authenticated|SELECT', 'user_rewards|authenticated|SELECT',
     'profile_showcase|anon|SELECT', 'profile_showcase|authenticated|SELECT',
+    'profile_banners|anon|SELECT', 'profile_banners|authenticated|SELECT',
     -- cronômetro (Fase 8.5A, ADR-052): só o dono lê; escrita só por RPC
     'active_sessions|authenticated|SELECT',
     -- compras (Fase 8.5C, ADR-053): só o dono, nunca anon

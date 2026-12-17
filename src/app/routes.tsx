@@ -10,6 +10,7 @@ import { SignUpPage } from '../features/auth/pages/SignUpPage';
 import { ACCOUNT_DELETED_PATH } from '../features/data/DeleteAccountSection';
 import { NotFoundPage, RouteErrorPage } from '../features/landing/ErrorPages';
 import { ONBOARDING_PATH, RequireOnboarding } from '../features/onboarding/RequireOnboarding';
+import { SettingsIndex, SettingsLayout } from '../features/settings/SettingsLayout';
 import { LegacyHallRedirect } from '../features/shell/LegacyHallRedirect';
 import { AppLayout } from '../features/shell/AppLayout';
 import { APP_AREAS } from '../features/shell/navigation';
@@ -64,11 +65,67 @@ const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
     () => import('../features/friends/FriendsPage'),
     (module) => module.FriendsPage,
   ),
-  '/configuracoes': page(
-    () => import('../features/settings/SettingsPage'),
-    (module) => module.SettingsPage,
-  ),
 };
+
+/** Configurações em seções (Fase 13A): cada seção tem a própria rota. */
+const SETTINGS_PAGES: { path: string; lazy: RouteObject['lazy'] }[] = [
+  {
+    path: 'conta',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsAccountPage,
+    ),
+  },
+  {
+    path: 'perfil',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsProfilePage,
+    ),
+  },
+  {
+    path: 'privacidade',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsPrivacyPage,
+    ),
+  },
+  {
+    path: 'preferencias',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsPreferencesPage,
+    ),
+  },
+  {
+    path: 'feed',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsFeedPage,
+    ),
+  },
+  {
+    path: 'importar',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsImportPage,
+    ),
+  },
+  {
+    path: 'sincronizacao',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsSyncPage,
+    ),
+  },
+  {
+    path: 'dados',
+    lazy: page(
+      () => import('../features/settings/SettingsPages'),
+      (module) => module.SettingsDataPage,
+    ),
+  },
+];
 
 /**
  * Rotas (ADR-023, data router). Públicas: landing (`/` para visitantes),
@@ -145,29 +202,32 @@ const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              ...APP_AREAS.map((area): RouteObject => {
-                const lazyPage = AREA_PAGES[area.path];
-                return lazyPage
-                  ? { path: area.path, lazy: lazyPage }
-                  : {
-                      path: area.path,
-                      element: (
-                        <PlaceholderPage title={area.label} description={area.description} />
-                      ),
-                    };
-              }),
+              {
+                path: '/configuracoes',
+                element: <SettingsLayout />,
+                children: [
+                  { index: true, element: <SettingsIndex /> },
+                  ...SETTINGS_PAGES.map(({ path, lazy }): RouteObject => ({ path, lazy })),
+                ],
+              },
+              ...APP_AREAS.filter((area) => area.path !== '/configuracoes').map(
+                (area): RouteObject => {
+                  const lazyPage = AREA_PAGES[area.path];
+                  return lazyPage
+                    ? { path: area.path, lazy: lazyPage }
+                    : {
+                        path: area.path,
+                        element: (
+                          <PlaceholderPage title={area.label} description={area.description} />
+                        ),
+                      };
+                },
+              ),
               {
                 path: '/biblioteca/adicionar',
                 lazy: page(
                   () => import('../features/library/AddGamePage'),
                   (module) => module.AddGamePage,
-                ),
-              },
-              {
-                path: '/configuracoes/importar',
-                lazy: page(
-                  () => import('../features/integrations/ImportPage'),
-                  (module) => module.ImportPage,
                 ),
               },
               {

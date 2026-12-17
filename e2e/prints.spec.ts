@@ -168,7 +168,7 @@ test('prints da Fase 4.5', async ({ page }, testInfo) => {
   });
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
 
-  await page.goto('/configuracoes');
+  await page.goto('/configuracoes/importar');
   const health = page.getByRole('list', { name: 'Conexões' });
   await expect(health.getByText('Funcionando')).toBeVisible();
   await settle(page);
@@ -300,12 +300,12 @@ test('prints da Fase 8 (Gamificação)', async ({ page, browser }, testInfo) => 
   await shot(page, project, '80-medalhas');
 
   // Escolhas do usuário: título, borda e vitrine (só o que o demo desbloqueou).
-  await page.goto('/perfil');
-  const region = page.getByRole('region', { name: 'Título, borda e vitrine' });
+  await page.goto('/configuracoes/perfil');
+  const region = page.getByRole('region', { name: 'Título, moldura, banner e vitrine' });
   await region.getByLabel('Título').selectOption({ label: 'Parceiro de Squad' });
   await expect(page.getByText('Título salvo.')).toBeVisible();
-  await region.getByLabel('Borda da foto').selectOption({ label: 'Moldura Bronze' });
-  await expect(page.getByText('Borda salva.')).toBeVisible();
+  await region.getByLabel('Moldura da foto').selectOption({ label: 'Moldura Bronze' });
+  await expect(page.getByText('Moldura salva.')).toBeVisible();
   for (const name of [/Squad Bronze/, /Zerador Bronze/, /Curador Prata/, /De novo! Bronze/]) {
     const box = region.getByRole('checkbox', { name });
     if (!(await box.isChecked())) {

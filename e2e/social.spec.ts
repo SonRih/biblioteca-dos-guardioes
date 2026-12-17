@@ -260,7 +260,7 @@ test('onboarding: etapa do feed explica que gerar atividade não é publicar', a
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   // Já confirmou: sem aviso no Início; a escolha fica em Configurações.
   await expect(page.getByRole('region', { name: 'Novo: o feed de atividades' })).toHaveCount(0);
-  await page.goto('/configuracoes');
+  await page.goto('/configuracoes/feed');
   await expect(
     page.getByRole('region', { name: 'Feed' }).getByRole('checkbox', { name: /Subidas de nível/ }),
   ).not.toBeChecked();

@@ -177,7 +177,7 @@ export function createDependencies(
       }),
     ),
     media: {
-      cropAvatar: (file) => cropSquare(file, AVATAR_SIZE_PX),
+      cropAvatar: (file, area) => cropSquare(file, AVATAR_SIZE_PX, area),
       prepareCapture: (file) =>
         prepareImage(file, {
           maxEdge: CAPTURE_MAX_EDGE,

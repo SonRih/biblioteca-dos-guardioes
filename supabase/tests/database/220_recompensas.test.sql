@@ -20,18 +20,18 @@ select public.save_completion('01920000-0000-7000-8000-00000000ae01', '01920000-
 
 select results_eq(
   $$ select r.key from public.user_rewards ur join public.rewards r on r.id = ur.reward_id order by r.sort_order $$,
-  $$ values ('TITLE_LEVEL_2'::text), ('BORDER_LEVEL_3'::text), ('TITLE_SQUAD_BRONZE'::text) $$,
+  $$ values ('TITLE_LEVEL_2'::text), ('BORDER_LEVEL_3'::text), ('TITLE_SQUAD_BRONZE'::text), ('BANNER_LEVEL_4'::text) $$,
   'nível 4 e Squad Bronze desbloqueiam as recompensas da regra (por nível e por tier)'
 );
 select is(
   (select count(*)::integer from public.user_rewards where unlocked_at is not null),
-  3,
+  4,
   'desbloqueio tem data (fonte para atividade futura)'
 );
 
 select is(
   (select count(*)::integer from jsonb_array_elements(public.my_rewards()) r where jsonb_typeof(r -> 'equipped') = 'boolean'),
-  22,
+  28,
   'equipped é sempre booleano, mesmo sem nada equipado'
 );
 
@@ -89,7 +89,7 @@ select throws_ok(
 );
 select is(
   jsonb_array_length(public.my_rewards()),
-  22,
+  28,
   'my_rewards: catálogo inteiro (recompensas de medalha inativa ficam de fora)'
 );
 select is(

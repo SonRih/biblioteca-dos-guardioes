@@ -42,6 +42,23 @@ const REWARDS = [
     unlockLevel: 10,
     unlockedAt: null,
   }),
+  reward({
+    id: 'r-banner-4',
+    key: 'BANNER_LEVEL_4',
+    type: 'PROFILE_BANNER',
+    name: 'Banner Grafite',
+    assetRef: 'banner-graphite',
+    unlockLevel: 4,
+  }),
+  reward({
+    id: 'r-banner-15',
+    key: 'BANNER_LEVEL_15',
+    type: 'PROFILE_BANNER',
+    name: 'Banner Biblioteca',
+    assetRef: 'banner-library',
+    unlockLevel: 15,
+    unlockedAt: null,
+  }),
 ];
 
 const SQUAD = achievement();
@@ -49,14 +66,17 @@ const SQUAD = achievement();
 function setup() {
   const { auth } = createFakeAuth(SESSION_A);
   const fake = createFakeProgress(undefined, [], [SQUAD], REWARDS);
-  const view = renderApp('/perfil', createFakeDependencies(auth, {}, { progress: fake.progress }));
+  const view = renderApp(
+    '/configuracoes/perfil',
+    createFakeDependencies(auth, {}, { progress: fake.progress }),
+  );
   return { ...view, fake, user: userEvent.setup() };
 }
 
-describe('Título, borda e vitrine (Fase 8C)', () => {
+describe('Título, moldura, banner e vitrine (Fase 8C)', () => {
   it('só oferece o desbloqueado e mostra o próximo; equipar passa pelo banco', async () => {
     const { fake, user } = setup();
-    const region = await screen.findByRole('region', { name: 'Título, borda e vitrine' });
+    const region = await screen.findByRole('region', { name: 'Título, moldura, banner e vitrine' });
     const title = await within(region).findByLabelText('Título');
     expect(
       within(title)
@@ -71,15 +91,40 @@ describe('Título, borda e vitrine (Fase 8C)', () => {
     });
     expect(await screen.findByText('Título salvo.')).toBeVisible();
 
-    await user.selectOptions(within(region).getByLabelText('Borda da foto'), 'r-border-3');
+    await user.selectOptions(within(region).getByLabelText('Moldura da foto'), 'r-border-3');
     await waitFor(() => {
       expect(fake.progress.equipReward).toHaveBeenCalledWith('AVATAR_BORDER', 'r-border-3');
     });
   });
 
+  it('banner: só oferece o desbloqueado, mostra o próximo e equipa pelo banco', async () => {
+    const { fake, user } = setup();
+    const region = await screen.findByRole('region', { name: 'Título, moldura, banner e vitrine' });
+    const banner = await within(region).findByLabelText('Banner do perfil');
+    expect(
+      within(banner)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Sem banner', 'Banner Grafite']);
+    expect(banner).toHaveAccessibleDescription('Próximo: Banner Biblioteca (nível 15).');
+
+    await user.selectOptions(banner, 'r-banner-4');
+    await waitFor(() => {
+      expect(fake.progress.equipReward).toHaveBeenCalledWith('PROFILE_BANNER', 'r-banner-4');
+    });
+  });
+
+  it('o banco recusa banner não desbloqueado (o cliente não escolhe por conta própria)', async () => {
+    const fake = createFakeProgress(undefined, [], [], REWARDS);
+    await expect(fake.progress.equipReward('PROFILE_BANNER', 'r-banner-15')).rejects.toThrow(
+      'recompensa não desbloqueada',
+    );
+    await expect(fake.progress.equipReward('TITLE', 'r-banner-4')).rejects.toThrow();
+  });
+
   it('vitrine: escolhe medalhas obtidas e salva na ordem', async () => {
     const { fake, user } = setup();
-    const region = await screen.findByRole('region', { name: 'Título, borda e vitrine' });
+    const region = await screen.findByRole('region', { name: 'Título, moldura, banner e vitrine' });
     await user.click(await within(region).findByRole('checkbox', { name: /Squad Bronze/ }));
     await user.click(within(region).getByRole('button', { name: 'Salvar vitrine' }));
     await waitFor(() => {
@@ -121,11 +166,11 @@ describe('Título, borda e vitrine (Fase 8C)', () => {
       },
     );
     renderApp(
-      '/perfil',
+      '/configuracoes/perfil',
       createFakeDependencies(auth, {}, { progress: fake.progress, publicProfile: profiles.port }),
     );
     const user = userEvent.setup();
-    const region = await screen.findByRole('region', { name: 'Título, borda e vitrine' });
+    const region = await screen.findByRole('region', { name: 'Título, moldura, banner e vitrine' });
     const silver = await within(region).findByRole('checkbox', { name: /Squad Prata/ });
     expect(silver).toBeChecked();
     expect(within(region).queryByRole('checkbox', { name: /Squad Bronze/ })).toBeNull();
@@ -192,6 +237,34 @@ describe('perfil público: vitrine (Fase 8C)', () => {
     expect(document.querySelector('[data-border="border-bronze"]')).not.toBeNull();
     const sections = screen.getByRole('list', { name: 'Outras seções' });
     expect(within(sections).queryByText('Medalhas')).toBeNull();
+  });
+
+  it('o banner equipado aparece no cabeçalho do perfil público', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({
+      session: { ana: { ...ANA, banner: 'banner-gold' } },
+    });
+    renderApp('/u/ana', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    await screen.findByRole('heading', { level: 1, name: 'Ana Guardiã' });
+    expect(document.querySelector('[data-banner="banner-gold"]')).not.toBeNull();
+  });
+
+  it('sem banner liberado (a RLS não devolveu): fundo padrão, sem arte', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({ session: { ana: ANA } });
+    renderApp('/u/ana', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    await screen.findByRole('heading', { level: 1, name: 'Ana Guardiã' });
+    expect(document.querySelector('[data-banner="default"]')).not.toBeNull();
+  });
+
+  it('banner desconhecido (arte que o app não tem) cai no fundo padrão', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles({
+      session: { ana: { ...ANA, banner: 'banner-de-outro-mundo' } },
+    });
+    renderApp('/u/ana', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    await screen.findByRole('heading', { level: 1, name: 'Ana Guardiã' });
+    expect(document.querySelector('[data-banner="default"]')).not.toBeNull();
   });
 
   it('vitrine salva com dois tiers da mesma medalha mostra só o maior', async () => {

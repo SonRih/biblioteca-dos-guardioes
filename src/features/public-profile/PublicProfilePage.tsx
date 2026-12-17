@@ -7,9 +7,9 @@ import type { ProfileViewer, PublicProfile } from '../../domain/profile/types';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { AvatarImage } from '../account/components/AvatarImage';
 import { useSessionState } from '../auth/session-context';
 import { useDependencies } from '../core/dependencies-context';
+import { ProfileHeader } from '../profile/ProfileHeader';
 import { FriendshipButton } from '../friends/FriendshipButton';
 import { SiteLayout } from '../landing/SiteLayout';
 import { PublicHallSection } from './PublicHallSection';
@@ -39,44 +39,43 @@ function ProfileCard({
   });
 
   return (
-    <Card className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-        <AvatarImage
-          displayName={profile.displayName}
-          url={avatar.data}
-          size="lg"
-          border={profile.border}
-        />
-        <div>
-          <h1 className="font-display text-3xl">{profile.displayName}</h1>
-          <p className="text-muted">@{profile.username}</p>
-          {profile.title && <p className="mt-1 text-sm text-accent">{profile.title}</p>}
-        </div>
-      </div>
-      {canBefriend && (
-        <FriendshipButton
-          userId={profile.id}
-          username={profile.username}
-          displayName={profile.displayName}
-        />
-      )}
-      {profile.bio.visible ? (
-        <section aria-label="Bio">
-          {profile.bio.text ? (
-            <p className="whitespace-pre-line">{profile.bio.text}</p>
-          ) : (
-            <p className="text-muted">Ainda sem bio.</p>
-          )}
-        </section>
-      ) : (
-        <p
-          role="note"
-          className="rounded-md border border-border bg-surface-raised px-4 py-3 text-muted"
-        >
-          Este perfil é privado.
-        </p>
-      )}
-    </Card>
+    <div className="flex flex-col gap-6">
+      <ProfileHeader
+        displayName={profile.displayName}
+        username={profile.username}
+        title={profile.title}
+        banner={profile.banner}
+        border={profile.border}
+        avatarUrl={avatar.data}
+        actions={
+          canBefriend ? (
+            <FriendshipButton
+              userId={profile.id}
+              username={profile.username}
+              displayName={profile.displayName}
+            />
+          ) : undefined
+        }
+      />
+      <Card className="flex flex-col gap-6">
+        {profile.bio.visible ? (
+          <section aria-label="Bio">
+            {profile.bio.text ? (
+              <p className="whitespace-pre-line">{profile.bio.text}</p>
+            ) : (
+              <p className="text-muted">Ainda sem bio.</p>
+            )}
+          </section>
+        ) : (
+          <p
+            role="note"
+            className="rounded-md border border-border bg-surface-raised px-4 py-3 text-muted"
+          >
+            Este perfil é privado.
+          </p>
+        )}
+      </Card>
+    </div>
   );
 }
 
@@ -154,6 +153,13 @@ export function PublicProfilePage() {
           <p className="text-sm text-muted">
             Este é o seu perfil, como você o vê.{' '}
             <Link to="/perfil" className="text-accent underline-offset-4 hover:underline">
+              Voltar ao meu perfil
+            </Link>{' '}
+            ·{' '}
+            <Link
+              to="/configuracoes/perfil"
+              className="text-accent underline-offset-4 hover:underline"
+            >
               Editar perfil
             </Link>
           </p>

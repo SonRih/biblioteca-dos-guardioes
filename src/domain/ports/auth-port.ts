@@ -36,6 +36,12 @@ export interface AuthPort {
    * (`reauthentication_needed`): peça o código e reenvie com `nonce`.
    */
   updatePassword(newPassword: string, nonce?: string): Promise<void>;
+  /**
+   * Troca a senha de quem já tem uma, provando a senha atual: o Auth confere a atual
+   * (login) e o servidor confere de novo, quando "Require current password when
+   * updating" está ligado. Senha atual errada → `invalid_credentials`.
+   */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
   /** Envia ao e-mail do usuário o código de reautenticação. */
   requestReauthentication(): Promise<void>;
 }
