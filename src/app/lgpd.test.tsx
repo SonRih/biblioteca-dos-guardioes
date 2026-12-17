@@ -10,7 +10,10 @@ import { renderApp } from './test-utils';
 function setup(options: { data?: ReturnType<typeof createFakeData>; providers?: string[] } = {}) {
   const { auth } = createFakeAuth({ ...SESSION_A, providers: options.providers ?? ['email'] });
   const fake = options.data ?? createFakeData();
-  const view = renderApp('/configuracoes', createFakeDependencies(auth, {}, { data: fake.data }));
+  const view = renderApp(
+    '/configuracoes/dados',
+    createFakeDependencies(auth, {}, { data: fake.data }),
+  );
   return { ...view, auth, fake };
 }
 

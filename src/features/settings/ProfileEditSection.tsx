@@ -1,0 +1,229 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+
+import type { CropArea } from '../../domain/account/avatar-crop';
+import {
+  changeAvatar,
+  updateProfile,
+  validateAvatarInput,
+} from '../../application/account/account-use-cases';
+import { profileEditSchema, type ProfileEditValues } from '../../domain/account/schemas';
+import { AVATAR_MIME_TYPES, type Account } from '../../domain/account/types';
+import { useZodForm } from '../../shared/forms';
+import { Button } from '../../shared/ui/Button';
+import { Field, TextField } from '../../shared/ui/Field';
+import { FormError } from '../../shared/ui/FormError';
+import { Textarea } from '../../shared/ui/Textarea';
+import { useToast } from '../../shared/ui/toast-context';
+import { accountKeys, useCurrentUserId } from '../account/account-queries';
+import { Avatar } from '../account/components/Avatar';
+import { UsernameField } from '../account/components/UsernameField';
+import { accountErrorMessage, usernameServerError } from '../account/messages';
+import { useDependencies } from '../core/dependencies-context';
+import { AvatarCropDialog } from '../profile/AvatarCropDialog';
+import { SettingsSection } from './SettingsSection';
+
+const BIO_MAX = 500;
+
+/** Foto: escolher → enquadrar na janela de recorte → só a imagem final sobe (Fase 13A). */
+export function AvatarSection({ account }: { account: Account }) {
+  const deps = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const input = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<File | null>(null);
+  const [invalid, setInvalid] = useState<unknown>(null);
+  const { profile } = account;
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
+
+  const upload = useMutation({
+    mutationFn: ({ file, area }: { file: File; area: CropArea }) =>
+      changeAvatar(deps.account, profile, file, (image) => deps.media.cropAvatar(image, area)),
+    onSuccess: async () => {
+      setChosen(null);
+      await refresh();
+      toast.show({ tone: 'success', title: 'Foto atualizada.' });
+    },
+    onError: () => {
+      setChosen(null);
+    },
+  });
+  const remove = useMutation({
+    mutationFn: () => deps.account.removeAvatar(profile.id, profile.avatarPath ?? ''),
+    onSuccess: async () => {
+      await refresh();
+      toast.show({ tone: 'success', title: 'Foto removida.' });
+    },
+  });
+  const error = invalid ?? upload.error ?? remove.error;
+
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <Avatar
+        displayName={profile.displayName}
+        path={profile.avatarPath}
+        size="lg"
+        border={profile.border}
+      />
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={upload.isPending && chosen === null}
+            onClick={() => input.current?.click()}
+          >
+            {profile.avatarPath ? 'Trocar foto' : 'Enviar foto'}
+          </Button>
+          {profile.avatarPath && (
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={remove.isPending}
+              onClick={() => {
+                remove.mutate();
+              }}
+            >
+              Remover foto
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-muted">
+          JPEG, PNG ou WebP. Depois de escolher, você enquadra a foto com zoom e arrastando.
+        </p>
+        <input
+          ref={input}
+          type="file"
+          accept={AVATAR_MIME_TYPES.join(',')}
+          className="sr-only"
+          aria-label="Escolher foto de perfil"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) {
+              return;
+            }
+            upload.reset();
+            remove.reset();
+            try {
+              // Mesmos tipos e limite de hoje: recusa antes de abrir a janela de recorte.
+              validateAvatarInput(file);
+              setInvalid(null);
+              setChosen(file);
+            } catch (failure) {
+              setInvalid(failure);
+            }
+          }}
+        />
+        <FormError message={error ? accountErrorMessage(error) : null} />
+      </div>
+      <AvatarCropDialog
+        file={chosen}
+        busy={upload.isPending}
+        onCancel={() => {
+          setChosen(null);
+        }}
+        onConfirm={(area) => {
+          if (chosen) {
+            upload.mutate({ file: chosen, area });
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+export function ProfileForm({ account }: { account: Account }) {
+  const deps = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const { profile } = account;
+  const form = useZodForm<ProfileEditValues>(profileEditSchema, {
+    username: profile.username,
+    displayName: profile.displayName,
+    bio: profile.bio ?? '',
+  });
+
+  const mutation = useMutation({
+    mutationFn: (values: ProfileEditValues) => updateProfile(deps.account, profile, values),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
+      toast.show({ tone: 'success', title: 'Perfil salvo.' });
+    },
+  });
+  const usernameError = form.errors.username ?? usernameServerError(mutation.error);
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (form.validate()) {
+          mutation.mutate(form.values);
+        }
+      }}
+    >
+      <FormError
+        message={
+          mutation.isError && !usernameServerError(mutation.error)
+            ? accountErrorMessage(mutation.error)
+            : null
+        }
+      />
+      <TextField
+        label="Nome de exibição"
+        name="displayName"
+        value={form.values.displayName}
+        error={form.errors.displayName}
+        onChange={(event) => {
+          form.setField('displayName', event.target.value);
+        }}
+      />
+      <UsernameField
+        value={form.values.username}
+        error={usernameError}
+        onChange={(value) => {
+          form.setField('username', value);
+        }}
+      />
+      <Field
+        label="Bio"
+        hint={`${String(form.values.bio.length)}/${String(BIO_MAX)} caracteres. Texto simples; quem vê depende da visibilidade do seu perfil.`}
+        error={form.errors.bio}
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            name="bio"
+            maxLength={BIO_MAX}
+            value={form.values.bio}
+            onChange={(event) => {
+              form.setField('bio', event.target.value);
+            }}
+          />
+        )}
+      </Field>
+      <Button type="submit" loading={mutation.isPending} className="self-end">
+        Salvar perfil
+      </Button>
+    </form>
+  );
+}
+
+/** Foto + dados do perfil, numa seção só (Configurações → Perfil). */
+export function ProfileEditSection({ account }: { account: Account }) {
+  return (
+    <>
+      <SettingsSection title="Foto e dados">
+        <div className="flex flex-col gap-6">
+          <AvatarSection account={account} />
+          <ProfileForm key={account.profile.username} account={account} />
+        </div>
+      </SettingsSection>
+    </>
+  );
+}

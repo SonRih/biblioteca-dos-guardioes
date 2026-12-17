@@ -51,6 +51,13 @@ export function createSupabasePublicProfileAdapter(
         throw new Error('profile_lookup_failed');
       }
 
+      // O banner segue a seção Medalhas (achievements_visibility): a RLS decide.
+      const banner = await client
+        .from('profile_banners')
+        .select('reward:rewards!inner(asset_ref)')
+        .eq('user_id', profile.data.id)
+        .maybeSingle();
+
       return {
         id: profile.data.id,
         username: profile.data.username,
@@ -58,6 +65,7 @@ export function createSupabasePublicProfileAdapter(
         avatarPath: profile.data.avatar_path,
         title: profile.data.title?.name ?? null,
         border: profile.data.border?.asset_ref ?? null,
+        banner: banner.error ? null : (banner.data?.reward.asset_ref ?? null),
         bio: bio.data ? { visible: true, text: bio.data.bio } : { visible: false },
       };
     },

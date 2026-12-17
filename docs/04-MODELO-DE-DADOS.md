@@ -85,7 +85,7 @@ Possuem `id`, `user_id`, `created_at`, `server_seq`, `origin`. O cliente não te
 | `data_request_type` | `EXPORT`, `DELETE_ACCOUNT` | 019 |
 | `data_request_status` | `PENDING`, `PROCESSING`, `DONE`, `FAILED` | 019 |
 | `achievement_tier` | `BRONZE`, `SILVER`, `GOLD` | 028 |
-| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE` | 028 |
+| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE`, `PROFILE_BANNER` | 028, 13A |
 | `friendship_status` | `PENDING`, `ACCEPTED`, `DECLINED`, `BLOCKED` | 035 |
 | `activity_type` | `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY`, `GAME_STARTED`, `GAME_ADDED`, `MOMENT`, `CAPTURE` | 035 |
 | `reaction_kind` | `LIKE` | 035 |
@@ -553,6 +553,8 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 
 `profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`.
+
+**Fase 13A — banner do perfil (ADR-054, emenda):** `profile_banners` (`user_id` PK → `profiles` **CASCADE**; `reward_id` → `rewards` **CASCADE**). Fica fora de `profiles` porque quem vê o banner é `achievements_visibility` (RLS `can_view`), não o cartão. Escrita só por `equip_reward('PROFILE_BANNER', id)`. Seis recompensas `PROFILE_BANNER` (`asset_ref` `banner-*`) desbloqueadas por nível.
 
 **Fase 8A — XP (ADR-050):**
 

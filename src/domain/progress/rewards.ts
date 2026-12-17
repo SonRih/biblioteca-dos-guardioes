@@ -4,7 +4,7 @@ import { ACHIEVEMENT_TIERS, type AchievementTier } from './achievements';
  * Recompensas (ADR-054): títulos e bordas próprios, desbloqueados por nível ou
  * por tier de medalha. Equipar e montar a vitrine só pelas RPCs do banco.
  */
-export type RewardType = 'TITLE' | 'AVATAR_BORDER';
+export type RewardType = 'TITLE' | 'AVATAR_BORDER' | 'PROFILE_BANNER';
 
 /** Bordas próprias (CSS na paleta do produto); `asset_ref` do banco. */
 export const AVATAR_BORDERS = [
@@ -19,6 +19,21 @@ export type AvatarBorder = (typeof AVATAR_BORDERS)[number];
 
 export function isAvatarBorder(value: string | null | undefined): value is AvatarBorder {
   return AVATAR_BORDERS.includes(value as AvatarBorder);
+}
+
+/** Banners do perfil (Fase 13A): arte própria em SVG/CSS na paleta do projeto; `asset_ref` do banco. */
+export const PROFILE_BANNERS = [
+  'banner-graphite',
+  'banner-ember',
+  'banner-library',
+  'banner-constellation',
+  'banner-gold',
+  'banner-aurora',
+] as const;
+export type ProfileBannerArt = (typeof PROFILE_BANNERS)[number];
+
+export function isProfileBanner(value: string | null | undefined): value is ProfileBannerArt {
+  return PROFILE_BANNERS.includes(value as ProfileBannerArt);
 }
 
 export interface Reward {

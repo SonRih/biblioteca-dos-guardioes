@@ -30,7 +30,7 @@ export function ConnectionIndicator() {
 
   return (
     <Link
-      to="/configuracoes#sincronizacao"
+      to="/configuracoes/sincronizacao"
       role="status"
       aria-live="polite"
       className={cn(

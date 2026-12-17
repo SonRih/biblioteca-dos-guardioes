@@ -4,7 +4,7 @@
 
 **Menu principal** (Fase 11A, doc 17 §0), nesta ordem: **Início**, **Biblioteca**, **Zerados**, **Estatísticas**, **Wishlist**.
 
-**Menu "Mais"** (nada foi removido): Coleções, Amigos (com o contador de pendências), Feed (com o contador de novidades), Perfil (medalhas e progresso) e Configurações. O contador total aparece no "Mais" e ao lado do avatar.
+**Menu "Mais"** (nada foi removido): Coleções, Amigos (com o contador de pendências), Feed (com o contador de novidades), Perfil (a página do seu perfil, com banner, nível, vitrine e Zerados recentes; editar fica em Configurações → Perfil) e Configurações. O contador total aparece no "Mais" e ao lado do avatar.
 
 Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 
@@ -80,7 +80,20 @@ Pré-visualização "ver como amigo / como público" disponível nas configuraç
 
 ## Configurações
 
-Perfil, privacidade, preferências de feed, saúde das conexões (integrações), lixeira (30 dias), exportar dados, excluir conta.
+**Em seções** (Fase 13A), cada uma com a própria rota `/configuracoes/<seção>`: lateral no desktop, lista que abre cada seção no celular.
+
+| Seção | Conteúdo |
+|---|---|
+| **Conta** (`conta`) | e-mail, trocar senha (pede a **senha atual**; conta só com Google vê "Criar uma senha", confirmada por código no e-mail), sair (com confirmação: este aparelho / todos os aparelhos) |
+| **Perfil** (`perfil`) | foto (com janela de recorte: zoom, arrastar, prévia redonda), nome, @, bio, título, moldura, banner e vitrine |
+| **Privacidade** (`privacidade`) | visibilidades e o painel "Seu perfil público" |
+| **Preferências** (`preferencias`) | fuso horário e lembrete de sessão |
+| **Feed** (`feed`) | tipos de atividade |
+| **Importar e conectar** (`importar`) | importação (Steam, Playnite, planilha) e saúde das conexões |
+| **Sincronização** (`sincronizacao`) | fila e conflitos deste aparelho |
+| **Dados** (`dados`) | lixeira (30 dias), exportar dados, excluir conta |
+
+O menu **Perfil** abre a **página do perfil como ela é vista** (o dono vê tudo, com selos "quem vê" por parte); "Editar perfil" leva a Configurações → Perfil e "Ver como os outros veem" ao perfil público.
 
 ## Direção visual
 

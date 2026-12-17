@@ -4,7 +4,7 @@ import { AvatarImage } from './AvatarImage';
 interface AvatarProps {
   displayName: string;
   path: string | null;
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'xl';
   border?: string | null | undefined;
 }
 

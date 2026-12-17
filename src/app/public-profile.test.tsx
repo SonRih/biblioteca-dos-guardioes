@@ -109,7 +109,14 @@ describe('perfil público', () => {
     renderApp('/u/alice', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
 
     expect(await screen.findByText(/Este é o seu perfil/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute('href', '/perfil');
+    expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
+      'href',
+      '/configuracoes/perfil',
+    );
+    expect(screen.getByRole('link', { name: 'Voltar ao meu perfil' })).toHaveAttribute(
+      'href',
+      '/perfil',
+    );
   });
 });
 
@@ -117,7 +124,10 @@ describe('painel "Seu perfil público"', () => {
   it('explica quem vê o quê e leva ao perfil público e à pré-visualização', async () => {
     const { auth } = createFakeAuth(SESSION_A);
     const account = createFakeAccount(makeAccount());
-    renderApp('/perfil', createFakeDependencies(auth, {}, { account: account.account }));
+    renderApp(
+      '/configuracoes/privacidade',
+      createFakeDependencies(auth, {}, { account: account.account }),
+    );
 
     expect(await screen.findByRole('heading', { name: 'Seu perfil público' })).toBeInTheDocument();
     expect(screen.getByText('nada (o perfil não aparece)')).toBeInTheDocument();

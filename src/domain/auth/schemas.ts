@@ -79,6 +79,23 @@ export const passwordUpdateSchema = z
     path: ['confirmPassword'],
   });
 
+/** Trocar a senha de quem já tem uma: pede a atual (Fase 13A). */
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Informe sua senha atual.'),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'As senhas não conferem.',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.password !== data.currentPassword, {
+    message: 'A nova senha precisa ser diferente da atual.',
+    path: ['password'],
+  });
+
+export type PasswordChangeValues = z.infer<typeof passwordChangeSchema>;
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type PasswordResetRequestValues = z.infer<typeof passwordResetRequestSchema>;

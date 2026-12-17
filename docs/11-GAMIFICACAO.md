@@ -60,10 +60,12 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 |---|---|
 | `TITLE` | título exibido no perfil |
 | `AVATAR_BORDER` | borda/moldura da foto de perfil |
+| `PROFILE_BANNER` | banner de fundo do cabeçalho do perfil (Fase 13A): seis artes próprias em SVG/CSS, desbloqueadas por nível (4, 8, 15, 25, 40 e 60) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível ou por tier de medalha.
-- Equipar (título, borda, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
+- Equipar (título, moldura, banner, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
+- O **banner** equipado mora em `profile_banners` e é visível conforme `achievements_visibility` (como a vitrine), e não pelo cartão do perfil.
 - Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.
 
 ## Fora de escopo (até nova ADR)

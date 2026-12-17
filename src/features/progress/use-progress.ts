@@ -96,6 +96,12 @@ export function useMyShowcase() {
 }
 
 /** Equipar e vitrine: o banco valida; depois, cartão e progresso são lidos de novo. */
+const EQUIP_TOASTS: Record<RewardType, string> = {
+  TITLE: 'Título salvo.',
+  AVATAR_BORDER: 'Moldura salva.',
+  PROFILE_BANNER: 'Banner salvo.',
+};
+
 export function useEquipReward() {
   const { progress } = useDependencies();
   const userId = useCurrentUserId();
@@ -105,7 +111,7 @@ export function useEquipReward() {
     mutationFn: (variables: { type: RewardType; rewardId: string | null }) =>
       progress.equipReward(variables.type, variables.rewardId),
     onSuccess: (_result, { type }) => {
-      toast.show({ tone: 'success', title: type === 'TITLE' ? 'Título salvo.' : 'Borda salva.' });
+      toast.show({ tone: 'success', title: EQUIP_TOASTS[type] });
     },
     onError: () => {
       toast.show({ tone: 'error', title: 'Não foi possível salvar.', description: 'Nada mudou.' });

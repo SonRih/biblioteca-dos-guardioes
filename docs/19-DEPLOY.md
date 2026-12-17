@@ -46,6 +46,8 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
    ```
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` já vêm do próprio Supabase.
 
+   > **Atenção — nunca use `--env-file` em `secrets set`, e confira o `supabase/.env` local.** Sempre informe `NOME=valor` explicitamente, como acima. O CLI também lê o `supabase/.env` **local** (valores de desenvolvimento e do CI) e, no staging, isso já sobrescreveu `APP_ORIGINS` e `PURGE_TRASH_SECRET` com valores locais. Depois de qualquer `secrets set`, rode `supabase secrets list` e confirme que `APP_ORIGINS` e `PURGE_TRASH_SECRET` continuam os do ambiente (o `PURGE_TRASH_SECRET` precisa ser igual ao `purge_trash_secret` do Vault).
+
    **IGDB (Fase 4.5, ADR-041):** com o app da Twitch do ambiente (dev.twitch.tv/console),
    ```bash
    supabase secrets set IGDB_CLIENT_ID=<client id> IGDB_CLIENT_SECRET=<client secret>
@@ -62,6 +64,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
    - **Site URL:** a URL do app no ambiente.
    - **Redirect URLs:** só as do ambiente, por exemplo `https://<domínio>/**` (e, em staging, `https://<projeto>-*.vercel.app/**` se usar previews). Nunca `localhost` em produção.
    - Senha com mínimo de 8 e "letters + digits"; confirmação de e-mail **ligada**; troca de senha segura **ligada** (como no `config.toml`, doc 05).
+   - **Authentication → Providers → Email → "Require current password when updating": LIGAR** (Fase 13A). O app já pede a senha atual e a confere no login, mas essa opção faz o servidor exigir `current_password` também na atualização; é a barreira que não depende do frontend.
    - **Templates de e-mail:** copiar `supabase/templates/confirmation.html` e `recovery.html`, com os assuntos do `config.toml`.
    - **SMTP:** host, porta, usuário e senha do provedor; remetente do domínio do app (SPF/DKIM configurados). Revisar o rate limit de e-mails depois de ligar o SMTP.
    - **Google:** Authentication → Providers → Google com o Client ID/Secret rotacionados. No Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback` e tela de consentimento com o nome "Biblioteca dos Guardiões".

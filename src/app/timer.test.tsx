@@ -381,7 +381,7 @@ describe('sessão com pausa (Fase 11B)', () => {
 
 describe('lembrete configurável (Fase 11B)', () => {
   it('Configurações: escolher o limite grava neste aparelho', async () => {
-    const { user } = setup('/configuracoes');
+    const { user } = setup('/configuracoes/preferencias');
     const select = await screen.findByRole('combobox', { name: 'Perguntar depois de' });
     expect(select).toHaveValue('3');
     await user.selectOptions(select, '6');

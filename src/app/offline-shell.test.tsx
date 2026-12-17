@@ -76,6 +76,9 @@ describe('sair com a fila offline (Fase 10)', () => {
     const { fake, auth } = setup();
     await screen.findByRole('heading', { level: 1, name: 'Início' });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sair' }));
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Sair deste aparelho' }));
     await waitFor(() => {
       expect(auth.signOut).toHaveBeenCalled();
     });
@@ -88,6 +91,7 @@ describe('sair com a fila offline (Fase 10)', () => {
     const user = userEvent.setup();
     await screen.findByRole('heading', { level: 1, name: 'Início' });
     await user.click(screen.getByRole('button', { name: 'Sair' }));
+    await user.click(await screen.findByRole('button', { name: 'Sair deste aparelho' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Há alterações não enviadas' });
     expect(dialog).toHaveTextContent('3 alterações ainda não foram enviadas');
@@ -98,6 +102,8 @@ describe('sair com a fila offline (Fase 10)', () => {
     expect(fake.sync.clearLocalData).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Sair' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Sair deste aparelho' }));
     await user.click(await screen.findByRole('button', { name: 'Sair e descartar' }));
     await waitFor(() => {
       expect(auth.signOut).toHaveBeenCalled();
@@ -115,6 +121,7 @@ describe('sair com a fila offline (Fase 10)', () => {
     const user = userEvent.setup();
     await screen.findByRole('heading', { level: 1, name: 'Início' });
     await user.click(screen.getByRole('button', { name: 'Sair' }));
+    await user.click(await screen.findByRole('button', { name: 'Sair deste aparelho' }));
     await user.click(await screen.findByRole('button', { name: 'Enviar agora' }));
     await waitFor(() => {
       expect(auth.signOut).toHaveBeenCalled();
@@ -128,6 +135,7 @@ describe('sair com a fila offline (Fase 10)', () => {
     const user = userEvent.setup();
     await screen.findByRole('heading', { level: 1, name: 'Início' });
     await user.click(screen.getByRole('button', { name: 'Sair' }));
+    await user.click(await screen.findByRole('button', { name: 'Sair deste aparelho' }));
     const dialog = await screen.findByRole('dialog', { name: 'Há alterações não enviadas' });
     expect(dialog).toHaveTextContent('1 alteração ainda não foi enviada');
     expect(screen.queryByRole('button', { name: 'Enviar agora' })).toBeNull();

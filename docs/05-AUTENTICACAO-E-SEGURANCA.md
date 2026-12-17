@@ -16,7 +16,8 @@
 |---|---|---|
 | Senha | mínimo 8, `letters_digits`; o formulário também limita a 72 (bcrypt) | complexidade razoável sem fricção excessiva |
 | Confirmação de e-mail | ligada | conta só entra depois de provar o e-mail |
-| Troca de senha | `secure_password_change = true` | exige login recente (ou reautenticação) |
+| Troca de senha | `secure_password_change = true`; o app exige a **senha atual** (confere pelo login e envia `current_password`); no painel do Supabase, ligar **Authentication → Email → "Require current password when updating"** | a senha atual é conferida no servidor, não só no formulário; conta só com Google cria a senha com código por e-mail (reautenticação) |
+| Sair | confirmação com "este aparelho" ou "todos os aparelhos" (`signOut` escopo `local`/`global`) | encerrar o acesso em todos os lugares é uma escolha explícita |
 | Reenvio de e-mail | `max_frequency = 60s` | limita spam de confirmação/recuperação |
 | Rate limits | padrões do Supabase (`sign_in_sign_ups` 30/5 min por IP, `token_refresh` 150/5 min, `token_verifications` 30/5 min; `email_sent` vale com SMTP próprio) | revisados e mantidos; staging/produção ajustam com SMTP real |
 | Redirect URLs | só `http://127.0.0.1:3000/**` e `http://localhost:3000/**` no local; cada ambiente tem a sua allowlist | destino fora da lista cai no `site_url` (sem redirect aberto) |

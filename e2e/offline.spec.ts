@@ -301,6 +301,7 @@ test('offline: sair com pendências avisa e outro usuário no mesmo navegador n�
 
   await test.step('sair avisa das alterações não enviadas', async () => {
     await submit(page.getByRole('button', { name: 'Sair', exact: true }).first());
+    await submit(page.getByRole('button', { name: 'Sair deste aparelho' }));
     const dialog = page.getByRole('dialog', { name: 'Há alterações não enviadas' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('1 alteração ainda não foi enviada');

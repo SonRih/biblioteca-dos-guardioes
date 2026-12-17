@@ -183,7 +183,7 @@ describe('Configurações → Saúde das conexões', () => {
     ['unstable' as const, 'Instável'],
   ])('IGDB %s → "%s", sem detalhes técnicos', async (status, label) => {
     const health: ConnectionHealth[] = [{ source: 'IGDB', status }];
-    setup({ catalog: createFakeCatalog([], { health }), path: '/configuracoes' });
+    setup({ catalog: createFakeCatalog([], { health }), path: '/configuracoes/importar' });
     const list = await screen.findByRole('list', { name: 'Conexões' });
     expect(within(list).getByText(label)).toBeInTheDocument();
     expect(within(list).getByText('IGDB (catálogo de jogos)')).toBeInTheDocument();
@@ -192,10 +192,10 @@ describe('Configurações → Saúde das conexões', () => {
   it('erro ao consultar não afeta o resto das configurações', async () => {
     const catalog = createFakeCatalog();
     catalog.catalog.connectionsHealth.mockRejectedValue(new Error('falhou'));
-    setup({ catalog, path: '/configuracoes' });
+    setup({ catalog, path: '/configuracoes/importar' });
     expect(
       await screen.findByText(/Não foi possível ver o estado das conexões agora/),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Seus dados' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Importar e conectar' })).toBeInTheDocument();
   });
 });
