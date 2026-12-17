@@ -210,6 +210,15 @@ Trazer do IGDB, em lote e a pedido do dono, os jogos sem par da importação (ap
 
 **Concluída em 2026-12-16:** 12.1A procurar no IGDB os jogos sem par, em lote e a pedido do dono ([#75](https://github.com/SonRih/biblioteca-dos-guardioes/pull/75), ADR-065); 12.1B textos de integrações atualizados ([#76](https://github.com/SonRih/biblioteca-dos-guardioes/pull/76)). Migration `20261109090000`; Edge Function nova `import-link`; sem variáveis novas. Relatório: `docs/relatorios/FASE-12.1.md`.
 
+## Backlog do dono (próximas sprints)
+
+Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
+
+- **Perfil — recorte da foto:** ao trocar a foto, abrir uma janela de recorte (como no WhatsApp) com zoom, arrastar para enquadrar e prévia redonda, em vez do recorte automático a partir do centro. O recorte acontece no navegador e só a imagem final é enviada (mesmos limites de tipo e tamanho).
+- **Perfil — cabeçalho único com banner:** juntar identidade (foto maior, nome, @, título) e progresso (nível, XP, quanto falta) num só bloco, com um **banner de fundo** desbloqueado por nível, como as molduras (nova categoria de recompensa, arte própria). Some o bloco preto vazio.
+- **Telas largas:** colunas laterais na Biblioteca, nas Estatísticas e no Início para monitores ultrawide/QHD.
+- **CI:** a Steam simulada às vezes falha com "porta em uso" (54398) no job de integração; usar porta livre ou esperar a anterior liberar.
+
 ## Fase 13 — Valor da biblioteca
 
 Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
