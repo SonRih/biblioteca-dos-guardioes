@@ -113,6 +113,12 @@ Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o
 - **Sincronização diária automática:** fica para depois (a leitura é a pedido do dono, "Sincronizar agora"; o termo da Steam exige que os dados sejam lidos "a pedido do usuário").
 - **Termos da Steam Web API** (lidos em 2026-12-16; a página diz "última atualização julho de 2010", confirmar no formulário da chave): limite de 100 000 chamadas por dia para a chave; a chave é pessoal, confidencial e não pode ser compartilhada nem ir ao cliente; os dados são para uso pessoal do usuário final, lidos a pedido dele; é preciso informar o usuário sobre o que se guarda (política de privacidade atualizada) e tratar os dados conforme ela; não sugerir afiliação com a Valve (a tela diz que não há); sem exigência de atribuição visual no texto dos termos, e o documento de "Network Branding Requirements" que ele cita não estava na página. Descadastrar: "Desconectar" apaga as credenciais (a Steam não tem credencial) e, marcando a opção, os jogos ainda não importados.
 
+### Importação guiada (Fase 13E)
+
+- **Assistente de 5 passos** na tela Importar: escolher a fonte → conectar/enviar → procurando → revisar só o que precisa → pronto. Sem fontes, mostra cartões (Steam, Playnite, planilha, "jogos de fora"); com fontes, o modo detalhado continua disponível ("Mostrar todas as opções de uma vez").
+- **Onboarding, passo 4:** Steam em um clique (conectar, procurar no IGDB, "Entrar todos como 'Na fila'?"). Aceita antes as sugestões de alta confiança (título idêntico e ano igual); o resto continua na revisão. É o mesmo caminho da tela Importar: a Steam só sugere, nada vira concluído e nada gera XP.
+- **Página `/ajuda/importar`** ("Como importar sua biblioteca") com capturas do próprio app (`public/ajuda/`, geradas por `E2E_AJUDA=1 pnpm exec playwright test ajuda-capturas --project=desktop`), ligada ao onboarding, à tela Importar e à ajuda; "?" contextual (`HelpTip`) nos pontos de dúvida.
+
 ## Futuras fontes
 
 | Fonte | Pode fornecer |

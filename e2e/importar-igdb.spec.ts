@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 
 import { uniqueIgdbFixture } from './igdb-fixture';
-import { localSupabase, readyUser, signIn } from './helpers';
+import { localSupabase, openImportSource, readyUser, signIn } from './helpers';
 
 /**
  * Importação que liga de verdade (Fase 12.1, ADR-065): arquivo fictício do Playnite → "Procurar no
@@ -20,6 +20,7 @@ test('Playnite → Procurar no IGDB → ligados com capa → importar → Biblio
 
   await test.step('enviar o arquivo: tudo cai em "sem par" (o catálogo ainda não tem os jogos)', async () => {
     await page.goto('/configuracoes/importar');
+    await openImportSource(page, /^Playnite/);
     await page.getByLabel('Arquivo do Playnite').setInputFiles(fixture.file);
     await page.getByRole('button', { name: 'Enviar 30 jogos para revisão' }).click();
     await expect(summary).toContainText(

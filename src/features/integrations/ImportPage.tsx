@@ -33,7 +33,7 @@ import {
   ManualGamesPanel,
   SideBySide,
 } from './IgdbLink';
-import { ImportSources } from './ImportSources';
+import { ImportWizard } from './ImportWizard';
 
 const FILTERS: { value: ReviewFilter; label: string; hint: string }[] = [
   { value: 'linked', label: 'Já ligados', hint: 'Reconhecidos com certeza pelo catálogo.' },
@@ -429,7 +429,7 @@ export function ImportPage() {
         Traga seus jogos de outras lojas sem digitar tudo. As fontes só sugerem: você escolhe o que
         entra e com qual status. Importar nunca dá XP nem marca nada como concluído.
       </p>
-      <ImportSources />
+      <ImportWizard />
       {accounts.isPending && <Skeleton className="h-32" />}
       {accounts.isError && <FormError message={importErrorMessage(accounts.error)} />}
       {accounts.data?.map((account) => (

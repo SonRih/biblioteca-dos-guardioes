@@ -63,7 +63,10 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
     await capture(page, testInfo, '05-onboarding-visibilidade');
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByRole('heading', { name: 'Seu feed' })).toBeVisible();
-    await page.getByRole('button', { name: 'Confirmar e entrar' }).click();
+    await page.getByRole('button', { name: 'Confirmar e continuar' }).click();
+    await expect(page.getByRole('heading', { name: 'Traga sua biblioteca' })).toBeVisible();
+    await capture(page, testInfo, '05b-onboarding-biblioteca');
+    await page.getByRole('button', { name: 'Pular por agora' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   });
 

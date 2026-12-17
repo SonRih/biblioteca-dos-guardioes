@@ -4,6 +4,7 @@ import { STEAM_ERROR_MESSAGES, type SteamErrorCode } from '../../domain/integrat
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
+import { HelpTip } from '../../shared/ui/HelpTip';
 import { Input } from '../../shared/ui/Input';
 import { useConnectionsHealth } from '../library/catalog-queries';
 import { useDependencies } from '../core/dependencies-context';
@@ -75,7 +76,14 @@ export function SteamConnect() {
 
   return (
     <Card className="flex flex-col gap-4">
-      <h2 className="font-display text-xl">Steam</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="font-display text-xl">Steam</h2>
+        <HelpTip label="perfil público da Steam">
+          Na Steam: Perfil → Editar perfil → Configurações de privacidade → “Detalhes de jogos” =
+          Público. Sem isso a Steam não deixa ninguém (nem este app) ver a lista. Depois de
+          importar, pode voltar a privado.
+        </HelpTip>
+      </div>
       <p className="text-sm text-muted">
         Leia a sua biblioteca e o tempo de jogo direto da Steam, sem digitar nada. Você não informa
         a senha da Steam: só o seu perfil. Para isso, os <strong>detalhes de jogos</strong> do

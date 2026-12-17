@@ -6,9 +6,13 @@ import { AccountFailure } from '../domain/account/types';
 import { createFakeAccount, makeAccount } from '../features/testing/fake-account';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeFeed } from '../features/testing/fake-feed';
+import { createFakeIntegrations, reviewEntry } from '../features/testing/fake-integrations';
 import { renderApp } from './test-utils';
 
-function setup(onboarded = false) {
+function setup(
+  onboarded = false,
+  integrationsOptions: Parameters<typeof createFakeIntegrations>[0] = {},
+) {
   const { auth } = createFakeAuth(SESSION_A);
   const base = makeAccount({ onboarded });
   const fake = createFakeAccount({
@@ -19,11 +23,16 @@ function setup(onboarded = false) {
     Promise.resolve(username === 'admin' ? 'reserved' : 'available'),
   );
   const feed = createFakeFeed({ confirmed: false });
+  const integrations = createFakeIntegrations(integrationsOptions);
   const view = renderApp(
     '/',
-    createFakeDependencies(auth, {}, { account: fake.account, feed: feed.feed }),
+    createFakeDependencies(
+      auth,
+      {},
+      { account: fake.account, feed: feed.feed, integrations: integrations.integrations },
+    ),
   );
-  return { ...view, fake, feed: feed.feed };
+  return { ...view, fake, feed: feed.feed, integrations };
 }
 
 function group(name: string) {
@@ -80,8 +89,13 @@ describe('onboarding', () => {
     expect(await screen.findByRole('heading', { name: 'Seu feed' })).toBeInTheDocument();
     expect(fake.account.completeOnboarding).not.toHaveBeenCalled();
     await user.click(screen.getByRole('checkbox', { name: /Momentos/ }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar e entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar e continuar' }));
 
+    // Passo 4 (opcional): trazer a biblioteca. Aqui, pular.
+    expect(
+      await screen.findByRole('heading', { name: 'Traga sua biblioteca' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pular por agora' }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/');
     });
@@ -127,7 +141,7 @@ describe('onboarding', () => {
     await user.type(screen.getByLabelText('Nome de exibição'), 'Alice');
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     await user.click(await screen.findByRole('button', { name: 'Continuar' }));
-    await user.click(await screen.findByRole('button', { name: 'Confirmar e entrar' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar e continuar' }));
 
     expect(await screen.findByText('Esse nome de usuário já está em uso.')).toBeInTheDocument();
     expect(screen.getByLabelText('Nome de usuário')).toHaveAttribute('aria-invalid', 'true');
@@ -140,5 +154,62 @@ describe('onboarding', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/');
     });
+  });
+
+  it('passo "Traga sua biblioteca": Steam em um clique entra todos como "Na fila"', async () => {
+    const { router, integrations } = setup(false, {
+      entries: [
+        reviewEntry({ id: 'e1', title: 'Hades', store: 'steam' }),
+        reviewEntry({ id: 'e2', title: 'Celeste', store: 'steam' }),
+      ],
+    });
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Nome de usuário'), 'alice');
+    await user.type(screen.getByLabelText('Nome de exibição'), 'Alice');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar e continuar' }));
+
+    await screen.findByRole('heading', { name: 'Traga sua biblioteca' });
+    expect(screen.getByRole('link', { name: /Como importar sua biblioteca/ })).toHaveAttribute(
+      'href',
+      '/ajuda/importar',
+    );
+    await user.type(
+      screen.getByLabelText(/Link do seu perfil da Steam/),
+      'https://steamcommunity.com/id/guardiao-fake',
+    );
+    await user.click(screen.getByRole('button', { name: 'Ler minha Steam' }));
+    expect(await screen.findByText(/Encontramos/)).toHaveTextContent('2 jogos');
+    expect(integrations.integrations.accept).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /Entrar todos como/ }));
+    expect(await screen.findByRole('status')).toHaveTextContent('2 jogos');
+    expect(integrations.integrations.accept).toHaveBeenCalledWith('acc-steam', null, 'BACKLOG');
+
+    await user.click(screen.getByRole('button', { name: 'Ir para a minha biblioteca' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+  });
+
+  it('passo "Traga sua biblioteca": perfil privado explica e deixa pular', async () => {
+    const { integrations } = setup(false, {
+      steamOutcome: { status: 'error', code: 'profile_private' },
+    });
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Nome de usuário'), 'alice');
+    await user.type(screen.getByLabelText('Nome de exibição'), 'Alice');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar e continuar' }));
+
+    await user.type(await screen.findByLabelText(/Link do seu perfil da Steam/), 'guardiao-fake');
+    await user.click(screen.getByRole('button', { name: 'Ler minha Steam' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Detalhes de jogos');
+    expect(integrations.integrations.accept).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Pular por agora' })).toBeInTheDocument();
   });
 });

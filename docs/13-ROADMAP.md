@@ -214,6 +214,8 @@ Trazer do IGDB, em lote e a pedido do dono, os jogos sem par da importação (ap
 
 Retorno do dono após usar as integrações (doc 17 §0.1): Configurações em seções, Perfil de verdade com cabeçalho e banner por nível, recorte da foto, senha atual para trocar a senha, sair com confirmação, plataformas por console e personalizadas, XP por marcos da biblioteca, tempo das lojas nas estatísticas sem inventar horas por ano, rankings clicáveis, importação guiada para iniciantes e varredura de UX. Prompt: `docs/PROMPT-FASE-13.md`.
 
+Andamento: 13A Configurações e Perfil ([#81](https://github.com/SonRih/biblioteca-dos-guardioes/pull/81)); 13B plataformas por console ([#83](https://github.com/SonRih/biblioteca-dos-guardioes/pull/83), ADR-067); 13C XP por marcos da biblioteca ([#84](https://github.com/SonRih/biblioteca-dos-guardioes/pull/84), ADR-066); 13D tempo das lojas nas estatísticas e na página do jogo ([#85](https://github.com/SonRih/biblioteca-dos-guardioes/pull/85)); 13E importação guiada (assistente de 5 passos, passo de onboarding, página "Como importar sua biblioteca", "?" contextual).
+
 ## Backlog do dono (próximas sprints)
 
 Pedidos registrados em 16/12/2026, para entrar numa sprint futura:

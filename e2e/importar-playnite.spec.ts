@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
-import { localSupabase, readyUser, signIn } from './helpers';
+import { localSupabase, openImportSource, readyUser, signIn } from './helpers';
 
 const FIXTURE = 'src/features/testing/fixtures/playnite-ficticio.json';
 const MALFORMED = 'src/features/testing/fixtures/playnite-malformado.json';
@@ -40,6 +40,7 @@ test('Playnite: arquivo fictício, revisão, aceite e lojas na Biblioteca', asyn
 
   await test.step('arquivo com linhas inválidas mostra o que foi ignorado', async () => {
     await page.goto('/configuracoes/importar');
+    await openImportSource(page, /^Playnite/);
     await page.getByLabel('Arquivo do Playnite').setInputFiles(MALFORMED);
     await expect(page.getByText(/3 jogos prontos para enviar, 6 linhas ignoradas/)).toBeVisible();
     await expect(page.getByLabel('Linhas ignoradas')).toContainText('Linha 4');

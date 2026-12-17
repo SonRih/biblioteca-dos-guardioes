@@ -1,28 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
 
-import { localSupabase, readyUser, signIn } from './helpers';
-
-const IGDB_HADES = '777001';
-
-/** Jogo de catálogo com a referência do IGDB que a Steam simulada mapeia para o appid 1000001. */
-async function seedCatalogGame(): Promise<void> {
-  const { url, serviceKey } = localSupabase();
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
-  const existing = await admin
-    .from('game_external_refs')
-    .select('id')
-    .eq('source', 'IGDB')
-    .eq('external_id', IGDB_HADES)
-    .maybeSingle();
-  if (existing.data) return;
-  const game = await admin.from('games').insert({ title: 'Hades Simulado' }).select('id').single();
-  if (game.error) throw new Error('falha ao criar o jogo do catálogo');
-  const ref = await admin
-    .from('game_external_refs')
-    .insert({ game_id: game.data.id, source: 'IGDB', external_id: IGDB_HADES });
-  if (ref.error) throw new Error('falha ao criar a referência do IGDB');
-}
+import { openImportSource, readyUser, seedSteamCatalogGame, signIn } from './helpers';
 
 /**
  * Steam simulada (Fase 12E, ADR-064): conectar → ler → revisar → importar → tempo da Steam no jogo.
@@ -31,13 +9,15 @@ async function seedCatalogGame(): Promise<void> {
 test('Steam: conectar, sincronizar, importar e ver o tempo da Steam no jogo', async ({
   page,
 }, testInfo) => {
-  await seedCatalogGame();
+  await seedSteamCatalogGame();
   const user = await readyUser(testInfo.project.name === 'mobile' ? 'stem' : 'sted');
   await signIn(page, user);
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
 
   await test.step('perfil que não existe: erro claro', async () => {
     await page.goto('/configuracoes/importar');
+    // Assistente (13E): sem fontes, primeiro escolhe-se a Steam.
+    await openImportSource(page, /^Steam/);
     await page.getByLabel(/SteamID64, link do perfil/).fill('ninguem-aqui');
     await page.getByRole('button', { name: 'Conectar e ler a biblioteca' }).click();
     await expect(page.getByRole('alert')).toContainText('Não encontrei esse perfil');
