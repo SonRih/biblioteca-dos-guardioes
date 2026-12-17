@@ -31,6 +31,8 @@ export interface StagedSteamEntry {
   ref_id: string;
   playtime_seconds: string;
   last_played_at: string | null;
+  /** Sugestão do tipo (demo, programa…) pelo título; o dono confirma na revisão. */
+  app_type?: 'DEMO' | 'PROGRAM' | 'SOUNDTRACK';
 }
 
 export interface SteamSyncDeps {
@@ -46,6 +48,8 @@ export interface SteamSyncDeps {
   stageRecent?(accountId: string, items: { id: string; seconds: number }[]): Promise<void>;
   /** Liga appids a jogos do catálogo por referência externa exata (via IGDB `external_games`). */
   linkCatalog(appids: string[]): Promise<void>;
+  /** Nível e idade da conta (só leitura). */
+  saveProfile?(accountId: string, level: number | null, createdAt: string | null): Promise<void>;
   recordHealth(ok: boolean, code?: string): Promise<void>;
 }
 
@@ -54,6 +58,20 @@ export const STAGE_BATCH = 500;
 /** Tempo das últimas 2 semanas por appid, para `import_set_recent_playtime`. */
 export function toRecentItems(games: OwnedGame[]): { id: string; seconds: number }[] {
   return games.map((game) => ({ id: String(game.appid), seconds: game.playtime2WeeksSeconds }));
+}
+
+/** O título sugere demo, programa ou trilha? Só sugestão: nada muda sem o dono (ADR-069). */
+export function appTypeHint(title: string): StagedSteamEntry['app_type'] {
+  if (/\b(demo|playtest)\b/i.test(title)) {
+    return 'DEMO';
+  }
+  if (/\b(soundtrack|ost)\b/i.test(title)) {
+    return 'SOUNDTRACK';
+  }
+  if (/\b(dedicated server|sdk|benchmark)\b/i.test(title)) {
+    return 'PROGRAM';
+  }
+  return undefined;
 }
 
 export function toEntries(games: OwnedGame[]): StagedSteamEntry[] {
@@ -65,6 +83,7 @@ export function toEntries(games: OwnedGame[]): StagedSteamEntry[] {
     ref_id: String(game.appid),
     playtime_seconds: String(game.playtimeSeconds),
     last_played_at: game.lastPlayedAt,
+    ...(appTypeHint(game.name) ? { app_type: appTypeHint(game.name) } : {}),
   }));
 }
 
@@ -147,6 +166,17 @@ async function readLibrary(
     summary = await deps.stage(accountId, entries.slice(start, start + STAGE_BATCH));
     if (deps.stageRecent) {
       await deps.stageRecent(accountId, toRecentItems(games.slice(start, start + STAGE_BATCH)));
+    }
+  }
+  // Nível e idade da conta: complemento, nunca bloqueia a leitura.
+  if (deps.saveProfile) {
+    try {
+      const info = await steam.playerInfo(steamId);
+      if (info.level !== null || info.createdAt !== null) {
+        await deps.saveProfile(accountId, info.level, info.createdAt);
+      }
+    } catch {
+      // Fonte instável ou perfil fechado: o painel só não mostra o nível.
     }
   }
   return { accountId, games: entries.length, summary };

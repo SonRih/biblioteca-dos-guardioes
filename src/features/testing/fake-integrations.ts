@@ -28,6 +28,7 @@ export function reviewEntry(overrides: Partial<ReviewEntry> = {}): ReviewEntry {
     state: 'PENDING',
     igdb: null,
     igdbChecked: false,
+    appType: null,
     highConfidence: false,
     game: {
       id: 'g1',
@@ -53,6 +54,8 @@ export function integrationAccount(
     lastSyncAt: null,
     lastErrorCode: null,
     syncOnOpen: false,
+    steamLevel: null,
+    steamAccountCreatedAt: null,
     ...overrides,
   };
 }

@@ -10,7 +10,7 @@ import { useConnectionsHealth } from '../library/catalog-queries';
 import { useDependencies } from '../core/dependencies-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIntegrationAccounts, useIntegrationActions } from './integration-queries';
-import { lookupNewSteamGames } from './steam-follow-up';
+import { accountAge, lookupNewSteamGames } from './steam-follow-up';
 
 /**
  * Conexão com a Steam (Fase 12E, ADR-064): sem senha, só o perfil público; a chave da Steam
@@ -27,6 +27,7 @@ export function SteamConnect() {
   const [failure, setFailure] = useState<SteamErrorCode | 'network' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [erase, setErase] = useState(false);
+  const [now] = useState(() => Date.now());
 
   const account = accounts.data?.find(
     (item) => item.source === 'STEAM' && item.status !== 'DISCONNECTED',
@@ -104,6 +105,14 @@ export function SteamConnect() {
               : ' · ainda sem leitura'}
             .
           </p>
+          {account.steamLevel !== null && (
+            <p className="text-sm text-muted">
+              Steam · nível {account.steamLevel}
+              {account.steamAccountCreatedAt
+                ? ` · conta com ${accountAge(account.steamAccountCreatedAt, now)}`
+                : ''}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button
               loading={busy}

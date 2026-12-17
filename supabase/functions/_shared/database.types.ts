@@ -607,6 +607,7 @@ export type Database = {
       };
       external_library_entries: {
         Row: {
+          app_type: string | null;
           candidate_game_id: string | null;
           completed_hint: boolean;
           created_at: string;
@@ -635,6 +636,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          app_type?: string | null;
           candidate_game_id?: string | null;
           completed_hint?: boolean;
           created_at?: string;
@@ -662,6 +664,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          app_type?: string | null;
           candidate_game_id?: string | null;
           completed_hint?: boolean;
           created_at?: string;
@@ -1431,8 +1434,69 @@ export type Database = {
           },
         ];
       };
+      game_store_data: {
+        Row: {
+          developers: string[];
+          game_id: string;
+          is_free: boolean | null;
+          itad_checked_at: string | null;
+          itad_game_id: string | null;
+          itad_status: string | null;
+          itad_url: string | null;
+          publishers: string[];
+          steam_checked_at: string | null;
+          steam_status: string | null;
+          supports_linux: boolean | null;
+          supports_mac: boolean | null;
+          supports_windows: boolean | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          developers?: string[];
+          game_id: string;
+          is_free?: boolean | null;
+          itad_checked_at?: string | null;
+          itad_game_id?: string | null;
+          itad_status?: string | null;
+          itad_url?: string | null;
+          publishers?: string[];
+          steam_checked_at?: string | null;
+          steam_status?: string | null;
+          supports_linux?: boolean | null;
+          supports_mac?: boolean | null;
+          supports_windows?: boolean | null;
+          updated_at?: string;
+        };
+        Update: {
+          developers?: string[];
+          game_id?: string;
+          is_free?: boolean | null;
+          itad_checked_at?: string | null;
+          itad_game_id?: string | null;
+          itad_status?: string | null;
+          itad_url?: string | null;
+          publishers?: string[];
+          steam_checked_at?: string | null;
+          steam_status?: string | null;
+          supports_linux?: boolean | null;
+          supports_mac?: boolean | null;
+          supports_windows?: boolean | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_store_data_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: true;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       games: {
         Row: {
+          app_type: string;
           banner_url: string | null;
           cover_url: string | null;
           created_at: string;
@@ -1450,6 +1514,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          app_type?: string;
           banner_url?: string | null;
           cover_url?: string | null;
           created_at?: string;
@@ -1466,6 +1531,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          app_type?: string;
           banner_url?: string | null;
           cover_url?: string | null;
           created_at?: string;
@@ -1671,6 +1737,8 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          steam_account_created_at: string | null;
+          steam_level: number | null;
           sync_on_open: boolean;
           updated_at: string;
           user_id: string;
@@ -1685,6 +1753,8 @@ export type Database = {
           last_sync_at?: string | null;
           source: Database['public']['Enums']['integration_source'];
           status?: Database['public']['Enums']['integration_status'];
+          steam_account_created_at?: string | null;
+          steam_level?: number | null;
           sync_on_open?: boolean;
           updated_at?: string;
           user_id?: string;
@@ -1698,6 +1768,8 @@ export type Database = {
           last_sync_at?: string | null;
           source?: Database['public']['Enums']['integration_source'];
           status?: Database['public']['Enums']['integration_status'];
+          steam_account_created_at?: string | null;
+          steam_level?: number | null;
           sync_on_open?: boolean;
           updated_at?: string;
           user_id?: string;
@@ -1983,6 +2055,102 @@ export type Database = {
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      price_lows: {
+        Row: {
+          amount: number;
+          country: string;
+          currency: string;
+          game_id: string;
+          lowest_on: string | null;
+          observed_at: string;
+          source: string;
+          store: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          country?: string;
+          currency?: string;
+          game_id: string;
+          lowest_on?: string | null;
+          observed_at?: string;
+          source?: string;
+          store?: string | null;
+        };
+        Update: {
+          amount?: number;
+          country?: string;
+          currency?: string;
+          game_id?: string;
+          lowest_on?: string | null;
+          observed_at?: string;
+          source?: string;
+          store?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'price_lows_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      price_observations: {
+        Row: {
+          amount: number;
+          country: string;
+          currency: string;
+          discount_percent: number | null;
+          game_id: string;
+          id: string;
+          is_free: boolean;
+          observed_at: string;
+          regular_amount: number | null;
+          source: string;
+          store: string;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          country?: string;
+          currency?: string;
+          discount_percent?: number | null;
+          game_id: string;
+          id?: string;
+          is_free?: boolean;
+          observed_at?: string;
+          regular_amount?: number | null;
+          source: string;
+          store: string;
+          url?: string | null;
+        };
+        Update: {
+          amount?: number;
+          country?: string;
+          currency?: string;
+          discount_percent?: number | null;
+          game_id?: string;
+          id?: string;
+          is_free?: boolean;
+          observed_at?: string;
+          regular_amount?: number | null;
+          source?: string;
+          store?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'price_observations_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
             referencedColumns: ['id'];
           },
         ];
@@ -3267,6 +3435,7 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       complete_game: {
         Args: {
@@ -3393,6 +3562,7 @@ export type Database = {
           p_tracking_hint?: Database['public']['Enums']['tracking_mode'];
         };
         Returns: {
+          app_type: string;
           banner_url: string | null;
           cover_url: string | null;
           created_at: string;
@@ -3431,6 +3601,8 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          steam_account_created_at: string | null;
+          steam_level: number | null;
           sync_on_open: boolean;
           updated_at: string;
           user_id: string;
@@ -3496,6 +3668,7 @@ export type Database = {
       import_resolve_entry: {
         Args: { p_action: string; p_entry_id: string; p_game_id?: string };
         Returns: {
+          app_type: string | null;
           candidate_game_id: string | null;
           completed_hint: boolean;
           created_at: string;
@@ -3581,6 +3754,10 @@ export type Database = {
         Args: { p_account_id: string; p_code: string };
         Returns: undefined;
       };
+      integration_set_steam_profile: {
+        Args: { p_account_id: string; p_created_at?: string; p_level?: number };
+        Returns: undefined;
+      };
       integration_upsert_account: {
         Args: {
           p_display_name?: string;
@@ -3596,6 +3773,8 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          steam_account_created_at: string | null;
+          steam_level: number | null;
           sync_on_open: boolean;
           updated_at: string;
           user_id: string;
@@ -3780,6 +3959,11 @@ export type Database = {
         }[];
       };
       prepare_account_deletion: { Args: { p_user_id: string }; Returns: number };
+      prices_apply: { Args: { p_country?: string; p_items: Json }; Returns: number };
+      prices_refresh_targets: {
+        Args: { p_force?: boolean; p_limit?: number; p_scope?: string };
+        Returns: Json;
+      };
       profile_preview_data: { Args: { p_as: string }; Returns: Json };
       public_profile_state: { Args: { p_as?: string; p_user_id: string }; Returns: Json };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };

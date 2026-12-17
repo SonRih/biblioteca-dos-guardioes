@@ -127,9 +127,23 @@ Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o
 | Playnite | biblioteca e tempo (fonte agregadora; excluída do total quando houver fonte específica) |
 | Preços | menor preço histórico e preço atual (ADR-034) |
 
-### Preços (pesquisa na fase de Integrações)
+### Preços e dados de loja (Fase 14, ADR-069)
 
-O dono do produto quer avaliar o **SteamDB**. Verificar se há API oficial e termos de uso compatíveis; comparar com alternativas (ex.: IsThereAnyDeal). Raspagem sem permissão não é aceitável. Dados vão para `price_observations` e nunca sobrescrevem os campos manuais da wishlist. Alerta de preço na faixa desejada é funcionalidade futura.
+**O SteamDB não é fonte**: não tem API, proíbe raspagem e orienta buscar direto na Steam. O app nunca o acessa. As fontes são:
+
+| Dado | Fonte | Como |
+|---|---|---|
+| Preço atual em BRL, tipo (jogo, demo, DLC, trilha, programa), grátis, Windows/Mac/Linux, desenvolvedora e publicadora | **Steam, `store.steampowered.com/api/appdetails`** (`cc=br`, `filters=price_overview,basic,platforms`) | público, sem chave, **não documentado oficialmente**: uma app por requisição, no máximo ~1/s, espera em 429, resposta validada, falha calma |
+| Menor preço atual entre lojas e menor preço histórico (loja e data) | **IsThereAnyDeal API oficial** (`ITAD_API_KEY`, só em Edge Function) | `games/lookup` pelo appid da Steam (ou pelo título) e `games/overview` com `country=BR`; ~1000 req/5 min, respeita `Retry-After` |
+| Nível e idade da conta Steam | **Steam Web API oficial** (`GetSteamLevel`, `GetPlayerSummaries`) | com a chave que já existe; só leitura, sem avatar de terceiros |
+| Desenvolvedora/publicadora e plataformas (consoles) quando a Steam não tem o jogo | **IGDB** (`involved_companies`) e `game_platforms` | complemento; o catálogo é global |
+
+- **Edge Function `prices-refresh`** (JWT): atualiza os jogos **da biblioteca e da wishlist de quem pede**, no máximo **1x por dia por jogo** (o botão "Atualizar preços" aceita 1 hora), em lotes de até 20, com cota de 12 lotes por hora e **retomada** (`remaining`). A Steam e o ITAD só falam com o servidor; sem `ITAD_API_KEY`, só a Steam atualiza.
+- **Cache e falhas:** quem foi consultado hoje sai da fila (inclusive "não encontrado" e "sem preço", para não repetir). Falha transitória (429/5xx) não marca o jogo como consultado: a retomada pega depois.
+- **Atribuição e termos do ITAD:** o app mostra "Preços: IsThereAnyDeal · Steam" onde exibe preços; **sem links de afiliado**: só o link oficial da loja ou a página do ITAD. Os termos devem ser relidos ao registrar o app (a documentação não pôde ser lida pelo ambiente automatizado; ver ADR-069).
+- **Dados globais:** `price_observations`, `price_lows` e `game_store_data` pertencem ao jogo do catálogo; cliente só lê, só a `service_role` escreve (`prices_apply`). Jogos manuais não têm preço de catálogo.
+- **Demos e programas** da Steam podem ser importados **marcados** ("Importar como demo/programa" na revisão); o tempo entra à parte e fica fora do valor da biblioteca e do custo por hora.
+- Os campos manuais da wishlist e o preço pago (`game_purchases`) nunca são sobrescritos por integração. Alerta de preço por e-mail/push fica no backlog.
 
 ## Adaptadores e portas
 
