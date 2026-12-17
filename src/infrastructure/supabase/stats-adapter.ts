@@ -4,6 +4,7 @@ import type { StatsPort } from '../../domain/ports/stats-port';
 import type { StatsQuery } from '../../domain/stats/filters';
 import {
   backlogSchema,
+  completionPlatformsSchema,
   completionsSchema,
   distributionSchema,
   heatmapSchema,
@@ -56,6 +57,12 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
         client.rpc('stats_completions', { p_bucket: bucket, ...common(query, userId) }),
       );
       return parse(completionsSchema, data);
+    },
+    async completionPlatforms(query, detail, userId) {
+      const { data } = await run(() =>
+        client.rpc('stats_completions_platforms', { p_detail: detail, ...common(query, userId) }),
+      );
+      return parse(completionPlatformsSchema, data);
     },
     async distribution(query, dimension, measure, primaryGenreOnly = false) {
       const { data } = await run(() =>

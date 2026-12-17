@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { COMPLETION_KINDS, PLAY_MODES } from '../../../domain/journey/types';
 import type { StatsQuery } from '../../../domain/stats/filters';
 import type { CompletionStats } from '../../../domain/stats/types';
@@ -7,7 +9,13 @@ import { ColumnChart } from '../../../shared/charts/ColumnChart';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../../journey/labels';
 import { bucketLabels, formatCount, formatDelta, formatTime, plural } from '../format';
 import { QueryBlock, StatList, ViewSection } from '../parts';
-import { previousQuery, useCompletionStats, useOverview, useRanking } from '../use-stats';
+import {
+  previousQuery,
+  useCompletionPlatforms,
+  useCompletionStats,
+  useOverview,
+  useRanking,
+} from '../use-stats';
 
 /** Mês até dois anos; ano para a vida toda e intervalos longos. */
 function completionBucket(query: StatsQuery): CompletionStats['bucket'] {
@@ -60,10 +68,14 @@ function Breakdown({
 function Completions({
   data,
   previousTotal,
+  query,
 }: {
   data: CompletionStats;
   previousTotal: number | null;
+  query: StatsQuery;
 }) {
+  const [byFamily, setByFamily] = useState(false);
+  const platforms = useCompletionPlatforms(query, byFamily ? 'family' : 'specific');
   const coop = (data.by_mode.COOP_LOCAL ?? 0) + (data.by_mode.COOP_ONLINE ?? 0);
   return (
     <div className="flex flex-col gap-4">
@@ -147,14 +159,26 @@ function Completions({
             value: data.by_kind[kind] ?? 0,
           }))}
         />
-        <Breakdown
-          title="Plataforma"
-          entries={data.by_platform.map((item) => ({
-            key: item.platform_id ?? 'none',
-            label: item.name ?? 'Sem plataforma',
-            value: item.count,
-          }))}
-        />
+        <div className="flex flex-col gap-2">
+          <Breakdown
+            title="Plataforma"
+            entries={(platforms.data ?? data.by_platform).map((item) => ({
+              key: item.platform_id ?? 'none',
+              label: item.name ?? 'Sem plataforma',
+              value: item.count,
+            }))}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={byFamily}
+              onChange={(event) => {
+                setByFamily(event.target.checked);
+              }}
+            />
+            Agrupar por família
+          </label>
+        </div>
       </div>
       <Breakdown
         title="Com quem você mais zerou"
@@ -179,6 +203,7 @@ export function CompletionsView({ query, compare }: { query: StatsQuery; compare
         {(data) => (
           <Completions
             data={data}
+            query={query}
             previousTotal={before && previous.data ? previous.data.completions.total : null}
           />
         )}

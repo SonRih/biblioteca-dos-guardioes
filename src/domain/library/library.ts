@@ -9,6 +9,7 @@ import {
   type TrackingMode,
   type UserGameStatus,
 } from './types';
+import { matchesPlatformFilter } from './platforms';
 
 /** Um jogo da biblioteca, como a RPC my_library devolve. */
 export interface LibraryItem {
@@ -67,6 +68,8 @@ export function parseLibraryFilters(params: URLSearchParams): LibraryFilters {
   return libraryFiltersSchema.parse(Object.fromEntries(params.entries()));
 }
 
+const NO_FAMILIES: ReadonlyMap<string, string> = new Map();
+
 function normalize(value: string): string {
   return value
     .normalize('NFD')
@@ -84,11 +87,13 @@ export function applyNonStatusFilters(
   filters: LibraryFilters,
   members?: ReadonlySet<string>,
   priced?: ReadonlySet<string>,
+  families?: ReadonlyMap<string, string>,
 ): LibraryItem[] {
   const query = filters.q ? normalize(filters.q) : '';
   return items.filter(
     (item) =>
-      (!filters.plataforma || item.platformIds.includes(filters.plataforma)) &&
+      (!filters.plataforma ||
+        matchesPlatformFilter(item.platformIds, filters.plataforma, families ?? NO_FAMILIES)) &&
       (!filters.genero || item.genreIds.includes(filters.genero)) &&
       (!filters.modo || item.trackingMode === filters.modo) &&
       (!filters.favoritos || item.favorite) &&
@@ -112,8 +117,9 @@ export function filterAndSort(
   filters: LibraryFilters,
   members?: ReadonlySet<string>,
   priced?: ReadonlySet<string>,
+  families?: ReadonlyMap<string, string>,
 ): LibraryItem[] {
-  return applyNonStatusFilters(items, filters, members, priced)
+  return applyNonStatusFilters(items, filters, members, priced, families)
     .filter((item) => !filters.status || item.status === filters.status)
     .sort((a, b) => COMPARATORS[filters.ordem](a, b) || a.title.localeCompare(b.title, 'pt-BR'));
 }
@@ -206,10 +212,15 @@ export function ownedPlatformNames(
 }
 
 /** Contagem de jogos por plataforma/loja (uma entrada por jogo). */
-export function countByPlatform(items: LibraryItem[]): Map<string, number> {
+export function countByPlatform(
+  items: LibraryItem[],
+  families: ReadonlyMap<string, string> = NO_FAMILIES,
+): Map<string, number> {
   const counts = new Map<string, number>();
   for (const item of items) {
-    for (const id of new Set(item.platformIds)) {
+    // Cada console conta para si e para a família dele ("PlayStation" inclui o PS2).
+    const ids = new Set(item.platformIds.flatMap((id) => [id, families.get(id) ?? id]));
+    for (const id of ids) {
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
   }

@@ -393,3 +393,41 @@ describe('adicionar jogo: três grupos (biblioteca, catálogo, IGDB)', () => {
     expect(await screen.findByText(/Muitas buscas seguidas no IGDB/)).toBeInTheDocument();
   });
 });
+
+describe('adicionar jogo: plataformas (Fase 13B)', () => {
+  async function openAddForm(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
+    await user.click(await screen.findByRole('button', { name: 'Adicionar Resident Evil 4' }));
+  }
+
+  it('escolhe o console específico dentro da família', async () => {
+    const { user, fake } = setup();
+    await openAddForm(user);
+    const group = await screen.findByRole('group', { name: 'Onde você tem ou joga' });
+    await user.click(within(group).getByRole('button', { name: /PlayStation/ }));
+    await user.click(within(group).getByRole('button', { name: 'PS2' }));
+    expect(within(group).getByRole('button', { name: 'PS2' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(fake.library.createCustomPlatform).not.toHaveBeenCalled();
+  });
+
+  it('cria a plataforma "Mega Drive" e já a seleciona', async () => {
+    const { user, fake } = setup();
+    await openAddForm(user);
+    await user.type(await screen.findByLabelText('Outra plataforma'), 'Mega Drive');
+    await user.click(screen.getByRole('button', { name: 'Adicionar plataforma' }));
+    await waitFor(() => {
+      expect(fake.library.createCustomPlatform).toHaveBeenCalledWith(
+        expect.stringMatching(UUID_V7),
+        'Mega Drive',
+      );
+    });
+    const group = screen.getByRole('group', { name: 'Onde você tem ou joga' });
+    expect(await within(group).findByRole('button', { name: 'Mega Drive' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});

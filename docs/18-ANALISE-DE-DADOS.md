@@ -77,7 +77,7 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 5. **Primeira conclusão × replay é calculado na consulta** (`row_number` por data, desempate por `created_at`), nunca armazenado.
 6. **Estados históricos vêm de `user_game_status_events`**, não do status atual ("quantos jogos no backlog em 1º de janeiro").
 7. **Relações N:N de gênero e plataforma:** o jogo conta uma vez em cada gênero; a soma pode passar de 100% e a UI explica. Existe a opção "gênero principal". Jogos sem metadados aparecem como "Sem gênero" / "Plataforma desconhecida", nunca somem.
-8. **Plataforma "mais jogada"** usa a plataforma da sessão ou da conclusão; na ausência, a plataforma principal do `user_game`.
+8. **Plataforma por console (ADR-067).** A dimensão `platform` é a plataforma exata do fato (PS2, Switch, "Mega Drive"); `platform_family` agrupa por família. Os filtros por plataforma valem para a família e para qualquer console dentro dela. **Plataforma "mais jogada"** usa a plataforma da sessão ou da conclusão; na ausência, a plataforma principal do `user_game`.
 9. **Fusão de jogos não altera estatísticas**, pois eventos apontam para `user_game_id`.
 10. **Metadado do catálogo é a verdade atual.** Se o IGDB reclassificar gêneros, os gráficos de gênero mudam retroativamente. Comportamento aceito e documentado; não há snapshot de metadado por usuário.
 11. **Itens excluídos saem de tudo**, inclusive filhos de agregados na lixeira. Itens com `origin = IMPORT` são filtráveis e, por padrão, não entram no mapa de atividade (o dia da importação não vira pico falso).

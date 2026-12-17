@@ -16,6 +16,7 @@ import { Input } from '../../../shared/ui/Input';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { usePlatforms } from '../../library/library-queries';
+import { PlatformOptions } from '../../library/components/PlatformOptions';
 import { useLogSession, useUpdateSession, useUserClock } from '../use-journey';
 
 interface LogSessionDialogProps {
@@ -68,11 +69,6 @@ export function LogSessionDialog({ game, open, onClose, session }: LogSessionDia
     setValues({ ...current, ...changes });
     setErrors({});
   };
-
-  // Plataformas do jogo primeiro; as demais continuam disponíveis.
-  const options = [...(platforms.data ?? [])].sort(
-    (a, b) => Number(game.platformIds.includes(b.id)) - Number(game.platformIds.includes(a.id)),
-  );
 
   return (
     <Dialog
@@ -172,11 +168,7 @@ export function LogSessionDialog({ game, open, onClose, session }: LogSessionDia
               }}
             >
               <option value="">Não informar</option>
-              {options.map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
+              <PlatformOptions platforms={platforms.data ?? []} />
             </Select>
           )}
         </Field>

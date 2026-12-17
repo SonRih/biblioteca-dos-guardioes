@@ -10,6 +10,7 @@ import {
   type HallFilters,
   type HallOrder,
 } from '../../domain/journey/hall-of-fame';
+import { familyIndex } from '../../domain/library/platforms';
 import { COMPLETION_KINDS, PLAY_MODES } from '../../domain/journey/types';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
@@ -76,10 +77,13 @@ export function HallOfFamePage() {
   }
 
   const cards = hall.data;
-  const visible = filterHall(cards, filters);
+  const families = familyIndex(platforms.data ?? []);
+  const visible = filterHall(cards, filters, families);
   const groups = groupHall(sortHall(visible, filters.ordem), filters.agrupar);
-  const usedPlatforms = (platforms.data ?? []).filter((platform) =>
-    cards.some((card) => card.platformIds.includes(platform.id)),
+  const usedIds = new Set(cards.flatMap((card) => card.platformIds));
+  const usedPlatforms = (platforms.data ?? []).filter(
+    (platform) =>
+      usedIds.has(platform.id) || [...usedIds].some((id) => families.get(id) === platform.id),
   );
   const filtered = Boolean(filters.ano ?? filters.plataforma ?? filters.modo ?? filters.tipo);
 

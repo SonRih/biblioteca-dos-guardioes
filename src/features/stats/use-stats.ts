@@ -68,6 +68,16 @@ export function usePlaytimeStats(query: StatsQuery, bucket: 'day' | 'week' | 'mo
   });
 }
 
+export function useCompletionPlatforms(query: StatsQuery | null, detail: 'specific' | 'family') {
+  const { stats } = useDependencies();
+  const viewer = useCurrentUserId();
+  return useQuery({
+    queryKey: statsKey(viewer, null, 'completion-platforms', { query, detail }),
+    queryFn: query ? () => stats.completionPlatforms(query, detail) : skipToken,
+    staleTime: STALE,
+  });
+}
+
 export function useCompletionStats(query: StatsQuery | null, bucket: 'month' | 'year') {
   const { stats } = useDependencies();
   const viewer = useCurrentUserId();

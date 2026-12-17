@@ -10,10 +10,9 @@ import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { VisibilityPicker } from '../../account/components/VisibilityPicker';
-import { ChipGroup } from '../../library/components/ChipGroup';
+import { PlatformPicker } from '../../library/components/PlatformPicker';
 import { IgdbAttribution } from '../../library/components/ExternalResults';
 import { HOLD_REASON_LABELS, STATUS_LABELS, TRACKING_LABELS } from '../../library/labels';
-import { usePlatforms } from '../../library/library-queries';
 import { useSaveNote, useTogglePlatform, useUpdateGame } from '../use-game';
 
 const REVIEW_MAX = 5000;
@@ -264,7 +263,6 @@ const TRACKING_OPTIONS = TRACKING_MODES.map((mode) => ({
 /** Modo, plataformas e visibilidade. */
 export function GameDetails({ item, detail }: { item: LibraryItem; detail: GameDetail }) {
   const headingId = useId();
-  const platforms = usePlatforms();
   const update = useUpdateGame(item.userGameId);
   const togglePlatform = useTogglePlatform(item.userGameId, detail.platforms);
   const selected = detail.platforms.map((link) => link.platformId);
@@ -283,9 +281,8 @@ export function GameDetails({ item, detail }: { item: LibraryItem; detail: GameD
           update.mutate({ changes: { trackingMode }, message: 'Modo atualizado.' });
         }}
       />
-      <ChipGroup
+      <PlatformPicker
         label="Plataformas"
-        options={platforms.data ?? []}
         selected={selected}
         onChange={(next) => {
           const changed =

@@ -11,6 +11,7 @@ import {
   type LibraryFilters,
   type LibrarySort,
 } from '../../domain/library/library';
+import { familyIndex, platformFilterOptions } from '../../domain/library/platforms';
 import { USER_GAME_STATUSES } from '../../domain/library/types';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
@@ -93,20 +94,25 @@ export function LibraryPage() {
     return chosen ? new Set(chosen.userGameIds) : undefined;
   }, [collections.data, filters.lista]);
   const priced = usePricedGameIds(Boolean(filters.preco)).data;
+  const families = useMemo(() => familyIndex(platforms.data ?? []), [platforms.data]);
   const scoped = useMemo(
-    () => applyNonStatusFilters(items, filters, members, priced),
-    [items, filters, members, priced],
+    () => applyNonStatusFilters(items, filters, members, priced, families),
+    [items, filters, members, priced, families],
   );
   const counts = useMemo(() => countByStatus(scoped), [scoped]);
   const visible = useMemo(
-    () => filterAndSort(items, filters, members, priced),
-    [items, filters, members, priced],
+    () => filterAndSort(items, filters, members, priced, families),
+    [items, filters, members, priced, families],
   );
   const platformNames = useMemo(
     () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
     [platforms.data],
   );
-  const platformCounts = useMemo(() => countByPlatform(items), [items]);
+  const usedPlatformIds = useMemo(
+    () => new Set(items.flatMap((item) => item.platformIds)),
+    [items],
+  );
+  const platformCounts = useMemo(() => countByPlatform(items, families), [items, families]);
   const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
 
   return (
@@ -196,9 +202,10 @@ export function LibraryPage() {
                 }}
               >
                 <option value="">Todas</option>
-                {(platforms.data ?? []).map((platform) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name} ({String(platformCounts.get(platform.id) ?? 0)})
+                {platformFilterOptions(platforms.data ?? [], usedPlatformIds).map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.indent ? '— ' : ''}
+                    {option.label} ({String(platformCounts.get(option.id) ?? 0)})
                   </option>
                 ))}
               </Select>

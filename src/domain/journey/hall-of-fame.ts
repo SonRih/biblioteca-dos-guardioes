@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { matchesPlatformFilter } from '../library/platforms';
 import type { PartialDate } from '../library/types';
 import { numberCompletions } from './completions';
 import { comparePartialDates, NO_DATE, partialYear } from './dates';
@@ -191,11 +192,16 @@ export function parseHallFilters(params: URLSearchParams): HallFilters {
 }
 
 /** Um jogo entra se alguma conclusão dele atende ao filtro. */
-export function filterHall(cards: HallCard[], filters: HallFilters): HallCard[] {
+export function filterHall(
+  cards: HallCard[],
+  filters: HallFilters,
+  families: ReadonlyMap<string, string> = new Map(),
+): HallCard[] {
   return cards.filter(
     (card) =>
       (!filters.ano || card.years.includes(Number(filters.ano))) &&
-      (!filters.plataforma || card.platformIds.includes(filters.plataforma)) &&
+      (!filters.plataforma ||
+        matchesPlatformFilter(card.platformIds, filters.plataforma, families)) &&
       (!filters.modo || card.modes.includes(filters.modo)) &&
       (!filters.tipo || card.kinds.includes(filters.tipo)),
   );

@@ -47,7 +47,12 @@ export function cacheStats(
   const ownOnly = (method: string, args: unknown[]) => {
     // O `userId` opcional vem por último; com ele, a leitura é de OUTRA pessoa.
     if (method === 'overview' || method === 'yearRecap') return args[1] === undefined;
-    if (method === 'playtime' || method === 'completions' || method === 'heatmap') {
+    if (
+      method === 'playtime' ||
+      method === 'completions' ||
+      method === 'completionPlatforms' ||
+      method === 'heatmap'
+    ) {
       return args[2] === undefined;
     }
     return true;
@@ -60,6 +65,7 @@ export function cacheStats(
         'overview',
         'playtime',
         'completions',
+        'completionPlatforms',
         'distribution',
         'rankings',
         'backlog',

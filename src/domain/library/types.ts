@@ -28,6 +28,11 @@ export interface Platform {
   id: string;
   slug: string;
   name: string;
+  /** Família (PlayStation, Xbox, Nintendo, PC); nulo nas famílias e nas personalizadas. */
+  parentId: string | null;
+  kind: 'PC_STORE' | 'CONSOLE' | 'MOBILE' | 'OTHER';
+  /** Plataforma criada pelo próprio usuário (Fase 13B, ADR-067). */
+  custom: boolean;
 }
 
 export interface Genre {

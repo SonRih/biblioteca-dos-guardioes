@@ -3,9 +3,8 @@ import type { TrackingMode } from '../../../domain/library/types';
 import { TextField } from '../../../shared/ui/Field';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { VisibilityPicker } from '../../account/components/VisibilityPicker';
-import { usePlatforms } from '../library-queries';
 import { STATUS_LABELS, TRACKING_LABELS } from '../labels';
-import { ChipGroup } from './ChipGroup';
+import { PlatformPicker } from './PlatformPicker';
 
 /** Status que dá para escolher ao adicionar (pausar e abandonar vêm depois). */
 export type InitialStatus = 'BACKLOG' | 'PLAYING' | 'COMPLETED';
@@ -43,7 +42,6 @@ export function LibraryFields({
   trackingHint,
   completionYearError,
 }: LibraryFieldsProps) {
-  const platforms = usePlatforms();
   const set = <K extends keyof LibraryFieldsValue>(key: K, next: LibraryFieldsValue[K]) => {
     onChange({ ...value, [key]: next });
   };
@@ -84,16 +82,13 @@ export function LibraryFields({
           set('trackingMode', mode);
         }}
       />
-      {platforms.data && (
-        <ChipGroup
-          label="Onde você tem ou joga"
-          options={platforms.data}
-          selected={value.platformIds}
-          onChange={(ids) => {
-            set('platformIds', ids);
-          }}
-        />
-      )}
+      <PlatformPicker
+        label="Onde você tem ou joga"
+        selected={value.platformIds}
+        onChange={(ids) => {
+          set('platformIds', ids);
+        }}
+      />
       <VisibilityPicker
         legend="Quem vê este jogo"
         description="Vale sempre a opção mais restritiva entre o jogo e a sua biblioteca."

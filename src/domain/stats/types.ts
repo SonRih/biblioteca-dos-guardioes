@@ -70,9 +70,17 @@ export const completionsSchema = z.object({
 });
 export type CompletionStats = z.infer<typeof completionsSchema>;
 
+/** Conclusões por plataforma: o console específico ou a família (Fase 13B, ADR-067). */
+export const completionPlatformsSchema = z.array(
+  z.object({ platform_id: z.string().nullable(), name: z.string().nullable(), count }),
+);
+export type CompletionPlatformDetail = 'specific' | 'family';
+export type CompletionPlatforms = z.infer<typeof completionPlatformsSchema>;
+
 export const DIMENSIONS = [
   'genre',
   'platform',
+  'platform_family',
   'release_decade',
   'status',
   'tracking_mode',
