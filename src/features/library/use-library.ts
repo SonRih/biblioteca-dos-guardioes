@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { Visibility } from '../../domain/account/types';
 import type { LibraryItem } from '../../domain/library/library';
 import type { HoldReason, PartialDate, UserGameStatus } from '../../domain/library/types';
 import { uuidv7 } from '../../shared/id';
@@ -174,5 +175,17 @@ export function useTrashGame() {
       });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}
+
+/** Visibilidade em lote (RPC no servidor); recarrega a biblioteca ao fim. */
+export function useSetGamesVisibility() {
+  const { library } = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { ids: string[]; visibility: Visibility }) =>
+      library.setGamesVisibility(input.ids, input.visibility),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
   });
 }

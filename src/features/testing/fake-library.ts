@@ -124,6 +124,16 @@ export function createFakeLibrary(
       patch(userGameId, { favorite });
       return Promise.resolve();
     }),
+    setGamesVisibility: vi.fn<LibraryPort['setGamesVisibility']>((ids, visibility) => {
+      const wanted = new Set(ids);
+      let changed = 0;
+      items = items.map((item) => {
+        if (!wanted.has(item.userGameId) || item.visibility === visibility) return item;
+        changed += 1;
+        return { ...item, visibility };
+      });
+      return Promise.resolve(changed);
+    }),
     setFeatured: vi.fn<LibraryPort['setFeatured']>((userGameId, slot) => {
       items = items.map((item) =>
         item.userGameId === userGameId

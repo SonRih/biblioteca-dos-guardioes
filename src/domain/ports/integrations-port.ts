@@ -4,6 +4,7 @@ import type {
   CompletionRowResult,
   GameSourceTime,
   ImportStatus,
+  ImportVisibilityOverview,
   ImportSuggestion,
   ImportSummary,
   LinkAcceptOutcome,
@@ -58,6 +59,12 @@ export interface IntegrationsPort {
   steamSync(): Promise<SteamOutcome>;
   /** Liga/desliga "Sincronizar a Steam ao abrir o app" (opt-in do próprio usuário, ADR-064). */
   setSyncOnOpen(accountId: string, enabled: boolean): Promise<void>;
+  /** Quantos importados estão mais restritos que o padrão do dono (aviso da Biblioteca). */
+  importVisibilityOverview(): Promise<ImportVisibilityOverview>;
+  /** "Aplicar o padrão": só os candidatos, só até o teto da seção "biblioteca". Devolve quantos mudaram. */
+  applyImportVisibilityDefault(): Promise<number>;
+  /** "Manter como está": o aviso não volta. Nada muda nos jogos. */
+  dismissImportVisibilityPrompt(): Promise<void>;
   /** Prévia da planilha de zerados: não grava nada. */
   previewCompletions(rows: CompletionImportRow[]): Promise<CompletionRowResult[]>;
   /** Confirma (origin IMPORT, sem XP); `runId` agrupa os lotes para desfazer de uma vez. */

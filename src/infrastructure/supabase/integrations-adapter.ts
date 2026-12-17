@@ -7,6 +7,7 @@ import type {
   CompletionImportRow,
   CompletionRowResult,
   ImportSummary,
+  ImportVisibilityOverview,
   IntegrationAccount,
   IgdbSuggestion,
   LinkAcceptOutcome,
@@ -29,6 +30,16 @@ const summarySchema = z.object({
   dismissed: z.number(),
   igdb_pending: z.number(),
   high_confidence: z.number(),
+});
+
+const visibilityEnum = z.enum(['PRIVATE', 'FRIENDS', 'PUBLIC']);
+const importVisibilitySchema = z.object({
+  games: z.number(),
+  completions: z.number(),
+  target_game: visibilityEnum,
+  default_game: visibilityEnum,
+  library_section: visibilityEnum,
+  dismissed: z.boolean(),
 });
 
 const igdbSchema = z.object({
@@ -524,6 +535,29 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
       await run(() =>
         client.rpc('set_sync_on_open', { p_account_id: accountId, p_enabled: enabled }),
       );
+    },
+
+    async importVisibilityOverview(): Promise<ImportVisibilityOverview> {
+      const { data } = await run(() => client.rpc('import_visibility_overview'));
+      const row = importVisibilitySchema.parse(data);
+      return {
+        games: row.games,
+        completions: row.completions,
+        targetGame: row.target_game,
+        defaultGame: row.default_game,
+        librarySection: row.library_section,
+        dismissed: row.dismissed,
+      };
+    },
+
+    async applyImportVisibilityDefault() {
+      const { data } = await run(() => client.rpc('apply_import_visibility_default'));
+      const row = z.object({ games: z.number(), completions: z.number() }).parse(data);
+      return row.games + row.completions;
+    },
+
+    async dismissImportVisibilityPrompt() {
+      await run(() => client.rpc('dismiss_import_visibility_prompt'));
     },
 
     async previewCompletions(rows) {

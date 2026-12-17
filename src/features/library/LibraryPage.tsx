@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import {
@@ -20,7 +20,9 @@ import { Input } from '../../shared/ui/Input';
 import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { GameCard, GameRow } from './components/GameCard';
+import { BatchVisibilityDialog } from './components/BatchVisibility';
+import { GameCard, GameRow, type Selection } from './components/GameCard';
+import { ImportVisibilityNotice } from './components/ImportVisibilityNotice';
 import { OwnershipSearch } from './components/OwnershipSearch';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
@@ -74,6 +76,9 @@ export function LibraryPage() {
   const genres = useGenres();
   const collections = useCollections();
   const importOverview = useImportOverview();
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [batchOpen, setBatchOpen] = useState(false);
 
   const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
     setParams(
@@ -115,6 +120,19 @@ export function LibraryPage() {
     [items],
   );
   const platformCounts = useMemo(() => countByPlatform(items, families), [items, families]);
+  const selectionFor = (id: string): Selection | undefined =>
+    selecting
+      ? {
+          checked: selected.has(id),
+          onToggle: () => {
+            setSelected((current) => {
+              const next = new Set(current);
+              if (!next.delete(id)) next.add(id);
+              return next;
+            });
+          },
+        }
+      : undefined;
   const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
 
   return (
@@ -130,6 +148,8 @@ export function LibraryPage() {
           <AddGameLink />
         </div>
       </div>
+
+      <ImportVisibilityNotice />
 
       {importOverview.pending > 0 && (
         <p
@@ -360,6 +380,57 @@ export function LibraryPage() {
             {visible.length === 1 ? '1 jogo' : `${String(visible.length)} jogos`}
           </p>
 
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              size="sm"
+              variant={selecting ? 'secondary' : 'ghost'}
+              aria-pressed={selecting}
+              onClick={() => {
+                setSelecting(!selecting);
+                setSelected(new Set());
+              }}
+            >
+              {selecting ? 'Cancelar seleção' : 'Selecionar jogos'}
+            </Button>
+            {selecting && (
+              <>
+                <span aria-live="polite" className="text-sm text-muted">
+                  {String(selected.size)} {selected.size === 1 ? 'selecionado' : 'selecionados'}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setSelected(new Set(visible.map((item) => item.userGameId)));
+                  }}
+                >
+                  Selecionar todos os {String(visible.length)} do filtro
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={selected.size === 0}
+                  onClick={() => {
+                    setBatchOpen(true);
+                  }}
+                >
+                  Mudar visibilidade
+                </Button>
+              </>
+            )}
+          </div>
+          <BatchVisibilityDialog
+            ids={[...selected]}
+            open={batchOpen}
+            onClose={() => {
+              setBatchOpen(false);
+            }}
+            onDone={() => {
+              setBatchOpen(false);
+              setSelecting(false);
+              setSelected(new Set());
+            }}
+          />
+
           {visible.length === 0 ? (
             <EmptyState
               title="Nenhum jogo com esses filtros"
@@ -371,6 +442,7 @@ export function LibraryPage() {
                 <li key={item.userGameId}>
                   <GameCard
                     item={item}
+                    selection={selectionFor(item.userGameId)}
                     stores={item.platformIds
                       .map((id) => platformNames.get(id))
                       .filter((name): name is string => Boolean(name))}
@@ -384,6 +456,7 @@ export function LibraryPage() {
                 <GameRow
                   key={item.userGameId}
                   item={item}
+                  selection={selectionFor(item.userGameId)}
                   platformNames={item.platformIds
                     .map((id) => platformNames.get(id))
                     .filter(Boolean)

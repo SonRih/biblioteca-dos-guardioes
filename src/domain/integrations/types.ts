@@ -1,5 +1,7 @@
 /** Integrações e importação (Fase 12, ADR-061). Fontes só sugerem; nada aqui altera status ou nota. */
 
+import type { Visibility } from '../account/types';
+
 export type IntegrationSource = 'STEAM' | 'PLAYNITE' | 'CSV';
 export type IntegrationStatus = 'CONNECTED' | 'ERROR' | 'DISCONNECTED';
 
@@ -13,6 +15,20 @@ export interface IntegrationAccount {
   lastErrorCode: string | null;
   /** Opt-in (desligado por padrão): sincronizar a Steam ao abrir o app, no máximo 1x por dia. */
   syncOnOpen: boolean;
+}
+
+/**
+ * Importados que o dono nunca editou e que ficaram mais restritos que o padrão atual (Fase 13.1A).
+ * Corrigir é decisão dele: nada muda sozinho.
+ */
+export interface ImportVisibilityOverview {
+  games: number;
+  completions: number;
+  /** Para onde iriam: o padrão do dono, limitado pela seção "biblioteca" do perfil. */
+  targetGame: Visibility;
+  defaultGame: Visibility;
+  librarySection: Visibility;
+  dismissed: boolean;
 }
 
 export type ReviewFilter = 'linked' | 'suggested' | 'unmatched' | 'imported' | 'dismissed';

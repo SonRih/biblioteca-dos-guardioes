@@ -1,3 +1,4 @@
+import type { Visibility } from '../account/types';
 import type { LibraryItem } from '../library/library';
 import type {
   AddToLibraryInput,
@@ -47,6 +48,11 @@ export interface LibraryPort {
   /** Registra uma conclusão e marca COMPLETED (RPC complete_game). */
   completeGame(userGameId: string, completionId: string, completedOn: PartialDate): Promise<void>;
   setFavorite(userGameId: string, favorite: boolean): Promise<void>;
+  /**
+   * Muda a visibilidade de vários jogos de uma vez (RPC; só os do próprio dono; até 500 por chamada,
+   * o adaptador divide). A leitura continua pela cadeia mais restritiva. Devolve quantos mudaram.
+   */
+  setGamesVisibility(userGameIds: string[], visibility: Visibility): Promise<number>;
   /** `slot` 1 = jogo principal; 2–4 = secundários; nulo remove. */
   setFeatured(userGameId: string, slot: number | null): Promise<void>;
   /** Move para a lixeira (30 dias) e devolve o lote para desfazer. */

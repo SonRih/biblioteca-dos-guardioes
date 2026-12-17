@@ -17,6 +17,7 @@ export const integrationKeys = {
     ['integrations', 'review', accountId, filter] as const,
   suggestions: ['integrations', 'suggestions'] as const,
   lastRun: ['integrations', 'last-run'] as const,
+  visibility: ['integrations', 'visibility'] as const,
   gameSources: (userGameId: string) => ['integrations', 'game-sources', userGameId] as const,
 };
 
@@ -43,6 +44,15 @@ export function useImportReview(accountId: string, filter: ReviewFilter, limit: 
   return useQuery({
     queryKey: [...integrationKeys.review(accountId, filter), limit],
     queryFn: () => integrations.review(accountId, filter, limit, 0),
+  });
+}
+
+export function useImportVisibility() {
+  const { integrations } = useDependencies();
+  return useQuery({
+    queryKey: integrationKeys.visibility,
+    queryFn: () => integrations.importVisibilityOverview(),
+    retry: false,
   });
 }
 
@@ -108,6 +118,14 @@ export function useIntegrationActions() {
     setSyncOnOpen: useMutation({
       mutationFn: (input: { accountId: string; enabled: boolean }) =>
         integrations.setSyncOnOpen(input.accountId, input.enabled),
+      onSuccess: refresh,
+    }),
+    applyImportVisibility: useMutation({
+      mutationFn: () => integrations.applyImportVisibilityDefault(),
+      onSuccess: refresh,
+    }),
+    dismissImportVisibility: useMutation({
+      mutationFn: () => integrations.dismissImportVisibilityPrompt(),
       onSuccess: refresh,
     }),
     undo: useMutation({ mutationFn: () => integrations.undoLast(), onSuccess: refresh }),
