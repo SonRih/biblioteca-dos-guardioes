@@ -35,6 +35,7 @@ import { Textarea } from '../../../shared/ui/Textarea';
 import { useAccount } from '../../account/account-queries';
 import { useFriends } from '../../friends/use-social';
 import { usePlatforms } from '../../library/library-queries';
+import { PlatformOptions } from '../../library/components/PlatformOptions';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
 import { useSaveCompletion, useUserClock } from '../use-journey';
 import { PartialDateField } from './PartialDateField';
@@ -292,11 +293,7 @@ export function CompletionDialog({
                 }}
               >
                 <option value="">Não informar</option>
-                {(platforms.data ?? []).map((platform) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </option>
-                ))}
+                <PlatformOptions platforms={platforms.data ?? []} />
               </Select>
             )}
           </Field>

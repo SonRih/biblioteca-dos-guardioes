@@ -5,6 +5,7 @@ import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { STATUS_LABELS, TRACKING_LABELS } from '../library/labels';
 import { useGenres, usePlatforms } from '../library/library-queries';
+import { PlatformOptions } from '../library/components/PlatformOptions';
 
 interface StatsFiltersBarProps {
   filters: StatsFilters;
@@ -87,11 +88,7 @@ export function StatsFiltersBar({ filters, today, onChange }: StatsFiltersBarPro
           }}
         >
           <option value="">Todas</option>
-          {(platforms.data ?? []).map((platform) => (
-            <option key={platform.id} value={platform.id}>
-              {platform.name}
-            </option>
-          ))}
+          <PlatformOptions platforms={platforms.data ?? []} scope="filter" />
         </Select>
       </label>
       <label className="flex flex-col gap-1 text-sm">

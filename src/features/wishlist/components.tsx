@@ -23,6 +23,7 @@ import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { Select } from '../../shared/ui/Select';
 import { Textarea } from '../../shared/ui/Textarea';
 import { usePlatforms } from '../library/library-queries';
+import { PlatformOptions } from '../library/components/PlatformOptions';
 import {
   useAddToWishlist,
   useConvertWishlistItem,
@@ -138,11 +139,7 @@ export function WishlistForm({
               }}
             >
               <option value="">Qualquer uma</option>
-              {(platforms.data ?? []).map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
+              <PlatformOptions platforms={platforms.data ?? []} />
             </Select>
           )}
         </Field>
@@ -237,11 +234,7 @@ export function ConvertDialog({
               }}
             >
               <option value="">Não informar</option>
-              {(platforms.data ?? []).map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
+              <PlatformOptions platforms={platforms.data ?? []} />
             </Select>
           )}
         </Field>

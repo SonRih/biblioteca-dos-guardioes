@@ -110,7 +110,11 @@ Escrita: apenas service role (Edge) ou `CURATOR` via RPC; exceção para jogos m
 | `parent_id` | uuid NULL | → `platforms` **RESTRICT** (ex.: PS5 → PlayStation) |
 | `igdb_id` | int UNIQUE NULL | mapeamento de dimensão, não identidade |
 | `sort_order` | smallint | |
+| `owner_user_id` | uuid NULL | → `profiles` **CASCADE**. Preenchida só nas plataformas personalizadas do usuário (ADR-067); catálogo = NULL |
+| `normalized_name` | text NULL | nome sem acento/caixa das personalizadas; `UNIQUE(owner_user_id, normalized_name)` |
 | `created_at` | timestamptz | |
+
+Plataformas personalizadas: raízes (sem `parent_id` e sem `igdb_id`), até 50 por usuário, legíveis só pelo dono; criação e renomeação pelas RPCs `create_custom_platform` e `rename_custom_platform` (ADR-067).
 
 **Seed inicial:** Steam, Epic Games Store, GOG (`PC_STORE`); PlayStation, Xbox, Nintendo (`CONSOLE`); Outra (`OTHER`). Plataformas do IGDB entram como filhas das famílias.
 

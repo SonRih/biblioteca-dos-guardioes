@@ -16,7 +16,14 @@ import type {
  */
 export interface LibraryPort {
   searchGames(query: string): Promise<GameSearchResult[]>;
+  /** Catálogo (famílias e consoles/lojas) e as plataformas do próprio usuário (Fase 13B). */
   listPlatforms(): Promise<Platform[]>;
+  /**
+   * Cria (idempotente) a plataforma personalizada do usuário e devolve o id: nome igual ao de
+   * uma plataforma do catálogo ou do próprio usuário devolve a existente (ADR-067). Só online.
+   */
+  createCustomPlatform(id: string, name: string): Promise<string>;
+  renameCustomPlatform(id: string, name: string): Promise<void>;
   listGenres(): Promise<Genre[]>;
   createManualGame(gameId: string, input: ManualGameInput): Promise<void>;
   /** Devolve o id do user_game. */

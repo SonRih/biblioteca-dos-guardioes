@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
-import { LibraryFailure, type RelatedGame } from '../../domain/library/types';
+import { LibraryFailure, type Platform, type RelatedGame } from '../../domain/library/types';
 import type { LibraryItem } from '../../domain/library/library';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import { isNetworkFailure } from '../offline/network';
@@ -69,9 +69,34 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
 
     async listPlatforms() {
       const { data } = await run(() =>
-        client.from('platforms').select('id, slug, name').is('parent_id', null).order('sort_order'),
+        client
+          .from('platforms')
+          .select('id, slug, name, kind, parent_id, owner_user_id')
+          .order('sort_order')
+          .order('name'),
       );
-      return data ?? [];
+      return (data ?? []).map((row): Platform => ({
+        id: row.id,
+        slug: row.slug,
+        name: row.name,
+        kind: row.kind,
+        parentId: row.parent_id,
+        custom: row.owner_user_id !== null,
+      }));
+    },
+
+    async createCustomPlatform(id, name) {
+      const { data } = await run(() =>
+        client.rpc('create_custom_platform', { p_id: id, p_name: name }),
+      );
+      if (typeof data !== 'string') {
+        throw new LibraryFailure('unknown');
+      }
+      return data;
+    },
+
+    async renameCustomPlatform(id, name) {
+      await run(() => client.rpc('rename_custom_platform', { p_id: id, p_name: name }));
     },
 
     async listGenres() {

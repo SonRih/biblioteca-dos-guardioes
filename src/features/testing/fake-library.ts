@@ -4,10 +4,17 @@ import type { GameSearchResult, Genre, Platform } from '../../domain/library/typ
 import type { LibraryItem } from '../../domain/library/library';
 import type { LibraryPort } from '../../domain/ports/library-port';
 
+function platform(id: string, slug: string, name: string, extra: Partial<Platform> = {}): Platform {
+  return { id, slug, name, parentId: null, kind: 'OTHER', custom: false, ...extra };
+}
+
 export const PLATFORMS: Platform[] = [
-  { id: 'p-steam', slug: 'steam', name: 'Steam' },
-  { id: 'p-epic', slug: 'epic', name: 'Epic Games Store' },
-  { id: 'p-ps', slug: 'playstation', name: 'PlayStation' },
+  platform('p-steam', 'steam', 'Steam', { kind: 'PC_STORE' }),
+  platform('p-epic', 'epic', 'Epic Games Store', { kind: 'PC_STORE' }),
+  platform('p-ps', 'playstation', 'PlayStation', { kind: 'CONSOLE' }),
+  platform('p-ps2', 'ps2', 'PS2', { kind: 'CONSOLE', parentId: 'p-ps' }),
+  platform('p-ps5', 'ps5', 'PS5', { kind: 'CONSOLE', parentId: 'p-ps' }),
+  platform('p-other', 'other', 'Outra'),
 ];
 
 export const GENRES: Genre[] = [
@@ -68,6 +75,7 @@ export function createFakeLibrary(
   initialItems: LibraryItem[] = [],
 ) {
   let items = initialItems;
+  const custom: Platform[] = [];
   const normalize = (value: string) =>
     value
       .normalize('NFD')
@@ -82,7 +90,19 @@ export function createFakeLibrary(
         catalog.filter((game) => normalize(game.title).includes(normalize(query.trim()))),
       ),
     ),
-    listPlatforms: vi.fn(() => Promise.resolve(PLATFORMS)),
+    listPlatforms: vi.fn(() => Promise.resolve([...PLATFORMS, ...custom])),
+    createCustomPlatform: vi.fn<LibraryPort['createCustomPlatform']>((id, name) => {
+      const clean = name.trim();
+      const known = [...PLATFORMS, ...custom].find(
+        (item) => normalize(item.name) === normalize(clean),
+      );
+      if (known) {
+        return Promise.resolve(known.id);
+      }
+      custom.push(platform(id, `custom-${id}`, clean, { custom: true }));
+      return Promise.resolve(id);
+    }),
+    renameCustomPlatform: vi.fn<LibraryPort['renameCustomPlatform']>(() => Promise.resolve()),
     listGenres: vi.fn(() => Promise.resolve(GENRES)),
     createManualGame: vi.fn<LibraryPort['createManualGame']>(() => Promise.resolve()),
     addToLibrary: vi.fn<LibraryPort['addToLibrary']>((userGameId) => Promise.resolve(userGameId)),

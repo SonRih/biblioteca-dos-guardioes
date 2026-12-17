@@ -32,6 +32,7 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { PartialDateField } from '../journey/components/PartialDateField';
 import { useUserClock } from '../journey/use-journey';
 import { usePlatforms } from '../library/library-queries';
+import { PlatformOptions } from '../library/components/PlatformOptions';
 import { useGamePurchases, usePurchaseMutations } from './use-purchases';
 
 interface FormState {
@@ -163,11 +164,7 @@ function PurchaseDialog({
                 }}
               >
                 <option value="">Não informar</option>
-                {(platforms.data ?? []).map((platform) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </option>
-                ))}
+                <PlatformOptions platforms={platforms.data ?? []} />
               </Select>
             )}
           </Field>

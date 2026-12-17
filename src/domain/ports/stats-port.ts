@@ -2,6 +2,8 @@ import type { StatsQuery } from '../stats/filters';
 import type {
   BacklogStats,
   CompletionStats,
+  CompletionPlatformDetail,
+  CompletionPlatforms,
   Dimension,
   Distribution,
   Heatmap,
@@ -32,6 +34,11 @@ export interface StatsPort {
     bucket: CompletionStats['bucket'],
     userId?: string,
   ): Promise<CompletionStats>;
+  completionPlatforms(
+    query: StatsQuery,
+    detail: CompletionPlatformDetail,
+    userId?: string,
+  ): Promise<CompletionPlatforms>;
   distribution(
     query: StatsQuery,
     dimension: Dimension,

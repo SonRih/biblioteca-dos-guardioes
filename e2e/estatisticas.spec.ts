@@ -21,7 +21,7 @@ test('estatísticas: filtrar por plataforma muda os números', async ({ page }, 
 
   await page
     .getByRole('combobox', { name: 'Plataforma', exact: true })
-    .selectOption({ label: 'PlayStation' });
+    .selectOption({ label: 'PlayStation (todas)' });
   await expect(page).toHaveURL(/plataforma=/);
   await expect(numbers.getByText('1 h', { exact: true }).first()).toBeVisible();
 

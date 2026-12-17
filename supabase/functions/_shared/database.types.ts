@@ -1809,6 +1809,8 @@ export type Database = {
           igdb_id: number | null;
           kind: Database['public']['Enums']['platform_kind'];
           name: string;
+          normalized_name: string | null;
+          owner_user_id: string | null;
           parent_id: string | null;
           slug: string;
           sort_order: number;
@@ -1820,6 +1822,8 @@ export type Database = {
           igdb_id?: number | null;
           kind: Database['public']['Enums']['platform_kind'];
           name: string;
+          normalized_name?: string | null;
+          owner_user_id?: string | null;
           parent_id?: string | null;
           slug: string;
           sort_order?: number;
@@ -1830,11 +1834,20 @@ export type Database = {
           igdb_id?: number | null;
           kind?: Database['public']['Enums']['platform_kind'];
           name?: string;
+          normalized_name?: string | null;
+          owner_user_id?: string | null;
           parent_id?: string | null;
           slug?: string;
           sort_order?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: 'platforms_owner_user_id_fkey';
+            columns: ['owner_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'platforms_parent_id_fkey';
             columns: ['parent_id'];
@@ -3338,6 +3351,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_custom_platform: { Args: { p_id: string; p_name: string }; Returns: string };
       create_manual_game: {
         Args: {
           p_banner_url?: string;
@@ -3746,6 +3760,7 @@ export type Database = {
         Args: { p_collection_id: string; p_user_game_id: string };
         Returns: string;
       };
+      rename_custom_platform: { Args: { p_id: string; p_name: string }; Returns: undefined };
       reorder_collection: {
         Args: { p_collection_id: string; p_user_game_ids: string[] };
         Returns: undefined;
@@ -3976,6 +3991,20 @@ export type Database = {
       stats_completions: {
         Args: {
           p_bucket: string;
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_completions_platforms: {
+        Args: {
+          p_detail?: string;
           p_from?: string;
           p_genre_id?: string;
           p_include_imports?: boolean;

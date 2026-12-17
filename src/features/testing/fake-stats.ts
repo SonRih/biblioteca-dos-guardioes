@@ -180,6 +180,13 @@ export function createFakeStats() {
     completions: vi.fn<StatsPort['completions']>((_query, bucket) =>
       Promise.resolve(completionsFixture({ bucket })),
     ),
+    completionPlatforms: vi.fn<StatsPort['completionPlatforms']>((_query, detail) =>
+      Promise.resolve(
+        detail === 'family'
+          ? [{ platform_id: 'p-steam', name: 'Steam', count: 3 }]
+          : [{ platform_id: 'p-steam', name: 'Steam', count: 3 }],
+      ),
+    ),
     distribution: vi.fn<StatsPort['distribution']>((_query, dimension, measure) =>
       Promise.resolve(distributionFixture({ dimension, measure })),
     ),

@@ -39,14 +39,14 @@ function DistributionFigure({
   data: Distribution;
   title: string;
   description: string;
-  dimension: Dim;
+  dimension: Dim | 'platform_family';
 }) {
   const format = data.measure === 'playtime' ? formatTime : formatCount;
   const items = data.items
     .filter((item) => item.value > 0)
     .map((item) => ({
       key: item.key ?? 'none',
-      label: item.label ?? NONE_LABEL[dimension],
+      label: item.label ?? NONE_LABEL[dimension === 'platform_family' ? 'platform' : dimension],
       value: item.value,
       games: item.games,
       hint:
@@ -81,7 +81,7 @@ function MeasureFigure({
   primaryOnly,
 }: {
   query: StatsQuery;
-  dimension: Dim;
+  dimension: Dim | 'platform_family';
   measure: (typeof MEASURES)[number];
   primaryOnly: boolean;
 }) {
@@ -103,6 +103,7 @@ function MeasureFigure({
 export function DimensionsView({ query }: { query: StatsQuery }) {
   const [dimension, setDimension] = useState<Dim>('genre');
   const [primaryOnly, setPrimaryOnly] = useState(false);
+  const [byFamily, setByFamily] = useState(false);
   return (
     <ViewSection title="Gêneros e plataformas">
       <div className="flex flex-wrap items-end gap-4">
@@ -124,13 +125,25 @@ export function DimensionsView({ query }: { query: StatsQuery }) {
             Só o gênero principal de cada jogo
           </label>
         )}
+        {dimension === 'platform' && (
+          <label className="flex items-center gap-2 pb-2 text-sm">
+            <input
+              type="checkbox"
+              checked={byFamily}
+              onChange={(event) => {
+                setByFamily(event.target.checked);
+              }}
+            />
+            Agrupar por família (PlayStation, Xbox, Nintendo, PC)
+          </label>
+        )}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {MEASURES.map((measure) => (
           <MeasureFigure
             key={measure.measure}
             query={query}
-            dimension={dimension}
+            dimension={dimension === 'platform' && byFamily ? 'platform_family' : dimension}
             measure={measure}
             primaryOnly={dimension === 'genre' && primaryOnly}
           />

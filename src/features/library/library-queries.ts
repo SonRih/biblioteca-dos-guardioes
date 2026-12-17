@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { uuidv7 } from '../../shared/id';
+import { useToast } from '../../shared/ui/toast-context';
 import { useDependencies } from '../core/dependencies-context';
 
 export const libraryKeys = {
@@ -54,4 +56,25 @@ export function useGameSearch(query: string) {
       staleTime: 30_000,
     }),
   };
+}
+
+/**
+ * Cria a plataforma personalizada do usuário (ou devolve a que já existe com o mesmo nome) e
+ * atualiza a lista. Só online (ADR-067).
+ */
+export function useCreateCustomPlatform() {
+  const { library } = useDependencies();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (name: string) => library.createCustomPlatform(uuidv7(), name),
+    onError: () => {
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível criar a plataforma.',
+        description: 'Confira a conexão e tente de novo.',
+      });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: libraryKeys.platforms }),
+  });
 }
