@@ -68,12 +68,18 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
   });
 
   await test.step('perfil com foto e bio', async () => {
-    await page.goto('/perfil');
+    await page.goto('/configuracoes/perfil');
     await page.getByLabel('Escolher foto de perfil').setInputFiles({
       name: 'avatar.png',
       mimeType: 'image/png',
       buffer: await makeAvatarPng(page),
     });
+    // Janela de recorte (Fase 13A): enquadra e confirma; só a imagem final sobe.
+    const crop = page.getByRole('dialog', { name: 'Ajustar a foto' });
+    await expect(crop).toBeVisible();
+    await expect(crop.getByRole('button', { name: 'Usar esta foto' })).toBeEnabled();
+    await capture(page, testInfo, '06a-recorte-da-foto');
+    await crop.getByRole('button', { name: 'Usar esta foto' }).click();
     await expect(page.getByText('Foto atualizada.')).toBeVisible();
     await page
       .getByLabel('Bio')
@@ -92,13 +98,17 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
         .catch(() => undefined);
     }
     await expect(closeToast).toHaveCount(0);
+    await capture(page, testInfo, '06-perfil-edicao');
+    await page.goto('/perfil');
+    await expect(page.getByRole('heading', { level: 1, name: user.displayName })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Editar perfil' })).toBeVisible();
     await capture(page, testInfo, '06-perfil');
   });
 
   await test.step('configurações e lixeira', async () => {
     await seedTrash(user.username);
-    await page.goto('/configuracoes');
-    await expect(page.getByRole('heading', { level: 1, name: 'Configurações' })).toBeVisible();
+    await page.goto('/configuracoes/dados');
+    await expect(page.getByRole('heading', { level: 1, name: 'Dados' })).toBeVisible();
     const trash = page.getByRole('region', { name: 'Lixeira' });
     await expect(trash.getByText('Jogo da biblioteca · Hollow Knight')).toBeVisible();
     await expect(trash.getByText('Faltam 26 dias')).toBeVisible();
@@ -126,13 +136,29 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
     await visitor.close();
   });
 
+  const newPassword = `${user.password}Nova9`;
+  await test.step('trocar a senha exige a senha atual (Fase 13A)', async () => {
+    await page.goto('/configuracoes/conta');
+    await page.getByLabel('Senha atual').fill('senhaErrada1');
+    await page.getByLabel('Nova senha', { exact: true }).fill(newPassword);
+    await page.getByLabel('Confirme a nova senha').fill(newPassword);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+    await expect(page.getByRole('alert')).toContainText('A senha atual está incorreta.');
+    await page.getByLabel('Senha atual').fill(user.password);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+    await expect(page.getByText('Senha alterada.')).toBeVisible();
+    await capture(page, testInfo, '07b-conta-senha');
+  });
+
   await test.step('sair e entrar de novo pela landing', async () => {
-    await page.goto('/configuracoes');
-    await page.getByRole('button', { name: 'Sair deste dispositivo' }).click();
+    await page.goto('/configuracoes/conta');
+    await page.getByRole('button', { name: 'Sair…' }).click();
+    await page.getByRole('button', { name: 'Sair deste aparelho' }).click();
+    await expect(page).toHaveURL(/\/entrar/);
     await page.goto('/');
     await page.getByRole('link', { name: 'Já tenho conta' }).click();
     await page.getByLabel('E-mail').fill(user.email);
-    await page.getByLabel('Senha').fill(user.password);
+    await page.getByLabel('Senha').fill(newPassword);
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   });

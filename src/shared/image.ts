@@ -2,12 +2,22 @@
  * Recorte quadrado centralizado e redimensionamento no navegador (canvas).
  * Tenta WebP; se o navegador não codificar WebP, usa JPEG.
  */
-export async function cropSquare(file: Blob, size: number): Promise<Blob> {
+export async function cropSquare(
+  file: Blob,
+  size: number,
+  /** Região escolhida pelo usuário (Fase 13A); sem ela, o quadrado central. */
+  area?: { x: number; y: number; side: number },
+): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   try {
-    const side = Math.min(bitmap.width, bitmap.height);
-    const sx = Math.floor((bitmap.width - side) / 2);
-    const sy = Math.floor((bitmap.height - side) / 2);
+    const centered = Math.min(bitmap.width, bitmap.height);
+    const side = Math.max(1, Math.min(Math.floor(area?.side ?? centered), centered));
+    const sx = area
+      ? Math.max(0, Math.min(Math.round(area.x), bitmap.width - side))
+      : Math.floor((bitmap.width - side) / 2);
+    const sy = area
+      ? Math.max(0, Math.min(Math.round(area.y), bitmap.height - side))
+      : Math.floor((bitmap.height - side) / 2);
     const target = Math.min(size, side);
 
     const canvas = document.createElement('canvas');

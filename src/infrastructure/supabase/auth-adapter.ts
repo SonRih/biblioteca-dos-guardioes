@@ -155,6 +155,19 @@ export function createSupabaseAuthAdapter(client: AppSupabaseClient): AuthPort {
       );
     },
 
+    async changePassword(currentPassword, newPassword) {
+      const { data } = await run(() => client.auth.getSession());
+      const email = data.session?.user.email;
+      if (!email) {
+        throw new AuthFailure('unknown');
+      }
+      // Prova a senha atual (o Auth confere) antes de trocar; a sessão é renovada.
+      await run(() => client.auth.signInWithPassword({ email, password: currentPassword }));
+      await run(() =>
+        client.auth.updateUser({ password: newPassword, current_password: currentPassword }),
+      );
+    },
+
     async requestReauthentication() {
       await run(() => client.auth.reauthenticate());
     },

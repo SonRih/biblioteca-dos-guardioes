@@ -30,7 +30,7 @@ const rewardsSchema = z.array(
   z.object({
     id: z.string(),
     key: z.string(),
-    type: z.enum(['TITLE', 'AVATAR_BORDER']),
+    type: z.enum(['TITLE', 'AVATAR_BORDER', 'PROFILE_BANNER']),
     name: z.string(),
     asset_ref: z.string().nullable(),
     unlock_level: z.number().nullable(),

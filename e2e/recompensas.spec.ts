@@ -56,12 +56,14 @@ test('recompensas: medalha, título, borda e vitrine no perfil', async ({
   });
 
   await test.step('equipar título e borda e montar a vitrine', async () => {
-    await page.goto('/perfil');
-    const region = page.getByRole('region', { name: 'Título, borda e vitrine' });
+    await page.goto('/configuracoes/perfil');
+    const region = page.getByRole('region', { name: 'Título, moldura, banner e vitrine' });
     await region.getByLabel('Título').selectOption({ label: 'Guardião Iniciante' });
     await expect(page.getByText('Título salvo.')).toBeVisible();
-    await region.getByLabel('Borda da foto').selectOption({ label: 'Moldura Grafite' });
-    await expect(page.getByText('Borda salva.')).toBeVisible();
+    await region.getByLabel('Moldura da foto').selectOption({ label: 'Moldura Grafite' });
+    await expect(page.getByText('Moldura salva.')).toBeVisible();
+    await region.getByLabel('Banner do perfil').selectOption({ label: 'Banner Grafite' });
+    await expect(page.getByText('Banner salvo.')).toBeVisible();
     await region.getByRole('checkbox', { name: /Zerador Bronze/ }).check();
     await region.getByRole('button', { name: 'Salvar vitrine' }).click();
     await expect(page.getByText('Vitrine salva.')).toBeVisible();
@@ -69,6 +71,7 @@ test('recompensas: medalha, título, borda e vitrine no perfil', async ({
     await page.goto(`/u/${user.username}`);
     await expect(page.getByText('Guardião Iniciante')).toBeVisible();
     await expect(page.locator('[data-border="border-graphite"]')).toBeVisible();
+    await expect(page.locator('[data-banner="banner-graphite"]')).toBeAttached();
     await expect(page.getByRole('region', { name: 'Vitrine' })).toContainText('Zerador Bronze');
   });
 

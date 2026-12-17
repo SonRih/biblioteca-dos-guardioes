@@ -2,13 +2,13 @@ import { cn } from '../../../shared/cn';
 import { initialsOf } from '../initials';
 import { avatarBorderClass } from './avatar-borders';
 
-const SIZES = { md: 'size-10 text-sm', lg: 'size-24 text-3xl' };
+const SIZES = { md: 'size-10 text-sm', lg: 'size-24 text-3xl', xl: 'size-28 text-4xl sm:size-32' };
 
 interface AvatarImageProps {
   displayName: string;
   /** URL já autorizada; sem ela, avatar padrão com as iniciais. */
   url: string | null | undefined;
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'xl';
   /** Borda equipada (`asset_ref`, ADR-054); desconhecida ou nula, sem borda. */
   border?: string | null | undefined;
 }

@@ -1,3 +1,4 @@
+import type { CropArea } from '../../domain/account/avatar-crop';
 import { createContext, useContext } from 'react';
 
 import type { CaptureUpload } from '../../domain/journey/types';
@@ -59,8 +60,11 @@ export interface AppDependencies {
   /** Aviso de nova versão do app (service worker, ADR-059). */
   appUpdate: AppUpdatePort;
   media: {
-    /** Recorte quadrado centralizado do avatar (canvas no navegador). */
-    cropAvatar(file: Blob): Promise<Blob>;
+    /**
+     * Recorte quadrado do avatar (canvas no navegador): a região escolhida na janela de
+     * recorte ou, sem ela, o centro. Só a imagem final sobe (Fase 13A).
+     */
+    cropAvatar(file: Blob, area?: CropArea): Promise<Blob>;
     /** Compressão quando ajuda e miniatura WebP da captura (canvas, ADR-042). */
     prepareCapture(file: Blob): Promise<CaptureUpload>;
   };

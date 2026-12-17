@@ -21,6 +21,8 @@ export interface Profile {
   title?: string | null;
   /** Borda equipada (`asset_ref`). */
   border?: string | null;
+  /** Banner equipado (`asset_ref`, Fase 13A). */
+  banner?: string | null;
 }
 
 /** Seções com visibilidade configurável (doc 04 §5). */

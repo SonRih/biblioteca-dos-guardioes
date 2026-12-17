@@ -39,7 +39,7 @@ export function FeedPage() {
         <p className="max-w-2xl text-muted">
           O que você e seus amigos andam concluindo. Só aparece o que a privacidade de cada item
           deixa.{' '}
-          <Link to="/configuracoes" className="text-accent hover:underline">
+          <Link to="/configuracoes/feed" className="text-accent hover:underline">
             Escolher os tipos de atividade
           </Link>
           .

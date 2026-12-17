@@ -21,7 +21,7 @@ export function DataGateNotice({ action }: { action: 'exportar' | 'excluir' }) {
           {changesLabel(unsent)}{' '}
           {unsent === 1 ? 'ainda não foi enviada' : 'ainda não foram enviadas'}. Envie antes de{' '}
           {action} — ou descarte em{' '}
-          <Link to="/configuracoes#sincronizacao" className="text-accent hover:underline">
+          <Link to="/configuracoes/sincronizacao" className="text-accent hover:underline">
             Sincronização
           </Link>
           .

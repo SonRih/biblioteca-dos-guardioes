@@ -1,259 +1,173 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 import { Link } from 'react-router';
 
-import { changeAvatar, updateProfile } from '../../application/account/account-use-cases';
-import { profileEditSchema, type ProfileEditValues } from '../../domain/account/schemas';
-import { AVATAR_MIME_TYPES, type Account } from '../../domain/account/types';
-import { useZodForm } from '../../shared/forms';
-import { Button } from '../../shared/ui/Button';
+import type { Account, Visibility } from '../../domain/account/types';
 import { Card } from '../../shared/ui/Card';
-import { Field, TextField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { Textarea } from '../../shared/ui/Textarea';
-import { useToast } from '../../shared/ui/toast-context';
-import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
-import { Avatar } from '../account/components/Avatar';
-import { UsernameField } from '../account/components/UsernameField';
-import { accountErrorMessage, usernameServerError } from '../account/messages';
-import { useDependencies } from '../core/dependencies-context';
-import { LevelSummary } from '../progress/components';
-import { RewardsSection } from '../progress/RewardsSection';
-import { useXpProgress } from '../progress/use-progress';
-import { PublicVisibilityPanel } from './PublicVisibilityPanel';
+import { useAccount, useAvatarUrl } from '../account/account-queries';
+import { accountErrorMessage } from '../account/messages';
+import { PublicHallSection } from '../public-profile/PublicHallSection';
+import { PublicShowcaseSection } from '../public-profile/PublicShowcaseSection';
+import { PublicStatsSection } from '../public-profile/PublicStatsSection';
+import { useMyShowcase, useXpProgress } from '../progress/use-progress';
+import { ProfileHeader } from './ProfileHeader';
 
-const BIO_MAX = 500;
+const LABELS: Record<Visibility, string> = {
+  PRIVATE: 'Só eu',
+  FRIENDS: 'Amigos',
+  PUBLIC: 'Público',
+};
 
-function AvatarSection({ account }: { account: Account }) {
-  const deps = useDependencies();
-  const userId = useCurrentUserId();
-  const queryClient = useQueryClient();
-  const toast = useToast();
-  const input = useRef<HTMLInputElement>(null);
-  const { profile } = account;
-
-  const refresh = () => queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
-
-  const upload = useMutation({
-    mutationFn: (file: File) =>
-      changeAvatar(deps.account, profile, file, (image) => deps.media.cropAvatar(image)),
-    onSuccess: async () => {
-      await refresh();
-      toast.show({ tone: 'success', title: 'Foto atualizada.' });
-    },
-  });
-  const remove = useMutation({
-    mutationFn: () => deps.account.removeAvatar(profile.id, profile.avatarPath ?? ''),
-    onSuccess: async () => {
-      await refresh();
-      toast.show({ tone: 'success', title: 'Foto removida.' });
-    },
-  });
-  const error = upload.error ?? remove.error;
-
+/** Selo "quem vê" de um item do perfil (visão do dono: ele vê tudo; o selo diz quem mais vê). */
+export function VisibilityBadge({ label, visibility }: { label: string; visibility: Visibility }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <Avatar
-        displayName={profile.displayName}
-        path={profile.avatarPath}
-        size="lg"
-        border={profile.border}
-      />
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={upload.isPending}
-            onClick={() => input.current?.click()}
-          >
-            {profile.avatarPath ? 'Trocar foto' : 'Enviar foto'}
-          </Button>
-          {profile.avatarPath && (
-            <Button
-              variant="ghost"
-              size="sm"
-              loading={remove.isPending}
-              onClick={() => {
-                remove.mutate();
-              }}
-            >
-              Remover foto
-            </Button>
-          )}
-        </div>
-        <p className="text-xs text-muted">
-          JPEG, PNG ou WebP. A foto é recortada em quadrado, a partir do centro.
-        </p>
-        <input
-          ref={input}
-          type="file"
-          accept={AVATAR_MIME_TYPES.join(',')}
-          className="sr-only"
-          aria-label="Escolher foto de perfil"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) {
-              upload.mutate(file);
-            }
-          }}
-        />
-        <FormError message={error ? accountErrorMessage(error) : null} />
-      </div>
+    <span
+      data-visibility={visibility}
+      className="inline-flex items-center gap-1 rounded-full border border-border-strong px-2 py-0.5 text-xs text-muted"
+    >
+      {label} · {LABELS[visibility]}
+    </span>
+  );
+}
+
+/** O que cada seção do perfil mostra a quem não é o dono, e por qual configuração. */
+function VisibilityRow({ account }: { account: Account }) {
+  const { settings } = account;
+  const items: { label: string; visibility: Visibility }[] = [
+    { label: 'Perfil e bio', visibility: settings.profileVisibility },
+    { label: 'Biblioteca e Zerados', visibility: settings.libraryVisibility },
+    { label: 'Estatísticas', visibility: settings.statsVisibility },
+    { label: 'Medalhas, vitrine e banner', visibility: settings.achievementsVisibility },
+  ];
+  return (
+    <section aria-label="Quem vê cada parte do perfil" className="flex flex-col gap-2">
+      <ul className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <li key={item.label}>
+            <VisibilityBadge label={item.label} visibility={item.visibility} />
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted">
+        Você vê tudo o que é seu. Os selos mostram quem mais vê cada parte.{' '}
+        <Link to="/configuracoes/privacidade" className="text-accent hover:underline">
+          Mudar a privacidade
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function OwnerShowcase({ visibility }: { visibility: Visibility }) {
+  const showcase = useMyShowcase();
+  const medals = showcase.data ?? [];
+  return (
+    <div className="flex flex-col gap-3">
+      {medals.length > 0 ? (
+        <>
+          <PublicShowcaseSection medals={medals} />
+          <div>
+            <VisibilityBadge label="Vitrine" visibility={visibility} />
+          </div>
+        </>
+      ) : (
+        <Card>
+          <h2 className="font-display text-xl">Vitrine</h2>
+          <p className="mt-1 text-sm text-muted">
+            Sua vitrine está vazia. Escolha até 6 medalhas em{' '}
+            <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+              Configurações → Perfil
+            </Link>
+            .
+          </p>
+        </Card>
+      )}
+      <Link to="/medalhas" className="self-start text-sm text-accent hover:underline">
+        Ver todas as medalhas
+      </Link>
     </div>
   );
 }
 
-function ProfileForm({ account }: { account: Account }) {
-  const deps = useDependencies();
-  const userId = useCurrentUserId();
-  const queryClient = useQueryClient();
-  const toast = useToast();
-  const { profile } = account;
-  const form = useZodForm<ProfileEditValues>(profileEditSchema, {
-    username: profile.username,
-    displayName: profile.displayName,
-    bio: profile.bio ?? '',
-  });
-
-  const mutation = useMutation({
-    mutationFn: (values: ProfileEditValues) => updateProfile(deps.account, profile, values),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
-      toast.show({ tone: 'success', title: 'Perfil salvo.' });
-    },
-  });
-  const usernameError = form.errors.username ?? usernameServerError(mutation.error);
-
-  return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (form.validate()) {
-          mutation.mutate(form.values);
-        }
-      }}
-    >
-      <FormError
-        message={
-          mutation.isError && !usernameServerError(mutation.error)
-            ? accountErrorMessage(mutation.error)
-            : null
-        }
-      />
-      <TextField
-        label="Nome de exibição"
-        name="displayName"
-        value={form.values.displayName}
-        error={form.errors.displayName}
-        onChange={(event) => {
-          form.setField('displayName', event.target.value);
-        }}
-      />
-      <UsernameField
-        value={form.values.username}
-        error={usernameError}
-        onChange={(value) => {
-          form.setField('username', value);
-        }}
-      />
-      <Field
-        label="Bio"
-        hint={`${String(form.values.bio.length)}/${String(BIO_MAX)} caracteres. Texto simples; quem vê depende da visibilidade do seu perfil.`}
-        error={form.errors.bio}
-      >
-        {(control) => (
-          <Textarea
-            {...control}
-            name="bio"
-            maxLength={BIO_MAX}
-            value={form.values.bio}
-            onChange={(event) => {
-              form.setField('bio', event.target.value);
-            }}
-          />
-        )}
-      </Field>
-      <Button type="submit" loading={mutation.isPending} className="self-end">
-        Salvar perfil
-      </Button>
-    </form>
-  );
-}
-
-/** Nível e barra no perfil do dono, com o caminho para o histórico. */
-function ProgressCard() {
-  const progress = useXpProgress();
-  if (!progress.data) {
-    return null;
-  }
-  return (
-    <Card aria-labelledby="titulo-progresso" role="region">
-      <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 id="titulo-progresso" className="font-display text-xl">
-          Seu progresso
-        </h2>
-        <div className="flex gap-4">
-          <Link to="/medalhas" className="text-sm text-accent hover:underline">
-            Medalhas
-          </Link>
-          <Link to="/progresso" className="text-sm text-accent hover:underline">
-            Ver histórico de XP
-          </Link>
-        </div>
-      </div>
-      <LevelSummary progress={progress.data} />
-    </Card>
-  );
-}
-
+/**
+ * Perfil do dono (Fase 13A): a página do perfil como ela é, com o cabeçalho único (banner,
+ * foto, nome, @, título, nível, XP), vitrine, medalhas, Zerados recentes e os números
+ * principais. O dono vê tudo o que é dele; os selos dizem quem mais vê. Editar fica em
+ * Configurações → Perfil.
+ */
 export function ProfilePage() {
   const account = useAccount();
+  const progress = useXpProgress();
+  const avatar = useAvatarUrl(account.data?.profile.avatarPath ?? null);
 
   return (
     <section aria-labelledby="titulo-perfil" className="flex flex-col gap-6">
-      <h1 id="titulo-perfil" className="font-display text-3xl">
-        Perfil
-      </h1>
       {account.isPending && (
-        <Card aria-busy="true">
+        <div aria-busy="true">
           <p className="sr-only">Carregando seu perfil</p>
-          <div className="flex items-center gap-4">
-            <Skeleton className="size-24 rounded-full" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className="h-6 w-48" />
-              <Skeleton className="h-4 w-32" />
-            </div>
-          </div>
-        </Card>
+          <Skeleton className="h-64 rounded-2xl" />
+        </div>
       )}
       {account.isError && <FormError message={accountErrorMessage(account.error)} />}
       {account.data && (
         <>
-          <Card>
-            <div className="mb-6">
-              <p className="font-display text-2xl">{account.data.profile.displayName}</p>
-              <p className="text-muted">@{account.data.profile.username}</p>
-              {account.data.profile.title && (
-                <p className="mt-1 text-sm text-accent">{account.data.profile.title}</p>
-              )}
-            </div>
-            <AvatarSection account={account.data} />
-          </Card>
-          <ProgressCard />
-          <RewardsSection />
-          <PublicVisibilityPanel
+          <ProfileHeader
+            titleId="titulo-perfil"
+            displayName={account.data.profile.displayName}
             username={account.data.profile.username}
-            profileVisibility={account.data.settings.profileVisibility}
+            title={account.data.profile.title}
+            banner={account.data.profile.banner}
+            border={account.data.profile.border}
+            avatarUrl={account.data.profile.avatarPath ? avatar.data : null}
+            progress={progress.data}
+            actions={
+              <>
+                <Link
+                  to="/configuracoes/perfil"
+                  className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
+                >
+                  Editar perfil
+                </Link>
+                <Link
+                  to={`/u/${account.data.profile.username}`}
+                  className="inline-flex h-10 items-center rounded-md border border-border-strong bg-background/60 px-4 text-sm hover:border-accent/60"
+                >
+                  Ver como os outros veem
+                </Link>
+              </>
+            }
           />
+          <nav aria-label="Atalhos do perfil" className="flex flex-wrap gap-4 text-sm">
+            <Link to="/progresso" className="text-accent hover:underline">
+              Ver histórico de XP
+            </Link>
+            <Link to="/medalhas" className="text-accent hover:underline">
+              Medalhas
+            </Link>
+          </nav>
           <Card>
-            <h2 className="mb-4 font-display text-xl">Editar perfil</h2>
-            <ProfileForm key={account.data.profile.username} account={account.data} />
+            <h2 className="mb-2 font-display text-xl">Bio</h2>
+            {account.data.profile.bio ? (
+              <p className="whitespace-pre-line">{account.data.profile.bio}</p>
+            ) : (
+              <p className="text-muted">
+                Você ainda não escreveu uma bio.{' '}
+                <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+                  Escrever agora
+                </Link>
+              </p>
+            )}
           </Card>
+          <VisibilityRow account={account.data} />
+          <OwnerShowcase visibility={account.data.settings.achievementsVisibility} />
+          <PublicStatsSection userId={account.data.profile.id} viewer="session">
+            {() => null}
+          </PublicStatsSection>
+          <PublicHallSection
+            userId={account.data.profile.id}
+            viewer="session"
+            heading="Zerados recentes"
+          />
         </>
       )}
     </section>

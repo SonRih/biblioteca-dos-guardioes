@@ -19,7 +19,15 @@ const SHOWN = 12;
  * libera para quem olha (conclusão ∧ jogo ∧ biblioteca). Conta só as
  * conclusões visíveis; nada visível, nada aparece.
  */
-export function PublicHallSection({ userId, viewer }: { userId: string; viewer: ProfileViewer }) {
+export function PublicHallSection({
+  userId,
+  viewer,
+  heading = 'Zerados',
+}: {
+  userId: string;
+  viewer: ProfileViewer;
+  heading?: string;
+}) {
   const { publicProfile } = useDependencies();
   const [expanded, setExpanded] = useState(false);
   const hall = useQuery({
@@ -41,7 +49,7 @@ export function PublicHallSection({ userId, viewer }: { userId: string; viewer: 
   return (
     <section aria-labelledby="titulo-hall-publico" className="flex flex-col gap-4">
       <h2 id="titulo-hall-publico" className="font-display text-2xl">
-        Zerados
+        {heading}
         <span className="ml-2 text-base text-muted">
           {cards.length === 1 ? '1 jogo zerado' : `${String(cards.length)} jogos zerados`}
         </span>

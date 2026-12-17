@@ -24,7 +24,8 @@ import {
 
 const TYPE_LABELS: Record<RewardType, { field: string; none: string }> = {
   TITLE: { field: 'Título', none: 'Sem título' },
-  AVATAR_BORDER: { field: 'Borda da foto', none: 'Sem borda' },
+  AVATAR_BORDER: { field: 'Moldura da foto', none: 'Sem moldura' },
+  PROFILE_BANNER: { field: 'Banner do perfil', none: 'Sem banner' },
 };
 
 function unlockRule(reward: Reward): string {
@@ -174,7 +175,7 @@ function ShowcasePicker({
 }
 
 /**
- * Título, borda e vitrine (Fase 8C, ADR-054). Só o desbloqueado aparece para
+ * Título, moldura, banner e vitrine (Fase 8C, ADR-054). Só o desbloqueado aparece para
  * escolher; o banco valida de novo ao equipar.
  */
 export function RewardsSection() {
@@ -185,7 +186,7 @@ export function RewardsSection() {
   return (
     <Card aria-labelledby="titulo-recompensas" role="region">
       <h2 id="titulo-recompensas" className="mb-4 font-display text-xl">
-        Título, borda e vitrine
+        Título, moldura, banner e vitrine
       </h2>
       {rewards.isPending || achievements.isPending || showcase.isPending ? (
         <Skeleton className="h-32" />
@@ -193,9 +194,10 @@ export function RewardsSection() {
         <p className="text-muted">Não foi possível carregar suas recompensas.</p>
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <RewardPicker type="TITLE" rewards={rewards.data} />
             <RewardPicker type="AVATAR_BORDER" rewards={rewards.data} />
+            <RewardPicker type="PROFILE_BANNER" rewards={rewards.data} />
           </div>
           <ShowcasePicker
             achievements={achievements.data.filter((item) => currentTier(item) !== null)}

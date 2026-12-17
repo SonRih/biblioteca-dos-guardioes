@@ -99,12 +99,12 @@ describe('Seu progresso (Fase 8A)', () => {
 
   it('perfil mostra o nível e o caminho para o histórico', async () => {
     setup('/perfil');
-    const region = await screen.findByRole('region', { name: 'Seu progresso' });
-    expect(within(region).getByText('Nível 5')).toBeVisible();
-    expect(within(region).getByRole('link', { name: 'Ver histórico de XP' })).toHaveAttribute(
+    expect(await screen.findByText('Nível 5', { selector: 'span' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ver histórico de XP' })).toHaveAttribute(
       'href',
       '/progresso',
     );
+    expect(screen.getByRole('link', { name: 'Medalhas' })).toHaveAttribute('href', '/medalhas');
   });
 
   it('avisa ao subir de nível depois de uma escrita (o XP vem do servidor)', async () => {

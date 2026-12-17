@@ -206,7 +206,7 @@ describe('Feed: aviso e configurações', () => {
   });
 
   it('as mesmas escolhas ficam em Configurações', async () => {
-    const { feed, user } = setup({ confirmed: true }, '/configuracoes');
+    const { feed, user } = setup({ confirmed: true }, '/configuracoes/feed');
     const section = await screen.findByRole('region', { name: 'Feed' });
     await user.click(await within(section).findByRole('checkbox', { name: /Capturas/ }));
     await user.click(within(section).getByRole('button', { name: 'Salvar feed' }));

@@ -1952,6 +1952,40 @@ export type Database = {
           },
         ];
       };
+      profile_banners: {
+        Row: {
+          reward_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          reward_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          reward_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profile_banners_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profile_banners_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_bios: {
         Row: {
           bio: string | null;
@@ -4124,7 +4158,7 @@ export type Database = {
       platform_kind: 'PC_STORE' | 'CONSOLE' | 'MOBILE' | 'OTHER';
       play_mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
       playtime_source: 'MANUAL' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
-      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE';
+      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE' | 'PROFILE_BANNER';
       session_source: 'MANUAL' | 'IMPORT';
       suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
       suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
@@ -4272,7 +4306,7 @@ export const Constants = {
       platform_kind: ['PC_STORE', 'CONSOLE', 'MOBILE', 'OTHER'],
       play_mode: ['SOLO', 'COOP_LOCAL', 'COOP_ONLINE'],
       playtime_source: ['MANUAL', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
-      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE'],
+      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE', 'PROFILE_BANNER'],
       session_source: ['MANUAL', 'IMPORT'],
       suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],
       suggestion_status: ['PENDING', 'ACCEPTED', 'DISMISSED'],

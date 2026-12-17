@@ -125,7 +125,7 @@ function toSettingsPatch(update: SettingsUpdate): SettingsPatch {
 export function createSupabaseAccountAdapter(client: AppSupabaseClient): AccountPort {
   return {
     async getAccount(userId) {
-      const [profile, bio, settings] = await Promise.all([
+      const [profile, bio, settings, banner] = await Promise.all([
         runData(() =>
           client
             .from('profiles')
@@ -137,6 +137,13 @@ export function createSupabaseAccountAdapter(client: AppSupabaseClient): Account
         ),
         run(() => client.from('profile_bios').select('bio').eq('user_id', userId).maybeSingle()),
         runData(() => client.from('user_settings').select('*').eq('user_id', userId).single()),
+        run(() =>
+          client
+            .from('profile_banners')
+            .select('reward:rewards!inner(asset_ref)')
+            .eq('user_id', userId)
+            .maybeSingle(),
+        ),
       ]);
       const account: Account = {
         profile: {
@@ -147,6 +154,7 @@ export function createSupabaseAccountAdapter(client: AppSupabaseClient): Account
           bio: bio.data?.bio ?? null,
           title: profile.title?.name ?? null,
           border: profile.border?.asset_ref ?? null,
+          banner: banner.data?.reward.asset_ref ?? null,
         },
         settings: toSettings(settings),
       };

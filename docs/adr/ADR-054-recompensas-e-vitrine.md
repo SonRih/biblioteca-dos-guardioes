@@ -41,6 +41,13 @@ A ADR-028 prevê recompensas (`TITLE`, `AVATAR_BORDER`, `BADGE`) desbloqueadas p
 | `evidence` legível por terceiros | revelaria contagens de itens privados |
 | Revogar a recompensa quando o nível cai | punitivo; o desbloqueio é histórico |
 
+## Emenda — banner do perfil (Fase 13A)
+
+- Nova categoria `PROFILE_BANNER` (valor de enum entra numa migration própria, pois só pode ser usado depois do commit), seis banners de arte própria em SVG/CSS (`banner-graphite`, `-ember`, `-library`, `-constellation`, `-gold`, `-aurora`), desbloqueados por nível 4, 8, 15, 25, 40 e 60.
+- O banner equipado fica em **`profile_banners`**, e não em `profiles`: a visibilidade dele segue `achievements_visibility` (como a vitrine), enquanto `profiles` é o cartão mínimo. `equip_reward` aceita o novo tipo e valida o desbloqueio no banco; o cliente não escreve na tabela.
+- Alternativa descartada: coluna em `profiles` + grants por coluna. Mudaria o grant de uma tabela legível por todos e arriscaria o cartão.
+- Recorte da foto: janela própria em canvas (zoom, arrastar, pinça, teclado), sem biblioteca nova, então sem ADR de dependência.
+
 ## Consequências
 
 - `user_rewards` e `profile_showcase` entram no registro de dados pessoais.
