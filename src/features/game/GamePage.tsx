@@ -30,6 +30,7 @@ import {
   StatusHistory,
 } from './components/OverviewSections';
 import { PlaytimeSection } from './components/PlaytimeSection';
+import { StoreInfo } from './components/StoreInfo';
 import { PurchasesSection } from '../purchases/PurchasesSection';
 import { GAME_TABS, type GameTab } from './labels';
 import { useGameDetail } from './use-game';
@@ -167,6 +168,7 @@ function Overview({ item }: { item: LibraryItem }) {
         <div className="flex flex-col gap-10">
           <RatingReview item={item} detail={detail.data} />
           <PrivateNotes detail={detail.data} />
+          <StoreInfo item={item} detail={detail.data} />
           <GameDetails item={item} detail={detail.data} />
           <GameCollectionsSection item={item} />
           <GameWishlistSection gameId={item.gameId} title={item.title} />

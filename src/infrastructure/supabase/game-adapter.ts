@@ -12,7 +12,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
           client
             .from('user_games')
             .select(
-              'review, excluded_playtime_sources, forced_playtime_sources, game:games(summary, refs:game_external_refs(source, url))',
+              'review, excluded_playtime_sources, forced_playtime_sources, game:games(summary, refs:game_external_refs(source, url), catalog_platforms:game_platforms(platform_id))',
             )
             .eq('id', userGameId)
             .is('deleted_at', null)
@@ -82,6 +82,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
           id: row.id,
           platformId: row.platform_id,
         })),
+        catalogPlatformIds: game.data.game.catalog_platforms.map((row) => row.platform_id),
         note: note.data ? { id: note.data.id, body: note.data.body } : null,
         history: (history.data ?? []).map((row) => ({
           id: row.id,

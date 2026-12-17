@@ -282,7 +282,7 @@ export function GameDetails({ item, detail }: { item: LibraryItem; detail: GameD
         }}
       />
       <PlatformPicker
-        label="Plataformas"
+        label="Onde você tem"
         selected={selected}
         onChange={(next) => {
           const changed =
