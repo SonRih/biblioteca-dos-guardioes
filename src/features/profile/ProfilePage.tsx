@@ -6,6 +6,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useAccount, useAvatarUrl } from '../account/account-queries';
 import { accountErrorMessage } from '../account/messages';
+import { PreviewAsLinks } from './PreviewAsLinks';
 import { PublicHallSection } from '../public-profile/PublicHallSection';
 import { PublicShowcaseSection } from '../public-profile/PublicShowcaseSection';
 import { PublicStatsSection } from '../public-profile/PublicStatsSection';
@@ -128,12 +129,7 @@ export function ProfilePage() {
                 >
                   Editar perfil
                 </Link>
-                <Link
-                  to={`/u/${account.data.profile.username}`}
-                  className="inline-flex h-10 items-center rounded-md border border-border-strong bg-background/60 px-4 text-sm hover:border-accent/60"
-                >
-                  Ver como os outros veem
-                </Link>
+                <PreviewAsLinks username={account.data.profile.username} />
               </>
             }
           />

@@ -92,9 +92,14 @@ describe('perfil (página do dono)', () => {
       'href',
       '/configuracoes/perfil',
     );
-    expect(screen.getByRole('link', { name: 'Ver como os outros veem' })).toHaveAttribute(
+    const preview = screen.getByRole('navigation', { name: 'Ver como' });
+    expect(within(preview).getByRole('link', { name: 'Visitante (sem conta)' })).toHaveAttribute(
       'href',
-      '/u/alice',
+      '/u/alice?como=visitante',
+    );
+    expect(within(preview).getByRole('link', { name: 'Amigo' })).toHaveAttribute(
+      'href',
+      '/u/alice?como=amigo',
     );
   });
 

@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 import type { HallGame } from '../../domain/journey/hall-of-fame';
-import type { ProfileViewer, PublicProfile } from '../../domain/profile/types';
+import type { ProfileViewer, PublicProfile, PublicProfileState } from '../../domain/profile/types';
 import type { ShowcaseMedal } from '../../domain/progress/rewards';
 import type {
   ConfirmedParticipant,
@@ -23,10 +23,28 @@ export function createFakePublicProfiles(
   showcases: Partial<Record<ProfileViewer, Record<string, ShowcaseMedal[]>>> = {},
   libraries: Partial<Record<ProfileViewer, Record<string, PublicLibraryGame[]>>> = {},
   participants: Record<string, ConfirmedParticipant[]> = {},
+  /** Estado das seções por leitor; sem ele, deriva do que cada leitor recebe (tudo aberto). */
+  states: Partial<Record<ProfileViewer, Record<string, Partial<PublicProfileState>>>> = {},
 ) {
+  const stateOf = (userId: string, viewer: ProfileViewer): PublicProfileState => {
+    const section = (count: number) => ({ open: true, visible: count, hasHidden: false });
+    return {
+      level: viewer === 'session' ? 1 : viewer === 'friend' ? 1 : 0,
+      profileOpen: true,
+      statsOpen: true,
+      medalsOpen: true,
+      library: section(libraries[viewer]?.[userId]?.length ?? 0),
+      hall: section(new Set((halls[viewer]?.[userId] ?? []).map((game) => game.userGameId)).size),
+      wishlist: section(wishlists[viewer]?.[userId]?.length ?? 0),
+      ...states[viewer]?.[userId],
+    };
+  };
   const port = {
     getProfile: vi.fn((username: string, viewer: ProfileViewer) =>
       Promise.resolve(results[viewer]?.[username] ?? null),
+    ),
+    getState: vi.fn((userId: string, viewer: ProfileViewer) =>
+      Promise.resolve(stateOf(userId, viewer)),
     ),
     getAvatarUrl: vi.fn((path: string) => Promise.resolve(`https://storage.teste/${path}`)),
     getWishlist: vi.fn((userId: string, viewer: ProfileViewer) =>

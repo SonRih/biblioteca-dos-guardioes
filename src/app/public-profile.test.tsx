@@ -35,9 +35,14 @@ describe('perfil público', () => {
     expect(screen.getByRole('img', { name: 'Avatar de Bruno Lima' })).toHaveTextContent('BL');
     expect(screen.getByText('Zero tudo da Soulsborne.')).toBeInTheDocument();
     const sections = screen.getByRole('list', { name: 'Outras seções' });
-    // Biblioteca virou seção de verdade (Fase 9A); sem nada visível, ela não aparece.
-    expect(within(sections).getAllByText('Nada para mostrar aqui ainda.')).toHaveLength(2);
-    expect(screen.queryByRole('region', { name: /^Biblioteca/ })).toBeNull();
+    expect(within(sections).getByText('Nada para mostrar aqui ainda.')).toBeInTheDocument();
+    expect(
+      within(sections).getByText('Bruno Lima ainda não escolheu medalhas para a vitrine.'),
+    ).toBeInTheDocument();
+    // Seção aberta e sem jogos: vazio de verdade, dito com clareza (Fase 13.1B).
+    expect(
+      await screen.findByText('Bruno Lima ainda não tem jogos na biblioteca.'),
+    ).toBeInTheDocument();
     expect(document.title).toContain('Bruno Lima (@bruno)');
   });
 
@@ -135,9 +140,13 @@ describe('painel "Seu perfil público"', () => {
       'href',
       '/u/alice',
     );
-    expect(screen.getByRole('link', { name: 'Ver como visitante sem conta' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Visitante (sem conta)' })).toHaveAttribute(
       'href',
       '/u/alice?como=visitante',
+    );
+    expect(screen.getByRole('link', { name: 'Amigo' })).toHaveAttribute(
+      'href',
+      '/u/alice?como=amigo',
     );
   });
 });
@@ -210,7 +219,7 @@ describe('perfil público: wishlist (Fase 7B, ADR-048)', () => {
     expect(within(section).queryByText(/R\$/)).toBeNull();
   });
 
-  it('sem itens visíveis, a seção não aparece', async () => {
+  it('sem itens visíveis, a seção diz que está vazia', async () => {
     const { auth } = createFakeAuth(null);
     const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
     renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
@@ -218,7 +227,9 @@ describe('perfil público: wishlist (Fase 7B, ADR-048)', () => {
     await waitFor(() => {
       expect(profiles.port.getWishlist).toHaveBeenCalled();
     });
-    expect(screen.queryByRole('region', { name: 'Wishlist' })).toBeNull();
+    expect(
+      await screen.findByText('Bruno Lima ainda não tem jogos na wishlist.'),
+    ).toBeInTheDocument();
   });
 });
 
@@ -325,7 +336,7 @@ describe('perfil público: Zerados (Fase 7C)', () => {
     expect(within(section).queryByText('Alan Wake')).toBeNull();
   });
 
-  it('sem conclusões visíveis, a seção não aparece', async () => {
+  it('sem conclusões visíveis, a seção diz que está vazia', async () => {
     const { auth } = createFakeAuth(null);
     const profiles = createFakePublicProfiles({ session: { bruno: BRUNO_PUBLIC } });
     renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
@@ -333,7 +344,9 @@ describe('perfil público: Zerados (Fase 7C)', () => {
     await waitFor(() => {
       expect(profiles.port.getHall).toHaveBeenCalled();
     });
-    expect(screen.queryByRole('region', { name: /Zerados/ })).toBeNull();
+    expect(
+      await screen.findByText('Bruno Lima ainda não registrou jogos zerados.'),
+    ).toBeInTheDocument();
   });
 });
 
@@ -431,5 +444,117 @@ describe('perfil público: Biblioteca, Hall e amizade (Fase 9A)', () => {
     expect(await screen.findByText(/Este é o seu perfil/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Adicionar amigo' })).toBeNull();
     expect(social.relationship).not.toHaveBeenCalled();
+  });
+});
+
+describe('perfil público: estados claros e pré-visualização (Fase 13.1B)', () => {
+  const closed = { open: false, visible: 0, hasHidden: false };
+  const restricted = { open: true, visible: 0, hasHidden: true };
+
+  it('biblioteca fechada: "A biblioteca de Fulano é privada"', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      { session: { [BRUNO_PUBLIC.id]: { library: closed, hall: closed } } },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    expect(await screen.findByText('A biblioteca de Bruno Lima é privada.')).toBeInTheDocument();
+    expect(screen.getByText('Os zerados de Bruno Lima são privados.')).toBeInTheDocument();
+    // Seção fechada: os jogos nem são pedidos.
+    expect(profiles.port.getLibrary).not.toHaveBeenCalled();
+  });
+
+  it('aberta mas tudo restrito: "ainda não compartilhou jogos com amigos"', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      { session: { [BRUNO_PUBLIC.id]: { level: 1, library: restricted } } },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    expect(
+      await screen.findByText('Bruno Lima ainda não compartilhou jogos com amigos.'),
+    ).toBeInTheDocument();
+  });
+
+  it('para quem não é amigo, a mensagem fala em "publicamente"', async () => {
+    const { auth } = createFakeAuth(null);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      { session: { [BRUNO_PUBLIC.id]: { level: 0, library: restricted } } },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    expect(
+      await screen.findByText('Bruno Lima ainda não compartilhou jogos publicamente.'),
+    ).toBeInTheDocument();
+  });
+
+  it('a contagem é a dos jogos visíveis ao leitor e "Ver tudo" aparece também para amigos', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles(
+      { session: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {},
+      {},
+      { session: { [BRUNO_PUBLIC.id]: libraryGames(40) } },
+      {},
+      {
+        session: {
+          [BRUNO_PUBLIC.id]: { level: 1, library: { open: true, visible: 40, hasHidden: true } },
+        },
+      },
+    );
+    renderApp('/u/bruno', createFakeDependencies(auth, {}, { publicProfile: profiles.port }));
+    const library = await screen.findByRole('region', { name: /^Biblioteca\s*40 jogos/ });
+    expect(within(library).getByRole('button', { name: 'Ver tudo (40)' })).toBeVisible();
+  });
+
+  it('"Ver como: Amigo" pede o amigo simulado ao servidor e mostra a faixa fixa', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const profiles = createFakePublicProfiles(
+      { friend: { bruno: BRUNO_PUBLIC } },
+      {},
+      {},
+      {},
+      {},
+      { friend: { [BRUNO_PUBLIC.id]: libraryGames(3) } },
+    );
+    renderApp(
+      '/u/bruno?como=amigo',
+      createFakeDependencies(auth, {}, { publicProfile: profiles.port }),
+    );
+    const banner = await screen.findByRole('status', { name: 'Pré-visualização' });
+    expect(banner).toHaveTextContent('Pré-visualização: é assim que um amigo vê seu perfil.');
+    const switcher = within(banner).getByRole('navigation', { name: 'Ver como' });
+    expect(within(switcher).getByRole('link', { name: 'Amigo' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(within(switcher).getByRole('link', { name: 'Visitante (sem conta)' })).toHaveAttribute(
+      'href',
+      '/u/bruno?como=visitante',
+    );
+    expect(await screen.findByRole('region', { name: /^Biblioteca\s*3 jogos/ })).toBeVisible();
+    expect(profiles.port.getProfile).toHaveBeenCalledWith('bruno', 'friend');
+    // Na pré-visualização não há botão de amizade.
+    expect(screen.queryByRole('button', { name: /amigo/i })).toBeNull();
   });
 });

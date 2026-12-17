@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { usernameSchema } from '../../domain/auth/schemas';
-import type { ProfileViewer, PublicProfile } from '../../domain/profile/types';
+import type { ProfileViewer, PublicProfile, PublicProfileState } from '../../domain/profile/types';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
@@ -12,6 +12,7 @@ import { useDependencies } from '../core/dependencies-context';
 import { ProfileHeader } from '../profile/ProfileHeader';
 import { FriendshipButton } from '../friends/FriendshipButton';
 import { SiteLayout } from '../landing/SiteLayout';
+import { usePublicProfileState } from './use-profile-state';
 import { PublicHallSection } from './PublicHallSection';
 import { PublicLibrarySection } from './PublicLibrarySection';
 import { PublicShowcaseSection } from './PublicShowcaseSection';
@@ -19,6 +20,17 @@ import { PublicStatsSection } from './PublicStatsSection';
 import { PublicWishlistSection } from './PublicWishlistSection';
 
 export const PUBLIC_PROFILE_PREVIEW_PARAM = 'como';
+
+/** Leitores simuláveis na pré-visualização do dono (ADR-068). */
+const PREVIEWS = {
+  visitante: { viewer: 'anonymous', label: 'Visitante (sem conta)', who: 'um visitante sem conta' },
+  amigo: { viewer: 'friend', label: 'Amigo', who: 'um amigo' },
+} as const satisfies Record<string, { viewer: ProfileViewer; label: string; who: string }>;
+type PreviewKey = keyof typeof PREVIEWS;
+
+function isPreviewKey(value: string | null): value is PreviewKey {
+  return value === 'visitante' || value === 'amigo';
+}
 
 function ProfileCard({
   profile,
@@ -80,20 +92,89 @@ function ProfileCard({
 }
 
 /** Seções sem nada visível: espaço reservado discreto, sem promessa. */
-function FutureSections({ withStats, withMedals }: { withStats: boolean; withMedals: boolean }) {
-  const titles = [...(withStats ? [] : ['Estatísticas']), ...(withMedals ? [] : ['Medalhas'])];
-  if (titles.length === 0) {
+function FutureSections({
+  withStats,
+  withMedals,
+  name,
+  state,
+}: {
+  withStats: boolean;
+  withMedals: boolean;
+  name: string;
+  state: PublicProfileState | null | undefined;
+}) {
+  const items = [
+    ...(withStats
+      ? []
+      : [
+          {
+            title: 'Estatísticas',
+            text:
+              state && !state.statsOpen
+                ? `As estatísticas de ${name} são privadas.`
+                : 'Nada para mostrar aqui ainda.',
+          },
+        ]),
+    ...(withMedals
+      ? []
+      : [
+          {
+            title: 'Medalhas',
+            text:
+              state && !state.medalsOpen
+                ? `As medalhas de ${name} são privadas.`
+                : `${name} ainda não escolheu medalhas para a vitrine.`,
+          },
+        ]),
+  ];
+  if (items.length === 0) {
     return null;
   }
   return (
     <ul aria-label="Outras seções" className="grid gap-3 sm:grid-cols-2">
-      {titles.map((title) => (
+      {items.map(({ title, text }) => (
         <li key={title} className="rounded-lg border border-dashed border-border px-4 py-3">
           <h2 className="text-sm font-medium text-muted">{title}</h2>
-          <p className="mt-1 text-xs text-muted/80">Nada para mostrar aqui ainda.</p>
+          <p className="mt-1 text-xs text-muted/80">{text}</p>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Faixa fixa da pré-visualização: diz quem está sendo simulado e deixa trocar de leitor. */
+function PreviewBanner({ active, username }: { active: PreviewKey; username: string }) {
+  return (
+    <div
+      role="status"
+      aria-label="Pré-visualização"
+      className="sticky top-0 z-30 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-accent/50 bg-background/95 px-4 py-3 text-sm shadow backdrop-blur"
+    >
+      <p>
+        <strong>Pré-visualização:</strong> é assim que {PREVIEWS[active].who} vê seu perfil.
+      </p>
+      <nav aria-label="Ver como" className="flex flex-wrap items-center gap-2">
+        <span className="text-muted">Ver como:</span>
+        {(Object.keys(PREVIEWS) as PreviewKey[]).map((key) => (
+          <Link
+            key={key}
+            to={`/u/${username}?${PUBLIC_PROFILE_PREVIEW_PARAM}=${key}`}
+            replace
+            aria-current={key === active ? 'true' : undefined}
+            className={
+              key === active
+                ? 'rounded-full border border-accent bg-accent/15 px-3 py-1 text-accent'
+                : 'rounded-full border border-border-strong px-3 py-1 hover:border-accent/60'
+            }
+          >
+            {PREVIEWS[key].label}
+          </Link>
+        ))}
+      </nav>
+      <Link to="/perfil" className="text-accent underline-offset-4 hover:underline">
+        Voltar ao meu perfil
+      </Link>
+    </div>
   );
 }
 
@@ -107,8 +188,10 @@ export function PublicProfilePage() {
   const session = useSessionState();
   const params = useParams();
   const [searchParams] = useSearchParams();
-  const preview = searchParams.get(PUBLIC_PROFILE_PREVIEW_PARAM) === 'visitante';
-  const viewer: ProfileViewer = preview ? 'anonymous' : 'session';
+  const previewParam = searchParams.get(PUBLIC_PROFILE_PREVIEW_PARAM);
+  const previewKey = isPreviewKey(previewParam) ? previewParam : null;
+  const preview = previewKey !== null;
+  const viewer: ProfileViewer = previewKey ? PREVIEWS[previewKey].viewer : 'session';
   const parsed = usernameSchema.safeParse(params.username ?? '');
   const username = parsed.success ? parsed.data : null;
 
@@ -125,6 +208,7 @@ export function PublicProfilePage() {
     staleTime: 5 * 60 * 1000,
   });
   const medals = showcase.data ?? [];
+  const sectionState = usePublicProfileState(profile.data?.id ?? '', viewer);
 
   const isOwner =
     !preview && session.status === 'authenticated' && profile.data?.id === session.session.userId;
@@ -138,17 +222,7 @@ export function PublicProfilePage() {
   return (
     <SiteLayout>
       <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10">
-        {preview && (
-          <p
-            role="status"
-            className="rounded-md border border-accent/50 bg-accent/10 px-4 py-3 text-sm"
-          >
-            <strong>Pré-visualização:</strong> é assim que um visitante sem conta vê este perfil.{' '}
-            <Link to="/perfil" className="text-accent underline-offset-4 hover:underline">
-              Voltar ao meu perfil
-            </Link>
-          </p>
-        )}
+        {previewKey && <PreviewBanner active={previewKey} username={params.username ?? ''} />}
         {isOwner && (
           <p className="text-sm text-muted">
             Este é o seu perfil, como você o vê.{' '}
@@ -174,7 +248,7 @@ export function PublicProfilePage() {
               Perfil não disponível
             </h1>
             <p className="text-muted">
-              {preview
+              {previewKey === 'visitante'
                 ? 'Visitantes sem conta não veem este perfil: ele não está público.'
                 : 'Esse perfil não existe ou não está visível para você.'}
             </p>
@@ -205,14 +279,31 @@ export function PublicProfilePage() {
             <PublicStatsSection userId={profile.data.id} viewer={viewer}>
               {(hasStats) =>
                 profile.data?.bio.visible && (
-                  <FutureSections withStats={hasStats} withMedals={medals.length > 0} />
+                  <FutureSections
+                    withStats={hasStats}
+                    withMedals={medals.length > 0}
+                    name={profile.data.displayName}
+                    state={sectionState.data}
+                  />
                 )
               }
             </PublicStatsSection>
             <PublicShowcaseSection medals={medals} />
-            <PublicLibrarySection userId={profile.data.id} viewer={viewer} />
-            <PublicHallSection userId={profile.data.id} viewer={viewer} />
-            <PublicWishlistSection userId={profile.data.id} viewer={viewer} />
+            <PublicLibrarySection
+              userId={profile.data.id}
+              viewer={viewer}
+              name={profile.data.displayName}
+            />
+            <PublicHallSection
+              userId={profile.data.id}
+              viewer={viewer}
+              name={profile.data.displayName}
+            />
+            <PublicWishlistSection
+              userId={profile.data.id}
+              viewer={viewer}
+              name={profile.data.displayName}
+            />
           </>
         )}
       </div>

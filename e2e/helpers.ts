@@ -168,7 +168,7 @@ export async function seedCatalogGame(title: string): Promise<void> {
 }
 
 /** UUID v7 (as tabelas da jornada exigem). */
-function uuidv7(): string {
+export function uuidv7(): string {
   const hex = Date.now().toString(16).padStart(12, '0') + randomUUID().replace(/-/g, '').slice(12);
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7${hex.slice(13, 16)}-${((parseInt(hex.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${hex.slice(18, 20)}-${hex.slice(20, 32)}`;
 }
