@@ -53,6 +53,12 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
    supabase secrets set IGDB_CLIENT_ID=<client id> IGDB_CLIENT_SECRET=<client secret>
    ```
    Sem eles, a busca no IGDB fica indisponível e o app segue com catálogo + manual. **Nunca** defina `IGDB_API_URL`/`IGDB_TOKEN_URL` fora do CI/desenvolvimento (apontam para o IGDB simulado). O token de app é criado e renovado sozinho no Vault (`integration_app_token_igdb`).
+   **Preços (Fase 14, ADR-069):** a chave gratuita do IsThereAnyDeal vem de isthereanydeal.com (criar conta e registrar o app em "Apps"). Depois:
+   ```bash
+   supabase secrets set ITAD_API_KEY=<chave do ITAD>
+   supabase functions deploy prices-refresh
+   ```
+   Informe **só** `ITAD_API_KEY=...` (nome explícito; nunca `--env-file`) e confira `supabase secrets list`. Sem a chave, `prices-refresh` ainda atualiza os preços da Steam; o ITAD (melhor preço entre lojas e menor histórico) fica de fora. `STEAM_STORE_URL`, `ITAD_API_URL` e `PRICES_STEAM_INTERVAL_MS` são **só do CI/desenvolvimento** (apontam para o simulado): não os defina na nuvem. Reimplante também `steam-sync` (nível e idade da conta, tipo do produto).
 5. **Agendamento do expurgo** (doc 05, ADR-039), no SQL Editor:
    ```sql
    select vault.create_secret('https://<ref>.supabase.co/functions/v1/purge-trash', 'purge_trash_url');

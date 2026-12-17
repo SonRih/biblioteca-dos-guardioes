@@ -216,7 +216,7 @@ function Value({ data, platformId }: { data: LibraryValue; platformId: string | 
             hint:
               data.averagePricePaid === null
                 ? 'todos os jogos com preço'
-                : `só pagos: ${money(data.averagePricePaid)}`,
+                : `sem os grátis: ${money(data.averagePricePaid)}`,
           },
         ]}
       />

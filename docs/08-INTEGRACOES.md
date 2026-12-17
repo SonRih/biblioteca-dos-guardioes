@@ -143,6 +143,7 @@ Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o
 - **Atribuição e termos do ITAD:** o app mostra "Preços: IsThereAnyDeal · Steam" onde exibe preços; **sem links de afiliado**: só o link oficial da loja ou a página do ITAD. Os termos devem ser relidos ao registrar o app (a documentação não pôde ser lida pelo ambiente automatizado; ver ADR-069).
 - **Dados globais:** `price_observations`, `price_lows` e `game_store_data` pertencem ao jogo do catálogo; cliente só lê, só a `service_role` escreve (`prices_apply`). Jogos manuais não têm preço de catálogo.
 - **Demos e programas** da Steam podem ser importados **marcados** ("Importar como demo/programa" na revisão); o tempo entra à parte e fica fora do valor da biblioteca e do custo por hora.
+- **Onde os preços aparecem (Fase 14):** aba **Valor da biblioteca** em Estatísticas (por loja, com a regra de custo de 4 camadas do doc 18 regras 22–27) e página **Quanto paguei?** para informar o que falta; **Wishlist** (melhor preço com loja e desconto, menor histórico, "Na sua faixa!" pelo preço automático, filtro "Em promoção", atualização ao abrir e botão); **página do jogo** ("Sobre o jogo": desenvolvedora, publicadora, onde roda, preço atual e menor histórico com link oficial). Todas leem `catalog_prices`/`stats_library_value`; só a função `prices-refresh` escreve.
 - Os campos manuais da wishlist e o preço pago (`game_purchases`) nunca são sobrescritos por integração. Alerta de preço por e-mail/push fica no backlog.
 
 ## Adaptadores e portas
