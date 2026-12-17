@@ -17,6 +17,15 @@ O que importa no dia a dia, em ordem:
 
 Gamificação (XP, medalhas), amigos e feed continuam existindo e funcionando, como complemento — sem disputar espaço com os itens acima. Termos de uso e política de privacidade seguem em versão simples de projeto pessoal; revisão jurídica só se um dia abrir para o público.
 
+## 0.1 Decisões de 17/12/2026 (depois de usar as integrações)
+
+- **Simplicidade para leigos:** trazer a biblioteca precisa ser guiado e com poucos cliques (Steam já no onboarding, assistente em passos, página "Como importar").
+- **XP por marcos da biblioteca:** ter a biblioteca grande dá progresso — XP uma vez por marco de tamanho (10, 25, 50, 100… jogos), com ganho crescente menos que proporcional. Continua valendo: nenhum XP por item importado.
+- **Plataformas precisas:** console específico (PS1–PS5, Xbox, Nintendo) e plataformas personalizadas ("Outra" com nome).
+- **Perfil é perfil:** o menu Perfil abre o perfil de verdade; edição fica em Configurações, que passa a ser dividida em seções. Personalização visual (banners por nível, molduras e, no futuro, temas) é importante para o dono.
+- **Segurança da conta no dia a dia:** trocar senha exige a senha atual; sair pede confirmação (este aparelho / todos).
+- **Tempo das lojas conta:** o total da Steam aparece nas estatísticas como "total acumulado", sem inventar horas por ano; daqui em diante, a diferença entre sincronizações vira tempo por período.
+
 ## 1. Foco do produto
 
 Ordem de importância:
