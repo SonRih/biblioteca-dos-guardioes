@@ -175,7 +175,7 @@ describe('página do jogo: visão geral', () => {
 
   it('plataformas: marcar adiciona, desmarcar manda para a lixeira', async () => {
     const { user, game } = setup();
-    const group = await screen.findByRole('group', { name: 'Plataformas' });
+    const group = await screen.findByRole('group', { name: 'Onde você tem' });
     await user.click(await within(group).findByRole('button', { name: 'Steam' }));
     expect(game.game.removePlatform).toHaveBeenCalledWith('link-steam');
     await user.click(within(group).getByRole('button', { name: /Epic/ }));

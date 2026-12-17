@@ -12,6 +12,7 @@ export function gameDetail(overrides: Partial<GameDetail> = {}): GameDetail {
     excludedSources: [],
     forcedSources: [],
     platforms: [],
+    catalogPlatformIds: [],
     note: null,
     history: [
       {

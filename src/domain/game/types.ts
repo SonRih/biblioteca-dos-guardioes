@@ -61,6 +61,8 @@ export interface GameDetail {
   excludedSources: PlaytimeSource[];
   forcedSources: PlaytimeSource[];
   platforms: PlatformLink[];
+  /** Plataformas do jogo no catálogo (onde ele roda), à parte das que o dono tem. */
+  catalogPlatformIds: string[];
   note: PrivateNote | null;
   history: StatusEvent[];
   merges: GameMerge[];
