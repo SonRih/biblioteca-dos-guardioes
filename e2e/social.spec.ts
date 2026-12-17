@@ -256,7 +256,9 @@ test('onboarding: etapa do feed explica que gerar atividade não é publicar', a
   await expect(page.getByRole('checkbox', { name: /Momentos/ })).not.toBeChecked();
   await capture(page, testInfo, 'social-onboarding-feed');
   await page.getByRole('checkbox', { name: /Subidas de nível/ }).uncheck();
-  await page.getByRole('button', { name: 'Confirmar e entrar' }).click();
+  await page.getByRole('button', { name: 'Confirmar e continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Traga sua biblioteca' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pular por agora' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   // Já confirmou: sem aviso no Início; a escolha fica em Configurações.
   await expect(page.getByRole('region', { name: 'Novo: o feed de atividades' })).toHaveCount(0);

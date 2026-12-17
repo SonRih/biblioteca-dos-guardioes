@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
 import { uniqueIgdbFixture } from './igdb-fixture';
-import { localSupabase, readyUser, signIn } from './helpers';
+import { localSupabase, openImportSource, readyUser, signIn } from './helpers';
 
 /**
  * Prints do relatório com a biblioteca de demonstração (`pnpm seed:demo`).
@@ -726,6 +726,8 @@ test('prints da Fase 12 (importação)', async ({ page }, testInfo) => {
 
   // 1. Tela inicial de importação (fontes e Steam desconectada).
   await page.goto('/configuracoes/importar');
+  await shot(page, project, '140-importar-escolha');
+  await openImportSource(page, /^Steam/);
   await expect(page.getByRole('heading', { name: 'Steam', exact: true })).toBeVisible();
   await shot(page, project, '140-importar-fontes');
 
@@ -767,6 +769,7 @@ test('prints da Fase 12 (importação)', async ({ page }, testInfo) => {
 
   // 6. Planilha de zerados: prévia linha a linha.
   await page.goto('/configuracoes/importar');
+  await openImportSource(page, /^Planilha/);
   await page
     .getByLabel('Ou cole a planilha aqui (com a linha de cabeçalho)')
     .fill(
@@ -787,6 +790,7 @@ test('prints da Fase 12.1 (importação com IGDB)', async ({ page }, testInfo) =
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
 
   await page.goto('/configuracoes/importar');
+  await openImportSource(page, /^Playnite/);
   await page.getByLabel('Arquivo do Playnite').setInputFiles(fixture.file);
   await page.getByRole('button', { name: 'Enviar 30 jogos para revisão' }).click();
   await expect(page.getByLabel('Resumo da importação')).toContainText('30 sem par');

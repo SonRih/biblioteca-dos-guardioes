@@ -272,3 +272,39 @@ export async function makeStatsPublic(username: string, title: string): Promise<
     throw new Error('falha: jogo público');
   }
 }
+
+const IGDB_HADES = '777001';
+
+/** Jogo de catálogo com a referência do IGDB que a Steam simulada mapeia para o appid 1000001. */
+export async function seedSteamCatalogGame(): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const existing = await admin
+    .from('game_external_refs')
+    .select('id')
+    .eq('source', 'IGDB')
+    .eq('external_id', IGDB_HADES)
+    .maybeSingle();
+  if (existing.data) return;
+  const game = await admin.from('games').insert({ title: 'Hades Simulado' }).select('id').single();
+  if (game.error) throw new Error('falha ao criar o jogo do catálogo');
+  const ref = await admin
+    .from('game_external_refs')
+    .insert({ game_id: game.data.id, source: 'IGDB', external_id: IGDB_HADES });
+  if (ref.error) throw new Error('falha ao criar a referência do IGDB');
+}
+
+/**
+ * Tela Importar (assistente da 13E): sem fontes, primeiro se escolhe a fonte; com fontes, o modo
+ * detalhado já mostra tudo. Espera o carregamento e clica no cartão só se ele estiver lá.
+ */
+export async function openImportSource(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('list', { name: 'Passos da importação' }).waitFor();
+  await page.getByText('Carregando suas fontes…').waitFor({ state: 'detached' });
+  const card = page
+    .getByRole('list', { name: 'Escolha de onde trazer seus jogos' })
+    .getByRole('button', { name });
+  if (await card.count()) {
+    await card.click();
+  }
+}

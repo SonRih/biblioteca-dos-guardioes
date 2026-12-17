@@ -31,7 +31,7 @@ export const PLAYNITE_SCRIPT = `$games = $PlayniteApi.Database.Games | ForEach-O
 }
 ConvertTo-Json -InputObject @($games) -Depth 4 | Set-Content "$env:USERPROFILE\\Desktop\\playnite-biblioteca.json" -Encoding UTF8`;
 
-function PlayniteImport() {
+export function PlayniteImport() {
   const { connect, stage } = useIntegrationActions();
   const [result, setResult] = useState<PlayniteParseResult | null>(null);
   const [fileName, setFileName] = useState('');

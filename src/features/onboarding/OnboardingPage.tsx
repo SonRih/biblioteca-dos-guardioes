@@ -23,6 +23,7 @@ import { accountErrorMessage, usernameServerError } from '../account/messages';
 import { detectTimezone, listTimezones } from '../account/timezones';
 import { FormError } from '../../shared/ui/FormError';
 import { useDependencies } from '../core/dependencies-context';
+import { OnboardingLibraryStep } from './OnboardingLibraryStep';
 import { FEED_EXPLANATION } from '../feed/feed-choice';
 import { FeedTypesChoice } from '../feed/FeedPreferencesForm';
 
@@ -67,11 +68,8 @@ const ALL_PRIVATE: VisibilitySettings = {
   achievementsVisibility: 'PRIVATE',
 };
 
-function OnboardingForm({ account }: { account: Account }) {
+function OnboardingForm({ account, onCompleted }: { account: Account; onCompleted: () => void }) {
   const deps = useDependencies();
-  const userId = useCurrentUserId();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [feedTypes, setFeedTypes] = useState<Record<ActivityType, boolean>>(
     () =>
@@ -93,9 +91,10 @@ function OnboardingForm({ account }: { account: Account }) {
       // A escolha do feed é a última etapa. Se falhar, o aviso no Início pergunta de novo.
       await deps.feed.savePreferences(feedTypes).catch(() => undefined);
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) });
-      void navigate('/', { replace: true });
+    onSuccess: () => {
+      // A etapa "Traga sua biblioteca" vem logo depois: a conta já está pronta, mas a tela fica.
+      // O cache da conta só é invalidado ao sair dela (senão o redirecionamento a pularia).
+      onCompleted();
     },
     onError: (error) => {
       // Username recusado pelo servidor: volta ao passo em que ele é editado.
@@ -110,7 +109,7 @@ function OnboardingForm({ account }: { account: Account }) {
 
   return (
     <Card className="w-full max-w-xl">
-      <p className="text-sm text-muted">Passo {step} de 3</p>
+      <p className="text-sm text-muted">Passo {step} de 4</p>
       {step === 1 ? (
         <>
           <h1 className="mt-1 font-display text-2xl">Boas-vindas à sua biblioteca</h1>
@@ -245,7 +244,7 @@ function OnboardingForm({ account }: { account: Account }) {
                 mutation.mutate();
               }}
             >
-              Confirmar e entrar
+              Confirmar e continuar
             </Button>
           </div>
         </>
@@ -257,6 +256,10 @@ function OnboardingForm({ account }: { account: Account }) {
 /** Primeiro login (doc 03). Quem já concluiu o onboarding segue para o início. */
 export function OnboardingPage() {
   const account = useAccount();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const userId = useCurrentUserId();
+  const [libraryStep, setLibraryStep] = useState(false);
 
   if (account.isPending) {
     return <Spinner label="Carregando sua conta" />;
@@ -264,8 +267,26 @@ export function OnboardingPage() {
   if (account.isError) {
     return <FormError message={accountErrorMessage(account.error)} />;
   }
+  if (libraryStep) {
+    return (
+      <OnboardingLibraryStep
+        onFinish={() => {
+          void queryClient
+            .invalidateQueries({ queryKey: accountKeys.account(userId) })
+            .then(() => navigate('/', { replace: true }));
+        }}
+      />
+    );
+  }
   if (account.data.settings.onboardingCompletedAt) {
     return <Navigate to="/" replace />;
   }
-  return <OnboardingForm account={account.data} />;
+  return (
+    <OnboardingForm
+      account={account.data}
+      onCompleted={() => {
+        setLibraryStep(true);
+      }}
+    />
+  );
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
-import { readyUser, signIn } from './helpers';
+import { openImportSource, readyUser, signIn } from './helpers';
 
 const CSV = readFileSync('src/features/testing/fixtures/zerados-ficticio.csv', 'utf-8');
 
@@ -16,6 +16,7 @@ test('CSV de zerados: prévia linha a linha, importar, reimportar sem duplicar e
 
   await test.step('colar a planilha e conferir o mapeamento sugerido', async () => {
     await page.goto('/configuracoes/importar');
+    await openImportSource(page, /^Planilha/);
     await page.getByLabel('Ou cole a planilha aqui (com a linha de cabeçalho)').fill(CSV);
     await page.getByRole('button', { name: 'Ler o texto colado' }).click();
     await expect(page.getByText('10 linhas lidas')).toBeVisible();
@@ -48,6 +49,7 @@ test('CSV de zerados: prévia linha a linha, importar, reimportar sem duplicar e
 
   await test.step('reimportar a mesma planilha não duplica', async () => {
     await page.goto('/configuracoes/importar');
+    await openImportSource(page, /^Planilha/);
     await page.getByLabel('Ou cole a planilha aqui (com a linha de cabeçalho)').fill(CSV);
     await page.getByRole('button', { name: 'Ler o texto colado' }).click();
     await page.getByRole('button', { name: 'Ver a prévia' }).click();

@@ -75,6 +75,7 @@ Densidade de informação é bem-vinda. O que se evita é a **estética** de das
 1. Nome de usuário, nome de exibição, fuso horário.
 2. Visibilidade padrão: biblioteca, conclusões e medalhas com **"Amigos" pré-selecionado**; momentos e capturas privados; é preciso confirmar. Sem confirmação, tudo fica privado.
 3. (Fase Social) tipos de atividade que geram feed, com os padrões do doc 10.
+4. **Traga sua biblioteca** (Fase 13E, opcional, "Pular por agora"): link do perfil da Steam → "Encontramos N jogos. Entrar todos como 'Na fila'?" (a conta já está pronta; este passo vem depois da confirmação). Só o duvidoso espera revisão, avisado na Biblioteca ("N jogos esperando sua revisão"). Leva à página "Como importar sua biblioteca" (`/ajuda/importar`).
 
 Pré-visualização "ver como amigo / como público" disponível nas configurações.
 

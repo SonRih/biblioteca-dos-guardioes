@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -113,6 +113,7 @@ describe('importar e conectar', () => {
     it('conecta pelo perfil, lê a biblioteca e manda para a revisão', async () => {
       const { fake } = setup({});
       const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: /^Steam/ }));
       await user.type(
         await screen.findByLabelText(/SteamID64, link do perfil/),
         'https://steamcommunity.com/id/guardiao-fake',
@@ -128,6 +129,7 @@ describe('importar e conectar', () => {
     it('perfil privado: explica como deixar os detalhes de jogos públicos', async () => {
       setup({ steamOutcome: { status: 'error', code: 'profile_private' } });
       const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: /^Steam/ }));
       await user.type(await screen.findByLabelText(/SteamID64, link do perfil/), 'guardiao-fake');
       await user.click(screen.getByRole('button', { name: 'Conectar e ler a biblioteca' }));
       expect(await screen.findByRole('alert')).toHaveTextContent('Detalhes de jogos');
@@ -155,8 +157,56 @@ describe('importar e conectar', () => {
 
     it('sem credencial neste ambiente: avisa e não deixa conectar', async () => {
       setup({}, 'unconfigured');
-      expect(await screen.findByText(/ainda não está configurada/)).toBeInTheDocument();
+      await userEvent.setup().click(await screen.findByRole('button', { name: /^Steam/ }));
+      expect((await screen.findAllByText(/ainda não está configurada/)).length).toBeGreaterThan(0);
       expect(screen.getByRole('button', { name: 'Conectar e ler a biblioteca' })).toBeDisabled();
+    });
+  });
+
+  describe('assistente (13E)', () => {
+    it('sem fontes, mostra os 5 passos e a escolha da fonte, com o guia e "jogos de fora"', async () => {
+      setup({});
+      const steps = await screen.findByRole('list', { name: 'Passos da importação' });
+      expect(within(steps).getAllByRole('listitem')).toHaveLength(5);
+      expect(within(steps).getByText('Escolher a fonte').closest('li')).toHaveAttribute(
+        'aria-current',
+        'step',
+      );
+      expect(await screen.findByRole('button', { name: /^Playnite/ })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Planilha/ })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Jogos de fora/ })).toHaveAttribute(
+        'href',
+        '/biblioteca/adicionar',
+      );
+      expect(screen.getByRole('link', { name: 'Como importar sua biblioteca' })).toHaveAttribute(
+        'href',
+        '/ajuda/importar',
+      );
+    });
+
+    it('"Mostrar todas as opções" abre o modo detalhado', async () => {
+      setup({});
+      const user = userEvent.setup();
+      await user.click(
+        await screen.findByRole('button', { name: 'Mostrar todas as opções de uma vez' }),
+      );
+      expect(await screen.findByLabelText(/SteamID64, link do perfil/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Arquivo do Playnite')).toBeInTheDocument();
+    });
+
+    it('com jogos esperando, o passo é "Revisar o que precisa" e o modo detalhado aparece', async () => {
+      setup({
+        accounts: [integrationAccount({ id: 'acc-steam', source: 'STEAM', displayName: 'Steam' })],
+        entries: ENTRIES.slice(0, 2),
+      });
+      const steps = await screen.findByRole('list', { name: 'Passos da importação' });
+      await screen.findByRole('button', { name: 'Sincronizar agora' });
+      await waitFor(() => {
+        expect(within(steps).getByText('Revisar o que precisa').closest('li')).toHaveAttribute(
+          'aria-current',
+          'step',
+        );
+      });
     });
   });
 });

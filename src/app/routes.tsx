@@ -210,6 +210,13 @@ const routes: RouteObject[] = [
                   ...SETTINGS_PAGES.map(({ path, lazy }): RouteObject => ({ path, lazy })),
                 ],
               },
+              {
+                path: '/ajuda/importar',
+                lazy: page(
+                  () => import('../features/integrations/ImportGuidePage'),
+                  (module) => module.ImportGuidePage,
+                ),
+              },
               ...APP_AREAS.filter((area) => area.path !== '/configuracoes').map(
                 (area): RouteObject => {
                   const lazyPage = AREA_PAGES[area.path];

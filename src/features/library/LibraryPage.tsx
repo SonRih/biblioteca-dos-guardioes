@@ -27,6 +27,7 @@ import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
 import { usePricedGameIds } from '../purchases/use-purchases';
 import { useCollections } from '../collections/use-collections';
+import { useImportOverview } from '../integrations/use-import-overview';
 
 const SORT_LABELS: Record<LibrarySort, string> = {
   adicionado: 'Adicionados recentemente',
@@ -72,6 +73,7 @@ export function LibraryPage() {
   const platforms = usePlatforms();
   const genres = useGenres();
   const collections = useCollections();
+  const importOverview = useImportOverview();
 
   const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
     setParams(
@@ -128,6 +130,21 @@ export function LibraryPage() {
           <AddGameLink />
         </div>
       </div>
+
+      {importOverview.pending > 0 && (
+        <p
+          role="note"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-3 text-sm"
+        >
+          <span>
+            <strong>{String(importOverview.pending)}</strong>{' '}
+            {importOverview.pending === 1 ? 'jogo esperando' : 'jogos esperando'} sua revisão.
+          </span>
+          <Link to="/configuracoes/importar" className="text-accent hover:underline">
+            Revisar agora
+          </Link>
+        </p>
+      )}
 
       {library.isPending ? (
         <div
