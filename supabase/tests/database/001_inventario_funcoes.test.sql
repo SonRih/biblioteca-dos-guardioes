@@ -33,13 +33,14 @@ prepare funcoes_executaveis_por_public as
 -- mapa de atividade do perfil público (stats_owner exige visibilidade PUBLIC) e
 -- playtime_breakdown, SECURITY INVOKER sob a RLS. Fase 13.1B (ADR-068): public_profile_state,
 -- estado das seções do perfil para quem olha (nunca devolve o total do dono nem de seção fechada).
+-- Fase 14B: stats_game_totals (total por jogo no perfil), invoker como stats_overview.
 prepare funcoes_public_para_anon as
   select format('%I.%I', n.nspname, p.proname)
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and has_function_privilege('anon', p.oid, 'EXECUTE')
-    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown', 'public_profile_state');
+    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown', 'public_profile_state', 'stats_game_totals');
 
 prepare sequencias_para_clientes as
   select format('%I.%I', n.nspname, c.relname)

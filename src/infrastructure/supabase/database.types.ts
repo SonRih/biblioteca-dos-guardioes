@@ -3788,6 +3788,10 @@ export type Database = {
       };
       is_username_available: { Args: { p_username: string }; Returns: string };
       journey_milestones: { Args: { p_user_id?: string }; Returns: Json };
+      library_missing_prices: {
+        Args: { p_limit?: number; p_offset?: number; p_platform_id?: string };
+        Returns: Json;
+      };
       list_expired_exports: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4277,6 +4281,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      stats_library_value: { Args: { p_limit?: number; p_platform_id?: string }; Returns: Json };
       stats_overview: {
         Args: {
           p_from?: string;

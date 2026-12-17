@@ -97,6 +97,13 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 
 ---
 
+22. **Valor da biblioteca: custo por jogo em quatro camadas (Fase 14B, ADR-069).** O custo de cada jogo é o primeiro que existir: (1) o que o dono pagou (`game_purchases`, na moeda dele); (2) grátis na loja (R$ 0); (3) o menor preço histórico do catálogo, marcado como **estimado** (`~`); (4) o preço atual do catálogo, também estimado. Preço estimado nunca é gravado como compra.
+23. **Demos e outros produtos ficam fora.** Demos, programas, trilhas e DLC não entram no valor, no custo nem na contagem de jogos. As horas deles aparecem em linhas separadas ("Em demos", "Em outros produtos").
+24. **Custo por hora = Σ custo ÷ Σ horas**, nunca a média dos custos por hora de cada jogo. Há três leituras: todos os jogos, só os pagos e só os jogados. Jogos com menos de uma hora ou sem tempo entram na soma, mas não têm custo por hora próprio na tabela.
+25. **Cobertura sempre visível.** O painel diz "preço informado em X de Y jogos" e quanto do custo é estimado, para o dono saber o quanto confiar no número.
+26. **Por loja, o jogo conta nas duas.** O filtro e a tabela por loja usam `user_game_platforms`; um jogo em duas lojas aparece nas duas linhas, e a soma das lojas pode passar do total. O total usa cada jogo uma vez.
+27. **Perfil usa a mesma leitura da aba Tempo.** O bloco de estatísticas do perfil usa os totais por jogo (`stats_game_totals`), com ano e vida inteira, e respeita a visibilidade da seção.
+
 ## 5. Stream virtual de eventos
 
 View `v_journey_events` (`security_invoker = true`): `UNION ALL` normalizado de sessões, conclusões, eventos de status, momentos, capturas, conquistas do jogo e medalhas da plataforma.

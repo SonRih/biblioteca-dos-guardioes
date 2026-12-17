@@ -2,7 +2,7 @@ import type { HallGame } from '../journey/hall-of-fame';
 import type { ProfileViewer, PublicProfile, PublicProfileState } from '../profile/types';
 import type { PartialDate, UserGameStatus } from '../library/types';
 import type { ShowcaseMedal } from '../progress/rewards';
-import type { Heatmap, Overview } from '../stats/types';
+import type { GameTotals, Heatmap, Overview } from '../stats/types';
 
 /** Amigo que confirmou a participação numa conclusão (Fase 9.1B): só nome e @. */
 export interface ConfirmedParticipant {
@@ -30,6 +30,11 @@ export interface PublicLibraryGame {
 export interface PublicStats {
   overview: Overview;
   heatmap: Heatmap;
+  /**
+   * Total acumulado por jogo (lojas + sessões, ADR-016): dos jogos jogados no ano e de toda a vida,
+   * só dos jogos visíveis a quem olha. `null` quando a leitura não está disponível.
+   */
+  totals?: { year: GameTotals; lifetime: GameTotals } | null;
 }
 
 /**

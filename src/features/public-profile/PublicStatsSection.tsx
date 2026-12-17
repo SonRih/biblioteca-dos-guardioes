@@ -33,7 +33,7 @@ export function PublicStatsSection({
   if (!stats.data) {
     return <>{children(false)}</>;
   }
-  const { overview, heatmap } = stats.data;
+  const { overview, heatmap, totals } = stats.data;
   return (
     <>
       <section aria-labelledby="titulo-estatisticas-publicas" className="flex flex-col gap-4">
@@ -43,7 +43,29 @@ export function PublicStatsSection({
         <StatList
           label={`Números de ${String(year)}`}
           items={[
-            { label: 'jogados', value: formatTime(played(overview)) },
+            {
+              label: 'Tempo registrado',
+              value: formatTime(played(overview)),
+              hint: `sessões e registros de ${String(year)}`,
+            },
+            ...(totals && totals.year.total_seconds > 0
+              ? [
+                  {
+                    label: `Jogados em ${String(year)}`,
+                    value: formatTime(totals.year.total_seconds),
+                    hint: `total acumulado de ${plural(totals.year.games, 'jogo', 'jogos')} jogados no ano (lojas + sessões)`,
+                  },
+                ]
+              : []),
+            ...(totals && totals.lifetime.total_seconds > 0
+              ? [
+                  {
+                    label: 'toda a vida',
+                    value: formatTime(totals.lifetime.total_seconds),
+                    hint: 'todas as fontes, sem repetir a mesma hora',
+                  },
+                ]
+              : []),
             {
               label: 'jogos concluídos',
               value: formatCount(overview.completions.unique_games),
