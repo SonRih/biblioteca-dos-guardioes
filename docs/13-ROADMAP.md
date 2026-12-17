@@ -229,7 +229,7 @@ Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
 
 ## Fase 14 — Valor da biblioteca
 
-Fonte de preços com API e termos compatíveis (avaliar IsThereAnyDeal e a loja da Steam; o SteamDB não oferece API pública), `price_observations`, painel por plataforma: jogos, zerados, horas, custo pago, valor atual e custo por hora. Tempo para zerar do IGDB comparado ao tempo real.
+Painel no estilo da calculadora do SteamDB, sem usar o SteamDB (sem API e com raspagem proibida): preços atuais pela loja da Steam (`appdetails`, BRL), menor preço histórico e entre lojas pela API oficial do IsThereAnyDeal, nível e idade da conta pela Steam Web API. Valor da biblioteca por loja, "você pagou" × estimado, custo por hora (todos/pagos/jogados), horas em pagos/grátis/demos, "Quanto paguei?" em lote, wishlist com preços automáticos e página do jogo com desenvolvedora, publicadora e onde roda. Prompt: `docs/PROMPT-FASE-14.md`.
 
 ## Fase 15 — Mobile
 
