@@ -153,7 +153,7 @@ select is(
 select is(
   public.sync_update_user_game('01920000-0000-7000-8000-0000000301a1', (select v from base),
     '{"rating": null}'::jsonb, '{"rating": 5}'::jsonb) -> 'conflicts' -> 'rating' ->> 'server',
-  '8', 'avaliação mudada nos dois lados: conflito para o usuário'
+  '8.0', 'avaliação mudada nos dois lados: conflito para o usuário'
 );
 select is(
   (select rating::integer from public.user_games where id = '01920000-0000-7000-8000-0000000301a1'), 8, 'conflito não sobrescreve'

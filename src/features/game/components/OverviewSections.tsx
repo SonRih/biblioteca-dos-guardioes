@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 
+import { formatRatingOutOf, RATING_OPTIONS } from '../../../domain/library/rating';
 import type { GameDetail, StatusEvent } from '../../../domain/game/types';
 import type { LibraryItem } from '../../../domain/library/library';
 import { TRACKING_MODES } from '../../../domain/library/types';
@@ -125,7 +126,7 @@ function ProgressField({ item }: { item: LibraryItem }) {
   );
 }
 
-/** Avaliação 1–10 e review (texto puro). */
+/** Avaliação 1–10 (meio ponto) e review (texto puro). */
 export function RatingReview({ item, detail }: { item: LibraryItem; detail: GameDetail }) {
   const headingId = useId();
   const update = useUpdateGame(item.userGameId);
@@ -146,14 +147,15 @@ export function RatingReview({ item, detail }: { item: LibraryItem; detail: Game
             const value = event.target.value;
             update.mutate({
               changes: { rating: value === '' ? null : Number(value) },
-              message: value === '' ? 'Nota removida.' : `Nota ${value}/10 salva.`,
+              message:
+                value === '' ? 'Nota removida.' : `Nota ${formatRatingOutOf(Number(value))} salva.`,
             });
           }}
         >
           <option value="">Sem nota</option>
-          {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
+          {RATING_OPTIONS.map((value) => (
             <option key={value} value={value}>
-              {value}/10
+              {formatRatingOutOf(value)}
             </option>
           ))}
         </Select>

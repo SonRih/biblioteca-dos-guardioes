@@ -1,17 +1,22 @@
 import type { DatePrecision } from '../library/types';
+import type { CompletionRowResult } from './types';
 
 export const ZERADOS_MAX_BYTES = 2 * 1024 * 1024;
 export const ZERADOS_MAX_ROWS = 5000;
 export const ZERADOS_BATCH_SIZE = 200;
 
-export type ZeradosField = 'title' | 'date' | 'platform' | 'mode' | 'rating' | 'note';
+export type ZeradosField =
+  'title' | 'date' | 'platform' | 'mode' | 'rating' | 'duration' | 'kind' | 'partners' | 'note';
 
 export const ZERADOS_FIELDS: { field: ZeradosField; label: string; required: boolean }[] = [
   { field: 'title', label: 'Jogo', required: true },
   { field: 'date', label: 'Data (dia, mês/ano ou ano)', required: false },
   { field: 'platform', label: 'Plataforma', required: false },
   { field: 'mode', label: 'Modo (solo, coop…)', required: false },
-  { field: 'rating', label: 'Nota (1 a 10)', required: false },
+  { field: 'rating', label: 'Nota (1 a 10, aceita 7,5)', required: false },
+  { field: 'duration', label: 'Tempo para zerar (6h20, 6:20, 30h, 8,5)', required: false },
+  { field: 'kind', label: 'Tipo (100%, história, extras…)', required: false },
+  { field: 'partners', label: 'Com quem (nomes)', required: false },
   { field: 'note', label: 'Observação', required: false },
 ];
 
@@ -21,6 +26,9 @@ const HEADER_HINTS: Record<ZeradosField, RegExp> = {
   platform: /^(plataforma|platform|console|loja)$/i,
   mode: /^(modo|mode)$/i,
   rating: /^(nota|rating|avalia[cç][aã]o|score)$/i,
+  duration: /^(tmz|tempo|dura[cç][aã]o|horas?|time to beat|hltb)/i,
+  kind: /^(tipo|100\s?%|condi[cç][aã]o)/i,
+  partners: /^(com quem|parceiros?|feat|co-?op$|jogou com)/i,
   note: /^(observa[cç][aã]o|observa[cç][oõ]es|obs|notes?|coment[aá]rio)/i,
 };
 
@@ -208,6 +216,75 @@ export function parseMode(raw: string): ZeradosMode {
   return 'SOLO';
 }
 
+/**
+ * Tempo para zerar em segundos: `6h20`, `6:20`, `10h00m`, `30h`, `1h49`, `0h20`, `45min` e decimal em horas
+ * (`8,5`). Vazio ou zero = sem tempo (nulo); ilegível ou acima de 1000 h = `undefined`.
+ */
+export function parseDuration(raw: string): number | null | undefined {
+  const text = raw.trim().toLowerCase();
+  if (text === '') return null;
+  let seconds: number;
+  let match: RegExpExecArray | null;
+  if ((match = /^(\d+)\s*h\s*(?:(\d{1,2})\s*(?:m|min)?)?$/.exec(text))) {
+    const minutes = Number(match[2] ?? 0);
+    if (minutes > 59) return undefined;
+    seconds = Number(match[1]) * 3600 + minutes * 60;
+  } else if ((match = /^(\d+):(\d{2})(?::(\d{2}))?$/.exec(text))) {
+    if (Number(match[2]) > 59 || Number(match[3] ?? 0) > 59) return undefined;
+    seconds = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] ?? 0);
+  } else if ((match = /^(\d+)\s*(?:m|min|minutos?)$/.exec(text))) {
+    seconds = Number(match[1]) * 60;
+  } else if ((match = /^(\d+(?:[.,]\d+)?)$/.exec(text))) {
+    seconds = Math.round(Number((match[1] ?? '').replace(',', '.')) * 3600);
+  } else {
+    return undefined;
+  }
+  if (seconds === 0) return null;
+  return seconds > 1000 * 3600 ? undefined : seconds;
+}
+
+export type ZeradosKind = 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
+
+export const KIND_LABELS: Record<ZeradosKind, string> = {
+  MAIN: 'História',
+  MAIN_PLUS_EXTRAS: 'História + extras',
+  FULL: '100%',
+  CHALLENGE: 'Desafio',
+  OTHER: 'Outro',
+};
+
+const plain = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+/** "100%"/"completo" → FULL; "história"/"campanha" → MAIN; "extras" → MAIN_PLUS_EXTRAS; "desafio" → CHALLENGE; vazio → MAIN. */
+export function parseKind(raw: string): ZeradosKind {
+  const text = plain(raw);
+  if (text === '') return 'MAIN';
+  if (text.includes('100') || text.includes('complet') || text.includes('platin')) return 'FULL';
+  if (text.includes('extra')) return 'MAIN_PLUS_EXTRAS';
+  if (text.includes('desafio') || text.includes('challenge')) return 'CHALLENGE';
+  if (text.includes('histor') || text.includes('campanha') || text.includes('main')) return 'MAIN';
+  return 'OTHER';
+}
+
+/** Nomes separados por vírgula, ponto e vírgula, "e", "+" ou "&", sem vazios e sem repetir. */
+export function parsePartners(raw: string): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const part of raw.split(/[,;+&]|\s+e\s+|\s+and\s+/i)) {
+    const name = part.trim();
+    if (name !== '' && !seen.has(name.toLowerCase())) {
+      seen.add(name.toLowerCase());
+      names.push(name);
+    }
+  }
+  return names;
+}
+
 export interface ZeradosRow {
   line: number;
   title: string;
@@ -216,6 +293,10 @@ export interface ZeradosRow {
   platform: string | null;
   mode: ZeradosMode;
   rating: number | null;
+  /** Tempo para zerar em segundos. */
+  durationSeconds: number | null;
+  kind: ZeradosKind;
+  partners: string[];
   note: string | null;
 }
 
@@ -256,7 +337,18 @@ export function mapRows(
         problems.push({ line, reason: 'nota fora de 1 a 10' });
         return;
       }
-      rating = Math.round(value);
+      // Passos de 0,5 (7,5 vale 7,5); 7,3 vira 7,5.
+      rating = Math.round(value * 2) / 2;
+    }
+    const durationSeconds = parseDuration(cell(row, 'duration'));
+    if (durationSeconds === undefined) {
+      problems.push({ line, reason: 'tempo para zerar não reconhecido' });
+      return;
+    }
+    const partners = parsePartners(cell(row, 'partners'));
+    if (partners.length > 20 || partners.some((name) => name.length > 80)) {
+      problems.push({ line, reason: 'parceiros demais ou nome grande demais' });
+      return;
     }
     const note = cell(row, 'note');
     if (note.length > 5000) {
@@ -271,8 +363,52 @@ export function mapRows(
       platform: platformSlug(cell(row, 'platform')),
       mode: parseMode(cell(row, 'mode')),
       rating,
+      durationSeconds,
+      kind: parseKind(cell(row, 'kind')),
+      partners,
       note: note === '' ? null : note,
     });
   });
   return { rows, problems };
+}
+
+/** CSV de exemplo para baixar, com todas as colunas que o importador entende. */
+export const ZERADOS_TEMPLATE_CSV = [
+  'Jogo;Data;Plataforma;Modo;Nota;Tempo para zerar;Tipo;Com quem;Observação',
+  'Farol de Vidro;15/03/2023;Steam;Solo;9;12h30;História;;Final bom',
+  'Vale das Lanternas;05/2022;PS5;Coop local;8,5;6:20;100%;Ana e Beto;Jogamos no sofá',
+  'Rota Zero;2019;PC;Solo;7,5;30h;Extras;;',
+  '',
+].join('\r\n');
+
+/** Resumo no formato "14 conclusões: 9 jogos novos, 5 que já estavam na biblioteca agora estão Concluído…". */
+export function summarizeCompletions(
+  results: CompletionRowResult[],
+  rows: Map<number, ZeradosRow>,
+): string {
+  const handled = results.filter((item) =>
+    ['IMPORTED', 'UPDATED', 'DUPLICATE'].includes(item.status),
+  );
+  const count = (predicate: (row: ZeradosRow) => boolean) =>
+    handled.filter((item) => {
+      const row = rows.get(item.line);
+      return row ? predicate(row) : false;
+    }).length;
+  const parts = [
+    [handled.filter((item) => item.newGame).length, 'jogos novos', 'jogo novo'],
+    [
+      handled.filter((item) => item.markedCompleted).length,
+      'que já estavam na biblioteca agora estão Concluído',
+      'que já estava na biblioteca agora está Concluído',
+    ],
+    [count((row) => row.rating !== null), 'com nota', 'com nota'],
+    [count((row) => row.durationSeconds !== null), 'com tempo', 'com tempo'],
+    [count((row) => row.partners.length > 0), 'com parceiros', 'com parceiros'],
+  ] as const;
+  const detail = parts
+    .filter(([n]) => n > 0)
+    .map(([n, plural, singular]) => `${String(n)} ${n === 1 ? singular : plural}`)
+    .join(', ');
+  const total = handled.length;
+  return `${String(total)} ${total === 1 ? 'conclusão' : 'conclusões'}${detail ? `: ${detail}` : ''}.`;
 }

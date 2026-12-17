@@ -212,14 +212,12 @@ describe('importar: procurar no IGDB (Fase 12.1)', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Ler o texto colado' }));
     await user.click(await screen.findByRole('button', { name: 'Ver a prévia' }));
-    await user.click(
-      await screen.findByRole('button', {
-        name: 'Procurar no IGDB as 1 linhas não encontradas',
-      }),
-    );
+    // A prévia já procura no IGDB e deixa a sugestão escolhida; o dono confirma ao importar.
     const pick = await screen.findByLabelText(/É o jogo Farol de Vidro \(2021\) do IGDB/);
     expect(fake.integrations.igdbSuggest).toHaveBeenCalledTimes(1);
-    await user.click(pick);
+    await waitFor(() => {
+      expect(pick).toBeChecked();
+    });
     await user.click(await screen.findByRole('button', { name: 'Importar 1 conclusões' }));
     await waitFor(() => {
       expect(fake.integrations.commitCompletions).toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { formatRatingOutOf } from '../../domain/library/rating';
 import { Link, useParams } from 'react-router';
 
 import { ordinalLabel } from '../../domain/journey/completions';
@@ -59,7 +60,7 @@ function TimelineItem({
           {completion.rating !== null && (
             <div>
               <dt className="text-muted">Nota</dt>
-              <dd>{completion.rating}/10</dd>
+              <dd>{formatRatingOutOf(completion.rating)}</dd>
             </div>
           )}
           {platformName && (
@@ -203,7 +204,7 @@ export function HallGamePage() {
               : `Em ${formatPartialDate(card.last)}`}
             {card.totalDurationSeconds !== null &&
               ` · ${formatDuration(card.totalDurationSeconds)} nas conclusões`}
-            {card.rating !== null && ` · nota ${String(card.rating)}/10`}
+            {card.rating !== null && ` · nota ${formatRatingOutOf(card.rating)}`}
           </p>
           <Link
             to={`/biblioteca/jogo/${card.userGameId}?aba=conclusoes`}

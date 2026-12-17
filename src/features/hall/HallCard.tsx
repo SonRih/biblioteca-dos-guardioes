@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { formatRatingOutOf } from '../../domain/library/rating';
 import { Link } from 'react-router';
 
 import type { HallCard as HallCardData } from '../../domain/journey/hall-of-fame';
@@ -62,7 +63,7 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
           {card.rating !== null && (
             <div>
               <dt className="text-muted">Nota</dt>
-              <dd>{card.rating}/10</dd>
+              <dd>{formatRatingOutOf(card.rating)}</dd>
             </div>
           )}
         </dl>

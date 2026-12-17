@@ -202,14 +202,31 @@ export interface CompletionImportRow {
   mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
   rating: number | null;
   note: string | null;
+  /** Tempo para zerar, em segundos. */
+  durationSeconds?: number | null;
+  kind?: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
+  /** Parceiros por nome (convidados); o dono pode ligá-los a amigos depois. */
+  partners?: string[];
+  /** Marcar como Concluído um jogo que já está na biblioteca (declarado pelo dono na prévia). */
+  markCompleted?: boolean;
   /** Jogo confirmado pelo dono (sugestão do catálogo aceita). */
   gameId?: string | null;
   /** Criar jogo novo como Concluído (declarado na tela). */
   create?: boolean;
 }
 
+/** COMPLETABLE = conclusão já registrada com dados a completar; UPDATED = dados completados. */
 export type CompletionRowStatus =
-  'FOUND' | 'SUGGESTED' | 'NOT_FOUND' | 'DUPLICATE' | 'IMPORTED' | 'SKIPPED';
+  | 'FOUND'
+  | 'SUGGESTED'
+  | 'NOT_FOUND'
+  | 'DUPLICATE'
+  | 'COMPLETABLE'
+  | 'IMPORTED'
+  | 'UPDATED'
+  | 'SKIPPED';
+
+export type CompletionFill = 'duration' | 'rating' | 'kind' | 'platform' | 'note' | 'partners';
 
 export interface CompletionRowResult {
   line: number;
@@ -218,6 +235,16 @@ export interface CompletionRowResult {
   gameId: string | null;
   gameTitle: string | null;
   inLibrary: boolean;
+  /** Status atual do jogo na biblioteca (se já está nela). */
+  gameStatus: string | null;
+  /** A nota iria para "Sua avaliação" (o jogo ainda não tem uma). */
+  gameRatingWillSet: boolean;
+  /** O jogo na biblioteca ainda não está Concluído. */
+  statusPending: boolean;
+  /** O que seria completado numa conclusão já registrada (só o que está vazio). */
+  fills: CompletionFill[];
+  newGame: boolean;
+  markedCompleted: boolean;
 }
 
 export type SteamErrorCode =

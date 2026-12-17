@@ -4,6 +4,7 @@ import { useMemo, useState, type ChangeEvent } from 'react';
 import { resolveExternalGame } from '../../application/catalog/external-game';
 import {
   LINK_MESSAGES,
+  type CompletionFill,
   type CompletionImportRow,
   type CompletionRowResult,
   type IgdbSuggestion,
@@ -12,13 +13,18 @@ import {
   ZERADOS_BATCH_SIZE,
   ZERADOS_FIELDS,
   ZERADOS_MAX_BYTES,
+  ZERADOS_TEMPLATE_CSV,
+  KIND_LABELS,
   guessMapping,
   mapRows,
   parseCsv,
   type ColumnMapping,
   type ParsedTable,
+  summarizeCompletions,
   type ZeradosRow,
 } from '../../domain/integrations/zerados';
+import { formatRating } from '../../domain/library/rating';
+import { formatDuration } from '../../shared/format';
 import { uuidv7 } from '../../shared/id';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -33,7 +39,9 @@ const STATUS_TEXT: Record<CompletionRowResult['status'], string> = {
   SUGGESTED: 'Sugestão do catálogo',
   NOT_FOUND: 'Não encontrado',
   DUPLICATE: 'Já registrada',
+  COMPLETABLE: 'Já registrada — completar dados',
   IMPORTED: 'Importada',
+  UPDATED: 'Dados completados',
   SKIPPED: 'Não importada',
 };
 
@@ -47,6 +55,36 @@ function dateText(row: ZeradosRow) {
 interface Decision {
   link: boolean;
   create: boolean;
+  /** Marcar como Concluído um jogo que já está na biblioteca (declarado aqui). */
+  mark: boolean;
+}
+
+const FILL_LABELS: Record<CompletionFill, string> = {
+  duration: 'tempo',
+  rating: 'nota',
+  kind: 'tipo',
+  platform: 'plataforma',
+  note: 'observação',
+  partners: 'parceiros',
+};
+
+const STATUS_NAMES: Record<string, string> = {
+  BACKLOG: 'Na fila',
+  PLAYING: 'Jogando',
+  ON_HOLD: 'Em pausa',
+  DROPPED: 'Abandonado',
+  COMPLETED: 'Concluído',
+};
+
+function downloadTemplate() {
+  const url = URL.createObjectURL(
+    new Blob(['\uFEFF' + ZERADOS_TEMPLATE_CSV], { type: 'text/csv;charset=utf-8' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'modelo-jogos-zerados.csv';
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 /** Planilha de zerados (Fase 12D, ADR-063): mapeia colunas, mostra a prévia linha a linha e só então grava. */
@@ -104,6 +142,10 @@ export function ZeradosImport() {
     [mapped],
   );
 
+  /** "Marcar como Concluído" só vale para jogo já na biblioteca que ainda não está Concluído. */
+  const willMark = (item: CompletionRowResult) =>
+    item.inLibrary && item.statusPending && (decisions[item.line]?.mark ?? true);
+
   const toImportRows = (results: CompletionRowResult[]): CompletionImportRow[] =>
     results.flatMap((result) => {
       const row = rowsByLine.get(result.line);
@@ -114,6 +156,7 @@ export function ZeradosImport() {
           ...row,
           gameId: decision?.link ? (picked[result.line]?.gameId ?? result.gameId) : null,
           create: decision?.create ?? false,
+          markCompleted: willMark(result),
         },
       ];
     });
@@ -134,11 +177,20 @@ export function ZeradosImport() {
         );
       }
       setPreview(results);
-      // Padrão: jogos novos entram como Concluído (declarado aqui); sugestões do catálogo esperam o dono.
+      // Padrão: jogos novos entram como Concluído (declarado aqui) e os que já estão na biblioteca
+      // viram Concluído; sugestões do catálogo esperam o dono.
       setDecisions(
         Object.fromEntries(
-          results.map((item) => [item.line, { link: false, create: item.status === 'NOT_FOUND' }]),
+          results.map((item) => [
+            item.line,
+            { link: false, create: item.status === 'NOT_FOUND', mark: true },
+          ]),
         ),
+      );
+      // Antes de oferecer "criar manual", procura no IGDB as linhas não encontradas.
+      await searchIgdb(
+        results.filter((item) => item.status === 'NOT_FOUND'),
+        result.rows,
       );
     } catch {
       setError('Não foi possível ler a planilha agora. Nada foi gravado; tente de novo.');
@@ -150,6 +202,9 @@ export function ZeradosImport() {
   const willImport = (item: CompletionRowResult) => {
     const decision = decisions[item.line];
     if (item.status === 'FOUND') return true;
+    if (item.status === 'COMPLETABLE') {
+      return item.fills.length > 0 || item.gameRatingWillSet || willMark(item);
+    }
     if (item.status === 'SUGGESTED') return decision?.link ?? false;
     if (item.status === 'NOT_FOUND') {
       return (decision?.create ?? false) || ((decision?.link ?? false) && item.line in picked);
@@ -185,21 +240,22 @@ export function ZeradosImport() {
     }
   };
 
-  const notFound = (preview ?? []).filter(
-    (item) => item.status === 'NOT_FOUND' && !(item.line in igdbFound),
-  );
-
-  /** Procura no IGDB as linhas não encontradas: só sugere; escolher importa o jogo para o catálogo. */
-  const searchIgdb = async () => {
+  /** Procura no IGDB as linhas indicadas: só sugere; a sugestão encontrada já vem escolhida e o dono troca. */
+  const searchIgdb = async (
+    list: CompletionRowResult[],
+    rows: ZeradosRow[] = mapped?.rows ?? [],
+  ) => {
+    if (list.length === 0) return;
     setIgdbBusy(true);
     setIgdbMessage(null);
     try {
-      const found: Record<number, IgdbSuggestion> = {};
-      for (let start = 0; start < notFound.length; start += 10) {
-        const chunk = notFound.slice(start, start + 10);
+      const byLine = new Map(rows.map((row) => [row.line, row]));
+      const found: [number, IgdbSuggestion][] = [];
+      for (let start = 0; start < list.length; start += 10) {
+        const chunk = list.slice(start, start + 10);
         const outcome = await integrations.igdbSuggest(
           chunk.map((item) => {
-            const row = rowsByLine.get(item.line);
+            const row = byLine.get(item.line);
             const year =
               row?.date && row.precision !== 'UNKNOWN' ? Number(row.date.slice(0, 4)) : null;
             return { key: String(item.line), title: item.title, year };
@@ -213,13 +269,19 @@ export function ZeradosImport() {
           );
           break;
         }
-        for (const result of outcome.results) {
-          if (result.candidate) found[Number(result.key)] = result.candidate;
-        }
-        setIgdbFound((current) => ({ ...current, ...found }));
+        const chunkFound: [number, IgdbSuggestion][] = outcome.results.flatMap((result) =>
+          result.candidate
+            ? [[Number(result.key), result.candidate] as [number, IgdbSuggestion]]
+            : [],
+        );
+        found.push(...chunkFound);
+        setIgdbFound((current) => ({ ...current, ...Object.fromEntries(chunkFound) }));
       }
-      if (Object.keys(found).length === 0) {
+      if (found.length === 0) {
         setIgdbMessage((current) => current ?? 'O IGDB não sugeriu nenhum jogo para essas linhas.');
+      }
+      for (const [line, candidate] of found) {
+        await pickIgdb(line, candidate, true);
       }
     } catch {
       setIgdbMessage('Sem conexão agora. Nada foi alterado; tente de novo depois.');
@@ -251,7 +313,7 @@ export function ZeradosImport() {
   const setDecision = (line: number, patch: Partial<Decision>) => {
     setDecisions((current) => ({
       ...current,
-      [line]: { link: false, create: false, ...current[line], ...patch },
+      [line]: { link: false, create: false, mark: true, ...current[line], ...patch },
     }));
   };
 
@@ -264,6 +326,45 @@ export function ZeradosImport() {
         <strong>Concluído</strong>, e você declara isso aqui. Datas podem ser completas, mês/ano ou
         só o ano.
       </p>
+      <details className="rounded-lg border border-border p-3 text-sm">
+        <summary className="cursor-pointer font-medium">Quais colunas a planilha pode ter?</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+          <li>
+            <strong>Jogo</strong> (obrigatória) e <strong>Data</strong>: dia, mês/ano ou só o ano.
+          </li>
+          <li>
+            <strong>Plataforma</strong> e <strong>Modo</strong> (solo, coop local, coop online).
+          </li>
+          <li>
+            <strong>Nota</strong>: de 1 a 10, aceita meio ponto (7,5). Vai para a conclusão e, se o
+            jogo ainda não tiver avaliação, também para &quot;Sua avaliação&quot;.
+          </li>
+          <li>
+            <strong>Tempo para zerar</strong>: 6h20, 6:20, 10h00m, 30h ou 8,5 (horas). Não conta
+            como tempo de jogo.
+          </li>
+          <li>
+            <strong>Tipo</strong>: 100% (ou completo), história, extras ou desafio.
+          </li>
+          <li>
+            <strong>Com quem</strong>: nomes separados por vírgula, &quot;e&quot; ou +. Depois você
+            pode ligar cada nome a um amigo.
+          </li>
+          <li>
+            <strong>Observação</strong>: texto livre.
+          </li>
+        </ul>
+        <p className="mt-2 text-muted">
+          Já importou antes? Importe o mesmo arquivo de novo: o que já está registrado só é{' '}
+          <em>completado</em> (tempo, tipo, parceiros, nota), sem duplicar nem sobrescrever o que
+          você editou.
+        </p>
+        <div className="mt-3">
+          <Button variant="secondary" size="sm" onClick={downloadTemplate}>
+            Baixar planilha de exemplo
+          </Button>
+        </div>
+      </details>
       <label className="flex flex-col gap-1 text-sm">
         Arquivo CSV
         <input
@@ -353,15 +454,10 @@ export function ZeradosImport() {
       )}
       {preview && (
         <div className="flex flex-col gap-3">
-          {notFound.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="secondary" loading={igdbBusy} onClick={() => void searchIgdb()}>
-                Procurar no IGDB as {String(notFound.length)} linhas não encontradas
-              </Button>
-              <p className="text-xs text-muted">
-                O IGDB só sugere; você escolhe. Nada é importado sem a sua confirmação.
-              </p>
-            </div>
+          {igdbBusy && (
+            <p role="status" className="text-sm text-muted">
+              Procurando no IGDB os jogos não encontrados…
+            </p>
           )}
           {igdbMessage && (
             <p role="status" className="text-sm text-muted">
@@ -379,10 +475,57 @@ export function ZeradosImport() {
                       {row ? dateText(row) : ''} · {STATUS_TEXT[item.status]}
                     </span>
                   </p>
+                  {row && (
+                    <p className="text-muted">
+                      {[
+                        row.rating !== null ? `nota ${formatRating(row.rating)}` : null,
+                        row.durationSeconds !== null
+                          ? `tempo ${formatDuration(row.durationSeconds)}`
+                          : null,
+                        row.kind !== 'MAIN' ? KIND_LABELS[row.kind] : null,
+                        row.partners.length > 0 ? `com ${row.partners.join(', ')}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'sem dados extras'}
+                    </p>
+                  )}
+                  {item.gameRatingWillSet && row?.rating != null && (
+                    <p className="text-muted">
+                      A nota {formatRating(row.rating)} também vai para &quot;Sua avaliação&quot; do
+                      jogo (hoje vazia).
+                    </p>
+                  )}
                   {item.status === 'DUPLICATE' && (
                     <p className="text-muted">
-                      Essa conclusão já está registrada; não será repetida.
+                      Essa conclusão já está registrada e completa; não será repetida.
                     </p>
+                  )}
+                  {item.status === 'COMPLETABLE' && item.fills.length > 0 && (
+                    <p className="text-muted">
+                      Vai completar só o que está vazio:{' '}
+                      {item.fills.map((fill) => FILL_LABELS[fill]).join(', ')}.
+                    </p>
+                  )}
+                  {item.inLibrary && item.statusPending && (
+                    <div className="flex flex-col gap-1">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-accent"
+                          checked={decisions[item.line]?.mark ?? true}
+                          onChange={(event) => {
+                            setDecision(item.line, { mark: event.target.checked });
+                          }}
+                        />
+                        Marcar como Concluído (hoje: {STATUS_NAMES[item.gameStatus ?? ''] ?? '—'})
+                      </label>
+                      {(item.gameStatus === 'DROPPED' || item.gameStatus === 'ON_HOLD') && (
+                        <p className="text-warning">
+                          Este jogo está como {STATUS_NAMES[item.gameStatus]}. Marcar como Concluído
+                          troca esse status.
+                        </p>
+                      )}
+                    </div>
                   )}
                   {item.status === 'SUGGESTED' && (
                     <label className="flex items-center gap-2">
@@ -416,22 +559,37 @@ export function ZeradosImport() {
                     </label>
                   )}
                   {item.status === 'NOT_FOUND' && (
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-accent"
-                        checked={decisions[item.line]?.create ?? false}
-                        onChange={(event) => {
-                          setPicked((current) =>
-                            Object.fromEntries(
-                              Object.entries(current).filter(([key]) => key !== String(item.line)),
-                            ),
-                          );
-                          setDecision(item.line, { create: event.target.checked, link: false });
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={igdbBusy}
+                        aria-label={`Buscar ${item.title} no IGDB`}
+                        onClick={() => {
+                          void searchIgdb([item]);
                         }}
-                      />
-                      Adicionar à biblioteca como Concluído (jogo manual)
-                    </label>
+                      >
+                        Buscar no IGDB
+                      </Button>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-accent"
+                          checked={decisions[item.line]?.create ?? false}
+                          onChange={(event) => {
+                            setPicked((current) =>
+                              Object.fromEntries(
+                                Object.entries(current).filter(
+                                  ([key]) => key !== String(item.line),
+                                ),
+                              ),
+                            );
+                            setDecision(item.line, { create: event.target.checked, link: false });
+                          }}
+                        />
+                        Criar como jogo manual (Concluído)
+                      </label>
+                    </div>
                   )}
                 </li>
               );
@@ -447,9 +605,9 @@ export function ZeradosImport() {
       <FormError message={error} />
       {done && (
         <p role="status" className="text-sm text-success">
-          Pronto: {String(done.filter((item) => item.status === 'IMPORTED').length)} conclusões
-          importadas, {String(done.filter((item) => item.status === 'DUPLICATE').length)} já estavam
-          registradas. Veja em Zerados. Dá para desfazer logo abaixo.
+          Pronto: {summarizeCompletions(done, rowsByLine)} Veja em Zerados. Dá para desfazer logo
+          abaixo o que foi criado agora; dados completados em conclusões que já existiam você ajusta
+          à mão.
         </p>
       )}
     </Card>

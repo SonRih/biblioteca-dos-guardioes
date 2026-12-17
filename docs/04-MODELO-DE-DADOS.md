@@ -240,7 +240,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `featured_slot` | smallint NULL | 1 = jogo principal; 2–4 secundários; UNIQUE `(user_id, featured_slot)` entre ativos |
 | `favorite` | boolean NOT NULL default false | |
 | `progress_percent` | smallint NULL | 0–100, declarado |
-| `rating` | smallint NULL | 1–10 (decidido na Fase 1); NULL = sem nota |
+| `rating` | numeric(3,1) NULL | 1–10 em passos de 0,5 (ADR-070); NULL = sem nota |
 | `review` | text NULL | ≤ 5000, texto puro; segue a visibilidade do jogo |
 | `primary_platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `excluded_playtime_sources` | `playtime_source[]` NOT NULL default `{}` | ADR-016 |
@@ -319,7 +319,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `mode` | `play_mode` NOT NULL default `SOLO` | |
 | `platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `duration_seconds` | integer NULL | > 0, declarada |
-| `rating` | smallint NULL | 1–10 |
+| `rating` | numeric(3,1) NULL | 1–10 em passos de 0,5 (ADR-070) |
 | ~~`notes`~~ | — | **removida na Fase 9A (ADR-055):** as observações vivem em `completion_notes`, só do dono |
 | `visibility` | `visibility` NOT NULL | default de `default_completion_visibility` |
 

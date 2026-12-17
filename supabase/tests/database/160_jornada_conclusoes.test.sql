@@ -15,13 +15,13 @@ insert into public.games (id, title) values
 
 select ok(
   has_function_privilege('authenticated',
-    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean, uuid[])',
+    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, numeric, text, public.visibility, text[], boolean, uuid[])',
     'execute'),
   'authenticated pode chamar save_completion'
 );
 select ok(
   not has_function_privilege('anon',
-    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, smallint, text, public.visibility, text[], boolean, uuid[])',
+    'public.save_completion(uuid, uuid, public.date_precision, date, public.completion_kind, public.play_mode, uuid, integer, numeric, text, public.visibility, text[], boolean, uuid[])',
     'execute'),
   'anon não chama save_completion'
 );
@@ -140,7 +140,7 @@ select results_eq(
   $$ select c.date_precision::text, c.completed_on, c.kind::text, c.mode::text, c.duration_seconds, c.rating, n.body
      from public.game_completions c left join public.completion_notes n on n.completion_id = c.id
      where c.id = '01920000-0000-7000-8000-00000000c002' $$,
-  $$ values ('MONTH'::text, '2026-10-01'::date, 'MAIN_PLUS_EXTRAS'::text, 'COOP_LOCAL'::text, 7200, 10::smallint,
+  $$ values ('MONTH'::text, '2026-10-01'::date, 'MAIN_PLUS_EXTRAS'::text, 'COOP_LOCAL'::text, 7200, 10::numeric,
              'Com a galera.'::text) $$,
   'a edição grava os campos (observação na tabela própria, ADR-055)'
 );
