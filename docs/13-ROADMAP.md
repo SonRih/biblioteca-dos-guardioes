@@ -216,6 +216,12 @@ Retorno do dono após usar as integrações (doc 17 §0.1): Configurações em s
 
 **Concluída em 2026-12-17:** 13A Configurações e Perfil ([#81](https://github.com/SonRih/biblioteca-dos-guardioes/pull/81)); 13B plataformas por console ([#83](https://github.com/SonRih/biblioteca-dos-guardioes/pull/83), ADR-067); 13C XP por marcos da biblioteca ([#84](https://github.com/SonRih/biblioteca-dos-guardioes/pull/84), ADR-066); 13D tempo das lojas ([#85](https://github.com/SonRih/biblioteca-dos-guardioes/pull/85)); 13E importação guiada ([#86](https://github.com/SonRih/biblioteca-dos-guardioes/pull/86)); 13F varredura e relatório. Migrations `20261110090000` a `20261113090000`; Edge Function a reimplantar: `steam-sync`. Relatório: `docs/relatorios/FASE-13.md`.
 
+## Fase 13.1 — Visibilidade da biblioteca importada (hotfix)
+
+Correção urgente antes da Fase 14: as importações criavam itens `PRIVATE` fixos, então amigos não viam a biblioteca importada; a pré-visualização "Ver como os outros veem" mostrava o perfil como o dono, e o perfil de amigo vazio não explicava por quê. Prompt: `docs/PROMPT-FASE-13.1.md`.
+
+**Concluída em 2026-12-17:** 13.1A importações respeitam o padrão, correção com consentimento e visibilidade em lote ([#89](https://github.com/SonRih/biblioteca-dos-guardioes/pull/89)); 13.1B "Ver como: Visitante · Amigo" feito no servidor e estados claros por seção (ADR-068). Migrations `20261114090000` e `20261115090000`; sem Edge Function nova nem variável nova. Relatório: `docs/relatorios/FASE-13.1.md`.
+
 ## Backlog do dono (próximas sprints)
 
 Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
