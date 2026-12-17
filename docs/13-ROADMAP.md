@@ -248,6 +248,10 @@ Painel no estilo da calculadora do SteamDB, sem usar o SteamDB (sem API e com ra
 
 **Concluída em 2026-12-17:** 14A fundação de preços e dados de loja, `prices-refresh`, demos e programas marcados ([#93](https://github.com/SonRih/biblioteca-dos-guardioes/pull/93), ADR-069); 14B painel Valor da biblioteca, Quanto paguei? e totais por jogo no perfil ([#94](https://github.com/SonRih/biblioteca-dos-guardioes/pull/94)); 14C wishlist com preços ([#95](https://github.com/SonRih/biblioteca-dos-guardioes/pull/95)); 14D página do jogo ([#96](https://github.com/SonRih/biblioteca-dos-guardioes/pull/96)); 14E relatório. Migrations `20261116090000` e `20261117090000`; Edge Functions: `prices-refresh` (nova) e `steam-sync`; segredo `ITAD_API_KEY`. Relatório: `docs/relatorios/FASE-14.md`.
 
+## Fase 14.1 — Planilha de zerados sem retrabalho
+
+Importação de zerados com tempo, tipo (100%), parceiros e notas com meio ponto; jogos já na biblioteca viram "Concluído" com a confirmação do dono; reimportar completa dados sem duplicar; busca no IGDB por linha; "Vincular ao catálogo" na página do jogo passa a buscar no IGDB. Prompt: `docs/PROMPT-FASE-14.1.md`.
+
 ## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
