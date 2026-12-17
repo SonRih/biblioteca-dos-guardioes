@@ -74,6 +74,10 @@ const reviewSchema = z.array(
     state: z.enum(['PENDING', 'IMPORTED', 'DISMISSED']),
     igdb: igdbSchema.nullable(),
     igdb_checked: z.boolean(),
+    app_type: z
+      .enum(['GAME', 'DEMO', 'PROGRAM', 'DLC', 'SOUNDTRACK', 'OTHER'])
+      .nullable()
+      .optional(),
     high_confidence: z.boolean(),
     game: z
       .object({
@@ -163,6 +167,8 @@ interface AccountRow {
   last_sync_at: string | null;
   last_error_code: string | null;
   sync_on_open?: boolean;
+  steam_level?: number | null;
+  steam_account_created_at?: string | null;
 }
 
 const toAccount = (row: AccountRow): IntegrationAccount => ({
@@ -174,6 +180,8 @@ const toAccount = (row: AccountRow): IntegrationAccount => ({
   lastSyncAt: row.last_sync_at,
   lastErrorCode: row.last_error_code,
   syncOnOpen: row.sync_on_open ?? false,
+  steamLevel: row.steam_level ?? null,
+  steamAccountCreatedAt: row.steam_account_created_at ?? null,
 });
 
 const toSummary = (raw: unknown): ImportSummary => {
@@ -305,7 +313,7 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         client
           .from('integration_accounts')
           .select(
-            'id, source, display_name, external_account_id, status, last_sync_at, last_error_code, sync_on_open',
+            'id, source, display_name, external_account_id, status, last_sync_at, last_error_code, sync_on_open, steam_level, steam_account_created_at',
           )
           .order('created_at'),
       );
@@ -378,6 +386,7 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         state: row.state,
         igdb: row.igdb && toSuggestion(row.igdb),
         igdbChecked: row.igdb_checked,
+        appType: row.app_type ?? null,
         highConfidence: row.high_confidence,
         game: row.game && {
           id: row.game.id,

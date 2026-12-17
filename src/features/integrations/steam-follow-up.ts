@@ -4,6 +4,23 @@ import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 export const AUTO_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /** Há mais de um dia (ou nunca) desde a última leitura? */
+/** "10 anos", "1 ano" ou "8 meses": a idade da conta, sem inventar precisão. */
+export function accountAge(createdAt: string, now: number): string {
+  const created = new Date(createdAt).getTime();
+  if (!Number.isFinite(created) || created > now) {
+    return 'menos de 1 mês';
+  }
+  const months = Math.floor((now - created) / (30.4375 * 24 * 3600 * 1000));
+  const years = Math.floor(months / 12);
+  if (years >= 1) {
+    return years === 1 ? '1 ano' : `${String(years)} anos`;
+  }
+  if (months >= 1) {
+    return months === 1 ? '1 mês' : `${String(months)} meses`;
+  }
+  return 'menos de 1 mês';
+}
+
 export function autoSyncDue(lastSyncAt: string | null, now: number): boolean {
   if (!lastSyncAt) {
     return true;

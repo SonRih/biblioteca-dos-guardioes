@@ -421,6 +421,13 @@ IGDB_TOKEN_URL = "env(IGDB_TOKEN_URL)"
 STEAM_WEB_API_KEY = "env(STEAM_WEB_API_KEY)"
 # Só CI/E2E: Steam simulada (https ou host local). Vazio = Steam real.
 STEAM_API_URL = "env(STEAM_API_URL)"
+# Preços (Fase 14, ADR-069): loja da Steam (sem chave) e IsThereAnyDeal (chave gratuita do dono, só no
+# servidor; nunca no repositório nem no app). Sem ITAD_API_KEY, só a Steam atualiza preços.
+ITAD_API_KEY = "env(ITAD_API_KEY)"
+# Só CI/E2E: lojas simuladas (https ou host local) e intervalo mínimo entre chamadas à Steam (ms).
+STEAM_STORE_URL = "env(STEAM_STORE_URL)"
+ITAD_API_URL = "env(ITAD_API_URL)"
+PRICES_STEAM_INTERVAL_MS = "env(PRICES_STEAM_INTERVAL_MS)"
 
 # Expurgo diário: chamado pelo pg_cron/pg_net com o segredo x-purge-secret, sem JWT.
 [functions.purge-trash]

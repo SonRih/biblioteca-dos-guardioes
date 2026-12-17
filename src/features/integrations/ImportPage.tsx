@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import {
   IMPORT_STATUS_OPTIONS,
   SOURCE_LABELS,
+  PRODUCT_TYPE_LABELS,
   STORE_LABELS,
   type ImportStatus,
   type IntegrationAccount,
@@ -74,6 +75,11 @@ function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string 
           <span className="ml-2 rounded-full border border-border-strong px-2 text-xs text-muted">
             {storeLabel(entry.store)}
           </span>
+          {entry.appType && PRODUCT_TYPE_LABELS[entry.appType] && (
+            <span className="ml-2 rounded-full border border-accent px-2 text-xs text-accent">
+              {PRODUCT_TYPE_LABELS[entry.appType]}
+            </span>
+          )}
         </p>
         <p className="text-sm text-muted">{formatTime(entry.playtimeSeconds)}</p>
       </div>
@@ -140,6 +146,22 @@ function EntryRow({ entry, accountId }: { entry: ReviewEntry; accountId: string 
             Criar como jogo manual
           </Button>
         )}
+        {entry.state === 'PENDING' &&
+          entry.matchStatus === 'NONE' &&
+          (entry.appType === 'DEMO' || entry.appType === 'PROGRAM') && (
+            <Button
+              size="sm"
+              loading={resolveEntry.isPending}
+              onClick={() => {
+                resolveEntry.mutate({
+                  entryId: entry.id,
+                  action: entry.appType === 'DEMO' ? 'create_demo' : 'create_program',
+                });
+              }}
+            >
+              {entry.appType === 'DEMO' ? 'Importar como demo' : 'Importar como programa'}
+            </Button>
+          )}
         {entry.state === 'PENDING' &&
           (entry.matchStatus === 'EXACT' || entry.matchStatus === 'CONFIRMED') && (
             <Button

@@ -137,6 +137,10 @@ jobs:
           sed -i "s#^IGDB_TOKEN_URL=.*#IGDB_TOKEN_URL=http://host.docker.internal:54399/oauth2/token#" supabase/.env
           sed -i "s/^STEAM_WEB_API_KEY=.*/STEAM_WEB_API_KEY=chave-falsa-da-steam/" supabase/.env
           sed -i "s#^STEAM_API_URL=.*#STEAM_API_URL=http://host.docker.internal:54398#" supabase/.env
+          sed -i "s/^ITAD_API_KEY=.*/ITAD_API_KEY=chave-falsa-do-itad/" supabase/.env
+          sed -i "s#^STEAM_STORE_URL=.*#STEAM_STORE_URL=http://host.docker.internal:54398#" supabase/.env
+          sed -i "s#^ITAD_API_URL=.*#ITAD_API_URL=http://host.docker.internal:54398/itad#" supabase/.env
+          sed -i "s/^PRICES_STEAM_INTERVAL_MS=.*/PRICES_STEAM_INTERVAL_MS=0/" supabase/.env
 
       # IGDB simulado em segundo plano até o fim do job (o contêiner das funções o
       # alcança pelo gateway do Docker; por isso ouve em todas as interfaces).

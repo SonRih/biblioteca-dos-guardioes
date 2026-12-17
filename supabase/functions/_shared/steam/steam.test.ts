@@ -166,6 +166,7 @@ function deps(overrides: Partial<SteamSyncDeps> = {}, steam: Partial<SteamPort> 
   const value: SteamSyncDeps = {
     steam: {
       resolveVanity: () => Promise.resolve('76561198000000001'),
+      playerInfo: () => Promise.resolve({ level: 10, createdAt: '2014-01-01T00:00:00.000Z' }),
       ownedGames: () =>
         Promise.resolve([
           {

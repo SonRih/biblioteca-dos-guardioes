@@ -72,5 +72,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [068](adr/ADR-068-visibilidade-da-biblioteca-importada.md) | Visibilidade da biblioteca importada (padrão do usuário, correção com consentimento, lote) e pré-visualização honesta | APROVADA | Fase 13.1 |
 | [065](adr/ADR-065-importacao-liga-os-jogos-no-igdb.md) | Importação que liga os jogos da biblioteca ao IGDB em lote, a pedido do dono (emenda das ADR-061/064) | APROVADA | Fase 12.1, Etapa 12.1A |
 | [066](adr/ADR-066-xp-por-marcos-da-biblioteca.md) | XP por marcos de tamanho da biblioteca, de qualquer origem (emenda das ADR-028 e ADR-050) | APROVADA | Fase 13, Etapa 13C |
+| [069](adr/ADR-069-precos-e-dados-de-loja-no-catalogo.md) | Preços e dados de loja no catálogo (Steam appdetails, IsThereAnyDeal; dados globais, só `service_role` escreve) | APROVADA | Fase 14, Etapa 14A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

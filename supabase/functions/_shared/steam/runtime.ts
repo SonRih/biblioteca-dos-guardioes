@@ -148,6 +148,13 @@ export function steamDeps(admin: AdminClient, token: string, userId: string): St
         console.warn(JSON.stringify({ event: 'steam_link_skipped' }));
       }
     },
+    async saveProfile(accountId, level, createdAt) {
+      await user.rpc('integration_set_steam_profile', {
+        p_account_id: accountId,
+        p_level: level ?? undefined,
+        p_created_at: createdAt ?? undefined,
+      });
+    },
     async recordHealth(ok, code) {
       await admin.rpc('record_integration_health', {
         p_source: 'STEAM',

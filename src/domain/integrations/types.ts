@@ -15,6 +15,9 @@ export interface IntegrationAccount {
   lastErrorCode: string | null;
   /** Opt-in (desligado por padrão): sincronizar a Steam ao abrir o app, no máximo 1x por dia. */
   syncOnOpen: boolean;
+  /** Steam: nível e data de criação da conta (só leitura, Fase 14A). */
+  steamLevel: number | null;
+  steamAccountCreatedAt: string | null;
 }
 
 /**
@@ -89,6 +92,8 @@ export interface ReviewEntry {
   igdb: IgdbSuggestion | null;
   /** A busca no IGDB já passou por esta entrada. */
   igdbChecked: boolean;
+  /** Tipo sugerido pela fonte (demo, programa…). Só vira tipo do jogo se o dono escolher. */
+  appType: ProductType | null;
   /** Título idêntico e ano igual: entra no "aceitar em lote". */
   highConfidence: boolean;
   game: {
@@ -111,7 +116,10 @@ export const IMPORT_STATUS_OPTIONS: { value: ImportStatus; label: string }[] = [
   { value: 'DROPPED', label: 'Abandonado' },
 ];
 
-export type ResolveAction = 'confirm' | 'link' | 'create_manual' | 'dismiss' | 'restore';
+export type ProductType = 'GAME' | 'DEMO' | 'PROGRAM' | 'DLC' | 'SOUNDTRACK' | 'OTHER';
+
+export type ResolveAction =
+  'confirm' | 'link' | 'create_manual' | 'create_demo' | 'create_program' | 'dismiss' | 'restore';
 
 export interface AcceptResult {
   runId: string | null;
@@ -151,6 +159,16 @@ export interface GameSourceTime {
   /** Tempo das últimas 2 semanas (só a Steam informa). */
   playtime2WeeksSeconds: number | null;
 }
+
+/** Rótulos do tipo do produto (demos, programas… ficam marcados e fora do valor da biblioteca). */
+export const PRODUCT_TYPE_LABELS: Record<string, string> = {
+  GAME: 'Jogo',
+  DEMO: 'Demo',
+  PROGRAM: 'Programa',
+  DLC: 'DLC',
+  SOUNDTRACK: 'Trilha sonora',
+  OTHER: 'Outro produto',
+};
 
 export const STORE_LABELS: Record<string, string> = {
   steam: 'Steam',

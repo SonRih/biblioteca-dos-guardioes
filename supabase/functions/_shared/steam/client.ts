@@ -28,6 +28,14 @@ export interface SteamPort {
   resolveVanity(vanity: string): Promise<string | null>;
   /** Jogos da conta; `null` quando os detalhes de jogos estão privados. */
   ownedGames(steamId: string): Promise<OwnedGame[] | null>;
+  /** Nível e data de criação da conta (só leitura; sem avatar nem nome). */
+  playerInfo(steamId: string): Promise<SteamPlayerInfo>;
+}
+
+export interface SteamPlayerInfo {
+  level: number | null;
+  /** ISO 8601; `null` quando o perfil esconde a data. */
+  createdAt: string | null;
 }
 
 export const STEAM_API_URL = 'https://api.steampowered.com';
@@ -181,4 +189,34 @@ export class SteamClient implements SteamPort {
     });
     return parseOwnedGames(payload);
   }
+
+  async playerInfo(steamId: string): Promise<SteamPlayerInfo> {
+    const [level, summary] = await Promise.all([
+      this.get('/IPlayerService/GetSteamLevel/v1/', { steamid: steamId }),
+      this.get('/ISteamUser/GetPlayerSummaries/v0002/', { steamids: steamId }),
+    ]);
+    return parsePlayerInfo(level, summary);
+  }
+}
+
+export function parsePlayerInfo(levelPayload: unknown, summaryPayload: unknown): SteamPlayerInfo {
+  let level: number | null = null;
+  if (isRecord(levelPayload) && isRecord(levelPayload.response)) {
+    const value = levelPayload.response.player_level;
+    level =
+      typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10000
+        ? value
+        : null;
+  }
+  let createdAt: string | null = null;
+  if (isRecord(summaryPayload) && isRecord(summaryPayload.response)) {
+    const players: unknown = summaryPayload.response.players;
+    const player: unknown = Array.isArray(players) ? (players[0] as unknown) : null;
+    const stamp = isRecord(player) ? player.timecreated : null;
+    // Entre 2003 (a Steam nasceu) e agora.
+    if (typeof stamp === 'number' && stamp > 1_041_379_200 && stamp * 1000 <= Date.now()) {
+      createdAt = new Date(stamp * 1000).toISOString();
+    }
+  }
+  return { level, createdAt };
 }
