@@ -8,6 +8,7 @@ test('jogo no PS2 e plataforma própria Mega Drive', async ({ page }, testInfo) 
   const title = `Cartucho ${user.username.slice(-4)}`;
 
   await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
   await page.goto('/biblioteca/adicionar');
   await page.getByLabel('Buscar jogo').fill(title);
   await page.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }).click();
@@ -26,7 +27,9 @@ test('jogo no PS2 e plataforma própria Mega Drive', async ({ page }, testInfo) 
   await expect(page.getByRole('article', { name: title })).toBeVisible();
 
   // O filtro "PlayStation" inclui o jogo que está no PS2.
-  await page.getByLabel('Plataforma', { exact: true }).selectOption({ label: 'PlayStation (1)' });
+  await page
+    .getByRole('combobox', { name: 'Plataforma', exact: true })
+    .selectOption({ label: 'PlayStation (1)' });
   await expect(page.getByRole('article', { name: title })).toBeVisible();
 
   // A plataforma própria segue na conta depois de recarregar.
