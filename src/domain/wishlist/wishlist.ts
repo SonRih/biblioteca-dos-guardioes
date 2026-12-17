@@ -4,7 +4,7 @@ import type { Visibility } from '../account/types';
 import type { PartialDate } from '../library/types';
 import { partialEnd } from '../stats/period';
 
-/** Item da wishlist (ADR-034, ADR-048). Preços só manuais. */
+/** Item da wishlist (ADR-034, ADR-048). Preços manuais, com preço automático do catálogo por cima (Fase 14C). */
 export interface WishlistItem {
   id: string;
   gameId: string;
