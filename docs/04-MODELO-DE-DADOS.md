@@ -196,6 +196,7 @@ Linha criada no cadastro. Leitura: dono ou `can_view(user_id, profile_visibility
 | `profile_visibility` | `visibility` | `PRIVATE` |
 | `library_visibility` | `visibility` | `PRIVATE` |
 | `default_game_visibility` | `visibility` | `PRIVATE` |
+| `import_visibility_prompt_dismissed_at` | `timestamptz` | nulo; quando o dono decidiu o aviso de importados privados (Fase 13.1A, ADR-068) |
 | `default_completion_visibility` | `visibility` | `PRIVATE` |
 | `default_moment_visibility` | `visibility` | `PRIVATE` |
 | `default_capture_visibility` | `visibility` | `PRIVATE` |

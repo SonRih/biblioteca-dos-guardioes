@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 
 import type {
+  ImportVisibilityOverview,
   CompletionRowResult,
   IgdbSuggestion,
   ImportSuggestion,
@@ -101,6 +102,8 @@ export interface FakeIntegrationsOptions {
   igdbDown?: boolean;
   /** Jogos manuais da biblioteca. */
   manualGames?: ManualGame[];
+  /** Aviso de importados mais restritos que o padrão (Fase 13.1A). */
+  importVisibility?: Partial<ImportVisibilityOverview>;
 }
 
 /** Importação em memória: aceitar marca como importado; sem rede. */
@@ -108,6 +111,15 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
   const accounts = [...(options.accounts ?? [])];
   let entries = [...(options.entries ?? [])];
   let suggestions = [...(options.suggestions ?? [])];
+  let importVisibility: ImportVisibilityOverview = {
+    games: 0,
+    completions: 0,
+    targetGame: 'FRIENDS',
+    defaultGame: 'FRIENDS',
+    librarySection: 'FRIENDS',
+    dismissed: false,
+    ...options.importVisibility,
+  };
   let lastRun: { id: string; createdAt: string; games: number; completions: number } | null = null;
 
   const spy = <T extends (...args: never[]) => unknown>(impl: T) => vi.fn(impl);
@@ -208,6 +220,18 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
       Promise.resolve(options.steamOutcome ?? { status: 'ok', games: 3 }),
     ),
     setSyncOnOpen: spy<IntegrationsPort['setSyncOnOpen']>(() => Promise.resolve()),
+    importVisibilityOverview: spy<IntegrationsPort['importVisibilityOverview']>(() =>
+      Promise.resolve({ ...importVisibility }),
+    ),
+    applyImportVisibilityDefault: spy<IntegrationsPort['applyImportVisibilityDefault']>(() => {
+      const changed = importVisibility.games + importVisibility.completions;
+      importVisibility = { ...importVisibility, games: 0, completions: 0, dismissed: true };
+      return Promise.resolve(changed);
+    }),
+    dismissImportVisibilityPrompt: spy<IntegrationsPort['dismissImportVisibilityPrompt']>(() => {
+      importVisibility = { ...importVisibility, dismissed: true };
+      return Promise.resolve();
+    }),
     previewCompletions: spy<IntegrationsPort['previewCompletions']>((rows) =>
       Promise.resolve(
         rows.map((row) => ({

@@ -2,12 +2,7 @@ import { useId } from 'react';
 
 import { VISIBILITIES, type Visibility } from '../../../domain/account/types';
 import { cn } from '../../../shared/cn';
-
-const VISIBILITY_LABELS: Record<Visibility, string> = {
-  PRIVATE: 'Só eu',
-  FRIENDS: 'Amigos',
-  PUBLIC: 'Público',
-};
+import { VISIBILITY_LABELS } from '../visibility-labels';
 
 interface VisibilityPickerProps {
   legend: string;

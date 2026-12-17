@@ -2844,6 +2844,7 @@ export type Database = {
           default_completion_visibility: Database['public']['Enums']['visibility'];
           default_game_visibility: Database['public']['Enums']['visibility'];
           default_moment_visibility: Database['public']['Enums']['visibility'];
+          import_visibility_prompt_dismissed_at: string | null;
           library_visibility: Database['public']['Enums']['visibility'];
           locale: string;
           onboarding_completed_at: string | null;
@@ -2864,6 +2865,7 @@ export type Database = {
           default_completion_visibility?: Database['public']['Enums']['visibility'];
           default_game_visibility?: Database['public']['Enums']['visibility'];
           default_moment_visibility?: Database['public']['Enums']['visibility'];
+          import_visibility_prompt_dismissed_at?: string | null;
           library_visibility?: Database['public']['Enums']['visibility'];
           locale?: string;
           onboarding_completed_at?: string | null;
@@ -2883,6 +2885,7 @@ export type Database = {
           default_completion_visibility?: Database['public']['Enums']['visibility'];
           default_game_visibility?: Database['public']['Enums']['visibility'];
           default_moment_visibility?: Database['public']['Enums']['visibility'];
+          import_visibility_prompt_dismissed_at?: string | null;
           library_visibility?: Database['public']['Enums']['visibility'];
           locale?: string;
           onboarding_completed_at?: string | null;
@@ -3219,6 +3222,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      apply_import_visibility_default: { Args: Record<PropertyKey, never>; Returns: Json };
       block_user: { Args: { p_user_id: string }; Returns: undefined };
       cancel_request: { Args: { p_friendship_id: string }; Returns: undefined };
       cancel_session: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -3331,6 +3335,7 @@ export type Database = {
           default_completion_visibility: Database['public']['Enums']['visibility'];
           default_game_visibility: Database['public']['Enums']['visibility'];
           default_moment_visibility: Database['public']['Enums']['visibility'];
+          import_visibility_prompt_dismissed_at: string | null;
           library_visibility: Database['public']['Enums']['visibility'];
           locale: string;
           onboarding_completed_at: string | null;
@@ -3437,6 +3442,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      dismiss_import_visibility_prompt: { Args: Record<PropertyKey, never>; Returns: undefined };
       equip_reward: {
         Args: { p_reward_id?: string; p_type: Database['public']['Enums']['reward_type'] };
         Returns: undefined;
@@ -3556,6 +3562,7 @@ export type Database = {
       import_stage_entries: { Args: { p_account_id: string; p_entries: Json }; Returns: Json };
       import_summary: { Args: { p_account_id: string }; Returns: Json };
       import_undo_last: { Args: Record<PropertyKey, never>; Returns: Json };
+      import_visibility_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       integration_app_token: {
         Args: { p_source: Database['public']['Enums']['external_source'] };
         Returns: {
@@ -3915,6 +3922,13 @@ export type Database = {
       };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
+      set_games_visibility: {
+        Args: {
+          p_user_game_ids: string[];
+          p_visibility: Database['public']['Enums']['visibility'];
+        };
+        Returns: number;
+      };
       set_manual_playtime: {
         Args: { p_snapshot_id: string; p_total_seconds: number; p_user_game_id: string };
         Returns: {

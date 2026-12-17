@@ -75,8 +75,49 @@ export function StoreBadges({ stores }: { stores: string[] }) {
   );
 }
 
+/** Seleção para ações em lote (Fase 13.1A). */
+export interface Selection {
+  checked: boolean;
+  onToggle: () => void;
+}
+
+function SelectBox({
+  item,
+  selection,
+  className,
+}: {
+  item: LibraryItem;
+  selection: Selection;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        'flex size-8 cursor-pointer items-center justify-center rounded-md border border-border-strong bg-background/90',
+        className,
+      )}
+    >
+      <input
+        type="checkbox"
+        aria-label={`Selecionar ${item.title}`}
+        className="size-4 accent-accent"
+        checked={selection.checked}
+        onChange={selection.onToggle}
+      />
+    </label>
+  );
+}
+
 /** Cartão da grade: a capa é a protagonista (doc 12). */
-export function GameCard({ item, stores = [] }: { item: LibraryItem; stores?: string[] }) {
+export function GameCard({
+  item,
+  stores = [],
+  selection,
+}: {
+  item: LibraryItem;
+  stores?: string[];
+  selection?: Selection;
+}) {
   return (
     <article aria-label={item.title} className="group flex flex-col gap-2">
       <div className="relative">
@@ -92,6 +133,13 @@ export function GameCard({ item, stores = [] }: { item: LibraryItem; stores?: st
           >
             ★
           </span>
+        )}
+        {selection && (
+          <SelectBox
+            item={item}
+            selection={selection}
+            className={cn('absolute left-2 z-10', item.featuredSlot === null ? 'top-2' : 'top-10')}
+          />
         )}
         <ListsButton item={item} className="absolute bottom-2 left-2" />
         <ActionsButton item={item} className="absolute bottom-2 right-2" />
@@ -116,9 +164,18 @@ export function GameCard({ item, stores = [] }: { item: LibraryItem; stores?: st
 }
 
 /** Linha da lista: mais informação por jogo. */
-export function GameRow({ item, platformNames }: { item: LibraryItem; platformNames: string }) {
+export function GameRow({
+  item,
+  platformNames,
+  selection,
+}: {
+  item: LibraryItem;
+  platformNames: string;
+  selection?: Selection;
+}) {
   return (
     <li className="flex items-center gap-4 py-3">
+      {selection && <SelectBox item={item} selection={selection} />}
       <CoverImage title={item.title} url={item.coverUrl} className="w-12 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">

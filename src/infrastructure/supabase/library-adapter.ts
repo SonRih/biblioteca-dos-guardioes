@@ -202,6 +202,21 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
       await run(() => client.from('user_games').update({ favorite }).eq('id', userGameId));
     },
 
+    async setGamesVisibility(userGameIds, visibility) {
+      let changed = 0;
+      // O servidor aceita até 500 por chamada.
+      for (let start = 0; start < userGameIds.length; start += 500) {
+        const { data } = await run(() =>
+          client.rpc('set_games_visibility', {
+            p_user_game_ids: userGameIds.slice(start, start + 500),
+            p_visibility: visibility,
+          }),
+        );
+        changed += typeof data === 'number' ? data : 0;
+      }
+      return changed;
+    },
+
     async setFeatured(userGameId, slot) {
       // Sem p_slot (padrão nulo) o jogo sai dos destaques.
       await run(() =>

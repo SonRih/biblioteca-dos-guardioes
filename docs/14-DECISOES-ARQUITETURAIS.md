@@ -69,6 +69,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [063](adr/ADR-063-importacao-de-zerados-csv.md) | Importação da planilha de zerados em CSV: prévia, confirmação, sem duplicar | APROVADA | Fase 12, Etapa 12D |
 | [064](adr/ADR-064-sincronizacao-com-a-steam.md) | Sincronização com a Steam pela Web API (`steam-sync`), matching por appid via IGDB | APROVADA | Fase 12, Etapa 12E |
 | [067](adr/ADR-067-plataformas-personalizadas-e-estatistica-por-console.md) | Plataformas personalizadas do usuário e estatística por console (família como agrupamento opcional) | APROVADA | Fase 13, Etapa 13B |
+| [068](adr/ADR-068-visibilidade-da-biblioteca-importada.md) | Visibilidade da biblioteca importada (padrão do usuário, correção com consentimento, lote) e pré-visualização honesta | APROVADA | Fase 13.1 |
 | [065](adr/ADR-065-importacao-liga-os-jogos-no-igdb.md) | Importação que liga os jogos da biblioteca ao IGDB em lote, a pedido do dono (emenda das ADR-061/064) | APROVADA | Fase 12.1, Etapa 12.1A |
 | [066](adr/ADR-066-xp-por-marcos-da-biblioteca.md) | XP por marcos de tamanho da biblioteca, de qualquer origem (emenda das ADR-028 e ADR-050) | APROVADA | Fase 13, Etapa 13C |
 
