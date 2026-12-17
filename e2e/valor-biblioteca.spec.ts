@@ -95,6 +95,18 @@ test('valor da biblioteca, preço pago, wishlist com preços e dados do jogo', a
   await price(celeste, 36.5, 20);
   await price(epicGame, 99.9, 59.9);
   await price(desejo, 45, 30, 20);
+  // Tudo "consultado agora": a atualização automática (1 vez por dia por jogo) não mexe no que foi
+  // preparado aqui, nem no CI, onde a função de preços existe e fala com a Steam/ITAD simulados.
+  const now = new Date().toISOString();
+  const fresh = {
+    steam_checked_at: now,
+    steam_status: 'OK',
+    itad_checked_at: now,
+    itad_status: 'OK',
+  };
+  for (const id of [celeste, semPreco, demo, epicGame, desejo]) {
+    await admin.from('game_store_data').insert({ game_id: id, ...fresh });
+  }
   await admin.from('game_store_data').insert({
     game_id: hades,
     developers: ['Supergiant Games'],
@@ -102,6 +114,7 @@ test('valor da biblioteca, preço pago, wishlist com preços e dados do jogo', a
     supports_windows: true,
     supports_mac: true,
     supports_linux: false,
+    ...fresh,
   });
 
   const ugHades = await own(hades, steam, 40 * 3600);
