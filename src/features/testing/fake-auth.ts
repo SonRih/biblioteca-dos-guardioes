@@ -12,6 +12,7 @@ import { createFakeCollections } from './fake-collections';
 import { createFakeStats } from './fake-stats';
 import { createFakeProgress } from './fake-progress';
 import { createFakeIntegrations } from './fake-integrations';
+import { createFakePrices } from './fake-prices';
 import { createFakePurchases } from './fake-purchases';
 import { createFakeTimer } from './fake-timer';
 import { createFakeFeed } from './fake-feed';
@@ -95,6 +96,7 @@ export function createFakeDependencies(
       | 'progress'
       | 'timer'
       | 'purchases'
+      | 'prices'
       | 'integrations'
       | 'social'
       | 'feed'
@@ -119,6 +121,7 @@ export function createFakeDependencies(
     progress: extras.progress ?? createFakeProgress().progress,
     timer: extras.timer ?? createFakeTimer().timer,
     purchases: extras.purchases ?? createFakePurchases().purchases,
+    prices: extras.prices ?? createFakePrices().prices,
     integrations: extras.integrations ?? createFakeIntegrations().integrations,
     social: extras.social ?? createFakeSocial().social,
     feed: extras.feed ?? createFakeFeed().feed,

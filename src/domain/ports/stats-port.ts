@@ -47,7 +47,7 @@ export interface StatsPort {
     primaryGenreOnly?: boolean,
   ): Promise<Distribution>;
   rankings(query: StatsQuery, kind: RankingKind, limit?: number): Promise<Ranking>;
-  gameTotals(query: StatsQuery, limit?: number): Promise<GameTotals>;
+  gameTotals(query: StatsQuery, limit?: number, userId?: string): Promise<GameTotals>;
   backlog(query: StatsQuery): Promise<BacklogStats>;
   heatmap(year: number, includeImports: boolean, userId?: string): Promise<Heatmap>;
   milestones(): Promise<Milestones>;

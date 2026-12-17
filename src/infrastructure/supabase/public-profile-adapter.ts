@@ -4,7 +4,7 @@ import type { HallGame } from '../../domain/journey/hall-of-fame';
 import { describeTier } from '../../domain/progress/achievements';
 import type { ShowcaseMedal } from '../../domain/progress/rewards';
 import type { ProfileViewer, PublicProfileState } from '../../domain/profile/types';
-import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
+import type { PublicProfilePort, PublicStats } from '../../domain/ports/public-profile-port';
 import { LibraryFailure } from '../../domain/library/types';
 import type { AppSupabaseClient } from './client';
 import { createSupabaseStatsAdapter } from './stats-adapter';
@@ -383,7 +383,19 @@ export function createSupabasePublicProfileAdapter(
           stats.overview(query, userId),
           stats.heatmap(year, false, userId),
         ]);
-        return { overview, heatmap };
+        // Mesma leitura da aba Tempo (13D, doc 18 regra 20). É complemento: se faltar, o bloco só
+        // mostra o que tem.
+        let totals: PublicStats['totals'] = null;
+        try {
+          const [inYear, lifetime] = await Promise.all([
+            stats.gameTotals(query, 1, userId),
+            stats.gameTotals({ ...query, period: null }, 1, userId),
+          ]);
+          totals = { year: inYear, lifetime };
+        } catch {
+          totals = null;
+        }
+        return { overview, heatmap, totals };
       } catch (error) {
         if (error instanceof LibraryFailure && error.code === 'forbidden') {
           return null;

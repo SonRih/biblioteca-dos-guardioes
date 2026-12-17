@@ -14,6 +14,7 @@ import { DimensionsView } from './views/DimensionsView';
 import { MilestonesView } from './views/MilestonesView';
 import { PanoramaView } from './views/PanoramaView';
 import { TimeView } from './views/TimeView';
+import { ValueView } from './views/ValueView';
 import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 
 const STATS_VIEWS = [
@@ -25,6 +26,7 @@ const STATS_VIEWS = [
   { id: 'atividade', label: 'Atividade' },
   { id: 'marcos', label: 'Marcos' },
   { id: 'custo', label: 'Custo por hora' },
+  { id: 'valor', label: 'Valor da biblioteca' },
 ] as const;
 type ViewId = (typeof STATS_VIEWS)[number]['id'];
 
@@ -76,7 +78,9 @@ export function StatsPage() {
         </p>
       </header>
       <OfflineDataNotice port="stats" />
-      <StatsFiltersBar filters={filters} today={today} onChange={setFilters} />
+      {view !== 'valor' && (
+        <StatsFiltersBar filters={filters} today={today} onChange={setFilters} />
+      )}
       <nav aria-label="Visões" className="-mx-1 flex gap-1 overflow-x-auto border-b border-border">
         {STATS_VIEWS.map((item) => (
           <Link
@@ -118,6 +122,14 @@ export function StatsPage() {
       )}
       {view === 'marcos' && <MilestonesView />}
       {view === 'custo' && <CostView query={query} />}
+      {view === 'valor' && (
+        <ValueView
+          platformId={filters.plataforma ?? null}
+          onPlatform={(platformId) => {
+            setFilters({ plataforma: platformId ?? undefined });
+          }}
+        />
+      )}
     </div>
   );
 }

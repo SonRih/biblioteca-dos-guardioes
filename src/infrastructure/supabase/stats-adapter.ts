@@ -82,9 +82,9 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
       );
       return parse(rankingSchema, data);
     },
-    async gameTotals(query, limit = 50) {
+    async gameTotals(query, limit = 50, userId) {
       const { data } = await run(() =>
-        client.rpc('stats_game_totals', { p_limit: limit, ...common(query) }),
+        client.rpc('stats_game_totals', { p_limit: limit, ...common(query, userId) }),
       );
       return parse(gameTotalsSchema, data);
     },
