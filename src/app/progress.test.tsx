@@ -52,6 +52,17 @@ describe('XP (domínio)', () => {
       'Jogo zerado · Alan Wake voltou da lixeira',
     );
     expect(xpEntryReason(xpEntry({ label: null }))).toBe('Jogo zerado · item removido');
+    expect(
+      xpEntryReason(
+        xpEntry({
+          ruleKey: 'LIBRARY_MILESTONE',
+          description: 'Marco de tamanho da biblioteca',
+          sourceType: 'library',
+          userGameId: null,
+          label: 'Sua biblioteca chegou a 100 jogos',
+        }),
+      ),
+    ).toBe('Sua biblioteca chegou a 100 jogos');
     expect(formatXp(-150)).toBe('−150 XP');
     expect(formatXp(1500)).toBe('+1.500 XP');
   });

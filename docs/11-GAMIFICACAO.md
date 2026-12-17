@@ -35,7 +35,7 @@ Nunca `profile.xp += 10`.
 - Tetos por período contados pela **data de registro**, não pela data do fato (cadastrar 100 conclusões retroativas não gera 100× XP no dia).
 - Edições nunca geram XP.
 - Excluir a fonte gera evento compensatório.
-- **Importação nunca gera XP.**
+- **Importação nunca gera XP por item.** Exceção única (ADR-066): marcos de tamanho da biblioteca (10, 25, 50, 100, 200, 350, 500, 750 e 1000 jogos), de qualquer origem, rendem XP uma vez por marco, pela regra `LIBRARY_MILESTONE` com valores da tabela `library_milestones`; não são compensados se a biblioteca encolher e valem retroativamente.
 - Sessões com duração mínima e teto diário.
 
 ## Níveis

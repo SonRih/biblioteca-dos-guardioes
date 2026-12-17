@@ -1759,6 +1759,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      library_milestones: {
+        Row: {
+          amount: number;
+          threshold: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          threshold: number;
+        };
+        Update: {
+          amount?: number;
+          threshold?: number;
+        };
+        Relationships: [];
+      };
       platform_achievements: {
         Row: {
           active: boolean;

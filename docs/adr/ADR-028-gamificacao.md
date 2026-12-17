@@ -14,7 +14,7 @@ O produto quer XP, níveis, medalhas da plataforma em tiers e recompensas desblo
 1. **XP por ledger:** `xp_events` só recebe inserções. Valores vêm de `xp_rules` (servidor, versionada, com teto diário e regra de unicidade).
 2. XP só é concedido pela função `grant_xp(rule_key, source_type, source_id)`, chamada pelas RPCs de domínio. `UNIQUE(user_id, rule_key, source_id)` garante idempotência.
 3. **Tetos contam pela data de registro**, não pela data do fato. Editar nunca gera XP. Excluir a fonte gera evento compensatório, não DELETE.
-4. **Importação nunca gera XP.**
+4. **Importação nunca gera XP por item.** (Emenda ADR-066: marcos de tamanho da biblioteca, de qualquer origem, podem gerar XP.)
 5. **Níveis:** tabela `levels`; `user_levels` é cache transacional reconstruível. Curva definida na fase de gamificação.
 6. **Medalhas da plataforma:** `platform_achievements` + `achievement_tiers` (`BRONZE`, `SILVER`, `GOLD`, extensível) + `user_platform_achievements`. São avaliadas no servidor, de forma idempotente, usando as mesmas agregações da análise de dados (ADR-031). Critérios cumulativos, sem sequência diária obrigatória nem prazo. **Podem considerar dados importados**, registrando a origem em `evidence`. Limiares definidos na fase de gamificação.
 7. **Recompensas:** `rewards` (`TITLE`, `AVATAR_BORDER`, `BADGE`) desbloqueadas por nível ou tier; `user_rewards`; equipar (título, borda, vitrine) somente via `equip_reward`, que valida o desbloqueio.
