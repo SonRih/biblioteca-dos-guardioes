@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 
+import type { PricedWishlistItem } from '../../domain/prices/wishlist-prices';
 import {
   formatMoney,
   formValuesOf,
@@ -267,7 +268,7 @@ export function WishlistCard({
   today,
   onEdit,
 }: {
-  item: WishlistItem;
+  item: PricedWishlistItem;
   today: string;
   onEdit: () => void;
 }) {
@@ -276,6 +277,12 @@ export function WishlistCard({
   const range = formatRange(item);
   const matches = inRange(item);
   const upcoming = isUpcoming(item.firstRelease, today);
+  // O menor histórico automático vale quando existe e não é maior que o que o dono anotou.
+  const autoLow =
+    item.auto?.low && (!item.lowestPrice || item.auto.low.amount <= item.lowestPrice.amount)
+      ? item.auto.low
+      : null;
+  const low = autoLow ?? item.lowestPrice;
   return (
     <article
       aria-label={item.title}
@@ -308,31 +315,64 @@ export function WishlistCard({
             <dt className="text-muted">Aceito pagar:</dt>
             <dd>{range ?? 'não definido'}</dd>
           </div>
-          {item.currentPrice && (
-            <div className="flex flex-wrap gap-1">
-              <dt className="text-muted">Preço atual:</dt>
+          {item.auto?.current ? (
+            <div className="flex flex-wrap items-center gap-1">
+              <dt className="text-muted">Melhor preço:</dt>
               <dd>
                 <span className="tabular-nums">
-                  {formatMoney(item.currentPrice.amount, item.currency)}
-                </span>
-                {item.currentPrice.checkedAt && (
-                  <span className="text-muted">
-                    {' '}
-                    (visto em {formatInstantDate(item.currentPrice.checkedAt)})
+                  {formatMoney(item.auto.current.amount, item.currency)}
+                </span>{' '}
+                na {item.auto.current.store}
+                {(item.auto.current.discount ?? 0) > 0 && (
+                  <span className="ml-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent">
+                    −{String(item.auto.current.discount)}%
                   </span>
+                )}
+                <span className="text-muted">
+                  {' '}
+                  (visto em {formatInstantDate(item.auto.current.observedAt)})
+                </span>
+                {item.auto.current.url && (
+                  <>
+                    {' · '}
+                    <a
+                      href={item.auto.current.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-accent underline"
+                      aria-label={`Abrir ${item.title} na loja`}
+                    >
+                      Ver na loja
+                    </a>
+                  </>
                 )}
               </dd>
             </div>
+          ) : (
+            item.currentPrice && (
+              <div className="flex flex-wrap gap-1">
+                <dt className="text-muted">Preço atual:</dt>
+                <dd>
+                  <span className="tabular-nums">
+                    {formatMoney(item.currentPrice.amount, item.currency)}
+                  </span>
+                  {item.currentPrice.checkedAt && (
+                    <span className="text-muted">
+                      {' '}
+                      (visto em {formatInstantDate(item.currentPrice.checkedAt)})
+                    </span>
+                  )}
+                </dd>
+              </div>
+            )
           )}
-          {item.lowestPrice && (
+          {low && (
             <div className="flex flex-wrap gap-1">
               <dt className="text-muted">Menor histórico:</dt>
               <dd>
-                <span className="tabular-nums">
-                  {formatMoney(item.lowestPrice.amount, item.currency)}
-                </span>
-                {item.lowestPrice.on && ` em ${formatLocalDate(item.lowestPrice.on, 'long')}`}
-                {item.lowestPrice.store && ` · ${item.lowestPrice.store}`}
+                <span className="tabular-nums">{formatMoney(low.amount, item.currency)}</span>
+                {low.on && ` em ${formatLocalDate(low.on, 'long')}`}
+                {low.store && ` · ${low.store}`}
               </dd>
             </div>
           )}

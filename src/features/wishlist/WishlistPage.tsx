@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { onSale, withAutoPrice } from '../../domain/prices/wishlist-prices';
 import {
   formValuesOf,
   inRange,
@@ -16,6 +17,8 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useUserClock } from '../journey/use-journey';
+import { PriceAttribution, RefreshNote } from '../prices/PriceAttribution';
+import { useCatalogPrices, usePriceRefresh } from '../prices/use-prices';
 import { PurchasedRow, WishlistCard, WishlistForm } from './components';
 import { useUpdateWishlistItem, useWishlist } from './use-wishlist';
 
@@ -53,14 +56,17 @@ function EditDialog({ item, onClose }: { item: WishlistItem; onClose: () => void
 
 /**
  * Wishlist (Fase 7B, ADR-034/048): faixa que você aceita pagar, preços que
- * você viu, "Na sua faixa!", próximos lançamentos e "Comprei". Nada de preço
- * automático: a busca de preços em lojas ainda não existe.
+ * você viu, "Na sua faixa!", próximos lançamentos e "Comprei". Desde a Fase 14C
+ * o preço atual e o menor histórico vêm sozinhos do catálogo (Steam e
+ * IsThereAnyDeal); o que foi digitado continua valendo quando não há preço automático.
  */
 export function WishlistPage() {
   const wishlist = useWishlist();
   const { today } = useUserClock();
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<WishlistItem | null>(null);
+  const refresh = usePriceRefresh('wishlist', true);
+  const catalog = useCatalogPrices(wishlist.data?.map((item) => item.gameId) ?? []);
   const ordem = params.get('ordem');
   const sort: WishlistSort = WISHLIST_SORTS.includes(ordem as WishlistSort)
     ? (ordem as WishlistSort)
@@ -88,14 +94,18 @@ export function WishlistPage() {
     );
   }
 
-  const active = wishlist.data.filter((item) => !item.converted);
-  const purchased = wishlist.data.filter((item) => item.converted);
+  const promocao = params.get('promocao') === '1';
+  const priced = wishlist.data.map((item) => withAutoPrice(item, catalog.data?.[item.gameId]));
+  const active = priced.filter((item) => !item.converted);
+  const purchased = priced.filter((item) => item.converted);
+  const onSaleCount = active.filter((item) => onSale(item)).length;
+  const shown = promocao ? active.filter((item) => onSale(item)) : active;
   const upcoming = sortWishlist(
-    active.filter((item) => isUpcoming(item.firstRelease, today)),
+    shown.filter((item) => isUpcoming(item.firstRelease, today)),
     'lancamento',
   );
   const sorted = sortWishlist(
-    active.filter((item) => !isUpcoming(item.firstRelease, today)),
+    shown.filter((item) => !isUpcoming(item.firstRelease, today)),
     sort,
   );
   const matches = active.filter((item) => inRange(item)).length;
@@ -111,13 +121,25 @@ export function WishlistPage() {
               : `${String(active.length)} ${active.length === 1 ? 'jogo' : 'jogos'}${matches > 0 ? `, ${String(matches)} na sua faixa` : ''}.`}
           </p>
         </div>
-        <Link
-          to="/wishlist/adicionar"
-          className="rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover"
-        >
-          Adicionar à wishlist
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            disabled={refresh.state.running}
+            onClick={() => {
+              void refresh.refresh(true);
+            }}
+          >
+            Atualizar preços
+          </Button>
+          <Link
+            to="/wishlist/adicionar"
+            className="rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover"
+          >
+            Adicionar à wishlist
+          </Link>
+        </div>
       </header>
+      <RefreshNote {...refresh.state} />
 
       {upcoming.length > 0 && (
         <section aria-labelledby="titulo-proximos" className="flex flex-col gap-3">
@@ -145,23 +167,41 @@ export function WishlistPage() {
             <h2 id="titulo-desejados" className="font-display text-xl">
               Desejados
             </h2>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="whitespace-nowrap text-muted">Ordenar por</span>
-              <Select
-                value={sort}
-                onChange={(event) => {
-                  const next = new URLSearchParams(params);
-                  next.set('ordem', event.target.value);
-                  setParams(next, { replace: true });
-                }}
-              >
-                {WISHLIST_SORTS.map((option) => (
-                  <option key={option} value={option}>
-                    {SORT_LABELS[option]}
-                  </option>
-                ))}
-              </Select>
-            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={promocao}
+                  onChange={(event) => {
+                    const next = new URLSearchParams(params);
+                    if (event.target.checked) {
+                      next.set('promocao', '1');
+                    } else {
+                      next.delete('promocao');
+                    }
+                    setParams(next, { replace: true });
+                  }}
+                />
+                <span>Em promoção ({String(onSaleCount)})</span>
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <span className="whitespace-nowrap text-muted">Ordenar por</span>
+                <Select
+                  value={sort}
+                  onChange={(event) => {
+                    const next = new URLSearchParams(params);
+                    next.set('ordem', event.target.value);
+                    setParams(next, { replace: true });
+                  }}
+                >
+                  {WISHLIST_SORTS.map((option) => (
+                    <option key={option} value={option}>
+                      {SORT_LABELS[option]}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {sorted.map((item) => (
@@ -176,6 +216,14 @@ export function WishlistPage() {
             ))}
           </div>
         </section>
+      )}
+
+      {promocao && sorted.length === 0 && upcoming.length === 0 && (
+        <p className="text-muted">Nenhum jogo da wishlist está em promoção agora.</p>
+      )}
+
+      {catalog.data && Object.values(catalog.data).some((price) => price.best ?? price.low) && (
+        <PriceAttribution />
       )}
 
       {purchased.length > 0 && (
