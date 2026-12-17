@@ -170,7 +170,14 @@ export function LibraryPage() {
         <EmptyState
           title="Sua estante está esperando"
           description="Comece pelo jogo que você está jogando agora, ou pelo último que zerou. Dá para cadastrar à mão o que não estiver no catálogo."
-          action={<AddGameLink />}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <AddGameLink />
+              <Link to="/configuracoes/importar" className="text-sm text-accent hover:underline">
+                Ou traga sua biblioteca da Steam, Playnite ou planilha
+              </Link>
+            </div>
+          }
         />
       ) : (
         <>
