@@ -25,7 +25,7 @@ Tudo isso **por plataforma/loja** (Steam, Epic, GOG…) e no total.
 
 Na **wishlist**, ele quer o **preço atual e o menor preço histórico automáticos**, porque compra quase sempre em promoção. Na **página do jogo**, quer **desenvolvedora, publicadora e onde o jogo roda** (Windows/Mac/Linux, PlayStation, Xbox, Nintendo).
 
-## Fontes de dados (decididas; registre na ADR-067)
+## Fontes de dados (decididas; registre na próxima ADR livre — a ADR-067 já é das plataformas personalizadas)
 
 **1. O SteamDB não é fonte**
 - não tem API e **proíbe raspagem** (FAQ deles);
@@ -72,7 +72,7 @@ O catálogo é global, então guarde no catálogo e não por usuário.
 
 ### 14A — Preços e dados de loja no catálogo (`feat/precos-fundacao`)
 
-**Tabelas** (doc 04; ADR-067):
+**Tabelas** (doc 04; ADR de preços):
 - `price_observations` **global**, por jogo do catálogo, loja, país e moeda, com valor atual, valor cheio, desconto, `observed_at` e fonte;
 - `price_lows` com o menor histórico (valor, loja e data, quando a fonte informar).
 
@@ -164,6 +164,7 @@ Os campos manuais continuam disponíveis para sobrescrever.
   - criar a conta e registrar o app no IsThereAnyDeal para pegar a chave;
   - `secrets set ITAD_API_KEY=...` com o nome explícito, **sem** `--env-file`;
   - deploy das funções;
+  - ligar **"Require current password when updating"** em Authentication → Email, se ainda não estiver ligado (pendente da Fase 13);
   - `db push`.
 
 Atualize o doc 08 (fontes de preço) e o doc 04. Marque a Fase 14 no roadmap com a data real, abra o PR e faça o merge.
