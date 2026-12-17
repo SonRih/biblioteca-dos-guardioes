@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FAKE_ITAD_KEY, FAKE_STEAM_PORT } from './fake-steam.ts';
 import { admin, callFunction, createUser, type TestUser } from './helpers.ts';
@@ -101,6 +101,29 @@ describe('prices-refresh', () => {
     await ownGame(a, games.hades);
     await ownGame(a, games.noprice);
     await wish(a, games.demo);
+  });
+
+  // Os outros arquivos de integração usam os mesmos appids simulados: sem sobras no catálogo.
+  afterAll(async () => {
+    const service = admin();
+    const refs = await service
+      .from('game_external_refs')
+      .select('game_id')
+      .eq('source', 'STEAM')
+      .in('external_id', ['1000001', '1000002', '1000003', '1000010']);
+    const ids = [
+      ...new Set([
+        ...(refs.data ?? []).map((ref) => ref.game_id),
+        ...Object.values(games).filter((id) => id !== ''),
+      ]),
+    ];
+    if (ids.length === 0) {
+      return;
+    }
+    await service.from('wishlist_items').delete().in('game_id', ids);
+    await service.from('user_games').delete().in('game_id', ids);
+    await service.from('game_external_refs').delete().in('game_id', ids);
+    await service.from('games').delete().in('id', ids);
   });
 
   it('sem token, recusa; escopo inválido, 400', async () => {
