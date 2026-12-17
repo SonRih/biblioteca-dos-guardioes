@@ -6,6 +6,7 @@ import { Button } from '../../shared/ui/Button';
 import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
 import { useSocialCounters } from '../friends/use-social';
+import { SteamAutoSync } from '../integrations/SteamAutoSync';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
 import { ConnectionIndicator } from '../sync/ConnectionIndicator';
@@ -252,6 +253,7 @@ export function AppLayout() {
       <main id="conteudo" className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-8">
         <Outlet />
       </main>
+      <SteamAutoSync />
       <SessionReminder />
       <SessionWidget />
     </div>

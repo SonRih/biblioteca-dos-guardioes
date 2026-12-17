@@ -11,6 +11,8 @@ export interface IntegrationAccount {
   status: IntegrationStatus;
   lastSyncAt: string | null;
   lastErrorCode: string | null;
+  /** Opt-in (desligado por padrão): sincronizar a Steam ao abrir o app, no máximo 1x por dia. */
+  syncOnOpen: boolean;
 }
 
 export type ReviewFilter = 'linked' | 'suggested' | 'unmatched' | 'imported' | 'dismissed';
@@ -128,6 +130,10 @@ export interface GameSourceTime {
   store: string;
   playtimeSeconds: number;
   lastPlayedAt: string | null;
+  /** Quando o app leu esta fonte pela última vez. */
+  syncedAt: string | null;
+  /** Tempo das últimas 2 semanas (só a Steam informa). */
+  playtime2WeeksSeconds: number | null;
 }
 
 export const STORE_LABELS: Record<string, string> = {

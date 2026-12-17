@@ -132,6 +132,26 @@ export const rankingSchema = z.object({
 });
 export type Ranking = z.infer<typeof rankingSchema>;
 
+/**
+ * "Total por jogo (lojas + sessões)" (Fase 13D, doc 18 regra 20): jogos jogados no período, cada
+ * um com o total acumulado e a última vez jogado. Nunca são horas do período.
+ */
+export const gameTotalsSchema = z.object({
+  games: count,
+  total_seconds: seconds,
+  items: z.array(
+    z.object({
+      user_game_id: z.string(),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+      total_seconds: seconds,
+      last_played_on: z.string().nullable(),
+      reason: z.enum(['SESSION', 'INTERVAL', 'LAST_PLAYED']).nullable(),
+    }),
+  ),
+});
+export type GameTotals = z.infer<typeof gameTotalsSchema>;
+
 export const backlogSchema = z.object({
   period: z.object({ from: z.string(), to: z.string() }),
   series: z.array(z.object({ at: z.string(), backlog: count })),

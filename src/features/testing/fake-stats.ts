@@ -191,6 +191,30 @@ export function createFakeStats() {
       Promise.resolve(distributionFixture({ dimension, measure })),
     ),
     rankings: vi.fn<StatsPort['rankings']>((_query, kind) => Promise.resolve(rankingFixture(kind))),
+    gameTotals: vi.fn<StatsPort['gameTotals']>(() =>
+      Promise.resolve({
+        games: 2,
+        total_seconds: 219_600,
+        items: [
+          {
+            user_game_id: 'ug-bl2',
+            title: 'Borderlands 2',
+            cover_url: null,
+            total_seconds: 172_800,
+            last_played_on: '2026-12-01',
+            reason: 'LAST_PLAYED' as const,
+          },
+          {
+            user_game_id: 'ug-jc3',
+            title: 'Just Cause 3',
+            cover_url: null,
+            total_seconds: 46_800,
+            last_played_on: '2026-05-10',
+            reason: 'SESSION' as const,
+          },
+        ],
+      }),
+    ),
     backlog: vi.fn<StatsPort['backlog']>(() => Promise.resolve(backlog)),
     heatmap: vi.fn<StatsPort['heatmap']>((year) => Promise.resolve(heatmapFixture({ year }))),
     milestones: vi.fn<StatsPort['milestones']>(() => Promise.resolve(milestones)),

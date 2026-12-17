@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { SERIES_COLORS } from './palette';
 
@@ -8,6 +9,8 @@ export interface BarListItem {
   value: number;
   /** Texto extra ao lado do valor ("3 jogos"). */
   hint?: string;
+  /** Destino do rótulo (ex.: a página do jogo). Sem ele, o rótulo é só texto. */
+  to?: string;
   /** Capa ou ícone antes do rótulo. */
   leading?: ReactNode;
 }
@@ -31,7 +34,13 @@ export function BarList({ label, items, format }: BarListProps) {
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="flex min-w-0 items-center gap-2">
               {item.leading}
-              <span className="truncate">{item.label}</span>
+              {item.to ? (
+                <Link to={item.to} className="truncate hover:text-accent hover:underline">
+                  {item.label}
+                </Link>
+              ) : (
+                <span className="truncate">{item.label}</span>
+              )}
             </span>
             <span className="shrink-0 tabular-nums text-muted">
               <span className="text-text">{format(item.value)}</span>

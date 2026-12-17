@@ -106,6 +106,15 @@ export function steamDeps(admin: AdminClient, token: string, userId: string): St
       }
       return data;
     },
+    async stageRecent(accountId, items) {
+      const { error } = await user.rpc('import_set_recent_playtime', {
+        p_account_id: accountId,
+        p_items: items as unknown as Json,
+      });
+      if (error) {
+        throw new Error('falha ao gravar o tempo recente');
+      }
+    },
     async linkCatalog(appids) {
       try {
         const bridge = await igdbIdsForApps(admin, appids);

@@ -58,6 +58,29 @@ describe('Estatísticas (Fase 6B)', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('visão Tempo: "Total por jogo" mostra o total acumulado, sem chamar de horas do ano', async () => {
+    const user = userEvent.setup();
+    const { stats } = setup('/estatisticas?periodo=2026&visao=tempo');
+    await user.click(
+      await screen.findByRole('radio', { name: 'Total por jogo (lojas + sessões)' }),
+    );
+    const figure = await screen.findByRole('figure', { name: 'Total por jogo' });
+    expect(stats.gameTotals).toHaveBeenCalled();
+    expect(
+      within(figure).getByText(/total acumulado; última vez jogado em 12\/2026/),
+    ).toBeVisible();
+    expect(within(figure).getAllByText('48 h').length).toBeGreaterThan(0);
+    expect(within(figure).getByRole('link', { name: 'Borderlands 2' })).toHaveAttribute(
+      'href',
+      '/biblioteca/jogo/ug-bl2',
+    );
+    expect(within(figure).getByText(/não são as horas do período/)).toBeVisible();
+    expect(screen.queryByText(/horas jogadas em 2026/i)).toBeNull();
+    // A leitura "Tempo registrado" continua sendo a padrão e não mistura os totais.
+    await user.click(screen.getByRole('radio', { name: 'Tempo registrado' }));
+    expect(await screen.findByRole('figure', { name: 'Tempo jogado' })).toBeVisible();
+  });
+
   it('visão Tempo: resumo, tabela, horário e agrupamento na URL', async () => {
     const user = userEvent.setup();
     const { stats, router } = setup('/estatisticas?periodo=2026&visao=tempo');

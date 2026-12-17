@@ -90,6 +90,11 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 18. **Rankings** "valeram cada centavo" (menor R$/h) e "ainda não se pagaram" (maior R$/h): até 5 jogos, empate pelo título.
 19. **"Com quem mais zerou"** (9.1B) soma nomes soltos (`GUEST`, só do dono) e amigos que **confirmaram** a participação (`ACCEPTED`). Agrupa pelo nome, sem diferenciar maiúsculas, e conta **uma vez por conclusão**: a mesma pessoa como nome solto e como amigo na mesma conclusão não conta em dobro. Pendente e recusado nunca entram; bloquear ou desfazer a amizade vira nome solto com o nome da época (ADR-014). Só para quem está autenticado e pode ler a conclusão; visitante sem conta não vê nomes de terceiros.
 
+20. **Tempo das lojas: duas leituras, nunca horas inventadas (Fase 13D, ADR-064).** A Steam só informa o total acumulado (`playtime_forever`), o das últimas 2 semanas (`playtime_2weeks`) e a última vez jogado (`rtime_last_played`); não existe histórico de sessões. A aba **Tempo** tem duas leituras:
+    - **Tempo registrado** (padrão): só sessões e **intervalos entre snapshots** (a diferença entre dois snapshots consecutivos é tempo jogado *naquele intervalo*, atribuído à data do mais novo e marcado "aproximado", regra 4). A cada sincronização o app grava o snapshot do total, a última vez jogado e as 2 semanas; daí em diante a Steam passa a gerar horas por período com precisão de intervalo. O primeiro snapshot nunca vira horas de um período.
+    - **Total por jogo (lojas + sessões)** (`stats_game_totals`): lista os jogos **jogados no período** (sessão no período, intervalo de snapshot no período ou última vez jogado da loja no período), cada um com o **total acumulado** (ADR-016) e o rótulo "total acumulado; última vez jogado em MM/AAAA". Sem período, é a soma por jogo da vida toda. **Nunca** se chama de "horas jogadas em 2026": o total do jogo pode incluir anos anteriores.
+21. **Todo jogo citado é um link.** Em Estatísticas, no Resumo do ano, em Zerados e no Feed, o jogo abre a página dele quando está na biblioteca de quem vê. Estatísticas de outra pessoa mostram o jogo sem link, porque não há página de jogo de terceiros.
+
 ---
 
 ## 5. Stream virtual de eventos
@@ -121,6 +126,7 @@ Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devol
 | `stats_cost_per_hour` | período (só o próprio usuário) | gasto no período e na vida, gasto por ano, custo médio por hora, grátis e pouco tempo, rankings (regras 14–18) |
 | `stats_completions` | período, `bucket`, filtros | série (total, primeiras, replays e `coop` por balde — ADR-049); primeiras × replays; por `kind`, `mode`, plataforma |
 | `stats_distribution` | `dimension` (`genre`, `platform`, `release_decade`, `status`, `tracking_mode`), `measure` (`games`, `completions`, `playtime`), período, filtros | distribuição |
+| `stats_game_totals` | período, filtros, `limit` ≤ 200 | `{games, total_seconds, items[{user_game_id, title, total_seconds, last_played_on, reason}]}`: leitura "Total por jogo" (regra 20) |
 | `stats_rankings` | `kind` (`top_games_by_time`, `top_genres_by_time`, `top_platforms_by_time`, `top_companions`, `most_replayed`), período, `limit` ≤ 50 | ranking |
 | `stats_backlog` | período | série do tamanho do backlog, idade, pausas por motivo, DROPPED |
 | `activity_heatmap` | ano, `include_imports` | dias com contagem de eventos e minutos |

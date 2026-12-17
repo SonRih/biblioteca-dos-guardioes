@@ -18,6 +18,8 @@ export interface OwnedGame {
   appid: number;
   name: string;
   playtimeSeconds: number;
+  /** Últimas 2 semanas (`playtime_2weeks`); 0 quando não jogou nesse período. */
+  playtime2WeeksSeconds: number;
   lastPlayedAt: string | null;
 }
 
@@ -89,11 +91,16 @@ export function parseOwnedGames(payload: unknown): OwnedGame[] | null {
       typeof item.playtime_forever === 'number' && Number.isFinite(item.playtime_forever)
         ? Math.min(Math.max(Math.floor(item.playtime_forever), 0), 6_000_000)
         : 0;
+    const recent =
+      typeof item.playtime_2weeks === 'number' && Number.isFinite(item.playtime_2weeks)
+        ? Math.min(Math.max(Math.floor(item.playtime_2weeks), 0), 6_000_000)
+        : 0;
     const last = typeof item.rtime_last_played === 'number' ? item.rtime_last_played : 0;
     result.push({
       appid: item.appid,
       name: name || `App ${String(item.appid)}`,
       playtimeSeconds: minutes * 60,
+      playtime2WeeksSeconds: recent * 60,
       lastPlayedAt: last > 946684800 ? new Date(last * 1000).toISOString() : null,
     });
   }

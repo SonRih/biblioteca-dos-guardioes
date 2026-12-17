@@ -68,6 +68,7 @@ export function cacheStats(
         'completionPlatforms',
         'distribution',
         'rankings',
+        'gameTotals',
         'backlog',
         'heatmap',
         'milestones',

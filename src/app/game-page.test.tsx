@@ -8,6 +8,7 @@ import { UUID_V7 } from '../shared/id';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeGame, gameDetail } from '../features/testing/fake-game';
 import { completion, createFakeJourney } from '../features/testing/fake-journey';
+import { createFakeIntegrations } from '../features/testing/fake-integrations';
 import { createFakeLibrary, libraryItem, searchResult } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
 
@@ -70,21 +71,52 @@ function setup(
   items: LibraryItem[] = [JC3],
   details: Record<string, GameDetail> = { 'ug-jc3': JC3_DETAIL },
   catalog = [searchResult()],
+  sources: Parameters<typeof createFakeIntegrations>[0] = {},
 ) {
   const { auth } = createFakeAuth(SESSION_A);
   const library = createFakeLibrary(catalog, items);
   const game = createFakeGame(details);
   const journey = createFakeJourney({ 'ug-jc3': { completions: [completion({ id: 'c-jc3' })] } });
+  const integrations = createFakeIntegrations(sources);
   const view = renderApp(
     path,
     createFakeDependencies(
       auth,
       {},
-      { library: library.library, game: game.game, journey: journey.journey },
+      {
+        library: library.library,
+        game: game.game,
+        journey: journey.journey,
+        integrations: integrations.integrations,
+      },
     ),
   );
   return { ...view, library, game, user: userEvent.setup() };
 }
+
+describe('página do jogo: tempo das lojas (Fase 13D)', () => {
+  it('separa o tempo da Steam (com sincronização e última vez jogado) do tempo real', async () => {
+    setup('/biblioteca/jogo/ug-jc3', [JC3], { 'ug-jc3': JC3_DETAIL }, [searchResult()], {
+      gameSources: [
+        {
+          source: 'STEAM',
+          store: 'steam',
+          playtimeSeconds: 48 * 3600,
+          lastPlayedAt: '2026-12-01T12:00:00Z',
+          syncedAt: '2026-12-17T15:00:00Z',
+          playtime2WeeksSeconds: 2 * 3600,
+        },
+      ],
+    });
+    const list = await screen.findByRole('list', { name: 'Tempo por loja importada' });
+    expect(list).toHaveTextContent('Steam: 48 h');
+    expect(list).toHaveTextContent('sincronizado em 17/12/2026');
+    expect(list).toHaveTextContent('última vez jogado: 01/12/2026');
+    expect(list).toHaveTextContent('últimas 2 semanas: 2 h');
+    expect(screen.queryByText(/Atualizado em/)).toBeNull();
+    expect(screen.getAllByText(/Sincronizado em/).length).toBeGreaterThan(0);
+  });
+});
 
 describe('página do jogo: visão geral', () => {
   it('mostra cabeçalho, tempo com detalhamento e histórico de status', async () => {

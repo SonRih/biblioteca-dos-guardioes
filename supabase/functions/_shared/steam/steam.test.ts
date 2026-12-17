@@ -53,7 +53,13 @@ describe('parseOwnedGames', () => {
     const games = parseOwnedGames({
       response: {
         games: [
-          { appid: 10, name: ' Jogo A ', playtime_forever: 90, rtime_last_played: 1_700_000_000 },
+          {
+            appid: 10,
+            name: ' Jogo A ',
+            playtime_forever: 90,
+            playtime_2weeks: 30,
+            rtime_last_played: 1_700_000_000,
+          },
           { appid: 10, name: 'Repetido' },
           { appid: 'x', name: 'Inválido' },
           { appid: -1 },
@@ -66,9 +72,16 @@ describe('parseOwnedGames', () => {
         appid: 10,
         name: 'Jogo A',
         playtimeSeconds: 5400,
+        playtime2WeeksSeconds: 1800,
         lastPlayedAt: '2023-11-14T22:13:20.000Z',
       },
-      { appid: 20, name: 'App 20', playtimeSeconds: 0, lastPlayedAt: null },
+      {
+        appid: 20,
+        name: 'App 20',
+        playtimeSeconds: 0,
+        playtime2WeeksSeconds: 0,
+        lastPlayedAt: null,
+      },
     ]);
   });
 
@@ -154,7 +167,15 @@ function deps(overrides: Partial<SteamSyncDeps> = {}, steam: Partial<SteamPort> 
     steam: {
       resolveVanity: () => Promise.resolve('76561198000000001'),
       ownedGames: () =>
-        Promise.resolve([{ appid: 1, name: 'Jogo', playtimeSeconds: 60, lastPlayedAt: null }]),
+        Promise.resolve([
+          {
+            appid: 1,
+            name: 'Jogo',
+            playtimeSeconds: 60,
+            playtime2WeeksSeconds: 0,
+            lastPlayedAt: null,
+          },
+        ]),
       ...steam,
     },
     allow: () => Promise.resolve(true),
@@ -242,6 +263,7 @@ describe('connectSteam / syncSteam', () => {
       appid: index + 1,
       name: `J${String(index)}`,
       playtimeSeconds: 0,
+      playtime2WeeksSeconds: 0,
       lastPlayedAt: null,
     }));
     const { value, calls } = deps({}, { ownedGames: () => Promise.resolve(many) });
@@ -257,7 +279,9 @@ describe('connectSteam / syncSteam', () => {
 describe('toEntries', () => {
   it('manda o tempo como texto e a referência exata da Steam', () => {
     expect(
-      toEntries([{ appid: 7, name: 'X', playtimeSeconds: 120, lastPlayedAt: null }])[0],
+      toEntries([
+        { appid: 7, name: 'X', playtimeSeconds: 120, playtime2WeeksSeconds: 0, lastPlayedAt: null },
+      ])[0],
     ).toEqual({
       id: '7',
       title: 'X',

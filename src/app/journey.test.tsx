@@ -10,6 +10,7 @@ import { UUID_V7 } from '../shared/id';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeGame, gameDetail } from '../features/testing/fake-game';
 import { completion, createFakeJourney } from '../features/testing/fake-journey';
+import { createFakeIntegrations } from '../features/testing/fake-integrations';
 import { createFakeLibrary, libraryItem } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
 
@@ -75,6 +76,7 @@ function setup(
   items: LibraryItem[] = [DIV2, ALAN],
   journeys: Record<string, Partial<Journey>> = { 'ug-alan': ALAN_JOURNEY },
   details: Record<string, GameDetail> = {},
+  integrationOptions: Parameters<typeof createFakeIntegrations>[0] = {},
 ) {
   const { auth } = createFakeAuth(SESSION_A);
   const library = createFakeLibrary([], items);
@@ -96,7 +98,12 @@ function setup(
     createFakeDependencies(
       auth,
       {},
-      { library: library.library, game: game.game, journey: journey.journey },
+      {
+        library: library.library,
+        game: game.game,
+        journey: journey.journey,
+        integrations: createFakeIntegrations(integrationOptions).integrations,
+      },
     ),
   );
   return { ...view, library, journey, user: userEvent.setup() };
@@ -245,6 +252,44 @@ describe('aba Conclusões', () => {
     expect(cards[0]).toHaveTextContent('Com Bruno');
     expect(cards[1]).toHaveTextContent('2015');
     expect(cards[1]).toHaveTextContent('só o ano');
+  });
+
+  it('sugere o total da Steam como duração, sem preencher sozinho (Fase 13D)', async () => {
+    const { user, journey } = setup(
+      '/biblioteca/jogo/ug-alan?aba=conclusoes',
+      [DIV2, ALAN],
+      { 'ug-alan': ALAN_JOURNEY },
+      {},
+      {
+        gameSources: [
+          {
+            source: 'STEAM',
+            store: 'steam',
+            playtimeSeconds: 48 * 3600,
+            lastPlayedAt: null,
+            syncedAt: null,
+            playtime2WeeksSeconds: null,
+          },
+        ],
+      },
+    );
+    await user.click(await screen.findByRole('button', { name: 'Registrar conclusão' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Registrar conclusão' });
+    const hours = within(dialog).getByRole('textbox', { name: 'Horas' });
+    expect(hours).toHaveValue('');
+    await user.click(
+      await within(dialog).findByRole('button', {
+        name: 'Usar 48 h (total da Steam) como duração?',
+      }),
+    );
+    expect(hours).toHaveValue('48');
+    expect(within(dialog).queryByRole('button', { name: /Usar 48 h/ })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar conclusão' }));
+    expect(journey.journey.saveCompletion).toHaveBeenCalledWith(
+      'ug-alan',
+      expect.stringMatching(UUID_V7),
+      expect.objectContaining({ durationSeconds: 48 * 3600 }),
+    );
   });
 
   it('registra uma conclusão completa com participantes por nome', async () => {

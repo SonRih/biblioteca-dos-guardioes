@@ -214,6 +214,7 @@ export function CompletionsView({ query, compare }: { query: StatsQuery; compare
             .filter((item) => (item.count ?? item.value ?? 0) > 1)
             .map((item, index) => ({
               key: item.user_game_id ?? String(index),
+              ...(item.user_game_id && { to: `/biblioteca/jogo/${item.user_game_id}` }),
               label: item.title ?? 'Sem nome',
               value: item.count ?? item.value ?? 0,
             }));

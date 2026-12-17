@@ -5,6 +5,7 @@ import type {
   IgdbSuggestion,
   ImportSuggestion,
   ImportSummary,
+  GameSourceTime,
   IntegrationAccount,
   ManualGame,
   ReviewEntry,
@@ -50,6 +51,7 @@ export function integrationAccount(
     status: 'CONNECTED',
     lastSyncAt: null,
     lastErrorCode: null,
+    syncOnOpen: false,
     ...overrides,
   };
 }
@@ -93,6 +95,8 @@ export interface FakeIntegrationsOptions {
    * Também responde ao `igdbSuggest`.
    */
   igdbLookup?: Record<string, 'exact' | IgdbSuggestion>;
+  /** Tempo por loja devolvido por `gameSources` (padrão: nenhum). */
+  gameSources?: GameSourceTime[];
   /** O IGDB não responde (a busca em lote volta "unavailable"). */
   igdbDown?: boolean;
   /** Jogos manuais da biblioteca. */
@@ -203,6 +207,7 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
     steamSync: spy<IntegrationsPort['steamSync']>(() =>
       Promise.resolve(options.steamOutcome ?? { status: 'ok', games: 3 }),
     ),
+    setSyncOnOpen: spy<IntegrationsPort['setSyncOnOpen']>(() => Promise.resolve()),
     previewCompletions: spy<IntegrationsPort['previewCompletions']>((rows) =>
       Promise.resolve(
         rows.map((row) => ({
@@ -351,7 +356,9 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
     manualGames: spy<IntegrationsPort['manualGames']>((limit, offset) =>
       Promise.resolve((options.manualGames ?? []).slice(offset, offset + limit)),
     ),
-    gameSources: spy<IntegrationsPort['gameSources']>(() => Promise.resolve([])),
+    gameSources: spy<IntegrationsPort['gameSources']>(() =>
+      Promise.resolve(options.gameSources ?? []),
+    ),
   } satisfies IntegrationsPort;
   return { integrations };
 }

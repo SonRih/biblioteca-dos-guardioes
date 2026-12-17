@@ -17,6 +17,12 @@ const dayLong = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone
 const asDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
 /** Tempo legível; zero vira "0 h" (não "—") nos totais. */
+/** "2026-12-01" → "12/2026" (mês e ano da última vez jogado; o dia exato não importa aqui). */
+export function formatMonthYear(isoDate: string): string {
+  const [year, month] = isoDate.split('-');
+  return year && month ? `${month}/${year}` : isoDate;
+}
+
 export function formatTime(seconds: number): string {
   return seconds > 0 ? formatDuration(seconds) : '0 h';
 }

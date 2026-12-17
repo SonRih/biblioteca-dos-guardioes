@@ -25,6 +25,7 @@ const GAMES = [
     appid: 1000001,
     name: 'Hades Simulado',
     playtime_forever: 600,
+    playtime_2weeks: 120,
     rtime_last_played: 1_700_000_000,
   },
   { appid: 1000002, name: 'Jogo Steam Sem Par', playtime_forever: 120, rtime_last_played: 0 },

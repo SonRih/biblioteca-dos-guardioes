@@ -7,7 +7,7 @@ import {
   toggleSource,
 } from '../../../domain/game/playtime';
 import type { GameDetail, PlaytimeEntry } from '../../../domain/game/types';
-import { formatDuration, formatInstantDate } from '../../../shared/format';
+import { formatDuration, formatNumericDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
 import { TextField } from '../../../shared/ui/Field';
 import { SOURCE_LABELS } from '../labels';
@@ -122,8 +122,20 @@ function ImportedStoreTimes({ userGameId }: { userGameId: string }) {
     <ul aria-label="Tempo por loja importada" className="flex flex-col gap-1 text-sm text-muted">
       {rows.map((row) => (
         <li key={`${row.source}-${row.store}`}>
-          {IMPORT_SOURCE_LABELS[row.source]} · {STORE_LABELS[row.store] ?? row.store}{' '}
+          <strong className="font-medium text-text">{STORE_LABELS[row.store] ?? row.store}:</strong>{' '}
           <span className="tabular-nums">{formatDuration(row.playtimeSeconds)}</span>
+          {row.syncedAt && <> · sincronizado em {formatNumericDate(row.syncedAt)}</>}
+          {row.lastPlayedAt && (
+            <>
+              {' '}
+              · <strong className="font-medium text-text">última vez jogado:</strong>{' '}
+              {formatNumericDate(row.lastPlayedAt)}
+            </>
+          )}
+          {row.playtime2WeeksSeconds !== null && row.playtime2WeeksSeconds > 0 && (
+            <> · últimas 2 semanas: {formatDuration(row.playtime2WeeksSeconds)}</>
+          )}
+          <span className="sr-only"> (via {IMPORT_SOURCE_LABELS[row.source]})</span>
         </li>
       ))}
     </ul>
@@ -189,7 +201,7 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
                   {entry.autoExcluded && !entry.included
                     ? 'Fora do total: agrega outras lojas que já aparecem aqui.'
                     : entry.asOf
-                      ? `Atualizado em ${formatInstantDate(entry.asOf)}`
+                      ? `${entry.source === 'MANUAL' ? 'Declarado' : 'Sincronizado'} em ${formatNumericDate(entry.asOf)}`
                       : ''}
                 </p>
               </div>

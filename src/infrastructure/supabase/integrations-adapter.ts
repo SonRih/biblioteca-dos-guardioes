@@ -138,6 +138,8 @@ const sourcesSchema = z.array(
     store: z.string(),
     playtime_seconds: z.number(),
     last_played_at: z.string().nullable(),
+    synced_at: z.string().nullable().optional(),
+    playtime_2weeks_seconds: z.number().nullable().optional(),
   }),
 );
 
@@ -149,6 +151,7 @@ interface AccountRow {
   status: IntegrationAccount['status'];
   last_sync_at: string | null;
   last_error_code: string | null;
+  sync_on_open?: boolean;
 }
 
 const toAccount = (row: AccountRow): IntegrationAccount => ({
@@ -159,6 +162,7 @@ const toAccount = (row: AccountRow): IntegrationAccount => ({
   status: row.status,
   lastSyncAt: row.last_sync_at,
   lastErrorCode: row.last_error_code,
+  syncOnOpen: row.sync_on_open ?? false,
 });
 
 const toSummary = (raw: unknown): ImportSummary => {
@@ -290,7 +294,7 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         client
           .from('integration_accounts')
           .select(
-            'id, source, display_name, external_account_id, status, last_sync_at, last_error_code',
+            'id, source, display_name, external_account_id, status, last_sync_at, last_error_code, sync_on_open',
           )
           .order('created_at'),
       );
@@ -516,6 +520,12 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
       return invokeSteam(client, { action: 'sync' });
     },
 
+    async setSyncOnOpen(accountId, enabled) {
+      await run(() =>
+        client.rpc('set_sync_on_open', { p_account_id: accountId, p_enabled: enabled }),
+      );
+    },
+
     async previewCompletions(rows) {
       const { data } = await run(() =>
         client.rpc('import_completions', { p_rows: toRpcRows(rows), p_commit: false }),
@@ -543,6 +553,8 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
         store: row.store,
         playtimeSeconds: row.playtime_seconds,
         lastPlayedAt: row.last_played_at,
+        syncedAt: row.synced_at ?? null,
+        playtime2WeeksSeconds: row.playtime_2weeks_seconds ?? null,
       }));
     },
   };

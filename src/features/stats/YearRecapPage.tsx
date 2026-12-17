@@ -35,8 +35,20 @@ function Recap({ recap }: { recap: YearRecap }) {
           <ol className="grid grid-cols-3 gap-3 sm:grid-cols-5">
             {recap.top_games.map((game, index) => (
               <li key={game.user_game_id ?? index} className="flex flex-col gap-1 text-sm">
-                <CoverImage title={game.title ?? ''} url={game.cover_url ?? null} />
-                <span className="truncate">{game.title}</span>
+                {game.user_game_id ? (
+                  <Link
+                    to={`/biblioteca/jogo/${game.user_game_id}`}
+                    className="flex flex-col gap-1 hover:text-accent"
+                  >
+                    <CoverImage title={game.title ?? ''} url={game.cover_url ?? null} />
+                    <span className="truncate">{game.title}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <CoverImage title={game.title ?? ''} url={game.cover_url ?? null} />
+                    <span className="truncate">{game.title}</span>
+                  </>
+                )}
                 <span className="text-muted">{formatTime(game.value ?? 0)}</span>
               </li>
             ))}

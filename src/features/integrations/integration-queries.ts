@@ -105,6 +105,11 @@ export function useIntegrationActions() {
         integrations.resolveSuggestion(input.id, input.accept),
       onSuccess: refresh,
     }),
+    setSyncOnOpen: useMutation({
+      mutationFn: (input: { accountId: string; enabled: boolean }) =>
+        integrations.setSyncOnOpen(input.accountId, input.enabled),
+      onSuccess: refresh,
+    }),
     undo: useMutation({ mutationFn: () => integrations.undoLast(), onSuccess: refresh }),
   };
 }

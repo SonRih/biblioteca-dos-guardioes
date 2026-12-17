@@ -9,6 +9,7 @@ import { Textarea } from '../../shared/ui/Textarea';
 import { Avatar } from '../account/components/Avatar';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
 import { describeActivity, TIER_LABELS } from './describe';
+import { useMyLibrary } from '../library/use-library';
 import { useActivityComments, useFeedActions } from './use-feed';
 
 function Context({ item }: { item: FeedItem }) {
@@ -120,6 +121,9 @@ export function FeedCard({ item }: { item: FeedItem }) {
   const actions = useFeedActions();
   const [open, setOpen] = useState(false);
   const cover = item.game;
+  // Só o jogo que o próprio usuário tem abre a página dele; o de outra pessoa não é seu para abrir.
+  const library = useMyLibrary();
+  const mine = cover ? library.data?.find((entry) => entry.gameId === cover.id) : undefined;
 
   return (
     <article
@@ -146,6 +150,14 @@ export function FeedCard({ item }: { item: FeedItem }) {
           </div>
           <Context item={item} />
           <p className="text-xs text-muted">{formatInstantDate(item.occurredAt)}</p>
+          {mine && (
+            <Link
+              to={`/biblioteca/jogo/${mine.userGameId}`}
+              className="w-fit text-xs text-accent hover:underline"
+            >
+              Abrir {mine.title} na minha biblioteca
+            </Link>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-2">
