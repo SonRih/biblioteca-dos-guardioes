@@ -118,6 +118,16 @@ export function useRanking(query: StatsQuery, kind: RankingKind, limit = 10) {
   });
 }
 
+export function useGameTotals(query: StatsQuery, enabled = true) {
+  const { stats } = useDependencies();
+  const viewer = useCurrentUserId();
+  return useQuery({
+    queryKey: statsKey(viewer, null, 'game-totals', { query }),
+    queryFn: enabled ? () => stats.gameTotals(query, 50) : skipToken,
+    staleTime: STALE,
+  });
+}
+
 export function useBacklogStats(query: StatsQuery) {
   const { stats } = useDependencies();
   const viewer = useCurrentUserId();

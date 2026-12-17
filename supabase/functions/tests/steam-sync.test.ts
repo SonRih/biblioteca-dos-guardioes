@@ -110,7 +110,9 @@ describe('steam-sync', () => {
     });
     const entries = await a.client
       .from('external_library_entries')
-      .select('external_game_id, match_status, matched_game_id, playtime_seconds')
+      .select(
+        'external_game_id, match_status, matched_game_id, playtime_seconds, playtime_2weeks_seconds, last_played_at',
+      )
       .order('external_game_id');
     expect(entries.data).toHaveLength(3);
     expect(entries.data?.[0]).toMatchObject({
@@ -118,7 +120,11 @@ describe('steam-sync', () => {
       match_status: 'EXACT',
       matched_game_id: catalogId,
       playtime_seconds: 36000,
+      playtime_2weeks_seconds: 7200,
     });
+    expect(new Date(entries.data?.[0]?.last_played_at ?? '').toISOString()).toBe(
+      '2023-11-14T22:13:20.000Z',
+    );
     expect(entries.data?.[1]?.match_status).toBe('NONE');
     const games = await a.client.from('user_games').select('id');
     expect(games.data).toHaveLength(0);

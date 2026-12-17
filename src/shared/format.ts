@@ -35,6 +35,13 @@ export function formatInstantDate(iso: string): string {
   return instantDate.format(new Date(iso));
 }
 
+const numericDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' });
+
+/** Data de um instante em dd/mm/aaaa, no fuso de quem está vendo. */
+export function formatNumericDate(iso: string): string {
+  return numericDate.format(new Date(iso));
+}
+
 const monthYear = new Intl.DateTimeFormat('pt-BR', {
   month: 'long',
   year: 'numeric',

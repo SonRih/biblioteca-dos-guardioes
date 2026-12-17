@@ -9,6 +9,7 @@ import { useConnectionsHealth } from '../library/catalog-queries';
 import { useDependencies } from '../core/dependencies-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIntegrationAccounts, useIntegrationActions } from './integration-queries';
+import { lookupNewSteamGames } from './steam-follow-up';
 
 /**
  * Conexão com a Steam (Fase 12E, ADR-064): sem senha, só o perfil público; a chave da Steam
@@ -19,7 +20,7 @@ export function SteamConnect() {
   const queryClient = useQueryClient();
   const accounts = useIntegrationAccounts();
   const health = useConnectionsHealth();
-  const { disconnect } = useIntegrationActions();
+  const { disconnect, setSyncOnOpen } = useIntegrationActions();
   const [profile, setProfile] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<SteamErrorCode | 'network' | null>(null);
@@ -41,9 +42,18 @@ export function SteamConnect() {
       const outcome = await action();
       if (outcome.status === 'ok') {
         setMessage(
-          `${String(outcome.games)} jogos lidos da Steam. Eles estão abaixo, para você revisar antes de entrarem.`,
+          `${String(outcome.games)} jogos lidos da Steam. Procurando os novos no IGDB… Eles aparecem abaixo, para você revisar antes de entrarem.`,
         );
         setProfile('');
+        // Os jogos novos têm appid: o vínculo exato com o IGDB resolve a maioria sem você fazer nada.
+        const lookup = await lookupNewSteamGames(integrations);
+        setMessage(
+          `${String(outcome.games)} jogos lidos da Steam. ${
+            lookup === 'done'
+              ? 'A busca no IGDB terminou.'
+              : 'O que a busca no IGDB não alcançou continua na revisão, com "Procurar no IGDB".'
+          } Eles estão abaixo, para você revisar antes de entrarem.`,
+        );
       } else {
         setFailure(outcome.code);
       }
@@ -104,6 +114,22 @@ export function SteamConnect() {
               Desconectar
             </Button>
           </div>
+          <p role="note" className="text-sm text-muted">
+            Jogos que você comprar depois só aparecem aqui depois de sincronizar. A Steam informa o
+            total acumulado de cada jogo e a última vez que você jogou, nunca as sessões.
+          </p>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-accent"
+              checked={account.syncOnOpen}
+              disabled={setSyncOnOpen.isPending}
+              onChange={(event) => {
+                setSyncOnOpen.mutate({ accountId: account.id, enabled: event.target.checked });
+              }}
+            />
+            Sincronizar a Steam ao abrir o app (no máximo 1x por dia)
+          </label>
           <label className="flex items-center gap-2 text-sm text-muted">
             <input
               type="checkbox"

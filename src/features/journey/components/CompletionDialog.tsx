@@ -24,6 +24,8 @@ import {
 } from '../../../domain/journey/types';
 import type { PartialDate } from '../../../domain/library/types';
 import type { LibraryItem } from '../../../domain/library/library';
+import { STORE_LABELS, type GameSourceTime } from '../../../domain/integrations/types';
+import { formatDuration } from '../../../shared/format';
 import { uuidv7 } from '../../../shared/id';
 import { Button } from '../../../shared/ui/Button';
 import { Dialog } from '../../../shared/ui/Dialog';
@@ -34,6 +36,7 @@ import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { useAccount } from '../../account/account-queries';
 import { useFriends } from '../../friends/use-social';
+import { useGameSources } from '../../integrations/integration-queries';
 import { usePlatforms } from '../../library/library-queries';
 import { PlatformOptions } from '../../library/components/PlatformOptions';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
@@ -68,6 +71,16 @@ const INVITE_STATUS_LABELS: Record<ParticipantInviteStatus, string> = {
   ACCEPTED: 'confirmou',
   DECLINED: 'recusou',
 };
+
+/** Maior total de loja do jogo, para sugerir como duração ("total da Steam"). */
+function storeTimeSuggestion(rows: GameSourceTime[]): { seconds: number; store: string } | null {
+  const best = rows
+    .filter((row) => row.playtimeSeconds >= 60)
+    .sort((a, b) => b.playtimeSeconds - a.playtimeSeconds)[0];
+  return best
+    ? { seconds: best.playtimeSeconds, store: `da ${STORE_LABELS[best.store] ?? best.store}` }
+    : null;
+}
 
 type Errors = Partial<Record<'date' | 'duration' | 'participant', string>>;
 
@@ -160,6 +173,7 @@ export function CompletionDialog({
   const id = useId();
   const { today } = useUserClock();
   const platforms = usePlatforms();
+  const sources = useGameSources(item.userGameId);
   const account = useAccount();
   const friends = useFriends();
   const save = useSaveCompletion(item.userGameId);
@@ -168,6 +182,8 @@ export function CompletionDialog({
   const [errors, setErrors] = useState<Errors>({});
   const current = state ?? initialState(today, item, completion, prefill);
   const creating = !completion;
+  // Nada vira duração sozinho: o total de uma loja só é oferecido como sugestão.
+  const suggestion = creating ? storeTimeSuggestion(sources.data ?? []) : null;
   const exposureHint = completionExposureHint(item, completion, account.data?.settings);
 
   const close = () => {
@@ -441,6 +457,24 @@ export function CompletionDialog({
                 />
               </label>
             </div>
+            {suggestion && current.hours === '' && current.minutes === '' && (
+              <div className="flex flex-col items-start gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    set(partsFromDuration(suggestion.seconds));
+                  }}
+                >
+                  {`Usar ${formatDuration(suggestion.seconds)} (total ${suggestion.store}) como duração?`}
+                </Button>
+                <p className="text-xs text-muted">
+                  É só uma sugestão: o total da loja pode incluir horas de outras partidas. Você
+                  decide e pode editar.
+                </p>
+              </div>
+            )}
             {errors.duration && <p className="text-sm text-danger">{errors.duration}</p>}
           </fieldset>
           <Field label="Nota (opcional)">

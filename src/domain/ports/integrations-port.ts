@@ -56,6 +56,8 @@ export interface IntegrationsPort {
   steamConnect(profile: string): Promise<SteamOutcome>;
   /** Relê a biblioteca da conta Steam já conectada. */
   steamSync(): Promise<SteamOutcome>;
+  /** Liga/desliga "Sincronizar a Steam ao abrir o app" (opt-in do próprio usuário, ADR-064). */
+  setSyncOnOpen(accountId: string, enabled: boolean): Promise<void>;
   /** Prévia da planilha de zerados: não grava nada. */
   previewCompletions(rows: CompletionImportRow[]): Promise<CompletionRowResult[]>;
   /** Confirma (origin IMPORT, sem XP); `runId` agrupa os lotes para desfazer de uma vez. */

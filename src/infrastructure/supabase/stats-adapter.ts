@@ -6,6 +6,7 @@ import {
   backlogSchema,
   completionPlatformsSchema,
   completionsSchema,
+  gameTotalsSchema,
   distributionSchema,
   heatmapSchema,
   milestonesSchema,
@@ -80,6 +81,12 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
         client.rpc('stats_rankings', { p_kind: kind, p_limit: limit, ...common(query) }),
       );
       return parse(rankingSchema, data);
+    },
+    async gameTotals(query, limit = 50) {
+      const { data } = await run(() =>
+        client.rpc('stats_game_totals', { p_limit: limit, ...common(query) }),
+      );
+      return parse(gameTotalsSchema, data);
     },
     async backlog(query) {
       const { data } = await run(() =>

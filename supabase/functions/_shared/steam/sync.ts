@@ -42,12 +42,19 @@ export interface SteamSyncDeps {
   connect(steamId: string): Promise<{ id: string }>;
   recordError(accountId: string, code: string): Promise<void>;
   stage(accountId: string, entries: StagedSteamEntry[]): Promise<unknown>;
+  /** Tempo das últimas 2 semanas de cada jogo do lote (id = appid). */
+  stageRecent?(accountId: string, items: { id: string; seconds: number }[]): Promise<void>;
   /** Liga appids a jogos do catálogo por referência externa exata (via IGDB `external_games`). */
   linkCatalog(appids: string[]): Promise<void>;
   recordHealth(ok: boolean, code?: string): Promise<void>;
 }
 
 export const STAGE_BATCH = 500;
+
+/** Tempo das últimas 2 semanas por appid, para `import_set_recent_playtime`. */
+export function toRecentItems(games: OwnedGame[]): { id: string; seconds: number }[] {
+  return games.map((game) => ({ id: String(game.appid), seconds: game.playtime2WeeksSeconds }));
+}
 
 export function toEntries(games: OwnedGame[]): StagedSteamEntry[] {
   return games.map((game) => ({
@@ -138,6 +145,9 @@ async function readLibrary(
   let summary: unknown = null;
   for (let start = 0; start < entries.length; start += STAGE_BATCH) {
     summary = await deps.stage(accountId, entries.slice(start, start + STAGE_BATCH));
+    if (deps.stageRecent) {
+      await deps.stageRecent(accountId, toRecentItems(games.slice(start, start + STAGE_BATCH)));
+    }
   }
   return { accountId, games: entries.length, summary };
 }

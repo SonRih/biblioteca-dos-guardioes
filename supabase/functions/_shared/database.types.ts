@@ -622,6 +622,7 @@ export type Database = {
           match_status: string;
           matched_game_id: string | null;
           platform_hint: string | null;
+          playtime_2weeks_seconds: number | null;
           playtime_seconds: number;
           raw: NonNullable<Json>;
           ref_id: string | null;
@@ -649,6 +650,7 @@ export type Database = {
           match_status?: string;
           matched_game_id?: string | null;
           platform_hint?: string | null;
+          playtime_2weeks_seconds?: number | null;
           playtime_seconds?: number;
           raw?: NonNullable<Json>;
           ref_id?: string | null;
@@ -675,6 +677,7 @@ export type Database = {
           match_status?: string;
           matched_game_id?: string | null;
           platform_hint?: string | null;
+          playtime_2weeks_seconds?: number | null;
           playtime_seconds?: number;
           raw?: NonNullable<Json>;
           ref_id?: string | null;
@@ -1668,6 +1671,7 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          sync_on_open: boolean;
           updated_at: string;
           user_id: string;
         };
@@ -1681,6 +1685,7 @@ export type Database = {
           last_sync_at?: string | null;
           source: Database['public']['Enums']['integration_source'];
           status?: Database['public']['Enums']['integration_status'];
+          sync_on_open?: boolean;
           updated_at?: string;
           user_id?: string;
         };
@@ -1693,6 +1698,7 @@ export type Database = {
           last_sync_at?: string | null;
           source?: Database['public']['Enums']['integration_source'];
           status?: Database['public']['Enums']['integration_status'];
+          sync_on_open?: boolean;
           updated_at?: string;
           user_id?: string;
         };
@@ -3420,6 +3426,7 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          sync_on_open: boolean;
           updated_at: string;
           user_id: string;
         };
@@ -3498,6 +3505,7 @@ export type Database = {
           match_status: string;
           matched_game_id: string | null;
           platform_hint: string | null;
+          playtime_2weeks_seconds: number | null;
           playtime_seconds: number;
           raw: NonNullable<Json>;
           ref_id: string | null;
@@ -3541,6 +3549,10 @@ export type Database = {
         Args: { p_account_id: string; p_filter?: string; p_limit?: number; p_offset?: number };
         Returns: Json;
       };
+      import_set_recent_playtime: {
+        Args: { p_account_id: string; p_items: Json };
+        Returns: number;
+      };
       import_stage_entries: { Args: { p_account_id: string; p_entries: Json }; Returns: Json };
       import_summary: { Args: { p_account_id: string }; Returns: Json };
       import_undo_last: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -3577,6 +3589,7 @@ export type Database = {
           last_sync_at: string | null;
           source: Database['public']['Enums']['integration_source'];
           status: Database['public']['Enums']['integration_status'];
+          sync_on_open: boolean;
           updated_at: string;
           user_id: string;
         };
@@ -3971,6 +3984,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_sync_on_open: { Args: { p_account_id: string; p_enabled: boolean }; Returns: undefined };
       social_counters: { Args: Record<PropertyKey, never>; Returns: Json };
       start_session: {
         Args: { p_platform_id?: string; p_session_id: string; p_user_game_id: string };
@@ -4042,6 +4056,20 @@ export type Database = {
           p_measure: string;
           p_platform_id?: string;
           p_primary_genre_only?: boolean;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
+      stats_game_totals: {
+        Args: {
+          p_from?: string;
+          p_genre_id?: string;
+          p_include_imports?: boolean;
+          p_limit?: number;
+          p_platform_id?: string;
           p_status?: Database['public']['Enums']['user_game_status'];
           p_to?: string;
           p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
