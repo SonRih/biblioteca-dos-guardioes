@@ -246,6 +246,8 @@ Hotfix: importações passam a respeitar a visibilidade padrão do usuário; cor
 
 Painel no estilo da calculadora do SteamDB, sem usar o SteamDB (sem API e com raspagem proibida): preços atuais pela loja da Steam (`appdetails`, BRL), menor preço histórico e entre lojas pela API oficial do IsThereAnyDeal, nível e idade da conta pela Steam Web API. Valor da biblioteca por loja, "você pagou" × estimado, custo por hora (todos/pagos/jogados), horas em pagos/grátis/demos, "Quanto paguei?" em lote, wishlist com preços automáticos e página do jogo com desenvolvedora, publicadora e onde roda. Prompt: `docs/PROMPT-FASE-14.md`.
 
+**Concluída em 2026-12-17:** 14A fundação de preços e dados de loja, `prices-refresh`, demos e programas marcados ([#93](https://github.com/SonRih/biblioteca-dos-guardioes/pull/93), ADR-069); 14B painel Valor da biblioteca, Quanto paguei? e totais por jogo no perfil ([#94](https://github.com/SonRih/biblioteca-dos-guardioes/pull/94)); 14C wishlist com preços ([#95](https://github.com/SonRih/biblioteca-dos-guardioes/pull/95)); 14D página do jogo ([#96](https://github.com/SonRih/biblioteca-dos-guardioes/pull/96)); 14E relatório. Migrations `20261116090000` e `20261117090000`; Edge Functions: `prices-refresh` (nova) e `steam-sync`; segredo `ITAD_API_KEY`. Relatório: `docs/relatorios/FASE-14.md`.
+
 ## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
