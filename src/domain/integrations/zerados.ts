@@ -292,6 +292,8 @@ export interface ZeradosRow {
   precision: DatePrecision;
   platform: string | null;
   mode: ZeradosMode;
+  /** O modo veio vazio ou solo e a linha tem companheiros: a prévia sugere co-op online (14.2A). */
+  modeSuggested?: boolean;
   rating: number | null;
   /** Tempo para zerar em segundos. */
   durationSeconds: number | null;
@@ -355,13 +357,23 @@ export function mapRows(
       problems.push({ line, reason: 'observação grande demais' });
       return;
     }
+    // Companheiros com o modo vazio ou "solo": é quase certo que foi co-op. Só sugere (online por
+    // padrão); o dono troca na prévia.
+    const modeText = cell(row, 'mode');
+    let mode = parseMode(modeText);
+    let modeSuggested = false;
+    if (mode === 'SOLO' && partners.length > 0 && (modeText === '' || /solo/i.test(modeText))) {
+      mode = 'COOP_ONLINE';
+      modeSuggested = true;
+    }
     rows.push({
       line,
       title,
       date: date.date,
       precision: date.precision,
       platform: platformSlug(cell(row, 'platform')),
-      mode: parseMode(cell(row, 'mode')),
+      mode,
+      ...(modeSuggested ? { modeSuggested } : {}),
       rating,
       durationSeconds,
       kind: parseKind(cell(row, 'kind')),

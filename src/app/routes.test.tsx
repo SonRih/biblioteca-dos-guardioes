@@ -119,7 +119,7 @@ describe('guard de rota', () => {
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument();
   });
 
-  it('a partir de lg mostra os dez itens em linha, sem o "Mais" (11.1A)', async () => {
+  it('a partir de lg mostra os onze itens em linha, sem o "Mais" (11.1A)', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(min-width: 1024px)',
       media: query,
@@ -141,6 +141,7 @@ describe('guard de rota', () => {
         'Wishlist',
         'Coleções',
         'Amigos',
+        'Salão dos Heróis',
         'Feed',
         'Perfil',
         'Configurações',

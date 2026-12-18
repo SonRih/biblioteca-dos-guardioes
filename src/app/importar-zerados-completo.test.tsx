@@ -126,4 +126,25 @@ describe('Planilha de zerados completa (Fase 14.1A)', () => {
     });
     expect(await screen.findByText(/Pronto: \d+ conclus/)).toBeVisible();
   });
+  it('com companheiros, sugere co-op online, deixa trocar e mostra quem vira companheiro (14.2A)', async () => {
+    const { fake, user } = setup(OPTIONS);
+    const list = await readPreview(user);
+    expect(screen.getByText(/Vão virar companheiros no Salão dos Heróis: Leo, Rafa/)).toBeVisible();
+    const alan = within(list).getByText('Alan Wake').closest('li') as HTMLElement;
+    const mode = within(alan).getByRole('combobox', { name: 'Como jogou Alan Wake' });
+    expect(mode).toHaveValue('COOP_ONLINE');
+    expect(alan).toHaveTextContent('Sugerido: tem companheiros');
+    // Sem companheiros, não há o que perguntar.
+    const green = within(list).getByText('Green Hell').closest('li') as HTMLElement;
+    expect(within(green).queryByRole('combobox', { name: /Como jogou/ })).not.toBeInTheDocument();
+
+    await user.selectOptions(mode, 'COOP_LOCAL');
+    await user.click(screen.getByRole('button', { name: /Importar \d+ conclusões/ }));
+    await waitFor(() => {
+      expect(fake.integrations.commitCompletions).toHaveBeenCalled();
+    });
+    const sent = fake.integrations.commitCompletions.mock.calls[0]?.[0] ?? [];
+    expect(sent.find((row) => row.title === 'Alan Wake')).toMatchObject({ mode: 'COOP_LOCAL' });
+    expect(sent.find((row) => row.title === 'Green Hell')).toMatchObject({ mode: 'SOLO' });
+  });
 });

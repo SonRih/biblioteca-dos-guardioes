@@ -71,8 +71,10 @@ describe('Conclusão com amigo marcado (Fase 9B)', () => {
     const { user, journey } = setup();
     await user.click(await screen.findByRole('button', { name: 'Registrar conclusão' }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar conclusão' });
-    expect(within(dialog).getByText(/Só quem aceitar aparece para os outros/)).toBeVisible();
-    await user.click(await within(dialog).findByRole('checkbox', { name: /Bruna \(exemplo\)/ }));
+    expect(within(dialog).getByText(/só aparecem para os outros se aceitarem/)).toBeVisible();
+    await user.click(
+      await within(dialog).findByRole('button', { name: /^Adicionar Bruna \(exemplo\)/ }),
+    );
     await user.click(within(dialog).getByRole('button', { name: 'Registrar conclusão' }));
     expect(journey.journey.saveCompletion).toHaveBeenCalledWith(
       'ug-alan',

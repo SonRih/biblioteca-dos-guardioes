@@ -48,7 +48,7 @@ function Breakdown({
   entries,
 }: {
   title: string;
-  entries: { key: string; label: string; value: number }[];
+  entries: { key: string; label: string; value: number; to?: string }[];
 }) {
   const items = entries.filter((entry) => entry.value > 0);
   return (
@@ -183,9 +183,11 @@ function Completions({
       <Breakdown
         title="Com quem você mais zerou"
         entries={data.companions.map((item) => ({
-          key: item.name,
+          key: item.companion_id ?? item.name,
           label: item.name,
           value: item.count,
+          // Cada companheiro abre a página dele, com os jogos zerados juntos.
+          ...(item.companion_id ? { to: `/companheiros/${item.companion_id}` } : {}),
         }))}
       />
     </div>

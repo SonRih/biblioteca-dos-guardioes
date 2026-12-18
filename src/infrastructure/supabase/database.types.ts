@@ -439,6 +439,82 @@ export type Database = {
           },
         ];
       };
+      companions: {
+        Row: {
+          client_created_at: string | null;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          icon: string | null;
+          id: string;
+          linked_user_id: string | null;
+          name: string;
+          name_key: string;
+          nickname: string | null;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          icon?: string | null;
+          id: string;
+          linked_user_id?: string | null;
+          name: string;
+          name_key?: never;
+          nickname?: string | null;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          client_created_at?: string | null;
+          color?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_batch_id?: string | null;
+          icon?: string | null;
+          id?: string;
+          linked_user_id?: string | null;
+          name?: string;
+          name_key?: never;
+          nickname?: string | null;
+          note?: string | null;
+          origin?: Database['public']['Enums']['data_origin'];
+          row_version?: number;
+          server_seq?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'companions_linked_user_id_fkey';
+            columns: ['linked_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'companions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       completion_notes: {
         Row: {
           body: string;
@@ -497,6 +573,7 @@ export type Database = {
       completion_participants: {
         Row: {
           client_created_at: string | null;
+          companion_id: string | null;
           completion_id: string;
           created_at: string;
           deleted_at: string | null;
@@ -516,6 +593,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           client_created_at?: string | null;
+          companion_id?: string | null;
           completion_id: string;
           created_at?: string;
           deleted_at?: string | null;
@@ -534,6 +612,7 @@ export type Database = {
         };
         Update: {
           client_created_at?: string | null;
+          companion_id?: string | null;
           completion_id?: string;
           created_at?: string;
           deleted_at?: string | null;
@@ -551,6 +630,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'completion_participants_companion_id_fkey';
+            columns: ['companion_id'];
+            isOneToOne: false;
+            referencedRelation: 'companions';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'completion_participants_completion_id_fkey';
             columns: ['completion_id'];
@@ -3437,6 +3523,21 @@ export type Database = {
       };
       catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
+      companion_completions: {
+        Args: { p_companion_id: string };
+        Returns: {
+          completed_on: string;
+          completion_id: string;
+          cover_url: string;
+          date_precision: Database['public']['Enums']['date_precision'];
+          game_id: string;
+          game_title: string;
+          kind: Database['public']['Enums']['completion_kind'];
+          mode: Database['public']['Enums']['play_mode'];
+          rating: number;
+          user_game_id: string;
+        }[];
+      };
       complete_game: {
         Args: {
           p_completed_on?: string;
@@ -3587,6 +3688,7 @@ export type Database = {
       };
       current_session: { Args: Record<PropertyKey, never>; Returns: Json };
       delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
+      delete_companion: { Args: { p_companion_id: string }; Returns: undefined };
       disconnect_integration: {
         Args: {
           p_remove_staging?: boolean;
@@ -3792,6 +3894,51 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_platform_id?: string };
         Returns: Json;
       };
+      link_companion: {
+        Args: { p_companion_id: string; p_friend_id?: string };
+        Returns: {
+          client_created_at: string | null;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          icon: string | null;
+          id: string;
+          linked_user_id: string | null;
+          name: string;
+          name_key: string;
+          nickname: string | null;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'companions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      list_companions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          color: string;
+          completions_count: number;
+          games_count: number;
+          icon: string;
+          id: string;
+          last_completed_on: string;
+          linked_display_name: string;
+          linked_user_id: string;
+          linked_username: string;
+          name: string;
+          nickname: string;
+          note: string;
+        }[];
+      };
       list_expired_exports: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3818,6 +3965,34 @@ export type Database = {
         }[];
       };
       mark_feed_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
+      merge_companions: {
+        Args: { p_from: string; p_into: string };
+        Returns: {
+          client_created_at: string | null;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          icon: string | null;
+          id: string;
+          linked_user_id: string | null;
+          name: string;
+          name_key: string;
+          nickname: string | null;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'companions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       merge_game: {
         Args: {
           p_from_game_id: string;
@@ -4036,6 +4211,41 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'game_merges';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      save_companion: {
+        Args: {
+          p_color?: string;
+          p_icon?: string;
+          p_id: string;
+          p_name: string;
+          p_nickname?: string;
+          p_note?: string;
+        };
+        Returns: {
+          client_created_at: string | null;
+          color: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_batch_id: string | null;
+          icon: string | null;
+          id: string;
+          linked_user_id: string | null;
+          name: string;
+          name_key: string;
+          nickname: string | null;
+          note: string | null;
+          origin: Database['public']['Enums']['data_origin'];
+          row_version: number;
+          server_seq: number;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'companions';
           isOneToOne: true;
           isSetofReturn: false;
         };

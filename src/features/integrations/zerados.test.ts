@@ -220,7 +220,13 @@ describe('resumo da importação', () => {
   it('conta jogos novos, os que viraram Concluído, nota, tempo e parceiros', () => {
     const base: Pick<
       CompletionRowResult,
-      'gameId' | 'gameTitle' | 'gameStatus' | 'gameRatingWillSet' | 'statusPending' | 'fills'
+      | 'gameId'
+      | 'gameTitle'
+      | 'gameStatus'
+      | 'gameRatingWillSet'
+      | 'statusPending'
+      | 'fills'
+      | 'newPartners'
     > = {
       gameId: null,
       gameTitle: null,
@@ -228,6 +234,7 @@ describe('resumo da importação', () => {
       gameRatingWillSet: false,
       statusPending: false,
       fills: [],
+      newPartners: [],
     };
     const results: CompletionRowResult[] = [
       {
@@ -262,5 +269,29 @@ describe('resumo da importação', () => {
     expect(summarizeCompletions(results, rows)).toBe(
       '2 conclusões: 1 jogo novo, 1 que já estava na biblioteca agora está Concluído, 1 com nota, 1 com tempo, 1 com parceiros.',
     );
+  });
+});
+
+describe('modo sugerido pelos companheiros (14.2A)', () => {
+  const map = (rows: string[][]) =>
+    mapRows(rows, { title: 0, date: 1, mode: 2, partners: 3 }, new Date('2026-12-17T12:00:00Z'));
+
+  it('com companheiros e modo vazio ou solo, sugere co-op online', () => {
+    const { rows } = map([
+      ['Brick by Brick', '26/01/2026', '', 'Gih; SonecaDC'],
+      ['Alan Wake', '31/01/2026', 'solo', 'Leo'],
+    ]);
+    expect(rows[0]).toMatchObject({ mode: 'COOP_ONLINE', modeSuggested: true });
+    expect(rows[1]).toMatchObject({ mode: 'COOP_ONLINE', modeSuggested: true });
+  });
+
+  it('modo declarado na planilha não é trocado; sem companheiros continua solo', () => {
+    const { rows } = map([
+      ['Lego Marvel', '10/02/2026', 'co-op local', 'Gih'],
+      ['Hades', '11/02/2026', '', ''],
+    ]);
+    expect(rows[0]).toMatchObject({ mode: 'COOP_LOCAL' });
+    expect(rows[0]?.modeSuggested).toBeUndefined();
+    expect(rows[1]).toMatchObject({ mode: 'SOLO' });
   });
 });

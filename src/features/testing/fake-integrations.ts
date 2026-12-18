@@ -250,6 +250,8 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
           gameRatingWillSet: false,
           statusPending: false,
           fills: [],
+          // Todo "Com quem" é nome novo no fake (nenhum companheiro cadastrado).
+          newPartners: row.partners ?? [],
           newGame: false,
           markedCompleted: false,
           ...options.completionExtras?.[row.title],
@@ -278,6 +280,7 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
             gameRatingWillSet: false,
             statusPending: extras?.statusPending ?? false,
             fills: [],
+            newPartners: [],
             newGame: !inLibrary && preset !== 'DUPLICATE',
             markedCompleted: inLibrary && (row.markCompleted ?? false),
           };

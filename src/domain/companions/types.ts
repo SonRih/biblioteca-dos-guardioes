@@ -1,0 +1,99 @@
+import type { PlayMode } from '../journey/types';
+import type { DatePrecision } from '../library/types';
+
+/**
+ * Companheiro de jornada (Fase 14.2A, ADR-071): quem joga com o usuário, cadastrado uma vez.
+ * Privado do dono; pode estar ligado a um amigo do site (a ligação só vale enquanto forem amigos).
+ */
+export interface Companion {
+  id: string;
+  name: string;
+  nickname: string | null;
+  note: string | null;
+  color: string | null;
+  icon: string | null;
+  linkedUserId: string | null;
+  linkedUsername: string | null;
+  linkedDisplayName: string | null;
+  completionsCount: number;
+  gamesCount: number;
+  lastCompletedOn: string | null;
+}
+
+export interface CompanionInput {
+  id: string;
+  name: string;
+  nickname?: string | null;
+  note?: string | null;
+  color?: string | null;
+  icon?: string | null;
+}
+
+/** Conclusão feita com um companheiro (cada jogo é clicável no app). */
+export interface CompanionCompletion {
+  completionId: string;
+  userGameId: string;
+  gameId: string;
+  title: string;
+  coverUrl: string | null;
+  completedOn: string | null;
+  precision: DatePrecision;
+  kind: string;
+  mode: PlayMode;
+  rating: number | null;
+}
+
+export type CompanionErrorCode =
+  | 'name_taken'
+  | 'in_use'
+  | 'not_friends'
+  | 'friend_already_linked'
+  | 'different_friends'
+  | 'not_found'
+  | 'invalid_input'
+  | 'network'
+  | 'unknown';
+
+export class CompanionFailure extends Error {
+  readonly code: CompanionErrorCode;
+
+  constructor(code: CompanionErrorCode) {
+    super(code);
+    this.name = 'CompanionFailure';
+    this.code = code;
+  }
+}
+
+export function isCompanionFailure(error: unknown): error is CompanionFailure {
+  return error instanceof CompanionFailure;
+}
+
+export const COMPANION_ERROR_MESSAGES: Record<CompanionErrorCode, string> = {
+  name_taken: 'Você já tem um companheiro com esse nome (maiúsculas e acentos não contam).',
+  in_use: 'Esse companheiro tem conclusões. Junte com outro para não perder o histórico.',
+  not_friends: 'Só dá para ligar a quem é seu amigo no app.',
+  friend_already_linked: 'Esse amigo já está ligado a outro companheiro.',
+  different_friends: 'Os dois estão ligados a amigos diferentes; desligue um antes de juntar.',
+  not_found: 'Esse companheiro não existe mais.',
+  invalid_input: 'Confira o nome e os campos preenchidos.',
+  network: 'Sem conexão agora. Nada mudou; tente de novo.',
+  unknown: 'Não foi possível concluir agora. Nada mudou; tente de novo.',
+};
+
+/** Nome com apelido: "SonecaDC (Soneca)". */
+export function companionLabel(companion: Pick<Companion, 'name' | 'nickname'>): string {
+  return companion.nickname ? `${companion.name} (${companion.nickname})` : companion.name;
+}
+
+/** Mesma regra do banco: sem maiúsculas, sem acentos e espaços colapsados. */
+export function companionKey(name: string): string {
+  return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+export function findCompanionByName<T extends Pick<Companion, 'name'>>(
+  companions: readonly T[],
+  name: string,
+): T | undefined {
+  const key = companionKey(name);
+  return companions.find((companion) => companionKey(companion.name) === key);
+}

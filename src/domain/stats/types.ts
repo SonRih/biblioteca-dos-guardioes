@@ -66,7 +66,7 @@ export const completionsSchema = z.object({
   with_duration: count,
   avg_rating: z.number().nullable(),
   outside: z.object({ unknown: count, partial: count, not_in_series: count }),
-  companions: z.array(z.object({ name: z.string(), count })),
+  companions: z.array(z.object({ name: z.string(), count, companion_id: z.string().nullish() })),
 });
 export type CompletionStats = z.infer<typeof completionsSchema>;
 

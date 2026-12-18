@@ -74,5 +74,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [066](adr/ADR-066-xp-por-marcos-da-biblioteca.md) | XP por marcos de tamanho da biblioteca, de qualquer origem (emenda das ADR-028 e ADR-050) | APROVADA | Fase 13, Etapa 13C |
 | [069](adr/ADR-069-precos-e-dados-de-loja-no-catalogo.md) | Preços e dados de loja no catálogo (Steam appdetails, IsThereAnyDeal; dados globais, só `service_role` escreve) | APROVADA | Fase 14, Etapa 14A |
 | [070](adr/ADR-070-notas-meio-ponto-e-importador-de-zerados-completo.md) | Notas com meio ponto (`numeric(3,1)`) e importador de zerados completo (tempo, tipo, parceiros, marcar Concluído, completar dados) | APROVADA | Fase 14.1, Etapa 14.1A |
+| [071](adr/ADR-071-companheiros-de-jornada-salao-dos-herois.md) | Companheiros de jornada (Salão dos Heróis): tabela própria, gatilho que reaproveita por nome, junção e ligação a amigo | APROVADA | Fase 14.2, Etapa 14.2A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

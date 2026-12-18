@@ -53,6 +53,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 3. O aceite não copia nada para a biblioteca do participante.
 4. Ser participante não dá acesso à conclusão; vale a visibilidade do dono.
 5. Participação de conta excluída vira "Jogador removido".
+6. **Companheiros (ADR-071).** Quem joga com o dono é cadastrado uma vez no Salão dos Heróis; nome igual (sem maiúsculas e acentos) é o mesmo companheiro. É privado do dono. Ligar a um amigo do app exige amizade aceita; marcá-lo numa conclusão segue o convite com aceite. Juntar dois companheiros preserva o histórico; só quem não tem conclusões pode ser apagado.
 
 ## 4. Jogos recorrentes (ADR-007, ADR-015)
 

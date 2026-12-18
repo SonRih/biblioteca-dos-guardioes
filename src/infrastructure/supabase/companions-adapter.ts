@@ -1,0 +1,149 @@
+import type { PostgrestError } from '@supabase/supabase-js';
+import { z } from 'zod';
+
+import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
+import type { CompanionsPort } from '../../domain/ports/companions-port';
+import { isNetworkFailure } from '../offline/network';
+import type { AppSupabaseClient } from './client';
+
+const listSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    nickname: z.string().nullable(),
+    note: z.string().nullable(),
+    color: z.string().nullable(),
+    icon: z.string().nullable(),
+    linked_user_id: z.string().nullable(),
+    linked_username: z.string().nullable(),
+    linked_display_name: z.string().nullable(),
+    completions_count: z.number(),
+    games_count: z.number(),
+    last_completed_on: z.string().nullable(),
+  }),
+);
+
+const completionsSchema = z.array(
+  z.object({
+    completion_id: z.string(),
+    user_game_id: z.string(),
+    game_id: z.string(),
+    game_title: z.string(),
+    cover_url: z.string().nullable(),
+    completed_on: z.string().nullable(),
+    date_precision: z.enum(['DAY', 'MONTH', 'YEAR', 'UNKNOWN']),
+    kind: z.string(),
+    mode: z.enum(['SOLO', 'COOP_LOCAL', 'COOP_ONLINE']),
+    rating: z.coerce.number().nullable(),
+  }),
+);
+
+const HINTS: Record<string, CompanionErrorCode> = {
+  companion_name_taken: 'name_taken',
+  companion_in_use: 'in_use',
+  not_friends: 'not_friends',
+  friend_already_linked: 'friend_already_linked',
+  different_friends: 'different_friends',
+};
+
+function toFailure(error: unknown): CompanionFailure {
+  if (error instanceof CompanionFailure) {
+    return error;
+  }
+  if (error instanceof TypeError || isNetworkFailure(error)) {
+    return new CompanionFailure('network');
+  }
+  const { code, hint } = (error ?? {}) as Partial<PostgrestError>;
+  const byHint = hint ? HINTS[hint] : undefined;
+  if (byHint) {
+    return new CompanionFailure(byHint);
+  }
+  if (code === 'P0002') return new CompanionFailure('not_found');
+  if (code === '23505') return new CompanionFailure('name_taken');
+  if (code === '23514' || code === '22023') return new CompanionFailure('invalid_input');
+  return new CompanionFailure('unknown');
+}
+
+async function call<R extends { error: unknown }>(operation: () => PromiseLike<R>): Promise<R> {
+  let result: R;
+  try {
+    result = await operation();
+  } catch (error) {
+    throw toFailure(error);
+  }
+  if (result.error) {
+    throw toFailure(result.error);
+  }
+  return result;
+}
+
+/** Companheiros (ADR-071): leitura e escrita só por RPC; a RLS deixa só o dono ver. */
+export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): CompanionsPort {
+  return {
+    async list() {
+      const { data } = await call(() => client.rpc('list_companions'));
+      return listSchema.parse(data).map((row) => ({
+        id: row.id,
+        name: row.name,
+        nickname: row.nickname,
+        note: row.note,
+        color: row.color,
+        icon: row.icon,
+        linkedUserId: row.linked_user_id,
+        linkedUsername: row.linked_username,
+        linkedDisplayName: row.linked_display_name,
+        completionsCount: row.completions_count,
+        gamesCount: row.games_count,
+        lastCompletedOn: row.last_completed_on,
+      }));
+    },
+
+    async completions(companionId) {
+      const { data } = await call(() =>
+        client.rpc('companion_completions', { p_companion_id: companionId }),
+      );
+      return completionsSchema.parse(data).map((row) => ({
+        completionId: row.completion_id,
+        userGameId: row.user_game_id,
+        gameId: row.game_id,
+        title: row.game_title,
+        coverUrl: row.cover_url,
+        completedOn: row.completed_on,
+        precision: row.date_precision,
+        kind: row.kind,
+        mode: row.mode,
+        rating: row.rating,
+      }));
+    },
+
+    async save(input) {
+      await call(() =>
+        client.rpc('save_companion', {
+          p_id: input.id,
+          p_name: input.name,
+          p_nickname: input.nickname ?? undefined,
+          p_note: input.note ?? undefined,
+          p_color: input.color ?? undefined,
+          p_icon: input.icon ?? undefined,
+        }),
+      );
+    },
+
+    async merge(fromId, intoId) {
+      await call(() => client.rpc('merge_companions', { p_from: fromId, p_into: intoId }));
+    },
+
+    async link(companionId, friendUserId) {
+      await call(() =>
+        client.rpc('link_companion', {
+          p_companion_id: companionId,
+          p_friend_id: friendUserId ?? undefined,
+        }),
+      );
+    },
+
+    async remove(companionId) {
+      await call(() => client.rpc('delete_companion', { p_companion_id: companionId }));
+    },
+  };
+}
