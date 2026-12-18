@@ -320,6 +320,8 @@ export function createJourneyOffline(
               featuredSlot: null,
               favorite: false,
               rating: null,
+              completionRatingAvg: null,
+              completionRatingCount: 0,
               progressPercent: null,
               visibility: input.visibility ?? 'PRIVATE',
               platformIds: input.platformIds,

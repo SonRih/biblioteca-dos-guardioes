@@ -1,6 +1,13 @@
 import { useId, useState } from 'react';
 
-import { formatRatingOutOf, RATING_OPTIONS } from '../../../domain/library/rating';
+import {
+  averageNote,
+  consolidatedRating,
+  formatRating,
+  formatRatingOutOf,
+  nearestHalfPoint,
+  RATING_OPTIONS,
+} from '../../../domain/library/rating';
 import type { GameDetail, StatusEvent } from '../../../domain/game/types';
 import type { LibraryItem } from '../../../domain/library/library';
 import { TRACKING_MODES } from '../../../domain/library/types';
@@ -126,6 +133,52 @@ function ProgressField({ item }: { item: LibraryItem }) {
   );
 }
 
+/**
+ * Nota consolidada (14.2B): sem nota do jogo, mostra a média das conclusões (derivada, nada é gravado
+ * sozinho) com o atalho "Usar como minha nota". Com nota do jogo, a média fica pequena ao lado.
+ */
+function ConsolidatedNote({ item, onUse }: { item: LibraryItem; onUse: (value: number) => void }) {
+  const rating = consolidatedRating(
+    item.rating,
+    item.completionRatingAvg,
+    item.completionRatingCount,
+  );
+  if (rating?.average == null) {
+    return null;
+  }
+  if (rating.source === 'GAME') {
+    return (
+      <p className="text-xs text-muted">
+        Média das notas das conclusões: {formatRating(rating.average)} ({rating.count}).
+      </p>
+    );
+  }
+  const suggested = nearestHalfPoint(rating.value);
+  return (
+    <div className="flex flex-col gap-2 text-sm" aria-label="Nota derivada das conclusões">
+      <p>
+        <span className="font-display text-2xl">{formatRating(rating.value)}</span>{' '}
+        <span className="text-muted">· {averageNote(rating.count)}</span>
+      </p>
+      <p className="text-xs text-muted">
+        Você ainda não deu uma nota a este jogo; esta é a média das conclusões. Nada é gravado
+        sozinho.
+      </p>
+      <div>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            onUse(suggested);
+          }}
+        >
+          Usar {formatRating(suggested)} como minha nota
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** Avaliação 1–10 (meio ponto) e review (texto puro). */
 export function RatingReview({ item, detail }: { item: LibraryItem; detail: GameDetail }) {
   const headingId = useId();
@@ -160,6 +213,15 @@ export function RatingReview({ item, detail }: { item: LibraryItem; detail: Game
           ))}
         </Select>
       </label>
+      <ConsolidatedNote
+        item={item}
+        onUse={(value) => {
+          update.mutate({
+            changes: { rating: value },
+            message: `Nota ${formatRatingOutOf(value)} salva.`,
+          });
+        }}
+      />
       <ProgressField item={item} />
       <form
         className="flex flex-col gap-2"

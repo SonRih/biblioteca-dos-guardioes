@@ -330,6 +330,8 @@ export function createListsOffline(
                 featuredSlot: null,
                 favorite: false,
                 rating: null,
+                completionRatingAvg: null,
+                completionRatingCount: 0,
                 progressPercent: null,
                 visibility: 'PRIVATE',
                 platformIds: options.platformId ? [options.platformId] : [],

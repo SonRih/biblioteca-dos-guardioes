@@ -10,6 +10,7 @@ import {
   type UserGameStatus,
 } from './types';
 import { matchesPlatformFilter } from './platforms';
+import { consolidatedRating } from './rating';
 
 /** Um jogo da biblioteca, como a RPC my_library devolve. */
 export interface LibraryItem {
@@ -28,6 +29,9 @@ export interface LibraryItem {
   featuredSlot: number | null;
   favorite: boolean;
   rating: number | null;
+  /** Média das notas das conclusões (derivada, 14.2B) e quantas têm nota. */
+  completionRatingAvg: number | null;
+  completionRatingCount: number;
   /** 0–100 declarado; só exibição, nunca usado para inferir status. */
   progressPercent: number | null;
   visibility: Visibility;
@@ -38,6 +42,16 @@ export interface LibraryItem {
   lastSessionOn: string | null;
   lastActivityAt: string;
   createdAt: string;
+}
+
+/** Nota do jogo ou, sem ela, a média das conclusões (Fase 14.2B). */
+export function itemRating(
+  item: Pick<LibraryItem, 'rating' | 'completionRatingAvg' | 'completionRatingCount'>,
+): number | null {
+  return (
+    consolidatedRating(item.rating, item.completionRatingAvg, item.completionRatingCount)?.value ??
+    null
+  );
 }
 
 export const LIBRARY_SORTS = ['adicionado', 'titulo', 'atividade', 'tempo', 'nota'] as const;
@@ -109,7 +123,7 @@ const COMPARATORS: Record<LibrarySort, (a: LibraryItem, b: LibraryItem) => numbe
   atividade: (a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt),
   tempo: (a, b) => b.playtimeSeconds - a.playtimeSeconds,
   // Sem nota vai para o fim.
-  nota: (a, b) => (b.rating ?? -1) - (a.rating ?? -1),
+  nota: (a, b) => (itemRating(b) ?? -1) - (itemRating(a) ?? -1),
 };
 
 export function filterAndSort(

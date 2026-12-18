@@ -63,7 +63,12 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
           {card.rating !== null && (
             <div>
               <dt className="text-muted">Nota</dt>
-              <dd>{formatRatingOutOf(card.rating)}</dd>
+              <dd>
+                {formatRatingOutOf(card.rating)}
+                {card.ratingFromCompletions && (
+                  <span className="ml-1 text-xs text-muted">(média das conclusões)</span>
+                )}
+              </dd>
             </div>
           )}
         </dl>
