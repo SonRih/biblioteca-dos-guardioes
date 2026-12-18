@@ -443,9 +443,14 @@ export function ImportPage() {
         <h1 id="titulo-importar" className="font-display text-3xl">
           Importar e conectar
         </h1>
-        <Link to="/biblioteca" className="text-sm text-muted hover:text-text">
-          Voltar à Biblioteca
-        </Link>
+        <span className="flex flex-wrap gap-4 text-sm">
+          <Link to="/revisar" className="text-accent hover:underline">
+            Revisar o que entrou
+          </Link>
+          <Link to="/biblioteca" className="text-muted hover:text-text">
+            Voltar à Biblioteca
+          </Link>
+        </span>
       </div>
       <p className="max-w-prose text-muted">
         Traga seus jogos de outras lojas sem digitar tudo. As fontes só sugerem: você escolhe o que

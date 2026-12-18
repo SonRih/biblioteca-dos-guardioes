@@ -45,6 +45,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 5. Replay: `COMPLETED → PLAYING`; "rejogando" é derivado (há conclusões e status `PLAYING`).
 6. O ordinal (1ª, 2ª…) é calculado por data, nunca armazenado.
 7. Integrações podem sugerir conclusão; só o aceite do usuário cria o registro.
+8. **Nota consolidada (ADR-072).** A nota do jogo é do dono; sem ela, mostra-se a média das notas das conclusões, derivada e nunca gravada sozinha. "Usar como minha nota" é ação explícita e grava a média arredondada a meio ponto.
 
 ## 3. Participantes (ADR-014)
 
@@ -83,6 +84,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 3. Importação nunca sobrescreve status, conclusões, notas ou avaliações; nunca gera XP.
 4. Jogos importados entram com o status escolhido no assistente (padrão `BACKLOG`).
 5. Desconectar não apaga dados pessoais.
+6. **Revisar o que entrou (ADR-074).** A revisão em lote só mexe em jogos do dono, só aplica as chaves enviadas, é idempotente e devolve o estado anterior para desfazer. Correções sugeridas (solo com companheiros → co-op; Na fila com conclusão → Concluído) só valem depois da confirmação do dono. "Concluído" exige conclusão; tempo só em jogo com uma conclusão; mudar status em lote nunca gera XP.
 
 ## 8. Catálogo (ADR-011)
 
