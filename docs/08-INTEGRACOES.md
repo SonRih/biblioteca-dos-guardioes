@@ -126,6 +126,13 @@ Em **Importar e conectar → Steam**: informe o SteamID64, o link do perfil ou o
 - **Onboarding, passo 4:** Steam em um clique (conectar, procurar no IGDB, "Entrar todos como 'Na fila'?"). Aceita antes as sugestões de alta confiança (título idêntico e ano igual); o resto continua na revisão. É o mesmo caminho da tela Importar: a Steam só sugere, nada vira concluído e nada gera XP.
 - **Página `/ajuda/importar`** ("Como importar sua biblioteca") com capturas do próprio app (`public/ajuda/`, geradas por `E2E_AJUDA=1 pnpm exec playwright test ajuda-capturas --project=desktop`), ligada ao onboarding, à tela Importar e à ajuda; "?" contextual (`HelpTip`) nos pontos de dúvida.
 
+### Vincular um jogo manual ao catálogo e ao IGDB (Fase 14.1B)
+
+- Na página de um jogo cadastrado à mão, **Vincular ao catálogo** usa o mesmo motor de "Adicionar jogo": grupos "Na sua biblioteca", "Catálogo" e "Do IGDB" (com edições e extras). O campo abre **preenchido com o título** e já mostra resultados.
+- **Busca ampla** (`searchVariants`, só neste fluxo): se o título digitado não acha nada, tenta, nesta ordem e uma por vez, no máximo 4 variações explícitas: o texto original; sem ™/®/©, acentos e pontuação (mantém o hífen); sem o "Marvel's" do início; e só o título principal, sem subtítulo. Não há busca aproximada nem adivinhação.
+- Escolher um resultado do IGDB abre a confirmação lado a lado (capa, gêneros e ano); ao confirmar, o jogo é importado para o catálogo e a fusão existente (`merge_game`, reversível, sem perder sessões, conclusões, notas ou capturas) liga os dois. Nada é vinculado sem esse clique.
+- Na **Biblioteca**, o aviso "N jogos cadastrados à mão podem ter capa e dados oficiais" abre o painel da 12.1 e já procura no IGDB; cada vínculo continua exigindo "É este".
+
 ## Futuras fontes
 
 | Fonte | Pode fornecer |

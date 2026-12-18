@@ -1,16 +1,16 @@
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import type { ExternalCandidate } from '../../../domain/catalog/types';
 import type { GameDetail, GameMerge } from '../../../domain/game/types';
 import type { LibraryItem } from '../../../domain/library/library';
 import type { GameSearchResult } from '../../../domain/library/types';
 import { formatInstantDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
-import { CoverImage } from '../../../shared/ui/CoverImage';
 import { Dialog } from '../../../shared/ui/Dialog';
-import { Input } from '../../../shared/ui/Input';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
-import { useGameSearch } from '../../library/library-queries';
+import { GameSearchPanel } from '../../library/components/GameSearchPanel';
+import { LinkDialog } from './IgdbLinkSuggestion';
 import { useMergeIntoCatalog, useRevertMerge } from '../use-game';
 
 type Keep = 'este' | 'outro';
@@ -91,10 +91,10 @@ function MergeDialog({
 
 function LinkToCatalog({ item }: { item: LibraryItem }) {
   const headingId = useId();
-  const [query, setQuery] = useState('');
+  // Já abre buscando pelo título, para o caso comum aparecer sem digitar nada.
+  const [query, setQuery] = useState(item.title);
   const [target, setTarget] = useState<GameSearchResult | null>(null);
-  const search = useGameSearch(query);
-  const results = (search.data ?? []).filter((game) => !game.isManual && game.id !== item.gameId);
+  const [external, setExternal] = useState<ExternalCandidate | null>(null);
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
@@ -102,55 +102,37 @@ function LinkToCatalog({ item }: { item: LibraryItem }) {
         Vincular ao catálogo
       </h2>
       <p className="text-sm text-muted">
-        Você cadastrou este jogo à mão. Se ele já existe no catálogo, vincule para ganhar capa e
-        dados oficiais, sem perder nada.
+        Você cadastrou este jogo à mão. Procure o título oficial no catálogo ou no IGDB e vincule
+        para ganhar capa e dados oficiais, sem perder nada. Dá para desfazer depois.
       </p>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">Buscar no catálogo</span>
-        <Input
-          type="search"
-          autoComplete="off"
-          value={query}
-          placeholder={item.title}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-        />
-      </label>
-      {search.term.length >= 2 && !search.isFetching && results.length === 0 && (
-        <p className="text-sm text-muted">Nada no catálogo para “{search.term}”.</p>
-      )}
-      {results.length > 0 && (
-        <ul aria-label="Jogos do catálogo" className="flex flex-col divide-y divide-border">
-          {results.map((game) => (
-            <li key={game.id} className="flex items-center gap-3 py-2">
-              <CoverImage title={game.title} url={game.coverUrl} className="w-10 shrink-0" />
-              <p className="min-w-0 flex-1 truncate">
-                {game.title}
-                {game.firstRelease.date && (
-                  <span className="text-muted"> ({game.firstRelease.date.slice(0, 4)})</span>
-                )}
-              </p>
-              <Button
-                size="sm"
-                variant="secondary"
-                aria-label={`Vincular a ${game.title}`}
-                onClick={() => {
-                  setTarget(game);
-                }}
-              >
-                Vincular…
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <GameSearchPanel
+        query={query}
+        onQuery={setQuery}
+        onChoose={setTarget}
+        onChooseExternal={setExternal}
+        allowOwned
+        broad
+        hideManual
+        excludeGameId={item.gameId}
+        actionLabel="Vincular"
+        label="Buscar no catálogo e no IGDB"
+        placeholder={item.title}
+      />
       {target && (
         <MergeDialog
           item={item}
           target={target}
           onClose={() => {
             setTarget(null);
+          }}
+        />
+      )}
+      {external && (
+        <LinkDialog
+          item={item}
+          candidate={external}
+          onClose={() => {
+            setExternal(null);
           }}
         />
       )}

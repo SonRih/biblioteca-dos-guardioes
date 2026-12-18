@@ -252,6 +252,8 @@ Painel no estilo da calculadora do SteamDB, sem usar o SteamDB (sem API e com ra
 
 Importação de zerados com tempo, tipo (100%), parceiros e notas com meio ponto; jogos já na biblioteca viram "Concluído" com a confirmação do dono; reimportar completa dados sem duplicar; busca no IGDB por linha; "Vincular ao catálogo" na página do jogo passa a buscar no IGDB. Prompt: `docs/PROMPT-FASE-14.1.md`.
 
+**Concluída em 2026-12-17:** 14.1A planilha de zerados completa — tempo, tipo, parceiros, meio ponto, "completar dados" e IGDB na prévia ([#100](https://github.com/SonRih/biblioteca-dos-guardioes/pull/100), ADR-070); 14.1B "Vincular ao catálogo" com catálogo e IGDB, busca ampla e aviso na Biblioteca; relatório. Migration `20261118090000`; sem Edge Function nova nem variável nova. Relatório: `docs/relatorios/FASE-14.1.md`.
+
 ## Fase 14.2 — Companheiros, notas consolidadas e passado que conta
 
 Salão dos Heróis (companheiros de jornada do usuário, ligáveis a amigos do app), nota do jogo derivada da média das conclusões, conclusões importadas no mapa de atividade e nas visões por mês (zerados no mês e tempo para zerar, sem distribuir horas), números que abrem a lista de jogos e revisão em lote depois de importações grandes. Prompt: `docs/PROMPT-FASE-14.2.md`.

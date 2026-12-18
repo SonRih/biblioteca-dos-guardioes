@@ -6,6 +6,7 @@ import type { LibraryItem } from '../domain/library/library';
 import { LibraryFailure } from '../domain/library/types';
 import { UUID_V7 } from '../shared/id';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeIntegrations } from '../features/testing/fake-integrations';
 import { createFakeData } from '../features/testing/fake-data';
 import { createFakeLibrary, libraryItem } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
@@ -373,5 +374,50 @@ describe('biblioteca: "Tenho esse jogo?" (11C)', () => {
     expect(
       within(search).getByRole('link', { name: 'Adicionar à biblioteca' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('biblioteca: jogos cadastrados à mão (Fase 14.1B)', () => {
+  function setupManual(manualGames: { gameId: string; userGameId: string; title: string }[]) {
+    const { auth } = createFakeAuth(SESSION_A);
+    const fake = createFakeLibrary([], ITEMS);
+    const { data } = createFakeData();
+    const integrations = createFakeIntegrations({
+      manualGames: manualGames.map((game) => ({ ...game, year: 2011 })),
+      igdbLookup: {
+        Minecraft: { id: '121', title: 'Minecraft', year: 2011, coverUrl: null },
+      },
+    });
+    renderApp(
+      '/biblioteca',
+      createFakeDependencies(
+        auth,
+        {},
+        { library: fake.library, data, integrations: integrations.integrations },
+      ),
+    );
+    return { integrations, user: userEvent.setup() };
+  }
+
+  it('avisa que jogos feitos à mão podem ter capa e já procura no IGDB ao clicar', async () => {
+    const { integrations, user } = setupManual([
+      { gameId: 'g1', userGameId: 'u1', title: 'Minecraft' },
+      { gameId: 'g2', userGameId: 'u2', title: 'Jogo Caseiro' },
+    ]);
+    expect(
+      await screen.findByText(/jogos cadastrados à mão podem ter capa e dados oficiais/),
+    ).toBeInTheDocument();
+    expect(integrations.integrations.igdbSuggest).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Procurar no IGDB' }));
+    expect(
+      await screen.findByRole('group', { name: 'Comparar Minecraft com o IGDB' }),
+    ).toBeInTheDocument();
+    expect(integrations.integrations.igdbSuggest).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem jogos manuais, não mostra o aviso', async () => {
+    setupManual([]);
+    await screen.findByRole('article', { name: 'The Division 2' });
+    expect(screen.queryByText(/cadastrados à mão/)).not.toBeInTheDocument();
   });
 });

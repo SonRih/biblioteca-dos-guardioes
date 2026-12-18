@@ -20,7 +20,7 @@ function yearText(release: LibraryItem['firstRelease']): string {
 }
 
 /** Lado a lado o que muda (capa, gêneros, ano) e confirmação explícita. */
-function LinkDialog({
+export function LinkDialog({
   item,
   candidate,
   onClose,
