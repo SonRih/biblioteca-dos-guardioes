@@ -6,6 +6,7 @@ import type { GameDetail } from '../domain/game/types';
 import type { LibraryItem } from '../domain/library/library';
 import { UUID_V7 } from '../shared/id';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeCatalog, externalResult } from '../features/testing/fake-catalog';
 import { createFakeGame, gameDetail } from '../features/testing/fake-game';
 import { completion, createFakeJourney } from '../features/testing/fake-journey';
 import { createFakeIntegrations } from '../features/testing/fake-integrations';
@@ -72,6 +73,7 @@ function setup(
   details: Record<string, GameDetail> = { 'ug-jc3': JC3_DETAIL },
   catalog = [searchResult()],
   sources: Parameters<typeof createFakeIntegrations>[0] = {},
+  externals: ReturnType<typeof createFakeCatalog> = createFakeCatalog(),
 ) {
   const { auth } = createFakeAuth(SESSION_A);
   const library = createFakeLibrary(catalog, items);
@@ -84,6 +86,7 @@ function setup(
       auth,
       {},
       {
+        catalog: externals.catalog,
         library: library.library,
         game: game.game,
         journey: journey.journey,
@@ -91,7 +94,7 @@ function setup(
       },
     ),
   );
-  return { ...view, library, game, user: userEvent.setup() };
+  return { ...view, library, game, externals, user: userEvent.setup() };
 }
 
 describe('página do jogo: tempo das lojas (Fase 13D)', () => {
@@ -261,10 +264,11 @@ describe('página do jogo: vínculo com o catálogo', () => {
       searchResult({ id: 'game-sos', title: 'SOS OPS!' }),
       searchResult({ id: 'game-sos-manual', title: 'SOS OPS!', isManual: true }),
     ]);
-    await user.type(await screen.findByLabelText('Buscar no catálogo'), 'sos');
-    const results = await screen.findByRole('list', { name: 'Jogos do catálogo' });
+    // O campo já abre com o título e mostra os resultados sem digitar nada.
+    expect(await screen.findByLabelText('Buscar no catálogo e no IGDB')).toHaveValue('SOS OPS!');
+    const results = await screen.findByRole('list', { name: 'Catálogo' });
     expect(within(results).getAllByRole('listitem')).toHaveLength(1);
-    await user.click(within(results).getByRole('button', { name: 'Vincular a SOS OPS!' }));
+    await user.click(within(results).getByRole('button', { name: 'Vincular SOS OPS!' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Vincular a SOS OPS!?' });
     expect(game.game.mergeIntoCatalog).not.toHaveBeenCalled();
@@ -281,8 +285,7 @@ describe('página do jogo: vínculo com o catálogo', () => {
     const { user, game, router } = setup('/biblioteca/jogo/ug-sos', [MANUAL], {}, [
       searchResult({ id: 'game-sos', title: 'SOS OPS!', userGameId: 'ug-sos-catalogo' }),
     ]);
-    await user.type(await screen.findByLabelText('Buscar no catálogo'), 'sos');
-    await user.click(await screen.findByRole('button', { name: 'Vincular a SOS OPS!' }));
+    await user.click(await screen.findByRole('button', { name: 'Vincular SOS OPS!' }));
     await user.click(screen.getByRole('radio', { name: 'O que já é do catálogo' }));
     await user.click(screen.getByRole('button', { name: 'Vincular' }));
     expect(game.game.mergeIntoCatalog).toHaveBeenCalledWith(
@@ -294,6 +297,61 @@ describe('página do jogo: vínculo com o catálogo', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/biblioteca/jogo/ug-sos-catalogo');
     });
+  });
+
+  it('acha pelo IGDB e vincula: importa o jogo e funde, sem perder a jornada', async () => {
+    const externals = createFakeCatalog([
+      externalResult({ externalId: '121', title: 'Minecraft', catalogGameId: null }),
+    ]);
+    const manual = libraryItem({
+      userGameId: 'ug-mc',
+      gameId: 'game-mc-manual',
+      title: 'Minecraft',
+      isManual: true,
+    });
+    const { user, game } = setup(
+      '/biblioteca/jogo/ug-mc',
+      [manual],
+      {},
+      [searchResult({ id: 'game-mc-manual', title: 'Minecraft', isManual: true })],
+      {},
+      externals,
+    );
+    const igdb = await screen.findByRole('list', { name: 'Do IGDB' });
+    await user.click(within(igdb).getByRole('button', { name: /^Vincular Minecraft/ }));
+    const dialog = await screen.findByRole('dialog', { name: /^Vincular a Minecraft/ });
+    expect(game.game.mergeIntoCatalog).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Vincular' }));
+    await waitFor(() => {
+      expect(externals.catalog.importExternal).toHaveBeenCalledWith('IGDB', '121');
+    });
+    await waitFor(() => {
+      expect(game.game.mergeIntoCatalog).toHaveBeenCalledWith(
+        expect.stringMatching(UUID_V7),
+        'game-mc-manual',
+        'catalogo-121',
+        null,
+      );
+    });
+  });
+
+  it('busca ampla: ignora ™, acento e o "Marvel\'s" do título', async () => {
+    const externals = createFakeCatalog([
+      externalResult({
+        externalId: '9',
+        title: 'Spider-Man Miles Morales',
+        catalogGameId: null,
+      }),
+    ]);
+    const manual = libraryItem({
+      userGameId: 'ug-sp',
+      gameId: 'game-sp-manual',
+      title: "Marvel's Spider-Man: Miles Morales",
+      isManual: true,
+    });
+    setup('/biblioteca/jogo/ug-sp', [manual], {}, [], {}, externals);
+    const igdb = await screen.findByRole('list', { name: 'Do IGDB' });
+    expect(within(igdb).getByText('Spider-Man Miles Morales')).toBeInTheDocument();
   });
 
   it('vínculo ativo pode ser desfeito', async () => {

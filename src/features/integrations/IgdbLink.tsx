@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { linkManualToExternal, resolveExternalGame } from '../../application/catalog/external-game';
 import { isCatalogFailure, type ExternalCandidate } from '../../domain/catalog/types';
@@ -407,7 +407,7 @@ interface ManualRow {
  * Jogos manuais que o dono já tem: procurar no IGDB e ligar pela fusão existente (auditada e
  * reversível). Nada é ligado sem o "É este".
  */
-export function ManualGamesPanel() {
+export function ManualGamesPanel({ autoStart = false }: { autoStart?: boolean } = {}) {
   const { integrations, catalog, game } = useDependencies();
   const queryClient = useQueryClient();
   const manual = useQuery({
@@ -417,11 +417,8 @@ export function ManualGamesPanel() {
   const [rows, setRows] = useState<ManualRow[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
-  if (!manual.data || manual.data.length === 0) {
-    return null;
-  }
-  const games = manual.data;
+  const started = useRef(false);
+  const games = manual.data ?? [];
 
   const search = async () => {
     setBusy(true);
@@ -458,6 +455,20 @@ export function ManualGamesPanel() {
       setBusy(false);
     }
   };
+
+  // Aberto pelo aviso da Biblioteca: já procura, sem exigir um segundo clique.
+  const ready = games.length > 0;
+  useEffect(() => {
+    if (autoStart && ready && !started.current) {
+      started.current = true;
+      void search();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispara uma vez, quando a lista chega
+  }, [autoStart, ready]);
+
+  if (games.length === 0) {
+    return null;
+  }
 
   const link = async (row: ManualRow) => {
     if (!row.candidate) return;

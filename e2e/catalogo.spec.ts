@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { readyUser, signIn } from './helpers';
+import { capture, readyUser, signIn } from './helpers';
 
 /** PNG 1×1: as capas do IGDB são servidas pelo teste, sem depender da internet. */
 const COVER = Buffer.from(
@@ -75,4 +75,70 @@ test('busca no IGDB: importa e aparece na biblioteca com capa', async ({ page },
   });
 
   expect(cspErrors).toEqual([]);
+});
+
+/**
+ * Vincular um jogo manual ao IGDB (Fase 14.1B): o campo abre com o título, o resultado vem do IGDB
+ * simulado, o vínculo importa o jogo e funde. A capa aparece e a conclusão continua lá.
+ */
+test('jogo manual: vincular pelo IGDB traz a capa e mantém a conclusão', async ({
+  page,
+}, testInfo) => {
+  const user = await readyUser(testInfo.project.name === 'mobile' ? 'vigm' : 'vigd');
+  const id = 900_000_000 + Math.floor(Math.random() * 99_999_999);
+  const title = `Teste E2E ${String(id)}`;
+  await page.route('https://images.igdb.com/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'image/png', body: COVER });
+  });
+
+  await signIn(page, user);
+  await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
+
+  await test.step('cadastrar à mão e concluir', async () => {
+    await page.goto('/biblioteca/adicionar');
+    await page.getByLabel('Buscar jogo').fill('nao existe zzz');
+    await page.getByRole('button', { name: 'Não encontrei — cadastrar manualmente' }).click();
+    await page.getByLabel('Título').fill(title);
+    await page.getByLabel('Ano de lançamento (opcional)').fill('2024');
+    await page.getByRole('button', { name: 'Cadastrar e adicionar' }).click();
+    await expect(page.getByText(`${title} entrou na sua biblioteca.`)).toBeVisible();
+    await page.getByRole('button', { name: `Ações de ${title}` }).click();
+    await page.getByRole('button', { name: 'Concluir…' }).click();
+    await page.getByText('Ano', { exact: true }).click();
+    await page.getByRole('textbox', { name: 'Ano' }).fill('2026');
+    await page.getByRole('button', { name: 'Registrar conclusão' }).click();
+    await expect(page.getByText(`${title} concluído. Parabéns!`)).toBeVisible();
+  });
+
+  await test.step('aviso da Biblioteca lembra do jogo manual', async () => {
+    await expect(
+      page.getByText(/jogo cadastrado à mão pode ter capa e dados oficiais/),
+    ).toBeVisible();
+  });
+
+  await test.step('vincular pelo resultado do IGDB', async () => {
+    await page.getByRole('article', { name: title }).getByRole('link').first().click();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(page.getByLabel('Buscar no catálogo e no IGDB')).toHaveValue(title);
+    const igdb = page.getByRole('list', { name: 'Do IGDB' });
+    await capture(page, testInfo, 'f141-vincular-igdb');
+    await igdb
+      .getByRole('button', { name: /^Vincular .* do IGDB$/ })
+      .first()
+      .click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Vincular', exact: true }).click();
+    await expect(
+      page.getByText('Jogo vinculado ao IGDB. Dá para desfazer aqui mesmo.'),
+    ).toBeVisible();
+  });
+
+  await test.step('capa aparece e a conclusão continua', async () => {
+    await page.goto('/biblioteca');
+    const card = page.getByRole('article', { name: title });
+    await expect(card.getByText('Concluído')).toBeVisible();
+    await expect(card.locator(`img[alt="Capa de ${title}"]`)).toHaveAttribute(
+      'src',
+      /^https:\/\/images\.igdb\.com\//,
+    );
+  });
 });

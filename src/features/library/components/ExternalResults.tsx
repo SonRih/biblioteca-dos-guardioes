@@ -37,10 +37,12 @@ function CandidateRow({
   candidate,
   onChoose,
   compact = false,
+  actionLabel,
 }: {
   candidate: ExternalCandidate;
   onChoose: (candidate: ExternalCandidate) => void;
   compact?: boolean;
+  actionLabel: string;
 }) {
   const year = releaseYear(candidate.firstRelease);
   const kind = KIND_LABELS[candidate.kind];
@@ -79,12 +81,12 @@ function CandidateRow({
         <Button
           variant="secondary"
           size="sm"
-          aria-label={`Adicionar ${candidateLabel(candidate)} do IGDB`}
+          aria-label={`${actionLabel} ${candidateLabel(candidate)} do IGDB`}
           onClick={() => {
             onChoose(candidate);
           }}
         >
-          Adicionar
+          {actionLabel}
         </Button>
       )}
     </div>
@@ -95,15 +97,18 @@ function CandidateRow({
 export function ExternalResults({
   results,
   onChoose,
+  actionLabel = 'Adicionar',
 }: {
   results: ExternalResult[];
   onChoose: (candidate: ExternalCandidate) => void;
+  /** "Adicionar" na biblioteca; "Vincular" ao ligar um jogo manual. */
+  actionLabel?: string;
 }) {
   return (
     <ul aria-label="Do IGDB" className="flex flex-col divide-y divide-border">
       {results.map((result) => (
         <li key={result.externalId}>
-          <CandidateRow candidate={result} onChoose={onChoose} />
+          <CandidateRow candidate={result} onChoose={onChoose} actionLabel={actionLabel} />
           {result.children.length > 0 && (
             <details className="mb-3 ml-[4.5rem] text-sm">
               <summary className="cursor-pointer text-muted hover:text-text">
@@ -115,7 +120,12 @@ export function ExternalResults({
               >
                 {result.children.map((child) => (
                   <li key={child.externalId}>
-                    <CandidateRow candidate={child} onChoose={onChoose} compact />
+                    <CandidateRow
+                      candidate={child}
+                      onChoose={onChoose}
+                      compact
+                      actionLabel={actionLabel}
+                    />
                   </li>
                 ))}
               </ul>

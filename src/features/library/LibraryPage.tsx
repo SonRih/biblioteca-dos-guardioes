@@ -29,6 +29,7 @@ import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
 import { usePricedGameIds } from '../purchases/use-purchases';
 import { useCollections } from '../collections/use-collections';
+import { ManualGamesNotice } from '../integrations/ManualGamesNotice';
 import { useImportOverview } from '../integrations/use-import-overview';
 
 const SORT_LABELS: Record<LibrarySort, string> = {
@@ -150,6 +151,8 @@ export function LibraryPage() {
       </div>
 
       <ImportVisibilityNotice />
+
+      <ManualGamesNotice />
 
       {importOverview.pending > 0 && (
         <p

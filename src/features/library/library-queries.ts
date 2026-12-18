@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { searchVariants } from '../../domain/catalog/search-variants';
 import { uuidv7 } from '../../shared/id';
 import { useToast } from '../../shared/ui/toast-context';
 import { useDependencies } from '../core/dependencies-context';
@@ -44,14 +45,25 @@ function useDebounced(value: string, delayMs: number): string {
 }
 
 /** Busca no catálogo e nos jogos manuais visíveis (a partir de 2 caracteres). */
-export function useGameSearch(query: string) {
+export function useGameSearch(query: string, options: { broad?: boolean } = {}) {
   const { library } = useDependencies();
+  const broad = options.broad ?? false;
   const term = useDebounced(query.trim(), 300);
   return {
     term,
     ...useQuery({
-      queryKey: libraryKeys.search(term),
-      queryFn: () => library.searchGames(term),
+      queryKey: [...libraryKeys.search(term), broad],
+      queryFn: async () => {
+        let found = await library.searchGames(term);
+        if (broad) {
+          // Busca ampla (14.1B): tenta variações simples quando nada foi achado.
+          for (const variant of searchVariants(term).slice(1)) {
+            if (found.length > 0) break;
+            found = await library.searchGames(variant);
+          }
+        }
+        return found;
+      },
       enabled: term.length >= 2,
       staleTime: 30_000,
     }),

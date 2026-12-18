@@ -22,11 +22,13 @@ function SearchResults({
   results,
   onChoose,
   allowOwned,
+  actionLabel,
 }: {
   label: string;
   results: GameSearchResult[];
   onChoose: (game: GameSearchResult) => void;
   allowOwned?: boolean;
+  actionLabel: string;
 }) {
   return (
     <ul aria-label={label} className="flex flex-col divide-y divide-border">
@@ -70,12 +72,12 @@ function SearchResults({
                 <Button
                   variant="secondary"
                   size="sm"
-                  aria-label={`Adicionar ${game.title}`}
+                  aria-label={`${actionLabel} ${game.title}`}
                   onClick={() => {
                     onChoose(game);
                   }}
                 >
-                  Adicionar
+                  {actionLabel}
                 </Button>
               )}
             </div>
@@ -83,12 +85,12 @@ function SearchResults({
             <Button
               variant="secondary"
               size="sm"
-              aria-label={`Adicionar ${game.title}`}
+              aria-label={`${actionLabel} ${game.title}`}
               onClick={() => {
                 onChoose(game);
               }}
             >
-              Adicionar
+              {actionLabel}
             </Button>
           )}
         </li>
@@ -176,6 +178,12 @@ export function GameSearchPanel({
   onChoose,
   onChooseExternal,
   allowOwned,
+  actionLabel = 'Adicionar',
+  broad = false,
+  excludeGameId,
+  hideManual = false,
+  label = 'Buscar jogo',
+  placeholder = 'Ex.: Hollow Knight',
 }: {
   query: string;
   onQuery: (value: string) => void;
@@ -183,12 +191,26 @@ export function GameSearchPanel({
   onChooseExternal: (candidate: ExternalCandidate) => void;
   /** Jogos que o usuário já tem continuam escolhíveis (wishlist, com aviso de repetido). */
   allowOwned?: boolean;
+  /** Texto do botão de cada resultado: "Adicionar" (padrão) ou "Vincular". */
+  actionLabel?: string;
+  /** Busca ampla (14.1B): sem acento/pontuação/™ e com variações do título. */
+  broad?: boolean;
+  /** O próprio jogo que está sendo vinculado não aparece como destino. */
+  excludeGameId?: string;
+  /** Outros jogos cadastrados à mão não são destino de vínculo. */
+  hideManual?: boolean;
+  label?: string;
+  placeholder?: string;
 }) {
-  const search = useGameSearch(query);
-  const external = useExternalSearch(search.term);
+  const search = useGameSearch(query, { broad });
+  const external = useExternalSearch(search.term, { broad });
   const groups = groupResults(
-    search.data ?? [],
-    external.data?.status === 'ok' ? external.data.results : [],
+    (search.data ?? []).filter(
+      (game) => game.id !== excludeGameId && !(hideManual && game.isManual),
+    ),
+    external.data?.status === 'ok'
+      ? external.data.results.filter((result) => result.catalogGameId !== excludeGameId)
+      : [],
   );
   const searching = search.term.length >= 2;
   const fetching = searching && (search.isFetching || external.isFetching);
@@ -201,13 +223,13 @@ export function GameSearchPanel({
   return (
     <>
       <label htmlFor="busca-jogo" className="text-sm font-medium">
-        Buscar jogo
+        {label}
       </label>
       <Input
         id="busca-jogo"
         type="search"
         autoComplete="off"
-        placeholder="Ex.: Hollow Knight"
+        placeholder={placeholder}
         value={query}
         onChange={(event) => {
           onQuery(event.target.value);
@@ -225,12 +247,18 @@ export function GameSearchPanel({
               results={groups.inLibrary}
               onChoose={onChoose}
               allowOwned={allowOwned}
+              actionLabel={actionLabel}
             />
           </ResultGroup>
         )}
         {groups.catalog.length > 0 && (
           <ResultGroup title="Catálogo">
-            <SearchResults label="Catálogo" results={groups.catalog} onChoose={onChoose} />
+            <SearchResults
+              label="Catálogo"
+              results={groups.catalog}
+              onChoose={onChoose}
+              actionLabel={actionLabel}
+            />
           </ResultGroup>
         )}
         {searching && (groups.igdb.length > 0 || externalNotice) && (
@@ -238,7 +266,11 @@ export function GameSearchPanel({
             <ExternalStatus search={external} />
             {groups.igdb.length > 0 && (
               <>
-                <ExternalResults results={groups.igdb} onChoose={onChooseExternal} />
+                <ExternalResults
+                  results={groups.igdb}
+                  onChoose={onChooseExternal}
+                  actionLabel={actionLabel}
+                />
                 <IgdbAttribution />
               </>
             )}

@@ -116,9 +116,28 @@ test('página do jogo: tempo, nota privada e vínculo com o catálogo', async ({
     await capture(page, testInfo, '21-pagina-do-jogo');
   });
 
+  await test.step('a Biblioteca avisa dos jogos cadastrados à mão', async () => {
+    await page.goto('/biblioteca');
+    await expect(
+      page.getByText(/jogo cadastrado à mão pode ter capa e dados oficiais/),
+    ).toBeVisible();
+    await capture(page, testInfo, 'f141-aviso-biblioteca');
+    await page
+      .getByRole('link', { name: `${title} (manual)` })
+      .first()
+      .click();
+  });
+
   await test.step('vincular ao catálogo e desfazer', async () => {
-    await page.getByLabel('Buscar no catálogo').fill(title);
-    await page.getByRole('button', { name: `Vincular a ${title}` }).click();
+    // O campo já abre com o título do jogo manual; troca pelo título oficial do catálogo.
+    await expect(page.getByLabel('Buscar no catálogo e no IGDB')).toHaveValue(`${title} (manual)`);
+    await page.getByLabel('Buscar no catálogo e no IGDB').fill(title);
+    await expect(page.getByRole('list', { name: 'Catálogo' })).toBeVisible();
+    await capture(page, testInfo, 'f141-vincular');
+    await page
+      .getByRole('list', { name: 'Catálogo' })
+      .getByRole('button', { name: `Vincular ${title}` })
+      .click();
     await page.getByRole('dialog').getByRole('button', { name: 'Vincular' }).click();
     await expect(page.getByText('Jogo vinculado ao catálogo.')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
