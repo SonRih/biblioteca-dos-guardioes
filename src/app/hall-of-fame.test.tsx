@@ -103,8 +103,24 @@ function setup(path: string, journeys = JOURNEYS) {
       completionsFixture({
         bucket,
         series: [
-          { start: '2012-01-01', total: 1, first: 1, replays: 0, coop: 0, duration_seconds: 0, with_duration: 0 },
-          { start: '2024-01-01', total: 2, first: 1, replays: 1, coop: 1, duration_seconds: 0, with_duration: 0 },
+          {
+            start: '2012-01-01',
+            total: 1,
+            first: 1,
+            replays: 0,
+            coop: 0,
+            duration_seconds: 0,
+            with_duration: 0,
+          },
+          {
+            start: '2024-01-01',
+            total: 2,
+            first: 1,
+            replays: 1,
+            coop: 1,
+            duration_seconds: 0,
+            with_duration: 0,
+          },
         ],
       }),
     ),

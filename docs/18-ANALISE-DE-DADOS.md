@@ -105,6 +105,9 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 26. **Por loja, o jogo conta nas duas.** O filtro e a tabela por loja usam `user_game_platforms`; um jogo em duas lojas aparece nas duas linhas, e a soma das lojas pode passar do total. O total usa cada jogo uma vez.
 27. **Perfil usa a mesma leitura da aba Tempo.** O bloco de estatísticas do perfil usa os totais por jogo (`stats_game_totals`), com ano e vida inteira, e respeita a visibilidade da seção.
 28. **Nota consolidada do jogo** (14.2B, ADR-072). Para qualquer visão que mostre "a nota de um jogo" (Biblioteca, Zerados, "Valeu a pena?", "nota média"): vale a nota que o dono deu ao jogo; sem ela, a **média das notas das conclusões** com nota (uma casa decimal). Cada jogo entra **uma vez** na média geral, nunca somando a nota do jogo com as das conclusões. Derivada e reconstruível: nada é gravado sozinho; o atalho "Usar como minha nota" grava a média arredondada a meio ponto por ação explícita.
+29. **O passado conta no mapa** (14.2C, ADR-073). Conclusão com data de **dia exato** conta como registro daquele dia **de qualquer origem**, inclusive importada; "incluir importados" continua valendo para os outros tipos de evento. Mês e ano ficam em "Fora do mapa" (contados). O dia lista os jogos zerados.
+30. **Jogos zerados e tempo para zerar por mês.** A métrica principal por mês e ano é **jogos zerados**; dias ativos é secundária. "Tempo para zerar dos jogos concluídos no mês" soma o tempo das conclusões **do mês** (data do fato, precisão do doc 18 regra 2); **não** é tempo jogado, **não** é distribuído por dia e **não** soma com sessões nem com o tempo das lojas.
+31. **Todo número tem a lista por trás.** Qualquer número de conclusões (total, primeiras vezes, replays, co-op, por modo, tipo, plataforma ou companheiro) abre a lista dos jogos que o compõem, com o mesmo período e filtros, cada jogo clicável (`stats_completion_games`).
 
 ## 5. Stream virtual de eventos
 
@@ -138,7 +141,7 @@ Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devol
 | `stats_game_totals` | período, filtros, `limit` ≤ 200 | `{games, total_seconds, items[{user_game_id, title, total_seconds, last_played_on, reason}]}`: leitura "Total por jogo" (regra 20) |
 | `stats_rankings` | `kind` (`top_games_by_time`, `top_genres_by_time`, `top_platforms_by_time`, `top_companions`, `most_replayed`), período, `limit` ≤ 50 | ranking |
 | `stats_backlog` | período | série do tamanho do backlog, idade, pausas por motivo, DROPPED |
-| `activity_heatmap` | ano, `include_imports` | dias com contagem de eventos e minutos |
+| `activity_heatmap` | ano, `include_imports` | dias com contagem de eventos, minutos e jogos zerados (conclusão de dia exato conta de qualquer origem, regra 29) |
 | `journey_milestones` | — | marcos derivados |
 | `year_recap` | ano | composição do resumo anual + comparação com o ano anterior |
 

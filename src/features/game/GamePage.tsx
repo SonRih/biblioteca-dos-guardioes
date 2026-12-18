@@ -84,7 +84,10 @@ function GameHeader({ item }: { item: LibraryItem }) {
               ? // "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)": três tempos, três
                 // significados, nunca somados (14.2C).
                 `Tempo real ${sessionsSeconds > 0 ? formatDuration(sessionsSeconds) : '0 h'} · Steam ${steamSeconds ? formatDuration(steamSeconds) : '—'} · Para zerar: ${forCompletion
-                  .map((entry) => `${formatDuration(entry.seconds)} (${String(entry.ordinal)}ª)`)
+                  .map(
+                    (entry) =>
+                      `${formatDuration(entry.seconds).replace(' min', '')} (${String(entry.ordinal)}ª)`,
+                  )
                   .join(' · ')}`
               : item.playtimeSeconds > 0
                 ? `${formatDuration(item.playtimeSeconds)} jogadas`
