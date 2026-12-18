@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 
+import { formatRatingOutOf } from '../../../domain/library/rating';
 import {
   deletionNeedsNewStatus,
   numberCompletions,
@@ -152,7 +153,7 @@ function CompletionCard({
           {completion.rating !== null && (
             <div>
               <dt className="text-muted">Nota</dt>
-              <dd>{completion.rating}/10</dd>
+              <dd>{formatRatingOutOf(completion.rating)}</dd>
             </div>
           )}
         </dl>

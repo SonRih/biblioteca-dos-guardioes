@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CompletionRowResult } from '../../domain/integrations/types';
+
 import {
   guessMapping,
   mapRows,
   parseCsv,
+  parseDuration,
+  parseKind,
   parseMode,
+  parsePartners,
+  summarizeCompletions,
+  ZERADOS_TEMPLATE_CSV,
   parsePartialDate,
   platformSlug,
   ZERADOS_MAX_ROWS,
@@ -86,7 +93,7 @@ describe('mapRows', () => {
       precision: 'MONTH',
       platform: 'playstation',
       mode: 'COOP_LOCAL',
-      rating: 9,
+      rating: 8.5,
     });
     expect(rows[2]).toMatchObject({ precision: 'YEAR', platform: 'pc' });
     expect(rows[3]).toMatchObject({ precision: 'UNKNOWN', date: null, platform: 'nintendo' });
@@ -107,5 +114,153 @@ describe('platformSlug e parseMode', () => {
     expect(parseMode('Co-op')).toBe('COOP_LOCAL');
     expect(parseMode('online')).toBe('COOP_ONLINE');
     expect(parseMode('')).toBe('SOLO');
+  });
+});
+
+describe('parseDuration (tempo para zerar)', () => {
+  it.each([
+    ['6h20', 22800],
+    ['6:20', 22800],
+    ['10h00m', 36000],
+    ['30h', 108000],
+    ['1h49', 6540],
+    ['0h20', 1200],
+    ['45min', 2700],
+    ['8,5', 30600],
+    ['8.5', 30600],
+    ['1:30:15', 5415],
+    ['', null],
+    ['0', null],
+  ])('%s', (input, seconds) => {
+    expect(parseDuration(input)).toBe(seconds);
+  });
+
+  it('rejeita o ilegível, minutos acima de 59 e mais de 1000 h', () => {
+    for (const bad of ['muito', '6h75', '6:99', '1001h', 'h20']) {
+      expect(parseDuration(bad)).toBeUndefined();
+    }
+  });
+});
+
+describe('parseKind e parsePartners', () => {
+  it('reconhece o tipo da conclusão', () => {
+    expect(parseKind('100%')).toBe('FULL');
+    expect(parseKind('Completo')).toBe('FULL');
+    expect(parseKind('História')).toBe('MAIN');
+    expect(parseKind('campanha')).toBe('MAIN');
+    expect(parseKind('Extras')).toBe('MAIN_PLUS_EXTRAS');
+    expect(parseKind('desafio')).toBe('CHALLENGE');
+    expect(parseKind('Speedrun')).toBe('OTHER');
+    expect(parseKind('')).toBe('MAIN');
+  });
+
+  it('separa parceiros por vírgula, "e", + e &, sem repetir', () => {
+    expect(parsePartners('Ana, Beto e Carla')).toEqual(['Ana', 'Beto', 'Carla']);
+    expect(parsePartners('Leo + Rafa & ana; ANA')).toEqual(['Leo', 'Rafa', 'ana']);
+    expect(parsePartners('')).toEqual([]);
+  });
+});
+
+describe('planilha completa (tempo, tipo, parceiros, meio ponto)', () => {
+  const table = parseCsv(ZERADOS_TEMPLATE_CSV);
+  const mapping = guessMapping(table.headers);
+
+  it('reconhece as colunas novas pelo cabeçalho', () => {
+    expect(mapping).toMatchObject({
+      title: 0,
+      date: 1,
+      platform: 2,
+      mode: 3,
+      rating: 4,
+      duration: 5,
+      kind: 6,
+      partners: 7,
+      note: 8,
+    });
+  });
+
+  it('mapeia nota com vírgula ou ponto em passos de 0,5', () => {
+    const { rows } = mapRows(table.rows, mapping, TODAY);
+    expect(rows.map((row) => row.rating)).toEqual([9, 8.5, 7.5]);
+    const dot = mapRows(
+      [
+        ['X', '7.3'],
+        ['Y', '10'],
+        ['Z', '1,5'],
+      ],
+      { title: 0, rating: 1 },
+      TODAY,
+    );
+    expect(dot.rows.map((row) => row.rating)).toEqual([7.5, 10, 1.5]);
+    expect(mapRows([['X', '0,5']], { title: 0, rating: 1 }, TODAY).problems).toHaveLength(1);
+  });
+
+  it('traz tempo, tipo e parceiros na linha', () => {
+    const { rows } = mapRows(table.rows, mapping, TODAY);
+    expect(rows[1]).toMatchObject({
+      durationSeconds: 22800,
+      kind: 'FULL',
+      partners: ['Ana', 'Beto'],
+    });
+    expect(rows[2]).toMatchObject({
+      durationSeconds: 108000,
+      kind: 'MAIN_PLUS_EXTRAS',
+      partners: [],
+    });
+  });
+
+  it('tempo ilegível vira problema da linha', () => {
+    const { rows, problems } = mapRows([['X', 'quase tudo']], { title: 0, duration: 1 }, TODAY);
+    expect(rows).toHaveLength(0);
+    expect(problems[0]?.reason).toMatch(/tempo/);
+  });
+});
+
+describe('resumo da importação', () => {
+  it('conta jogos novos, os que viraram Concluído, nota, tempo e parceiros', () => {
+    const base: Pick<
+      CompletionRowResult,
+      'gameId' | 'gameTitle' | 'gameStatus' | 'gameRatingWillSet' | 'statusPending' | 'fills'
+    > = {
+      gameId: null,
+      gameTitle: null,
+      gameStatus: null,
+      gameRatingWillSet: false,
+      statusPending: false,
+      fills: [],
+    };
+    const results: CompletionRowResult[] = [
+      {
+        ...base,
+        line: 2,
+        title: 'A',
+        status: 'IMPORTED',
+        inLibrary: false,
+        newGame: true,
+        markedCompleted: false,
+      },
+      {
+        ...base,
+        line: 3,
+        title: 'B',
+        status: 'UPDATED',
+        inLibrary: true,
+        newGame: false,
+        markedCompleted: true,
+      },
+    ];
+    const rows = new Map(
+      mapRows(
+        [
+          ['A', '9', '6h', 'Ana'],
+          ['B', '', '', ''],
+        ],
+        { title: 0, rating: 1, duration: 2, partners: 3 },
+        TODAY,
+      ).rows.map((row, index) => [index + 2, row]),
+    );
+    expect(summarizeCompletions(results, rows)).toBe(
+      '2 conclusões: 1 jogo novo, 1 que já estava na biblioteca agora está Concluído, 1 com nota, 1 com tempo, 1 com parceiros.',
+    );
   });
 });

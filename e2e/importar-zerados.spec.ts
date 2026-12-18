@@ -41,7 +41,7 @@ test('CSV de zerados: prévia linha a linha, importar, reimportar sem duplicar e
 
   await test.step('confirmar: jogos novos entram como Concluído', async () => {
     await page.getByRole('button', { name: /^Importar 7 conclusões$/ }).click();
-    await expect(page.getByText(/6 conclusões importadas, 1 já estavam registradas/)).toBeVisible();
+    await expect(page.getByText(/Pronto: 7 conclusões: 6 jogos novos, 6 com nota/)).toBeVisible();
     await page.goto('/zerados');
     await expect(page.getByText('Farol de Vidro').first()).toBeVisible();
     await expect(page.getByText('Código Safira').first()).toBeVisible();

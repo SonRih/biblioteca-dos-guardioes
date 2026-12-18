@@ -30,7 +30,7 @@ create temporary table pv as select public.import_completions($j$[
 ]$j$::jsonb, false) as r;
 grant select on pv to authenticated;
 
-select is((select r -> 0 ->> 'status' from pv), 'DUPLICATE', 'prévia: conclusão manual igual já registrada');
+select is((select r -> 0 ->> 'status' from pv), 'COMPLETABLE', 'prévia: conclusão manual igual já registrada (o jogo ainda não está Concluído)');
 select is((select r -> 1 ->> 'status' from pv), 'FOUND', 'prévia: Hades em outra data é nova conclusão');
 select is((select r -> 2 ->> 'status' from pv), 'SUGGESTED', 'prévia: Celeste está no catálogo, o dono confirma');
 select is((select r -> 3 ->> 'status' from pv), 'NOT_FOUND', 'prévia: jogo desconhecido');
@@ -53,7 +53,7 @@ create temporary table cm as select public.import_completions($j$[
 grant select on cm to authenticated;
 
 select is((select string_agg(e ->> 'status', ',' order by (e ->> 'line')::int) from cm, jsonb_array_elements(r) e),
-  'DUPLICATE,IMPORTED,IMPORTED,IMPORTED', 'confirmação: repetida pulada, demais importadas');
+  'UPDATED,IMPORTED,IMPORTED,IMPORTED', 'confirmação: repetida só completa dados, demais importadas');
 select is((select count(*)::int from public.game_completions where origin = 'IMPORT'), 3, 'três conclusões com origin IMPORT');
 select is((select count(*)::int from public.user_games where origin = 'IMPORT' and status = 'COMPLETED'), 2, 'jogos novos entram como Concluído declarado na tela');
 select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000d001'), 'PLAYING', 'jogo já existente não muda de status');

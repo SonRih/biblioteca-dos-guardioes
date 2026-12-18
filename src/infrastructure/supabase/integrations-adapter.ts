@@ -117,10 +117,25 @@ const resultsSchema = z.array(
   z.object({
     line: z.number(),
     title: z.string(),
-    status: z.enum(['FOUND', 'SUGGESTED', 'NOT_FOUND', 'DUPLICATE', 'IMPORTED', 'SKIPPED']),
+    status: z.enum([
+      'FOUND',
+      'SUGGESTED',
+      'NOT_FOUND',
+      'DUPLICATE',
+      'COMPLETABLE',
+      'IMPORTED',
+      'UPDATED',
+      'SKIPPED',
+    ]),
     game_id: z.string().nullable(),
     game_title: z.string().nullable(),
     in_library: z.boolean(),
+    game_status: z.string().nullable(),
+    game_rating_will_set: z.boolean(),
+    status_pending: z.boolean(),
+    fills: z.array(z.enum(['duration', 'rating', 'kind', 'platform', 'note', 'partners'])),
+    new_game: z.boolean(),
+    marked_completed: z.boolean(),
   }),
 );
 
@@ -131,6 +146,12 @@ const toResult = (row: z.infer<typeof resultsSchema>[number]): CompletionRowResu
   gameId: row.game_id,
   gameTitle: row.game_title,
   inLibrary: row.in_library,
+  gameStatus: row.game_status,
+  gameRatingWillSet: row.game_rating_will_set,
+  statusPending: row.status_pending,
+  fills: row.fills,
+  newGame: row.new_game,
+  markedCompleted: row.marked_completed,
 });
 
 const toRpcRows = (rows: CompletionImportRow[]) =>
@@ -143,6 +164,10 @@ const toRpcRows = (rows: CompletionImportRow[]) =>
     mode: row.mode,
     rating: row.rating,
     note: row.note,
+    duration_seconds: row.durationSeconds ?? null,
+    kind: row.kind ?? 'MAIN',
+    partners: row.partners ?? [],
+    mark_completed: row.markCompleted ?? false,
     game_id: row.gameId ?? null,
     create: row.create ?? false,
   }));

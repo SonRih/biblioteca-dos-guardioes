@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 
+import { formatRatingOutOf, RATING_OPTIONS } from '../../../domain/library/rating';
 import { effectiveVisibility, type Settings, type Visibility } from '../../../domain/account/types';
 import {
   partialDateFromParts,
@@ -487,9 +488,9 @@ export function CompletionDialog({
                 }}
               >
                 <option value="">Sem nota</option>
-                {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
+                {RATING_OPTIONS.map((value) => (
                   <option key={value} value={value}>
-                    {value}/10
+                    {formatRatingOutOf(value)}
                   </option>
                 ))}
               </Select>

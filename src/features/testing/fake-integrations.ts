@@ -94,6 +94,8 @@ export interface FakeIntegrationsOptions {
   steamOutcome?: SteamOutcome;
   /** Status da prévia por título (padrão: NOT_FOUND). */
   completionStatus?: Record<string, CompletionRowResult['status']>;
+  /** Campos extras do resultado da prévia/confirmação, por título (jogo na biblioteca, fills…). */
+  completionExtras?: Record<string, Partial<CompletionRowResult>>;
   /**
    * Busca no IGDB por título: 'exact' = vínculo exato; objeto = sugestão; ausente = sem par.
    * Também responde ao `igdbSuggest`.
@@ -244,19 +246,42 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
           gameId: null,
           gameTitle: null,
           inLibrary: false,
+          gameStatus: null,
+          gameRatingWillSet: false,
+          statusPending: false,
+          fills: [],
+          newGame: false,
+          markedCompleted: false,
+          ...options.completionExtras?.[row.title],
         })),
       ),
     ),
     commitCompletions: spy<IntegrationsPort['commitCompletions']>((rows) =>
       Promise.resolve(
-        rows.map((row) => ({
-          line: row.line,
-          title: row.title,
-          status: options.completionStatus?.[row.title] === 'DUPLICATE' ? 'DUPLICATE' : 'IMPORTED',
-          gameId: null,
-          gameTitle: null,
-          inLibrary: false,
-        })),
+        rows.map((row): CompletionRowResult => {
+          const preset = options.completionStatus?.[row.title];
+          const extras = options.completionExtras?.[row.title];
+          const inLibrary = extras?.inLibrary ?? false;
+          return {
+            line: row.line,
+            title: row.title,
+            status:
+              preset === 'DUPLICATE'
+                ? 'DUPLICATE'
+                : preset === 'COMPLETABLE'
+                  ? 'UPDATED'
+                  : 'IMPORTED',
+            gameId: null,
+            gameTitle: null,
+            inLibrary,
+            gameStatus: extras?.gameStatus ?? null,
+            gameRatingWillSet: false,
+            statusPending: extras?.statusPending ?? false,
+            fills: [],
+            newGame: !inLibrary && preset !== 'DUPLICATE',
+            markedCompleted: inLibrary && (row.markCompleted ?? false),
+          };
+        }),
       ),
     ),
     igdbSearchBatch: spy<IntegrationsPort['igdbSearchBatch']>(() => {

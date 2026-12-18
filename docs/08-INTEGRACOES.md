@@ -88,6 +88,13 @@ Em **Importar e conectar → Planilha de zerados**: escolha o CSV (vírgula, pon
 - Conclusões entram com `origin = IMPORT`, tipo principal, visíveis só como o jogo (privado, para jogos novos); **sem XP, sem feed, sem medalhas**. Jogo que você já tinha mantém o status.
 - Reimportar a mesma planilha não duplica. Limites: 2 MB e 5 000 linhas; lotes de 200 (servidor: 500). **Desfazer a última importação** leva os jogos e conclusões criados, se você não mexeu neles.
 
+### Planilha de zerados completa (Fase 14.1A, ADR-070)
+
+- **Colunas novas** (reconhecidas pelo cabeçalho): **Tempo para zerar** (`6h20`, `6:20`, `10h00m`, `30h`, `8,5`), **Tipo** (`100%` → completo, história, extras, desafio) e **Com quem** (nomes por vírgula, "e" ou `+`; viram participantes por nome). **Nota** aceita `7,5`. Há uma planilha de exemplo para baixar na tela.
+- **A prévia diz o que vai acontecer:** jogo que já está na biblioteca e não está Concluído ganha **"Marcar como Concluído"** (marcado por padrão; aviso se estiver Abandonado ou Em pausa); a nota vai para "Sua avaliação" só se estiver vazia.
+- **Reimportar completa:** conclusão já registrada vira "Já registrada — completar dados" e só recebe o que está **vazio**; nunca sobrescreve o que você editou; repetir não muda mais nada.
+- **Não encontrados:** a prévia já procura no IGDB; cada linha tem "Buscar no IGDB" e "Criar como jogo manual" fica por último.
+
 ### Procurar no IGDB os jogos sem par (Fase 12.1, ADR-065)
 
 Na revisão, o botão **"Procurar no IGDB os N jogos sem par"** (com progresso "120 de 290…" e "Pausar") traz do IGDB os jogos **da biblioteca do dono**, em lotes, a pedido dele. A regra "sem importar o IGDB em massa" (ADR-041) continua valendo para a busca; aqui é "sob demanda" em lote, só para o que o dono pediu.

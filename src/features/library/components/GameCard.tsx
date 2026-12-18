@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatRatingOutOf } from '../../../domain/library/rating';
 import { Link } from 'react-router';
 
 import type { LibraryItem } from '../../../domain/library/library';
@@ -200,7 +201,7 @@ export function GameRow({
         {formatDuration(item.playtimeSeconds)}
       </p>
       <p className="hidden w-12 text-right text-sm text-muted sm:block">
-        {item.rating ? `${String(item.rating)}/10` : '—'}
+        {item.rating ? formatRatingOutOf(item.rating) : '—'}
       </p>
       <ListsButton item={item} />
       <ActionsButton item={item} />
