@@ -30,6 +30,8 @@ function item(overrides: Partial<LibraryItem>): LibraryItem {
     featuredSlot: null,
     favorite: false,
     rating: null,
+    completionRatingAvg: null,
+    completionRatingCount: 0,
     progressPercent: null,
     visibility: 'PRIVATE',
     platformIds: [],

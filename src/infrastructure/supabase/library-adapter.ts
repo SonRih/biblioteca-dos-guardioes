@@ -162,6 +162,8 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
         featuredSlot: row.featured_slot,
         favorite: row.favorite,
         rating: row.rating,
+        completionRatingAvg: row.completion_rating_avg,
+        completionRatingCount: row.completion_rating_count,
         progressPercent: row.progress_percent,
         visibility: row.visibility,
         platformIds: row.platform_ids,

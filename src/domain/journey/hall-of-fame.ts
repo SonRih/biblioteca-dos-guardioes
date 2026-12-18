@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { matchesPlatformFilter } from '../library/platforms';
+import { averageRating, consolidatedRating } from '../library/rating';
 import type { PartialDate } from '../library/types';
 import { numberCompletions } from './completions';
 import { comparePartialDates, NO_DATE, partialYear } from './dates';
@@ -61,6 +62,8 @@ export interface HallCard {
   platformIds: string[];
   years: number[];
   rating: number | null;
+  /** A nota é a média das conclusões (o jogo não tem nota própria; 14.2B). */
+  ratingFromCompletions: boolean;
   highlight: HallHighlight | null;
 }
 
@@ -71,6 +74,13 @@ export function buildHallCard(game: HallGame): HallCard | null {
   const numbered = numberCompletions(game.completions);
   const dated = numbered.filter((item) => item.completedOn.date !== null);
   const latest = numbered[numbered.length - 1];
+  // Nota do jogo; sem ela, a média das notas das conclusões (14.2B).
+  const average = averageRating(numbered.map((item) => item.rating));
+  const consolidated = consolidatedRating(
+    game.rating,
+    average?.average ?? null,
+    average?.count ?? 0,
+  );
   return {
     userGameId: game.userGameId,
     title: game.title,
@@ -91,7 +101,8 @@ export function buildHallCard(game: HallGame): HallCard | null {
     years: [...new Set(dated.flatMap((item) => partialYear(item.completedOn) ?? []))].sort(
       (a, b) => b - a,
     ),
-    rating: game.rating ?? latest?.rating ?? null,
+    rating: consolidated?.value ?? null,
+    ratingFromCompletions: consolidated?.source === 'COMPLETIONS',
     highlight: game.highlight,
   };
 }

@@ -176,6 +176,30 @@ describe('página do jogo: visão geral', () => {
     expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { review: 'Explosões. Muitas.' });
   });
 
+  it('sem nota do jogo, mostra a média das conclusões e só grava ao pedir', async () => {
+    const semNota = libraryItem({
+      ...JC3,
+      rating: null,
+      completionRatingAvg: 6.7,
+      completionRatingCount: 2,
+    });
+    const { user, game } = setup('/biblioteca/jogo/ug-jc3', [semNota]);
+    const note = await screen.findByLabelText('Nota derivada das conclusões');
+    expect(note).toHaveTextContent('6,7');
+    expect(note).toHaveTextContent('média de 2 conclusões');
+    expect(game.game.update).not.toHaveBeenCalled();
+    await user.click(within(note).getByRole('button', { name: /como minha nota/ }));
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 6.5 });
+  });
+
+  it('com nota do jogo, a média fica pequena e sem atalho', async () => {
+    setup('/biblioteca/jogo/ug-jc3', [
+      libraryItem({ ...JC3, completionRatingAvg: 6, completionRatingCount: 2 }),
+    ]);
+    expect(await screen.findByText(/Média das notas das conclusões/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /como minha nota/ })).toBeNull();
+  });
+
   it('plataformas: marcar adiciona, desmarcar manda para a lixeira', async () => {
     const { user, game } = setup();
     const group = await screen.findByRole('group', { name: 'Onde você tem' });

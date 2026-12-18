@@ -100,7 +100,8 @@ function Completions({
                 : null,
           },
           {
-            label: 'nota média',
+            label: 'nota média por jogo',
+            hint: 'nota do jogo ou, sem ela, a média das conclusões',
             value:
               data.avg_rating === null
                 ? '—'

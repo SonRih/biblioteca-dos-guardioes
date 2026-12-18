@@ -204,7 +204,8 @@ export function HallGamePage() {
               : `Em ${formatPartialDate(card.last)}`}
             {card.totalDurationSeconds !== null &&
               ` · ${formatDuration(card.totalDurationSeconds)} nas conclusões`}
-            {card.rating !== null && ` · nota ${formatRatingOutOf(card.rating)}`}
+            {card.rating !== null &&
+              ` · nota ${formatRatingOutOf(card.rating)}${card.ratingFromCompletions ? ' (média das conclusões)' : ''}`}
           </p>
           <Link
             to={`/biblioteca/jogo/${card.userGameId}?aba=conclusoes`}

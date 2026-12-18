@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatRatingOutOf } from '../../../domain/library/rating';
+import { consolidatedRating, formatRatingOutOf } from '../../../domain/library/rating';
 import { Link } from 'react-router';
 
 import type { LibraryItem } from '../../../domain/library/library';
@@ -174,6 +174,11 @@ export function GameRow({
   platformNames: string;
   selection?: Selection;
 }) {
+  const rating = consolidatedRating(
+    item.rating,
+    item.completionRatingAvg,
+    item.completionRatingCount,
+  );
   return (
     <li className="flex items-center gap-4 py-3">
       {selection && <SelectBox item={item} selection={selection} />}
@@ -200,8 +205,14 @@ export function GameRow({
       <p className="hidden w-20 text-right text-sm text-muted sm:block">
         {formatDuration(item.playtimeSeconds)}
       </p>
-      <p className="hidden w-12 text-right text-sm text-muted sm:block">
-        {item.rating ? formatRatingOutOf(item.rating) : '—'}
+      <p
+        className="hidden w-12 text-right text-sm text-muted sm:block"
+        title={rating?.source === 'COMPLETIONS' ? 'Média das notas das conclusões' : undefined}
+      >
+        {rating ? formatRatingOutOf(rating.value) : '—'}
+        {rating?.source === 'COMPLETIONS' && (
+          <span className="sr-only"> (média das conclusões)</span>
+        )}
       </p>
       <ListsButton item={item} />
       <ActionsButton item={item} />

@@ -4059,6 +4059,8 @@ export type Database = {
           added_on: string;
           banner_url: string;
           completion_count: number;
+          completion_rating_avg: number;
+          completion_rating_count: number;
           cover_url: string;
           created_at: string;
           favorite: boolean;
