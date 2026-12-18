@@ -123,7 +123,9 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
     await pageA.goto(`/biblioteca/jogo/${aGame}?aba=conclusoes`);
     await pageA.getByRole('button', { name: 'Registrar conclusão' }).click();
     const dialog = pageA.getByRole('dialog', { name: 'Registrar conclusão' });
-    await dialog.getByRole('checkbox', { name: new RegExp(b.username) }).check();
+    // O seletor de companheiros oferece os amigos do app ("no app"): marcar B é adicioná-lo.
+    await dialog.getByPlaceholder('Buscar ou criar companheiro').fill(nameB);
+    await dialog.getByRole('button', { name: `Adicionar ${nameB}`, exact: true }).first().click();
     await capture(pageA, testInfo, 'social-conclusao-amigo-marcado');
     await dialog.getByRole('button', { name: 'Registrar conclusão' }).click();
     await expect(pageA.getByRole('heading', { name: '1ª conclusão' })).toBeVisible();
