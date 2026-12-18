@@ -36,7 +36,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 
 select is(
-  public.stats_completions('year') -> 'series',
+  (select jsonb_agg(e - 'duration_seconds' - 'with_duration') from jsonb_array_elements(public.stats_completions('year') -> 'series') e),
   '[{"start": "2025-01-01", "total": 3, "first": 2, "replays": 1, "coop": 2}]'::jsonb,
   'estante: 2025 com 3 conclusões, 2 primeiras, 1 replay e 2 em co-op'
 );

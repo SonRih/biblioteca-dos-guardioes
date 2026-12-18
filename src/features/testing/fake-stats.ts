@@ -68,8 +68,24 @@ export function completionsFixture(overrides: Partial<CompletionStats> = {}): Co
   return {
     bucket: 'month',
     series: [
-      { start: '2026-03-01', total: 2, first: 1, replays: 1, coop: 1 },
-      { start: '2026-06-01', total: 1, first: 1, replays: 0, coop: 0 },
+      {
+        start: '2026-03-01',
+        total: 2,
+        first: 1,
+        replays: 1,
+        coop: 1,
+        duration_seconds: 22_800,
+        with_duration: 1,
+      },
+      {
+        start: '2026-06-01',
+        total: 1,
+        first: 1,
+        replays: 0,
+        coop: 0,
+        duration_seconds: 18_000,
+        with_duration: 1,
+      },
     ],
     total: 3,
     unique_games: 3,
@@ -107,8 +123,14 @@ export function heatmapFixture(overrides: Partial<Heatmap> = {}): Heatmap {
   return {
     year: 2026,
     days: [
-      { date: '2026-01-05', events: 1, minutes: 90, by_type: { SESSION: 1 } },
-      { date: '2026-01-06', events: 3, minutes: 120, by_type: { SESSION: 2, COMPLETION: 1 } },
+      { date: '2026-01-05', events: 1, minutes: 90, by_type: { SESSION: 1 }, completed: [] },
+      {
+        date: '2026-01-06',
+        events: 3,
+        minutes: 120,
+        by_type: { SESSION: 2, COMPLETION: 1 },
+        completed: [{ user_game_id: 'ug-aw', title: 'Alan Wake' }],
+      },
     ],
     active_days: 2,
     total_minutes: 210,
@@ -186,6 +208,30 @@ export function createFakeStats() {
           ? [{ platform_id: 'p-steam', name: 'Steam', count: 3 }]
           : [{ platform_id: 'p-steam', name: 'Steam', count: 3 }],
       ),
+    ),
+    completionGames: vi.fn<StatsPort['completionGames']>((_query, group, key) =>
+      Promise.resolve({
+        group,
+        key,
+        completions: 2,
+        games: 2,
+        items: [
+          {
+            user_game_id: 'ug-aw',
+            title: 'Alan Wake',
+            cover_url: null,
+            count: 1,
+            last_on: '2026-01-31',
+          },
+          {
+            user_game_id: 'ug-jc3',
+            title: 'Just Cause 3',
+            cover_url: null,
+            count: 1,
+            last_on: '2026-01-26',
+          },
+        ],
+      }),
     ),
     distribution: vi.fn<StatsPort['distribution']>((_query, dimension, measure) =>
       Promise.resolve(distributionFixture({ dimension, measure })),

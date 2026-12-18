@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -105,6 +105,26 @@ describe('Estatísticas (Fase 6B)', () => {
     expect(screen.getByText('20 h')).toBeVisible();
   });
 
+  it('todo número das conclusões abre a lista dos jogos, cada um clicável (14.2C)', async () => {
+    const user = userEvent.setup();
+    const { stats, router } = setup('/estatisticas?visao=conclusoes');
+    await user.click(await screen.findByRole('button', { name: /primeiras vezes: ver os jogos/ }));
+    expect(stats.completionGames).toHaveBeenLastCalledWith(expect.anything(), 'first', null);
+    const dialog = await screen.findByRole('dialog', { name: 'Primeiras vezes' });
+    await user.click(await within(dialog).findByRole('link', { name: 'Alan Wake' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/biblioteca/jogo/ug-aw');
+    });
+  });
+
+  it('o tempo para zerar sai por mês, à parte do tempo registrado (14.2C)', async () => {
+    setup('/estatisticas?visao=conclusoes');
+    const figure = await screen.findByRole('figure', {
+      name: 'Tempo para zerar dos jogos concluídos no mês',
+    });
+    expect(within(figure).getByText(/Não é tempo jogado naquele mês/)).toBeVisible();
+  });
+
   it('visão Backlog e pausas: motivo e há quanto tempo', async () => {
     setup('/estatisticas?visao=backlog');
     const section = await screen.findByRole('region', { name: 'Em pausa' });
@@ -132,6 +152,9 @@ describe('mapa de atividade e resumo do ano (Fase 6C)', () => {
       ),
     ).toBeVisible();
     expect(stats.heatmap).toHaveBeenLastCalledWith(2026, false, undefined);
+    // O número principal é "jogos zerados"; dias ativos fica como frequência (14.2C).
+    expect(screen.getByLabelText('Atividade no ano')).toHaveTextContent('jogos zerados no ano');
+    expect(within(figure).getByRole('columnheader', { name: 'Jogos zerados' })).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Minutos' }));
     expect(within(figure).getByText(/Cor = minutos jogados/)).toBeVisible();
     await user.click(screen.getByLabelText('Incluir importados', { selector: 'section input' }));

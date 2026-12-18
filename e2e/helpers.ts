@@ -308,3 +308,72 @@ export async function openImportSource(page: Page, name: RegExp): Promise<void> 
     await card.click();
   }
 }
+
+/**
+ * Conclusões "do passado" como a importação da planilha as grava (Fase 14.2C): Just Cause 3 em
+ * 26/01/2026 (6 h 20) e de novo em 10/02/2026 (5 h), Alan Wake em 31/01/2026 (co-op online).
+ */
+export async function seedPastCompletions(username: string): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const must = <T>(result: { data: T; error: unknown }, what: string): NonNullable<T> => {
+    if (result.error || result.data === null || result.data === undefined) {
+      throw new Error(`falha: ${what} (${JSON.stringify(result.error)})`);
+    }
+    return result.data;
+  };
+  const profile = must(
+    await admin.from('profiles').select('id').eq('username', username).single(),
+    'perfil',
+  );
+  const rows = [
+    [
+      'Just Cause 3',
+      [
+        ['2026-01-26', 22_800, 'SOLO'],
+        ['2026-02-10', 18_000, 'SOLO'],
+      ],
+    ],
+    ['Alan Wake', [['2026-01-31', 18_000, 'COOP_ONLINE']]],
+  ] as const;
+  for (const [title, completions] of rows) {
+    const game = must(
+      await admin.from('games').insert({ title, owner_user_id: profile.id }).select('id').single(),
+      'jogo',
+    );
+    const userGameId = uuidv7();
+    must(
+      await admin
+        .from('user_games')
+        .insert({
+          id: userGameId,
+          user_id: profile.id,
+          game_id: game.id,
+          status: 'BACKLOG',
+          visibility: 'PRIVATE',
+        })
+        .select('id')
+        .single(),
+      'biblioteca',
+    );
+    for (const [day, seconds, mode] of completions) {
+      must(
+        await admin
+          .from('game_completions')
+          .insert({
+            id: uuidv7(),
+            user_id: profile.id,
+            user_game_id: userGameId,
+            completed_on: day,
+            date_precision: 'DAY',
+            origin: 'IMPORT',
+            duration_seconds: seconds,
+            mode,
+          })
+          .select('id')
+          .single(),
+        'conclusão',
+      );
+    }
+  }
+}

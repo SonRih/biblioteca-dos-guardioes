@@ -435,7 +435,9 @@ describe('página do jogo: navegação', () => {
       ),
     );
     expect(
-      await screen.findByText(/Sem tempo de jogo declarado · 25 h nas conclusões · 2 conclusões/),
+      await screen.findByText(
+        /Tempo real 0 h · Steam 20 h · Para zerar: 14 h \(1ª\) · 11 h \(2ª\)/,
+      ),
     ).toBeVisible();
   });
 

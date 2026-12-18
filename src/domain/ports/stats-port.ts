@@ -2,6 +2,8 @@ import type { StatsQuery } from '../stats/filters';
 import type {
   BacklogStats,
   CompletionStats,
+  CompletionGameGroup,
+  CompletionGames,
   CompletionPlatformDetail,
   CompletionPlatforms,
   Dimension,
@@ -40,6 +42,13 @@ export interface StatsPort {
     detail: CompletionPlatformDetail,
     userId?: string,
   ): Promise<CompletionPlatforms>;
+  /** A lista de jogos por trás de um número das conclusões (14.2C). */
+  completionGames(
+    query: StatsQuery,
+    group: CompletionGameGroup,
+    key: string | null,
+    userId?: string,
+  ): Promise<CompletionGames>;
   distribution(
     query: StatsQuery,
     dimension: Dimension,

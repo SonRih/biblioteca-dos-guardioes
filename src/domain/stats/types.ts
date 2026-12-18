@@ -51,7 +51,16 @@ export type PlaytimeStats = z.infer<typeof playtimeSchema>;
 export const completionsSchema = z.object({
   bucket: z.enum(['month', 'year']),
   series: z.array(
-    z.object({ start: z.string(), total: count, first: count, replays: count, coop: count }),
+    z.object({
+      start: z.string(),
+      total: count,
+      first: count,
+      replays: count,
+      coop: count,
+      /** Soma do tempo para zerar das conclusões do mês (14.2C; nunca distribuído por dia). */
+      duration_seconds: seconds.default(0),
+      with_duration: count.default(0),
+    }),
   ),
   total: count,
   unique_games: count,
@@ -181,6 +190,8 @@ export const heatmapSchema = z.object({
       events: count,
       minutes: seconds.nullable(),
       by_type: z.record(z.string(), count),
+      /** Jogos zerados no dia, de qualquer origem (14.2C): "Zerou Alan Wake". */
+      completed: z.array(z.object({ user_game_id: z.string(), title: z.string() })).default([]),
     }),
   ),
   active_days: count,
@@ -189,6 +200,37 @@ export const heatmapSchema = z.object({
   excluded: z.object({ imports: count, partial: count }),
 });
 export type Heatmap = z.infer<typeof heatmapSchema>;
+
+/** A lista de jogos por trás de um número das conclusões (14.2C, doc 18 regra 31). */
+export const COMPLETION_GAME_GROUPS = [
+  'total',
+  'first',
+  'replays',
+  'coop',
+  'kind',
+  'mode',
+  'platform',
+  'platform_family',
+  'companion',
+] as const;
+export type CompletionGameGroup = (typeof COMPLETION_GAME_GROUPS)[number];
+
+export const completionGamesSchema = z.object({
+  group: z.enum(COMPLETION_GAME_GROUPS),
+  key: z.string().nullable(),
+  completions: count,
+  games: count,
+  items: z.array(
+    z.object({
+      user_game_id: z.string(),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+      count,
+      last_on: z.string().nullable(),
+    }),
+  ),
+});
+export type CompletionGames = z.infer<typeof completionGamesSchema>;
 
 const dated = z.object({ date: z.string().nullable(), precision: precision.optional() });
 
