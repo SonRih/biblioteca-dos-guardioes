@@ -11,6 +11,8 @@ export interface BarListItem {
   hint?: string;
   /** Destino do rótulo (ex.: a página do jogo). Sem ele, o rótulo é só texto. */
   to?: string;
+  /** Sem destino, abre algo (ex.: a lista dos jogos por trás do número). */
+  onSelect?: () => void;
   /** Capa ou ícone antes do rótulo. */
   leading?: ReactNode;
 }
@@ -38,6 +40,15 @@ export function BarList({ label, items, format }: BarListProps) {
                 <Link to={item.to} className="truncate hover:text-accent hover:underline">
                   {item.label}
                 </Link>
+              ) : item.onSelect ? (
+                <button
+                  type="button"
+                  onClick={item.onSelect}
+                  className="truncate text-left hover:text-accent hover:underline"
+                  aria-label={`${item.label}: ver os jogos`}
+                >
+                  {item.label}
+                </button>
               ) : (
                 <span className="truncate">{item.label}</span>
               )}

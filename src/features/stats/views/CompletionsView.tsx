@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 import { COMPLETION_KINDS, PLAY_MODES } from '../../../domain/journey/types';
 import type { StatsQuery } from '../../../domain/stats/filters';
-import type { CompletionStats } from '../../../domain/stats/types';
+import type { CompletionGameGroup, CompletionStats } from '../../../domain/stats/types';
 import { BarList } from '../../../shared/charts/BarList';
 import { ChartFigure } from '../../../shared/charts/ChartFigure';
 import { ColumnChart } from '../../../shared/charts/ColumnChart';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../../journey/labels';
+import { GamesListDialog, type GamesListTarget } from '../GamesListDialog';
 import { bucketLabels, formatCount, formatDelta, formatTime, plural } from '../format';
 import { QueryBlock, StatList, ViewSection } from '../parts';
 import {
@@ -48,7 +49,13 @@ function Breakdown({
   entries,
 }: {
   title: string;
-  entries: { key: string; label: string; value: number; to?: string }[];
+  entries: {
+    key: string;
+    label: string;
+    value: number;
+    to?: string;
+    onSelect?: () => void;
+  }[];
 }) {
   const items = entries.filter((entry) => entry.value > 0);
   return (
@@ -75,6 +82,13 @@ function Completions({
   query: StatsQuery;
 }) {
   const [byFamily, setByFamily] = useState(false);
+  const [target, setTarget] = useState<GamesListTarget | null>(null);
+  /** Cada número abre a lista dos jogos (14.2C). */
+  const open =
+    (title: string, group: CompletionGameGroup, key: string | null = null) =>
+    () => {
+      setTarget({ title, group, key });
+    };
   const platforms = useCompletionPlatforms(query, byFamily ? 'family' : 'specific');
   const coop = (data.by_mode.COOP_LOCAL ?? 0) + (data.by_mode.COOP_ONLINE ?? 0);
   return (
@@ -87,10 +101,23 @@ function Completions({
             value: formatCount(data.total),
             hint:
               previousTotal === null ? null : formatDelta(data.total, previousTotal, formatCount),
+            onOpen: open('Conclusões no período', 'total'),
           },
-          { label: 'jogos diferentes', value: formatCount(data.unique_games) },
-          { label: 'primeiras vezes', value: formatCount(data.first) },
-          { label: 'replays', value: formatCount(data.replays) },
+          {
+            label: 'jogos diferentes',
+            value: formatCount(data.unique_games),
+            onOpen: open('Jogos zerados no período', 'total'),
+          },
+          {
+            label: 'primeiras vezes',
+            value: formatCount(data.first),
+            onOpen: open('Primeiras vezes', 'first'),
+          },
+          {
+            label: 'replays',
+            value: formatCount(data.replays),
+            onOpen: open('Replays', 'replays'),
+          },
           {
             label: 'tempo médio para zerar',
             value: data.avg_duration_seconds === null ? '—' : formatTime(data.avg_duration_seconds),
@@ -143,6 +170,34 @@ function Completions({
           format={formatCount}
         />
       </ChartFigure>
+      <ChartFigure
+        title="Tempo para zerar dos jogos concluídos no mês"
+        description="Soma do tempo para zerar das conclusões de cada mês. Não é tempo jogado naquele mês nem entra no tempo registrado."
+        footnote="Só conclusões com tempo para zerar informado."
+        table={{
+          columns: ['Período', 'Tempo para zerar', 'Conclusões com tempo'],
+          rows: data.series.map((point) => [
+            bucketLabels(point.start, data.bucket).label,
+            formatTime(point.duration_seconds),
+            formatCount(point.with_duration),
+          ]),
+        }}
+        empty={
+          data.series.every((point) => point.duration_seconds === 0)
+            ? 'Nenhuma conclusão com tempo para zerar informado.'
+            : null
+        }
+      >
+        <ColumnChart
+          label="Tempo para zerar dos jogos concluídos no mês"
+          series={[{ name: 'Tempo para zerar', tone: 'secondary' }]}
+          data={data.series.map((point) => ({
+            ...bucketLabels(point.start, data.bucket),
+            values: [point.duration_seconds],
+          }))}
+          format={formatTime}
+        />
+      </ChartFigure>
       <div className="grid gap-4 lg:grid-cols-3">
         <Breakdown
           title="Solo × co-op"
@@ -150,6 +205,7 @@ function Completions({
             key: mode,
             label: PLAY_MODE_LABELS[mode],
             value: data.by_mode[mode] ?? 0,
+            onSelect: open(PLAY_MODE_LABELS[mode], 'mode', mode),
           }))}
         />
         <Breakdown
@@ -158,6 +214,7 @@ function Completions({
             key: kind,
             label: COMPLETION_KIND_LABELS[kind],
             value: data.by_kind[kind] ?? 0,
+            onSelect: open(COMPLETION_KIND_LABELS[kind], 'kind', kind),
           }))}
         />
         <div className="flex flex-col gap-2">
@@ -167,6 +224,11 @@ function Completions({
               key: item.platform_id ?? 'none',
               label: item.name ?? 'Sem plataforma',
               value: item.count,
+              onSelect: open(
+                item.name ?? 'Sem plataforma',
+                byFamily ? 'platform_family' : 'platform',
+                item.platform_id ?? '',
+              ),
             }))}
           />
           <label className="flex items-center gap-2 text-sm">
@@ -190,6 +252,13 @@ function Completions({
           // Cada companheiro abre a página dele, com os jogos zerados juntos.
           ...(item.companion_id ? { to: `/companheiros/${item.companion_id}` } : {}),
         }))}
+      />
+      <GamesListDialog
+        target={target}
+        query={query}
+        onClose={() => {
+          setTarget(null);
+        }}
       />
     </div>
   );

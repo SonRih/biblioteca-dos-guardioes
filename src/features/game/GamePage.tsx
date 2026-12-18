@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 
 import type { LibraryItem } from '../../domain/library/library';
 import { cn } from '../../shared/cn';
+import { completionTimes } from '../../domain/journey/completion-time';
 import { formatDuration } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
@@ -41,10 +42,13 @@ function GameHeader({ item }: { item: LibraryItem }) {
   const favorite = useToggleFavorite();
   // Duração de conclusão não é tempo de jogo (ADR-016, ADR-045): informada à parte, nunca somada.
   const journey = useJourney(item.userGameId);
-  const completionSeconds = (journey.data?.completions ?? []).reduce(
-    (sum, completion) => sum + (completion.durationSeconds ?? 0),
-    0,
-  );
+  const forCompletion = completionTimes(journey.data?.completions ?? []);
+  const detail = useGameDetail(item.userGameId);
+  const sessionsSeconds =
+    detail.data?.playtime.find((entry) => entry.source === 'SESSIONS')?.totalSeconds ?? 0;
+  const steamSeconds = detail.data?.playtime.find(
+    (entry) => entry.source === 'STEAM',
+  )?.totalSeconds;
   const year = item.firstRelease.date?.slice(0, 4);
   return (
     <header className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface">
@@ -76,10 +80,14 @@ function GameHeader({ item }: { item: LibraryItem }) {
           </p>
           <p className="text-lg">{statusText(item)}</p>
           <p className="text-sm text-muted">
-            {item.playtimeSeconds > 0
-              ? `${formatDuration(item.playtimeSeconds)} jogadas`
-              : completionSeconds > 0
-                ? `Sem tempo de jogo declarado · ${formatDuration(completionSeconds)} nas conclusões`
+            {forCompletion.length > 0
+              ? // "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)": três tempos, três
+                // significados, nunca somados (14.2C).
+                `Tempo real ${sessionsSeconds > 0 ? formatDuration(sessionsSeconds) : '0 h'} · Steam ${steamSeconds ? formatDuration(steamSeconds) : '—'} · Para zerar: ${forCompletion
+                  .map((entry) => `${formatDuration(entry.seconds)} (${String(entry.ordinal)}ª)`)
+                  .join(' · ')}`
+              : item.playtimeSeconds > 0
+                ? `${formatDuration(item.playtimeSeconds)} jogadas`
                 : 'Sem tempo registrado'}
             {item.completionCount > 0 &&
               ` · ${item.completionCount === 1 ? '1 conclusão' : `${String(item.completionCount)} conclusões`}`}

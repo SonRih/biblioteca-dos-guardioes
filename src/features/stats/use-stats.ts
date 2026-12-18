@@ -8,7 +8,12 @@ import {
   type StatsQuery,
 } from '../../domain/stats/filters';
 import { previousPeriod } from '../../domain/stats/period';
-import type { Dimension, Measure, RankingKind } from '../../domain/stats/types';
+import type {
+  CompletionGameGroup,
+  Dimension,
+  Measure,
+  RankingKind,
+} from '../../domain/stats/types';
 import { useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
 import { useUserClock } from '../journey/use-journey';
@@ -134,6 +139,21 @@ export function useBacklogStats(query: StatsQuery) {
   return useQuery({
     queryKey: statsKey(viewer, null, 'backlog', query),
     queryFn: () => stats.backlog(query),
+    staleTime: STALE,
+  });
+}
+
+export function useCompletionGames(
+  query: StatsQuery,
+  group: CompletionGameGroup,
+  key: string | null,
+  enabled = true,
+) {
+  const { stats } = useDependencies();
+  const viewer = useCurrentUserId();
+  return useQuery({
+    queryKey: statsKey(viewer, null, 'completion-games', { query, group, key }),
+    queryFn: enabled ? () => stats.completionGames(query, group, key) : skipToken,
     staleTime: STALE,
   });
 }

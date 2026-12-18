@@ -1,14 +1,15 @@
 import { useState } from 'react';
 
-import type { Heatmap } from '../../../domain/stats/types';
+import type { CompletionStats, Heatmap } from '../../../domain/stats/types';
 import { CalendarHeatmap } from '../../../shared/charts/CalendarHeatmap';
 import { ChartFigure } from '../../../shared/charts/ChartFigure';
 import { formatLocalDate } from '../../../shared/format';
+import type { StatsQuery } from '../../../domain/stats/filters';
 import { Select } from '../../../shared/ui/Select';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { formatCount, formatTime, plural } from '../format';
 import { QueryBlock, StatList, ViewSection } from '../parts';
-import { useHeatmap } from '../use-stats';
+import { useCompletionStats, useHeatmap } from '../use-stats';
 
 /** Tipos do stream (doc 18 §5) na linguagem da jornada. */
 const EVENT_LABELS: Record<string, [string, string]> = {
@@ -30,7 +31,11 @@ function describeDay(day: Heatmap['days'][number] | undefined, date: string) {
     return type === 'STATUS_CHANGE' ? one : plural(count, one, many);
   });
   const minutes = day.minutes ? ` · ${formatTime(day.minutes * 60)} jogados` : '';
-  return `${when}: ${parts.join(', ')}${minutes}`;
+  const finished =
+    day.completed.length > 0
+      ? ` · Zerou ${day.completed.map((game) => game.title).join(', ')}`
+      : '';
+  return `${when}: ${parts.join(', ')}${minutes}${finished}`;
 }
 
 /** Mapa de atividade do ano; `compact` é a versão do Início. */
@@ -38,10 +43,13 @@ export function ActivityMap({
   data,
   layer,
   compact = false,
+  monthly,
 }: {
   data: Heatmap;
   layer: 'events' | 'minutes';
   compact?: boolean;
+  /** Série mensal das conclusões do ano (14.2C): jogos zerados e tempo para zerar por mês. */
+  monthly?: CompletionStats['series'];
 }) {
   const byDate = new Map(data.days.map((day) => [day.date, day]));
   const months = Array.from({ length: 12 }, (_, month) => {
@@ -52,6 +60,8 @@ export function ActivityMap({
         new Date(`${prefix}-01T00:00:00Z`),
       ),
       active: days.length,
+      completed: monthly?.find((point) => point.start.startsWith(prefix))?.total ?? 0,
+      finishTime: monthly?.find((point) => point.start.startsWith(prefix))?.duration_seconds ?? 0,
       minutes: days.reduce((sum, day) => sum + (day.minutes ?? 0), 0),
     };
   });
@@ -76,12 +86,20 @@ export function ActivityMap({
       }
       footnote={excluded.length > 0 ? `Fora do mapa: ${excluded.join(' e ')}.` : null}
       table={{
-        columns: ['Mês', 'Dias ativos', 'Tempo'],
-        rows: months.map((month) => [
-          month.label,
-          formatCount(month.active),
-          formatTime(month.minutes * 60),
-        ]),
+        columns: monthly
+          ? ['Mês', 'Jogos zerados', 'Tempo para zerar', 'Dias ativos', 'Tempo registrado']
+          : ['Mês', 'Dias ativos', 'Tempo registrado'],
+        rows: months.map((month) =>
+          monthly
+            ? [
+                month.label,
+                formatCount(month.completed),
+                formatTime(month.finishTime),
+                formatCount(month.active),
+                formatTime(month.minutes * 60),
+              ]
+            : [month.label, formatCount(month.active), formatTime(month.minutes * 60)],
+        ),
       }}
       empty={data.active_days === 0 ? `Nenhum dia ativo em ${String(data.year)}.` : null}
     >
@@ -105,6 +123,15 @@ export function ActivityView({ year: initialYear, today }: { year: number; today
   const [layer, setLayer] = useState<'events' | 'minutes'>('events');
   const [imports, setImports] = useState(false);
   const heatmap = useHeatmap(year, imports);
+  const yearQuery: StatsQuery = {
+    period: { from: `${String(year)}-01-01`, to: `${String(year)}-12-31` },
+    platformId: null,
+    genreId: null,
+    status: null,
+    trackingMode: null,
+    includeImports: true,
+  };
+  const completions = useCompletionStats(yearQuery, 'month');
   return (
     <ViewSection title="Mapa de atividade">
       <div className="flex flex-wrap items-end gap-4">
@@ -149,16 +176,34 @@ export function ActivityView({ year: initialYear, today }: { year: number; today
             <StatList
               label="Atividade no ano"
               items={[
+                {
+                  label: 'jogos zerados no ano',
+                  value: formatCount(completions.data?.total ?? 0),
+                  hint: 'o número principal; dias ativos é só a frequência',
+                },
+                {
+                  label: 'tempo para zerar dos jogos concluídos',
+                  value: formatTime(
+                    (completions.data?.series ?? []).reduce(
+                      (sum, point) => sum + point.duration_seconds,
+                      0,
+                    ),
+                  ),
+                  hint: 'das conclusões do ano; não é tempo jogado por dia',
+                },
                 { label: 'dias ativos', value: formatCount(data.active_days) },
                 {
                   label: 'maior sequência',
                   value: plural(data.longest_streak, 'dia', 'dias'),
                   hint: 'só informação, sem prêmio nem punição',
                 },
-                { label: 'em sessões', value: formatTime(data.total_minutes * 60) },
+                {
+                  label: 'tempo registrado em sessões',
+                  value: formatTime(data.total_minutes * 60),
+                },
               ]}
             />
-            <ActivityMap data={data} layer={layer} />
+            <ActivityMap data={data} layer={layer} monthly={completions.data?.series} />
           </>
         )}
       </QueryBlock>

@@ -41,6 +41,8 @@ export interface StatItem {
   value: string;
   /** Linha extra: detalhe ou diferença para o período anterior. */
   hint?: string | null;
+  /** Abre a lista dos jogos por trás do número (14.2C, doc 18 regra 31). */
+  onOpen?: () => void;
 }
 
 /**
@@ -59,7 +61,20 @@ export function StatList({ items, label }: { items: StatItem[]; label: string })
             {item.label}
             {item.hint && <span className="block text-xs">{item.hint}</span>}
           </dt>
-          <dd className="font-display text-2xl tabular-nums text-text">{item.value}</dd>
+          <dd className="font-display text-2xl tabular-nums text-text">
+            {item.onOpen ? (
+              <button
+                type="button"
+                onClick={item.onOpen}
+                className="underline decoration-dotted underline-offset-4 hover:text-accent"
+                aria-label={`${item.value} ${item.label}: ver os jogos`}
+              >
+                {item.value}
+              </button>
+            ) : (
+              item.value
+            )}
+          </dd>
         </div>
       ))}
     </dl>
