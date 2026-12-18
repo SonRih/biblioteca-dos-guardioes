@@ -377,3 +377,135 @@ export async function seedPastCompletions(username: string): Promise<void> {
     }
   }
 }
+
+/**
+ * Uma importação grande como a planilha a deixa (Fase 14.2D): `count` jogos `IMPORT` Na fila, cada um com
+ * uma conclusão solo (data de dia, sem nota nem tempo) e o companheiro "Gih".
+ */
+export async function seedImportedBatch(username: string, count: number): Promise<void> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const must = <T>(result: { data: T; error: unknown }, what: string): NonNullable<T> => {
+    if (result.error || result.data === null || result.data === undefined) {
+      throw new Error(`falha: ${what} (${JSON.stringify(result.error)})`);
+    }
+    return result.data;
+  };
+  const profile = must(
+    await admin.from('profiles').select('id').eq('username', username).single(),
+    'perfil',
+  );
+  for (let index = 1; index <= count; index += 1) {
+    const title = `Importado ${String(index).padStart(2, '0')}`;
+    const game = must(
+      await admin.from('games').insert({ title, owner_user_id: profile.id }).select('id').single(),
+      'jogo',
+    );
+    const userGameId = uuidv7();
+    must(
+      await admin
+        .from('user_games')
+        .insert({
+          id: userGameId,
+          user_id: profile.id,
+          game_id: game.id,
+          status: 'BACKLOG',
+          visibility: 'PRIVATE',
+          origin: 'IMPORT',
+        })
+        .select('id')
+        .single(),
+      'biblioteca',
+    );
+    const completionId = uuidv7();
+    must(
+      await admin
+        .from('game_completions')
+        .insert({
+          id: completionId,
+          user_id: profile.id,
+          user_game_id: userGameId,
+          completed_on: '2026-01-15',
+          date_precision: 'DAY',
+          origin: 'IMPORT',
+          mode: 'SOLO',
+        })
+        .select('id')
+        .single(),
+      'conclusão',
+    );
+    must(
+      await admin
+        .from('completion_participants')
+        .insert({
+          id: uuidv7(),
+          user_id: profile.id,
+          completion_id: completionId,
+          kind: 'GUEST',
+          display_name: 'Gih',
+          origin: 'IMPORT',
+        })
+        .select('id')
+        .single(),
+      'companheiro',
+    );
+  }
+}
+
+/** Um jogo sem nota do dono com duas conclusões notas 7 e 5 (Fase 14.2B: média das conclusões). */
+export async function seedRatedCompletions(username: string, title: string): Promise<string> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const must = <T>(result: { data: T; error: unknown }, what: string): NonNullable<T> => {
+    if (result.error || result.data === null || result.data === undefined) {
+      throw new Error(`falha: ${what} (${JSON.stringify(result.error)})`);
+    }
+    return result.data;
+  };
+  const profile = must(
+    await admin.from('profiles').select('id').eq('username', username).single(),
+    'perfil',
+  );
+  const game = must(
+    await admin.from('games').insert({ title, owner_user_id: profile.id }).select('id').single(),
+    'jogo',
+  );
+  const userGameId = uuidv7();
+  must(
+    await admin
+      .from('user_games')
+      .insert({
+        id: userGameId,
+        user_id: profile.id,
+        game_id: game.id,
+        status: 'BACKLOG',
+        visibility: 'PRIVATE',
+        origin: 'IMPORT',
+      })
+      .select('id')
+      .single(),
+    'biblioteca',
+  );
+  for (const [day, rating] of [
+    ['2026-01-26', 7],
+    ['2026-02-10', 5],
+  ] as const) {
+    must(
+      await admin
+        .from('game_completions')
+        .insert({
+          id: uuidv7(),
+          user_id: profile.id,
+          user_game_id: userGameId,
+          completed_on: day,
+          date_precision: 'DAY',
+          origin: 'IMPORT',
+          rating,
+        })
+        .select('id')
+        .single(),
+      'conclusão',
+    );
+  }
+  return userGameId;
+}

@@ -30,6 +30,7 @@ import { createSupabaseProgressAdapter } from '../infrastructure/supabase/progre
 import { createSupabaseIntegrationsAdapter } from '../infrastructure/supabase/integrations-adapter';
 import { createSupabasePricesAdapter } from '../infrastructure/supabase/prices-adapter';
 import { createSupabaseCompanionsAdapter } from '../infrastructure/supabase/companions-adapter';
+import { createSupabaseReviewAdapter } from '../infrastructure/supabase/review-adapter';
 import { createSupabasePurchasesAdapter } from '../infrastructure/supabase/purchases-adapter';
 import { createSupabaseSocialAdapter } from '../infrastructure/supabase/social-adapter';
 import { createSupabaseStatsAdapter } from '../infrastructure/supabase/stats-adapter';
@@ -169,6 +170,7 @@ export function createDependencies(
     timer: createSupabaseTimerAdapter(client),
     purchases: lists.purchases,
     companions: createSupabaseCompanionsAdapter(client),
+    review: createSupabaseReviewAdapter(client),
     prices: createSupabasePricesAdapter(client),
     integrations: createSupabaseIntegrationsAdapter(client),
     social: createSupabaseSocialAdapter(client),

@@ -278,6 +278,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/revisar',
+                lazy: page(
+                  () => import('../features/review/ReviewPage'),
+                  (module) => module.ReviewPage,
+                ),
+              },
+              {
                 path: '/progresso',
                 lazy: page(
                   () => import('../features/progress/ProgressPage'),

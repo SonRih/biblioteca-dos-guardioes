@@ -4217,6 +4217,12 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      review_apply: { Args: { p_changes: Json; p_ids: string[] }; Returns: Json };
+      review_items: {
+        Args: { p_filter?: string; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      review_undo: { Args: { p_added_participants?: string[]; p_previous: Json }; Returns: number };
       save_companion: {
         Args: {
           p_color?: string;

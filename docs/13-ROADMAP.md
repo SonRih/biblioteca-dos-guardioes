@@ -258,6 +258,8 @@ Importação de zerados com tempo, tipo (100%), parceiros e notas com meio ponto
 
 Salão dos Heróis (companheiros de jornada do usuário, ligáveis a amigos do app), nota do jogo derivada da média das conclusões, conclusões importadas no mapa de atividade e nas visões por mês (zerados no mês e tempo para zerar, sem distribuir horas), números que abrem a lista de jogos e revisão em lote depois de importações grandes. Prompt: `docs/PROMPT-FASE-14.2.md`.
 
+**Concluída em 2026-12-18:** 14.2A Salão dos Heróis, seletor de companheiros e importação por companheiro ([#102](https://github.com/SonRih/biblioteca-dos-guardioes/pull/102), ADR-071); 14.2B nota consolidada ([#103](https://github.com/SonRih/biblioteca-dos-guardioes/pull/103), ADR-072); 14.2C o passado conta nas estatísticas — mapa, zerados e tempo para zerar por mês, lista por trás de cada número (ADR-073); 14.2D Revisar o que entrou, com edição em lote, filtros prontos, correções sugeridas e desfazer (ADR-074). Migrations `20261119090000` a `20261123090000`; sem Edge Function nem variável nova. Relatório: `docs/relatorios/FASE-14.2.md`.
+
 ## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.

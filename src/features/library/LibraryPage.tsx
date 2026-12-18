@@ -143,6 +143,9 @@ export function LibraryPage() {
           Biblioteca
         </h1>
         <div className="flex flex-wrap items-center gap-3">
+          <Link to="/revisar" className="text-sm text-muted hover:text-text">
+            Revisar importados
+          </Link>
           <Link to="/configuracoes/importar" className="text-sm text-muted hover:text-text">
             Importar jogos
           </Link>

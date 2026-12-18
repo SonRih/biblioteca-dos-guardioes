@@ -16,6 +16,7 @@ import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
 import type { PricesPort } from '../../domain/ports/prices-port';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
+import type { ReviewPort } from '../../domain/ports/review-port';
 import type { PurchasesPort } from '../../domain/ports/purchases-port';
 import type { FeedPort } from '../../domain/ports/feed-port';
 import type { SocialPort } from '../../domain/ports/social-port';
@@ -53,6 +54,7 @@ export interface AppDependencies {
   purchases: PurchasesPort;
   /** Companheiros de jornada, o Salão dos Heróis (Fase 14.2A, ADR-071). */
   companions: CompanionsPort;
+  review: ReviewPort;
   /** Preços de catálogo e valor da biblioteca (Fase 14, ADR-069). */
   prices: PricesPort;
   /** Importação e contas de integração (Fase 12, ADR-061). */

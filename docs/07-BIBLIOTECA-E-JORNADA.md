@@ -74,6 +74,13 @@ Total somado por fonte com detalhamento (doc 06 §5). Funciona só com total dec
 
 Apresenta primeira conclusão, última conclusão, quantidade de conclusões, histórico, participantes, duração, nota e tipo de conclusão.
 
+## Companheiros, nota consolidada e revisão (Fase 14.2)
+
+- **Salão dos Heróis** (`/companheiros`, ADR-071): quem joga com você, cadastrado uma vez e escolhido num seletor ao registrar a conclusão; cada companheiro tem a página dos jogos zerados juntos.
+- **Nota consolidada** (ADR-072): sem nota do dono, a página do jogo mostra a média das conclusões com o atalho "Usar como minha nota".
+- **Resumo de tempo** do cabeçalho do jogo: "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)" (ADR-073).
+- **Revisar o que entrou** (`/revisar`, ADR-074): tabela e edição em lote dos jogos importados, com filtros prontos e correções sugeridas só com confirmação.
+
 ## Coleções
 
 Listas pessoais com nomes livres ("No radar", "Dando uma pausa", "Me salve", "Meu 2026"). Um jogo pode estar em várias coleções. Coleções não são status.
