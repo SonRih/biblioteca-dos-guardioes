@@ -451,3 +451,61 @@ export async function seedImportedBatch(username: string, count: number): Promis
     );
   }
 }
+
+/** Um jogo sem nota do dono com duas conclusões notas 7 e 5 (Fase 14.2B: média das conclusões). */
+export async function seedRatedCompletions(username: string, title: string): Promise<string> {
+  const { url, serviceKey } = localSupabase();
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const must = <T>(result: { data: T; error: unknown }, what: string): NonNullable<T> => {
+    if (result.error || result.data === null || result.data === undefined) {
+      throw new Error(`falha: ${what} (${JSON.stringify(result.error)})`);
+    }
+    return result.data;
+  };
+  const profile = must(
+    await admin.from('profiles').select('id').eq('username', username).single(),
+    'perfil',
+  );
+  const game = must(
+    await admin.from('games').insert({ title, owner_user_id: profile.id }).select('id').single(),
+    'jogo',
+  );
+  const userGameId = uuidv7();
+  must(
+    await admin
+      .from('user_games')
+      .insert({
+        id: userGameId,
+        user_id: profile.id,
+        game_id: game.id,
+        status: 'BACKLOG',
+        visibility: 'PRIVATE',
+        origin: 'IMPORT',
+      })
+      .select('id')
+      .single(),
+    'biblioteca',
+  );
+  for (const [day, rating] of [
+    ['2026-01-26', 7],
+    ['2026-02-10', 5],
+  ] as const) {
+    must(
+      await admin
+        .from('game_completions')
+        .insert({
+          id: uuidv7(),
+          user_id: profile.id,
+          user_game_id: userGameId,
+          completed_on: day,
+          date_precision: 'DAY',
+          origin: 'IMPORT',
+          rating,
+        })
+        .select('id')
+        .single(),
+      'conclusão',
+    );
+  }
+  return userGameId;
+}
