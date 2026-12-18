@@ -71,7 +71,7 @@ select is(
   '2. no total do ano entram DAY, MONTH e YEAR'
 );
 select is(
-  public.stats_completions('month', null, '2024-01-01', '2024-12-31') -> 'series',
+  (select jsonb_agg(e - 'duration_seconds' - 'with_duration') from jsonb_array_elements(public.stats_completions('month', null, '2024-01-01', '2024-12-31') -> 'series') e),
   '[{"start": "2024-03-01", "first": 0, "total": 1, "replays": 1, "coop": 0},
     {"start": "2024-06-01", "first": 1, "total": 1, "replays": 0, "coop": 0}]'::jsonb,
   '2. na série mensal só DAY e MONTH'

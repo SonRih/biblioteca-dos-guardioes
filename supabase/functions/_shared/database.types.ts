@@ -4434,6 +4434,21 @@ export type Database = {
         };
         Returns: Json;
       };
+      stats_completion_games: {
+        Args: {
+          p_from?: string;
+          p_genre_id?: string;
+          p_group: string;
+          p_include_imports?: boolean;
+          p_key?: string;
+          p_platform_id?: string;
+          p_status?: Database['public']['Enums']['user_game_status'];
+          p_to?: string;
+          p_tracking_mode?: Database['public']['Enums']['tracking_mode'];
+          p_user_id?: string;
+        };
+        Returns: Json;
+      };
       stats_completions: {
         Args: {
           p_bucket: string;
