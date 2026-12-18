@@ -133,7 +133,8 @@ const resultsSchema = z.array(
     game_status: z.string().nullable(),
     game_rating_will_set: z.boolean(),
     status_pending: z.boolean(),
-    fills: z.array(z.enum(['duration', 'rating', 'kind', 'platform', 'note', 'partners'])),
+    fills: z.array(z.enum(['duration', 'rating', 'kind', 'mode', 'platform', 'note', 'partners'])),
+    new_partners: z.array(z.string()).default([]),
     new_game: z.boolean(),
     marked_completed: z.boolean(),
   }),
@@ -150,6 +151,7 @@ const toResult = (row: z.infer<typeof resultsSchema>[number]): CompletionRowResu
   gameRatingWillSet: row.game_rating_will_set,
   statusPending: row.status_pending,
   fills: row.fills,
+  newPartners: row.new_partners,
   newGame: row.new_game,
   markedCompleted: row.marked_completed,
 });

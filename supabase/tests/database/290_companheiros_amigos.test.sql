@@ -30,7 +30,8 @@ select public.save_completion('01920000-0000-7000-8000-00000009b002', '01920000-
   'DAY', '2026-06-01', p_friend_ids => array['bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb']::uuid[]);
 
 select is(
-  public.stats_completions('year') -> 'companions', '[{"name": "bia", "count": 1}]'::jsonb,
+  (select jsonb_agg(e - 'companion_id') from jsonb_array_elements(public.stats_completions('year') -> 'companions') e),
+  '[{"name": "bia", "count": 1}]'::jsonb,
   'antes do aceite só o nome solto conta (pendente não entra)'
 );
 

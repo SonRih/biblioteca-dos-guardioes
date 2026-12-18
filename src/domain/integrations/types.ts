@@ -226,7 +226,8 @@ export type CompletionRowStatus =
   | 'UPDATED'
   | 'SKIPPED';
 
-export type CompletionFill = 'duration' | 'rating' | 'kind' | 'platform' | 'note' | 'partners';
+export type CompletionFill =
+  'duration' | 'rating' | 'kind' | 'mode' | 'platform' | 'note' | 'partners';
 
 export interface CompletionRowResult {
   line: number;
@@ -243,6 +244,8 @@ export interface CompletionRowResult {
   statusPending: boolean;
   /** O que seria completado numa conclusão já registrada (só o que está vazio). */
   fills: CompletionFill[];
+  /** Nomes de "Com quem" que ainda não são companheiros: viram companheiros ao importar. */
+  newPartners: string[];
   newGame: boolean;
   markedCompleted: boolean;
 }

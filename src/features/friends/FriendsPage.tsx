@@ -221,6 +221,13 @@ export function FriendsPage() {
           Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é “Só
           eu” continua só seu.
         </p>
+        <p className="max-w-2xl text-sm text-muted">
+          Joga com alguém que não usa o app?{' '}
+          <Link to="/companheiros" className="text-accent hover:underline">
+            Cadastre no Salão dos Heróis
+          </Link>
+          .
+        </p>
       </header>
 
       <Section id="titulo-buscar" title="Encontrar pessoas">

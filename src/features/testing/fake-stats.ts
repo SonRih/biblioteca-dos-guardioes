@@ -82,7 +82,7 @@ export function completionsFixture(overrides: Partial<CompletionStats> = {}): Co
     with_duration: 2,
     avg_rating: 8.5,
     outside: { unknown: 1, partial: 0, not_in_series: 0 },
-    companions: [{ name: 'Bruno', count: 1 }],
+    companions: [{ name: 'Bruno', count: 1, companion_id: 'c-bruno' }],
     ...overrides,
   };
 }

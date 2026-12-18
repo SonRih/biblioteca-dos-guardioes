@@ -325,6 +325,22 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 
 Índices: `(user_id, completed_on)`, `(user_game_id, completed_on)`. Ordinal não armazenado (ADR-013).
 
+### `companions` [S]
+
+Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por RPC.
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `name` | text NOT NULL | 1–80, sem espaços nas pontas, sem controle |
+| `name_key` | text NOT NULL | **gerada**: minúsculas, sem acento, espaços colapsados |
+| `nickname` | text NULL | 1–40 |
+| `note` | text NULL | ≤ 280 |
+| `color` | text NULL | `#rrggbb` |
+| `icon` | text NULL | 1–8 caracteres |
+| `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
+
+`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`.
+
 ### `completion_participants` [S]
 
 | Coluna | Tipo | Regra |
@@ -335,6 +351,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `display_name` | text NULL | ≤ 80 |
 | `invite_status` | `participant_status` NULL | só para `USER` |
 | `responded_at` | timestamptz NULL | |
+| `companion_id` | uuid NULL | → `companions` **SET NULL**; preenchido por gatilho para todo `GUEST` (ADR-071); `display_name` guarda o texto da época |
 
 CHECK:
 - `USER` ⇒ `participant_user_id` NOT NULL e `invite_status` NOT NULL;

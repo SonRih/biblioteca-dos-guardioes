@@ -57,12 +57,15 @@ interface Decision {
   create: boolean;
   /** Marcar como Concluído um jogo que já está na biblioteca (declarado aqui). */
   mark: boolean;
+  /** Modo escolhido na prévia (companheiros); sem escolha vale o da planilha ou o sugerido. */
+  mode?: ZeradosRow['mode'];
 }
 
 const FILL_LABELS: Record<CompletionFill, string> = {
   duration: 'tempo',
   rating: 'nota',
   kind: 'tipo',
+  mode: 'modo (co-op)',
   platform: 'plataforma',
   note: 'observação',
   partners: 'parceiros',
@@ -154,6 +157,7 @@ export function ZeradosImport() {
       return [
         {
           ...row,
+          mode: decision?.mode ?? row.mode,
           gameId: decision?.link ? (picked[result.line]?.gameId ?? result.gameId) : null,
           create: decision?.create ?? false,
           markCompleted: willMark(result),
@@ -212,6 +216,15 @@ export function ZeradosImport() {
     return false;
   };
   const importCount = (preview ?? []).filter(willImport).length;
+  // Nomes de "Com quem" que ainda não são companheiros (de linhas que vão ser importadas).
+  const newCompanions = [
+    ...new Map(
+      (preview ?? [])
+        .filter(willImport)
+        .flatMap((item) => item.newPartners)
+        .map((name) => [name.toLowerCase(), name]),
+    ).values(),
+  ];
 
   const commit = async () => {
     if (!preview) return;
@@ -464,6 +477,12 @@ export function ZeradosImport() {
               {igdbMessage}
             </p>
           )}
+          {newCompanions.length > 0 && (
+            <p className="text-sm text-muted">
+              Vão virar companheiros no Salão dos Heróis: {newCompanions.join(', ')}. Quem você já
+              cadastrou é reconhecido pelo nome (sem diferenciar maiúsculas e acentos).
+            </p>
+          )}
           <ul aria-label="Prévia das conclusões" className="divide-y divide-border text-sm">
             {preview.map((item) => {
               const row = rowsByLine.get(item.line);
@@ -489,6 +508,31 @@ export function ZeradosImport() {
                         .join(' · ') || 'sem dados extras'}
                     </p>
                   )}
+                  {row && row.partners.length > 0 && (
+                    <label className="flex flex-wrap items-center gap-2">
+                      <span>Como jogou</span>
+                      <Select
+                        aria-label={`Como jogou ${item.title}`}
+                        className="h-8 w-auto py-0"
+                        value={decisions[item.line]?.mode ?? row.mode}
+                        onChange={(event) => {
+                          setDecision(item.line, {
+                            mode: event.target.value as ZeradosRow['mode'],
+                          });
+                        }}
+                      >
+                        <option value="SOLO">Solo</option>
+                        <option value="COOP_LOCAL">Co-op local</option>
+                        <option value="COOP_ONLINE">Co-op online</option>
+                      </Select>
+                      {row.modeSuggested && (decisions[item.line]?.mode ?? row.mode) !== 'SOLO' && (
+                        <span className="text-muted">
+                          Sugerido: tem companheiros, então provavelmente foi co-op. Troque se foi
+                          local ou solo.
+                        </span>
+                      )}
+                    </label>
+                  )}
                   {item.gameRatingWillSet && row?.rating != null && (
                     <p className="text-muted">
                       A nota {formatRating(row.rating)} também vai para &quot;Sua avaliação&quot; do
@@ -503,7 +547,14 @@ export function ZeradosImport() {
                   {item.status === 'COMPLETABLE' && item.fills.length > 0 && (
                     <p className="text-muted">
                       Vai completar só o que está vazio:{' '}
-                      {item.fills.map((fill) => FILL_LABELS[fill]).join(', ')}.
+                      {item.fills
+                        .filter(
+                          (fill) =>
+                            fill !== 'mode' || (decisions[item.line]?.mode ?? row?.mode) !== 'SOLO',
+                        )
+                        .map((fill) => FILL_LABELS[fill])
+                        .join(', ')}
+                      .
                     </p>
                   )}
                   {item.inLibrary && item.statusPending && (

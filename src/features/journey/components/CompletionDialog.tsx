@@ -20,7 +20,6 @@ import {
   PLAY_MODES,
   type Completion,
   type CompletionKind,
-  type ParticipantInviteStatus,
   type PlayMode,
 } from '../../../domain/journey/types';
 import type { PartialDate } from '../../../domain/library/types';
@@ -36,7 +35,14 @@ import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
 import { Select } from '../../../shared/ui/Select';
 import { Textarea } from '../../../shared/ui/Textarea';
 import { useAccount } from '../../account/account-queries';
+import {
+  companionKey,
+  findCompanionByName,
+  type Companion,
+} from '../../../domain/companions/types';
+import { useCompanions } from '../../companions/use-companions';
 import { useFriends } from '../../friends/use-social';
+import { CompanionPicker } from './CompanionPicker';
 import { useGameSources } from '../../integrations/integration-queries';
 import { usePlatforms } from '../../library/library-queries';
 import { PlatformOptions } from '../../library/components/PlatformOptions';
@@ -66,12 +72,6 @@ export interface CompletionPrefill {
   kind: CompletionKind;
   mode: PlayMode;
 }
-
-const INVITE_STATUS_LABELS: Record<ParticipantInviteStatus, string> = {
-  PENDING: 'aguardando',
-  ACCEPTED: 'confirmou',
-  DECLINED: 'recusou',
-};
 
 /** Maior total de loja do jogo, para sugerir como duração ("total da Steam"). */
 function storeTimeSuggestion(rows: GameSourceTime[]): { seconds: number; store: string } | null {
@@ -177,6 +177,7 @@ export function CompletionDialog({
   const sources = useGameSources(item.userGameId);
   const account = useAccount();
   const friends = useFriends();
+  const companions = useCompanions();
   const save = useSaveCompletion(item.userGameId);
   const [state, setState] = useState<FormState | null>(null);
   const [participant, setParticipant] = useState('');
@@ -198,14 +199,37 @@ export function CompletionDialog({
     setErrors({});
   };
 
+  // Companheiro ligado a um amigo do app segue o convite com aceite; os demais entram pelo nome.
+  const addCompanion = (companion: Companion) => {
+    if (companion.linkedUserId && friends.data?.some((f) => f.userId === companion.linkedUserId)) {
+      if (!current.friendIds.includes(companion.linkedUserId)) {
+        set({ friendIds: [...current.friendIds, companion.linkedUserId] });
+      }
+    } else if (current.participants.length >= PARTICIPANTS_MAX) {
+      setErrors({ participant: `No máximo ${String(PARTICIPANTS_MAX)} pessoas.` });
+      return;
+    } else if (
+      !current.participants.some((name) => companionKey(name) === companionKey(companion.name))
+    ) {
+      set({ participants: [...current.participants, companion.name] });
+    }
+    setParticipant('');
+  };
+
   const addParticipant = () => {
     const parsed = participantNameSchema.safeParse(participant);
     if (!parsed.success) {
       setErrors({ participant: parsed.error.issues[0]?.message });
       return;
     }
+    // Nome igual a um companheiro cadastrado (sem caixa e acento) usa o cadastro.
+    const known = findCompanionByName(companions.data ?? [], parsed.data);
+    if (known) {
+      addCompanion(known);
+      return;
+    }
     const exists = current.participants.some(
-      (name) => name.toLocaleLowerCase('pt-BR') === parsed.data.toLocaleLowerCase('pt-BR'),
+      (name) => companionKey(name) === companionKey(parsed.data),
     );
     if (exists) {
       setErrors({ participant: 'Esse nome já está na lista.' });
@@ -324,110 +348,34 @@ export function CompletionDialog({
           }}
         />
 
-        {(friends.data?.length ?? 0) > 0 && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium">Amigos que jogaram com você (opcional)</legend>
-            <p className="text-xs text-muted">
-              Cada amigo marcado recebe um convite. Só quem aceitar aparece para os outros, e o
-              aceite não copia nada para a biblioteca dele.
-            </p>
-            <ul className="flex flex-col gap-1">
-              {friends.data?.map((friend) => {
-                const marked = current.friendIds.includes(friend.userId);
-                const status = completion?.participants.find(
-                  (participant) => participant.userId === friend.userId,
-                )?.status;
-                return (
-                  <li key={friend.userId}>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={marked}
-                        onChange={(event) => {
-                          set({
-                            friendIds: event.target.checked
-                              ? [...current.friendIds, friend.userId]
-                              : current.friendIds.filter((other) => other !== friend.userId),
-                          });
-                        }}
-                      />
-                      <span>
-                        {friend.displayName} <span className="text-muted">@{friend.username}</span>
-                      </span>
-                      {marked && status && (
-                        <span className="text-xs text-muted">({INVITE_STATUS_LABELS[status]})</span>
-                      )}
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </fieldset>
-        )}
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-participante`} className="text-sm font-medium">
-            Com quem? (opcional)
-          </label>
-          <p id={`${id}-participante-dica`} className="text-xs text-muted">
-            Só o nome, do jeito que você chama. Fica visível só para você.
-          </p>
-          {current.participants.length > 0 && (
-            <ul aria-label="Participantes" className="flex flex-wrap gap-2">
-              {current.participants.map((name) => (
-                <li
-                  key={name}
-                  className="flex items-center gap-1 rounded-full border border-border-strong py-0.5 pl-3 pr-1 text-sm"
-                >
-                  {name}
-                  <button
-                    type="button"
-                    className="rounded-full px-1.5 text-muted hover:text-text"
-                    aria-label={`Remover ${name}`}
-                    onClick={() => {
-                      set({
-                        participants: current.participants.filter((other) => other !== name),
-                      });
-                    }}
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex gap-2">
-            <Input
-              id={`${id}-participante`}
-              maxLength={80}
-              value={participant}
-              aria-invalid={errors.participant ? true : undefined}
-              aria-describedby={
-                errors.participant
-                  ? `${id}-participante-dica ${id}-participante-erro`
-                  : `${id}-participante-dica`
-              }
-              onChange={(event) => {
-                setParticipant(event.target.value);
-                setErrors({});
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  addParticipant();
-                }
-              }}
-            />
-            <Button variant="secondary" onClick={addParticipant}>
-              Adicionar
-            </Button>
-          </div>
-          {errors.participant && (
-            <p id={`${id}-participante-erro`} className="text-sm text-danger">
-              {errors.participant}
-            </p>
-          )}
-        </div>
+        <CompanionPicker
+          id={id}
+          query={participant}
+          onQuery={(value) => {
+            setParticipant(value);
+            setErrors({});
+          }}
+          error={errors.participant}
+          companions={companions.data ?? []}
+          friends={friends.data ?? []}
+          participants={current.participants}
+          friendIds={current.friendIds}
+          statusOf={(userId) =>
+            completion?.participants.find((entry) => entry.userId === userId)?.status
+          }
+          onAddName={addParticipant}
+          onAddCompanion={addCompanion}
+          onAddFriend={(friend) => {
+            set({ friendIds: [...current.friendIds, friend.userId] });
+            setParticipant('');
+          }}
+          onRemoveName={(name) => {
+            set({ participants: current.participants.filter((other) => other !== name) });
+          }}
+          onRemoveFriend={(userId) => {
+            set({ friendIds: current.friendIds.filter((other) => other !== userId) });
+          }}
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="flex flex-col gap-1.5">

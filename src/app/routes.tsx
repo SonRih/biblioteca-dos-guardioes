@@ -53,6 +53,10 @@ const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
     () => import('../features/wishlist/WishlistPage'),
     (module) => module.WishlistPage,
   ),
+  '/companheiros': page(
+    () => import('../features/companions/CompanionsPage'),
+    (module) => module.CompanionsPage,
+  ),
   '/zerados': page(
     () => import('../features/hall/HallOfFamePage'),
     (module) => module.HallOfFamePage,
@@ -278,6 +282,13 @@ const routes: RouteObject[] = [
                 lazy: page(
                   () => import('../features/progress/ProgressPage'),
                   (module) => module.ProgressPage,
+                ),
+              },
+              {
+                path: '/companheiros/:companionId',
+                lazy: page(
+                  () => import('../features/companions/CompanionPage'),
+                  (module) => module.CompanionPage,
                 ),
               },
               {

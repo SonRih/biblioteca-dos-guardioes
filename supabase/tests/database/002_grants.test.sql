@@ -87,6 +87,8 @@ select set_eq(
     'active_sessions|authenticated|SELECT',
     -- compras (Fase 8.5C, ADR-053): só o dono, nunca anon
     'game_purchases|authenticated|SELECT',
+    -- companheiros (Fase 14.2A, ADR-071): só o dono lê; escrita só por RPC
+    'companions|authenticated|SELECT',
     -- integrações (Fase 12, ADR-061): só leitura do dono; credenciais sem acesso
     'integration_accounts|authenticated|SELECT', 'external_library_entries|authenticated|SELECT',
     'import_runs|authenticated|SELECT', 'import_suggestions|authenticated|SELECT',

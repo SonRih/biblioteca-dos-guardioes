@@ -1,0 +1,128 @@
+import { vi } from 'vitest';
+
+import {
+  CompanionFailure,
+  companionKey,
+  type Companion,
+  type CompanionCompletion,
+} from '../../domain/companions/types';
+import type { CompanionsPort } from '../../domain/ports/companions-port';
+
+export function companion(overrides: Partial<Companion> = {}): Companion {
+  return {
+    id: 'comp-1',
+    name: 'Gih',
+    nickname: null,
+    note: null,
+    color: null,
+    icon: null,
+    linkedUserId: null,
+    linkedUsername: null,
+    linkedDisplayName: null,
+    completionsCount: 0,
+    gamesCount: 0,
+    lastCompletedOn: null,
+    ...overrides,
+  };
+}
+
+export function companionCompletion(
+  overrides: Partial<CompanionCompletion> = {},
+): CompanionCompletion {
+  return {
+    completionId: 'cmp-1',
+    userGameId: 'ug-1',
+    gameId: 'game-1',
+    title: 'Brick by Brick',
+    coverUrl: null,
+    completedOn: '2026-01-26',
+    precision: 'DAY',
+    kind: 'MAIN',
+    mode: 'COOP_ONLINE',
+    rating: null,
+    ...overrides,
+  };
+}
+
+/** CompanionsPort em memória: mesma regra de nome único (sem caixa e acento) do servidor. */
+export function createFakeCompanions(
+  initial: Companion[] = [],
+  completions: Record<string, CompanionCompletion[]> = {},
+) {
+  let items = [...initial];
+  const companions = {
+    list: vi.fn<CompanionsPort['list']>(() => Promise.resolve([...items])),
+    completions: vi.fn<CompanionsPort['completions']>((id) =>
+      Promise.resolve(completions[id] ?? []),
+    ),
+    save: vi.fn<CompanionsPort['save']>((input) => {
+      const key = companionKey(input.name);
+      if (items.some((item) => item.id !== input.id && companionKey(item.name) === key)) {
+        return Promise.reject(new CompanionFailure('name_taken'));
+      }
+      const existing = items.find((item) => item.id === input.id);
+      if (existing) {
+        items = items.map((item) =>
+          item.id === input.id
+            ? {
+                ...item,
+                name: input.name.trim(),
+                nickname: input.nickname ?? null,
+                note: input.note ?? null,
+                color: input.color ?? null,
+                icon: input.icon ?? null,
+              }
+            : item,
+        );
+      } else {
+        items = [
+          ...items,
+          companion({
+            id: input.id,
+            name: input.name.trim(),
+            nickname: input.nickname ?? null,
+            note: input.note ?? null,
+            color: input.color ?? null,
+            icon: input.icon ?? null,
+          }),
+        ];
+      }
+      return Promise.resolve();
+    }),
+    merge: vi.fn<CompanionsPort['merge']>((fromId, intoId) => {
+      const from = items.find((item) => item.id === fromId);
+      if (from) {
+        items = items
+          .filter((item) => item.id !== fromId)
+          .map((item) =>
+            item.id === intoId
+              ? { ...item, completionsCount: item.completionsCount + from.completionsCount }
+              : item,
+          );
+      }
+      return Promise.resolve();
+    }),
+    link: vi.fn<CompanionsPort['link']>((id, friendUserId) => {
+      items = items.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              linkedUserId: friendUserId,
+              linkedUsername: friendUserId ? 'amigo' : null,
+              linkedDisplayName: friendUserId ? 'Amigo' : null,
+            }
+          : item,
+      );
+      return Promise.resolve();
+    }),
+    remove: vi.fn<CompanionsPort['remove']>((id) => {
+      const target = items.find((item) => item.id === id);
+      if (target && target.completionsCount > 0) {
+        return Promise.reject(new CompanionFailure('in_use'));
+      }
+      items = items.filter((item) => item.id !== id);
+      return Promise.resolve();
+    }),
+  } satisfies CompanionsPort;
+  return { companions };
+}

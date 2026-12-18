@@ -1,0 +1,20 @@
+import type { Companion, CompanionCompletion, CompanionInput } from '../companions/types';
+
+/**
+ * Companheiros de jornada (Fase 14.2A, ADR-071). Só online: o servidor guarda, junta e conta.
+ * Todo erro vira `CompanionFailure`.
+ */
+export interface CompanionsPort {
+  /** Salão dos Heróis: companheiros com quantas conclusões e quantos jogos. */
+  list(): Promise<Companion[]>;
+  /** Conclusões feitas com o companheiro, mais recentes primeiro. */
+  completions(companionId: string): Promise<CompanionCompletion[]>;
+  /** Cria ou edita (id v7 do cliente). */
+  save(input: CompanionInput): Promise<void>;
+  /** Junta `from` em `into`: as participações passam para `into` e `from` some. */
+  merge(fromId: string, intoId: string): Promise<void>;
+  /** Liga a um amigo do site; `null` desliga. */
+  link(companionId: string, friendUserId: string | null): Promise<void>;
+  /** Só quem não tem conclusões; os outros devem ser juntados. */
+  remove(companionId: string): Promise<void>;
+}

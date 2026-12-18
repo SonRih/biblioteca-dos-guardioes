@@ -112,7 +112,8 @@ select is(
   '3. e a de 2012 passa a ser a primeira'
 );
 select is(
-  public.stats_completions('year', null, '2024-01-01', '2024-12-31') -> 'companions',
+  (select jsonb_agg(e - 'companion_id') from jsonb_array_elements(
+    public.stats_completions('year', null, '2024-01-01', '2024-12-31') -> 'companions') e),
   '[{"name": "Bruno", "count": 1}]'::jsonb,
   '3. com quem concluiu (nomes só do dono)'
 );
