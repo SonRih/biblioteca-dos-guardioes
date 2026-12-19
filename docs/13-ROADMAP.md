@@ -236,6 +236,8 @@ Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
 - **Perfil — "Resumo da conta" geral (17/12):** o bloco do perfil deixa de ser "Estatísticas de 2026" e vira um resumo **de toda a vida**, consolidando todas as plataformas (Steam, Epic, GOG, consoles, manuais): jogos na biblioteca, zerados, horas totais (todas as fontes) e, se fizer sentido, os números por plataforma. Recortes por período, plataforma, gênero e status ficam nas Estatísticas. Se a Fase 14 entregar a versão "do ano", ajustar para esta.
 - **Estatísticas — ver os jogos por trás dos números (17/12):** todo número filtrável (ex.: status "Concluído" → "1 jogo") deve abrir a **lista dos jogos** que formam aquele número, cada um clicável para a página do jogo, sem precisar ir ao Panorama ou aos Zerados. Varrer as Estatísticas atrás de outros números "mudos".
 - **Página do jogo — completar informações:** o dono vai zerar um jogo do começo ao fim acompanhando o app e trazer o que faltar; manter este item aberto para esse retorno.
+- **IsThereAnyDeal (19/12):** o cadastro de apps novos está pausado até o 1º trimestre de 2027. O app funciona sem a chave (sem comparação entre lojas nem menor preço histórico). Quando reabrir: registrar o app com a conta do projeto e gravar `ITAD_API_KEY` por nome (nunca `--env-file`).
+- **Objetivos do ano (19/12, ideia do painel de um amigo do dono):** metas pessoais declaradas ("10 jogos 100% · 5/10"), com progresso calculado das conclusões, sem XP nem recompensa (ADR-028). Exige ADR e tabela própria.
 - **CI:** a Steam simulada às vezes falha com "porta em uso" (54398) no job de integração; usar porta livre ou esperar a anterior liberar.
 
 ## Fase 13.1 — Visibilidade da biblioteca importada
@@ -260,6 +262,10 @@ Salão dos Heróis (companheiros de jornada do usuário, ligáveis a amigos do a
 
 **Concluída em 2026-12-18:** 14.2A Salão dos Heróis, seletor de companheiros e importação por companheiro ([#102](https://github.com/SonRih/biblioteca-dos-guardioes/pull/102), ADR-071); 14.2B nota consolidada ([#103](https://github.com/SonRih/biblioteca-dos-guardioes/pull/103), ADR-072); 14.2C o passado conta nas estatísticas — mapa, zerados e tempo para zerar por mês, lista por trás de cada número (ADR-073); 14.2D Revisar o que entrou, com edição em lote, filtros prontos, correções sugeridas e desfazer (ADR-074). Migrations `20261119090000` a `20261123090000`; sem Edge Function nem variável nova. Relatório: `docs/relatorios/FASE-14.2.md`.
 
+## Fase 14.3 — Planilhas de verdade, busca precisa e biblioteca grande
+
+Importador de zerados pronto para planilhas reais (ano com 2 dígitos, caixas de seleção, `[feat. …]` como companheiros, tipo sem falsos 100%, console específico, ano de lançamento, replays agrupados, dificuldade da conclusão), busca que exige todas as palavras e IGDB sem duplicados, desempenho com 1.500 jogos, anos lado a lado e grade de consoles nas Estatísticas e textos legais finais com o e-mail do projeto. Prompt: `docs/PROMPT-FASE-14.3.md`.
+
 ## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
@@ -282,4 +288,4 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
 | Fonte de preços | Fase 14 |
 | Tecnologia mobile | Fase 15 |
-| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A), marcados como rascunho; viram texto simples de projeto pessoal (idade mínima 16 anos, responsável Richard Souza, e-mail de contato próprio que o dono vai criar); revisão jurídica só se abrir ao público | quando o dono criar o e-mail de contato |
+| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A); viram texto simples de projeto pessoal (idade mínima 16 anos, responsável Richard Souza, contato bibliotecadosguardioes@gmail.com); revisão jurídica só se abrir ao público | **Fase 14.3E** (e-mail criado em 18/12/2026) |
