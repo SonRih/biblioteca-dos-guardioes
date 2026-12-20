@@ -6,6 +6,10 @@ import type { LibraryPort } from '../../domain/ports/library-port';
 import { isNetworkFailure } from '../offline/network';
 import type { AppSupabaseClient } from './client';
 
+/** Biblioteca em páginas de 500 (14.3C); 40 páginas = 20 mil jogos, muito além do esperado. */
+const LIBRARY_PAGE = 500;
+const LIBRARY_MAX_PAGES = 40;
+
 export function toLibraryFailure(error: unknown): LibraryFailure {
   if (error instanceof LibraryFailure) {
     return error;
@@ -52,6 +56,16 @@ export async function run<R extends { error: unknown }>(
 }
 
 export function createSupabaseLibraryAdapter(client: AppSupabaseClient): LibraryPort {
+  const libraryPage = async (after?: { created_at: string; user_game_id: string }) =>
+    (
+      await run(() =>
+        client.rpc('my_library', {
+          p_limit: LIBRARY_PAGE,
+          ...(after && { p_after_created_at: after.created_at, p_after_id: after.user_game_id }),
+        }),
+      )
+    ).data;
+
   return {
     async searchGames(query) {
       const { data } = await run(() => client.rpc('search_games', { p_query: query, p_limit: 20 }));
@@ -145,8 +159,17 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
     },
 
     async listMyLibrary() {
-      const { data } = await run(() => client.rpc('my_library'));
-      return (data ?? []).map((row): LibraryItem => ({
+      // Páginas de até 500 (14.3C): o PostgREST corta respostas em 1.000 linhas, e nenhuma tela pede
+      // mais de 500 de uma vez. A próxima página começa depois da última (created_at, id).
+      const rows: NonNullable<Awaited<ReturnType<typeof libraryPage>>> = [];
+      let after: { created_at: string; user_game_id: string } | undefined;
+      for (let page = 0; page < LIBRARY_MAX_PAGES; page += 1) {
+        const data = (await libraryPage(after)) ?? [];
+        rows.push(...data);
+        after = data.length === LIBRARY_PAGE ? data[data.length - 1] : undefined;
+        if (!after) break;
+      }
+      return rows.map((row): LibraryItem => ({
         userGameId: row.user_game_id,
         gameId: row.game_id,
         title: row.title,

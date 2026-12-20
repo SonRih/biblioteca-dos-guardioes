@@ -15,6 +15,7 @@ import type { AppSupabaseClient } from './client';
 import type { TablesInsert } from './database.types';
 import { run, toLibraryFailure } from './library-adapter';
 import { isNetworkFailure } from '../offline/network';
+import { fetchPages } from './pages';
 
 const CAPTURE_BUCKET = 'captures';
 
@@ -66,33 +67,50 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
     async listHallOfFame() {
       // A RLS também deixa ler conclusões visíveis de outras pessoas: filtra o dono.
       const userId = await currentUserId();
-      const [completions, captures] = await Promise.all([
-        run(() =>
-          client
-            .from('game_completions')
-            .select(
-              'id, user_game_id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, created_at, user_game:user_games!inner(id, rating, deleted_at, game:games(title, cover_url))',
-            )
-            .eq('user_id', userId)
-            .is('deleted_at', null)
-            .is('user_game.deleted_at', null)
-            .limit(5000),
+      // Em páginas de 500 (14.3C): o PostgREST corta em 1.000 linhas por resposta.
+      const [completionRows, captureRows] = await Promise.all([
+        fetchPages(
+          async (from, to) =>
+            (
+              await run(() =>
+                client
+                  .from('game_completions')
+                  .select(
+                    'id, user_game_id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, created_at, user_game:user_games!inner(id, rating, deleted_at, game:games(title, cover_url))',
+                  )
+                  .eq('user_id', userId)
+                  .is('deleted_at', null)
+                  .is('user_game.deleted_at', null)
+                  .order('id')
+                  .range(from, to),
+              )
+            ).data,
+          5000,
         ),
-        run(() =>
-          client
-            .from('captures')
-            .select(
-              'id, user_game_id, completion_id, caption, storage_path, thumb_path, has_thumbnail, created_at',
-            )
-            .eq('user_id', userId)
-            .is('deleted_at', null)
-            .order('created_at', { ascending: false })
-            .limit(2000),
+        fetchPages(
+          async (from, to) =>
+            (
+              await run(() =>
+                client
+                  .from('captures')
+                  .select(
+                    'id, user_game_id, completion_id, caption, storage_path, thumb_path, has_thumbnail, created_at',
+                  )
+                  .eq('user_id', userId)
+                  .is('deleted_at', null)
+                  .order('created_at', { ascending: false })
+                  .order('id')
+                  .range(from, to),
+              )
+            ).data,
+          2000,
         ),
       ]);
+      const completions = { data: completionRows };
+      const captures = { data: captureRows };
 
       const games = new Map<string, HallGame>();
-      for (const row of completions.data ?? []) {
+      for (const row of completions.data) {
         const game = games.get(row.user_game_id) ?? {
           userGameId: row.user_game_id,
           title: row.user_game.game.title,
@@ -116,7 +134,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
 
       // Destaque: a captura mais recente ligada a uma conclusão; senão, a mais recente.
       const chosen = new Map<string, NonNullable<typeof captures.data>[number]>();
-      for (const row of captures.data ?? []) {
+      for (const row of captures.data) {
         const current = chosen.get(row.user_game_id);
         if (
           games.has(row.user_game_id) &&
@@ -188,16 +206,23 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
             .order('created_at', { ascending: false })
             .limit(500),
         ),
-        run(() =>
-          client
-            .from('user_game_achievements')
-            .select(
-              'id, custom_name, description, unlocked_on, date_precision, icon_url, created_at',
-            )
-            .eq('user_game_id', userGameId)
-            .is('deleted_at', null)
-            .limit(1000),
-        ),
+        fetchPages(
+          async (from, to) =>
+            (
+              await run(() =>
+                client
+                  .from('user_game_achievements')
+                  .select(
+                    'id, custom_name, description, unlocked_on, date_precision, icon_url, created_at',
+                  )
+                  .eq('user_game_id', userGameId)
+                  .is('deleted_at', null)
+                  .order('id')
+                  .range(from, to),
+              )
+            ).data,
+          1000,
+        ).then((data) => ({ data })),
       ]);
 
       // Arquivos privados: URLs assinadas de 1 h para miniaturas e originais.
@@ -284,7 +309,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
             : (signed.get(row.storage_path) ?? null),
           createdAt: row.created_at,
         })),
-        achievements: (achievements.data ?? []).map((row): Achievement => ({
+        achievements: achievements.data.map((row): Achievement => ({
           id: row.id,
           name: row.custom_name ?? '',
           description: row.description,

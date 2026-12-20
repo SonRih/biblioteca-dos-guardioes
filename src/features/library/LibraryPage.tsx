@@ -20,6 +20,7 @@ import { Input } from '../../shared/ui/Input';
 import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
+import { useWindow } from '../../shared/use-window';
 import { BatchVisibilityDialog } from './components/BatchVisibility';
 import { GameCard, GameRow, type Selection } from './components/GameCard';
 import { ImportVisibilityNotice } from './components/ImportVisibilityNotice';
@@ -112,6 +113,14 @@ export function LibraryPage() {
     () => filterAndSort(items, filters, members, priced, families),
     [items, filters, members, priced, families],
   );
+  // Janela (14.3C): 1.500 capas de uma vez travam a primeira tela; mostra 120 e cresce na rolagem.
+  const {
+    count: windowCount,
+    hasMore,
+    more: showMore,
+    watchEnd,
+  } = useWindow(visible.length, LIBRARY_WINDOW, params.toString());
+  const shown = visible.slice(0, windowCount);
   const platformNames = useMemo(
     () => new Map((platforms.data ?? []).map((platform) => [platform.id, platform.name])),
     [platforms.data],
@@ -444,7 +453,7 @@ export function LibraryPage() {
             />
           ) : filters.ver === 'grade' ? (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {visible.map((item) => (
+              {shown.map((item) => (
                 <li key={item.userGameId}>
                   <GameCard
                     item={item}
@@ -458,7 +467,7 @@ export function LibraryPage() {
             </ul>
           ) : (
             <ul className="divide-y divide-border rounded-xl border border-border px-4">
-              {visible.map((item) => (
+              {shown.map((item) => (
                 <GameRow
                   key={item.userGameId}
                   item={item}
@@ -471,11 +480,24 @@ export function LibraryPage() {
               ))}
             </ul>
           )}
+          {hasMore && (
+            <div ref={watchEnd} className="flex flex-col items-center gap-2 py-4">
+              <p className="text-sm text-muted">
+                Mostrando {String(windowCount)} de {String(visible.length)} jogos.
+              </p>
+              <Button variant="secondary" size="sm" onClick={showMore}>
+                Mostrar mais {String(Math.min(LIBRARY_WINDOW, visible.length - windowCount))}
+              </Button>
+            </div>
+          )}
         </>
       )}
     </section>
   );
 }
+
+/** Quantos jogos a Biblioteca desenha por vez (14.3C). */
+const LIBRARY_WINDOW = 120;
 
 function StatusChip({
   label,

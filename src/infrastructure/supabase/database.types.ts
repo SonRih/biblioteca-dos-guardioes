@@ -4058,7 +4058,7 @@ export type Database = {
         }[];
       };
       my_library: {
-        Args: Record<PropertyKey, never>;
+        Args: { p_after_created_at?: string; p_after_id?: string; p_limit?: number };
         Returns: {
           added_on: string;
           banner_url: string;
