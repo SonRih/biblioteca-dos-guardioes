@@ -292,4 +292,4 @@ PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será d
 | ~~Antecipar a busca no IGDB para antes da Fase 11~~ | **decidido:** Fase 4.5 (ADR-041) |
 | Fonte de preços | Fase 14 |
 | Tecnologia mobile | Fase 15 |
-| Política de privacidade e termos de uso (LGPD): **rascunhos** em `/privacidade` e `/termos` (Fase 3A); viram texto simples de projeto pessoal (idade mínima 16 anos, responsável Richard Souza, contato bibliotecadosguardioes@gmail.com); revisão jurídica só se abrir ao público | **Fase 14.3E** (e-mail criado em 18/12/2026) |
+| ~~Política de privacidade e termos de uso (LGPD)~~ | **decidido (Fase 14.3E, 19/12/2026):** textos simples de projeto pessoal em `/privacidade` e `/termos` (responsável Richard Souza, contato bibliotecadosguardioes@gmail.com, idade mínima 16 anos), sem aviso de rascunho; revisão jurídica só se abrir ao público. Publicar o app OAuth do Google é tarefa do dono |
