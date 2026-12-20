@@ -29,6 +29,6 @@ O amigo do dono tem 1.474 jogos na Steam. Medido no CI com 1.500 jogos, 300 conc
 
 ## Consequências
 
-- Migration `20261126090000_biblioteca_grande.sql` (`my_library` paginada, `stats_library_value` com no máximo 500 itens).
+- Migration `20261128090000_biblioteca_grande.sql` (`my_library` paginada, `stats_library_value` com no máximo 500 itens).
 - O tempo para abrir a Biblioteca cresce com o número de páginas (3 pedidos para 1.500 jogos), mas cada pedido é pequeno e a primeira tela desenha só 120 cartões.
 - `import_accept` das entradas sem par não cria jogos (é preciso ligar ou criar manual); a importação em massa de 1.474 jogos ligados fica para o teste real do dono.
