@@ -117,6 +117,19 @@ describe('Estatísticas (Fase 6B)', () => {
     });
   });
 
+  it('por dificuldade: cada dificuldade abre a lista dos jogos (14.3A)', async () => {
+    const user = userEvent.setup();
+    const { stats } = setup('/estatisticas?visao=conclusoes');
+    const figure = await screen.findByRole('figure', { name: 'Por dificuldade' });
+    await user.click(within(figure).getByRole('button', { name: 'Difícil: ver os jogos' }));
+    expect(stats.completionGames).toHaveBeenLastCalledWith(
+      expect.anything(),
+      'difficulty',
+      'dificil',
+    );
+    expect(await screen.findByRole('dialog', { name: 'Dificuldade: Difícil' })).toBeVisible();
+  });
+
   it('o tempo para zerar sai por mês, à parte do tempo registrado (14.2C)', async () => {
     setup('/estatisticas?visao=conclusoes');
     const figure = await screen.findByRole('figure', {

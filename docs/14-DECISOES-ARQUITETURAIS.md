@@ -78,5 +78,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [072](adr/ADR-072-nota-consolidada-do-jogo.md) | Nota consolidada do jogo: nota do dono, senão média das conclusões (derivada, nunca gravada) | APROVADA | Fase 14.2, Etapa 14.2B |
 | [073](adr/ADR-073-o-passado-conta-nas-estatisticas.md) | O passado conta: conclusões importadas no mapa, tempo para zerar por mês e lista por trás de cada número | APROVADA | Fase 14.2, Etapa 14.2C |
 | [074](adr/ADR-074-revisao-em-lote-do-que-entrou.md) | Revisar o que entrou: tabela e edição em lote com filtros prontos, correções sugeridas só com confirmação e desfazer | APROVADA | Fase 14.2, Etapa 14.2D |
+| [075](adr/ADR-075-planilhas-reais-e-dificuldade.md) | Planilhas reais na importação de zerados (datas dd/mm/aa, caixas, feat., console específico, replays) e dificuldade da conclusão | APROVADA | Fase 14.3, Etapa 14.3A |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

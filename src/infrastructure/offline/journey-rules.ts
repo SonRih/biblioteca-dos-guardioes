@@ -606,6 +606,10 @@ export function createJourneyOffline(
                 platformId: input.platformId,
                 durationSeconds: input.durationSeconds,
                 rating: input.rating,
+                difficulty:
+                  input.difficulty === undefined
+                    ? (previous?.difficulty ?? null)
+                    : input.difficulty,
                 notes: input.notes,
                 visibility: input.visibility ?? previous?.visibility ?? 'PRIVATE',
                 participants: input.participants.map((name, index) => ({

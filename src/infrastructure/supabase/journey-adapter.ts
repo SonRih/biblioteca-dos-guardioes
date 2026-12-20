@@ -162,7 +162,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
             .from('game_completions')
             .select(
               // Observações em tabela só do dono (ADR-055): o embed volta vazio para terceiros.
-              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, participant_user_id, invite_status, deleted_at, created_at, friend:profiles!participant_user_id(display_name))',
+              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, difficulty, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, participant_user_id, invite_status, deleted_at, created_at, friend:profiles!participant_user_id(display_name))',
             )
             .eq('user_game_id', userGameId)
             .is('deleted_at', null),
@@ -235,6 +235,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           platformId: row.platform_id,
           durationSeconds: row.duration_seconds,
           rating: row.rating,
+          difficulty: row.difficulty,
           notes: row.note?.body ?? null,
           visibility: row.visibility,
           // Nomes soltos (GUEST) e amigos marcados (USER), ativos, na ordem em que entraram.
@@ -473,6 +474,8 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           p_participants: input.participants,
           p_friend_ids: input.friendIds ?? undefined,
           p_mark_completed: input.markCompleted,
+          // Ausente = manter; nulo = apagar (a RPC lê vazio como apagar).
+          ...(input.difficulty === undefined ? {} : { p_difficulty: input.difficulty ?? '' }),
         }),
       );
     },

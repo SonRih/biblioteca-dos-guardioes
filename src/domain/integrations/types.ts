@@ -199,6 +199,12 @@ export interface CompletionImportRow {
   date: string | null;
   precision: 'DAY' | 'MONTH' | 'YEAR' | 'UNKNOWN';
   platform: string | null;
+  /** Plataforma escolhida na prévia (catálogo ou personalizada do dono, criada ali); vence o slug. */
+  platformId?: string | null;
+  /** Ano de lançamento: só ajuda a casar com o catálogo (14.3A). */
+  releaseYear?: number | null;
+  /** Dificuldade declarada (até 40 caracteres, 14.3A). */
+  difficulty?: string | null;
   mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
   rating: number | null;
   note: string | null;
@@ -227,7 +233,7 @@ export type CompletionRowStatus =
   | 'SKIPPED';
 
 export type CompletionFill =
-  'duration' | 'rating' | 'kind' | 'mode' | 'platform' | 'note' | 'partners';
+  'duration' | 'rating' | 'kind' | 'mode' | 'platform' | 'note' | 'partners' | 'difficulty';
 
 export interface CompletionRowResult {
   line: number;

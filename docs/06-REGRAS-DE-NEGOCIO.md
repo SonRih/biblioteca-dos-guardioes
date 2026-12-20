@@ -46,6 +46,8 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 6. O ordinal (1ª, 2ª…) é calculado por data, nunca armazenado.
 7. Integrações podem sugerir conclusão; só o aceite do usuário cria o registro.
 8. **Nota consolidada (ADR-072).** A nota do jogo é do dono; sem ela, mostra-se a média das notas das conclusões, derivada e nunca gravada sozinha. "Usar como minha nota" é ação explícita e grava a média arredondada a meio ponto.
+9. **Dificuldade (ADR-075).** Declarada pelo dono na conclusão (texto curto, até 40 caracteres; o app sugere Fácil, Normal, Difícil e Muito difícil). Segue a visibilidade da conclusão, como a nota. Importar só completa a dificuldade vazia; editar sem informar mantém; apagar é explícito.
+10. **Replays na planilha (ADR-075).** O mesmo jogo (título normalizado e ano de lançamento) em várias linhas é um jogo com várias conclusões; mesma data e precisão é a mesma conclusão.
 
 ## 3. Participantes (ADR-014)
 

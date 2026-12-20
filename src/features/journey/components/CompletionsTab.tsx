@@ -156,6 +156,12 @@ function CompletionCard({
               <dd>{formatRatingOutOf(completion.rating)}</dd>
             </div>
           )}
+          {completion.difficulty && (
+            <div>
+              <dt className="text-muted">Dificuldade</dt>
+              <dd>{completion.difficulty}</dd>
+            </div>
+          )}
         </dl>
         {completion.participants.length > 0 && (
           <p className="text-sm">

@@ -40,8 +40,10 @@ test('CSV de zerados: prévia linha a linha, importar, reimportar sem duplicar e
   });
 
   await test.step('confirmar: jogos novos entram como Concluído', async () => {
-    await page.getByRole('button', { name: /^Importar 7 conclusões$/ }).click();
-    await expect(page.getByText(/Pronto: 7 conclusões: 6 jogos novos, 6 com nota/)).toBeVisible();
+    // A linha 11 repete a 2 (mesmo jogo e data): fica de fora já na prévia (14.3A).
+    await expect(page.getByLabel('Linhas repetidas')).toContainText('Linha 11: igual à linha 2');
+    await page.getByRole('button', { name: /^Importar 6 conclusões$/ }).click();
+    await expect(page.getByText(/Pronto: 6 conclusões: 6 jogos novos, 5 com nota/)).toBeVisible();
     await page.goto('/zerados');
     await expect(page.getByText('Farol de Vidro').first()).toBeVisible();
     await expect(page.getByText('Código Safira').first()).toBeVisible();
@@ -54,7 +56,7 @@ test('CSV de zerados: prévia linha a linha, importar, reimportar sem duplicar e
     await page.getByRole('button', { name: 'Ler o texto colado' }).click();
     await page.getByRole('button', { name: 'Ver a prévia' }).click();
     const preview = page.getByLabel('Prévia das conclusões');
-    await expect(preview.getByText('Já registrada')).toHaveCount(7);
+    await expect(preview.getByText('Já registrada')).toHaveCount(6);
     await expect(page.getByRole('button', { name: /^Importar 0 conclusões$/ })).toBeDisabled();
   });
 

@@ -948,6 +948,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at: string | null;
           deleted_batch_id: string | null;
+          difficulty: string | null;
           duration_seconds: number | null;
           id: string;
           kind: Database['public']['Enums']['completion_kind'];
@@ -972,6 +973,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
+          difficulty?: string | null;
           duration_seconds?: number | null;
           id: string;
           kind?: Database['public']['Enums']['completion_kind'];
@@ -995,6 +997,7 @@ export type Database = {
           date_precision?: Database['public']['Enums']['date_precision'];
           deleted_at?: string | null;
           deleted_batch_id?: string | null;
+          difficulty?: string | null;
           duration_seconds?: number | null;
           id?: string;
           kind?: Database['public']['Enums']['completion_kind'];
@@ -3561,6 +3564,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at: string | null;
           deleted_batch_id: string | null;
+          difficulty: string | null;
           duration_seconds: number | null;
           id: string;
           kind: Database['public']['Enums']['completion_kind'];
@@ -4263,6 +4267,7 @@ export type Database = {
           p_completed_on?: string;
           p_completion_id: string;
           p_date_precision: Database['public']['Enums']['date_precision'];
+          p_difficulty?: string;
           p_duration_seconds?: number;
           p_friend_ids?: string[];
           p_kind?: Database['public']['Enums']['completion_kind'];
@@ -4282,6 +4287,7 @@ export type Database = {
           date_precision: Database['public']['Enums']['date_precision'];
           deleted_at: string | null;
           deleted_batch_id: string | null;
+          difficulty: string | null;
           duration_seconds: number | null;
           id: string;
           kind: Database['public']['Enums']['completion_kind'];

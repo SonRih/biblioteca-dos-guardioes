@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const SESSION_MAX_SECONDS = 24 * 3600;
 export const SESSION_NOTE_MAX = 1000;
 export const COMPLETION_NOTES_MAX = 5000;
+/** Dificuldade da conclusão: texto curto (14.3A, ADR-075). */
+export const DIFFICULTY_MAX = 40;
 export const PARTICIPANT_NAME_MAX = 80;
 export const PARTICIPANTS_MAX = 20;
 

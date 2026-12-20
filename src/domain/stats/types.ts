@@ -73,6 +73,9 @@ export const completionsSchema = z.object({
   ),
   avg_duration_seconds: seconds.nullable(),
   with_duration: count,
+  /** Por dificuldade (14.3A, regra 32): chave sem maiúsculas e acentos; rótulo = grafia mais usada. */
+  by_difficulty: z.array(z.object({ key: z.string(), label: z.string(), count })).default([]),
+  without_difficulty: count.default(0),
   avg_rating: z.number().nullable(),
   outside: z.object({ unknown: count, partial: count, not_in_series: count }),
   companions: z.array(z.object({ name: z.string(), count, companion_id: z.string().nullish() })),
@@ -212,6 +215,7 @@ export const COMPLETION_GAME_GROUPS = [
   'platform',
   'platform_family',
   'companion',
+  'difficulty',
 ] as const;
 export type CompletionGameGroup = (typeof COMPLETION_GAME_GROUPS)[number];
 

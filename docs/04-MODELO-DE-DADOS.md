@@ -320,6 +320,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `platform_id` | uuid NULL | → `platforms` **SET NULL** |
 | `duration_seconds` | integer NULL | > 0, declarada |
 | `rating` | numeric(3,1) NULL | 1–10 em passos de 0,5 (ADR-070) |
+| `difficulty` | text NULL | 1–40, sem espaços nas pontas, sem controle; declarada pelo dono; segue a visibilidade da conclusão, como a nota (ADR-075). Agrupada por `private.difficulty_key` (sem maiúsculas e acentos) |
 | ~~`notes`~~ | — | **removida na Fase 9A (ADR-055):** as observações vivem em `completion_notes`, só do dono |
 | `visibility` | `visibility` NOT NULL | default de `default_completion_visibility` |
 
