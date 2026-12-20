@@ -110,6 +110,19 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 | Lixeira | RPCs `list_trash`/`restore_trash` | 30 dias; restauração por lote |
 | Expurgo | Edge Function `purge-trash` + `pg_cron` | segredo `x-purge-secret` (Vault + secrets das funções), falha fechada; arquivos pela Storage API antes das linhas |
 
+## Textos legais (Fase 14.3E)
+
+`/privacidade` e `/termos` deixaram de ser rascunho: são textos simples de **projeto pessoal**, em linguagem clara, baseados no que o app realmente faz.
+
+- **Responsável:** Richard Souza. **Contato:** bibliotecadosguardioes@gmail.com (pedidos sobre dados, dúvidas e problemas).
+- **Idade mínima:** 16 anos.
+- **Dados tratados e para quê:** conta, configurações, jornada (inclusive nota, dificuldade e tempo para zerar das conclusões), companheiros por nome (privados do dono), social e registros técnicos (login; cota anti-abuso por até 1 dia). Usados só para o serviço funcionar.
+- **Integrações só a pedido:** Steam (lista de jogos, tempo, última vez jogada, nível e idade da conta; nunca a senha), IGDB (só o nome procurado), preços públicos (só o identificador do jogo), Playnite e planilhas lidos no navegador.
+- **No navegador:** sessão, cópia dos dados para uso offline e alterações pendentes. Sem anúncios, cookies de publicidade ou rastreamento.
+- **Direitos:** exportar (Configurações → Seus dados; arquivo apagado em 24 h), corrigir, lixeira de 30 dias e excluir a conta (ver acima).
+- **Nada é vendido nem compartilhado para publicidade.** Provedores: Supabase e Vercel; Google só no login com Google.
+- Revisão jurídica só se o app abrir ao público. A configuração do Google (publicar o app OAuth) é do dono, depois desta etapa.
+
 ## Catálogo com IGDB (Fase 4.5, ADR-041)
 
 | Fluxo | Onde | Proteções |

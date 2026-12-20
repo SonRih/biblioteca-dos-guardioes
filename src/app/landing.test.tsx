@@ -41,3 +41,26 @@ describe('landing e logo (Fase 11.1B)', () => {
     expect(svg?.querySelectorAll('rect')).toHaveLength(3);
   });
 });
+
+describe('textos legais finais (14.3E)', () => {
+  it('privacidade: responsável, contato, sem aviso de rascunho', async () => {
+    renderApp('/privacidade', createFakeDependencies(createFakeAuth(null).auth));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Política de privacidade' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/RASCUNHO/)).not.toBeInTheDocument();
+    expect(screen.getByText('Richard Souza')).toBeVisible();
+    expect(
+      screen.getAllByRole('link', { name: 'bibliotecadosguardioes@gmail.com' })[0],
+    ).toHaveAttribute('href', 'mailto:bibliotecadosguardioes@gmail.com');
+    expect(screen.getByText(/Nada é vendido/)).toBeVisible();
+  });
+
+  it('termos: idade mínima de 16 anos e contato', async () => {
+    renderApp('/termos', createFakeDependencies(createFakeAuth(null).auth));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Termos de uso' })).toBeVisible();
+    expect(screen.getByText('16 anos ou mais')).toBeVisible();
+    expect(screen.queryByText(/RASCUNHO/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'bibliotecadosguardioes@gmail.com' })).toBeVisible();
+  });
+});
