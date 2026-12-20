@@ -16,7 +16,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const EMAIL = 'biblioteca-grande@guardioes.local';
 // Senha gerada a cada execução: o usuário é recriado e só este script entra com ela.
-const PASSWORD = randomBytes(18).toString('base64url');
+// Sufixo fixo garante letra e dígito (política de senha do Auth: letters_digits).
+const PASSWORD = `${randomBytes(18).toString('base64url')}Aa1`;
 const GAMES = 1500;
 const COMPLETIONS = 300;
 const COMPANIONS = 50;
