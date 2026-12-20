@@ -122,7 +122,7 @@ describe('Estatísticas (Fase 6B)', () => {
     const { stats, router } = setup('/estatisticas?visao=conclusoes');
     const strip = await screen.findByRole('list', { name: 'Anos com conclusões' });
     const cards = within(strip).getAllByRole('listitem');
-    expect(cards.map((card) => card.textContent?.slice(0, 4))).toEqual(['2026', '2025', 'Sem ']);
+    expect(cards.map((card) => card.textContent.slice(0, 4))).toEqual(['2026', '2025', 'Sem ']);
     expect(cards[0]).toHaveTextContent('12 zerados');
     expect(cards[0]).toHaveTextContent('Co-op5');
     expect(cards[0]).toHaveTextContent('100%2');
