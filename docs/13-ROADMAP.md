@@ -266,6 +266,10 @@ Salão dos Heróis (companheiros de jornada do usuário, ligáveis a amigos do a
 
 Importador de zerados pronto para planilhas reais (ano com 2 dígitos, caixas de seleção, `[feat. …]` como companheiros, tipo sem falsos 100%, console específico, ano de lançamento, replays agrupados, dificuldade da conclusão), busca que exige todas as palavras e IGDB sem duplicados, desempenho com 1.500 jogos, anos lado a lado e grade de consoles nas Estatísticas e textos legais finais com o e-mail do projeto. Prompt: `docs/PROMPT-FASE-14.3.md`.
 
+## Fase 14.4 — Zerados mais compacto e Salão dos Heróis de verdade
+
+Zerados com densidade compacta (padrão) e detalhada; cadastro completo do herói com foto privada (bucket do dono, sem metadados, nunca pública); Salão com herói em destaque, galeria, nível de parceria por faixas (Conhecido → Irmão de jornada, derivado, sem XP), números da parceria e últimos zeramentos juntos. Fora: presença online e nível de jogador de terceiros. Prompt: `docs/PROMPT-FASE-14.4.md`.
+
 ## Fase 15 — Mobile
 
 PWA e, depois, app nativo. A tecnologia (Capacitor × React Native/Expo) será decidida por ADR nessa fase.
