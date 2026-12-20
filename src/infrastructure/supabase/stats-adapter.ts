@@ -6,6 +6,7 @@ import {
   backlogSchema,
   completionGamesSchema,
   completionPlatformsSchema,
+  completionYearsSchema,
   completionsSchema,
   gameTotalsSchema,
   distributionSchema,
@@ -65,6 +66,12 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
         client.rpc('stats_completions_platforms', { p_detail: detail, ...common(query, userId) }),
       );
       return parse(completionPlatformsSchema, data);
+    },
+    async completionYears(query, userId) {
+      // Sem período: a faixa é a vida toda, ano a ano (os demais filtros valem).
+      const args = common({ ...query, period: null }, userId);
+      const { data } = await run(() => client.rpc('stats_completion_years', args));
+      return parse(completionYearsSchema, data);
     },
     async completionGames(query, group, key, userId) {
       const { data } = await run(() =>

@@ -6,6 +6,7 @@ import type {
   CompletionGames,
   CompletionPlatformDetail,
   CompletionPlatforms,
+  CompletionYears,
   Dimension,
   GameTotals,
   Distribution,
@@ -42,6 +43,8 @@ export interface StatsPort {
     detail: CompletionPlatformDetail,
     userId?: string,
   ): Promise<CompletionPlatforms>;
+  /** Anos lado a lado (14.3D): a vida toda, ano a ano, com os filtros (sem período). */
+  completionYears(query: StatsQuery, userId?: string): Promise<CompletionYears>;
   /** A lista de jogos por trás de um número das conclusões (14.2C). */
   completionGames(
     query: StatsQuery,
