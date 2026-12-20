@@ -95,6 +95,22 @@ Em **Importar e conectar → Planilha de zerados**: escolha o CSV (vírgula, pon
 - **Reimportar completa:** conclusão já registrada vira "Já registrada — completar dados" e só recebe o que está **vazio**; nunca sobrescreve o que você editou; repetir não muda mais nada.
 - **Não encontrados:** a prévia já procura no IGDB; cada linha tem "Buscar no IGDB" e "Criar como jogo manual" fica por último.
 
+### Planilhas reais (Fase 14.3A, ADR-075)
+
+Feita para a exportação do Google Planilhas de quem anota à mão há anos (uma linha por zeramento, replays repetem o jogo):
+
+- **Datas** `dd/mm/aa` e `mm/aa`: até o ano atual vira 20aa, depois 19aa. Datas futuras continuam recusadas.
+- **Caixas de seleção** (`TRUE/FALSE`, `VERDADEIRO/FALSO`, sim/não, x, ✓): a coluna é reconhecida pelo conteúdo e nunca vira "Com quem", "Tipo", "Dificuldade" ou "Observação". "Foi 100%? (caixa)" marca o tipo 100%; "Foi co-op? (caixa)" sugere co-op online (editável na prévia).
+- **`[feat. Ana, Beto]`**, `(feat. Ana e Beto)` ou `ft. Ana` no tipo ou na observação viram companheiros; o trecho sai do tipo.
+- **Tipo sem falsos 100%:** "Complete o Modo Carreira" e "Termine o modo história" são História; 100% só com "100%", "completo", platina/🏆 ou a caixa; `[+ …]` ou "extras" são História + extras.
+- **Console específico** (`PS2`, `X360`, `DSi` → DS, `Series X`, `Switch 2`…). Sem par (`GBA`, `Arcade`), a prévia oferece criar a plataforma personalizada com esse nome ou deixar "Outra".
+- **Título** sem emoji ou símbolo nas pontas (🔁, ✓, ★); o original aparece na prévia.
+- **Ano de lançamento** ("Lanç.", "Lançamento", "Release") ajuda a achar o jogo certo; "Ano de lançamento" nunca vira data.
+- **Dificuldade** ("Dificuldade", "Difficulty") vai para a conclusão; reimportar completa a vazia sem sobrescrever.
+- **Outras colunas** (Publisher, Review…) podem ir para a observação ("Publisher: Creepy Jar"), se você marcar.
+- **Replays:** o mesmo jogo em várias linhas vira um jogo com várias conclusões, mesmo em lotes diferentes; decidir o jogo de uma linha vale para as outras; o IGDB é consultado uma vez por jogo. Mesma data e precisão é "repetida na planilha" e fica de fora.
+- **Prévia de 300 linhas:** resumo por situação ("280 prontas · 12 sugestões para conferir · 8 com problema"), problemas no topo com o motivo, filtros, "Confirmar as N sugestões do catálogo" e 100 linhas por vez. Correções em lote continuam em "Revisar o que entrou".
+
 ### Procurar no IGDB os jogos sem par (Fase 12.1, ADR-065)
 
 Na revisão, o botão **"Procurar no IGDB os N jogos sem par"** (com progresso "120 de 290…" e "Pausar") traz do IGDB os jogos **da biblioteca do dono**, em lotes, a pedido dele. A regra "sem importar o IGDB em massa" (ADR-041) continua valendo para a busca; aqui é "sob demanda" em lote, só para o que o dono pediu.

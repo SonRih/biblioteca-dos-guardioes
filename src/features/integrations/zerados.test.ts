@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest';
 import type { CompletionRowResult } from '../../domain/integrations/types';
 
 import {
+  booleanColumns,
+  boxValue,
+  cleanTitle,
+  extractFeat,
+  knownPlatformSlug,
+  previewSummary,
+  titleKey,
   guessMapping,
   mapRows,
   parseCsv,
@@ -17,6 +24,7 @@ import {
   ZERADOS_MAX_ROWS,
 } from '../../domain/integrations/zerados';
 import csv from '../testing/fixtures/zerados-ficticio.csv?raw';
+import realCsv from '../testing/fixtures/zerados-planilha-real-ficticia.csv?raw';
 
 const TODAY = new Date('2026-12-16T12:00:00Z');
 
@@ -91,13 +99,13 @@ describe('mapRows', () => {
     });
     expect(rows[1]).toMatchObject({
       precision: 'MONTH',
-      platform: 'playstation',
+      platform: 'ps5',
       mode: 'COOP_LOCAL',
       rating: 8.5,
     });
     expect(rows[2]).toMatchObject({ precision: 'YEAR', platform: 'pc' });
-    expect(rows[3]).toMatchObject({ precision: 'UNKNOWN', date: null, platform: 'nintendo' });
-    expect(rows[4]).toMatchObject({ mode: 'COOP_ONLINE', rating: 10, platform: 'xbox' });
+    expect(rows[3]).toMatchObject({ precision: 'UNKNOWN', date: null, platform: 'switch' });
+    expect(rows[4]).toMatchObject({ mode: 'COOP_ONLINE', rating: 10, platform: 'xbox-series' });
   });
 
   it('funciona só com a coluna do jogo', () => {
@@ -108,7 +116,7 @@ describe('mapRows', () => {
 
 describe('platformSlug e parseMode', () => {
   it('normaliza plataformas e modos', () => {
-    expect(platformSlug('PS4')).toBe('playstation');
+    expect(platformSlug('PS4')).toBe('ps4');
     expect(platformSlug('Loja Qualquer')).toBe('other');
     expect(platformSlug('')).toBeNull();
     expect(parseMode('Co-op')).toBe('COOP_LOCAL');
@@ -293,5 +301,250 @@ describe('modo sugerido pelos companheiros (14.2A)', () => {
     expect(rows[0]).toMatchObject({ mode: 'COOP_LOCAL' });
     expect(rows[0]?.modeSuggested).toBeUndefined();
     expect(rows[1]).toMatchObject({ mode: 'SOLO' });
+  });
+});
+
+describe('planilha real (14.3A): fixture fictícia no formato do Google Planilhas', () => {
+  const table = parseCsv(realCsv);
+  const mapping = guessMapping(table.headers, table.rows);
+  const mapped = mapRows(table.rows, mapping, TODAY, { headers: table.headers });
+  const byLine = new Map(mapped.rows.map((row) => [row.line, row]));
+  const row = (line: number) => {
+    const found = byLine.get(line);
+    if (!found) throw new Error(`linha ${String(line)} não mapeada`);
+    return found;
+  };
+
+  it('detecta as colunas, inclusive as caixas de seleção, sem mapear caixa como companheiro', () => {
+    expect(table.headers).toHaveLength(15);
+    expect([...booleanColumns(table.rows)].sort((a, b) => a - b)).toEqual([10, 11, 12, 13, 14]);
+    expect(mapping).toEqual({
+      title: 1,
+      releaseYear: 2,
+      difficulty: 4,
+      platform: 5,
+      date: 6,
+      duration: 7,
+      rating: 8,
+      kind: 9,
+      fullBox: 13,
+      coopBox: 14,
+    });
+    expect(mapping.partners).toBeUndefined();
+    expect(mapping.note).toBeUndefined();
+  });
+
+  it('nenhuma linha recusada por data e nenhum companheiro "TRUE"', () => {
+    expect(mapped.problems).toEqual([]);
+    expect(mapped.rows).toHaveLength(41);
+    const names = mapped.rows.flatMap((item) => item.partners);
+    expect(names.some((name) => /^(true|false)$/i.test(name))).toBe(false);
+  });
+
+  it('datas dd/mm/aa viram 20aa', () => {
+    expect(row(2)).toMatchObject({ date: '2020-03-14', precision: 'DAY' });
+    expect(row(42)).toMatchObject({ date: '2026-12-16', precision: 'DAY' });
+  });
+
+  it('título sem 🔁 ou ✓ no fim; o original fica na linha', () => {
+    expect(row(9)).toMatchObject({ title: 'Resident Evil 5', originalTitle: 'Resident Evil 5 🔁' });
+    expect(row(21)).toMatchObject({ title: 'Cuphead', originalTitle: 'Cuphead ✓' });
+    expect(row(2).originalTitle).toBeUndefined();
+  });
+
+  it('ano de lançamento, dificuldade e tempo para zerar', () => {
+    expect(row(3)).toMatchObject({
+      releaseYear: 2009,
+      difficulty: 'Normal',
+      durationSeconds: 14 * 3600 + 600,
+    });
+    expect(row(6)).toMatchObject({ durationSeconds: 2400 });
+    expect(row(14)).toMatchObject({ durationSeconds: 63 * 3600 + 1800, rating: 8 });
+  });
+
+  it('console específico; sem par vira "Outra" com o nome para criar a personalizada', () => {
+    expect(row(2).platform).toBe('snes');
+    expect(row(3).platform).toBe('xbox-360');
+    expect(row(4).platform).toBe('ps2');
+    expect(row(7).platform).toBe('ds');
+    expect(row(8).platform).toBe('pc');
+    expect(row(12).platform).toBe('xbox-one');
+    expect(row(13).platform).toBe('xbox-series');
+    expect(row(18).platform).toBe('ps4');
+    expect(row(32).platform).toBe('wii-u');
+    expect(row(42).platform).toBe('switch-2');
+    expect(row(5)).toMatchObject({ platform: 'other', platformName: 'GBA' });
+    expect(row(6)).toMatchObject({ platform: 'other', platformName: 'Arcade' });
+  });
+
+  it('tipo sem falsos 100%: verbos são História; platina, 🏆 e a caixa de 100% são 100%', () => {
+    expect(row(2).kind).toBe('MAIN'); // Termine o modo história
+    expect(row(7).kind).toBe('MAIN'); // Complete o Modo Carreira
+    expect(row(5).kind).toBe('MAIN'); // Derrote a Elite Four
+    expect(row(8).kind).toBe('FULL'); // [Platina 🏆]
+    expect(row(10).kind).toBe('MAIN_PLUS_EXTRAS'); // [+ Lado B]
+    expect(row(15).kind).toBe('FULL'); // caixa 100% marcada
+    expect(row(34).kind).toBe('FULL'); // "Completo"
+  });
+
+  it('[feat. …] e ft. viram companheiros; a caixa co-op vira co-op online sugerido', () => {
+    expect(row(3)).toMatchObject({
+      partners: ['Caio Fictício'],
+      mode: 'COOP_ONLINE',
+      modeSuggested: true,
+    });
+    expect(row(9).partners).toEqual(['Caio Fictício', 'Bia Imaginária']);
+    expect(row(11).partners).toEqual(['Caio Fictício', 'Dani Inventada']);
+    expect(row(17).partners).toEqual(['Edu Fictício']);
+    // Co-op marcado sem nomes: modo sugerido, sem companheiro inventado.
+    expect(row(36)).toMatchObject({ partners: [], mode: 'COOP_ONLINE', modeSuggested: true });
+    expect(row(2)).toMatchObject({ partners: [], mode: 'SOLO' });
+  });
+
+  it('replays: o mesmo jogo em 3 linhas vira um grupo com 3 conclusões; a linha repetida é marcada', () => {
+    const re5 = [row(3), row(9), row(18)];
+    expect(new Set(re5.map((item) => item.groupKey)).size).toBe(1);
+    expect(re5.map((item) => [item.replayIndex, item.replayCount])).toEqual([
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ]);
+    expect(row(41)).toMatchObject({ repeatOf: 7, replayIndex: 0 });
+    expect(row(7).repeatOf).toBeUndefined();
+  });
+
+  it('colunas extras vão para a observação só quando o dono pede', () => {
+    expect(row(14).note).toBeNull();
+    const withExtras = mapRows(table.rows, mapping, TODAY, {
+      headers: table.headers,
+      extras: [3, 10],
+    });
+    const green = withExtras.rows.find((item) => item.line === 14);
+    expect(green?.note).toBe('Publisher: Creepy Jar');
+    const re5 = withExtras.rows.find((item) => item.line === 3);
+    expect(re5?.note).toBe('Publisher: Capcom\nReview: sim');
+  });
+});
+
+describe('regras da 14.3A, uma a uma', () => {
+  it('ano com 2 dígitos: dd/mm/aa e mm/aa; futuro continua recusado', () => {
+    expect(parsePartialDate('16/12/26', TODAY)).toEqual({ date: '2026-12-16', precision: 'DAY' });
+    expect(parsePartialDate('01/02/99', TODAY)).toEqual({ date: '1999-02-01', precision: 'DAY' });
+    expect(parsePartialDate('05/24', TODAY)).toEqual({ date: '2024-05-01', precision: 'MONTH' });
+    expect(parsePartialDate('mai/21', TODAY)).toEqual({ date: '2021-05-01', precision: 'MONTH' });
+    expect(parsePartialDate('17/12/26', TODAY)).toBeNull();
+    expect(parsePartialDate('01/01/27', TODAY)).toEqual(null);
+  });
+
+  it('caixas: TRUE/FALSE, VERDADEIRO/FALSO, sim/não, x e ✓', () => {
+    expect(boxValue('TRUE')).toBe(true);
+    expect(boxValue('verdadeiro')).toBe(true);
+    expect(boxValue('Sim')).toBe(true);
+    expect(boxValue('x')).toBe(true);
+    expect(boxValue('✓')).toBe(true);
+    expect(boxValue('FALSO')).toBe(false);
+    expect(boxValue('não')).toBe(false);
+    expect(boxValue('Ana')).toBeNull();
+    expect(
+      booleanColumns([
+        ['Ana', 'TRUE'],
+        ['Beto', 'FALSE'],
+        ['', 'x'],
+      ]),
+    ).toEqual(new Set([1]));
+  });
+
+  it('coluna co-op de caixas nunca vira "Com quem", mesmo mapeada à mão', () => {
+    const { rows } = mapRows(
+      [
+        ['Hades', 'TRUE'],
+        ['Celeste', 'FALSE'],
+      ],
+      { title: 0, partners: 1 },
+      TODAY,
+    );
+    expect(rows.map((item) => item.partners)).toEqual([[], []]);
+    expect(parsePartners('TRUE')).toEqual([]);
+  });
+
+  it('"Ano de lançamento" não vira data; "Ano" sozinho continua sendo a data', () => {
+    expect(guessMapping(['Jogo', 'Ano de lançamento', 'Data'])).toMatchObject({
+      title: 0,
+      releaseYear: 1,
+      date: 2,
+    });
+    expect(guessMapping(['Jogo', 'Ano'])).toEqual({ title: 0, date: 1 });
+    expect(guessMapping(['Game', 'Release', 'Difficulty'])).toEqual({
+      title: 0,
+      releaseYear: 1,
+      difficulty: 2,
+    });
+  });
+
+  it('tipo pelas frases reais', () => {
+    expect(parseKind('Termine o modo história [feat. Ana, Beto]')).toBe('MAIN');
+    expect(parseKind('Complete o Modo Carreira')).toBe('MAIN');
+    expect(parseKind('Completar o jogo')).toBe('MAIN');
+    expect(parseKind('Conclua a campanha')).toBe('MAIN');
+    expect(parseKind('[Platina 🏆]')).toBe('FULL');
+    expect(parseKind('Platinado')).toBe('FULL');
+    expect(parseKind('Completa')).toBe('FULL');
+    expect(parseKind('100%')).toBe('FULL');
+    expect(parseKind('Termine [+ DLC]')).toBe('MAIN_PLUS_EXTRAS');
+    expect(parseKind('História + extras')).toBe('MAIN_PLUS_EXTRAS');
+  });
+
+  it('feat. em colchetes, parênteses ou no fim; o trecho sai do texto', () => {
+    expect(extractFeat('Termine o modo história [feat. Ana, Beto]')).toEqual({
+      text: 'Termine o modo história',
+      names: ['Ana', 'Beto'],
+      coop: false,
+    });
+    expect(extractFeat('Termine (feat. Ana e Beto)').names).toEqual(['Ana', 'Beto']);
+    expect(extractFeat('Termine ft. Leo').names).toEqual(['Leo']);
+    expect(extractFeat('Termine [co-op]')).toEqual({ text: 'Termine', names: [], coop: true });
+  });
+
+  it('feat. soma com a coluna "Com quem", sem repetir', () => {
+    const { rows } = mapRows(
+      [['Hades', 'Ana', 'Termine [feat. ana, Beto]']],
+      { title: 0, partners: 1, kind: 2 },
+      TODAY,
+    );
+    expect(rows[0]?.partners).toEqual(['Ana', 'Beto']);
+  });
+
+  it('apelidos de console', () => {
+    expect(knownPlatformSlug('X360')).toBe('xbox-360');
+    expect(knownPlatformSlug('PS2')).toBe('ps2');
+    expect(knownPlatformSlug('DSi')).toBe('ds');
+    expect(knownPlatformSlug('Xbox One')).toBe('xbox-one');
+    expect(knownPlatformSlug('Series X')).toBe('xbox-series');
+    expect(knownPlatformSlug('Xbox Series X|S')).toBe('xbox-series');
+    expect(knownPlatformSlug('Super Nintendo')).toBe('snes');
+    expect(knownPlatformSlug('PlayStation')).toBe('playstation');
+    expect(knownPlatformSlug('GBA')).toBeNull();
+    expect(platformSlug('GBA')).toBe('other');
+  });
+
+  it('título: emoji e símbolos soltos nas pontas saem; os de dentro ficam', () => {
+    expect(cleanTitle('Green Hell 🔁')).toBe('Green Hell');
+    expect(cleanTitle('★ Celeste ✓')).toBe('Celeste');
+    expect(cleanTitle('Overcooked! 2')).toBe('Overcooked! 2');
+    expect(cleanTitle('Q*bert')).toBe('Q*bert');
+    expect(titleKey('Halo 5: Guardians')).toBe('halo 5 guardians');
+    expect(titleKey('Pokémon Emerald')).toBe('pokemon emerald');
+  });
+
+  it('dificuldade acima de 40 caracteres vira problema da linha', () => {
+    const { problems } = mapRows([['Hades', 'x'.repeat(41)]], { title: 0, difficulty: 1 }, TODAY);
+    expect(problems[0]?.reason).toMatch(/dificuldade/);
+  });
+
+  it('resumo da prévia por situação', () => {
+    expect(previewSummary({ ready: 280, suggestion: 12, problem: 8 })).toBe(
+      '280 prontas · 12 sugestões para conferir · 8 com problema',
+    );
+    expect(previewSummary({ ready: 1 })).toBe('1 pronta');
   });
 });

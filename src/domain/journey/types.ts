@@ -70,6 +70,8 @@ export interface Completion {
   platformId: string | null;
   durationSeconds: number | null;
   rating: number | null;
+  /** Dificuldade declarada (14.3A); segue a visibilidade da conclusão, como a nota. */
+  difficulty?: string | null;
   notes: string | null;
   visibility: Visibility;
   participants: Participant[];
@@ -175,6 +177,8 @@ export interface CompletionInput {
   platformId: string | null;
   durationSeconds: number | null;
   rating: number | null;
+  /** Dificuldade (até 40 caracteres). Ausente = manter; nulo = nenhuma. */
+  difficulty?: string | null;
   notes: string | null;
   /** Nulo = padrão do usuário (ao criar) ou manter (ao editar). */
   visibility: Visibility | null;

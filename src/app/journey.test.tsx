@@ -298,7 +298,7 @@ describe('aba Conclusões', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Registrar conclusão' });
     // Honestidade (doc 04, ADR-055): observações só do dono; nota e duração vão com a conclusão.
     expect(within(dialog).getByLabelText('Observações (opcional)')).toHaveAccessibleDescription(
-      'Só você vê as observações. Nota e duração aparecem para quem pode ver esta conclusão (hoje, só você).',
+      'Só você vê as observações. Nota, duração e dificuldade aparecem para quem pode ver esta conclusão (hoje, só você).',
     );
 
     await user.click(within(dialog).getByRole('radio', { name: 'Não lembro' }));
@@ -311,6 +311,9 @@ describe('aba Conclusões', () => {
     await user.clear(who);
     await user.type(who, 'Caio');
     await user.type(within(dialog).getByRole('textbox', { name: 'Horas' }), '12');
+    // Dificuldade (14.3A): sugestões prontas e texto livre.
+    await user.click(within(dialog).getByRole('button', { name: 'Difícil' }));
+    expect(within(dialog).getByLabelText('Dificuldade (opcional)')).toHaveValue('Difícil');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar conclusão' }));
 
     expect(journey.journey.saveCompletion).toHaveBeenCalledWith(
@@ -323,6 +326,7 @@ describe('aba Conclusões', () => {
         platformId: null,
         durationSeconds: 12 * 3600,
         rating: null,
+        difficulty: 'Difícil',
         notes: null,
         visibility: null,
         participants: ['Ana', 'Caio'],

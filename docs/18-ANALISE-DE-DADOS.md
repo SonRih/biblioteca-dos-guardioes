@@ -108,6 +108,7 @@ O que os docs 03 e 12 proíbem é a **estética** de dashboard corporativo (azul
 29. **O passado conta no mapa** (14.2C, ADR-073). Conclusão com data de **dia exato** conta como registro daquele dia **de qualquer origem**, inclusive importada; "incluir importados" continua valendo para os outros tipos de evento. Mês e ano ficam em "Fora do mapa" (contados). O dia lista os jogos zerados.
 30. **Jogos zerados e tempo para zerar por mês.** A métrica principal por mês e ano é **jogos zerados**; dias ativos é secundária. "Tempo para zerar dos jogos concluídos no mês" soma o tempo das conclusões **do mês** (data do fato, precisão do doc 18 regra 2); **não** é tempo jogado, **não** é distribuído por dia e **não** soma com sessões nem com o tempo das lojas.
 31. **Todo número tem a lista por trás.** Qualquer número de conclusões (total, primeiras vezes, replays, co-op, por modo, tipo, plataforma ou companheiro) abre a lista dos jogos que o compõem, com o mesmo período e filtros, cada jogo clicável (`stats_completion_games`).
+32. **Por dificuldade** (14.3A, ADR-075). A dificuldade é declarada na conclusão (texto livre curto). Agrupa sem diferenciar maiúsculas, acentos e espaços ("Difícil" = "dificil"); o rótulo é a grafia mais usada no grupo. Conclusões sem dificuldade aparecem à parte ("Sem dificuldade"), nunca somadas a um grupo. Respeita o período, os filtros e a visibilidade da conclusão; cada número abre a lista (regra 31).
 
 ## 5. Stream virtual de eventos
 

@@ -1,0 +1,42 @@
+nº,Jogo,Lanç.,Publisher,Dificuldade,Console,Data,TMZ,Nota,Condição do Zeramento [co-op][🏆],Review,Missão,print,100%,co-op
+1,Super Mario World,1990,Nintendo,Normal,SNES,14/03/20,12h00m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+2,Resident Evil 5,2009,Capcom,Normal,X360,02/05/20,14h10m,8,"Termine o modo história [feat. Caio Fictício]",TRUE,FALSE,FALSE,FALSE,TRUE
+3,God of War,2005,Sony,Normal,PS2,20/06/20,9h30m,9,Termine o modo história,FALSE,FALSE,TRUE,FALSE,FALSE
+4,Pokémon Emerald,2004,Nintendo,Normal,GBA,11/08/20,38h20m,8,Derrote a Elite Four,FALSE,FALSE,FALSE,FALSE,FALSE
+5,Metal Slug X,1999,SNK,Normal,Arcade,19/09/20,0h40m,7,Termine o modo arcade [feat. Dani Inventada],FALSE,FALSE,FALSE,FALSE,TRUE
+6,Mario Kart DS,2005,Nintendo,Normal,DSi,03/11/20,6h00m,8,Complete o Modo Carreira,FALSE,FALSE,FALSE,FALSE,FALSE
+7,Hollow Knight,2017,Team Cherry,Hard,PC,22/12/20,45h15m,10,[Platina 🏆],TRUE,TRUE,TRUE,TRUE,FALSE
+8,Resident Evil 5 🔁,2009,Capcom,Hard,PC,10/04/21,12h05m,8,"Termine o modo história [feat. Caio Fictício, Bia Imaginária]",FALSE,FALSE,FALSE,FALSE,TRUE
+9,Celeste,2018,Maddy Makes Games,Normal,Switch,05/06/21,8h40m,9,Termine o modo história [+ Lado B],FALSE,FALSE,FALSE,FALSE,FALSE
+10,Gears of War 2,2008,Microsoft,Hard,Xbox 360,17/07/21,10h20m,8,"Termine a campanha (feat. Caio Fictício e Dani Inventada)",FALSE,TRUE,FALSE,FALSE,TRUE
+11,Halo 5: Guardians,2015,Microsoft,Lendário,Xbox One,28/08/21,9h00m,7,Termine a campanha,FALSE,FALSE,FALSE,FALSE,FALSE
+12,Forza Horizon 5,2021,Microsoft,Normal,Series X,30/11/21,25h30m,8,Complete o Modo Carreira,FALSE,FALSE,FALSE,FALSE,FALSE
+13,Green Hell,2019,Creepy Jar,Normal,PC,15/01/22,63h30m,8,Termine o modo história [feat. Bia Imaginária],FALSE,FALSE,FALSE,FALSE,TRUE
+14,The Legend of Zelda: Breath of the Wild,2017,Nintendo,Normal,Switch,02/03/22,120h00m,10,Complete 100% das shrines,FALSE,FALSE,FALSE,TRUE,FALSE
+15,Shadow of the Colossus,2005,Sony,Difícil,PS2,09/04/22,7h50m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+16,Donkey Kong Country,1994,Nintendo,Normal,SNES,21/05/22,5h15m,8,Termine o modo história ft. Edu Fictício,FALSE,FALSE,FALSE,FALSE,TRUE
+17,Resident Evil 5,2009,Capcom,Profissional,PS4,18/06/22,11h45m,9,Termine o modo história [feat. Caio Fictício],FALSE,FALSE,FALSE,FALSE,TRUE
+18,Portal 2,2011,Valve,Normal,PC,23/07/22,8h10m,10,Termine o modo co-op [feat. Bia Imaginária],TRUE,FALSE,FALSE,FALSE,TRUE
+19,Bloodborne,2015,Sony,Normal,PS4,04/09/22,40h00m,10,[Platina 🏆],FALSE,FALSE,TRUE,TRUE,FALSE
+20,Cuphead ✓,2017,StudioMDHR,Normal,PC,12/10/22,14h30m,9,Termine o modo história [feat. Dani Inventada],FALSE,FALSE,FALSE,FALSE,TRUE
+21,Street Fighter II,1991,Capcom,Normal,Arcade,30/11/22,0h25m,6,Termine o modo arcade,FALSE,FALSE,FALSE,FALSE,FALSE
+22,Pokémon HeartGold,2009,Nintendo,Normal,DSi,08/01/23,45h00m,9,Derrote a Elite Four,FALSE,FALSE,FALSE,FALSE,FALSE
+23,Kirby: Nightmare in Dream Land,2002,Nintendo,Fácil,GBA,19/02/23,4h20m,7,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+24,It Takes Two,2021,Electronic Arts,Normal,PC,11/03/23,14h00m,10,Termine o modo história [feat. Bia Imaginária],TRUE,FALSE,TRUE,FALSE,TRUE
+25,Hades,2020,Supergiant Games,Normal,Switch,25/04/23,22h00m,10,Termine o modo história [+ Epílogo],FALSE,FALSE,FALSE,FALSE,FALSE
+26,Elden Ring,2022,Bandai Namco,Normal,PS5,30/05/23,98h00m,10,Termine o modo história,TRUE,TRUE,FALSE,FALSE,FALSE
+27,Final Fantasy X,2001,Square Enix,Normal,PS2,14/07/23,55h40m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+28,Diablo III,2012,Blizzard,Difícil,PC,20/08/23,18h00m,8,Termine a campanha [feat. Edu Fictício],FALSE,FALSE,FALSE,FALSE,TRUE
+29,Super Metroid,1994,Nintendo,Normal,SNES,02/10/23,6h30m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+30,Stardew Valley,2016,ConcernedApe,Normal,PC,17/11/23,80h00m,9,Complete o Centro Comunitário,FALSE,FALSE,FALSE,FALSE,FALSE
+31,Rayman Legends,2013,Ubisoft,Normal,Wii U,05/01/24,10h00m,8,Termine o modo história [feat. Caio Fictício],FALSE,FALSE,FALSE,FALSE,TRUE
+32,Silent Hill 2,2001,Konami,Normal,PS2,22/02/24,9h10m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+33,Ori and the Blind Forest,2015,Microsoft,Normal,Xbox One,09/04/24,10h45m,9,Completo,FALSE,FALSE,FALSE,FALSE,FALSE
+34,Sekiro: Shadows Die Twice,2019,Activision,Normal,PS4,28/05/24,35h00m,10,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+35,Overcooked! 2,2018,Team17,Normal,Switch,13/07/24,12h00m,8,Termine o modo história,FALSE,FALSE,FALSE,FALSE,TRUE
+36,Chrono Trigger,1995,Square,Normal,SNES,01/09/24,23h00m,10,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+37,Dead Cells,2018,Motion Twin,Difícil,PC,19/10/24,30h00m,8,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE
+38,Astro Bot,2024,Sony,Normal,PS5,07/12/24,15h00m,10,[Platina 🏆],FALSE,FALSE,FALSE,TRUE,FALSE
+39,Split Fiction,2025,Electronic Arts,Normal,PC,10/05/25,13h30m,9,Termine o modo história [feat. Bia Imaginária],FALSE,FALSE,FALSE,FALSE,TRUE
+40,Mario Kart DS,2005,Nintendo,Normal,DSi,03/11/20,6h00m,8,Complete o Modo Carreira,FALSE,FALSE,FALSE,FALSE,FALSE
+41,Hollow Knight Silksong,2025,Team Cherry,Normal,Switch 2,16/12/26,0h40m,9,Termine o modo história,FALSE,FALSE,FALSE,FALSE,FALSE

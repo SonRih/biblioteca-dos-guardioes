@@ -96,6 +96,11 @@ export function completionsFixture(overrides: Partial<CompletionStats> = {}): Co
     by_platform: [{ platform_id: 'p-steam', name: 'Steam', count: 3 }],
     avg_duration_seconds: 20 * 3600,
     with_duration: 2,
+    by_difficulty: [
+      { key: 'normal', label: 'Normal', count: 2 },
+      { key: 'dificil', label: 'Difícil', count: 1 },
+    ],
+    without_difficulty: 0,
     avg_rating: 8.5,
     outside: { unknown: 1, partial: 0, not_in_series: 0 },
     companions: [{ name: 'Bruno', count: 1, companion_id: 'c-bruno' }],

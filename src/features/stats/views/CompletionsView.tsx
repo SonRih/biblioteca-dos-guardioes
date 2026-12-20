@@ -244,6 +244,27 @@ function Completions({
         </div>
       </div>
       <Breakdown
+        title="Por dificuldade"
+        entries={[
+          ...data.by_difficulty.map((item) => ({
+            key: item.key,
+            label: item.label,
+            value: item.count,
+            onSelect: open(`Dificuldade: ${item.label}`, 'difficulty', item.key),
+          })),
+          ...(data.by_difficulty.length > 0
+            ? [
+                {
+                  key: 'none',
+                  label: 'Sem dificuldade',
+                  value: data.without_difficulty,
+                  onSelect: open('Sem dificuldade', 'difficulty', ''),
+                },
+              ]
+            : []),
+        ]}
+      />
+      <Breakdown
         title="Com quem você mais zerou"
         entries={data.companions.map((item) => ({
           key: item.companion_id ?? item.name,

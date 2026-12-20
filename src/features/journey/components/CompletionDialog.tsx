@@ -10,6 +10,7 @@ import {
 } from '../../../domain/journey/dates';
 import {
   COMPLETION_NOTES_MAX,
+  DIFFICULTY_MAX,
   optionalDurationSchema,
   participantNameSchema,
   PARTICIPANTS_MAX,
@@ -50,6 +51,9 @@ import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../labels';
 import { useSaveCompletion, useUserClock } from '../use-journey';
 import { PartialDateField } from './PartialDateField';
 
+/** Sugestões do formulário (14.3A); qualquer outro texto curto também vale. */
+const DIFFICULTY_SUGGESTIONS = ['Fácil', 'Normal', 'Difícil', 'Muito difícil'] as const;
+
 const MODE_OPTIONS = PLAY_MODES.map((value) => ({ value, label: PLAY_MODE_LABELS[value] }));
 
 interface FormState {
@@ -60,6 +64,7 @@ interface FormState {
   hours: string;
   minutes: string;
   rating: string;
+  difficulty: string;
   notes: string;
   participants: string[];
   friendIds: string[];
@@ -108,6 +113,7 @@ function initialState(
     hours: duration.hours,
     minutes: duration.minutes,
     rating: completion?.rating ? String(completion.rating) : '',
+    difficulty: completion?.difficulty ?? '',
     notes: completion?.notes ?? '',
     participants:
       completion?.participants
@@ -146,7 +152,7 @@ function completionExposureHint(
   if (settings) {
     chain.push(settings.libraryVisibility);
   }
-  return `Só você vê as observações. Nota e duração aparecem para quem pode ver esta conclusão (${EXPOSURE_AUDIENCE[effectiveVisibility(...chain)]}).`;
+  return `Só você vê as observações. Nota, duração e dificuldade aparecem para quem pode ver esta conclusão (${EXPOSURE_AUDIENCE[effectiveVisibility(...chain)]}).`;
 }
 
 interface CompletionDialogProps {
@@ -286,6 +292,7 @@ export function CompletionDialog({
               platformId: current.platformId || null,
               durationSeconds: duration.data,
               rating: current.rating ? Number(current.rating) : null,
+              difficulty: current.difficulty.replace(/\s+/g, ' ').trim() || null,
               notes: current.notes.trim() || null,
               visibility: completion?.visibility ?? null,
               participants,
@@ -445,6 +452,45 @@ export function CompletionDialog({
             )}
           </Field>
         </div>
+
+        <Field
+          label="Dificuldade (opcional)"
+          hint="Escolha uma ou escreva a do jogo (até 40 letras)."
+        >
+          {(control) => (
+            <div className="flex flex-col gap-2">
+              <Input
+                {...control}
+                maxLength={DIFFICULTY_MAX}
+                placeholder="Normal, Hard, Lendário…"
+                value={current.difficulty}
+                onChange={(event) => {
+                  set({ difficulty: event.target.value });
+                }}
+              />
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label="Sugestões de dificuldade"
+              >
+                {DIFFICULTY_SUGGESTIONS.map((option) => (
+                  <Button
+                    key={option}
+                    type="button"
+                    size="sm"
+                    variant={current.difficulty === option ? 'primary' : 'secondary'}
+                    aria-pressed={current.difficulty === option}
+                    onClick={() => {
+                      set({ difficulty: current.difficulty === option ? '' : option });
+                    }}
+                  >
+                    {option}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+        </Field>
 
         <Field label="Observações (opcional)" hint={exposureHint}>
           {(control) => (
