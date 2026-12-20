@@ -80,5 +80,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [074](adr/ADR-074-revisao-em-lote-do-que-entrou.md) | Revisar o que entrou: tabela e edição em lote com filtros prontos, correções sugeridas só com confirmação e desfazer | APROVADA | Fase 14.2, Etapa 14.2D |
 | [075](adr/ADR-075-planilhas-reais-e-dificuldade.md) | Planilhas reais na importação de zerados (datas dd/mm/aa, caixas, feat., console específico, replays) e dificuldade da conclusão | APROVADA | Fase 14.3, Etapa 14.3A |
 | [076](adr/ADR-076-busca-precisa.md) | Busca precisa: todas as palavras (uma pode ser erro de digitação), ordem exato → começa com → todas as palavras; homônimos vazios do IGDB viram "Edições e extras" | APROVADA | Fase 14.3, Etapa 14.3B |
+| [078](adr/ADR-078-anos-lado-a-lado-e-consoles.md) | Anos lado a lado e consoles nas Estatísticas (ícone genérico da família, sem logos), cada número abre a lista | APROVADA | Fase 14.3, Etapa 14.3D |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

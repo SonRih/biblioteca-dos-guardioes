@@ -10,6 +10,7 @@ import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../../journey/labels';
 import { GamesListDialog, type GamesListTarget } from '../GamesListDialog';
 import { bucketLabels, formatCount, formatDelta, formatTime, plural } from '../format';
 import { QueryBlock, StatList, ViewSection } from '../parts';
+import { ConsoleGrid, YearsStrip } from './YearsAndConsoles';
 import {
   previousQuery,
   useCompletionPlatforms,
@@ -292,6 +293,7 @@ export function CompletionsView({ query, compare }: { query: StatsQuery; compare
   const replayed = useRanking(query, 'most_replayed', 10);
   return (
     <ViewSection title="Conclusões">
+      <YearsStrip query={query} />
       <QueryBlock query={completions} label="as conclusões">
         {(data) => (
           <Completions
@@ -301,6 +303,7 @@ export function CompletionsView({ query, compare }: { query: StatsQuery; compare
           />
         )}
       </QueryBlock>
+      <ConsoleGrid query={query} />
       <QueryBlock query={replayed} label="os mais rejogados">
         {(data) => {
           const items = data.items

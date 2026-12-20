@@ -117,6 +117,40 @@ describe('Estatísticas (Fase 6B)', () => {
     });
   });
 
+  it('anos lado a lado: um cartão por ano, do mais recente, e as sem data à parte (14.3D)', async () => {
+    const user = userEvent.setup();
+    const { stats, router } = setup('/estatisticas?visao=conclusoes');
+    const strip = await screen.findByRole('list', { name: 'Anos com conclusões' });
+    const cards = within(strip).getAllByRole('listitem');
+    expect(cards.map((card) => card.textContent.slice(0, 4))).toEqual(['2026', '2025', 'Sem ']);
+    expect(cards[0]).toHaveTextContent('12 zerados');
+    expect(cards[0]).toHaveTextContent('Co-op5');
+    expect(cards[0]).toHaveTextContent('100%2');
+    // O período da página não vale para a faixa (é a vida toda).
+    expect(stats.completionYears).toHaveBeenCalled();
+    await user.click(within(strip).getByRole('button', { name: /Sem data: 3 zerados/ }));
+    expect(stats.completionGames).toHaveBeenLastCalledWith(
+      expect.objectContaining({ period: null }),
+      'year',
+      '',
+    );
+    await user.keyboard('{Escape}');
+    await user.click(within(strip).getByRole('link', { name: /^2025: 30 zerados/ }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/estatisticas/ano/2025');
+    });
+  });
+
+  it('consoles: ícone genérico, zerados e tempo para zerar; o número abre a lista (14.3D)', async () => {
+    const user = userEvent.setup();
+    const { stats } = setup('/estatisticas?visao=conclusoes');
+    const grid = await screen.findByRole('list', { name: 'Zerados por console' });
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(grid).getByText('15 h para zerar')).toBeVisible();
+    await user.click(within(grid).getByRole('button', { name: 'PS2: 2 zerados — ver os jogos' }));
+    expect(stats.completionGames).toHaveBeenLastCalledWith(expect.anything(), 'platform', 'p-ps2');
+  });
+
   it('por dificuldade: cada dificuldade abre a lista dos jogos (14.3A)', async () => {
     const user = userEvent.setup();
     const { stats } = setup('/estatisticas?visao=conclusoes');

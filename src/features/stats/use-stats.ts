@@ -83,6 +83,19 @@ export function useCompletionPlatforms(query: StatsQuery | null, detail: 'specif
   });
 }
 
+/** Anos lado a lado (14.3D): a vida toda com os filtros da página (o período não se aplica). */
+export function useCompletionYears(query: StatsQuery | null) {
+  const { stats } = useDependencies();
+  const viewer = useCurrentUserId();
+  return useQuery({
+    queryKey: statsKey(viewer, null, 'completion-years', {
+      query: query && { ...query, period: null },
+    }),
+    queryFn: query ? () => stats.completionYears(query) : skipToken,
+    staleTime: STALE,
+  });
+}
+
 export function useCompletionStats(query: StatsQuery | null, bucket: 'month' | 'year') {
   const { stats } = useDependencies();
   const viewer = useCurrentUserId();

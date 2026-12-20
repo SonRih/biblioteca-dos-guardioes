@@ -84,8 +84,32 @@ export type CompletionStats = z.infer<typeof completionsSchema>;
 
 /** Conclusões por plataforma: o console específico ou a família (Fase 13B, ADR-067). */
 export const completionPlatformsSchema = z.array(
-  z.object({ platform_id: z.string().nullable(), name: z.string().nullable(), count }),
+  z.object({
+    platform_id: z.string().nullable(),
+    name: z.string().nullable(),
+    count,
+    /** Tempo para zerar somado (14.3D) e família/slug para o ícone genérico do console. */
+    duration_seconds: seconds.default(0),
+    with_duration: count.default(0),
+    slug: z.string().nullish(),
+    family: z.string().nullish(),
+  }),
 );
+
+/** Anos lado a lado (14.3D, doc 18 regra 33): um cartão por ano; as sem data à parte. */
+const yearCard = z.object({
+  completions: count,
+  games: count,
+  duration_seconds: seconds,
+  with_duration: count,
+  coop: count,
+  full: count,
+});
+export const completionYearsSchema = z.object({
+  years: z.array(yearCard.extend({ year: z.number().int() })),
+  undated: yearCard.nullable(),
+});
+export type CompletionYears = z.infer<typeof completionYearsSchema>;
 export type CompletionPlatformDetail = 'specific' | 'family';
 export type CompletionPlatforms = z.infer<typeof completionPlatformsSchema>;
 
@@ -216,6 +240,7 @@ export const COMPLETION_GAME_GROUPS = [
   'platform_family',
   'companion',
   'difficulty',
+  'year',
 ] as const;
 export type CompletionGameGroup = (typeof COMPLETION_GAME_GROUPS)[number];
 

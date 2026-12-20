@@ -210,9 +210,78 @@ export function createFakeStats() {
     completionPlatforms: vi.fn<StatsPort['completionPlatforms']>((_query, detail) =>
       Promise.resolve(
         detail === 'family'
-          ? [{ platform_id: 'p-steam', name: 'Steam', count: 3 }]
-          : [{ platform_id: 'p-steam', name: 'Steam', count: 3 }],
+          ? [
+              {
+                platform_id: 'p-pc',
+                name: 'PC',
+                count: 3,
+                duration_seconds: 0,
+                with_duration: 0,
+                family: 'pc',
+              },
+            ]
+          : [
+              {
+                platform_id: 'p-steam',
+                name: 'Steam',
+                count: 3,
+                duration_seconds: 20 * 3600,
+                with_duration: 2,
+                slug: 'steam',
+                family: 'pc',
+              },
+              {
+                platform_id: 'p-ps2',
+                name: 'PS2',
+                count: 2,
+                duration_seconds: 15 * 3600,
+                with_duration: 2,
+                slug: 'ps2',
+                family: 'playstation',
+              },
+              {
+                platform_id: 'p-ds',
+                name: 'DS',
+                count: 1,
+                duration_seconds: 0,
+                with_duration: 0,
+                slug: 'ds',
+                family: 'nintendo',
+              },
+            ],
       ),
+    ),
+    completionYears: vi.fn<StatsPort['completionYears']>(() =>
+      Promise.resolve({
+        years: [
+          {
+            year: 2026,
+            completions: 12,
+            games: 11,
+            duration_seconds: 90 * 3600,
+            with_duration: 10,
+            coop: 5,
+            full: 2,
+          },
+          {
+            year: 2025,
+            completions: 30,
+            games: 28,
+            duration_seconds: 300 * 3600,
+            with_duration: 25,
+            coop: 12,
+            full: 4,
+          },
+        ],
+        undated: {
+          completions: 3,
+          games: 3,
+          duration_seconds: 0,
+          with_duration: 0,
+          coop: 0,
+          full: 0,
+        },
+      }),
     ),
     completionGames: vi.fn<StatsPort['completionGames']>((_query, group, key) =>
       Promise.resolve({
