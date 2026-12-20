@@ -81,6 +81,11 @@ Apresenta primeira conclusão, última conclusão, quantidade de conclusões, hi
 - **Resumo de tempo** do cabeçalho do jogo: "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)" (ADR-073).
 - **Revisar o que entrou** (`/revisar`, ADR-074): tabela e edição em lote dos jogos importados, com filtros prontos e correções sugeridas só com confirmação.
 
+## Busca e dificuldade (Fase 14.3)
+
+- **Busca precisa** (ADR-076): com duas ou mais palavras, todas precisam estar no título (uma pode ter erro de digitação). "hollow knight" acha Hollow Knight e Silksong, não Batman: Arkham Knight. Ordem: exato, começa com o termo, todas as palavras, semelhança. Do IGDB, homônimos vazios (sem plataforma e sem data) ficam em "Edições e extras" do jogo completo.
+- **Dificuldade da conclusão** (ADR-075): Fácil · Normal · Difícil · Muito difícil ou outro texto curto; aparece na conclusão e em Estatísticas → "Por dificuldade".
+
 ## Coleções
 
 Listas pessoais com nomes livres ("No radar", "Dando uma pausa", "Me salve", "Meu 2026"). Um jogo pode estar em várias coleções. Coleções não são status.

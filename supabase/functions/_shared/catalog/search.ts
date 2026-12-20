@@ -5,7 +5,14 @@
  */
 import { z } from 'npm:zod@4.6.6';
 
-import { groupUnderParents, linkSuggestions, normalizeTitle, rankCandidates } from './matching.ts';
+import {
+  groupUnderParents,
+  linkSuggestions,
+  mergeHomonyms,
+  normalizeTitle,
+  preferRecognizable,
+  rankCandidates,
+} from './matching.ts';
 import {
   GAME_KINDS,
   SourceUnavailable,
@@ -189,7 +196,7 @@ export async function searchCatalog(
   }
 
   const selected = request.link
-    ? linkSuggestions(request.query, candidates, request.year).slice(0, 3)
+    ? preferRecognizable(linkSuggestions(request.query, candidates, request.year)).slice(0, 3)
     : rankCandidates(request.query, candidates, request.year)
         .slice(0, MAX_RESULTS)
         .map((ranked) => ranked.item);
@@ -223,7 +230,7 @@ export async function searchCatalog(
 
   const results = request.link
     ? selected.map((candidate) => ({ ...toResult(candidate), children: [] }))
-    : groupUnderParents(selected).map((group) => ({
+    : mergeHomonyms(groupUnderParents(selected)).map((group) => ({
         ...toResult(group),
         children: group.children.map(toResult),
       }));

@@ -191,3 +191,88 @@ export function linkSuggestions<T extends MetadataCandidate>(
       (yearOf(a) ?? 9999) - (yearOf(b) ?? 9999),
   );
 }
+
+const PRECISION_SCORE = { DAY: 3, MONTH: 2, YEAR: 1, UNKNOWN: 0 } as const;
+
+/** Sem plataforma e sem data: entrada vazia da fonte (ex.: o "Hollow Knight Silksong" de 2021). */
+export function isBareCandidate(
+  candidate: Pick<MetadataCandidate, 'platformExternalIds' | 'firstRelease'>,
+): boolean {
+  return candidate.platformExternalIds.length === 0 && yearOf(candidate) === null;
+}
+
+/** Tem plataforma e ano: dá para reconhecer o jogo. */
+function isCompleteCandidate(candidate: MetadataCandidate): boolean {
+  return candidate.platformExternalIds.length > 0 && yearOf(candidate) !== null;
+}
+
+/** Quanto o candidato diz sobre o jogo: plataformas, capa e precisão da data. */
+export function completeness(candidate: MetadataCandidate): number {
+  return (
+    (candidate.platformExternalIds.length > 0 ? 4 : 0) +
+    (candidate.coverUrl ? 2 : 0) +
+    PRECISION_SCORE[candidate.firstRelease.date ? candidate.firstRelease.precision : 'UNKNOWN']
+  );
+}
+
+const mostComplete = <T extends MetadataCandidate>(list: T[]): T | undefined =>
+  list.reduce<T | undefined>(
+    (best, item) => (!best || completeness(item) > completeness(best) ? item : best),
+    undefined,
+  );
+
+/**
+ * Homônimos da fonte (14.3B, ADR-076): títulos iguais depois de normalizar viram um resultado só
+ * quando só um deles é reconhecível (plataforma e ano). Fica o mais completo; os vazios vão para
+ * "Edições e extras" dele. Dois jogos completos com o mesmo título (Resident Evil 4 de 2005 e o
+ * remake de 2023) continuam separados. Por fim, quem não tem plataforma nem data vai para o fim.
+ */
+export function mergeHomonyms<T extends MetadataCandidate>(groups: Grouped<T>[]): Grouped<T>[] {
+  const byTitle = new Map<string, Grouped<T>[]>();
+  for (const group of groups) {
+    const key = normalizeTitle(group.title);
+    byTitle.set(key, [...(byTitle.get(key) ?? []), group]);
+  }
+  const absorbed = new Set<string>();
+  const extra = new Map<string, T[]>();
+  for (const list of byTitle.values()) {
+    if (list.length < 2) {
+      continue;
+    }
+    const complete = list.filter(isCompleteCandidate);
+    const keep =
+      complete.length > 0 ? complete : list.filter((item) => item === mostComplete(list));
+    const host = mostComplete(keep);
+    if (!host) {
+      continue;
+    }
+    for (const group of list) {
+      if (keep.includes(group)) {
+        continue;
+      }
+      absorbed.add(group.externalId);
+      const { children, ...self } = group;
+      extra.set(host.externalId, [
+        ...(extra.get(host.externalId) ?? []),
+        self as unknown as T,
+        ...children,
+      ]);
+    }
+  }
+  const merged = groups
+    .filter((group) => !absorbed.has(group.externalId))
+    .map((group) => ({
+      ...group,
+      children: [...group.children, ...(extra.get(group.externalId) ?? [])],
+    }));
+  return [
+    ...merged.filter((group) => !isBareCandidate(group)),
+    ...merged.filter((group) => isBareCandidate(group)),
+  ];
+}
+
+/** No vínculo: havendo uma opção reconhecível, as vazias (sem plataforma e sem data) saem. */
+export function preferRecognizable<T extends MetadataCandidate>(candidates: T[]): T[] {
+  const recognizable = candidates.filter((candidate) => !isBareCandidate(candidate));
+  return recognizable.length > 0 ? recognizable : candidates;
+}

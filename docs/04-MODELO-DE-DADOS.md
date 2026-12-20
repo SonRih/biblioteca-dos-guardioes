@@ -470,6 +470,7 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
   - Não toca em dados pessoais: adicionar à biblioteca continua sendo `add_to_library`, pelo usuário.
 - **Fase 4.5C:** `private.normalize_title` descarta símbolos de marca (™ ® © ℗ ℠) antes do `unaccent`, que transformava ® em "(R)". Fica igual à normalização do matching do servidor (pgTAP `150_normalizacao_paridade`).
 - **`search_games`** passa a ordenar pela relevância (`score`); a 4A ordenava pela coluna `related` por engano. Mesma assinatura.
+- **Fase 14.3B (ADR-076):** `search_games` com 2+ palavras de 3+ letras exige todas no título (como palavra ou começo de palavra; uma pode ser erro de digitação). Ordem: exato → começa com → todas as palavras → semelhança. Mesma assinatura.
 
 ### RPCs da Fase 1 (Etapa 1C)
 

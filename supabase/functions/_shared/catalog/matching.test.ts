@@ -3,10 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { igdbFixture } from '../../tests/fixtures/igdb.ts';
 import { toCandidate } from '../igdb/mapper.ts';
 import { igdbGamesSchema } from '../igdb/schemas.ts';
+import { pickSuggestion } from '../import-link/pick.ts';
 import {
   groupUnderParents,
+  isBareCandidate,
   linkSuggestions,
+  mergeHomonyms,
   normalizeTitle,
+  preferRecognizable,
   rankCandidates,
   titleSimilarity,
 } from './matching.ts';
@@ -198,5 +202,67 @@ describe('títulos com acento e pontuação', () => {
   it('"pokemon stadium" encontra "Pokémon Stadium 2" no topo', () => {
     const top = rankCandidates('pokemon stadium', search('pokemon'))[0];
     expect(top?.item.title).toBe('Pokémon Stadium 2');
+  });
+});
+
+describe('homônimos da fonte: os dois "Hollow Knight Silksong" (14.3B)', () => {
+  const candidate = (
+    externalId: string,
+    over: Partial<MetadataCandidate> = {},
+  ): MetadataCandidate => ({
+    externalId,
+    title: 'Hollow Knight Silksong',
+    firstRelease: { date: null, precision: 'UNKNOWN' },
+    coverUrl: null,
+    kind: 'MAIN',
+    editionTitle: null,
+    parent: null,
+    platformExternalIds: [],
+    genreExternalIds: [],
+    trackingHint: null,
+    ...over,
+  });
+  const empty = candidate('2021');
+  const real = candidate('2025', {
+    title: 'Hollow Knight: Silksong',
+    firstRelease: { date: '2025-09-04', precision: 'DAY' },
+    coverUrl: 'https://images.igdb.com/silksong.jpg',
+    platformExternalIds: [6, 130],
+  });
+  const other = candidate('14593', {
+    title: 'Hollow Knight',
+    firstRelease: { date: '2017-02-24', precision: 'DAY' },
+    platformExternalIds: [6],
+  });
+
+  it('viram um resultado só: fica o completo e o vazio vai para "Edições e extras"', () => {
+    const groups = mergeHomonyms(groupUnderParents([empty, real, other]));
+    expect(ids(groups)).toEqual(['2025', '14593']);
+    expect(ids(groups[0]?.children ?? [])).toEqual(['2021']);
+  });
+
+  it('entrada sem plataforma e sem data cai para o fim da lista', () => {
+    const lonely = candidate('999', { title: 'Jogo Cancelado' });
+    expect(ids(mergeHomonyms(groupUnderParents([lonely, other])))).toEqual(['14593', '999']);
+  });
+
+  it('dois jogos completos com o mesmo título continuam separados (original e remake)', () => {
+    const remake = candidate('2023', {
+      title: 'Hollow Knight: Silksong',
+      firstRelease: { date: '2030-01-01', precision: 'YEAR' },
+      platformExternalIds: [167],
+      kind: 'REMAKE',
+    });
+    expect(ids(mergeHomonyms(groupUnderParents([real, remake])))).toEqual(['2025', '2023']);
+  });
+
+  it('no vínculo, havendo a opção reconhecível, a vazia sai', () => {
+    expect(ids(preferRecognizable([empty, real]))).toEqual(['2025']);
+    expect(ids(preferRecognizable([empty]))).toEqual(['2021']);
+  });
+
+  it('"Procurar no IGDB" das importações prefere o completo', () => {
+    expect(pickSuggestion('Hollow Knight Silksong', null, [empty, real])?.id).toBe('2025');
+    expect(isBareCandidate(empty)).toBe(true);
   });
 });
