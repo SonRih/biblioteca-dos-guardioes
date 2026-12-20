@@ -25,6 +25,7 @@
     "deploy:check": "node scripts/deploy-check.mjs",
     "link:demo-igdb": "node scripts/link-demo-igdb.mjs",
     "stats:load": "node scripts/stats-load.mjs",
+    "library:load": "node scripts/library-load.mjs",
     "db:types": "supabase gen types typescript --local --schema public > src/infrastructure/supabase/database.types.ts && prettier --write src/infrastructure/supabase/database.types.ts && node -e \"require('fs').copyFileSync('src/infrastructure/supabase/database.types.ts','supabase/functions/_shared/database.types.ts')\"",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test"

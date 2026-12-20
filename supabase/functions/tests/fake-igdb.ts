@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { listenWithRetry } from './fake-steam.ts';
 
 export const FAKE_IGDB_PORT = 54399;
 export const FAKE_IGDB_TOKEN = 'token-falso-do-igdb';
@@ -247,12 +248,7 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
       send(404, '{"message":"not found"}');
     });
   });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, host, () => {
-      resolve(server);
-    });
-  });
+  return listenWithRetry(server, port, host);
 }
 
 // Execução direta (Playwright webServer / CI).

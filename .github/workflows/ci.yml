@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Medição da biblioteca grande sob demanda (Fase 14.3C).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -124,6 +126,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Portas dos simuladores (IGDB 54399, Steam 54398) estão na faixa efêmera do Linux: uma conexão
+      # de saída podia pegá-las e a Steam simulada falhava com "porta em uso" (14.3C). Reservadas aqui;
+      # os simuladores também esperam a porta liberar.
+      - name: Reserva as portas dos simuladores
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54398,54399
+
       # Segredo do expurgo gerado por execução (nunca versionado). Sem rede externa no
       # CI: as funções do catálogo falam com o IGDB simulado (respostas gravadas, ADR-041),
       # com credenciais falsas.
@@ -177,6 +185,14 @@ jobs:
 
       # Cadastro → Mailpit → onboarding → perfil → perfil público, contra o build com CSP.
       - run: pnpm test:e2e
+
+      # Biblioteca grande (14.3C): 1.500 jogos, 300 conclusões, 50 companheiros, 2.000 sessões e a Steam
+      # simulada com 1.474 apps. Só sob demanda (workflow_dispatch) ou em branches perf/.
+      - name: Carga — biblioteca grande
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'perf/')) }}
+        env:
+          LOAD_LABEL: ${{ github.head_ref || github.ref_name }}
+        run: pnpm library:load
 
       - if: always()
         run: pnpm exec supabase stop --no-backup
