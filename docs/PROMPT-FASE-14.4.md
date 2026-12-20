@@ -27,7 +27,7 @@ A imagem de referência foi feita pensando em amigos da rede social. Aqui o Sal�
 |---|---|
 | "Online agora / Offline" | **Não entra.** O app não registra presença: seria coletar dados novos, e a maioria dos heróis nem usa o app. |
 | "Nível 20" (nível de jogador do amigo) | **Não entra.** O nível e o XP só aparecem no perfil do próprio dono (Fase 13). |
-| "Nível de amizade 98%" | Vira **nível de parceria por faixas** (14.4B), calculado dos zeramentos juntos. Sem porcentagem inventada, sem XP e sem recompensa (ADR-028). |
+| "Nível de amizade 98%" | Vira **nível de parceria por faixas** (14.4C), calculado pela **quantidade de jogos zerados juntos**. Sem porcentagem inventada, sem XP e sem recompensa (ADR-028). |
 | "Atividade recente" de amigos | Vira **"Últimos zeramentos juntos"**, só com os **seus** dados. O que os amigos fazem continua no Feed. |
 | Artes de fundo com personagens | Só arte **própria e genérica** (gradiente ou ilustração do projeto, leve). Nada de personagens ou marcas de terceiros. |
 | "Entrou em 12/03/2024" | Vira **"Primeiro zeramento juntos"**: a data real do primeiro zeramento em comum. |
@@ -56,7 +56,7 @@ Hoje o grid tem no máximo 4 colunas e o card traz capa grande, 4 a 6 campos e u
   - **foto**;
   - cor;
   - observação ("parceiro de Borderlands");
-  - "É amigo no app?", que liga o herói ao amigo (o que já existe da 14.2A).
+  - "É amigo no app?" (**opcional**), que liga o herói ao amigo (o que já existe da 14.2A). O herói é **qualquer pessoa que o dono decidir registrar**: amigo do site, do Discord, da família. A ligação só serve de atalho; nada no Salão depende dela.
 - O mesmo diálogo edita o herói, também a partir da página dele.
 - **Foto do herói:**
   - Upload com o **mesmo recorte do avatar do perfil** (`AvatarCropDialog`, Fase 13).
@@ -75,15 +75,16 @@ Hoje o grid tem no máximo 4 colunas e o card traz capa grande, 4 a 6 campos e u
 
 Use a imagem de referência como guia de **composição**, não de conteúdo (ver a tabela acima). Tudo calculado dos zeramentos com companheiros, como na 14.2A.
 
-- **Herói em destaque:** o herói que o dono **fixar** (ação "Destacar"). Se nenhum estiver fixado, o de mais zeramentos juntos nos últimos 12 meses.
+- **Herói em destaque:** o herói que o dono **fixar** (ação "Destacar"). Se nenhum estiver fixado, o de mais jogos zerados juntos nos últimos 12 meses.
   - Mostra foto grande, nome, apelido, observação, nível de parceria com a barra até a próxima faixa, jogos juntos, primeiro zeramento juntos e o botão "Ver história" (página do herói).
 - **Galeria:** um card por herói com foto, nome, faixa de parceria e "N jogos · último em <data>".
   - Ordenar por nível de parceria, mais recente ou nome.
   - A busca continua.
   - Com 50 heróis, a galeria continua leve.
 - **Nível de parceria (doc 18, regra nova; ADR curta):**
-  - Faixas por **zeramentos juntos**: Conhecido (1) · Companheiro (3) · Parceiro de batalha (8) · Aliado lendário (15) · Irmão de jornada (30).
-  - Mostra quantos faltam para a próxima ("faltam 2 zeramentos juntos").
+  - Faixas pela **quantidade de jogos diferentes zerados juntos** (decisão do dono, 19/12): Conhecido (1) · Companheiro (3) · Parceiro de batalha (8) · Aliado lendário (15) · Irmão de jornada (30).
+  - Zerar o mesmo jogo de novo com a mesma pessoa conta 1 vez para o nível. O replay continua aparecendo na história e nos números.
+  - Mostra quantos faltam para a próxima ("faltam 2 jogos zerados juntos").
   - É derivado e recalculável, **não** gera XP, medalha nem notificação.
   - Os nomes e limites das faixas ficam numa constante do domínio, fáceis de ajustar.
 - **Números da parceria:**
@@ -99,7 +100,7 @@ Use a imagem de referência como guia de **composição**, não de conteúdo (ve
   - a linha do tempo por ano;
   - a "Dificuldade" da 14.3A, quando houver.
 - **Acessibilidade e celular:** destaque empilhado no celular, galeria em 2 colunas, foco visível e textos alternativos ("Foto de Ana").
-- **Testes:** Vitest das faixas (limites 0, 1, 2, 3, 29, 30), pgTAP dos números (RLS: só os próprios dados) e Playwright do Salão com destaque fixado.
+- **Testes:** Vitest das faixas (limites 0, 1, 2, 3, 29, 30; replay do mesmo jogo não sobe a faixa), pgTAP dos números (RLS: só os próprios dados) e Playwright do Salão com destaque fixado.
 
 ## Ao terminar
 
