@@ -2,7 +2,7 @@
  * Escolha do melhor candidato do IGDB para um título da biblioteca externa (ADR-065).
  * Puro e sem I/O. O resultado é sempre SUGESTÃO: o dono confirma (ADR-011 item 4).
  */
-import { normalizeTitle, titleSimilarity, yearOf } from '../catalog/matching.ts';
+import { isBareCandidate, normalizeTitle, titleSimilarity, yearOf } from '../catalog/matching.ts';
 import type { GameKind, MetadataCandidate } from '../catalog/types.ts';
 
 /** Tipos que podem representar o jogo da biblioteca (não DLC, edição, coletânea ou port). */
@@ -45,6 +45,10 @@ export function pickSuggestion(
       }
       if (candidate.platformExternalIds.includes(IGDB_PC_PLATFORM)) {
         score += 0.05;
+      }
+      // Entrada vazia da fonte (sem plataforma e sem data) perde para o homônimo completo (14.3B).
+      if (isBareCandidate(candidate)) {
+        score -= 0.3;
       }
       // Original antes de remake/remaster quando o resto empata.
       if (candidate.kind === 'MAIN') {
