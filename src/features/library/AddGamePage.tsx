@@ -1,10 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { addExternalGame } from '../../application/catalog/external-game';
 import { addExistingGame, addManualGame, newAddGameKeys } from '../../application/library/add-game';
 import { isCatalogFailure, releaseYear, type ExternalCandidate } from '../../domain/catalog/types';
+import { partialDateFromParts, todayParts } from '../../domain/journey/dates';
+import { optionalDurationSchema } from '../../domain/journey/schemas';
+import type { CompletionInput } from '../../domain/journey/types';
 import {
   manualGameFormSchema,
   toPartialDate,
@@ -24,14 +27,17 @@ import { FormError } from '../../shared/ui/FormError';
 import { useToast } from '../../shared/ui/toast-context';
 import { useAccount } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
+import { useUserClock } from '../journey/use-journey';
 import { ChipGroup } from './components/ChipGroup';
 import { IgdbAttribution } from './components/ExternalResults';
 import { GameSearchPanel } from './components/GameSearchPanel';
-import { LibraryFields, type LibraryFieldsValue } from './components/LibraryFields';
+import {
+  LibraryFields,
+  type CompletionDraftErrors,
+  type LibraryFieldsValue,
+} from './components/LibraryFields';
 import { KIND_LABELS, yearOf } from './labels';
 import { useGenres } from './library-queries';
-
-const YEAR = /^\d{4}$/;
 
 function libraryErrorMessage(error: unknown): string {
   if (isCatalogFailure(error)) {
@@ -65,24 +71,84 @@ function libraryErrorMessage(error: unknown): string {
   return 'Algo deu errado. Tente de novo em instantes.';
 }
 
-/** Converte os campos da biblioteca para a entrada da RPC; valida o ano da conclusão. */
+type AddInput = Omit<AddToLibraryInput, 'gameId'>;
+
+/**
+ * Converte os campos da biblioteca para a entrada da RPC. Como Concluído (14.6B), o zeramento vem
+ * completo: a data entra com o jogo e o resto (tipo, modo, tempo, nota, dificuldade) logo depois, na
+ * mesma conclusão.
+ */
 function toLibraryInput(
   fields: LibraryFieldsValue,
-): { ok: true; input: Omit<AddToLibraryInput, 'gameId'> } | { ok: false; error: string } {
-  const year = fields.completionYear.trim();
-  if (fields.status === 'COMPLETED' && year && !YEAR.test(year)) {
-    return { ok: false, error: 'Use um ano com 4 dígitos ou deixe em branco.' };
+  today: string,
+):
+  | { ok: true; input: AddInput; completion: CompletionInput | null }
+  | { ok: false; errors: CompletionDraftErrors } {
+  const base = {
+    status: fields.status,
+    holdReason: null,
+    trackingMode: fields.trackingMode,
+    platformIds: fields.platformIds,
+    visibility: fields.visibility,
+  };
+  if (fields.status !== 'COMPLETED') {
+    return { ok: true, input: { ...base, completion: null }, completion: null };
   }
+  const draft = fields.completion;
+  const date = partialDateFromParts(draft.date, today);
+  const duration = optionalDurationSchema.safeParse({
+    hours: draft.hours,
+    minutes: draft.minutes,
+  });
+  if (!date.ok || !duration.success) {
+    return {
+      ok: false,
+      errors: {
+        date: date.ok ? undefined : date.error,
+        duration: duration.success ? undefined : duration.error.issues[0]?.message,
+      },
+    };
+  }
+  const difficulty = draft.difficulty.replace(/\s+/g, ' ').trim() || null;
+  const rating = draft.rating ? Number(draft.rating) : null;
+  const extras =
+    draft.kind !== 'MAIN' ||
+    draft.mode !== 'SOLO' ||
+    duration.data !== null ||
+    rating !== null ||
+    difficulty !== null;
   return {
     ok: true,
-    input: {
-      status: fields.status,
-      holdReason: null,
-      trackingMode: fields.trackingMode,
-      platformIds: fields.platformIds,
-      visibility: fields.visibility,
-      completion: fields.status === 'COMPLETED' ? toPartialDate(year, '') : null,
-    },
+    input: { ...base, completion: date.value },
+    completion: extras
+      ? {
+          completedOn: date.value,
+          kind: draft.kind,
+          mode: draft.mode,
+          // A plataforma única escolhida vira a da conclusão.
+          platformId: fields.platformIds.length === 1 ? (fields.platformIds[0] ?? null) : null,
+          durationSeconds: duration.data,
+          rating,
+          difficulty,
+          notes: null,
+          visibility: null,
+          participants: [],
+          friendIds: null,
+          markCompleted: false,
+        }
+      : null,
+  };
+}
+
+/** Adiciona uma vez só (reenviar depois de uma falha no zeramento não tenta adicionar de novo). */
+function useAddWithCompletion(add: (input: AddInput) => Promise<string>, completionId: string) {
+  const { journey } = useDependencies();
+  const added = useRef<string | null>(null);
+  return async ({ input, completion }: { input: AddInput; completion: CompletionInput | null }) => {
+    added.current ??= await add(input);
+    if (completion) {
+      await journey.saveCompletion(added.current, completionId, completion);
+    }
   };
 }
 
@@ -98,14 +164,25 @@ function useAfterAdd() {
   };
 }
 
-function useDefaultFields(trackingHint: GameSearchResult['trackingHint']): LibraryFieldsValue {
+function useDefaultFields(
+  trackingHint: GameSearchResult['trackingHint'],
+  today: string,
+): LibraryFieldsValue {
   const account = useAccount();
   return {
     status: 'BACKLOG',
     trackingMode: trackingHint ?? 'STORY',
     platformIds: [],
     visibility: account.data?.settings.defaultGameVisibility ?? 'PRIVATE',
-    completionYear: '',
+    completion: {
+      date: todayParts(today),
+      kind: 'MAIN',
+      mode: 'SOLO',
+      hours: '',
+      minutes: '',
+      rating: '',
+      difficulty: '',
+    },
   };
 }
 
@@ -139,19 +216,24 @@ function chosenView(chosen: Chosen) {
 function AddPanel({ chosen, onCancel }: { chosen: Chosen; onCancel: () => void }) {
   const { library, catalog } = useDependencies();
   const afterAdd = useAfterAdd();
+  const { today } = useUserClock();
   const [keys] = useState(newAddGameKeys);
   const view = chosenView(chosen);
-  const defaults = useDefaultFields(view.trackingHint);
+  const defaults = useDefaultFields(view.trackingHint, today);
   // Padrões até o usuário mexer em algum campo (a visibilidade padrão chega da conta).
   const [fields, setFields] = useState<LibraryFieldsValue | null>(null);
   const current = fields ?? defaults;
-  const [yearError, setYearError] = useState<string>();
-  const mutation = useMutation({
-    mutationFn: (input: Omit<AddToLibraryInput, 'gameId'>) =>
+  const [completionErrors, setCompletionErrors] = useState<CompletionDraftErrors>();
+  const addWithCompletion = useAddWithCompletion(
+    (input) =>
       chosen.kind === 'existing'
         ? addExistingGame(library, keys, { ...input, gameId: chosen.game.id })
         : // Só agora o jogo entra no catálogo (sob demanda); reenviar não duplica.
           addExternalGame(catalog, library, keys, chosen.candidate, input),
+    keys.completionId,
+  );
+  const mutation = useMutation({
+    mutationFn: addWithCompletion,
     onSuccess: () => afterAdd(view.title),
   });
 
@@ -173,7 +255,8 @@ function AddPanel({ chosen, onCancel }: { chosen: Chosen; onCancel: () => void }
         value={current}
         onChange={setFields}
         trackingHint={view.trackingHint}
-        completionYearError={yearError}
+        today={today}
+        completionErrors={completionErrors}
       />
       <FormError message={mutation.isError ? libraryErrorMessage(mutation.error) : null} />
       <div className="flex flex-wrap justify-end gap-2">
@@ -183,10 +266,10 @@ function AddPanel({ chosen, onCancel }: { chosen: Chosen; onCancel: () => void }
         <Button
           loading={mutation.isPending}
           onClick={() => {
-            const result = toLibraryInput(current);
-            setYearError(result.ok ? undefined : result.error);
+            const result = toLibraryInput(current, today);
+            setCompletionErrors(result.ok ? undefined : result.errors);
             if (result.ok) {
-              mutation.mutate(result.input);
+              mutation.mutate(result);
             }
           }}
         >
@@ -231,13 +314,14 @@ function ManualGameForm({
     bannerUrl: '',
   });
   const [genreIds, setGenreIds] = useState<string[]>([]);
-  const defaults = useDefaultFields(null);
+  const { today } = useUserClock();
+  const defaults = useDefaultFields(null, today);
   const [fields, setFields] = useState<LibraryFieldsValue | null>(null);
   const current = fields ?? defaults;
-  const [yearError, setYearError] = useState<string>();
+  const [completionErrors, setCompletionErrors] = useState<CompletionDraftErrors>();
 
-  const mutation = useMutation({
-    mutationFn: (input: Omit<AddToLibraryInput, 'gameId'>) =>
+  const addWithCompletion = useAddWithCompletion(
+    (input) =>
       addManualGame(
         library,
         keys,
@@ -254,6 +338,10 @@ function ManualGameForm({
         },
         input,
       ),
+    keys.completionId,
+  );
+  const mutation = useMutation({
+    mutationFn: addWithCompletion,
     onSuccess: () => afterAdd(form.values.title.trim()),
   });
 
@@ -265,10 +353,10 @@ function ManualGameForm({
         onSubmit={(event) => {
           event.preventDefault();
           const valid = form.validate();
-          const result = toLibraryInput(current);
-          setYearError(result.ok ? undefined : result.error);
+          const result = toLibraryInput(current, today);
+          setCompletionErrors(result.ok ? undefined : result.errors);
           if (valid && result.ok) {
-            mutation.mutate(result.input);
+            mutation.mutate(result);
           }
         }}
       >
@@ -358,7 +446,8 @@ function ManualGameForm({
           value={current}
           onChange={setFields}
           trackingHint={null}
-          completionYearError={yearError}
+          today={today}
+          completionErrors={completionErrors}
         />
         <FormError message={mutation.isError ? libraryErrorMessage(mutation.error) : null} />
         <div className="flex flex-wrap justify-end gap-2">

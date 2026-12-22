@@ -12,6 +12,7 @@ import {
   externalCandidate,
   externalResult,
 } from '../features/testing/fake-catalog';
+import { createFakeJourney } from '../features/testing/fake-journey';
 import { createFakeLibrary, searchResult } from '../features/testing/fake-library';
 import { renderApp } from './test-utils';
 
@@ -38,11 +39,16 @@ function setup(
 ) {
   const { auth } = createFakeAuth(SESSION_A);
   const fake = createFakeLibrary(catalog);
+  const journey = createFakeJourney();
   const view = renderApp(
     '/biblioteca/adicionar',
-    createFakeDependencies(auth, {}, { library: fake.library, catalog: external.catalog }),
+    createFakeDependencies(
+      auth,
+      {},
+      { library: fake.library, catalog: external.catalog, journey: journey.journey },
+    ),
   );
-  return { ...view, fake, external, user: userEvent.setup() };
+  return { ...view, fake, external, journey, user: userEvent.setup() };
 }
 
 describe('adicionar jogo: busca', () => {
@@ -106,10 +112,11 @@ describe('adicionar jogo existente', () => {
   });
 
   it('já concluído com "não lembro a data" vai com conclusão sem data', async () => {
-    const { user, fake } = setup();
+    const { user, fake, journey } = setup();
     await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
     await user.click(await screen.findByRole('button', { name: 'Adicionar Resident Evil 4' }));
     await user.click(screen.getByRole('radio', { name: 'Concluído' }));
+    await user.click(screen.getByRole('radio', { name: 'Não lembro' }));
     await user.click(screen.getByRole('button', { name: 'Adicionar à biblioteca' }));
 
     await waitFor(() => {
@@ -118,19 +125,51 @@ describe('adicionar jogo existente', () => {
     const [, completionId, input] = fake.library.addToLibrary.mock.calls[0] ?? [];
     expect(completionId).toMatch(UUID_V7);
     expect(input?.completion).toEqual({ date: null, precision: 'UNKNOWN' });
+    // Sem mais nada declarado, a conclusão não é editada depois.
+    expect(journey.journey.saveCompletion).not.toHaveBeenCalled();
   });
 
-  it('valida o ano da conclusão', async () => {
+  it('concluído com o zeramento completo: data, tipo, modo, tempo, nota e dificuldade (14.6B)', async () => {
+    const { user, fake, journey } = setup();
+    await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
+    await user.click(await screen.findByRole('button', { name: 'Adicionar Resident Evil 4' }));
+    await user.click(screen.getByRole('radio', { name: 'Concluído' }));
+    const draft = screen.getByRole('group', { name: 'Seu zeramento' });
+    expect(within(draft).getByRole('radio', { name: 'Dia' })).toBeChecked();
+    await user.selectOptions(within(draft).getByLabelText('Tipo'), 'FULL');
+    await user.click(within(draft).getByRole('radio', { name: 'Co-op online' }));
+    await user.type(within(draft).getByLabelText('Horas'), '12');
+    await user.type(within(draft).getByLabelText('Minutos'), '30');
+    await user.selectOptions(within(draft).getByLabelText('Nota (opcional)'), '9');
+    await user.click(within(draft).getByRole('button', { name: 'Difícil' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar à biblioteca' }));
+
+    await waitFor(() => {
+      expect(journey.journey.saveCompletion).toHaveBeenCalled();
+    });
+    const [, completionId, input] = fake.library.addToLibrary.mock.calls[0] ?? [];
+    expect(input?.completion?.precision).toBe('DAY');
+    const [, savedId, saved] = journey.journey.saveCompletion.mock.calls[0] ?? [];
+    expect(savedId).toBe(completionId);
+    expect(saved).toMatchObject({
+      completedOn: input?.completion,
+      kind: 'FULL',
+      mode: 'COOP_ONLINE',
+      durationSeconds: 45000,
+      rating: 9,
+      difficulty: 'Difícil',
+    });
+  });
+
+  it('valida o tempo do zeramento', async () => {
     const { user, fake } = setup();
     await user.type(await screen.findByLabelText('Buscar jogo'), 'resident');
     await user.click(await screen.findByRole('button', { name: 'Adicionar Resident Evil 4' }));
     await user.click(screen.getByRole('radio', { name: 'Concluído' }));
-    await user.type(screen.getByLabelText('Ano em que concluiu (opcional)'), '20');
+    await user.type(screen.getByLabelText('Minutos'), '75');
     await user.click(screen.getByRole('button', { name: 'Adicionar à biblioteca' }));
 
-    expect(
-      await screen.findByText('Use um ano com 4 dígitos ou deixe em branco.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Minutos/, { selector: 'p.text-danger' })).toBeInTheDocument();
     expect(fake.library.addToLibrary).not.toHaveBeenCalled();
   });
 
