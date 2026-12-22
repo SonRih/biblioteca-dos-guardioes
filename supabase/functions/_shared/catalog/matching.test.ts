@@ -16,6 +16,9 @@ import {
   preferRecognizable,
   rankCandidates,
   titleSimilarity,
+  TYPO_MIN_SIMILARITY,
+  typoSearchTerms,
+  typoSimilarity,
 } from './matching.ts';
 import type { MetadataCandidate } from './types.ts';
 
@@ -336,5 +339,23 @@ describe('Fase 14.5: títulos que não casavam', () => {
     expect(titleVariants("Marvel's Spider-Man: Miles Morales")).toEqual([
       'Spider-Man: Miles Morales',
     ]);
+  });
+});
+
+describe('busca tolerante a erro de digitação (14.6E)', () => {
+  it('troca de letras vizinhas quase não pesa', () => {
+    expect(typoSimilarity('Hollow knigth', 'Hollow Knight')).toBeGreaterThan(0.9);
+    expect(typoSimilarity('Hollow knigth', 'Hollow Knight: Silksong')).toBeGreaterThan(0.9);
+  });
+
+  it('título diferente não passa', () => {
+    expect(typoSimilarity('Hollow knigth', 'Hollow Point')).toBeLessThan(TYPO_MIN_SIMILARITY);
+    expect(typoSimilarity('Hollow knigth', 'Knights of Honor')).toBeLessThan(TYPO_MIN_SIMILARITY);
+  });
+
+  it('busca de socorro pelas palavras mais longas (4+ letras), no máximo 2', () => {
+    expect(typoSearchTerms('Hollow knigth')).toEqual(['hollow', 'knigth']);
+    expect(typoSearchTerms('The Legend of Zelda')).toEqual(['legend', 'zelda']);
+    expect(typoSearchTerms('Silksnog')).toEqual([]);
   });
 });

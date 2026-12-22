@@ -9,6 +9,9 @@ import {
   groupUnderParents,
   linkSuggestions,
   titleVariants,
+  TYPO_MIN_SIMILARITY,
+  typoSearchTerms,
+  typoSimilarity,
   mergeHomonyms,
   normalizeTitle,
   preferRecognizable,
@@ -208,6 +211,28 @@ export async function searchCatalog(
           request.year,
         );
         if (linked.length > 0) break;
+      }
+    } catch (error) {
+      if (!(error instanceof SourceUnavailable)) throw error;
+    }
+  }
+
+  if (!request.link && candidates.length === 0) {
+    // Nada com o termo exato: talvez erro de digitação ("Hollow knigth"). Busca pelas palavras mais
+    // longas, uma por vez, e mostra só o que se parece com o termo inteiro (Fase 14.6E).
+    try {
+      for (const word of typoSearchTerms(request.query)) {
+        const close = (await sourceCandidates(deps, source, word))
+          .map((candidate) => ({
+            candidate,
+            score: typoSimilarity(request.query, candidate.title),
+          }))
+          .filter((item) => item.score >= TYPO_MIN_SIMILARITY)
+          .sort((a, b) => b.score - a.score);
+        if (close.length > 0) {
+          candidates = close.map((item) => item.candidate);
+          break;
+        }
       }
     } catch (error) {
       if (!(error instanceof SourceUnavailable)) throw error;

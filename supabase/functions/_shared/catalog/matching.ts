@@ -358,3 +358,56 @@ export function preferRecognizable<T extends MetadataCandidate>(candidates: T[])
   const recognizable = candidates.filter((candidate) => !isBareCandidate(candidate));
   return recognizable.length > 0 ? recognizable : candidates;
 }
+
+/** Distância de edição com troca de letras vizinhas (OSA): "knigth" → "knight" custa 1. */
+function editDistance(a: string, b: string): number {
+  const cols = b.length + 1;
+  // Matriz (a.length + 1) × (b.length + 1) num vetor só; fora dos limites vale 0.
+  const d = new Array<number>((a.length + 1) * cols).fill(0);
+  const at = (i: number, j: number) => d[i * cols + j] ?? 0;
+  for (let i = 0; i <= a.length; i += 1) d[i * cols] = i;
+  for (let j = 0; j <= b.length; j += 1) d[j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min(at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        best = Math.min(best, at(i - 2, j - 2) + 1);
+      }
+      d[i * cols + j] = best;
+    }
+  }
+  return at(a.length, b.length);
+}
+
+/**
+ * Semelhança tolerante a erro de digitação (0–1): compara o termo com o título inteiro e com o
+ * começo do título do mesmo tamanho ("hollow knigth" ≈ "Hollow Knight: Silksong"). Só para a busca
+ * de socorro, quando a fonte não achou nada com o termo exato (Fase 14.6E).
+ */
+export function typoSimilarity(term: string, title: string): number {
+  const query = normalizeTitle(term);
+  const candidate = normalizeTitle(title);
+  if (!query || !candidate) {
+    return 0;
+  }
+  const whole = 1 - editDistance(query, candidate) / Math.max(query.length, candidate.length);
+  const head = candidate.slice(0, query.length);
+  const prefix = 1 - editDistance(query, head) / Math.max(query.length, head.length);
+  return Math.max(whole, prefix);
+}
+
+/** Semelhança mínima para mostrar um resultado da busca de socorro. */
+export const TYPO_MIN_SIMILARITY = 0.8;
+
+/**
+ * Palavras do termo para a busca de socorro: as mais longas primeiro (4+ letras), no máximo 2.
+ * Uma palavra digitada certo costuma bastar para a fonte trazer o jogo.
+ */
+export function typoSearchTerms(term: string): string[] {
+  const words = [...new Set(normalizeTitle(term).split(' '))].filter((word) => word.length >= 4);
+  if (words.length < 2) {
+    return [];
+  }
+  return words.sort((a, b) => b.length - a.length).slice(0, 2);
+}
