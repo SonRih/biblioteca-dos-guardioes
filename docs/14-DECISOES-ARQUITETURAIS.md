@@ -83,5 +83,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [077](adr/ADR-077-biblioteca-grande.md) | Biblioteca grande: nenhuma tela pede mais de 500 linhas (my_library paginada, Zerados e Revisar em páginas), janela de 120 na Biblioteca, pausa clara no IGDB em lote e cenário de carga no CI | APROVADA | Fase 14.3, Etapa 14.3C |
 | [078](adr/ADR-078-anos-lado-a-lado-e-consoles.md) | Anos lado a lado e consoles nas Estatísticas (ícone genérico da família, sem logos), cada número abre a lista | APROVADA | Fase 14.3, Etapa 14.3D |
 | [079](adr/ADR-079-foto-do-heroi.md) | Foto do herói em bucket privado só do dono (recortada e recodificada no navegador, URL assinada, órfãs no expurgo), cadastro completo num diálogo e ligação com amigo do app opcional | APROVADA | Fase 14.4, Etapa 14.4B |
+| [080](adr/ADR-080-salao-redesenhado.md) | Salão dos Heróis com herói em destaque (fixado ou automático), galeria, nível de parceria por jogos diferentes zerados juntos (sem XP), números da parceria e últimos zeramentos juntos; sem presença online nem nível de jogador de terceiros | APROVADA | Fase 14.4, Etapa 14.4C |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

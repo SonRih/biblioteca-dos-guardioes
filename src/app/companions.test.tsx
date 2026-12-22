@@ -55,16 +55,99 @@ afterEach(() => {
 });
 
 describe('Salão dos Heróis (Fase 14.2A)', () => {
-  it('lista os companheiros com quantos jogos zerou com cada um', async () => {
+  it('galeria com nível de parceria por jogos diferentes zerados juntos', async () => {
     setupSalao();
     const list = await screen.findByRole('list', { name: 'Companheiros' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(list).getByText(/3 conclusões · 2 jogos/)).toBeInTheDocument();
+    const gih = within(list).getByRole('link', { name: 'Gih' }).closest('li');
+    if (!gih) throw new Error('card do Gih');
+    // 2 jogos (3 conclusões): Conhecido, faltando 1 jogo para Companheiro.
+    expect(within(gih).getByText('Conhecido')).toBeInTheDocument();
+    expect(within(gih).getByText(/2 jogos · 3 conclusões/)).toBeInTheDocument();
+    expect(
+      within(gih).getByRole('progressbar', { name: 'Parceria até Companheiro' }),
+    ).toHaveAttribute('aria-valuenow', '2');
     expect(within(list).getByRole('link', { name: 'SonecaDC (Soneca)' })).toHaveAttribute(
       'href',
       '/companheiros/c-soneca',
     );
-    expect(within(list).getByText('Ainda sem conclusões juntos')).toBeInTheDocument();
+    expect(within(list).getByText('Ainda sem jogos zerados juntos')).toBeInTheDocument();
+  });
+
+  it('destaque automático, destacar outro e tirar o destaque', async () => {
+    const { user, fake } = setupSalao('/companheiros', [
+      { ...GIH, gamesLast12m: 2 },
+      { ...SONECA, gamesLast12m: 1 },
+      SAMURAI,
+    ]);
+    let featured = await screen.findByRole('region', { name: 'Herói em destaque' });
+    expect(within(featured).getByRole('heading', { name: 'Gih' })).toBeVisible();
+    expect(within(featured).getByText('Em destaque')).toBeInTheDocument();
+    expect(within(featured).getByRole('link', { name: 'Ver história' })).toHaveAttribute(
+      'href',
+      '/companheiros/c-gih',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Destacar SamuraiK' }));
+    await waitFor(() => {
+      expect(fake.companions.setPinned).toHaveBeenCalledWith('c-samurai', true);
+    });
+    featured = await screen.findByRole('region', { name: 'Herói em destaque' });
+    expect(await within(featured).findByRole('heading', { name: 'SamuraiK' })).toBeVisible();
+    expect(within(featured).getByText('Destaque escolhido')).toBeInTheDocument();
+
+    await user.click(within(featured).getByRole('button', { name: 'Tirar destaque' }));
+    await waitFor(() => {
+      expect(fake.companions.setPinned).toHaveBeenLastCalledWith('c-samurai', false);
+    });
+    expect(
+      await within(await screen.findByRole('region', { name: 'Herói em destaque' })).findByRole(
+        'heading',
+        { name: 'Gih' },
+      ),
+    ).toBeVisible();
+  });
+
+  it('números da parceria com denominador e últimos zeramentos juntos', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const fake = createFakeCompanions(
+      [GIH],
+      {},
+      {
+        heroes: 1,
+        gamesTogether: 2,
+        completionsTogether: 3,
+        togetherDated: 3,
+        datedCompletions: 12,
+        togetherSeconds: 10 * 3600,
+        togetherWithDuration: 2,
+        recent: [
+          {
+            completionId: 'k1',
+            userGameId: 'ug-bb',
+            title: 'Brick by Brick',
+            coverUrl: null,
+            completedOn: '2026-01-26',
+            precision: 'DAY',
+            heroes: [{ id: 'c-gih', name: 'Gih' }],
+          },
+        ],
+      },
+    );
+    renderApp('/companheiros', createFakeDependencies(auth, {}, { companions: fake.companions }));
+    const numbers = await screen.findByRole('region', { name: 'Números da parceria' });
+    expect(within(numbers).getByText('25%')).toBeInTheDocument();
+    expect(within(numbers).getByText('3 de 12 conclusões com data')).toBeInTheDocument();
+    expect(within(numbers).getByText('10 h')).toBeInTheDocument();
+    expect(
+      within(numbers).getByText(/soma de 2 conclusões com tempo informado/),
+    ).toBeInTheDocument();
+    const recent = screen.getByRole('list', { name: 'Últimos zeramentos juntos' });
+    expect(within(recent).getByRole('link', { name: 'Brick by Brick' })).toHaveAttribute(
+      'href',
+      '/biblioteca/jogo/ug-bb?aba=conclusoes',
+    );
+    expect(within(recent).getByText(/com Gih/)).toBeInTheDocument();
   });
 
   it('cadastra um herói novo no diálogo e recusa nome repetido (sem caixa e acento)', async () => {

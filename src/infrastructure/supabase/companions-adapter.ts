@@ -15,14 +15,40 @@ const listSchema = z.array(
     color: z.string().nullable(),
     icon: z.string().nullable(),
     photo_path: z.string().nullable(),
+    pinned: z.boolean(),
     linked_user_id: z.string().nullable(),
     linked_username: z.string().nullable(),
     linked_display_name: z.string().nullable(),
     completions_count: z.number(),
     games_count: z.number(),
+    games_last_12m: z.number(),
+    first_completed_on: z.string().nullable(),
     last_completed_on: z.string().nullable(),
+    together_seconds: z.coerce.number(),
+    with_duration: z.number(),
   }),
 );
+
+const overviewSchema = z.object({
+  heroes: z.number(),
+  games_together: z.number(),
+  completions_together: z.number(),
+  together_dated: z.number(),
+  dated_completions: z.number(),
+  together_seconds: z.coerce.number(),
+  together_with_duration: z.number(),
+  recent: z.array(
+    z.object({
+      completion_id: z.string(),
+      user_game_id: z.string(),
+      title: z.string(),
+      cover_url: z.string().nullable(),
+      completed_on: z.string().nullable(),
+      date_precision: z.enum(['DAY', 'MONTH', 'YEAR', 'UNKNOWN']),
+      heroes: z.array(z.object({ id: z.string(), name: z.string() })),
+    }),
+  ),
+});
 
 const completionsSchema = z.array(
   z.object({
@@ -99,12 +125,17 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         color: row.color,
         icon: row.icon,
         photoPath: row.photo_path,
+        pinned: row.pinned,
         linkedUserId: row.linked_user_id,
         linkedUsername: row.linked_username,
         linkedDisplayName: row.linked_display_name,
         completionsCount: row.completions_count,
         gamesCount: row.games_count,
+        gamesLast12m: row.games_last_12m,
+        firstCompletedOn: row.first_completed_on,
         lastCompletedOn: row.last_completed_on,
+        togetherSeconds: row.together_seconds,
+        withDuration: row.with_duration,
       }));
     },
 
@@ -198,6 +229,35 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         // Melhor esforço: o arquivo antigo não é mais referenciado (o expurgo pega o que sobrar).
         await client.storage.from(PHOTO_BUCKET).remove([previous]);
       }
+    },
+
+    async setPinned(companionId, pinned) {
+      await call(() =>
+        client.rpc('set_companion_pinned', { p_companion_id: companionId, p_pinned: pinned }),
+      );
+    },
+
+    async overview() {
+      const { data } = await call(() => client.rpc('companion_overview'));
+      const row = overviewSchema.parse(data);
+      return {
+        heroes: row.heroes,
+        gamesTogether: row.games_together,
+        completionsTogether: row.completions_together,
+        togetherDated: row.together_dated,
+        datedCompletions: row.dated_completions,
+        togetherSeconds: row.together_seconds,
+        togetherWithDuration: row.together_with_duration,
+        recent: row.recent.map((item) => ({
+          completionId: item.completion_id,
+          userGameId: item.user_game_id,
+          title: item.title,
+          coverUrl: item.cover_url,
+          completedOn: item.completed_on,
+          precision: item.date_precision,
+          heroes: item.heroes,
+        })),
+      };
     },
 
     async photoUrl(path) {

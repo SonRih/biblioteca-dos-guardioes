@@ -54,12 +54,15 @@ test('companheiros: criar no formulário, ver no Salão e nas estatísticas', as
     await page.goto('/companheiros');
     const list = page.getByRole('list', { name: 'Companheiros' });
     await expect(list.getByRole('listitem')).toHaveCount(1);
-    await expect(list).toContainText('2 conclusões · 2 jogos');
+    await expect(list).toContainText('2 jogos · 2 conclusões');
+    await expect(page.getByRole('region', { name: 'Herói em destaque' })).toContainText('Sônia');
     await capture(page, testInfo, 'f142-salao');
+    await capture(page, testInfo, 'f144-salao');
     await list.getByRole('link', { name: 'Sônia' }).click();
     const games = page.getByRole('list', { name: 'Jogos com este companheiro' });
     await expect(games.getByRole('link', { name: first })).toBeVisible();
     await expect(games.getByRole('link', { name: second })).toBeVisible();
+    await capture(page, testInfo, 'f144-heroi');
   });
 
   await test.step('estatísticas: "Com quem você mais zerou" abre o companheiro', async () => {

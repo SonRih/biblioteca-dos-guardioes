@@ -455,6 +455,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -476,6 +477,7 @@ export type Database = {
           note?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           photo_path?: string | null;
+          pinned_at?: string | null;
           row_version?: number;
           server_seq?: number;
           updated_at?: string;
@@ -496,6 +498,7 @@ export type Database = {
           note?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
           photo_path?: string | null;
+          pinned_at?: string | null;
           row_version?: number;
           server_seq?: number;
           updated_at?: string;
@@ -3544,6 +3547,7 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      companion_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       complete_game: {
         Args: {
           p_completed_on?: string;
@@ -3918,6 +3922,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -3935,7 +3940,9 @@ export type Database = {
         Returns: {
           color: string;
           completions_count: number;
+          first_completed_on: string;
           games_count: number;
+          games_last_12m: number;
           icon: string;
           id: string;
           last_completed_on: string;
@@ -3946,6 +3953,9 @@ export type Database = {
           nickname: string;
           note: string;
           photo_path: string;
+          pinned: boolean;
+          together_seconds: number;
+          with_duration: number;
         }[];
       };
       list_expired_exports: {
@@ -3991,6 +4001,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -4257,6 +4268,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -4342,6 +4354,10 @@ export type Database = {
         }[];
       };
       set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
+      set_companion_pinned: {
+        Args: { p_companion_id: string; p_pinned: boolean };
+        Returns: undefined;
+      };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
       set_games_visibility: {

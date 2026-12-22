@@ -14,12 +14,45 @@ export interface Companion {
   icon: string | null;
   /** Foto do herói (bucket privado; só o dono vê). */
   photoPath: string | null;
+  /** Fixado em destaque no Salão (no máximo um). */
+  pinned: boolean;
   linkedUserId: string | null;
   linkedUsername: string | null;
   linkedDisplayName: string | null;
   completionsCount: number;
   gamesCount: number;
+  /** Jogos diferentes zerados juntos nos últimos 12 meses (destaque automático). */
+  gamesLast12m: number;
+  firstCompletedOn: string | null;
   lastCompletedOn: string | null;
+  /** Soma do tempo para zerar das conclusões juntos que têm tempo informado (doc 18). */
+  togetherSeconds: number;
+  withDuration: number;
+}
+
+/** Um zeramento recente feito junto (Salão, Fase 14.4C). */
+export interface TogetherCompletion {
+  completionId: string;
+  userGameId: string;
+  title: string;
+  coverUrl: string | null;
+  completedOn: string | null;
+  precision: DatePrecision;
+  heroes: { id: string; name: string }[];
+}
+
+/** Números da parceria (Fase 14.4C, doc 18 regra 35). */
+export interface CompanionOverview {
+  heroes: number;
+  gamesTogether: number;
+  completionsTogether: number;
+  /** Conclusões juntos com data (numerador da taxa de co-op). */
+  togetherDated: number;
+  /** Conclusões com data (denominador da taxa de co-op). */
+  datedCompletions: number;
+  togetherSeconds: number;
+  togetherWithDuration: number;
+  recent: TogetherCompletion[];
 }
 
 export interface CompanionInput {
