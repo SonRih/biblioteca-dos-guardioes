@@ -76,6 +76,12 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
 
   await test.step('aparece nos Zerados como "Zerado 2×"', async () => {
     await page.goto('/zerados');
+    // Compacta é o padrão (14.4A): o selo diz "2×" e o co-op vira ícone com rótulo.
+    const compact = page.getByRole('article', { name: title });
+    await expect(compact.getByText('2×', { exact: true })).toBeVisible();
+    await expect(compact.getByRole('img', { name: 'Co-op online' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Detalhada' }).click();
     const card = page.getByRole('article', { name: title });
     await expect(card.getByText('Zerado 2×')).toBeVisible();
     // Primeira conclusão só com o ano (data parcial respeitada).
