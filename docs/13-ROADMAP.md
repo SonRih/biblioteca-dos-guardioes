@@ -268,6 +268,8 @@ Importador de zerados pronto para planilhas reais (ano com 2 dígitos, caixas de
 
 ## Fase 14.4 — Zerados mais compacto e Salão dos Heróis de verdade
 
+**Concluída em 22/12/2026** (PRs #115, #116, #117; ADR-079 e ADR-080). Relatório: `docs/relatorios/FASE-14.4.md`.
+
 Zerados com densidade compacta (padrão) e detalhada; cadastro completo do herói com foto privada (bucket do dono, sem metadados, nunca pública); Salão com herói em destaque, galeria, nível de parceria por faixas pela quantidade de jogos zerados juntos (Conhecido → Irmão de jornada, derivado, sem XP); herói é qualquer pessoa que o dono registrar, ligação com amigo do app opcional, números da parceria e últimos zeramentos juntos. Fora: presença online e nível de jogador de terceiros. Prompt: `docs/PROMPT-FASE-14.4.md`.
 
 ## Fase 15 — Mobile
