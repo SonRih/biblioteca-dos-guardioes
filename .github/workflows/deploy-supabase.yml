@@ -46,19 +46,40 @@ jobs:
           # precisa ser lido (nada de Auth é enviado à nuvem por este fluxo).
           printf 'SUPABASE_AUTH_EXTERNAL_GOOGLE_ENABLED=false\n' > supabase/.env
 
-      - name: Ligar ao projeto
-        run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      # Sem "supabase link": o link lê as chaves de API do projeto, e o token do deploy (com o mínimo
+      # de permissões) não pode lê-las. O banco é acessado direto pelo pooler (modo sessão, porta 5432),
+      # com o endereço lido da API de gestão; as funções só precisam do --project-ref.
+      - name: Montar conexão com o banco
+        run: |
+          status=$(curl -sS -o pooler.json -w '%{http_code}' \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler")
+          if [ "$status" != "200" ]; then
+            echo "A API do Supabase respondeu $status ao ler o pooler. Confira se o token tem 'Connection pooling: read'."
+            exit 1
+          fi
+          host=$(jq -r '[.[] | select(.database_type == "PRIMARY" or .database_type == null)][0].db_host // empty' pooler.json)
+          user=$(jq -r '[.[] | select(.database_type == "PRIMARY" or .database_type == null)][0].db_user // empty' pooler.json)
+          name=$(jq -r '[.[] | select(.database_type == "PRIMARY" or .database_type == null)][0].db_name // "postgres"' pooler.json)
+          rm -f pooler.json
+          test -n "$host" && test -n "$user" || { echo "Não encontrei o endereço do pooler na resposta da API."; exit 1; }
+          pass=$(jq -rn --arg v "$SUPABASE_DB_PASSWORD" '$v|@uri')
+          echo "::add-mask::$pass"
+          url="postgresql://$user:$pass@$host:5432/$name"
+          echo "::add-mask::$url"
+          echo "SUPABASE_DB_URL=$url" >> "$GITHUB_ENV"
+          echo "Banco: $host (modo sessão)"
 
       - name: Migrations que serão aplicadas
-        run: pnpm exec supabase db push --include-all --dry-run --password "$SUPABASE_DB_PASSWORD"
+        run: pnpm exec supabase db push --include-all --dry-run --db-url "$SUPABASE_DB_URL"
 
       - name: Aplicar migrations
-        run: pnpm exec supabase db push --include-all --yes --password "$SUPABASE_DB_PASSWORD"
+        run: pnpm exec supabase db push --include-all --yes --db-url "$SUPABASE_DB_URL"
 
       - name: Reimplantar Edge Functions
         if: ${{ inputs.functions }}
         run: pnpm exec supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
 
       - name: Histórico de migrations
-        if: always()
-        run: pnpm exec supabase migration list --password "$SUPABASE_DB_PASSWORD" || true
+        if: always() && env.SUPABASE_DB_URL != ''
+        run: pnpm exec supabase migration list --db-url "$SUPABASE_DB_URL" || true
