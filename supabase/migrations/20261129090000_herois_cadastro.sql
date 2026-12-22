@@ -1,16 +1,14 @@
--- Fase 14.4B — cadastro completo do herói (ADR-079).
+-- Fase 14.4B — cadastro completo do herói, com foto (ADR-079, doc 05 §uploads, ADR-030).
 --
--- - public.companions.photo_path: foto do herói, só do dono. Caminho
---   {user_id}/{uuid}.{jpg|png|webp} no bucket privado companion-photos.
--- - Bucket companion-photos (privado, 2 MB, JPEG/PNG/WebP): o dono lê, envia e apaga
---   só a própria pasta. Ninguém mais lê, nem amigos: a foto pode ser de alguém que
---   nem usa o app.
--- - set_companion_photo(): liga (ou desliga) a foto depois do envio e devolve a
---   anterior, para o app apagar o arquivo velho.
--- - list_companions() devolve photo_path.
--- - list_expired_trash_objects() também lista fotos de herói sem dono há mais de um
---   dia (herói apagado ou juntado, troca que falhou no meio): o expurgo diário
---   remove pela Storage API.
+-- A foto é de alguém que pode nem usar o app: fica num bucket PRIVADO só do dono
+-- ({dono}/companions/{uuid}.{jpg|png|webp}, até 2 MB, JPEG/PNG/WebP), lida por URL assinada curta e
+-- nunca aparece para outras pessoas (nenhuma policy de leitura para terceiros, nenhuma RPC pública a
+-- devolve). O app recorta e recodifica no canvas antes de enviar (sem EXIF/GPS).
+--
+-- - companions.photo_path: caminho do arquivo atual (só na pasta do dono).
+-- - set_companion_photo: grava ou tira a foto e devolve a anterior (o app apaga o arquivo antigo).
+-- - list_companions: + photo_path.
+-- - list_expired_trash_objects: + fotos que nenhum herói usa (limpeza diária do purge-trash).
 
 -- ---------------------------------------------------------------------------
 -- 1. Coluna
@@ -20,40 +18,50 @@ alter table public.companions
   add column photo_path text,
   add constraint companions_photo_path_format check (
     photo_path is null
-    or (
-      photo_path ~ '^[0-9a-f-]{36}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$'
-      and pg_catalog.split_part(photo_path, '/', 1) = user_id::text
-    )
+    or (photo_path ~ '^[0-9a-f-]{36}/companions/[0-9a-f-]{36}\.(jpg|png|webp)$'
+        and photo_path like user_id::text || '/companions/%')
   );
 
 comment on column public.companions.photo_path is
-  'Foto do herói no bucket privado companion-photos ({user_id}/{uuid}.{ext}). Só o dono vê (ADR-079).';
+  'Foto do herói no bucket privado companion-photos (Fase 14.4B, ADR-079); só o dono lê.';
 
 -- ---------------------------------------------------------------------------
--- 2. Bucket e políticas
+-- 2. Bucket e policies (só o dono, em todas as operações)
 -- ---------------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('companion-photos', 'companion-photos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp']);
 
-create policy companion_photos_objects_select on storage.objects
+create policy companion_photos_select_own on storage.objects
   for select to authenticated
   using (
     bucket_id = 'companion-photos'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
--- Nome novo a cada troca (sem UPDATE): URL antiga em cache não mostra a foto nova.
-create policy companion_photos_objects_insert on storage.objects
+create policy companion_photos_insert_own on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'companion-photos'
-    and name ~ '^[0-9a-f-]{36}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$'
+    and name ~ '^[0-9a-f-]{36}/companions/[0-9a-f-]{36}\.(jpg|png|webp)$'
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and private.storage_image_allowed(name, metadata, 2097152)
   );
 
-create policy companion_photos_objects_delete on storage.objects
+create policy companion_photos_update_own on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'companion-photos'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'companion-photos'
+    and name ~ '^[0-9a-f-]{36}/companions/[0-9a-f-]{36}\.(jpg|png|webp)$'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and private.storage_image_allowed(name, metadata, 2097152)
+  );
+
+create policy companion_photos_delete_own on storage.objects
   for delete to authenticated
   using (
     bucket_id = 'companion-photos'
@@ -61,9 +69,11 @@ create policy companion_photos_objects_delete on storage.objects
   );
 
 -- ---------------------------------------------------------------------------
--- 3. Ligar a foto ao herói
+-- 3. RPC: foto do herói
 -- ---------------------------------------------------------------------------
 
+-- Grava (ou tira, com nulo) a foto de um herói do próprio usuário. O arquivo precisa já estar na
+-- pasta dele no bucket. Devolve o caminho anterior, para o app apagar o arquivo antigo.
 create function public.set_companion_photo(p_companion_id uuid, p_path text default null)
 returns text
 language plpgsql
@@ -73,7 +83,6 @@ as $$
 declare
   v_uid uuid := private.require_uid();
   v_previous text;
-  v_path text := nullif(pg_catalog.btrim(p_path), '');
 begin
   select c.photo_path into v_previous from public.companions c
   where c.id = p_companion_id and c.user_id = v_uid and c.deleted_at is null
@@ -81,20 +90,19 @@ begin
   if not found then
     raise exception 'companheiro não encontrado' using errcode = 'P0002';
   end if;
-  if v_path is not null then
-    if v_path !~ '^[0-9a-f-]{36}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$'
-       or pg_catalog.split_part(v_path, '/', 1) <> v_uid::text then
+  if p_path is not null then
+    if p_path !~ '^[0-9a-f-]{36}/companions/[0-9a-f-]{36}\.(jpg|png|webp)$'
+       or (pg_catalog.string_to_array(p_path, '/'))[1] <> v_uid::text then
       raise exception 'caminho de foto inválido' using errcode = '22023';
     end if;
-    -- A foto precisa ter sido enviada antes (e pelo próprio dono, pela pasta).
     if not exists (
-      select 1 from storage.objects o where o.bucket_id = 'companion-photos' and o.name = v_path
+      select 1 from storage.objects o where o.bucket_id = 'companion-photos' and o.name = p_path
     ) then
-      raise exception 'foto não encontrada' using errcode = '22023';
+      raise exception 'foto não encontrada' using errcode = 'P0002';
     end if;
   end if;
-  update public.companions set photo_path = v_path where id = p_companion_id;
-  return case when v_previous is distinct from v_path then v_previous end;
+  update public.companions set photo_path = p_path where id = p_companion_id and user_id = v_uid;
+  return case when v_previous is distinct from p_path then v_previous end;
 end;
 $$;
 
@@ -169,7 +177,7 @@ revoke all on function public.list_companions() from public, anon;
 grant execute on function public.list_companions() to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 5. Expurgo: fotos de herói sem dono há mais de um dia
+-- 5. Limpeza diária: fotos órfãs
 -- ---------------------------------------------------------------------------
 
 create or replace function public.list_expired_trash_objects()
@@ -190,9 +198,14 @@ as $$
   where c.deleted_at < pg_catalog.now() - interval '30 days'
      or ug.deleted_at < pg_catalog.now() - interval '30 days'
   union all
+  -- Fotos de heróis (14.4B) que nenhum herói usa mais: troca de foto, herói apagado ou envio que não
+  -- chegou a ser salvo. Um dia de folga para não apagar um envio em andamento.
   select 'companion-photos'::text, o.name
   from storage.objects o
   where o.bucket_id = 'companion-photos'
     and o.created_at < pg_catalog.now() - interval '1 day'
     and not exists (select 1 from public.companions c where c.photo_path = o.name);
 $$;
+
+revoke all on function public.list_expired_trash_objects() from public, anon, authenticated;
+grant execute on function public.list_expired_trash_objects() to service_role;
