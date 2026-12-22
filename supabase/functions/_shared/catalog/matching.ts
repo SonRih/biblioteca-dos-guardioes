@@ -162,34 +162,116 @@ export function groupUnderParents<T extends MetadataCandidate>(candidates: T[]):
 const LINKABLE_KINDS: readonly GameKind[] = ['MAIN', 'REMAKE', 'REMASTER'];
 
 /**
- * Sugestões de vínculo para um jogo manual: só título normalizado idêntico e
- * tipo que represente o jogo em si (não DLC, edição, coletânea ou port).
- * Com o ano informado, ele desempata ("Resident Evil 4" 2005 × 2023); sem
- * ano, devolve as opções e o usuário escolhe. Lista vazia = nada a sugerir.
+ * Expansões independentes (Marvel's Spider-Man: Miles Morales, Uncharted: The Lost Legacy) são
+ * jogos próprios para quem as tem na biblioteca, mas o IGDB as marca como expansão. Com o título
+ * normalizado idêntico, elas também representam o jogo (Fase 14.5, ADR-082).
+ */
+export function representsGame(title: string, candidate: MetadataCandidate): boolean {
+  if (LINKABLE_KINDS.includes(candidate.kind)) {
+    return true;
+  }
+  return candidate.kind === 'EXPANSION' && sameGameTitle(title, candidate.title);
+}
+
+/**
+ * Edição comercial no fim do título ("Deluxe Edition", "GOTY", "Java Edition", "(PC)", "™"):
+ * fora, sobra o nome do jogo. Nunca tira subtítulo de verdade ("Miles Morales").
+ */
+export function stripEdition(title: string): string {
+  return title
+    .replace(/[™®©]/g, '')
+    .replace(/\s*\((?:pc|windows|steam|epic|gog|xbox|\d{4})\)\s*$/i, '')
+    .replace(
+      /\s*[-–—:]?\s*\b(?:game of the year|goty|definitive|complete|deluxe|digital deluxe|enhanced|ultimate|gold|premium|standard|special|anniversary|collector'?s|legendary|java|bedrock|windows 10|pc)(?:\s+edition)?\s*$/i,
+      '',
+    )
+    .replace(/\s*[-–—:]\s*(?:edition|director'?s cut)\s*$/i, '')
+    .replace(/\s+director'?s cut\s*$/i, '')
+    .trim();
+}
+
+/** Mesmo jogo pelo título: igual depois de normalizar, ou igual tirando a edição dos dois lados. */
+export function sameGameTitle(a: string, b: string): boolean {
+  const left = normalizeTitle(a);
+  const right = normalizeTitle(b);
+  if (!left || !right) return false;
+  if (left === right) return true;
+  const strippedLeft = normalizeTitle(stripEdition(a));
+  const strippedRight = normalizeTitle(stripEdition(b));
+  return strippedLeft !== '' && strippedLeft === strippedRight;
+}
+
+const ROMAN: Record<string, string> = {
+  '2': 'ii',
+  '3': 'iii',
+  '4': 'iv',
+  '5': 'v',
+  '6': 'vi',
+  '7': 'vii',
+  '8': 'viii',
+  '9': 'ix',
+};
+const ARABIC = Object.fromEntries(Object.entries(ROMAN).map(([arabic, roman]) => [roman, arabic]));
+
+/**
+ * Outras formas do título para buscar quando a primeira não achou (Fase 14.5): sem a edição,
+ * sem o selo da editora no começo ("Marvel's", "Tom Clancy's") e com o número trocado entre
+ * arábico e romano. Nunca corta o subtítulo (isso trocaria o jogo). No máximo 3, sem repetir.
+ */
+export function titleVariants(title: string): string[] {
+  const seen = new Set([normalizeTitle(title)]);
+  const variants: string[] = [];
+  const add = (value: string) => {
+    const key = normalizeTitle(value);
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      variants.push(value.trim());
+    }
+  };
+  const base = stripEdition(title);
+  add(base);
+  add(base.replace(/^(?:marvel'?s|tom clancy'?s|sid meier'?s|disney'?s|disney pixar'?s?)\s+/i, ''));
+  const words = normalizeTitle(base).split(' ');
+  if (words.some((word) => (ROMAN[word] ?? ARABIC[word]) !== undefined)) {
+    add(words.map((word) => ROMAN[word] ?? ARABIC[word] ?? word).join(' '));
+  }
+  return variants.slice(0, 3);
+}
+
+/**
+ * Sugestões de vínculo para um jogo manual: mesmo jogo pelo título (normalizado ou sem a edição)
+ * e tipo que represente o jogo em si (não DLC, coletânea ou port; expansão independente com o
+ * mesmo título vale). Com o ano informado, ele desempata ("Resident Evil 4" 2005 × 2023) e põe o
+ * ano mais próximo primeiro; ano diferente não descarta (o PC costuma sair depois do console):
+ * é sugestão, o dono confere. Lista vazia = nada a sugerir.
  */
 export function linkSuggestions<T extends MetadataCandidate>(
   title: string,
   candidates: T[],
   year?: number,
 ): T[] {
-  const wanted = normalizeTitle(title);
   const exact = candidates.filter(
-    (candidate) =>
-      normalizeTitle(candidate.title) === wanted && LINKABLE_KINDS.includes(candidate.kind),
+    (candidate) => sameGameTitle(title, candidate.title) && representsGame(title, candidate),
   );
   if (year !== undefined) {
     const sameYear = exact.filter((candidate) => yearOf(candidate) === year);
     if (sameYear.length > 0) {
       return sameYear;
     }
-    // Ano diferente de todos: não é o mesmo jogo com segurança.
-    return exact.filter((candidate) => yearOf(candidate) === null);
+    const distance = (candidate: T) => {
+      const candidateYear = yearOf(candidate);
+      return candidateYear === null ? 50 : Math.abs(candidateYear - year);
+    };
+    return [...exact].sort((a, b) => distance(a) - distance(b));
   }
   return [...exact].sort(
-    (a, b) =>
-      LINKABLE_KINDS.indexOf(a.kind) - LINKABLE_KINDS.indexOf(b.kind) ||
-      (yearOf(a) ?? 9999) - (yearOf(b) ?? 9999),
+    (a, b) => kindOrder(a.kind) - kindOrder(b.kind) || (yearOf(a) ?? 9999) - (yearOf(b) ?? 9999),
   );
+}
+
+function kindOrder(kind: GameKind): number {
+  const index = LINKABLE_KINDS.indexOf(kind);
+  return index >= 0 ? index : LINKABLE_KINDS.length;
 }
 
 const PRECISION_SCORE = { DAY: 3, MONTH: 2, YEAR: 1, UNKNOWN: 0 } as const;

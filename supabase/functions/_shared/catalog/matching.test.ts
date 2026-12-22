@@ -8,6 +8,9 @@ import {
   groupUnderParents,
   isBareCandidate,
   linkSuggestions,
+  sameGameTitle,
+  stripEdition,
+  titleVariants,
   mergeHomonyms,
   normalizeTitle,
   preferRecognizable,
@@ -87,8 +90,12 @@ describe('Resident Evil 4 (2005) × Resident Evil 4 (2023, remake)', () => {
     expect(ids(linkSuggestions('Resident Evil 4', candidates))).toEqual(['974', '132181', '20065']);
   });
 
-  it('ano que não bate com nenhum: nada a sugerir', () => {
-    expect(linkSuggestions('Resident Evil 4', candidates, 1999)).toEqual([]);
+  it('ano que não bate com nenhum: sugere mesmo assim, o mais próximo primeiro (o dono confere)', () => {
+    expect(ids(linkSuggestions('Resident Evil 4', candidates, 1999))).toEqual([
+      '974',
+      '20065',
+      '132181',
+    ]);
   });
 
   it('edições ficam sob o jogo certo: Gold/Deluxe sob o remake; edição HD sob o original', () => {
@@ -164,9 +171,9 @@ describe('DLCs e edições (GOTY, Deluxe) agrupadas sob o jogo principal', () =>
     );
   });
 
-  it('edição não vira vínculo de jogo manual', () => {
+  it('edição nunca é o vínculo: "Gold Edition" manual aponta para o jogo principal (14.5)', () => {
     const candidates = search('just-cause-3');
-    expect(linkSuggestions('Just Cause 3: Gold Edition', candidates)).toEqual([]);
+    expect(ids(linkSuggestions('Just Cause 3: Gold Edition', candidates))).toEqual(['8187']);
     expect(ids(linkSuggestions('Just Cause 3', candidates))).toEqual(['8187']);
   });
 
@@ -264,5 +271,70 @@ describe('homônimos da fonte: os dois "Hollow Knight Silksong" (14.3B)', () => 
   it('"Procurar no IGDB" das importações prefere o completo', () => {
     expect(pickSuggestion('Hollow Knight Silksong', null, [empty, real])?.id).toBe('2025');
     expect(isBareCandidate(empty)).toBe(true);
+  });
+});
+
+describe('Fase 14.5: títulos que não casavam', () => {
+  const make = (
+    externalId: string,
+    title: string,
+    kind: MetadataCandidate['kind'],
+    date: string | null,
+  ): MetadataCandidate => {
+    const [base] = search('just-cause-3');
+    if (!base) throw new Error('fixture sem candidatos');
+    return {
+      ...base,
+      externalId,
+      title,
+      kind,
+      firstRelease: { date, precision: date ? 'DAY' : 'UNKNOWN' },
+      platformExternalIds: [6],
+    };
+  };
+
+  it('expansão independente com o mesmo título é o jogo (Miles Morales)', () => {
+    const candidates = [
+      make('1', "Marvel's Spider-Man: Miles Morales", 'EXPANSION', '2020-11-12'),
+      make('2', "Marvel's Spider-Man", 'MAIN', '2018-09-07'),
+    ];
+    expect(ids(linkSuggestions("Marvel's Spider-Man Miles Morales", candidates, 2022))).toEqual([
+      '1',
+    ]);
+    // Expansão comum (outro título) continua fora.
+    expect(
+      linkSuggestions('Blood and Wine', [
+        make('3', 'The Witcher 3: Blood and Wine', 'EXPANSION', null),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('a edição no fim do título não muda o jogo (Minecraft: Java Edition)', () => {
+    expect(sameGameTitle('Minecraft', 'Minecraft: Java Edition')).toBe(true);
+    expect(sameGameTitle('Minecraft', 'Minecraft Dungeons')).toBe(false);
+    expect(sameGameTitle('Tomb Raider (2013)', 'Tomb Raider')).toBe(true);
+    expect(
+      sameGameTitle(
+        'The Witcher 3: Wild Hunt - Game of the Year Edition',
+        'The Witcher 3: Wild Hunt',
+      ),
+    ).toBe(true);
+    expect(stripEdition('Rise of the Tomb Raider: 20 Year Celebration')).toBe(
+      'Rise of the Tomb Raider: 20 Year Celebration',
+    );
+  });
+
+  it('variações para buscar de novo: sem edição, sem selo da editora, número trocado', () => {
+    expect(titleVariants("Marvel's Spider-Man Remastered")).toEqual(['Spider-Man Remastered']);
+    expect(titleVariants("Tom Clancy's The Division 2 - Deluxe Edition")).toEqual([
+      "Tom Clancy's The Division 2",
+      'The Division 2',
+      'tom clancys the division ii',
+    ]);
+    expect(titleVariants('Minecraft: Java Edition')).toEqual(['Minecraft']);
+    // Nunca corta o subtítulo (seria outro jogo).
+    expect(titleVariants("Marvel's Spider-Man: Miles Morales")).toEqual([
+      'Spider-Man: Miles Morales',
+    ]);
   });
 });

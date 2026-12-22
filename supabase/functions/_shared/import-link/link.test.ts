@@ -9,7 +9,7 @@ import {
   type QueueEntry,
   type RecordResult,
 } from './link.ts';
-import { pickSuggestion } from './pick.ts';
+import { pickSuggestion, suggestWithVariants } from './pick.ts';
 
 function candidate(
   overrides: Partial<MetadataCandidate> & { externalId: string; title: string },
@@ -154,6 +154,81 @@ const ENTRY = '01920000-0000-7000-8000-00000000bbbb';
 function entry(id: string, title: string, extra: Partial<QueueEntry> = {}): QueueEntry {
   return { id, title, year: null, refSource: null, refId: null, ...extra };
 }
+
+describe('pickSuggestion: títulos reais que não casavam (14.5)', () => {
+  it('Miles Morales: expansão independente com o mesmo título, mesmo com o ano do PC', () => {
+    const picked = pickSuggestion("Marvel's Spider-Man Miles Morales", 2022, [
+      candidate({
+        externalId: '1',
+        title: "Marvel's Spider-Man",
+        firstRelease: year(2018),
+        platformExternalIds: [6],
+      }),
+      candidate({
+        externalId: '2',
+        title: "Marvel's Spider-Man: Miles Morales",
+        kind: 'EXPANSION',
+        firstRelease: year(2020),
+        platformExternalIds: [6],
+      }),
+    ]);
+    expect(picked?.id).toBe('2');
+  });
+
+  it('Minecraft: a edição no título do IGDB não impede', () => {
+    const picked = pickSuggestion('Minecraft', 2011, [
+      candidate({
+        externalId: '10',
+        title: 'Minecraft Dungeons',
+        firstRelease: year(2020),
+        platformExternalIds: [6],
+      }),
+      candidate({
+        externalId: '11',
+        title: 'Minecraft: Java Edition',
+        firstRelease: year(2011),
+        platformExternalIds: [6],
+      }),
+    ]);
+    expect(picked?.id).toBe('11');
+  });
+
+  it('busca de novo com a variação quando o título inteiro não acha nada', async () => {
+    const search = vi.fn((term: string) =>
+      Promise.resolve(
+        term === 'The Division 2'
+          ? [
+              candidate({
+                externalId: '20',
+                title: "Tom Clancy's The Division 2",
+                firstRelease: year(2019),
+                platformExternalIds: [6],
+              }),
+            ]
+          : [],
+      ),
+    );
+    const picked = await suggestWithVariants(
+      "Tom Clancy's The Division 2 - Deluxe Edition",
+      2019,
+      search,
+    );
+    expect(search.mock.calls.map(([term]) => term)).toEqual([
+      "Tom Clancy's The Division 2 - Deluxe Edition",
+      "Tom Clancy's The Division 2",
+      'The Division 2',
+    ]);
+    expect(picked?.id).toBe('20');
+  });
+
+  it('achou na primeira: nenhuma busca a mais', async () => {
+    const search = vi.fn(() =>
+      Promise.resolve([candidate({ externalId: '30', title: 'Hades', firstRelease: year(2020) })]),
+    );
+    await suggestWithVariants('Hades', 2020, search);
+    expect(search).toHaveBeenCalledOnce();
+  });
+});
 
 describe('handleLink', () => {
   it('pedido inválido e cota excedida', async () => {

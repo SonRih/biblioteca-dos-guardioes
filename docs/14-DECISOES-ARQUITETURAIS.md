@@ -85,5 +85,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [079](adr/ADR-079-foto-do-heroi.md) | Foto do herói em bucket privado só do dono (recortada e recodificada no navegador, URL assinada, órfãs no expurgo), cadastro completo num diálogo e ligação com amigo do app opcional | APROVADA | Fase 14.4, Etapa 14.4B |
 | [080](adr/ADR-080-salao-redesenhado.md) | Salão dos Heróis com herói em destaque (fixado ou automático), galeria, nível de parceria por jogos diferentes zerados juntos (sem XP), números da parceria e últimos zeramentos juntos; sem presença online nem nível de jogador de terceiros | APROVADA | Fase 14.4, Etapa 14.4C |
 | [081](adr/ADR-081-deploy-supabase-pelo-github.md) | Deploy do Supabase (migrations e Edge Functions) por workflow manual no GitHub, com ambiente `producao` e aprovação obrigatória do dono; segredos só no ambiente | APROVADA | Pedido do dono (22/12) |
+| [082](adr/ADR-082-casamento-e-juncao-na-importacao.md) | Casamento com o IGDB: expansão independente e edição no título valem, ano diferente não descarta, busca com variações; página do jogo manual com a busca no topo; importar a biblioteca junta com o jogo manual de mesmo título | APROVADA | Retorno do dono (22/12) |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

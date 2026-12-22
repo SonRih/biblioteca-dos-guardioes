@@ -89,7 +89,7 @@ function MergeDialog({
   );
 }
 
-function LinkToCatalog({ item }: { item: LibraryItem }) {
+export function LinkToCatalog({ item }: { item: LibraryItem }) {
   const headingId = useId();
   // Já abre buscando pelo título, para o caso comum aparecer sem digitar nada.
   const [query, setQuery] = useState(item.title);
@@ -97,13 +97,17 @@ function LinkToCatalog({ item }: { item: LibraryItem }) {
   const [external, setExternal] = useState<ExternalCandidate | null>(null);
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-accent/5 p-4"
+    >
       <h2 id={headingId} className="font-display text-xl">
-        Vincular ao catálogo
+        Procurar no IGDB
       </h2>
       <p className="text-sm text-muted">
-        Você cadastrou este jogo à mão. Procure o título oficial no catálogo ou no IGDB e vincule
-        para ganhar capa e dados oficiais, sem perder nada. Dá para desfazer depois.
+        Este jogo ainda não tem capa nem dados oficiais (veio da planilha ou foi cadastrado à mão).
+        A busca já começa com o título; ajuste se precisar (sem “Edition”, sem “Marvel's”…) e
+        vincule. Nada se perde e dá para desfazer depois.
       </p>
       <GameSearchPanel
         query={query}
@@ -207,8 +211,6 @@ export function MergeSection({ item, detail }: { item: LibraryItem; detail: Game
   if (active && !item.isManual) {
     return <ActiveMerge merge={active} />;
   }
-  if (item.isManual) {
-    return <LinkToCatalog item={item} />;
-  }
+  // Jogo manual: a busca fica no topo da Visão geral (IgdbLinkSuggestion), não aqui embaixo.
   return null;
 }

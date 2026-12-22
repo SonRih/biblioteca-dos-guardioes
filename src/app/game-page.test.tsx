@@ -341,6 +341,8 @@ describe('página do jogo: vínculo com o catálogo', () => {
       {},
       externals,
     );
+    // A sugestão automática aparece primeiro; "Não é nenhum desses" abre a busca no topo.
+    await user.click(await screen.findByRole('button', { name: 'Não é nenhum desses' }));
     const igdb = await screen.findByRole('list', { name: 'Do IGDB' });
     await user.click(within(igdb).getByRole('button', { name: /^Vincular Minecraft/ }));
     const dialog = await screen.findByRole('dialog', { name: /^Vincular a Minecraft/ });

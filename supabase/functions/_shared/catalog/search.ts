@@ -8,6 +8,7 @@ import { z } from 'npm:zod@4.6.6';
 import {
   groupUnderParents,
   linkSuggestions,
+  titleVariants,
   mergeHomonyms,
   normalizeTitle,
   preferRecognizable,
@@ -195,8 +196,26 @@ export async function searchCatalog(
     throw error;
   }
 
+  let linked = request.link ? linkSuggestions(request.query, candidates, request.year) : [];
+  if (request.link && linked.length === 0) {
+    // Sem par com o título inteiro: tenta as variações (sem edição, sem selo da editora, número
+    // trocado), uma busca por vez, e para na primeira que sugerir (Fase 14.5, ADR-082).
+    try {
+      for (const variant of titleVariants(request.query)) {
+        linked = linkSuggestions(
+          variant,
+          await sourceCandidates(deps, source, variant),
+          request.year,
+        );
+        if (linked.length > 0) break;
+      }
+    } catch (error) {
+      if (!(error instanceof SourceUnavailable)) throw error;
+    }
+  }
+
   const selected = request.link
-    ? preferRecognizable(linkSuggestions(request.query, candidates, request.year)).slice(0, 3)
+    ? preferRecognizable(linked).slice(0, 3)
     : rankCandidates(request.query, candidates, request.year)
         .slice(0, MAX_RESULTS)
         .map((ranked) => ranked.item);
