@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { companionLabel, isCompanionFailure, type Companion } from '../../domain/companions/types';
-import { formatLocalDate, formatPartialDate } from '../../shared/format';
+import { formatDuration, formatLocalDate, formatPartialDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -259,15 +259,42 @@ export function CompanionPage() {
               <header className="flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
                 <CompanionAvatar companion={companion} size="lg" />
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
-                  <h1 className="font-display text-3xl">{companionLabel(companion)}</h1>
+                  <h1 className="font-display text-3xl">{companion.name}</h1>
                   <PartnershipMeter games={companion.gamesCount} />
-                  <p className="text-sm text-muted">
-                    {companion.completionsCount === 0
-                      ? 'Ainda sem conclusões juntos'
-                      : `${String(companion.gamesCount)} ${companion.gamesCount === 1 ? 'jogo' : 'jogos'} · ${String(companion.completionsCount)} ${companion.completionsCount === 1 ? 'conclusão' : 'conclusões'}`}
-                    {companion.firstCompletedOn &&
-                      ` · primeiro zeramento juntos em ${formatLocalDate(companion.firstCompletedOn)}`}
-                  </p>
+                  {companion.nickname && <p className="text-muted">“{companion.nickname}”</p>}
+                  {companion.completionsCount === 0 ? (
+                    <p className="text-sm text-muted">Ainda sem conclusões juntos</p>
+                  ) : (
+                    <dl
+                      aria-label="Resumo da parceria"
+                      className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4"
+                    >
+                      <div>
+                        <dt className="text-muted">Jogos juntos</dt>
+                        <dd className="font-display text-2xl">{companion.gamesCount}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted">Conclusões</dt>
+                        <dd className="font-display text-2xl">{companion.completionsCount}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted">Tempo para zerar junto</dt>
+                        <dd className="font-display text-2xl">
+                          {companion.withDuration > 0
+                            ? formatDuration(companion.togetherSeconds)
+                            : '—'}
+                        </dd>
+                      </div>
+                      {companion.firstCompletedOn && (
+                        <div>
+                          <dt className="text-muted">Primeiro zeramento juntos</dt>
+                          <dd className="font-display text-2xl">
+                            {formatLocalDate(companion.firstCompletedOn)}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
                 </div>
                 <Button
                   variant="secondary"

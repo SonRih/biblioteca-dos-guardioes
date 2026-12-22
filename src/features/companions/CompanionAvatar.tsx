@@ -46,3 +46,44 @@ export function CompanionAvatar({
     />
   );
 }
+
+/**
+ * Retrato grande do herói para os cards do Salão (Fase 14.4C): a foto ocupa o topo do
+ * card. Sem foto, um fundo na cor do herói com a inicial (ou o ícone) bem grande.
+ */
+export function CompanionPortrait({
+  companion,
+  className,
+}: {
+  companion: Pick<Companion, 'name' | 'icon' | 'color' | 'photoPath'>;
+  className?: string;
+}) {
+  const url = useCompanionPhotoUrl(companion.photoPath);
+  const color = companion.color ?? '#d97706';
+  return (
+    <div
+      className={cn('relative aspect-[4/5] w-full overflow-hidden bg-surface-raised', className)}
+      style={
+        url.data ? undefined : { background: `linear-gradient(160deg, ${color}55, ${color}11)` }
+      }
+    >
+      {companion.photoPath && url.data ? (
+        <img
+          src={url.data}
+          alt={`Foto de ${companion.name}`}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 grid place-items-center font-display text-7xl text-text/80"
+        >
+          {companion.icon ?? companion.name.slice(0, 1).toUpperCase()}
+        </span>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+    </div>
+  );
+}

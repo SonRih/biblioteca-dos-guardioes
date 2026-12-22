@@ -14,7 +14,7 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { QueryBlock } from '../stats/parts';
-import { CompanionAvatar } from './CompanionAvatar';
+import { CompanionAvatar, CompanionPortrait } from './CompanionAvatar';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
 import { useCompanionActions, useCompanionOverview, useCompanions } from './use-companions';
@@ -240,46 +240,71 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
       </div>
       <ul
         aria-label="Companheiros"
-        className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"
       >
         {shown.map((item) => (
           <li
             key={item.id}
-            className={`flex flex-col items-center gap-2 rounded-xl border bg-surface p-4 text-center ${
-              item.pinned ? 'border-accent' : 'border-border'
+            className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface transition-colors hover:border-accent ${
+              item.pinned
+                ? 'border-accent shadow-[0_0_0_1px] shadow-accent/40'
+                : 'border-border-strong'
             }`}
           >
-            <CompanionAvatar companion={item} size="md" />
-            <Link
-              to={`/companheiros/${item.id}`}
-              className="font-medium hover:text-accent hover:underline"
-            >
-              {companionLabel(item)}
-            </Link>
-            {item.linkedUsername && (
-              <span className="rounded-full border border-border-strong px-2 py-0.5 text-xs text-muted">
-                no app · @{item.linkedUsername}
-              </span>
-            )}
-            <PartnershipMeter games={item.gamesCount} compact />
-            <p className="text-xs text-muted">
-              {item.gamesCount === 0
-                ? 'Ainda sem jogos zerados juntos'
-                : `${plural(item.gamesCount, 'jogo', 'jogos')} · ${plural(item.completionsCount, 'conclusão', 'conclusões')}`}
-              {item.lastCompletedOn && ` · último em ${formatLocalDate(item.lastCompletedOn)}`}
-            </p>
-            {!item.pinned && (
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Destacar ${item.name}`}
-                onClick={() => {
-                  pin.mutate({ companionId: item.id, pinned: true });
-                }}
-              >
-                Destacar
-              </Button>
-            )}
+            <div className="relative">
+              <CompanionPortrait companion={item} />
+              {item.pinned && (
+                <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-accent">
+                  ★ Destaque
+                </span>
+              )}
+              <p className="absolute inset-x-3 bottom-2 truncate font-display text-xl text-white drop-shadow">
+                {/* O card inteiro abre a história do herói (link esticado). */}
+                <Link
+                  to={`/companheiros/${item.id}`}
+                  className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                >
+                  {companionLabel(item)}
+                </Link>
+              </p>
+            </div>
+            <div className="flex flex-1 flex-col gap-2 p-3">
+              <PartnershipMeter games={item.gamesCount} compact />
+              <dl className="grid grid-cols-2 gap-1 text-xs">
+                <div>
+                  <dt className="text-muted">Jogos juntos</dt>
+                  <dd className="font-display text-lg">{item.gamesCount}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Conclusões</dt>
+                  <dd className="font-display text-lg">{item.completionsCount}</dd>
+                </div>
+              </dl>
+              <p className="text-xs text-muted">
+                {item.gamesCount === 0
+                  ? 'Ainda sem jogos zerados juntos'
+                  : `${plural(item.gamesCount, 'jogo', 'jogos')} · ${plural(item.completionsCount, 'conclusão', 'conclusões')}`}
+                {item.lastCompletedOn && ` · último em ${formatLocalDate(item.lastCompletedOn)}`}
+              </p>
+              {item.linkedUsername && (
+                <span className="self-start rounded-full border border-border-strong px-2 py-0.5 text-xs text-muted">
+                  no app · @{item.linkedUsername}
+                </span>
+              )}
+              {!item.pinned && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Destacar ${item.name}`}
+                  className="relative z-10 mt-auto self-start"
+                  onClick={() => {
+                    pin.mutate({ companionId: item.id, pinned: true });
+                  }}
+                >
+                  Destacar
+                </Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
