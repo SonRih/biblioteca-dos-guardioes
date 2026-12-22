@@ -188,6 +188,31 @@ describe('searchCatalog', () => {
     expect(search).toHaveBeenCalledTimes(1);
   });
 
+  it('erro de digitação: sem resultado exato, busca pela palavra e mostra só o parecido (14.6E)', async () => {
+    const hollow = [
+      { externalId: '14593', title: 'Hollow Knight' },
+      { externalId: '1', title: 'Hollow Point' },
+    ].map((item) => ({
+      ...item,
+      firstRelease: { date: null, precision: 'UNKNOWN' as const },
+      coverUrl: null,
+      kind: 'MAIN' as const,
+      editionTitle: null,
+      parent: null,
+      platformExternalIds: [],
+      genreExternalIds: [],
+      trackingHint: null,
+    }));
+    const { deps, search } = fakeDeps({
+      search: (term) => Promise.resolve(term === 'hollow' ? hollow : []),
+    });
+    const response = await searchCatalog(deps, USER, { query: 'Hollow knigth' });
+    expect(response.status).toBe('ok');
+    if (response.status !== 'ok') return;
+    expect(response.results.map((result) => result.title)).toEqual(['Hollow Knight']);
+    expect(search).toHaveBeenCalledWith('hollow');
+  });
+
   it('modo vínculo: só sugestões seguras, o ano desempata', async () => {
     const { deps } = fakeDeps();
     const response = await searchCatalog(deps, USER, {

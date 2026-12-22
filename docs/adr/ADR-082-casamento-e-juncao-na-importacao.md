@@ -25,3 +25,7 @@
 
 - Migration `20261201090000_importar_junta_manual.sql`; Edge Functions `catalog-search` e `import-link` a reimplantar.
 - Testes: Vitest do matching (casos reais) e pgTAP `333_importar_junta_manual`.
+
+## Emenda (22/12/2026, Fase 14.6E) — erro de digitação na busca
+
+"Hollow knigth" não achava nada: o IGDB não tolera letras trocadas. Quando a busca (não o vínculo) volta vazia, a Edge Function `catalog-search` tenta as 2 palavras mais longas do termo (4+ letras), uma por vez, e mostra só os resultados parecidos com o termo inteiro (distância de edição com troca de vizinhas, semelhança ≥ 0,8, comparando também com o começo do título). No máximo 2 buscas a mais, só quando a primeira não achou nada; termo de uma palavra só não entra.
