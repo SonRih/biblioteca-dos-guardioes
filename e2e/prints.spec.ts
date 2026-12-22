@@ -569,6 +569,9 @@ test('prints da Fase 11 (uso diário com o demo)', async ({ page }, testInfo) =>
   await page.goto('/zerados');
   await expect(page.getByRole('heading', { level: 1, name: /Zerados/ })).toBeVisible();
   await shot(page, project, '111-zerados');
+  await page.getByRole('button', { name: 'Detalhada' }).click();
+  await shot(page, project, '111b-zerados-detalhado');
+  await page.getByRole('button', { name: 'Compacta' }).click();
 
   // 3. Sessão pausada.
   await page.goto('/biblioteca');

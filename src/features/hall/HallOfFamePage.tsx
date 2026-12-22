@@ -20,7 +20,19 @@ import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
 import { useHallOfFame } from '../journey/use-journey';
 import { usePlatforms } from '../library/library-queries';
 import { HallCard } from './HallCard';
+import { HALL_DENSITIES, useHallDensity, type HallDensity } from './hall-density';
 import { HallShelf } from './HallShelf';
+
+const DENSITY_LABELS: Record<HallDensity, string> = {
+  compacta: 'Compacta',
+  detalhada: 'Detalhada',
+};
+
+const GRID_CLASSES: Record<HallDensity, string> = {
+  compacta:
+    'grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 min-[1800px]:grid-cols-8',
+  detalhada: 'grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4',
+};
 
 const ORDER_LABELS: Record<HallOrder, string> = {
   recentes: 'Mais recentes',
@@ -39,6 +51,7 @@ export function HallOfFamePage() {
   const platforms = usePlatforms();
   const [params, setParams] = useSearchParams();
   const filters = parseHallFilters(params);
+  const [density, setDensity] = useHallDensity();
 
   const setFilter = (key: keyof HallFilters, value: string) => {
     const next = new URLSearchParams(params);
@@ -54,7 +67,7 @@ export function HallOfFamePage() {
     return (
       <div aria-busy="true" aria-label="Carregando os Zerados" className="flex flex-col gap-6">
         <Skeleton className="h-10 w-64" />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className={GRID_CLASSES[density]}>
           <Skeleton className="aspect-[2/3]" />
           <Skeleton className="aspect-[2/3]" />
           <Skeleton className="aspect-[2/3]" />
@@ -210,6 +223,30 @@ export function HallOfFamePage() {
                 <option value="nenhum">Sem agrupar</option>
               </Select>
             </label>
+            <div role="group" aria-label="Exibição" className="flex flex-col gap-1 text-sm">
+              <span className="text-muted" aria-hidden="true">
+                Exibição
+              </span>
+              <div className="flex overflow-hidden rounded-lg border border-border-strong">
+                {HALL_DENSITIES.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={density === option}
+                    onClick={() => {
+                      setDensity(option);
+                    }}
+                    className={`px-3 py-2 ${
+                      density === option
+                        ? 'bg-accent/15 font-medium text-accent'
+                        : 'bg-surface hover:bg-surface-raised'
+                    }`}
+                  >
+                    {DENSITY_LABELS[option]}
+                  </button>
+                ))}
+              </div>
+            </div>
             {filtered && (
               <Button
                 variant="ghost"
@@ -253,10 +290,10 @@ export function HallOfFamePage() {
                     Conclusões registradas como "não lembro". Dá para detalhar a data quando quiser.
                   </p>
                 )}
-                <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                <ul className={GRID_CLASSES[density]}>
                   {group.cards.map((card) => (
                     <li key={card.userGameId}>
-                      <HallCard card={card} />
+                      <HallCard card={card} density={density} />
                     </li>
                   ))}
                 </ul>
