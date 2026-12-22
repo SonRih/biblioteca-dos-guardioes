@@ -1,4 +1,4 @@
-import type { UseQueryResult } from '@tanstack/react-query';
+import type { UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { Button } from '../../shared/ui/Button';
@@ -11,7 +11,8 @@ export function QueryBlock<T>({
   children,
   className = 'h-56',
 }: {
-  query: UseQueryResult<T>;
+  /** Consulta comum ou paginada (Revisar o que entrou, 14.3C): só o estado e o dado. */
+  query: UseQueryResult<T> | UseInfiniteQueryResult<T>;
   label: string;
   children: (data: T) => ReactNode;
   className?: string;

@@ -20,6 +20,7 @@ import { useDependencies } from '../core/dependencies-context';
 import { useExternalSearch } from '../library/catalog-queries';
 import { ExternalResults, IgdbAttribution } from '../library/components/ExternalResults';
 import { integrationKeys } from './integration-queries';
+import { LIMIT_WAIT_SECONDS, limitMessage } from '../../domain/integrations/batch';
 
 type RunKind = 'search' | 'accept';
 
@@ -42,6 +43,23 @@ function useBatchRunner(accountId: string) {
   const [message, setMessage] = useState<string | null>(null);
   const [finished, setFinished] = useState<string | null>(null);
 
+  /**
+   * Espera o limite de buscas passar, com a contagem na tela ("312 de 1.474 procurados · continua em
+   * 1 min · você pode sair desta tela"). Devolve false se o dono pausou.
+   */
+  const waitLimit = async (kind: RunKind, done: number, total: number) => {
+    for (let left = LIMIT_WAIT_SECONDS; left > 0; left -= 1) {
+      if (paused()) {
+        setMessage('Pausado. O que já foi ligado ficou salvo; continue quando quiser.');
+        return false;
+      }
+      setMessage(limitMessage(kind, done, total, left));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    setMessage(null);
+    return !paused();
+  };
+
   const run = async (kind: RunKind, total: number) => {
     stop.current = false;
     setMessage(null);
@@ -55,8 +73,9 @@ function useBatchRunner(accountId: string) {
             ? await integrations.igdbSearchBatch(accountId)
             : await integrations.igdbAcceptHigh(accountId);
         if (outcome.status === 'rate_limited') {
-          setMessage(LINK_MESSAGES.rate_limited);
-          break;
+          // Limite de buscas (14.3C): espera e continua sozinho; o progresso está no servidor.
+          if (!(await waitLimit(kind, done, total))) break;
+          continue;
         }
         done += outcome.processed;
         setProgress({ kind, done: Math.min(done, total), total });

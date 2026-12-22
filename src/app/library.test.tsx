@@ -421,3 +421,34 @@ describe('biblioteca: jogos cadastrados à mão (Fase 14.1B)', () => {
     expect(screen.queryByText(/cadastrados à mão/)).not.toBeInTheDocument();
   });
 });
+
+describe('biblioteca grande (14.3C)', () => {
+  const many = Array.from({ length: 130 }, (_, index) =>
+    libraryItem({
+      userGameId: `ug-${String(index)}`,
+      gameId: `g-${String(index)}`,
+      title: `Jogo ${String(index + 1).padStart(3, '0')}`,
+      createdAt: `2026-10-01T12:${String(index % 60).padStart(2, '0')}:00Z`,
+    }),
+  );
+
+  it('desenha 120 jogos por vez e mostra o resto sob demanda', async () => {
+    const { user } = setup('/biblioteca', many);
+    expect(await screen.findByText('Mostrando 120 de 130 jogos.')).toBeVisible();
+    expect(screen.getAllByRole('article')).toHaveLength(120);
+    await user.click(screen.getByRole('button', { name: 'Mostrar mais 10' }));
+    expect(screen.getAllByRole('article')).toHaveLength(130);
+    expect(screen.queryByText(/Mostrando \d+ de 130/)).not.toBeInTheDocument();
+  });
+
+  it('um filtro novo volta a janela para o começo', async () => {
+    const { user } = setup('/biblioteca', many);
+    await user.click(await screen.findByRole('button', { name: 'Mostrar mais 10' }));
+    expect(screen.getAllByRole('article')).toHaveLength(130);
+    // Outro filtro: a janela volta para 120.
+    await user.type(screen.getByLabelText('Buscar na biblioteca'), 'Jogo');
+    await waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(120);
+    });
+  });
+});

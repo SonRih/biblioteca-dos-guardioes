@@ -341,7 +341,18 @@ function BatchEditor({
   );
 }
 
-function ReviewContent({ list, filter }: { list: ReviewList; filter: ReviewFilter }) {
+function ReviewContent({
+  list,
+  filter,
+  onMore,
+  loadingMore = false,
+}: {
+  list: ReviewList;
+  filter: ReviewFilter;
+  /** Próxima página de 500 (14.3C); ausente quando já veio tudo. */
+  onMore?: () => void;
+  loadingMore?: boolean;
+}) {
   const [, setParams] = useSearchParams();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [confirm, setConfirm] = useState<Suggestion | null>(null);
@@ -351,7 +362,9 @@ function ReviewContent({ list, filter }: { list: ReviewList; filter: ReviewFilte
   // Só vale o que ainda está na lista (depois de aplicar, jogos saem do filtro).
   const visibleIds = new Set(list.items.map((item) => item.userGameId));
   const effective = [...selected].filter((id) => visibleIds.has(id));
-  const allChecked = list.items.length > 0 && effective.length === list.items.length;
+  // Selecionar todos pega até o limite de um lote (500); o resto vai no próximo.
+  const selectable = list.items.slice(0, REVIEW_BATCH_LIMIT).map((item) => item.userGameId);
+  const allChecked = selectable.length > 0 && effective.length >= selectable.length;
 
   const run = (ids: string[], changes: ReviewChanges) => {
     apply.mutate(
@@ -476,9 +489,13 @@ function ReviewContent({ list, filter }: { list: ReviewList; filter: ReviewFilte
                     className="size-4 accent-accent"
                     checked={allChecked}
                     onChange={() => {
-                      setSelected(allChecked ? new Set() : new Set(visibleIds));
+                      setSelected(allChecked ? new Set() : new Set(selectable));
                     }}
-                    aria-label={`Selecionar todos os ${String(list.items.length)}`}
+                    aria-label={
+                      list.items.length > REVIEW_BATCH_LIMIT
+                        ? `Selecionar os primeiros ${String(REVIEW_BATCH_LIMIT)}`
+                        : `Selecionar todos os ${String(list.items.length)}`
+                    }
                   />
                 </th>
                 {[
@@ -513,10 +530,17 @@ function ReviewContent({ list, filter }: { list: ReviewList; filter: ReviewFilte
         </div>
       )}
       {list.total > list.items.length && (
-        <p className="text-sm text-muted">
-          Mostrando {String(list.items.length)} de {String(list.total)}. O limite por vez é{' '}
-          {String(REVIEW_BATCH_LIMIT)}; aplique e a lista avança.
-        </p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+          <p>
+            Mostrando {String(list.items.length)} de {String(list.total)}. Cada lote corrige até{' '}
+            {String(REVIEW_BATCH_LIMIT)} jogos.
+          </p>
+          {onMore && (
+            <Button size="sm" variant="secondary" loading={loadingMore} onClick={onMore}>
+              Carregar mais {String(Math.min(REVIEW_BATCH_LIMIT, list.total - list.items.length))}
+            </Button>
+          )}
+        </div>
       )}
 
       <Dialog
@@ -584,7 +608,18 @@ export function ReviewPage() {
         </p>
       </div>
       <QueryBlock query={list} label="os jogos importados">
-        {(data) => <ReviewContent list={data} filter={filter} />}
+        {(data) => (
+          <ReviewContent
+            list={data}
+            filter={filter}
+            loadingMore={list.isFetchingNextPage}
+            {...(list.hasNextPage && {
+              onMore: () => {
+                void list.fetchNextPage();
+              },
+            })}
+          />
+        )}
       </QueryBlock>
     </section>
   );

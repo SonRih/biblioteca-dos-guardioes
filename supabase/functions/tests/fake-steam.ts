@@ -5,7 +5,8 @@
  * - GET /IPlayerService/GetOwnedGames/v0001/?key&steamid
  *     ...0001 → 3 jogos (um deles ligável ao catálogo: appid 1000001);
  *     ...0002 → perfil privado (`{"response":{}}`);
- *     ...0003 → 503 (instável); ...0004 → 429.
+ *     ...0003 → 503 (instável); ...0004 → 429;
+ *     ...0005 → biblioteca grande: 1.474 jogos (cenário de carga da Fase 14.3C).
  * - Sem `key` ou com chave diferente de FAKE_STEAM_KEY → 403.
  *
  * - Loja da Steam (ADR-069): GET /api/appdetails?appids=ID&cc=br (sem chave, como a real).
@@ -26,6 +27,18 @@ export const FAKE_STEAM_PRIVATE_ID = '76561198000000002';
 export const FAKE_STEAM_DOWN_ID = '76561198000000003';
 export const FAKE_STEAM_LIMITED_ID = '76561198000000004';
 export const FAKE_ITAD_KEY = 'chave-falsa-do-itad';
+/** Biblioteca grande (14.3C): o tamanho da Steam real do amigo do dono. */
+export const FAKE_STEAM_BIG_ID = '76561198000000005';
+export const FAKE_STEAM_BIG_COUNT = 1474;
+
+/** 1.474 jogos determinísticos (appid 2000000+), com tempo e última vez jogado variados. */
+const BIG_GAMES = Array.from({ length: FAKE_STEAM_BIG_COUNT }, (_, index) => ({
+  appid: 2_000_000 + index,
+  name: `Jogo de Carga ${String(index + 1).padStart(4, '0')}`,
+  playtime_forever: (index * 37) % 9000,
+  ...(index % 5 === 0 ? { playtime_2weeks: 60 } : {}),
+  rtime_last_played: index % 3 === 0 ? 0 : 1_600_000_000 + index * 3600,
+}));
 
 const GAMES = [
   {
@@ -215,7 +228,13 @@ export function startFakeSteam(port = FAKE_STEAM_PORT, host = '127.0.0.1'): Prom
     }
     if (url.pathname === '/IPlayerService/GetSteamLevel/v1/') {
       send(200, {
-        response: { player_level: url.searchParams.get('steamid') === FAKE_STEAM_ID ? 10 : 0 },
+        response: {
+          player_level: [FAKE_STEAM_ID, FAKE_STEAM_BIG_ID].includes(
+            url.searchParams.get('steamid') ?? '',
+          )
+            ? 10
+            : 0,
+        },
       });
       return;
     }
@@ -234,6 +253,8 @@ export function startFakeSteam(port = FAKE_STEAM_PORT, host = '127.0.0.1'): Prom
       const id = url.searchParams.get('steamid');
       if (id === FAKE_STEAM_ID) {
         send(200, { response: { game_count: GAMES.length, games: GAMES } });
+      } else if (id === FAKE_STEAM_BIG_ID) {
+        send(200, { response: { game_count: BIG_GAMES.length, games: BIG_GAMES } });
       } else if (id === FAKE_STEAM_PRIVATE_ID) {
         send(200, { response: {} });
       } else if (id === FAKE_STEAM_DOWN_ID) {
@@ -247,12 +268,31 @@ export function startFakeSteam(port = FAKE_STEAM_PORT, host = '127.0.0.1'): Prom
     }
     send(404, { error: 'not found' });
   });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, host, () => {
-      resolve(server);
-    });
-  });
+  return listenWithRetry(server, port, host);
+}
+
+/**
+ * Porta em uso (a execução anterior ainda não liberou, ou uma conexão de saída pegou a porta como
+ * efêmera): espera e tenta de novo, até ~30 s, em vez de falhar o job (14.3C).
+ */
+export async function listenWithRetry(server: Server, port: number, host: string): Promise<Server> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(port, host, () => {
+          server.off('error', reject);
+          resolve();
+        });
+      });
+      return server;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'EADDRINUSE' || attempt >= 30) throw error;
+      console.warn(`porta ${String(port)} em uso; nova tentativa em 1 s (${String(attempt)}/30)`);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

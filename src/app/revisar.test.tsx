@@ -47,7 +47,7 @@ describe('Revisar o que entrou (Fase 14.2D)', () => {
 
     await user.click(within(filters).getByRole('button', { name: 'Sem tempo · 2' }));
     await waitFor(() => {
-      expect(review.list).toHaveBeenLastCalledWith('no_time');
+      expect(review.list).toHaveBeenLastCalledWith('no_time', 500, 0);
     });
   });
 
@@ -112,5 +112,28 @@ describe('Revisar o que entrou (Fase 14.2D)', () => {
   it('sem nada importado, diz que está vazio', async () => {
     setup('/revisar', []);
     expect(await screen.findByText('Nada por aqui')).toBeVisible();
+  });
+});
+
+describe('Revisar o que entrou com uma biblioteca grande (14.3C)', () => {
+  it('pede 500 por vez e carrega o resto sob demanda', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const many = Array.from({ length: 1474 }, (_, index) =>
+      reviewItem({ userGameId: `ug-${String(index)}`, title: `Jogo ${String(index)}` }),
+    );
+    const fake = createFakeReview(many);
+    renderApp('/revisar', createFakeDependencies(auth, {}, { review: fake.review }));
+    const user = userEvent.setup();
+    expect(await screen.findByText(/Mostrando 500 de 1474/)).toBeVisible();
+    expect(fake.review.list).toHaveBeenLastCalledWith('all', 500, 0);
+    await user.click(screen.getByRole('button', { name: 'Carregar mais 500' }));
+    expect(await screen.findByText(/Mostrando 1000 de 1474/)).toBeVisible();
+    expect(fake.review.list).toHaveBeenLastCalledWith('all', 500, 500);
+    await user.click(screen.getByRole('button', { name: 'Carregar mais 474' }));
+    await waitFor(() => {
+      expect(screen.queryByText(/Mostrando \d+ de 1474/)).not.toBeInTheDocument();
+    });
+    // Selecionar todos pega só um lote (500).
+    expect(screen.getByRole('checkbox', { name: 'Selecionar os primeiros 500' })).toBeVisible();
   });
 });

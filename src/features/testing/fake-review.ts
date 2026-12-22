@@ -45,16 +45,21 @@ const MATCHERS: Record<ReviewFilter, (item: ReviewItem) => boolean> = {
 /** Revisão em memória: aplica as mudanças como o servidor (só as chaves presentes) e guarda o antes. */
 export function createFakeReview(initial: ReviewItem[] = []) {
   let items = initial.map((item) => ({ ...item }));
-  const list = (filter: ReviewFilter): ReviewList => ({
+  const list = (filter: ReviewFilter, limit = 500, offset = 0): ReviewList => ({
     filter,
     total: items.filter(MATCHERS[filter]).length,
     counts: Object.fromEntries(
       REVIEW_FILTERS.map((name) => [name, items.filter(MATCHERS[name]).length]),
     ) as Record<ReviewFilter, number>,
-    items: items.filter(MATCHERS[filter]).map((item) => ({ ...item })),
+    items: items
+      .filter(MATCHERS[filter])
+      .slice(offset, offset + limit)
+      .map((item) => ({ ...item })),
   });
   const review = {
-    list: vi.fn<ReviewPort['list']>((filter) => Promise.resolve(list(filter))),
+    list: vi.fn<ReviewPort['list']>((filter, limit, offset) =>
+      Promise.resolve(list(filter, limit, offset)),
+    ),
     apply: vi.fn<ReviewPort['apply']>((ids, changes: ReviewChanges) => {
       const previous = items.filter((item) => ids.includes(item.userGameId)).map((i) => ({ ...i }));
       let changed = 0;
