@@ -12,7 +12,7 @@
 
 ## Decisão
 
-1. **Conclusão que chega ao jogo** (nova, movida por junção ou restaurada da lixeira) leva o jogo a **Concluído**, sem opção de desmarcar. É o próprio dono declarando que zerou (manual ou planilha confirmada); integração continua sem criar conclusão, então nunca muda status. A mudança vira evento de status com a data do zeramento e **não gera XP nem atividade** (só "começou a jogar" gera).
+1. **Conclusão que chega ao jogo** (nova ou movida por junção) leva o jogo a **Concluído**, sem opção de desmarcar. É o próprio dono declarando que zerou (manual ou planilha confirmada); integração continua sem criar conclusão, então nunca muda status. A mudança vira evento de status com a data do zeramento e **não gera XP nem atividade** (só "começou a jogar" gera).
 2. **Nota:** com **uma** conclusão com nota e o jogo sem nota, a nota dela vira a nota do jogo; editar essa nota acompanha enquanto a do jogo for a mesma. Nota dada pelo dono nunca é trocada. Com **duas ou mais**, a nota do jogo fica e a página mostra "Usar a média (x) como minha nota".
 3. **Jogos atuais:** a migration corrige só "Na fila" com conclusão (Jogando, Pausado e Abandonado com zeramento são declarações válidas, como "Just Cause 3 — Dropado, Zerado" do doc 17) e dá a nota da conclusão única aos jogos sem nota. Depois da mudança automática, o dono pode declarar outro status normalmente.
 4. Implementado no banco, num gatilho em `game_completions` (`private.tg_completion_settles_game`), para valer em todos os caminhos (tela, offline/sincronização, planilha, junção). `private.apply_status` passa a comparar com o status atual da linha, o que evita evento duplicado quando a função que inseriu a conclusão também muda o status.

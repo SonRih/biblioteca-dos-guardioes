@@ -46,7 +46,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 6. O ordinal (1ª, 2ª…) é calculado por data, nunca armazenado.
 7. Integrações podem sugerir conclusão; só o aceite do usuário cria o registro.
 8. **Nota consolidada (ADR-072, ADR-083).** A nota do jogo é do dono. Com **uma** conclusão com nota e o jogo sem nota, a nota dela vira a nota do jogo (e acompanha a edição enquanto for a mesma). Com duas ou mais, a nota do jogo fica e a média é oferecida ("Usar a média como minha nota", arredondada a meio ponto); sem nota do jogo, mostra-se a média derivada.
-9. **Conclusão leva a Concluído (ADR-083).** Toda conclusão que chega ao jogo (nova, junção ou restaurada) muda o status para Concluído, sem opção de desmarcar e sem XP. Depois disso o dono pode declarar outro status (ex.: Abandonado com zeramento, doc 17). Integrações não criam conclusões, então nunca mudam status.
+9. **Conclusão leva a Concluído (ADR-083).** Toda conclusão que chega ao jogo (nova ou por junção) muda o status para Concluído, sem opção de desmarcar e sem XP. Depois disso o dono pode declarar outro status (ex.: Abandonado com zeramento, doc 17). Integrações não criam conclusões, então nunca mudam status.
 10. **Dificuldade (ADR-075).** Declarada pelo dono na conclusão (texto curto, até 40 caracteres; o app sugere Fácil, Normal, Difícil e Muito difícil). Segue a visibilidade da conclusão, como a nota. Importar só completa a dificuldade vazia; editar sem informar mantém; apagar é explícito.
 11. **Replays na planilha (ADR-075).** O mesmo jogo (título normalizado e ano de lançamento) em várias linhas é um jogo com várias conclusões; mesma data e precisão é a mesma conclusão.
 

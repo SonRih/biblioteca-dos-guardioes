@@ -30,6 +30,10 @@ values
   ('01920000-0000-7000-8000-00000000c003', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '01920000-0000-7000-8000-00000000a002', '2026-02-10', 'DAY', 'IMPORT', 'COOP_ONLINE', 3600);
 insert into public.completion_participants (id, user_id, completion_id, kind, display_name, origin)
 values ('01920000-0000-7000-8000-00000000d001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '01920000-0000-7000-8000-00000000c001', 'GUEST', 'Gih', 'IMPORT');
+-- Biblioteca de antes da 14.6 (ADR-083): hoje a conclusão já leva a Concluído; aqui os jogos voltam a
+-- "Na fila" para exercitar a revisão dos dados antigos.
+update public.user_games set status = 'BACKLOG' where id in
+  ('01920000-0000-7000-8000-00000000a001', '01920000-0000-7000-8000-00000000a002');
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 

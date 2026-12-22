@@ -111,10 +111,11 @@ begin
     return new;
   end if;
 
-  -- Status: só quando a conclusão chega ao jogo (nova, movida por junção ou restaurada da lixeira).
-  -- Editar a nota de uma conclusão que já estava ali não mexe no status.
+  -- Status: só quando a conclusão chega ao jogo (nova ou movida por junção). Restaurar da lixeira
+  -- devolve o estado de antes (o jogo restaurado volta com o status que tinha), e editar a nota de
+  -- uma conclusão que já estava ali não mexe no status.
   if v_ug.status <> 'COMPLETED' and (
-    tg_op = 'INSERT' or new.user_game_id <> old.user_game_id or old.deleted_at is not null
+    tg_op = 'INSERT' or new.user_game_id <> old.user_game_id
   ) then
     v_ug := private.apply_status(
       v_ug, 'COMPLETED', null, v_ug.status_note, null, new.completed_on, new.date_precision
@@ -246,3 +247,90 @@ $function$;
 
 revoke all on function public.my_library(integer, timestamp with time zone, uuid) from public, anon;
 grant execute on function public.my_library(integer, timestamp with time zone, uuid) to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- 5. Mapa de atividade: "fora do mapa (só mês/ano)" conta fatos como o "dia ativo" conta — status só
+--    PLAYING. Sem isso, cada conclusão de mês/ano contaria duas vezes (ela e a mudança para Concluído).
+-- ---------------------------------------------------------------------------
+create or replace function public.activity_heatmap(
+  p_year integer,
+  p_user_id uuid default null,
+  p_include_imports boolean default false
+)
+returns jsonb
+language plpgsql
+stable
+set search_path = ''
+as $$
+declare
+  v_owner uuid := private.stats_owner(p_user_id);
+  v_from date;
+  v_to date;
+  v_result jsonb;
+begin
+  if p_year is null or p_year < 1970 or p_year > extract(year from current_date)::int + 1 then
+    raise exception 'ano inválido' using errcode = '22023';
+  end if;
+  v_from := make_date(p_year, 1, 1);
+  v_to := make_date(p_year, 12, 31);
+
+  with e as (
+    select v.* from public.v_journey_events v
+    where v.user_id = v_owner and v.local_date between v_from and v_to
+  ),
+  -- Dia ativo: fato com precisão DAY dos tipos da jornada (status só para PLAYING).
+  active as (
+    select * from e
+    where e.date_precision = 'DAY'
+      and (e.event_type <> 'STATUS_CHANGE' or e.to_status = 'PLAYING')
+      -- Conclusão com dia exato conta de qualquer origem (14.2C): o passado importado tem data real.
+      and (p_include_imports or e.origin <> 'IMPORT' or e.event_type = 'COMPLETION')
+  ),
+  titles as (
+    select a.local_date,
+           (array_agg(jsonb_build_object('user_game_id', a.user_game_id, 'title', gm.title)
+                      order by gm.title))[1:5] as completed
+    from active a
+    join public.user_games ug on ug.id = a.user_game_id
+    join public.games gm on gm.id = ug.game_id
+    where a.event_type = 'COMPLETION'
+    group by a.local_date
+  ),
+  per_type as (
+    select local_date, event_type, count(*) as n,
+           coalesce(sum(duration_seconds), 0) as seconds
+    from active group by local_date, event_type
+  ),
+  days as (
+    select local_date as day, sum(n) as events,
+           sum(seconds) filter (where event_type = 'SESSION') / 60 as minutes,
+           jsonb_object_agg(event_type, n) as by_type
+    from per_type group by local_date
+  ),
+  streaks as (
+    select count(*) as len
+    from (select day, day - (row_number() over (order by day))::int as grp from days) x
+    group by grp
+  )
+  select jsonb_build_object(
+    'year', p_year,
+    'days', (select coalesce(jsonb_agg(jsonb_build_object(
+               'date', d.day, 'events', d.events, 'minutes', d.minutes, 'by_type', d.by_type,
+               'completed', coalesce(to_jsonb(t.completed), '[]'::jsonb)
+             ) order by d.day), '[]'::jsonb) from days d left join titles t on t.local_date = d.day),
+    'active_days', (select count(*) from days),
+    'total_minutes', (select coalesce(sum(minutes), 0) from days),
+    'longest_streak', (select coalesce(max(len), 0) from streaks),
+    'excluded', jsonb_build_object(
+      'imports', case when p_include_imports then 0
+                 else (select count(*) from e where e.origin = 'IMPORT' and e.date_precision = 'DAY' and e.event_type <> 'COMPLETION') end,
+      -- Mudança para Concluído acompanha a conclusão (ADR-083): conta uma vez só, pela conclusão.
+      'partial', (select count(*) from e where e.date_precision in ('MONTH', 'YEAR')
+                    and (e.event_type <> 'STATUS_CHANGE' or e.to_status = 'PLAYING'))
+    )
+  ) into v_result;
+
+  return v_result;
+end;
+$$;
+

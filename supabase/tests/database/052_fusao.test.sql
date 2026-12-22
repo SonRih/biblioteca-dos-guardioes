@@ -100,8 +100,9 @@ select is(
 );
 select is(
   (select count(*) from public.user_game_status_events where user_game_id = '01920000-0000-7000-8000-00000000a003'),
-  -- inicial do mantido + inicial e conclusão do descartado
-  3::bigint,
+  -- inicial do mantido + inicial e conclusão do descartado + Concluído do mantido ao receber a
+  -- conclusão (ADR-083)
+  4::bigint,
   'eventos de status do descartado (exceção auditada) vão para o mantido'
 );
 select is(

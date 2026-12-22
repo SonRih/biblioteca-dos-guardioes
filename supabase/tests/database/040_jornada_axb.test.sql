@@ -217,7 +217,8 @@ set local request.jwt.claims to '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
 select is((select count(*) from public.user_games where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'jogo e biblioteca PUBLIC: B vê o user_game');
 select is((select count(*) from public.game_sessions where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'sessões herdam a visibilidade do user_game');
 select is((select count(*) from public.user_game_platforms where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'plataformas herdam a visibilidade do user_game');
-select is((select count(*) from public.user_game_status_events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'eventos de status herdam a visibilidade do user_game');
+-- 2: o inicial e a mudança para Concluído trazida pela conclusão (ADR-083).
+select is((select count(*) from public.user_game_status_events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 2::bigint, 'eventos de status herdam a visibilidade do user_game');
 select is((select count(*) from public.playtime_snapshots where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'snapshots herdam a visibilidade do user_game');
 select is((select count(*) from public.user_game_achievements where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 1::bigint, 'conquistas do jogo herdam a visibilidade do user_game');
 select is((select count(*) from public.game_completions where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 0::bigint, 'conclusão PRIVATE continua invisível');
