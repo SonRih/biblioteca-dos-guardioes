@@ -59,6 +59,15 @@ describe('pickSuggestion', () => {
     expect(pickSuggestion('Celeste', 2018, [])).toBeNull();
   });
 
+  it('homônimos de anos diferentes sem ano: não adivinha (Tomb Raider 1996 × 2013)', () => {
+    const candidates = [
+      candidate({ externalId: '1', title: 'Tomb Raider', firstRelease: year(1996) }),
+      candidate({ externalId: '2', title: 'Tomb Raider', firstRelease: year(2013) }),
+    ];
+    expect(pickSuggestion('Tomb Raider', null, candidates)).toBeNull();
+    expect(pickSuggestion('Tomb Raider', 2013, candidates)?.id).toBe('2');
+  });
+
   it('empate de título sem ano: prefere o lançamento do PC', () => {
     const picked = pickSuggestion('Dredge', null, [
       candidate({ externalId: '1', title: 'Dredge', platformExternalIds: [130] }),

@@ -38,6 +38,24 @@ export async function addExternalGame(
 }
 
 /**
+ * Troca o jogo do catálogo de um registro (ADR-084), pelo jogo escolhido no IGDB: importa sob
+ * demanda e troca. Se o jogo escolhido já está na biblioteca, recusa (não junta dois registros).
+ */
+export async function relinkToExternal(
+  catalog: CatalogPort,
+  game: GamePort,
+  relinkId: string,
+  userGameId: string,
+  candidate: CandidateRef,
+): Promise<void> {
+  const { gameId, userGameId: owned } = await resolveExternalGame(catalog, candidate);
+  if (owned) {
+    throw new LibraryFailure('already_in_library');
+  }
+  await game.relinkGame(relinkId, userGameId, gameId);
+}
+
+/**
  * Vínculo sugerido de um jogo manual (ADR-011 item 5): só depois da
  * confirmação do usuário, importa o jogo e usa a fusão existente (auditada e
  * reversível). Se o jogo do catálogo já estiver na biblioteca, `keep` diz qual

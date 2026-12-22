@@ -397,6 +397,7 @@ describe('página do jogo: vínculo com o catálogo', () => {
         merges: [
           {
             id: 'merge-1',
+            kind: 'MERGE',
             fromGameId: 'game-jc3-manual',
             fromTitle: 'just cause 3 (manual)',
             toGameId: 'game-jc3',
@@ -410,7 +411,46 @@ describe('página do jogo: vínculo com o catálogo', () => {
     await user.click(screen.getByRole('button', { name: 'Desfazer vínculo…' }));
     await user.click(screen.getByRole('button', { name: 'Sim, desfazer' }));
     expect(game.game.revertMerge).toHaveBeenCalledWith('merge-1');
-    expect(await screen.findByText('Vínculo desfeito. O jogo manual voltou.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Vínculo desfeito. O jogo de antes voltou.'),
+    ).toBeInTheDocument();
+  });
+
+  it('jogo do catálogo errado: troca pelo certo, com a jornada junto (ADR-084)', async () => {
+    const tombRaider = libraryItem({
+      userGameId: 'ug-tr',
+      gameId: 'game-tr96',
+      title: 'Tomb Raider',
+      firstRelease: { date: '1996-10-25', precision: 'DAY' },
+      status: 'COMPLETED',
+      completionCount: 1,
+    });
+    const { user, game } = setup(
+      '/biblioteca/jogo/ug-tr',
+      [tombRaider],
+      { 'ug-tr': gameDetail({ userGameId: 'ug-tr' }) },
+      [
+        searchResult({
+          id: 'game-tr13',
+          title: 'Tomb Raider',
+          firstRelease: { date: '2013-03-05', precision: 'DAY' },
+          userGameId: null,
+        }),
+      ],
+    );
+    await user.click(await screen.findByRole('button', { name: 'Trocar o jogo do IGDB' }));
+    await user.click(await screen.findByRole('button', { name: /^Trocar Tomb Raider/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Trocar por Tomb Raider (2013)?' });
+    expect(dialog).toHaveTextContent('deixa de ser Tomb Raider (1996)');
+    await user.click(within(dialog).getByRole('button', { name: 'Trocar' }));
+    expect(game.game.relinkGame).toHaveBeenCalledWith(
+      expect.stringMatching(UUID_V7),
+      'ug-tr',
+      'game-tr13',
+    );
+    expect(
+      await screen.findByText('Jogo trocado. Dá para desfazer aqui mesmo.'),
+    ).toBeInTheDocument();
   });
 });
 

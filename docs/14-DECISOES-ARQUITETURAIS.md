@@ -87,5 +87,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [081](adr/ADR-081-deploy-supabase-pelo-github.md) | Deploy do Supabase (migrations e Edge Functions) por workflow manual no GitHub, com ambiente `producao` e aprovação obrigatória do dono; segredos só no ambiente | APROVADA | Pedido do dono (22/12) |
 | [082](adr/ADR-082-casamento-e-juncao-na-importacao.md) | Casamento com o IGDB: expansão independente e edição no título valem, ano diferente não descarta, busca com variações; página do jogo manual com a busca no topo; importar a biblioteca junta com o jogo manual de mesmo título | APROVADA | Retorno do dono (22/12) |
 | [083](adr/ADR-083-conclusao-leva-o-jogo.md) | Conclusão que chega ao jogo leva a Concluído (sem desmarcar, sem XP); a nota da única conclusão vira a nota do jogo e, com replays, a média é opção; corrige os jogos atuais | APROVADA | Retorno do dono (22/12) |
+| [084](adr/ADR-084-trocar-jogo-do-catalogo.md) | Trocar o jogo do catálogo de um registro (relink_game, auditado em game_merges e reversível); homônimos sem ano não viram sugestão automática | APROVADA | Retorno do dono (22/12) |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
