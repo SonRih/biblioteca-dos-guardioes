@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Journey } from '../domain/journey/types';
 import type { LibraryItem } from '../domain/library/library';
@@ -132,9 +132,48 @@ function setup(path: string, journeys = JOURNEYS) {
   return { ...view, stats, user: userEvent.setup() };
 }
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
 describe('Zerados', () => {
-  it('estante por ano, cards informativos e "Sem data" no fim', async () => {
+  it('compacto por padrão: selo de replay, co-op com rótulo e uma linha de detalhes', async () => {
     setup('/zerados');
+    const alan = await screen.findByRole('article', { name: 'Alan Wake' });
+    expect(within(alan).getByText('Zerado 2×')).toBeInTheDocument();
+    expect(within(alan).getByRole('img', { name: 'Co-op online' })).toBeInTheDocument();
+    expect(within(alan).getByText('março de 2024 · 9/10')).toBeInTheDocument();
+    expect(within(alan).queryByRole('img', { name: 'O farol' })).not.toBeInTheDocument();
+
+    const greenHell = screen.getByRole('article', { name: 'Green Hell' });
+    expect(within(greenHell).queryByText(/Zerado/)).not.toBeInTheDocument();
+    expect(within(greenHell).getByText(/2024 · 30 h$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Compacta' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('a escolha de densidade fica lembrada', async () => {
+    const first = setup('/zerados');
+    await first.user.click(await screen.findByRole('button', { name: 'Detalhada' }));
+    expect(screen.getByRole('button', { name: 'Detalhada' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    first.unmount();
+
+    setup('/zerados');
+    expect(await screen.findByRole('button', { name: 'Detalhada' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('article', { name: 'Green Hell' })).toHaveTextContent('Concluído em');
+  });
+
+  it('estante por ano, cards informativos e "Sem data" no fim', async () => {
+    const { user } = setup('/zerados');
+    await user.click(await screen.findByRole('button', { name: 'Detalhada' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Zerados' })).toBeVisible();
     expect(screen.getByText('3 jogos zerados.')).toBeInTheDocument();
     const years = screen

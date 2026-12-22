@@ -6,19 +6,37 @@ import type { HallCard as HallCardData } from '../../domain/journey/hall-of-fame
 import { formatDuration, formatPartialDate } from '../../shared/format';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { PLAY_MODE_LABELS } from '../journey/labels';
+import type { HallDensity } from './hall-density';
 
 /**
- * Card do Zerados (doc 17: "últimos zerados" com informações úteis e
- * cards maiores): capa grande, "Zerado N×", primeira e última data com a
- * precisão informada, tempo e modo da última conclusão, nota e uma captura.
+ * Card do Zerados.
+ *
+ * - `density="compacta"` (Fase 14.4A, padrão do Zerados): capa menor, título em
+ *   até 2 linhas e uma linha com data da última · tempo · nota. Selo "2×" só com
+ *   replay e ícone de co-op com rótulo; sem captura.
+ * - `density="detalhada"`: primeira e última data com a precisão informada,
+ *   tempo e modo da última conclusão, nota e a captura (no notebook, só no foco
+ *   ou ao passar o mouse; no celular, nunca).
+ * - `compact` (Início): o card detalhado sem a captura.
  */
-export function HallCard({ card, compact = false }: { card: HallCardData; compact?: boolean }) {
+export function HallCard({
+  card,
+  compact = false,
+  density = 'detalhada',
+}: {
+  card: HallCardData;
+  compact?: boolean;
+  density?: HallDensity;
+}) {
   const headingId = useId();
   const many = card.count > 1;
+  if (density === 'compacta') {
+    return <CompactHallCard card={card} headingId={headingId} />;
+  }
   return (
     <article
       aria-labelledby={headingId}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface"
     >
       <div className="relative">
         <CoverImage title={card.title} url={card.coverUrl} className="w-full rounded-none" />
@@ -73,7 +91,7 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
           )}
         </dl>
         {!compact && card.highlight?.thumbUrl && (
-          <figure className="mt-auto flex flex-col gap-1">
+          <figure className="mt-auto hidden flex-col gap-1 md:group-focus-within:flex md:group-hover:flex">
             <img
               src={card.highlight.thumbUrl}
               alt={card.highlight.caption ?? `Captura de ${card.title}`}
@@ -88,6 +106,57 @@ export function HallCard({ card, compact = false }: { card: HallCardData; compac
             )}
           </figure>
         )}
+      </div>
+    </article>
+  );
+}
+
+/** Card compacto: muitos jogos por tela, só o essencial (Fase 14.4A). */
+function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: string }) {
+  const many = card.count > 1;
+  const details = [
+    formatPartialDate(card.last),
+    card.lastDurationSeconds !== null ? formatDuration(card.lastDurationSeconds) : null,
+    card.rating !== null ? formatRatingOutOf(card.rating) : null,
+  ].filter((part): part is string => part !== null);
+  const together = card.lastMode !== 'SOLO';
+  return (
+    <article
+      aria-labelledby={headingId}
+      className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface"
+    >
+      <div className="relative">
+        <CoverImage
+          title={card.title}
+          url={card.coverUrl}
+          className="w-full rounded-none border-0"
+        />
+        {many && (
+          <span className="absolute right-1.5 top-1.5 rounded-full bg-black/75 px-1.5 py-0.5 text-xs font-medium text-accent">
+            <span aria-hidden="true">{`${String(card.count)}×`}</span>
+            <span className="sr-only">{`Zerado ${String(card.count)}×`}</span>
+          </span>
+        )}
+        {together && (
+          <span
+            role="img"
+            aria-label={PLAY_MODE_LABELS[card.lastMode]}
+            title={PLAY_MODE_LABELS[card.lastMode]}
+            className="absolute left-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-black/75 text-accent"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
+              <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 6-5s6 2 6 5v1H2v-1Zm12.5-4.6c.6-.3 1-.4 1.5-.4 3 0 6 2 6 5v1h-6v-1c0-1.7-.6-3.3-1.5-4.6Z" />
+            </svg>
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-0.5 p-2">
+        <h3 id={headingId} className="line-clamp-2 text-sm font-medium leading-snug">
+          <Link to={`/zerados/${card.userGameId}`} className="hover:text-accent">
+            {card.title}
+          </Link>
+        </h3>
+        <p className="text-xs text-muted">{details.join(' · ')}</p>
       </div>
     </article>
   );
