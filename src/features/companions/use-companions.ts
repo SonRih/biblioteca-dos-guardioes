@@ -20,6 +20,16 @@ export function useCompanions() {
   });
 }
 
+/** Números da parceria e últimos zeramentos juntos (Fase 14.4C). */
+export function useCompanionOverview() {
+  const { companions } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...companionsRoot(userId), 'overview'],
+    queryFn: () => companions.overview(),
+  });
+}
+
 /** Conclusões feitas com um companheiro. */
 export function useCompanionCompletions(companionId: string | null) {
   const { companions } = useDependencies();
@@ -75,6 +85,11 @@ export function useCompanionActions() {
     }),
     remove: useMutation({
       mutationFn: (companionId: string) => companions.remove(companionId),
+      onSettled: refresh,
+    }),
+    pin: useMutation({
+      mutationFn: (args: { companionId: string; pinned: boolean }) =>
+        companions.setPinned(args.companionId, args.pinned),
       onSettled: refresh,
     }),
     setPhoto: useMutation({

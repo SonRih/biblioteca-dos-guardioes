@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { companionLabel, isCompanionFailure, type Companion } from '../../domain/companions/types';
-import { formatPartialDate } from '../../shared/format';
+import { formatLocalDate, formatPartialDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -13,6 +13,7 @@ import { useFriends } from '../friends/use-social';
 import { PLAY_MODE_LABELS } from '../journey/labels';
 import { QueryBlock } from '../stats/parts';
 import { CompanionAvatar } from './CompanionAvatar';
+import { PartnershipMeter } from './PartnershipMeter';
 import { HeroDialog } from './HeroDialog';
 import {
   companionErrorMessage,
@@ -175,34 +176,56 @@ function MergeSection({ companion, others }: { companion: Companion; others: Com
 function Games({ companion }: { companion: Companion }) {
   const games = useCompanionCompletions(companion.id);
   return (
-    <section aria-label="Jogos zerados juntos" className="flex flex-col gap-2">
+    <section aria-label="Jogos zerados juntos" className="flex flex-col gap-3">
       <h2 className="font-display text-xl">Jogos zerados juntos</h2>
       <QueryBlock query={games} label="os jogos">
-        {(items) =>
-          items.length === 0 ? (
-            <p className="text-muted">Nenhuma conclusão registrada com {companion.name} ainda.</p>
-          ) : (
-            <ul aria-label="Jogos com este companheiro" className="divide-y divide-border">
-              {items.map((item) => (
-                <li key={item.completionId} className="flex items-center gap-3 py-2">
-                  <CoverImage title={item.title} url={item.coverUrl} className="w-10 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/biblioteca/jogo/${item.userGameId}`}
-                      className="font-medium hover:text-accent hover:underline"
-                    >
-                      {item.title}
-                    </Link>
-                    <p className="text-sm text-muted">
-                      {formatPartialDate({ date: item.completedOn, precision: item.precision })} ·{' '}
-                      {PLAY_MODE_LABELS[item.mode]}
-                    </p>
-                  </div>
+        {(items) => {
+          if (items.length === 0) {
+            return (
+              <p className="text-muted">Nenhuma conclusão registrada com {companion.name} ainda.</p>
+            );
+          }
+          // Linha do tempo por ano (sem data no fim), cada jogo abre a página dele.
+          const years = new Map<string, typeof items>();
+          for (const item of items) {
+            const year =
+              item.completedOn && item.precision !== 'UNKNOWN'
+                ? item.completedOn.slice(0, 4)
+                : 'Sem data';
+            years.set(year, [...(years.get(year) ?? []), item]);
+          }
+          return (
+            <ul aria-label="Jogos com este companheiro" className="flex flex-col gap-4">
+              {[...years.entries()].map(([year, list]) => (
+                <li key={year} className="flex flex-col gap-2">
+                  <h3 className="font-display text-lg text-accent">
+                    {year}
+                    <span className="ml-2 text-sm text-muted">
+                      {list.length === 1 ? '1 conclusão' : `${String(list.length)} conclusões`}
+                    </span>
+                  </h3>
+                  <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                    {list.map((item) => (
+                      <li key={item.completionId} className="flex flex-col gap-1 text-sm">
+                        <CoverImage title={item.title} url={item.coverUrl} className="w-full" />
+                        <Link
+                          to={`/biblioteca/jogo/${item.userGameId}`}
+                          className="line-clamp-2 font-medium leading-snug hover:text-accent hover:underline"
+                        >
+                          {item.title}
+                        </Link>
+                        <p className="text-xs text-muted">
+                          {formatPartialDate({ date: item.completedOn, precision: item.precision })}{' '}
+                          · {PLAY_MODE_LABELS[item.mode]}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
-          )
-        }
+          );
+        }}
       </QueryBlock>
     </section>
   );
@@ -233,14 +256,17 @@ export function CompanionPage() {
           }
           return (
             <>
-              <header className="flex items-center gap-3">
-                <CompanionAvatar companion={companion} size="md" />
-                <div className="min-w-0 flex-1">
+              <header className="flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
+                <CompanionAvatar companion={companion} size="lg" />
+                <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
                   <h1 className="font-display text-3xl">{companionLabel(companion)}</h1>
+                  <PartnershipMeter games={companion.gamesCount} />
                   <p className="text-sm text-muted">
                     {companion.completionsCount === 0
                       ? 'Ainda sem conclusões juntos'
-                      : `${String(companion.completionsCount)} conclusões em ${String(companion.gamesCount)} jogos`}
+                      : `${String(companion.gamesCount)} ${companion.gamesCount === 1 ? 'jogo' : 'jogos'} · ${String(companion.completionsCount)} ${companion.completionsCount === 1 ? 'conclusão' : 'conclusões'}`}
+                    {companion.firstCompletedOn &&
+                      ` · primeiro zeramento juntos em ${formatLocalDate(companion.firstCompletedOn)}`}
                   </p>
                 </div>
                 <Button

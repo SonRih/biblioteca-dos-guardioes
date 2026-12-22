@@ -5,6 +5,7 @@ import {
   companionKey,
   type Companion,
   type CompanionCompletion,
+  type CompanionOverview,
 } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
 
@@ -17,12 +18,17 @@ export function companion(overrides: Partial<Companion> = {}): Companion {
     color: null,
     icon: null,
     photoPath: null,
+    pinned: false,
     linkedUserId: null,
     linkedUsername: null,
     linkedDisplayName: null,
     completionsCount: 0,
     gamesCount: 0,
+    gamesLast12m: 0,
+    firstCompletedOn: null,
     lastCompletedOn: null,
+    togetherSeconds: 0,
+    withDuration: 0,
     ...overrides,
   };
 }
@@ -49,6 +55,7 @@ export function companionCompletion(
 export function createFakeCompanions(
   initial: Companion[] = [],
   completions: Record<string, CompanionCompletion[]> = {},
+  overview: Partial<CompanionOverview> = {},
 ) {
   let items = [...initial];
   const companions = {
@@ -126,11 +133,33 @@ export function createFakeCompanions(
     }),
     setPhoto: vi.fn<CompanionsPort['setPhoto']>((id, image) => {
       items = items.map((item) =>
-        item.id === id ? { ...item, photoPath: image ? `fake/${id}-${String(image.size)}` : null } : item,
+        item.id === id
+          ? { ...item, photoPath: image ? `fake/${id}-${String(image.size)}` : null }
+          : item,
       );
       return Promise.resolve();
     }),
     photoUrl: vi.fn<CompanionsPort['photoUrl']>((path) => Promise.resolve(`blob:${path}`)),
+    setPinned: vi.fn<CompanionsPort['setPinned']>((id, pinned) => {
+      items = items.map((item) => ({
+        ...item,
+        pinned: item.id === id ? pinned : pinned ? false : item.pinned,
+      }));
+      return Promise.resolve();
+    }),
+    overview: vi.fn<CompanionsPort['overview']>(() =>
+      Promise.resolve({
+        heroes: items.length,
+        gamesTogether: 0,
+        completionsTogether: 0,
+        togetherDated: 0,
+        datedCompletions: 0,
+        togetherSeconds: 0,
+        togetherWithDuration: 0,
+        recent: [],
+        ...overview,
+      }),
+    ),
   } satisfies CompanionsPort;
   return { companions };
 }

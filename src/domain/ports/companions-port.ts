@@ -1,4 +1,9 @@
-import type { Companion, CompanionCompletion, CompanionInput } from '../companions/types';
+import type {
+  Companion,
+  CompanionCompletion,
+  CompanionInput,
+  CompanionOverview,
+} from '../companions/types';
 
 /**
  * Companheiros de jornada (Fase 14.2A, ADR-071). Só online: o servidor guarda, junta e conta.
@@ -24,4 +29,8 @@ export interface CompanionsPort {
   setPhoto(companionId: string, image: Blob | null): Promise<void>;
   /** URL assinada de curta duração da foto. */
   photoUrl(path: string): Promise<string>;
+  /** Fixa (ou tira) o herói em destaque; fixar um tira o anterior. */
+  setPinned(companionId: string, pinned: boolean): Promise<void>;
+  /** Números da parceria e os últimos zeramentos juntos. */
+  overview(): Promise<CompanionOverview>;
 }
