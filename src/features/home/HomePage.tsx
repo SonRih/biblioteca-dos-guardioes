@@ -5,6 +5,7 @@ import { formatDuration, formatLocalDate } from '../../shared/format';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
+import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from '../hall/HallCard';
 import { Chronicle } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
@@ -129,10 +130,13 @@ function RecentCompletions() {
     );
   }
   return (
-    <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-      {hall.data.slice(0, 4).map((card) => (
+    // Compacto como o Zerados (14.6F): mais jogos por linha; passar o mouse mostra o resto.
+    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      {hall.data.slice(0, 6).map((card) => (
         <li key={card.userGameId}>
-          <HallCard card={card} compact />
+          <GameHoverPreview userGameId={card.userGameId}>
+            <HallCard card={card} density="compacta" />
+          </GameHoverPreview>
         </li>
       ))}
     </ul>

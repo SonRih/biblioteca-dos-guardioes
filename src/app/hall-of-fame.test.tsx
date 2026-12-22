@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Journey } from '../domain/journey/types';
 import type { LibraryItem } from '../domain/library/library';
@@ -152,6 +152,28 @@ describe('Zerados', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('passar o mouse abre, ao lado, o painel com mais informação (14.6F)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('hover'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const { user } = setup('/zerados');
+      const alan = await screen.findByRole('article', { name: 'Alan Wake' });
+      await user.hover(alan);
+      const panel = await screen.findByTestId('game-hover-preview', {}, { timeout: 2000 });
+      expect(panel).toHaveTextContent('Zerado 2×');
+      expect(await within(panel).findByText('Concluído')).toBeInTheDocument();
+      expect(panel).toHaveTextContent('9/10');
+      await user.unhover(alan);
+      expect(screen.queryByTestId('game-hover-preview')).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('a escolha de densidade fica lembrada', async () => {

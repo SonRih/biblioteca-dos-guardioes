@@ -28,6 +28,7 @@ import { OwnershipSearch } from './components/OwnershipSearch';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
 import { useMyLibrary } from './use-library';
+import { GameHoverPreview } from '../game/GameHoverPreview';
 import { usePricedGameIds } from '../purchases/use-purchases';
 import { useCollections } from '../collections/use-collections';
 import { ManualGamesNotice } from '../integrations/ManualGamesNotice';
@@ -456,13 +457,15 @@ export function LibraryPage() {
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {shown.map((item) => (
                 <li key={item.userGameId}>
-                  <GameCard
-                    item={item}
-                    selection={selectionFor(item.userGameId)}
-                    stores={item.platformIds
-                      .map((id) => platformNames.get(id))
-                      .filter((name): name is string => Boolean(name))}
-                  />
+                  <GameHoverPreview userGameId={item.userGameId}>
+                    <GameCard
+                      item={item}
+                      selection={selectionFor(item.userGameId)}
+                      stores={item.platformIds
+                        .map((id) => platformNames.get(id))
+                        .filter((name): name is string => Boolean(name))}
+                    />
+                  </GameHoverPreview>
                 </li>
               ))}
             </ul>
