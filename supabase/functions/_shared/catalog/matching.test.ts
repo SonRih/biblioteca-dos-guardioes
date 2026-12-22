@@ -280,14 +280,18 @@ describe('Fase 14.5: títulos que não casavam', () => {
     title: string,
     kind: MetadataCandidate['kind'],
     date: string | null,
-  ): MetadataCandidate => ({
-    ...(search('just-cause-3')[0] as MetadataCandidate),
-    externalId,
-    title,
-    kind,
-    firstRelease: { date, precision: date ? 'DAY' : 'UNKNOWN' },
-    platformExternalIds: [6],
-  });
+  ): MetadataCandidate => {
+    const [base] = search('just-cause-3');
+    if (!base) throw new Error('fixture sem candidatos');
+    return {
+      ...base,
+      externalId,
+      title,
+      kind,
+      firstRelease: { date, precision: date ? 'DAY' : 'UNKNOWN' },
+      platformExternalIds: [6],
+    };
+  };
 
   it('expansão independente com o mesmo título é o jogo (Miles Morales)', () => {
     const candidates = [
