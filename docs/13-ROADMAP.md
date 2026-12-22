@@ -264,6 +264,8 @@ Salão dos Heróis (companheiros de jornada do usuário, ligáveis a amigos do a
 
 ## Fase 14.3 — Planilhas de verdade, busca precisa e biblioteca grande
 
+**Concluída em 22/12/2026** (PRs #108, #109, #110, #112, #113; ADR-075 a ADR-078). Relatório: `docs/relatorios/FASE-14.3.md`.
+
 Importador de zerados pronto para planilhas reais (ano com 2 dígitos, caixas de seleção, `[feat. …]` como companheiros, tipo sem falsos 100%, console específico, ano de lançamento, replays agrupados, dificuldade da conclusão), busca que exige todas as palavras e IGDB sem duplicados, desempenho com 1.500 jogos, anos lado a lado e grade de consoles nas Estatísticas e textos legais finais com o e-mail do projeto. Prompt: `docs/PROMPT-FASE-14.3.md`.
 
 ## Fase 14.4 — Zerados mais compacto e Salão dos Heróis de verdade
