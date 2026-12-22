@@ -132,7 +132,7 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     await waitFor(() => {
       expect(fake.companions.setPhoto).toHaveBeenCalledWith(expect.any(String), expect.any(Blob));
     });
-    const [[savedId]] = fake.companions.setPhoto.mock.calls;
+    const savedId = fake.companions.setPhoto.mock.calls[0]?.[0];
     expect(fake.companions.link).toHaveBeenCalledWith(savedId, 'user-bruna');
     expect(await screen.findByRole('img', { name: 'Foto de Ana' })).toHaveAttribute(
       'src',
