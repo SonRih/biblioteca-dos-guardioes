@@ -281,7 +281,7 @@ describe('Fase 14.5: títulos que não casavam', () => {
     kind: MetadataCandidate['kind'],
     date: string | null,
   ): MetadataCandidate => ({
-    ...search('just-cause-3')[0]!,
+    ...(search('just-cause-3')[0] as MetadataCandidate),
     externalId,
     title,
     kind,

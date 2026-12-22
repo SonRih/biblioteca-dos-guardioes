@@ -119,6 +119,16 @@ test('jogo manual: vincular pelo IGDB traz a capa e mantém a conclusão', async
   await test.step('vincular pelo resultado do IGDB', async () => {
     await page.getByRole('article', { name: title }).getByRole('link').first().click();
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    // Com sugestão automática, "Não é nenhum desses" abre a busca no topo (14.5).
+    await expect(
+      page.getByRole('heading', {
+        name: /^(Procurar no IGDB|Encontramos este jogo no IGDB — vincular\?)$/,
+      }),
+    ).toBeVisible();
+    const notThese = page.getByRole('button', { name: 'Não é nenhum desses' });
+    if (await notThese.isVisible()) {
+      await notThese.click();
+    }
     await expect(page.getByLabel('Buscar no catálogo e no IGDB')).toHaveValue(title);
     const igdb = page.getByRole('list', { name: 'Do IGDB' });
     await capture(page, testInfo, 'f141-vincular-igdb');

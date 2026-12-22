@@ -232,7 +232,7 @@ export function titleVariants(title: string): string[] {
   add(base);
   add(base.replace(/^(?:marvel'?s|tom clancy'?s|sid meier'?s|disney'?s|disney pixar'?s?)\s+/i, ''));
   const words = normalizeTitle(base).split(' ');
-  if (words.some((word) => ROMAN[word] || ARABIC[word])) {
+  if (words.some((word) => (ROMAN[word] ?? ARABIC[word]) !== undefined)) {
     add(words.map((word) => ROMAN[word] ?? ARABIC[word] ?? word).join(' '));
   }
   return variants.slice(0, 3);

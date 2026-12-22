@@ -9,16 +9,6 @@ select plan(8);
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local');
 
-insert into public.games (id, title) values
-  ('01920000-0000-7000-8000-000000333001', 'Marvel''s Spider-Man: Miles Morales'),
-  ('01920000-0000-7000-8000-000000333002', 'Jogo Repetido');
-
-set local role service_role;
-select public.catalog_link_external_refs('STEAM', '[
-  {"game_id":"01920000-0000-7000-8000-000000333001","external_id":"1817190"},
-  {"game_id":"01920000-0000-7000-8000-000000333002","external_id":"1817191"}]'::jsonb);
-reset role;
-
 create temporary table ctx (k text primary key, v text);
 grant all on ctx to authenticated;
 
@@ -45,6 +35,21 @@ select is(
    where g.owner_user_id is not null and ug.deleted_at is null), 3,
   'antes: três jogos manuais na biblioteca'
 );
+
+-- Depois, o catálogo passou a ter os jogos (alguém importou do IGDB) e a loja chegou.
+reset role;
+insert into public.games (id, title) values
+  ('01920000-0000-7000-8000-000000333001', 'Marvel''s Spider-Man: Miles Morales'),
+  ('01920000-0000-7000-8000-000000333002', 'Jogo Repetido');
+
+set local role service_role;
+select public.catalog_link_external_refs('STEAM', '[
+  {"game_id":"01920000-0000-7000-8000-000000333001","external_id":"1817190"},
+  {"game_id":"01920000-0000-7000-8000-000000333002","external_id":"1817191"}]'::jsonb);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 
 insert into ctx select 'acc', (public.integration_upsert_account('STEAM', '76561198000000333', 'Steam')).id::text;
 select public.import_stage_entries((select v from ctx where k = 'acc')::uuid, '[

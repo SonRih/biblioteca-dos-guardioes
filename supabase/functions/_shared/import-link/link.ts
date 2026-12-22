@@ -166,7 +166,9 @@ async function runBatch(deps: LinkDeps, accountId: string): Promise<LinkResponse
         }
         results.push({
           entryId: entry.id,
-          candidate: await suggestWithVariants(entry.title, entry.year, deps.search),
+          candidate: await suggestWithVariants(entry.title, entry.year, (term) =>
+            deps.search(term),
+          ),
         });
       }
     });
@@ -228,7 +230,9 @@ export async function handleLink(deps: LinkDeps, body: unknown): Promise<LinkRes
         for (const item of request.items) {
           results.push({
             key: item.key,
-            candidate: await suggestWithVariants(item.title, item.year ?? null, deps.search),
+            candidate: await suggestWithVariants(item.title, item.year ?? null, (term) =>
+              deps.search(term),
+            ),
           });
         }
       });
