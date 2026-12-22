@@ -201,7 +201,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
           throw new CompanionFailure('unknown');
         }
         // Nome novo a cada troca: URL antiga em cache não mostra a foto nova.
-        uploaded = `${userId}/${crypto.randomUUID()}.${extension}`;
+        uploaded = `${userId}/companions/${crypto.randomUUID()}.${extension}`;
         await call(() =>
           client.storage.from(PHOTO_BUCKET).upload(uploaded ?? '', image, {
             contentType: image.type,
