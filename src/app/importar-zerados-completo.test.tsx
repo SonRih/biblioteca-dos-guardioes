@@ -78,15 +78,17 @@ describe('Planilha de zerados completa (Fase 14.1A)', () => {
     expect(alan).toHaveTextContent('com Leo, Rafa');
     expect(alan).toHaveTextContent('Vai completar só o que está vazio: tempo, tipo, parceiros');
     expect(alan).toHaveTextContent('também vai para "Sua avaliação"');
-    expect(within(alan).getByRole('checkbox', { name: /Marcar como Concluído/ })).toBeChecked();
+    expect(alan).toHaveTextContent('Vai virar Concluído');
   });
 
-  it('jogo abandonado ou em pausa mostra o aviso e continua marcado por padrão', async () => {
+  it('jogo abandonado ou em pausa avisa que vira Concluído, sem opção de desmarcar (ADR-083)', async () => {
     const { user } = setup(OPTIONS);
     const list = await readPreview(user);
     const green = within(list).getByText('Green Hell').closest('li') as HTMLElement;
-    expect(green).toHaveTextContent('Este jogo está como Abandonado');
-    expect(within(green).getByRole('checkbox', { name: /Marcar como Concluído/ })).toBeChecked();
+    expect(green).toHaveTextContent('Vai virar Concluído (hoje: Abandonado)');
+    expect(
+      within(green).queryByRole('checkbox', { name: /Marcar como Concluído/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('cada linha não encontrada tem "Buscar no IGDB" e "Criar como jogo manual" é a última opção', async () => {
@@ -101,12 +103,9 @@ describe('Planilha de zerados completa (Fase 14.1A)', () => {
     expect(within(mine).getByRole('checkbox', { name: /Criar como jogo manual/ })).toBeVisible();
   });
 
-  it('envia tempo, tipo, parceiros e a decisão de marcar como Concluído; mostra o resumo', async () => {
+  it('envia tempo, tipo, parceiros e marca como Concluído; mostra o resumo', async () => {
     const { fake, user } = setup(OPTIONS);
-    const list = await readPreview(user);
-    // Green Hell: o dono decide NÃO marcar como Concluído.
-    const green = within(list).getByText('Green Hell').closest('li') as HTMLElement;
-    await user.click(within(green).getByRole('checkbox', { name: /Marcar como Concluído/ }));
+    await readPreview(user);
     await user.click(screen.getByRole('button', { name: /Importar \d+ conclusões/ }));
     await waitFor(() => {
       expect(fake.integrations.commitCompletions).toHaveBeenCalled();
@@ -122,7 +121,7 @@ describe('Planilha de zerados completa (Fase 14.1A)', () => {
     expect(sent.find((row) => row.title === 'Green Hell')).toMatchObject({
       rating: 7.5,
       durationSeconds: 108000,
-      markCompleted: false,
+      markCompleted: true,
     });
     expect(await screen.findByText(/Pronto: \d+ conclus/)).toBeVisible();
   });

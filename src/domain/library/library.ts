@@ -42,6 +42,8 @@ export interface LibraryItem {
   lastSessionOn: string | null;
   lastActivityAt: string;
   createdAt: string;
+  /** Data da conclusão mais recente com data conhecida (14.6, ordenar por conclusão). */
+  lastCompletedOn?: string | null;
 }
 
 /** Nota do jogo ou, sem ela, a média das conclusões (Fase 14.2B). */
@@ -54,7 +56,14 @@ export function itemRating(
   );
 }
 
-export const LIBRARY_SORTS = ['adicionado', 'titulo', 'atividade', 'tempo', 'nota'] as const;
+export const LIBRARY_SORTS = [
+  'titulo',
+  'adicionado',
+  'conclusao',
+  'atividade',
+  'tempo',
+  'nota',
+] as const;
 export type LibrarySort = (typeof LIBRARY_SORTS)[number];
 
 /**
@@ -72,7 +81,7 @@ export const libraryFiltersSchema = z.object({
   /** "Sem preço informado" (Fase 8.5C): jogos sem nenhuma compra registrada. */
   preco: z.literal('sem').optional().catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
-  ordem: z.enum(LIBRARY_SORTS).default('adicionado').catch('adicionado'),
+  ordem: z.enum(LIBRARY_SORTS).default('titulo').catch('titulo'),
   ver: z.enum(['grade', 'lista']).default('grade').catch('grade'),
 });
 
@@ -120,6 +129,8 @@ export function applyNonStatusFilters(
 const COMPARATORS: Record<LibrarySort, (a: LibraryItem, b: LibraryItem) => number> = {
   adicionado: (a, b) => b.createdAt.localeCompare(a.createdAt),
   titulo: (a, b) => a.title.localeCompare(b.title, 'pt-BR'),
+  // Mais recente primeiro; sem conclusão (ou sem data) vai para o fim.
+  conclusao: (a, b) => (b.lastCompletedOn ?? '').localeCompare(a.lastCompletedOn ?? ''),
   atividade: (a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt),
   tempo: (a, b) => b.playtimeSeconds - a.playtimeSeconds,
   // Sem nota vai para o fim.

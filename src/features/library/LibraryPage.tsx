@@ -34,8 +34,9 @@ import { ManualGamesNotice } from '../integrations/ManualGamesNotice';
 import { useImportOverview } from '../integrations/use-import-overview';
 
 const SORT_LABELS: Record<LibrarySort, string> = {
-  adicionado: 'Adicionados recentemente',
   titulo: 'Título (A–Z)',
+  adicionado: 'Adicionados recentemente',
+  conclusao: 'Concluídos recentemente',
   atividade: 'Última atividade',
   tempo: 'Tempo jogado',
   nota: 'Nota',
@@ -47,7 +48,7 @@ const VIEW_OPTIONS = [
 ] as const;
 
 const DEFAULTS: Partial<Record<keyof LibraryFilters, string>> = {
-  ordem: 'adicionado',
+  ordem: 'titulo',
   ver: 'grade',
 };
 

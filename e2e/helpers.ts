@@ -434,6 +434,17 @@ export async function seedImportedBatch(username: string, count: number): Promis
         .single(),
       'conclusão',
     );
+    // Biblioteca de antes da 14.6 (ADR-083): a conclusão já leva a Concluído; o lote volta a
+    // "Na fila" para a revisão ter o que corrigir.
+    must(
+      await admin
+        .from('user_games')
+        .update({ status: 'BACKLOG' })
+        .eq('id', userGameId)
+        .select('id')
+        .single(),
+      'status antigo',
+    );
     must(
       await admin
         .from('completion_participants')

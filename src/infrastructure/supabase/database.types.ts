@@ -4093,6 +4093,7 @@ export type Database = {
           hold_reason: Database['public']['Enums']['hold_reason'];
           is_manual: boolean;
           last_activity_at: string;
+          last_completed_on: string;
           last_session_on: string;
           platform_ids: string[];
           playtime_seconds: number;

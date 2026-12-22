@@ -68,7 +68,6 @@ interface FormState {
   notes: string;
   participants: string[];
   friendIds: string[];
-  markCompleted: boolean;
 }
 
 /** Dados do convite de um amigo: o aceite não copia nada, só abre o formulário preenchido (ADR-014). */
@@ -123,7 +122,6 @@ function initialState(
       completion?.participants.flatMap((participant) =>
         participant.userId ? [participant.userId] : [],
       ) ?? [],
-    markCompleted: true,
   };
 }
 
@@ -298,7 +296,8 @@ export function CompletionDialog({
               participants,
               // Sem a lista de amigos carregada, não mexe nas marcações (nulo).
               friendIds: friends.data ? current.friendIds : null,
-              markCompleted: creating && item.status !== 'COMPLETED' && current.markCompleted,
+              // ADR-083: toda conclusão nova leva o jogo a Concluído (o banco também garante).
+              markCompleted: creating && item.status !== 'COMPLETED',
             },
           });
           close();
@@ -506,25 +505,6 @@ export function CompletionDialog({
             />
           )}
         </Field>
-
-        {creating && item.status !== 'COMPLETED' && (
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={current.markCompleted}
-              onChange={(event) => {
-                set({ markCompleted: event.target.checked });
-              }}
-            />
-            <span>
-              Marcar o jogo como Concluído
-              <span className="block text-xs text-muted">
-                Desmarque para registrar uma conclusão antiga sem mudar o status atual.
-              </span>
-            </span>
-          </label>
-        )}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>

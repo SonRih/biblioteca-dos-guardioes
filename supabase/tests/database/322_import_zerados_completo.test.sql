@@ -15,7 +15,7 @@ insert into public.games (id, title) values
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 
--- Alan Wake veio da Steam e está "Na fila"; já existe uma conclusão (de uma importação antiga, sem dados).
+-- Alan Wake veio da Steam "Na fila"; uma conclusão antiga (sem dados) o leva a Concluído (ADR-083).
 select public.add_to_library('01920000-0000-7000-8000-00000000f001', '01920000-0000-7000-8000-000000322001', p_status => 'BACKLOG');
 select public.add_to_library('01920000-0000-7000-8000-00000000f002', '01920000-0000-7000-8000-000000322002', p_status => 'PLAYING');
 select public.save_completion('01920000-0000-7000-8000-00000000f101', '01920000-0000-7000-8000-00000000f001', 'DAY', '2024-05-01', p_mark_completed => false);
@@ -40,20 +40,20 @@ create temporary table pv as select public.import_completions($j$[
 grant select on pv to authenticated;
 select is((select r -> 0 ->> 'status' from pv), 'COMPLETABLE', 'prévia: conclusão igual já registrada vira completar dados');
 select is((select r -> 0 -> 'fills' from pv), '["duration","rating","kind","note","partners"]'::jsonb, 'prévia mostra o que seria completado');
-select is((select r -> 0 ->> 'game_status' from pv), 'BACKLOG', 'prévia mostra o status atual do jogo');
-select is((select (r -> 0 ->> 'status_pending')::boolean from pv), true, 'prévia: status pendente (o dono decide)');
+select is((select r -> 0 ->> 'game_status' from pv), 'COMPLETED', 'prévia mostra o status atual do jogo (Concluído desde a conclusão, ADR-083)');
+select is((select (r -> 0 ->> 'status_pending')::boolean from pv), false, 'prévia: nada pendente de status');
 select is((select (r -> 0 ->> 'game_rating_will_set')::boolean from pv), true, 'prévia: a nota iria para "Sua avaliação" (vazia)');
 select is((select r -> 1 ->> 'status' from pv), 'NOT_FOUND', 'prévia: jogo desconhecido');
 select is((select count(*)::int from public.completion_participants), 0, 'prévia não grava parceiros');
-select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 'BACKLOG', 'prévia não muda o status');
+select is((select count(*)::int from public.user_game_status_events where user_game_id = '01920000-0000-7000-8000-00000000f001' and to_status = 'COMPLETED'), 1, 'a conclusão manual virou um evento de status (uma vez só)');
 
--- Confirmação SEM marcar como Concluído: completa dados, status e nota do jogo (vazia) como pedido.
+-- Confirmação: completa dados e a nota do jogo (vazia).
 create temporary table c1 as select public.import_completions($j$[
   {"line":2,"title":"Alan Wake","date_on":"2024-05-01","precision":"DAY","rating":8.5,"duration_seconds":22800,"kind":"FULL","partners":["Leo","Rafa"],"note":"Ótimo","mark_completed":false}
 ]$j$::jsonb, true, '01920000-0000-7000-8000-00000000e301') as r;
 grant select on c1 to authenticated;
 select is((select r -> 0 ->> 'status' from c1), 'UPDATED', 'confirmação: dados completados');
-select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 'BACKLOG', 'status só muda com a confirmação do dono');
+select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 'COMPLETED', 'continua Concluído');
 select results_eq(
   $$ select duration_seconds, rating, kind::text from public.game_completions where id = '01920000-0000-7000-8000-00000000f101' $$,
   $$ values (22800, 8.5::numeric, 'FULL'::text) $$,
@@ -81,12 +81,12 @@ select results_eq(
   'o que já estava preenchido não é sobrescrito');
 select is((select rating from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 8.5, 'a avaliação do jogo não é sobrescrita');
 
--- Marcar como Concluído: só com mark_completed, e vira evento de status normal.
+-- mark_completed em jogo já Concluído não cria outro evento.
 select public.import_completions($j$[
   {"line":2,"title":"Alan Wake","date_on":"2024-05-01","precision":"DAY","mark_completed":true}
 ]$j$::jsonb, true);
-select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 'COMPLETED', 'com a confirmação o jogo vira Concluído');
-select is((select count(*)::int from public.user_game_status_events where user_game_id = '01920000-0000-7000-8000-00000000f001' and to_status = 'COMPLETED'), 1, 'com evento de status');
+select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000f001'), 'COMPLETED', 'segue Concluído');
+select is((select count(*)::int from public.user_game_status_events where user_game_id = '01920000-0000-7000-8000-00000000f001' and to_status = 'COMPLETED'), 1, 'sem evento repetido');
 
 -- Nota no jogo só se vazia: Green Hell já tem avaliação 6.
 update public.user_games set rating = 6 where id = '01920000-0000-7000-8000-00000000f002';

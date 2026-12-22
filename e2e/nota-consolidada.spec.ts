@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 import { capture, readyUser, seedRatedCompletions, signIn } from './helpers';
 
 /**
- * Nota consolidada (Fase 14.2B): sem nota do dono, a página do jogo mostra a média das conclusões
- * e nada é gravado até o dono pedir ("Usar como minha nota").
+ * Nota consolidada (Fase 14.2B, ADR-083): a nota da primeira conclusão vira a nota do jogo; zerando de
+ * novo, a nota do jogo fica e a média aparece como opção ("Usar a média como minha nota").
  */
-test('nota consolidada: média das conclusões e atalho para usar como minha nota', async ({
+test('nota consolidada: a primeira conclusão dá a nota e a média vira opção', async ({
   page,
 }, testInfo) => {
   const user = await readyUser(testInfo.project.name === 'mobile' ? 'notm' : 'notd');
@@ -16,14 +16,12 @@ test('nota consolidada: média das conclusões e atalho para usar como minha not
   await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeVisible();
 
   await page.goto(`/biblioteca/jogo/${userGameId}`);
-  const note = page.getByLabel('Nota derivada das conclusões');
-  await expect(note).toContainText('6');
-  await expect(note).toContainText('média de 2 conclusões');
-  await expect(page.getByRole('combobox', { name: 'Nota', exact: true })).toHaveValue('');
+  await expect(page.getByRole('combobox', { name: 'Nota', exact: true })).toHaveValue('7');
+  await expect(page.getByText(/Média das notas das conclusões: 6/)).toBeVisible();
   await capture(page, testInfo, 'f142-nota-consolidada');
 
-  await note.getByRole('button', { name: /como minha nota/ }).click();
+  await page.getByRole('button', { name: 'Usar a média (6) como minha nota' }).click();
   await expect(page.getByText('Nota 6/10 salva.')).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Nota', exact: true })).toHaveValue('6');
-  await expect(page.getByText(/Média das notas das conclusões: 6/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Usar a média/ })).toHaveCount(0);
 });

@@ -205,9 +205,8 @@ export function ZeradosImport() {
       .map((item) => item.line);
   };
 
-  /** "Marcar como Concluído" só vale para jogo já na biblioteca que ainda não está Concluído. */
-  const willMark = (item: CompletionRowResult) =>
-    item.inLibrary && item.statusPending && (decisions[item.line]?.mark ?? true);
+  /** Jogo já na biblioteca e ainda não Concluído vira Concluído (ADR-083, sem opção de desmarcar). */
+  const willMark = (item: CompletionRowResult) => item.inLibrary && item.statusPending;
 
   const toImportRows = (
     results: CompletionRowResult[],
@@ -866,29 +865,10 @@ export function ZeradosImport() {
                     </p>
                   )}
                   {item.inLibrary && item.statusPending && (
-                    <div className="flex flex-col gap-1">
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          className="size-4 accent-accent"
-                          checked={decisions[item.line]?.mark ?? true}
-                          onChange={(event) => {
-                            setDecision(
-                              item.line,
-                              { mark: event.target.checked },
-                              sameGame(item.line),
-                            );
-                          }}
-                        />
-                        Marcar como Concluído (hoje: {STATUS_NAMES[item.gameStatus ?? ''] ?? '—'})
-                      </label>
-                      {(item.gameStatus === 'DROPPED' || item.gameStatus === 'ON_HOLD') && (
-                        <p className="text-warning">
-                          Este jogo está como {STATUS_NAMES[item.gameStatus]}. Marcar como Concluído
-                          troca esse status.
-                        </p>
-                      )}
-                    </div>
+                    <p>
+                      Vai virar Concluído (hoje: {STATUS_NAMES[item.gameStatus ?? ''] ?? '—'}): toda
+                      conclusão leva o jogo a Concluído.
+                    </p>
                   )}
                   {item.status === 'SUGGESTED' && (
                     <label className="flex items-center gap-2">

@@ -68,11 +68,12 @@ describe('biblioteca: visualização e filtros', () => {
   it('mostra a grade de capas com contadores por status', async () => {
     setup();
     expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
+    // Padrão desde a 14.6: título de A a Z.
     expect(cardTitles()).toEqual([
-      'The Division 2',
       'Borderlands 2',
-      'Just Cause 3',
       'Counter-Strike 2',
+      'Just Cause 3',
+      'The Division 2',
     ]);
     const status = screen.getByRole('navigation', { name: 'Filtrar por status' });
     expect(within(status).getByRole('button', { name: 'Todos 4' })).toHaveAttribute(
@@ -88,13 +89,13 @@ describe('biblioteca: visualização e filtros', () => {
     const { user, router } = setup();
     await user.click(await screen.findByRole('button', { name: 'Jogando 2' }));
     expect(router.state.location.search).toBe('?status=PLAYING');
-    expect(cardTitles()).toEqual(['The Division 2', 'Counter-Strike 2']);
+    expect(cardTitles()).toEqual(['Counter-Strike 2', 'The Division 2']);
   });
 
   it('combina plataforma, modo, favoritos e busca sem acento', async () => {
     const { user, router } = setup();
     await user.selectOptions(await screen.findByLabelText('Plataforma'), 'p-steam');
-    expect(cardTitles()).toEqual(['The Division 2', 'Borderlands 2']);
+    expect(cardTitles()).toEqual(['Borderlands 2', 'The Division 2']);
     // Os contadores respeitam os outros filtros.
     expect(screen.getByRole('button', { name: 'Todos 2' })).toBeInTheDocument();
 

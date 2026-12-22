@@ -187,18 +187,18 @@ select throws_ok(
   '23514', null, 'nome com mais de 80 caracteres é rejeitado'
 );
 
--- Conclusão antiga sem mudar o status ------------------------------------------------------------------------
+-- Conclusão antiga também leva a Concluído (ADR-083) ------------------------------------------------------------------------
 
 select lives_ok(
   $$ select public.save_completion(
        '01920000-0000-7000-8000-00000000c003', '01920000-0000-7000-8000-00000000a002', 'UNKNOWN',
        p_mark_completed => false) $$,
-  'registra conclusão "não lembro" sem mudar o status'
+  'registra conclusão "não lembro" (p_mark_completed é ignorado desde a 14.6)'
 );
 select results_eq(
   $$ select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000a002' $$,
-  $$ values ('BACKLOG'::text) $$,
-  'p_mark_completed = false mantém o status declarado'
+  $$ values ('COMPLETED'::text) $$,
+  'ADR-083: toda conclusão leva o jogo a Concluído'
 );
 
 -- Lixeira: com duas conclusões, apagar uma não exige novo status ------------------------------------------------

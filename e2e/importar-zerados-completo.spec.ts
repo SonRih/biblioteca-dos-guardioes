@@ -52,6 +52,9 @@ test('reimportar a planilha completa as conclusões sem retrabalho', async ({ pa
       visibility: 'PRIVATE',
       origin: 'IMPORT',
     });
+    // Dados de antes da 14.6 (ADR-083): hoje a conclusão já leva o jogo a Concluído; aqui o jogo
+    // volta a "Na fila" para simular a biblioteca antiga que a planilha corrige.
+    await admin.from('user_games').update({ status: 'BACKLOG' }).eq('id', ugId);
     owned[title] = ugId;
   }
   const sheet = CSV.replace(/(Alan Wake|Green Hell|Just Cause) Ficticio/g, `$1 Ficticio ${tag}`);
@@ -73,7 +76,7 @@ test('reimportar a planilha completa as conclusões sem retrabalho', async ({ pa
     await expect(alan).toContainText('nota 8,5');
     await expect(alan).toContainText('tempo 6 h 20 min');
     await expect(alan).toContainText('com Leo, Rafa');
-    await expect(alan.getByRole('checkbox', { name: /Marcar como Concluído/ })).toBeChecked();
+    await expect(alan).toContainText('Vai virar Concluído');
     await expect(
       preview.getByRole('listitem').filter({ hasText: 'Jogo Que Nao Existe Mesmo' }),
     ).toContainText('Criar como jogo manual');

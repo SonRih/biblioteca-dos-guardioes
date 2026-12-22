@@ -192,12 +192,22 @@ describe('página do jogo: visão geral', () => {
     expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 6.5 });
   });
 
-  it('com nota do jogo, a média fica pequena e sem atalho', async () => {
+  it('com nota do jogo e uma conclusão, a média fica pequena e sem atalho', async () => {
     setup('/biblioteca/jogo/ug-jc3', [
-      libraryItem({ ...JC3, completionRatingAvg: 6, completionRatingCount: 2 }),
+      libraryItem({ ...JC3, rating: 6, completionRatingAvg: 6, completionRatingCount: 1 }),
     ]);
     expect(await screen.findByText(/Média das notas das conclusões/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /como minha nota/ })).toBeNull();
+  });
+
+  it('zerou de novo (ADR-083): a nota do jogo fica e a média vira opção', async () => {
+    const { user, game } = setup('/biblioteca/jogo/ug-jc3', [
+      libraryItem({ ...JC3, rating: 10, completionRatingAvg: 8.3, completionRatingCount: 2 }),
+    ]);
+    await user.click(
+      await screen.findByRole('button', { name: 'Usar a média (8,5) como minha nota' }),
+    );
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 8.5 });
   });
 
   it('plataformas: marcar adiciona, desmarcar manda para a lixeira', async () => {
