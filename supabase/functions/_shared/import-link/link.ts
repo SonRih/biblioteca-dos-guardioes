@@ -11,7 +11,7 @@ import {
   type MetadataCandidate,
   type UnavailableReason,
 } from '../catalog/types.ts';
-import { pickSuggestion, type IgdbSuggestion } from './pick.ts';
+import { suggestWithVariants, type IgdbSuggestion } from './pick.ts';
 
 export type RefStore = 'STEAM' | 'GOG';
 
@@ -164,10 +164,9 @@ async function runBatch(deps: LinkDeps, accountId: string): Promise<LinkResponse
         if (handled.has(entry.id)) {
           continue;
         }
-        const candidates = await deps.search(entry.title);
         results.push({
           entryId: entry.id,
-          candidate: pickSuggestion(entry.title, entry.year, candidates),
+          candidate: await suggestWithVariants(entry.title, entry.year, deps.search),
         });
       }
     });
@@ -227,10 +226,9 @@ export async function handleLink(deps: LinkDeps, body: unknown): Promise<LinkRes
     try {
       await guarded(deps, async () => {
         for (const item of request.items) {
-          const candidates = await deps.search(item.title);
           results.push({
             key: item.key,
-            candidate: pickSuggestion(item.title, item.year ?? null, candidates),
+            candidate: await suggestWithVariants(item.title, item.year ?? null, deps.search),
           });
         }
       });

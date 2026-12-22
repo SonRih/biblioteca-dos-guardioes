@@ -137,21 +137,20 @@ describe('vínculo sugerido pelo IGDB (jogo manual)', () => {
     expect(game.game.mergeIntoCatalog).not.toHaveBeenCalled();
   });
 
-  it('"Agora não" esconde a sugestão; sem IGDB ou sem candidato, nada aparece', async () => {
+  it('"Não é nenhum desses" troca a sugestão pela busca no IGDB, já com o título (14.5)', async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: 'Agora não' }));
+    await user.click(await screen.findByRole('button', { name: 'Não é nenhum desses' }));
     expect(screen.queryByText('Encontramos este jogo no IGDB — vincular?')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Procurar no IGDB' })).toBeInTheDocument();
   });
 
-  it('IGDB indisponível: a página do jogo manual segue normal, sem sugestão', async () => {
+  it('IGDB indisponível: sem sugestão, a busca no IGDB continua à vista no topo', async () => {
     setup({
       catalog: createFakeCatalog([], {
         outcome: { status: 'unavailable', reason: 'unconfigured' },
       }),
     });
-    expect(
-      await screen.findByRole('heading', { name: 'Vincular ao catálogo' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Procurar no IGDB' })).toBeInTheDocument();
     expect(screen.queryByText('Encontramos este jogo no IGDB — vincular?')).toBeNull();
   });
 

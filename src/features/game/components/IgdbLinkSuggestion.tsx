@@ -12,6 +12,7 @@ import { IgdbAttribution } from '../../library/components/ExternalResults';
 import { candidateLabel, KIND_LABELS } from '../../library/labels';
 import { useGenres } from '../../library/library-queries';
 import { useLinkToExternal } from '../use-game';
+import { LinkToCatalog } from './MergeSection';
 
 type Keep = 'manual' | 'catalog';
 
@@ -157,8 +158,13 @@ export function IgdbLinkSuggestion({ item }: { item: LibraryItem }) {
   const [target, setTarget] = useState<ExternalCandidate | null>(null);
   const candidates = suggestion.data?.status === 'ok' ? suggestion.data.results : [];
 
-  if (dismissed || candidates.length === 0) {
+  if (suggestion.isPending && suggestion.fetchStatus !== 'idle') {
     return null;
+  }
+  // Sem sugestão automática (ou o dono disse que não é nenhuma): a busca no IGDB fica à vista,
+  // já com o título, para vincular à mão (Fase 14.5).
+  if (dismissed || candidates.length === 0) {
+    return <LinkToCatalog item={item} />;
   }
   return (
     <section
@@ -209,7 +215,7 @@ export function IgdbLinkSuggestion({ item }: { item: LibraryItem }) {
             setDismissed(true);
           }}
         >
-          Agora não
+          Não é nenhum desses
         </Button>
       </div>
       {target && (

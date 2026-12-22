@@ -2,11 +2,17 @@
  * Escolha do melhor candidato do IGDB para um título da biblioteca externa (ADR-065).
  * Puro e sem I/O. O resultado é sempre SUGESTÃO: o dono confirma (ADR-011 item 4).
  */
-import { isBareCandidate, normalizeTitle, titleSimilarity, yearOf } from '../catalog/matching.ts';
-import type { GameKind, MetadataCandidate } from '../catalog/types.ts';
-
-/** Tipos que podem representar o jogo da biblioteca (não DLC, edição, coletânea ou port). */
-const SUGGESTABLE_KINDS: readonly GameKind[] = ['MAIN', 'REMAKE', 'REMASTER'];
+import {
+  isBareCandidate,
+  normalizeTitle,
+  representsGame,
+  sameGameTitle,
+  stripEdition,
+  titleSimilarity,
+  titleVariants,
+  yearOf,
+} from '../catalog/matching.ts';
+import type { MetadataCandidate } from '../catalog/types.ts';
 
 /** Id da plataforma PC (Windows) no IGDB: desempata a favor de quem sai no PC. */
 export const IGDB_PC_PLATFORM = 6;
@@ -32,16 +38,24 @@ export function pickSuggestion(
     return null;
   }
   const scored = candidates
-    .filter((candidate) => SUGGESTABLE_KINDS.includes(candidate.kind))
+    .filter((candidate) => representsGame(title, candidate))
     .map((candidate) => {
-      const similarity = titleSimilarity(title, candidate.title);
+      // A edição no fim do título não muda o jogo ("Minecraft: Java Edition" = "Minecraft").
+      const similarity = Math.max(
+        titleSimilarity(title, candidate.title),
+        titleSimilarity(stripEdition(title), stripEdition(candidate.title)) - 0.02,
+      );
       const candidateYear = yearOf(candidate);
       let score = similarity;
       if (normalizeTitle(candidate.title) === wanted) {
         score += 0.2;
+      } else if (sameGameTitle(title, candidate.title)) {
+        score += 0.15;
       }
       if (year !== null && candidateYear !== null) {
-        score += candidateYear === year ? 0.3 : -0.15;
+        // Mesmo ano ajuda; perto (o PC sai depois do console) quase não pesa; longe pesa.
+        const gap = Math.abs(candidateYear - year);
+        score += gap === 0 ? 0.3 : gap <= 2 ? -0.03 : -0.15;
       }
       if (candidate.platformExternalIds.includes(IGDB_PC_PLATFORM)) {
         score += 0.05;
@@ -72,4 +86,27 @@ export function pickSuggestion(
         coverUrl: best.coverUrl,
       }
     : null;
+}
+
+/**
+ * Busca com o título e, se nada servir, com até 3 variações (sem a edição, sem o selo da
+ * editora, número arábico ↔ romano). Cada variação custa uma busca a mais no IGDB, só quando a
+ * anterior não sugeriu nada (Fase 14.5, ADR-082).
+ */
+export async function suggestWithVariants(
+  title: string,
+  year: number | null,
+  search: (term: string) => Promise<MetadataCandidate[]>,
+): Promise<IgdbSuggestion | null> {
+  const first = pickSuggestion(title, year, await search(title));
+  if (first) {
+    return first;
+  }
+  for (const variant of titleVariants(title)) {
+    const found = pickSuggestion(variant, year, await search(variant));
+    if (found) {
+      return found;
+    }
+  }
+  return null;
 }
