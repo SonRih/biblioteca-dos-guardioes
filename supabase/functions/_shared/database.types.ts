@@ -4353,11 +4353,11 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
       set_companion_pinned: {
         Args: { p_companion_id: string; p_pinned: boolean };
         Returns: undefined;
       };
-      set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
       set_games_visibility: {
