@@ -20,7 +20,7 @@ import {
 
 const RECENT_LOGIN_SECONDS = 10 * 60;
 const MAX_BODY_BYTES = 2048;
-const BUCKETS = ['captures', 'avatars', 'exports'];
+const BUCKETS = ['captures', 'avatars', 'companion-photos', 'exports'];
 
 interface DeleteRequest {
   confirmUsername: string;

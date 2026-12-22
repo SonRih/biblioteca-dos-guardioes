@@ -17,4 +17,11 @@ export interface CompanionsPort {
   link(companionId: string, friendUserId: string | null): Promise<void>;
   /** Só quem não tem conclusões; os outros devem ser juntados. */
   remove(companionId: string): Promise<void>;
+  /**
+   * Troca a foto do herói (imagem já recortada) ou tira (`null`). Envia ao bucket privado,
+   * liga ao herói e apaga a anterior (Fase 14.4B, ADR-079).
+   */
+  setPhoto(companionId: string, image: Blob | null): Promise<void>;
+  /** URL assinada de curta duração da foto. */
+  photoUrl(path: string): Promise<string>;
 }

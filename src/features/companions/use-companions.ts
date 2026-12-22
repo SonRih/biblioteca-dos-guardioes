@@ -31,6 +31,17 @@ export function useCompanionCompletions(companionId: string | null) {
   });
 }
 
+/** URL assinada da foto do herói (curta; o cache segue a validade). */
+export function useCompanionPhotoUrl(path: string | null) {
+  const { companions } = useDependencies();
+  return useQuery({
+    queryKey: ['companion-photo', path],
+    queryFn: () => companions.photoUrl(path ?? ''),
+    enabled: path !== null,
+    staleTime: 30 * 60 * 1000,
+  });
+}
+
 /** Mensagem calma para a falha de uma ação sobre companheiros. */
 export function companionErrorMessage(error: unknown): string {
   return COMPANION_ERROR_MESSAGES[isCompanionFailure(error) ? error.code : 'unknown'];
@@ -64,6 +75,11 @@ export function useCompanionActions() {
     }),
     remove: useMutation({
       mutationFn: (companionId: string) => companions.remove(companionId),
+      onSettled: refresh,
+    }),
+    setPhoto: useMutation({
+      mutationFn: (args: { companionId: string; image: Blob | null }) =>
+        companions.setPhoto(args.companionId, args.image),
       onSettled: refresh,
     }),
   };

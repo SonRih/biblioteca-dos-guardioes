@@ -454,6 +454,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -474,6 +475,7 @@ export type Database = {
           nickname?: string | null;
           note?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
+          photo_path?: string | null;
           row_version?: number;
           server_seq?: number;
           updated_at?: string;
@@ -493,6 +495,7 @@ export type Database = {
           nickname?: string | null;
           note?: string | null;
           origin?: Database['public']['Enums']['data_origin'];
+          photo_path?: string | null;
           row_version?: number;
           server_seq?: number;
           updated_at?: string;
@@ -3914,6 +3917,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -3941,6 +3945,7 @@ export type Database = {
           name: string;
           nickname: string;
           note: string;
+          photo_path: string;
         }[];
       };
       list_expired_exports: {
@@ -3985,6 +3990,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -4250,6 +4256,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -4334,6 +4341,7 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
       set_games_visibility: {
