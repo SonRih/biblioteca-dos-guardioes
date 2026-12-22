@@ -3921,6 +3921,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -3998,6 +3999,7 @@ export type Database = {
           nickname: string | null;
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
+          photo_path: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
