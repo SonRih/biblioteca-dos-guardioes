@@ -3922,6 +3922,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
@@ -4000,6 +4001,7 @@ export type Database = {
           note: string | null;
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
+          pinned_at: string | null;
           row_version: number;
           server_seq: number;
           updated_at: string;
