@@ -8,125 +8,18 @@ import { CoverImage } from '../../shared/ui/CoverImage';
 import { Dialog } from '../../shared/ui/Dialog';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { FormError } from '../../shared/ui/FormError';
-import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
-import { Textarea } from '../../shared/ui/Textarea';
 import { useFriends } from '../friends/use-social';
 import { PLAY_MODE_LABELS } from '../journey/labels';
 import { QueryBlock } from '../stats/parts';
-import { CompanionBadge } from './CompanionBadge';
-import { COMPANION_COLORS } from './colors';
+import { CompanionAvatar } from './CompanionAvatar';
+import { HeroDialog } from './HeroDialog';
 import {
   companionErrorMessage,
   useCompanionActions,
   useCompanionCompletions,
   useCompanions,
 } from './use-companions';
-
-function EditForm({ companion, onDone }: { companion: Companion; onDone: () => void }) {
-  const { save } = useCompanionActions();
-  const [name, setName] = useState(companion.name);
-  const [nickname, setNickname] = useState(companion.nickname ?? '');
-  const [note, setNote] = useState(companion.note ?? '');
-  const [color, setColor] = useState(companion.color ?? '');
-  const [icon, setIcon] = useState(companion.icon ?? '');
-  return (
-    <form
-      aria-label="Editar companheiro"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save.mutate({ id: companion.id, name, nickname, note, color, icon }, { onSuccess: onDone });
-      }}
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Nome</span>
-          <Input
-            value={name}
-            maxLength={80}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Apelido (opcional)</span>
-          <Input
-            value={nickname}
-            maxLength={40}
-            onChange={(event) => {
-              setNickname(event.target.value);
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Ícone (um emoji, opcional)</span>
-          <Input
-            value={icon}
-            maxLength={8}
-            onChange={(event) => {
-              setIcon(event.target.value);
-            }}
-          />
-        </label>
-        <fieldset className="flex flex-col gap-1 text-sm">
-          <legend className="font-medium">Cor (opcional)</legend>
-          <div className="flex flex-wrap gap-2">
-            {COMPANION_COLORS.map((value) => (
-              <label key={value} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="cor-companheiro"
-                  value={value}
-                  checked={color === value}
-                  className="peer sr-only"
-                  aria-label={`Cor ${value}`}
-                  onChange={() => {
-                    setColor(value);
-                  }}
-                />
-                <span
-                  className="block size-7 rounded-full border-2 border-transparent peer-checked:border-text peer-focus-visible:outline peer-focus-visible:outline-2"
-                  style={{ backgroundColor: value }}
-                />
-              </label>
-            ))}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setColor('');
-              }}
-            >
-              Sem cor
-            </Button>
-          </div>
-        </fieldset>
-      </div>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">Nota curta (opcional, só você vê)</span>
-        <Textarea
-          value={note}
-          maxLength={280}
-          className="min-h-20"
-          onChange={(event) => {
-            setNote(event.target.value);
-          }}
-        />
-      </label>
-      <FormError message={save.isError ? companionErrorMessage(save.error) : null} />
-      <div className="flex gap-2">
-        <Button type="submit" loading={save.isPending} disabled={name.trim() === ''}>
-          Salvar
-        </Button>
-        <Button variant="ghost" onClick={onDone}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
-  );
-}
 
 function LinkSection({ companion }: { companion: Companion }) {
   const friends = useFriends();
@@ -341,7 +234,7 @@ export function CompanionPage() {
           return (
             <>
               <header className="flex items-center gap-3">
-                <CompanionBadge companion={companion} className="size-12 text-xl" />
+                <CompanionAvatar companion={companion} size="md" />
                 <div className="min-w-0 flex-1">
                   <h1 className="font-display text-3xl">{companionLabel(companion)}</h1>
                   <p className="text-sm text-muted">
@@ -350,26 +243,23 @@ export function CompanionPage() {
                       : `${String(companion.completionsCount)} conclusões em ${String(companion.gamesCount)} jogos`}
                   </p>
                 </div>
-                {!editing && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setEditing(true);
-                    }}
-                  >
-                    Editar
-                  </Button>
-                )}
-              </header>
-              {companion.note && !editing && <p>{companion.note}</p>}
-              {editing && (
-                <EditForm
-                  companion={companion}
-                  onDone={() => {
-                    setEditing(false);
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setEditing(true);
                   }}
-                />
-              )}
+                >
+                  Editar
+                </Button>
+              </header>
+              {companion.note && <p>{companion.note}</p>}
+              <HeroDialog
+                open={editing}
+                companion={companion}
+                onClose={() => {
+                  setEditing(false);
+                }}
+              />
               <Games companion={companion} />
               <LinkSection companion={companion} />
               <MergeSection

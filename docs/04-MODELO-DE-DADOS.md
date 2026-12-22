@@ -339,8 +339,9 @@ Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por 
 | `color` | text NULL | `#rrggbb` |
 | `icon` | text NULL | 1–8 caracteres |
 | `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
+| `photo_path` | text NULL | foto no bucket privado `companion-photos`, `{user_id}/{uuid}.{jpg\|png\|webp}`, sempre na pasta do dono (Fase 14.4B, ADR-079) |
 
-`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`.
+`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`.
 
 ### `completion_participants` [S]
 

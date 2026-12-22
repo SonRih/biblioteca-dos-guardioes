@@ -3,54 +3,13 @@ import { Link } from 'react-router';
 
 import { companionKey, companionLabel } from '../../domain/companions/types';
 import { formatLocalDate } from '../../shared/format';
-import { uuidv7 } from '../../shared/id';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
-import { FormError } from '../../shared/ui/FormError';
 import { Input } from '../../shared/ui/Input';
 import { QueryBlock } from '../stats/parts';
-import { CompanionBadge } from './CompanionBadge';
-import { companionErrorMessage, useCompanionActions, useCompanions } from './use-companions';
-
-function NewCompanion() {
-  const [name, setName] = useState('');
-  const { save } = useCompanionActions();
-  return (
-    <form
-      aria-label="Novo companheiro"
-      className="flex flex-wrap items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const clean = name.trim();
-        if (!clean) return;
-        save.mutate(
-          { id: uuidv7(), name: clean },
-          {
-            onSuccess: () => {
-              setName('');
-            },
-          },
-        );
-      }}
-    >
-      <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm">
-        <span className="font-medium">Novo companheiro</span>
-        <Input
-          value={name}
-          maxLength={80}
-          placeholder="Ex.: SonecaDC"
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
-      </label>
-      <Button type="submit" loading={save.isPending} disabled={name.trim() === ''}>
-        Adicionar
-      </Button>
-      <FormError message={save.isError ? companionErrorMessage(save.error) : null} />
-    </form>
-  );
-}
+import { CompanionAvatar } from './CompanionAvatar';
+import { HeroDialog } from './HeroDialog';
+import { useCompanions } from './use-companions';
 
 /**
  * Salão dos Heróis (Fase 14.2A, ADR-071): quem joga com você, cadastrado uma vez. Cada companheiro
@@ -59,6 +18,7 @@ function NewCompanion() {
 export function CompanionsPage() {
   const list = useCompanions();
   const [search, setSearch] = useState('');
+  const [creating, setCreating] = useState(false);
   return (
     <section aria-labelledby="titulo-salao" className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
@@ -70,7 +30,22 @@ export function CompanionsPage() {
           conclusão. Só você vê esta lista.
         </p>
       </header>
-      <NewCompanion />
+      <div>
+        <Button
+          onClick={() => {
+            setCreating(true);
+          }}
+        >
+          Novo herói
+        </Button>
+      </div>
+      <HeroDialog
+        open={creating}
+        companion={null}
+        onClose={() => {
+          setCreating(false);
+        }}
+      />
       <QueryBlock query={list} label="os companheiros">
         {(companions) => {
           const key = companionKey(search);
@@ -84,7 +59,7 @@ export function CompanionsPage() {
             return (
               <EmptyState
                 title="Nenhum companheiro ainda"
-                description="Adicione quem joga com você acima, ou registre uma conclusão com um nome em “Com quem”: ele aparece aqui."
+                description="Cadastre quem joga com você em “Novo herói”, ou registre uma conclusão com um nome em “Com quem”: ele aparece aqui."
               />
             );
           }
@@ -108,7 +83,7 @@ export function CompanionsPage() {
                     key={item.id}
                     className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4"
                   >
-                    <CompanionBadge companion={item} />
+                    <CompanionAvatar companion={item} size="md" />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
                         <Link

@@ -14,6 +14,7 @@ const listSchema = z.array(
     note: z.string().nullable(),
     color: z.string().nullable(),
     icon: z.string().nullable(),
+    photo_path: z.string().nullable(),
     linked_user_id: z.string().nullable(),
     linked_username: z.string().nullable(),
     linked_display_name: z.string().nullable(),
@@ -37,6 +38,14 @@ const completionsSchema = z.array(
     rating: z.coerce.number().nullable(),
   }),
 );
+
+const PHOTO_BUCKET = 'companion-photos';
+const PHOTO_URL_TTL_SECONDS = 60 * 60;
+const PHOTO_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 
 const HINTS: Record<string, CompanionErrorCode> = {
   companion_name_taken: 'name_taken',
@@ -89,6 +98,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         note: row.note,
         color: row.color,
         icon: row.icon,
+        photoPath: row.photo_path,
         linkedUserId: row.linked_user_id,
         linkedUsername: row.linked_username,
         linkedDisplayName: row.linked_display_name,
@@ -144,6 +154,60 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
 
     async remove(companionId) {
       await call(() => client.rpc('delete_companion', { p_companion_id: companionId }));
+      // A foto do herói apagado vira órfã; o expurgo diário remove (ADR-079).
+    },
+
+    async setPhoto(companionId, image) {
+      let uploaded: string | null = null;
+      if (image) {
+        const extension = PHOTO_EXTENSIONS[image.type];
+        if (!extension) {
+          throw new CompanionFailure('photo_invalid');
+        }
+        const { data: session } = await call(() => client.auth.getSession());
+        const userId = session.session?.user.id;
+        if (!userId) {
+          throw new CompanionFailure('unknown');
+        }
+        // Nome novo a cada troca: URL antiga em cache não mostra a foto nova.
+        uploaded = `${userId}/${crypto.randomUUID()}.${extension}`;
+        await call(() =>
+          client.storage.from(PHOTO_BUCKET).upload(uploaded ?? '', image, {
+            contentType: image.type,
+            upsert: false,
+            cacheControl: '3600',
+          }),
+        );
+      }
+      let previous: string | null;
+      try {
+        const { data } = await call(() =>
+          client.rpc('set_companion_photo', {
+            p_companion_id: companionId,
+            p_path: uploaded ?? undefined,
+          }),
+        );
+        previous = data;
+      } catch (error) {
+        if (uploaded) {
+          await client.storage.from(PHOTO_BUCKET).remove([uploaded]);
+        }
+        throw error;
+      }
+      if (previous) {
+        // Melhor esforço: o arquivo antigo não é mais referenciado (o expurgo pega o que sobrar).
+        await client.storage.from(PHOTO_BUCKET).remove([previous]);
+      }
+    },
+
+    async photoUrl(path) {
+      const { data } = await call(() =>
+        client.storage.from(PHOTO_BUCKET).createSignedUrl(path, PHOTO_URL_TTL_SECONDS),
+      );
+      if (!data) {
+        throw new CompanionFailure('not_found');
+      }
+      return data.signedUrl;
     },
   };
 }

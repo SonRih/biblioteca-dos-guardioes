@@ -140,6 +140,13 @@ user_id = auth.uid()  OR  can_view(user_id, effective_visibility, auth.uid())
 2. no SQL: `select vault.create_secret('https://<projeto>.supabase.co/functions/v1/purge-trash', 'purge_trash_url'); select vault.create_secret('<mesmo segredo>', 'purge_trash_secret');`
 3. conferir `select * from cron.job where jobname = 'purge-trash-daily';` e, no dia seguinte, `net._http_response`.
 
+## Foto do herói (Fase 14.4B, ADR-079)
+
+- Foto de **terceiros** (quem joga com o dono, muitas vezes sem conta no app): bucket privado `companion-photos` (2 MB, JPEG/PNG/WebP), leitura, envio e remoção **só na pasta do próprio dono**. Nem amigos leem; nunca aparece no perfil público, no Feed nem na exportação de terceiros.
+- A imagem é **recortada e recodificada no navegador** antes de subir (mesmo recorte do avatar): metadados EXIF/GPS não chegam ao servidor.
+- Leitura por URL assinada de 1 hora. Nome novo a cada troca; `set_companion_photo` só aceita arquivo já enviado e na pasta do dono, e devolve a anterior para o app apagar.
+- Órfãs (herói apagado ou juntado, troca interrompida) com mais de 1 dia saem no expurgo diário; a exclusão da conta apaga o bucket do usuário.
+
 ## Perfil público
 
 Somente campos explicitamente públicos são expostos, por views com allowlist de colunas.

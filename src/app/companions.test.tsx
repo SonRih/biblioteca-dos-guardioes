@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import {
@@ -42,6 +42,18 @@ function setupSalao(path = '/companheiros', items = [GIH, SONECA, SAMURAI]) {
   return { ...view, fake, user: userEvent.setup() };
 }
 
+beforeEach(() => {
+  // jsdom não tem URL de objeto: o recorte e a prévia da foto usam uma.
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, { createObjectURL: () => 'blob:foto', revokeObjectURL: () => undefined }),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('Salão dos Heróis (Fase 14.2A)', () => {
   it('lista os companheiros com quantos jogos zerou com cada um', async () => {
     setupSalao();
@@ -55,19 +67,108 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(within(list).getByText('Ainda sem conclusões juntos')).toBeInTheDocument();
   });
 
-  it('adiciona um companheiro novo e recusa nome repetido (sem caixa e acento)', async () => {
+  it('cadastra um herói novo no diálogo e recusa nome repetido (sem caixa e acento)', async () => {
     const { user, fake } = setupSalao();
-    const form = await screen.findByRole('form', { name: 'Novo companheiro' });
-    await user.type(within(form).getByLabelText('Novo companheiro'), 'Rafa');
-    await user.click(within(form).getByRole('button', { name: 'Adicionar' }));
+    await user.click(await screen.findByRole('button', { name: 'Novo herói' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Novo herói' });
+    await user.type(within(dialog).getByLabelText('Nome'), 'Rafa');
+    await user.type(within(dialog).getByLabelText('Apelido (opcional)'), 'Rafinha');
+    await user.type(
+      within(dialog).getByLabelText('Observação (opcional, só você vê)'),
+      'parceiro de Borderlands',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Cadastrar herói' }));
     await waitFor(() => {
-      expect(fake.companions.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Rafa' }));
+      expect(fake.companions.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Rafa',
+          nickname: 'Rafinha',
+          note: 'parceiro de Borderlands',
+        }),
+      );
     });
-    expect(await screen.findByRole('link', { name: 'Rafa' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Rafa (Rafinha)' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Sem amigo escolhido, nada é ligado: o herói não precisa ter conta no app.
+    expect(fake.companions.link).not.toHaveBeenCalled();
 
-    await user.type(within(form).getByLabelText('Novo companheiro'), 'GIH');
-    await user.click(within(form).getByRole('button', { name: 'Adicionar' }));
-    expect(await screen.findByText(/Você já tem um companheiro com esse nome/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Novo herói' }));
+    dialog = await screen.findByRole('dialog', { name: 'Novo herói' });
+    await user.type(within(dialog).getByLabelText('Nome'), 'GIH');
+    await user.click(within(dialog).getByRole('button', { name: 'Cadastrar herói' }));
+    expect(
+      await within(dialog).findByText(/Você já tem um companheiro com esse nome/),
+    ).toBeVisible();
+  });
+
+  it('cadastra com foto recortada e liga a um amigo só se escolhido', async () => {
+    const { user, fake } = setupSalao();
+    await user.click(await screen.findByRole('button', { name: 'Novo herói' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Novo herói' });
+    await user.type(within(dialog).getByLabelText('Nome'), 'Ana');
+    await user.upload(
+      within(dialog).getByLabelText('Escolher foto do herói'),
+      new File(['imagem'], 'ana.png', { type: 'image/png' }),
+    );
+    // O recorte abre no lugar do diálogo; o que foi digitado continua.
+    await screen.findByRole('dialog', { name: 'Ajustar a foto' });
+    expect(screen.queryByRole('dialog', { name: 'Novo herói' })).not.toBeInTheDocument();
+    const image = document.querySelector<HTMLImageElement>('[data-testid="crop-area"] img');
+    if (!image) throw new Error('janela de recorte não abriu');
+    Object.defineProperty(image, 'naturalWidth', { value: 800, configurable: true });
+    Object.defineProperty(image, 'naturalHeight', { value: 800, configurable: true });
+    fireEvent.load(image);
+    await user.click(screen.getByRole('button', { name: 'Usar esta foto' }));
+
+    const back = await screen.findByRole('dialog', { name: 'Novo herói' });
+    expect(within(back).getByLabelText('Nome')).toHaveValue('Ana');
+    expect(await within(back).findByRole('img', { name: 'Foto nova de Ana' })).toBeVisible();
+    await user.selectOptions(
+      await within(back).findByLabelText(/É seu amigo no app/),
+      'user-bruna',
+    );
+    await user.click(within(back).getByRole('button', { name: 'Cadastrar herói' }));
+
+    await waitFor(() => {
+      expect(fake.companions.setPhoto).toHaveBeenCalledWith(expect.any(String), expect.any(Blob));
+    });
+    const [[savedId]] = fake.companions.setPhoto.mock.calls;
+    expect(fake.companions.link).toHaveBeenCalledWith(savedId, 'user-bruna');
+    expect(await screen.findByRole('img', { name: 'Foto de Ana' })).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^blob:fake\//),
+    );
+  });
+
+  it('recusa foto de tipo não aceito sem abrir o recorte', async () => {
+    const { fake } = setupSalao();
+    const user = userEvent.setup({ applyAccept: false });
+    await user.click(await screen.findByRole('button', { name: 'Novo herói' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Novo herói' });
+    await user.upload(
+      within(dialog).getByLabelText('Escolher foto do herói'),
+      new File(['<svg/>'], 'x.svg', { type: 'image/svg+xml' }),
+    );
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/JPEG, PNG ou WebP/);
+    expect(screen.queryByRole('dialog', { name: 'Ajustar a foto' })).not.toBeInTheDocument();
+    expect(fake.companions.setPhoto).not.toHaveBeenCalled();
+  });
+
+  it('edita o herói pelo mesmo diálogo e tira a foto', async () => {
+    const { user, fake } = setupSalao('/companheiros/c-gih', [
+      { ...GIH, photoPath: 'fake/c-gih' },
+      SONECA,
+      SAMURAI,
+    ]);
+    expect(await screen.findByRole('img', { name: 'Foto de Gih' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Editar herói' });
+    expect(within(dialog).getByLabelText('Nome')).toHaveValue('Gih');
+    await user.click(within(dialog).getByRole('button', { name: 'Tirar foto' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => {
+      expect(fake.companions.setPhoto).toHaveBeenCalledWith('c-gih', null);
+    });
   });
 
   it('a página do companheiro lista os jogos, cada um clicável', async () => {

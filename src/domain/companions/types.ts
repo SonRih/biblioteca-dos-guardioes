@@ -12,6 +12,8 @@ export interface Companion {
   note: string | null;
   color: string | null;
   icon: string | null;
+  /** Foto do herói (bucket privado; só o dono vê). */
+  photoPath: string | null;
   linkedUserId: string | null;
   linkedUsername: string | null;
   linkedDisplayName: string | null;
@@ -50,6 +52,7 @@ export type CompanionErrorCode =
   | 'friend_already_linked'
   | 'different_friends'
   | 'not_found'
+  | 'photo_invalid'
   | 'invalid_input'
   | 'network'
   | 'unknown';
@@ -75,6 +78,7 @@ export const COMPANION_ERROR_MESSAGES: Record<CompanionErrorCode, string> = {
   friend_already_linked: 'Esse amigo já está ligado a outro companheiro.',
   different_friends: 'Os dois estão ligados a amigos diferentes; desligue um antes de juntar.',
   not_found: 'Esse companheiro não existe mais.',
+  photo_invalid: 'Não foi possível usar essa foto. Use JPEG, PNG ou WebP de até 10 MB.',
   invalid_input: 'Confira o nome e os campos preenchidos.',
   network: 'Sem conexão agora. Nada mudou; tente de novo.',
   unknown: 'Não foi possível concluir agora. Nada mudou; tente de novo.',
