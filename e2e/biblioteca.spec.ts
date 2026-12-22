@@ -145,7 +145,7 @@ test('página do jogo: tempo, nota privada e vínculo com o catálogo', async ({
 
     await page.getByRole('button', { name: 'Desfazer vínculo…' }).click();
     await page.getByRole('button', { name: 'Sim, desfazer' }).click();
-    await expect(page.getByText('Vínculo desfeito. O jogo manual voltou.')).toBeVisible();
+    await expect(page.getByText('Vínculo desfeito. O jogo de antes voltou.')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: `${title} (manual)` })).toBeVisible();
   });
 });

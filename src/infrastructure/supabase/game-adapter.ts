@@ -46,7 +46,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
         run(() =>
           client
             .from('game_merges')
-            .select('id, from_game_id, to_game_id, merged_at, reverted_at')
+            .select('id, kind, from_game_id, to_game_id, merged_at, reverted_at')
             .eq('kept_user_game_id', userGameId)
             .order('merged_at', { ascending: false }),
         ),
@@ -56,7 +56,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
         throw new LibraryFailure('not_found');
       }
 
-      // Títulos dos jogos manuais fundidos (o dono lê os próprios manuais).
+      // Títulos dos jogos de origem (manuais do dono ou do catálogo, na troca).
       const fromIds = [...new Set((merges.data ?? []).map((merge) => merge.from_game_id))];
       const titles = new Map<string, string>();
       if (fromIds.length > 0) {
@@ -96,6 +96,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
         })),
         merges: (merges.data ?? []).map((row) => ({
           id: row.id,
+          kind: row.kind === 'RELINK' ? ('RELINK' as const) : ('MERGE' as const),
           fromGameId: row.from_game_id,
           fromTitle: titles.get(row.from_game_id) ?? null,
           toGameId: row.to_game_id,
@@ -192,6 +193,16 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
 
     async revertMerge(mergeId) {
       await run(() => client.rpc('revert_merge', { p_merge_id: mergeId }));
+    },
+
+    async relinkGame(relinkId, userGameId, toGameId) {
+      await run(() =>
+        client.rpc('relink_game', {
+          p_relink_id: relinkId,
+          p_user_game_id: userGameId,
+          p_to_game_id: toGameId,
+        }),
+      );
     },
   };
 }

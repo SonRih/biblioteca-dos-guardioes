@@ -78,6 +78,22 @@ export function pickSuggestion(
         a.candidate.externalId.localeCompare(b.candidate.externalId),
     );
   const best = scored[0]?.candidate;
+  // Sem ano e com homônimos de anos diferentes (Tomb Raider 1996 e 2013, Resident Evil 4 2005 e
+  // 2023), qualquer escolha é chute: melhor sem sugestão, e o dono escolhe na lista (ADR-084).
+  if (year === null && best && normalizeTitle(best.title) === wanted) {
+    const years = new Set(
+      scored
+        .filter(
+          (item) =>
+            normalizeTitle(item.candidate.title) === wanted && !isBareCandidate(item.candidate),
+        )
+        .map((item) => yearOf(item.candidate))
+        .filter((value) => value !== null),
+    );
+    if (years.size >= 2) {
+      return null;
+    }
+  }
   return best
     ? {
         id: best.externalId,

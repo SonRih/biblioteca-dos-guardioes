@@ -1122,6 +1122,7 @@ export type Database = {
           id: string;
           kept_previous_game_id: string | null;
           kept_user_game_id: string | null;
+          kind: string;
           merged_at: string;
           reverted_at: string | null;
           to_game_id: string;
@@ -1135,6 +1136,7 @@ export type Database = {
           id?: string;
           kept_previous_game_id?: string | null;
           kept_user_game_id?: string | null;
+          kind?: string;
           merged_at?: string;
           reverted_at?: string | null;
           to_game_id: string;
@@ -1147,6 +1149,7 @@ export type Database = {
           id?: string;
           kept_previous_game_id?: string | null;
           kept_user_game_id?: string | null;
+          kind?: string;
           merged_at?: string;
           reverted_at?: string | null;
           to_game_id?: string;
@@ -4028,6 +4031,7 @@ export type Database = {
           id: string;
           kept_previous_game_id: string | null;
           kept_user_game_id: string | null;
+          kind: string;
           merged_at: string;
           reverted_at: string | null;
           to_game_id: string;
@@ -4180,6 +4184,28 @@ export type Database = {
         Returns: undefined;
       };
       relationship_with: { Args: { p_user_id: string }; Returns: Json };
+      relink_game: {
+        Args: { p_relink_id: string; p_to_game_id: string; p_user_game_id: string };
+        Returns: {
+          discard_batch_id: string | null;
+          discarded_user_game_id: string | null;
+          from_game_id: string;
+          id: string;
+          kept_previous_game_id: string | null;
+          kept_user_game_id: string | null;
+          kind: string;
+          merged_at: string;
+          reverted_at: string | null;
+          to_game_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'game_merges';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       remove_friend: { Args: { p_user_id: string }; Returns: undefined };
       remove_from_collection: {
         Args: { p_collection_id: string; p_user_game_id: string };
@@ -4227,6 +4253,7 @@ export type Database = {
           id: string;
           kept_previous_game_id: string | null;
           kept_user_game_id: string | null;
+          kind: string;
           merged_at: string;
           reverted_at: string | null;
           to_game_id: string;

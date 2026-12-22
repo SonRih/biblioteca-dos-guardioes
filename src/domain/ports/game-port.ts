@@ -35,5 +35,8 @@ export interface GamePort {
     toGameId: string,
     keepUserGameId: string | null,
   ): Promise<void>;
+  /** Desfaz um vínculo ou uma troca (revert_merge). */
   revertMerge(mergeId: string): Promise<void>;
+  /** Troca o jogo do catálogo de um registro (ADR-084): a jornada continua no mesmo user_game. */
+  relinkGame(relinkId: string, userGameId: string, toGameId: string): Promise<void>;
 }

@@ -91,6 +91,7 @@ export function createFakeGame(initial: Record<string, GameDetail> = {}) {
       return Promise.resolve();
     }),
     mergeIntoCatalog: vi.fn<GamePort['mergeIntoCatalog']>(() => Promise.resolve()),
+    relinkGame: vi.fn<GamePort['relinkGame']>(() => Promise.resolve()),
     revertMerge: vi.fn<GamePort['revertMerge']>((mergeId) => {
       for (const [userGameId, detail] of details) {
         set(userGameId, {

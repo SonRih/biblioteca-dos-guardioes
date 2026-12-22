@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { linkManualToExternal } from '../../application/catalog/external-game';
+import { linkManualToExternal, relinkToExternal } from '../../application/catalog/external-game';
 import { isCatalogFailure, type ExternalCandidate } from '../../domain/catalog/types';
+import { isLibraryFailure } from '../../domain/library/types';
 import type { GameDetail } from '../../domain/game/types';
 import { uuidv7 } from '../../shared/id';
 import { useToast } from '../../shared/ui/toast-context';
@@ -113,7 +114,7 @@ export function useRevertMerge() {
   return useMutation({
     mutationFn: (mergeId: string) => game.revertMerge(mergeId),
     onSuccess: () => {
-      toast.show({ tone: 'success', title: 'Vínculo desfeito. O jogo manual voltou.' });
+      toast.show({ tone: 'success', title: 'Vínculo desfeito. O jogo de antes voltou.' });
     },
     onError: (error) => {
       const expired = (error as { code?: string }).code === 'rejected';
@@ -165,6 +166,44 @@ export function useLinkToExternal(item: { gameId: string; userGameId: string }) 
         description: unavailable
           ? 'O IGDB não respondeu. Nada mudou; tente de novo em instantes.'
           : 'Nada mudou. Tente de novo.',
+      });
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['game', userId] }),
+        queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
+      ]),
+  });
+}
+
+/**
+ * Trocar o jogo do catálogo (ADR-084): o dono escolhe o jogo certo (do catálogo ou do IGDB) e o
+ * mesmo registro passa a apontar para ele, com a jornada inteira. Dá para desfazer.
+ */
+export function useRelinkGame(userGameId: string) {
+  const { catalog, game } = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (target: { gameId: string } | { candidate: ExternalCandidate }) =>
+      'gameId' in target
+        ? game.relinkGame(uuidv7(), userGameId, target.gameId)
+        : relinkToExternal(catalog, game, uuidv7(), userGameId, target.candidate),
+    onSuccess: () => {
+      toast.show({ tone: 'success', title: 'Jogo trocado. Dá para desfazer aqui mesmo.' });
+    },
+    onError: (error) => {
+      const owned = isLibraryFailure(error) && error.code === 'already_in_library';
+      const unavailable = isCatalogFailure(error) && error.code === 'unavailable';
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível trocar o jogo.',
+        description: owned
+          ? 'Esse jogo já está na sua biblioteca. Nada mudou.'
+          : unavailable
+            ? 'O IGDB não respondeu. Nada mudou; tente de novo em instantes.'
+            : 'Nada mudou. Tente de novo.',
       });
     },
     onSettled: () =>

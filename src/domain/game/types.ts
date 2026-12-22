@@ -39,6 +39,8 @@ export interface PlatformLink {
 /** Fusão de um jogo manual no catálogo envolvendo este user_game (ADR-011). */
 export interface GameMerge {
   id: string;
+  /** MERGE: manual vinculado ao catálogo. RELINK: troca de um jogo do catálogo por outro (ADR-084). */
+  kind: 'MERGE' | 'RELINK';
   fromGameId: string;
   fromTitle: string | null;
   toGameId: string;

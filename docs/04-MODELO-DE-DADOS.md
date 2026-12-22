@@ -402,7 +402,7 @@ A fase de Integrações adiciona `game_achievement_id` → `game_achievements` *
 
 ### `game_merges`
 
-`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL · `kept_previous_game_id` → `games` **SET NULL** (game_id do mantido antes da fusão; Fase 4C) · `discard_batch_id` uuid NULL (lote da lixeira do descartado; Fase 4C). Escrita só por `merge_game`/`revert_merge`; o dono lê as próprias fusões.
+`id` PK · `user_id` → `profiles` **CASCADE** · `from_game_id` → `games` **RESTRICT** · `to_game_id` → `games` **RESTRICT** · `kept_user_game_id` → `user_games` **SET NULL** · `discarded_user_game_id` uuid NULL (sem FK; pode ter sido expurgado) · `merged_at` · `reverted_at` NULL · `kept_previous_game_id` → `games` **SET NULL** (game_id do mantido antes da fusão; Fase 4C) · `discard_batch_id` uuid NULL (lote da lixeira do descartado; Fase 4C) · `kind` text NOT NULL default `MERGE` (`MERGE` | `RELINK`, ADR-084: troca de um jogo do catálogo por outro no mesmo registro). Escrita só por `merge_game`/`relink_game`/`revert_merge`; o dono lê as próprias fusões e trocas.
 
 `private.game_merge_moves` (Fase 4C): `merge_id` → `game_merges` **CASCADE** · `table_name` · `row_id` (PK composta). Quais linhas a fusão moveu do descartado para o mantido — só ids, sem conteúdo; sem acesso de clientes.
 

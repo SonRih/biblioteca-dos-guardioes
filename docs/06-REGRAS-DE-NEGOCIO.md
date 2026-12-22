@@ -94,6 +94,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 1. Usuário comum não escreve no catálogo; pode cadastrar jogos manuais próprios.
 2. Matching por ref externa é automático; por título, apenas sugestão.
 3. Fusão manual → catálogo é decisão do usuário, auditada e reversível.
+4. **Trocar o jogo do catálogo (ADR-084).** O dono pode trocar o jogo do catálogo de um registro por outro (ex.: homônimo de outro ano); a jornada continua no mesmo registro. Auditada e reversível; recusada se o jogo escolhido já está na biblioteca. Sem o ano, homônimos de anos diferentes não viram sugestão automática.
 
 ## 9. Visibilidade (ADR-018, ADR-035)
 
