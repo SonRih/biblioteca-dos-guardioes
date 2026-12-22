@@ -126,7 +126,9 @@ export function createFakeCompanions(
     }),
     setPhoto: vi.fn<CompanionsPort['setPhoto']>((id, image) => {
       items = items.map((item) =>
-        item.id === id ? { ...item, photoPath: image ? `fake/${id}-${String(image.size)}` : null } : item,
+        item.id === id
+          ? { ...item, photoPath: image ? `fake/${id}-${String(image.size)}` : null }
+          : item,
       );
       return Promise.resolve();
     }),
