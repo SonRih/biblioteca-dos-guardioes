@@ -397,10 +397,10 @@ describe('aba Conclusões', () => {
     expect(await screen.findByText('Rejogando')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Registrar conclusão' }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar conclusão' });
-    // Jogo não Concluído: a nova conclusão marca Concluído por padrão.
+    // ADR-083: jogo não Concluído vira Concluído com a nova conclusão, sem opção de desmarcar.
     expect(
-      within(dialog).getByRole('checkbox', { name: /Marcar o jogo como Concluído/ }),
-    ).toBeChecked();
+      within(dialog).queryByRole('checkbox', { name: /Marcar o jogo como Concluído/ }),
+    ).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Registrar conclusão' }));
 
     expect(journey.journey.saveCompletion).toHaveBeenCalledWith(

@@ -326,6 +326,8 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 
 Índices: `(user_id, completed_on)`, `(user_game_id, completed_on)`. Ordinal não armazenado (ADR-013).
 
+Gatilho `game_completions_settle_game` (ADR-083): conclusão que chega ao jogo (insert, junção ou restauração) leva o `user_game` a `COMPLETED` via `private.apply_status`; com uma única conclusão com nota e o jogo sem nota, a nota vai para `user_games.rating`.
+
 ### `companions` [S]
 
 Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por RPC.

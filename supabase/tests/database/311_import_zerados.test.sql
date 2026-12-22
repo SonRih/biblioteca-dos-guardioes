@@ -15,7 +15,7 @@ insert into public.games (id, title, first_release_on, first_release_precision) 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 
--- Hades já está na biblioteca (declarado pelo dono: jogando).
+-- Hades já está na biblioteca (declarado pelo dono: jogando); a conclusão manual o leva a Concluído (ADR-083).
 select public.add_to_library('01920000-0000-7000-8000-00000000d001', '01920000-0000-7000-8000-000000002001', p_status => 'PLAYING');
 -- Uma conclusão manual de Hades em 2024-05-01.
 select public.save_completion('01920000-0000-7000-8000-00000000d002', '01920000-0000-7000-8000-00000000d001', 'DAY', '2024-05-01', p_mark_completed => false);
@@ -30,7 +30,7 @@ create temporary table pv as select public.import_completions($j$[
 ]$j$::jsonb, false) as r;
 grant select on pv to authenticated;
 
-select is((select r -> 0 ->> 'status' from pv), 'COMPLETABLE', 'prévia: conclusão manual igual já registrada (o jogo ainda não está Concluído)');
+select is((select r -> 0 ->> 'status' from pv), 'DUPLICATE', 'prévia: conclusão manual igual já registrada (e o jogo já virou Concluído com ela, ADR-083)');
 select is((select r -> 1 ->> 'status' from pv), 'FOUND', 'prévia: Hades em outra data é nova conclusão');
 select is((select r -> 2 ->> 'status' from pv), 'SUGGESTED', 'prévia: Celeste está no catálogo, o dono confirma');
 select is((select r -> 3 ->> 'status' from pv), 'NOT_FOUND', 'prévia: jogo desconhecido');
@@ -53,10 +53,10 @@ create temporary table cm as select public.import_completions($j$[
 grant select on cm to authenticated;
 
 select is((select string_agg(e ->> 'status', ',' order by (e ->> 'line')::int) from cm, jsonb_array_elements(r) e),
-  'UPDATED,IMPORTED,IMPORTED,IMPORTED', 'confirmação: repetida só completa dados, demais importadas');
+  'DUPLICATE,IMPORTED,IMPORTED,IMPORTED', 'confirmação: repetida é pulada, demais importadas');
 select is((select count(*)::int from public.game_completions where origin = 'IMPORT'), 3, 'três conclusões com origin IMPORT');
 select is((select count(*)::int from public.user_games where origin = 'IMPORT' and status = 'COMPLETED'), 2, 'jogos novos entram como Concluído declarado na tela');
-select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000d001'), 'PLAYING', 'jogo já existente não muda de status');
+select is((select status::text from public.user_games where id = '01920000-0000-7000-8000-00000000d001'), 'COMPLETED', 'jogo já existente: Concluído desde a conclusão manual (ADR-083)');
 select is((select count(*)::int from public.xp_events), (select n from xp0), 'importar conclusões não gera XP');
 
 -- Reimportar não duplica.

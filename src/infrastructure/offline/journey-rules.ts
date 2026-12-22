@@ -624,11 +624,14 @@ export function createJourneyOffline(
         {
           read: 'library.listMyLibrary',
           apply: (data: LibraryItem[], [id, , input]: [string, string, CompletionInput]) =>
+            // ADR-083: conclusão nova leva o jogo a Concluído; sendo a primeira, a nota vai para o jogo.
             input.markCompleted
               ? updateItem(data, id, (item) => ({
                   status: 'COMPLETED',
                   holdReason: null,
                   completionCount: item.completionCount + 1,
+                  rating:
+                    item.rating === null && item.completionCount === 0 ? input.rating : item.rating,
                 }))
               : data,
         },

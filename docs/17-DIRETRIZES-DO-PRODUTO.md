@@ -58,6 +58,7 @@ Regras que decorrem disso:
 - Conclusão ≠ 100% de conquistas. São coisas independentes: um jogo pode estar zerado com 30% de conquistas, ou com 100% sem estar "zerado" no sentido do usuário.
 - Deve existir um estado/motivo para pausa com contexto, por exemplo "aguardando grupo/squad", distinto de abandono.
 - Importações nunca sobrescrevem status, conclusões ou notas definidos manualmente.
+- Registrar ou importar uma conclusão é o dono declarando que zerou: o jogo vai para Concluído e, se for a única conclusão com nota e o jogo não tiver nota, a nota dela vira a do jogo (22/12/2026, ADR-083). Depois o dono pode declarar outro status.
 
 ## 4. Gamificação e recompensas
 

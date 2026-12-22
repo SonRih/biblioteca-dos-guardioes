@@ -134,8 +134,9 @@ function ProgressField({ item }: { item: LibraryItem }) {
 }
 
 /**
- * Nota consolidada (14.2B): sem nota do jogo, mostra a média das conclusões (derivada, nada é gravado
- * sozinho) com o atalho "Usar como minha nota". Com nota do jogo, a média fica pequena ao lado.
+ * Nota consolidada (14.2B): sem nota do jogo, mostra a média das conclusões com o atalho "Usar como
+ * minha nota". Com nota do jogo (a da única conclusão entra sozinha, ADR-083), a média fica pequena ao
+ * lado e, com 2 ou mais conclusões, vira opção.
  */
 function ConsolidatedNote({ item, onUse }: { item: LibraryItem; onUse: (value: number) => void }) {
   const rating = consolidatedRating(
@@ -147,10 +148,28 @@ function ConsolidatedNote({ item, onUse }: { item: LibraryItem; onUse: (value: n
     return null;
   }
   if (rating.source === 'GAME') {
+    const average = nearestHalfPoint(rating.average);
+    // Zerou mais de uma vez (ADR-083): a nota do jogo fica e a média vira opção.
+    const offer = rating.count >= 2 && average !== item.rating;
     return (
-      <p className="text-xs text-muted">
-        Média das notas das conclusões: {formatRating(rating.average)} ({rating.count}).
-      </p>
+      <div className="flex flex-col gap-2">
+        <p className="text-xs text-muted">
+          Média das notas das conclusões: {formatRating(rating.average)} ({rating.count}).
+        </p>
+        {offer && (
+          <div>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                onUse(average);
+              }}
+            >
+              Usar a média ({formatRating(average)}) como minha nota
+            </Button>
+          </div>
+        )}
+      </div>
     );
   }
   const suggested = nearestHalfPoint(rating.value);
@@ -161,8 +180,7 @@ function ConsolidatedNote({ item, onUse }: { item: LibraryItem; onUse: (value: n
         <span className="text-muted">· {averageNote(rating.count)}</span>
       </p>
       <p className="text-xs text-muted">
-        Você ainda não deu uma nota a este jogo; esta é a média das conclusões. Nada é gravado
-        sozinho.
+        Você ainda não deu uma nota a este jogo; esta é a média das conclusões.
       </p>
       <div>
         <Button

@@ -82,7 +82,7 @@ describe('filtros da biblioteca', () => {
     const filters = parseLibraryFilters(
       new URLSearchParams('status=XYZ&ordem=nada&ver=lista&q=  zelda '),
     );
-    expect(filters).toEqual({ ordem: 'adicionado', ver: 'lista', q: 'zelda' });
+    expect(filters).toEqual({ ordem: 'titulo', ver: 'lista', q: 'zelda' });
   });
 
   it('filtra por status, plataforma, gênero, modo, favorito e busca (sem acento)', () => {
@@ -98,7 +98,7 @@ describe('filtros da biblioteca', () => {
     expect(ids('q=acao')).toEqual(['4']);
   });
 
-  it('ordena por adicionado, título, atividade, tempo e nota', () => {
+  it('ordena por título (padrão), adicionado, conclusão, atividade, tempo e nota', () => {
     const order = (sort: string) =>
       filterAndSort(ITEMS, parseLibraryFilters(new URLSearchParams(`ordem=${sort}`))).map(
         (x) => x.userGameId,
@@ -108,6 +108,21 @@ describe('filtros da biblioteca', () => {
     expect(order('atividade')[0]).toBe('2');
     expect(order('tempo')).toEqual(['1', '2', '4', '3']);
     expect(order('nota')[0]).toBe('1');
+    expect(
+      filterAndSort(ITEMS, parseLibraryFilters(new URLSearchParams(''))).map((x) => x.userGameId),
+    ).toEqual(['4', '2', '3', '1']);
+    const dated = ITEMS.map((x) =>
+      x.userGameId === '3'
+        ? { ...x, lastCompletedOn: '2026-05-01' }
+        : x.userGameId === '2'
+          ? { ...x, lastCompletedOn: '2025-01-01' }
+          : x,
+    );
+    expect(
+      filterAndSort(dated, parseLibraryFilters(new URLSearchParams('ordem=conclusao'))).map(
+        (x) => x.userGameId,
+      ),
+    ).toEqual(['3', '2', '4', '1']);
   });
 
   it('conta por status e acha a próxima posição secundária', () => {

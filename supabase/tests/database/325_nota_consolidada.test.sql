@@ -1,9 +1,9 @@
 -- Fase 14.2B (ADR-072): nota consolidada. A do jogo vale; sem ela, a média das notas das conclusões
--- (derivada, nunca gravada). Biblioteca, "Valeu a pena?" e "nota média" usam a mesma regra.
+-- (derivada). Desde a 14.6 (ADR-083), a nota da ÚNICA conclusão vira a nota do jogo. Biblioteca, "Valeu a pena?" e "nota média" usam a mesma regra.
 
 begin;
 
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local');
 insert into public.games (id, title) values
@@ -20,7 +20,13 @@ select public.add_to_library('01920000-0000-7000-8000-00000000a003', '01920000-0
 
 -- Brick by Brick: duas conclusões (7 e 5), sem nota do jogo.
 select public.save_completion('01920000-0000-7000-8000-00000000b001', '01920000-0000-7000-8000-00000000a001', 'DAY', '2026-01-10', p_rating => 7);
+select is((select rating from public.user_games where id = '01920000-0000-7000-8000-00000000a001'), 7.0,
+  'ADR-083: a nota da única conclusão vira a nota do jogo');
 select public.save_completion('01920000-0000-7000-8000-00000000b002', '01920000-0000-7000-8000-00000000a001', 'DAY', '2026-02-10', p_rating => 5);
+select is((select rating from public.user_games where id = '01920000-0000-7000-8000-00000000a001'), 7.0,
+  'ADR-083: a segunda conclusão não troca a nota do jogo (a média fica como opção)');
+-- O dono apaga a nota do jogo: daqui em diante vale a média derivada.
+update public.user_games set rating = null where id = '01920000-0000-7000-8000-00000000a001';
 -- Lego Marvel: uma conclusão com 8,5 e nota do jogo 9.
 select public.save_completion('01920000-0000-7000-8000-00000000b003', '01920000-0000-7000-8000-00000000a002', 'DAY', '2026-03-10', p_rating => 8.5);
 update public.user_games set rating = 9 where id = '01920000-0000-7000-8000-00000000a002';
