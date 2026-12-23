@@ -89,5 +89,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [083](adr/ADR-083-conclusao-leva-o-jogo.md) | Conclusão que chega ao jogo leva a Concluído (sem desmarcar, sem XP); a nota da única conclusão vira a nota do jogo e, com replays, a média é opção; corrige os jogos atuais | APROVADA | Retorno do dono (22/12) |
 | [084](adr/ADR-084-trocar-jogo-do-catalogo.md) | Trocar o jogo do catálogo de um registro (relink_game, auditado em game_merges e reversível); homônimos sem ano não viram sugestão automática | APROVADA | Retorno do dono (22/12) |
 | [085](adr/ADR-085-nota-10-mais.md) | Nota 10+: nota 10 com selo de jogo especial (borda dourada); planilha aceita 11 ou "10+"; médias não mudam | APROVADA | Pedido do dono (22/12) |
+| [086](adr/ADR-086-redesenho-visual.md) | Redesenho visual: Sora/Onest servidas pelo site, menu de cinco itens com ícones e "Mais", Início em painel e landing repaginada; cores mantidas | APROVADA | Pedido do dono (22–23/12) |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

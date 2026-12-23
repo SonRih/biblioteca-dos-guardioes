@@ -12,11 +12,19 @@
 - sensação pessoal e acolhedora;
 - capas e artes dos jogos como protagonistas.
 
+## Tipografia e forma (Fase 15, ADR-086)
+
+- **Sora** nos títulos e números (peso 700, espaçamento −0,015em); **Onest** no texto. As duas servidas pelo próprio site (pacotes `@fontsource-variable`), por causa da CSP `font-src 'self'`.
+- Números com algarismos tabulares em todo o app.
+- Cartões com cantos de 16 px, borda sutil (`border`) e fundo `surface`; sem sombra com borda ao mesmo tempo, exceto em painéis que flutuam (menus, prévia ao passar o mouse).
+- Ícones de traço de 2 px, desenhados em SVG; nada de emoji ou caractere como ícone.
+- Âmbar cheio para a ação principal e para a área atual do menu; dourado só para o 10+.
+
 ## Evitar (estética)
 
 - aparência de dashboard corporativo ou administrativo;
 - azul dominante;
-- cards de KPI genéricos (número grande + rótulo seco, sem contexto);
+- cards de KPI genéricos (número grande + rótulo seco, sem contexto) — os cartões de números do Início sempre trazem a linha de contexto;
 - gráficos decorativos, sem pergunta clara;
 - gamificação visual exagerada.
 

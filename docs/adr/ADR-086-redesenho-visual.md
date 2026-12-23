@@ -1,0 +1,19 @@
+# ADR-086 — Redesenho visual: gamer moderno sem neon, com as mesmas cores
+
+- **Status:** APROVADA
+- **Data:** 2026-12-23
+- **Decisão de origem:** o dono pediu o redesenho do site todo mantendo as cores (22/12). Das propostas no canvas de design, escolheu a "Mescla" (menu no topo, painel no Início) e aprovou a versão de teste (23/12): "Ficou bom, pode rodar no app principal", com a landing repaginada.
+- **Relacionadas:** doc 03 (navegação), doc 12 (design system), doc 17 §0 (cinco itens no menu)
+
+## Decisão
+
+1. **Cores iguais** (preto, grafite, âmbar; ouro, prata e bronze). Muda a tipografia: **Sora** nos títulos e números e **Onest** no texto, servidas pelo próprio site (`@fontsource-variable/sora` e `@fontsource-variable/onest`, licença OFL), por causa da CSP `font-src 'self'`. A serifa dos títulos sai.
+2. **Menu numa linha**, com ícones: Início, Biblioteca, Zerados, Estatísticas e Salão dos Heróis; o resto (Wishlist, Coleções, Amigos, Feed, Perfil, Configurações) fica sempre no "Mais". Sai o modo que mostrava os onze itens em telas largas.
+3. **Início em painel**: saudação, quatro cartões de números com contexto, missão atual com a arte do jogo, "Continuar jogando" em grade com o progresso declarado, últimos zerados e, ao lado, o mapa de atividade e ações rápidas. As frases da crônica continuam para leitores de tela.
+4. **Landing repaginada** no mesmo visual (cartões com ícones, passos numerados, chamada final).
+5. As demais telas recebem só as fontes e o menu agora; o layout delas é refeito aos poucos, uma por vez.
+
+## Consequências
+
+- Duas dependências de fontes (só arquivos de fonte, sem código). Nenhuma mudança de banco.
+- Testes do menu, da crônica e da landing atualizados.

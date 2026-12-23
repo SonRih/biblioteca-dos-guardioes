@@ -7,7 +7,7 @@ import { useSessionState } from '../auth/session-context';
 export function SiteHeader() {
   const session = useSessionState();
   return (
-    <header className="border-b border-border/60">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4">
         <Link to="/" aria-label="Biblioteca dos Guardiões, página inicial">
           <Logo />
@@ -30,7 +30,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/cadastrar"
-                className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
+                className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent hover:bg-accent-hover"
               >
                 Criar conta
               </Link>
