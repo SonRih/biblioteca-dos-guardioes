@@ -22,14 +22,6 @@ const STATUS_TONES: Record<LibraryItem['status'], string> = {
 
 const gamePath = (item: LibraryItem) => `/biblioteca/jogo/${item.userGameId}`;
 
-function FeaturedBadge({ slot }: { slot: number }) {
-  return (
-    <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-on-accent shadow">
-      {slot === 1 ? 'Missão atual' : 'Destaque'}
-    </span>
-  );
-}
-
 function ActionsButton({ item, className }: { item: LibraryItem; className?: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -64,9 +56,12 @@ export function StoreBadges({ stores }: { stores: string[] }) {
   if (stores.length === 0) return null;
   const shown = stores.slice(0, 3);
   return (
-    <ul aria-label="Lojas e plataformas" className="mt-1 flex flex-wrap gap-1">
+    <ul aria-label="Lojas e plataformas" className="flex flex-wrap gap-1">
       {shown.map((name) => (
-        <li key={name} className="rounded-full border border-border-strong px-2 text-xs text-muted">
+        <li
+          key={name}
+          className="rounded-full border border-white/20 bg-background/40 px-2 text-xs text-text/80"
+        >
           {name}
         </li>
       ))}
@@ -110,7 +105,13 @@ function SelectBox({
   );
 }
 
-/** Cartão da grade: a capa é a protagonista (doc 12). */
+/**
+ * Forma do cartão "capa sangrando" (opção H escolhida pelo dono em 23/12): cantos diagonais
+ * suaves, 20 px no superior esquerdo e no inferior direito e 4 px nos outros dois.
+ */
+const CARD_SHAPE = 'rounded-tl-[20px] rounded-br-[20px] rounded-tr-[4px] rounded-bl-[4px]';
+
+/** Cartão da grade: a capa é a protagonista e as informações ficam sobre ela (doc 12, Fase 15). */
 export function GameCard({
   item,
   stores = [],
@@ -121,46 +122,68 @@ export function GameCard({
   selection?: Selection;
 }) {
   return (
-    <article aria-label={item.title} className="group flex flex-col gap-2">
-      <div className={cn('relative rounded-md', item.masterpiece && MASTERPIECE_FRAME)}>
-        <Link to={gamePath(item)} tabIndex={-1} aria-hidden="true">
-          <CoverImage title={item.title} url={item.coverUrl} />
-        </Link>
-        {item.featuredSlot !== null && <FeaturedBadge slot={item.featuredSlot} />}
-        {item.masterpiece && (
-          <MasterpieceBadge className={cn('absolute right-2', item.favorite ? 'top-9' : 'top-2')} />
-        )}
-        {item.favorite && (
-          <span
-            aria-label="Favorito"
-            role="img"
-            className="absolute right-2 top-2 rounded-full bg-background/80 px-1.5 text-accent"
-          >
-            ★
-          </span>
-        )}
-        {selection && (
-          <SelectBox
-            item={item}
-            selection={selection}
-            className={cn('absolute left-2 z-10', item.featuredSlot === null ? 'top-2' : 'top-10')}
-          />
-        )}
-        <ListsButton item={item} className="absolute bottom-2 left-2" />
-        <ActionsButton item={item} className="absolute bottom-2 right-2" />
+    <article
+      aria-label={item.title}
+      className={cn(
+        'group relative isolate overflow-hidden bg-surface-raised transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgb(240_166_58/0.55)]',
+        CARD_SHAPE,
+        item.masterpiece && MASTERPIECE_FRAME,
+      )}
+    >
+      <Link to={gamePath(item)} tabIndex={-1} aria-hidden="true" className="block">
+        <CoverImage title={item.title} url={item.coverUrl} bare />
+      </Link>
+      {/* Degradê para o texto ficar legível sobre qualquer capa. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-b from-transparent via-background/80 to-background"
+      />
+
+      <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
+        <div className="flex flex-col items-start gap-1.5">
+          {item.featuredSlot !== null && (
+            <span className="rounded-tl-[2px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[2px] bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent shadow">
+              {item.featuredSlot === 1 ? 'Missão atual' : 'Destaque'}
+            </span>
+          )}
+          {selection && <SelectBox item={item} selection={selection} className="z-10" />}
+        </div>
+        <div className="flex flex-col items-end gap-1.5">
+          {item.favorite && (
+            <span
+              aria-label="Favorito"
+              role="img"
+              className="rounded-full bg-background/80 px-1.5 text-accent"
+            >
+              ★
+            </span>
+          )}
+          {item.masterpiece && <MasterpieceBadge />}
+          {/* Ações discretas: aparecem ao passar o mouse; no toque e no teclado ficam sempre à mão. */}
+          <div className="flex gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+            <ListsButton item={item} className="px-1.5 py-0.5 text-xs" />
+            <ActionsButton item={item} className="px-1.5 py-0.5 text-xs" />
+          </div>
+        </div>
       </div>
-      <div className="min-w-0">
-        <h3 className="truncate font-medium" title={item.title}>
+
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3">
+        <h3
+          className="line-clamp-2 font-display text-sm leading-tight sm:text-base"
+          title={item.title}
+        >
           <Link to={gamePath(item)} className="hover:text-accent">
             {item.title}
           </Link>
         </h3>
-        <p className={cn('truncate text-sm', STATUS_TONES[item.status])}>{statusText(item)}</p>
-        {item.playtimeSeconds > 0 && (
-          <p className="text-xs text-muted">{formatDuration(item.playtimeSeconds)} jogadas</p>
-        )}
-        <StoreBadges stores={stores} />
-        <div className="mt-2">
+        <p className={cn('truncate text-xs sm:text-sm', STATUS_TONES[item.status])}>
+          {statusText(item)}
+          {item.playtimeSeconds > 0 && (
+            <span className="text-muted"> · {formatDuration(item.playtimeSeconds)}</span>
+          )}
+        </p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+          <StoreBadges stores={stores} />
           <StartSessionButton item={item} size="sm" />
         </div>
       </div>

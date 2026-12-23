@@ -26,6 +26,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'melhoria',
+        text: 'Cards da Biblioteca no estilo "capa sangrando": título, status, plataforma e botão sobre a capa, com cantos diagonais.',
+      },
+      {
+        kind: 'melhoria',
         text: 'Vitrine do perfil com insígnias: bronze é medalha com fita, prata é emblema hexagonal e ouro é escudo com coroa. Medalhas ganham o "armário de troféus" com a contagem de cada metal.',
       },
       {

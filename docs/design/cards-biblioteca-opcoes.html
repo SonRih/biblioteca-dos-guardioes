@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards da biblioteca: formas de canto</title>
+<meta name="claude:search" content="Comparação lado a lado de oito formas de card para a biblioteca de jogos da Biblioteca dos Guardiões: cantos alternados, topo arredondado, chanfrado, reto e capa sangrando. Tema escuro com destaque âmbar; capas e nomes fictícios. Serve para escolher a forma que vai para o app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--sf:#16161a;--sr:#1f1f24;--bd:#2c2c31;--bs:#45454d;--ink:#ececee;--mu:#a1a1aa;--ac:#f0a63a;--ok:#86c79a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t{font-family:Sora,Onest,sans-serif;letter-spacing:-.015em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1400px;margin:0 auto;padding:40px 20px 8px}
+header h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px}
+header p{color:var(--mu);max-width:70ch;margin:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pick a{color:var(--mu);text-decoration:none;border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-size:14px}
+.pick a:hover{color:var(--ink);border-color:var(--ac)}
+.note{font-size:13px;color:var(--mu);margin-top:14px}
+</style>
+<header>
+  <h1>Qual forma de card vai para a Biblioteca?</h1>
+  <p>Oito opções com a mesma capa, título, status, plataforma e botão. Passe o mouse para ver o efeito. Quando escolher, me diga a letra (dá para misturar, por exemplo "B com o botão da E").</p>
+  <nav class="pick" id="pick"></nav>
+  <p class="note">Capas e nomes de jogos são fictícios, só para mostrar a forma.</p>
+</header>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:8px 20px 60px;display:flex;flex-direction:column;gap:44px}
+.opt h2{font-size:24px;margin:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.opt h2 b{color:var(--ac)}
+.opt p{color:var(--mu);margin:4px 0 16px;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:8px;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.cover{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(160deg,var(--a),var(--b));display:flex;align-items:flex-end;padding:12px;transition:box-shadow .2s}
+.cover svg{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.cover .t{position:relative;font-size:21px;line-height:1.05;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.card:hover .cover{box-shadow:0 10px 30px -10px rgba(240,166,58,.55)}
+.tag{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;background:var(--ac);color:#1a1204;padding:2px 8px}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:14px;color:var(--mu)}.st.ok{color:var(--ok)}
+.chip{align-self:flex-start;font-size:12px;color:var(--mu);border:1px solid var(--bd);padding:1px 8px}
+.btn{align-self:flex-start;font:600 14px Onest,sans-serif;color:var(--ink);background:var(--sr);border:1px solid var(--bs);padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.meta{display:flex;flex-direction:column;gap:6px}
+
+/* A — atual */
+.A .cover{border-radius:12px}.A .chip{border-radius:999px}.A .btn{border-radius:8px}.A .tag{border-radius:999px}
+/* B — diagonal: superior esquerdo e inferior direito arredondados */
+.B .cover{border-radius:18px 0 18px 0}.B .chip{border-radius:8px 0 8px 0}.B .btn{border-radius:10px 0 10px 0}.B .tag{border-radius:8px 0 8px 0}
+/* C — diagonal inversa */
+.C .cover{border-radius:0 18px 0 18px}.C .chip{border-radius:0 8px 0 8px}.C .btn{border-radius:0 10px 0 10px}.C .tag{border-radius:0 8px 0 8px}
+/* D — topo arredondado, base reta, card inteiro */
+.D .card{background:var(--sf);border:1px solid var(--bd);border-radius:16px 16px 0 0;border-bottom:2px solid var(--bs);gap:0;overflow:hidden}
+.D .card:hover{border-bottom-color:var(--ac)}
+.D .cover{border-radius:0}.D .meta{padding:10px 12px 12px}
+.D .chip{border-radius:4px}.D .btn{border-radius:8px 8px 0 0;width:100%}.D .tag{border-radius:6px}
+/* E — chanfrado */
+.E .cover{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.E .card:hover .cover{box-shadow:none;filter:drop-shadow(0 0 0 transparent) brightness(1.08)}
+.E .chip{clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.E .btn{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));border:0;background:var(--bs)}
+.E .btn:hover{background:var(--ac);color:#1a1204}
+.E .tag{clip-path:polygon(0 0,calc(100% - 6px) 0,100% 100%,0 100%)}
+/* F — reto com aresta */
+.F .cover{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.F .cover::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--ac);transform:scaleX(0);transform-origin:left;transition:transform .25s;z-index:1}
+.F .card:hover .cover::before{transform:scaleX(1)}
+.F .chip,.F .btn,.F .tag{border-radius:3px}
+/* G — ficha: um canto cortado */
+.G .cover{border-radius:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.G .card:hover .cover{box-shadow:none;filter:brightness(1.08)}
+.G .chip{border-radius:4px}.G .btn{border-radius:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}.G .tag{border-radius:4px}
+/* H — capa sangrando: tudo dentro da capa */
+.H .card{gap:0}
+.H .cover{border-radius:20px 4px 20px 4px;aspect-ratio:3/4.3;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:6px}
+.H .cover::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(12,12,14,.95))}
+.H .cover>*:not(svg){position:relative;z-index:1}
+.H .meta{display:none}
+.H .in{display:flex;flex-direction:column;gap:6px;z-index:1;position:relative}
+.H .in .name{font-family:Sora,sans-serif}
+.H .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.H .chip{border-radius:999px;color:#ddd;border-color:rgba(255,255,255,.25)}
+.H .btn{border-radius:10px 2px 10px 2px;padding:6px 10px;font-size:13px;background:rgba(240,166,58,.15);border-color:rgba(240,166,58,.5)}
+.H .tag{border-radius:2px 8px 2px 8px}
+.in{display:none}.H .in{display:flex}
+.H .cover .t{display:none}
+</style>
+<main id="opts"></main>
+
+<script>
+{
+const games=[
+  {t:'Neon Harbor',a:'#1f3b73',b:'#d2457d',s:'Na fila',p:'Steam',shape:'c'},
+  {t:'Último Farol',a:'#0f3d3a',b:'#e0b04a',s:'Concluído',p:'PC',ok:1,shape:'l'},
+  {t:'Ferro & Cinza',a:'#2b2b33',b:'#c25a2c',s:'Jogando',p:'PS5',tag:'Missão atual',shape:'m'},
+  {t:'Jardim Orbital',a:'#173a2a',b:'#6fbf8e',s:'Na fila',p:'Steam',shape:'c'},
+  {t:'Corsários do Vento',a:'#3a1f4d',b:'#f0a63a',s:'Concluído',p:'Switch',ok:1,shape:'l'},
+  {t:'Cripta 404',a:'#101418',b:'#5aa9e6',s:'Pausado',p:'Steam',shape:'m'}
+];
+const art={
+  c:'<svg viewBox="0 0 100 130" preserveAspectRatio="none"><circle cx="70" cy="35" r="26" fill="#fff"/><circle cx="25" cy="90" r="40" fill="#000"/></svg>',
+  l:'<svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M0 100 L40 50 L60 75 L80 40 L100 70 V130 H0Z" fill="#000"/><rect x="72" y="10" width="6" height="40" fill="#fff"/></svg>',
+  m:'<svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M0 20 L100 70 L100 90 L0 40Z" fill="#fff"/><path d="M0 80 L100 120 V130 H0Z" fill="#000"/></svg>'
+};
+const opts=[
+  ['A','Atual','Todos os cantos arredondados, como está hoje. Serve de referência.'],
+  ['B','Diagonal','A sua ideia: superior esquerdo e inferior direito arredondados, os outros dois retos. Botão, plataforma e selo seguem a mesma forma.'],
+  ['C','Diagonal inversa','O espelho da B: superior direito e inferior esquerdo arredondados.'],
+  ['D','Topo arredondado','Capa e informações num só bloco, arredondado em cima e reto embaixo, com uma linha que fica âmbar ao passar o mouse.'],
+  ['E','Chanfrado','Cantos cortados em diagonal (superior direito e inferior esquerdo), cara de interface de jogo. O botão vira uma peça chanfrada que acende em âmbar.'],
+  ['F','Reto com aresta','Cantos quase retos (3 px), linha fina de borda e uma barra âmbar que corre no topo da capa ao passar o mouse.'],
+  ['G','Ficha','Cantos discretos e só o inferior direito cortado, como uma ficha ou cartucho.'],
+  ['H','Capa sangrando','Tudo dentro da capa, sobre um degradê escuro: título, status, plataforma e botão. Cantos diagonais suaves (20 px e 4 px). Mais compacto, mostra mais jogos por tela.']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=g=>`<article class="card">
+  <div class="cover" style="--a:${g.a};--b:${g.b}">${art[g.shape]}${g.tag?`<span class="tag">${esc(g.tag)}</span>`:''}
+    <span class="t">${esc(g.t)}</span>
+    <div class="in"><span class="name">${esc(g.t)}</span><span class="st${g.ok?' ok':''}">${esc(g.s)}</span>
+      <div class="row"><span class="chip">${esc(g.p)}</span><button class="btn" type="button">Iniciar</button></div></div>
+  </div>
+  <div class="meta"><span class="name">${esc(g.t)}</span><span class="st${g.ok?' ok':''}">${esc(g.s)}</span><span class="chip">${esc(g.p)}</span><button class="btn" type="button">Iniciar sessão</button></div>
+</article>`;
+document.getElementById('opts').innerHTML=opts.map(([k,n,d])=>`<section class="opt ${k}" id="opcao-${k.toLowerCase()}">
+  <h2><b>${k}</b>${n}</h2><p>${d}</p><div class="grid">${games.map(card).join('')}</div></section>`).join('');
+document.getElementById('pick').innerHTML=opts.map(([k,n])=>`<a href="#opcao-${k.toLowerCase()}">${k} · ${n}</a>`).join('');
+}
+</script>
+</body>
+</html>

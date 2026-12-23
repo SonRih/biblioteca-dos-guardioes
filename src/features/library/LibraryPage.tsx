@@ -190,7 +190,10 @@ export function LibraryPage() {
           className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-10"
         >
           {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="aspect-[2/3]" />
+            <Skeleton
+              key={index}
+              className="aspect-[2/3] rounded-tl-[20px] rounded-br-[20px] rounded-tr-[4px] rounded-bl-[4px]"
+            />
           ))}
         </div>
       ) : library.isError ? (
