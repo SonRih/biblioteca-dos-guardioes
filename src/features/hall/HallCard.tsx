@@ -39,7 +39,8 @@ export function HallCard({
     <article
       aria-labelledby={headingId}
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface',
+        // Topo arredondado e base reta: o jogo fica de pé na prateleira (23/12).
+        'group flex h-full flex-col overflow-hidden rounded-t-2xl border border-border-strong bg-surface',
         card.masterpiece && MASTERPIECE_FRAME,
       )}
     >
@@ -130,7 +131,7 @@ function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: s
     <article
       aria-labelledby={headingId}
       className={cn(
-        'flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface',
+        'flex h-full flex-col overflow-hidden rounded-t-xl border border-border bg-surface',
         card.masterpiece && MASTERPIECE_FRAME,
       )}
     >

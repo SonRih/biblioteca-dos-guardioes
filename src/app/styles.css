@@ -39,13 +39,6 @@
     color-scheme: dark;
   }
 
-  /* QHD/ultrawide: letra um pouco maior (17 px) para a leitura a um braço de distância. */
-  @media (min-width: 150rem) {
-    html {
-      font-size: 106.25%;
-    }
-  }
-
   body {
     background-color: var(--color-background);
     color: var(--color-text);

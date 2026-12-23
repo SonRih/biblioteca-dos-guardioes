@@ -23,17 +23,17 @@ import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from './HallCard';
 import { HALL_DENSITIES, useHallDensity, type HallDensity } from './hall-density';
 import { HallShelf } from './HallShelf';
+import { ShelfItem } from './ShelfItem';
 
 const DENSITY_LABELS: Record<HallDensity, string> = {
   compacta: 'Compacta',
   detalhada: 'Detalhada',
 };
 
+/** Linhas espaçadas para caber a prateleira embaixo de cada fileira (o espaço lateral é 1 rem). */
 const GRID_CLASSES: Record<HallDensity, string> = {
-  compacta:
-    'grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 3xl:grid-cols-8 4xl:grid-cols-10',
-  detalhada:
-    'grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6',
+  compacta: 'grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-14 pb-8',
+  detalhada: 'grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-4 gap-y-14 pb-8',
 };
 
 const ORDER_LABELS: Record<HallOrder, string> = {
@@ -294,11 +294,11 @@ export function HallOfFamePage() {
                 )}
                 <ul className={GRID_CLASSES[density]}>
                   {group.cards.map((card) => (
-                    <li key={card.userGameId}>
+                    <ShelfItem key={card.userGameId}>
                       <GameHoverPreview userGameId={card.userGameId}>
                         <HallCard card={card} density={density} />
                       </GameHoverPreview>
-                    </li>
+                    </ShelfItem>
                   ))}
                 </ul>
               </section>

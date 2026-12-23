@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'melhoria',
+        text: 'Margem lateral proporcional (4% de cada lado) em qualquer tela e tamanhos mais contidos; as grades se ajustam sozinhas à largura.',
+      },
+      {
+        kind: 'novo',
+        text: 'Início: números com mini gráficos, "Destaque do dia" (oferta ou desejo da wishlist, sugestão da fila ou seu recorde) e ações rápidas em janelas — adicionar, importar e escolher o próximo da fila com sorteador.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Zerados numa prateleira iluminada: cards de topo arredondado e fita de LED âmbar que ilumina a prateleira de baixo.',
+      },
+      {
+        kind: 'melhoria',
         text: 'Cards da Biblioteca no estilo "capa sangrando": título, status, plataforma e botão sobre a capa, com cantos diagonais.',
       },
       {

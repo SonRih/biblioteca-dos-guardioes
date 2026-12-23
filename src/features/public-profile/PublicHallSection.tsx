@@ -83,7 +83,7 @@ export function PublicHallSection({
       </h2>
       <ul
         id="lista-hall-publico"
-        className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8"
+        className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3"
       >
         {(expanded ? cards : cards.slice(0, SHOWN)).map((card) => (
           <li key={card.userGameId} className="flex flex-col gap-1 text-sm">

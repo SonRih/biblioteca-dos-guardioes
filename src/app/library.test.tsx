@@ -347,7 +347,23 @@ describe('início: missão atual', () => {
     // Destaque secundário primeiro, depois os demais em andamento; o principal não se repete.
     expect(titles).toEqual(['SOS OPS!', 'The Crew Motorfest']);
     expect(screen.getAllByRole('button', { name: /^Iniciar sessão de / })).toHaveLength(3);
-    expect(screen.queryByText('Fora do destaque')).toBeNull();
+    // O jogo da fila não entra na missão nem no Continuar jogando (só pode aparecer como sugestão do dia).
+    expect(within(strip).queryByText('Fora do destaque')).toBeNull();
+    expect(within(main).queryByText('Fora do destaque')).toBeNull();
+  });
+
+  it('ações rápidas: escolher o próximo da fila abre uma janela no próprio Início', async () => {
+    const { user } = setup('/', [
+      libraryItem({ userGameId: 'ug-a', title: 'Hollow Knight', status: 'BACKLOG' }),
+      libraryItem({ userGameId: 'ug-b', title: 'Celeste', status: 'BACKLOG' }),
+    ]);
+    await user.click(await screen.findByRole('button', { name: 'Escolher o próximo da fila' }));
+    const dialog = screen.getByRole('dialog', { name: 'Escolher o próximo da fila' });
+    await user.type(within(dialog).getByLabelText('Procurar na fila'), 'cel');
+    await user.click(within(dialog).getByRole('button', { name: /Celeste/ }));
+    expect(within(dialog).getByText('Próximo: Celeste')).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Definir como missão' })).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Sortear' })).toBeEnabled();
   });
 
   it('sem destaques, explica como escolher a missão', async () => {

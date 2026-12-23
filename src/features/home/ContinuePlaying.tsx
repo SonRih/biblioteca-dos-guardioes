@@ -32,7 +32,7 @@ export function ContinuePlaying() {
         Continuar jogando
       </h2>
       {playing.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4">
           {playing.map((item) => (
             <li key={item.userGameId} className="flex min-w-0 flex-col gap-2">
               <Link to={`/biblioteca/jogo/${item.userGameId}`} tabIndex={-1} aria-hidden="true">

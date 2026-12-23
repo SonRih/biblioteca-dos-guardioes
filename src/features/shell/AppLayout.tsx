@@ -215,12 +215,12 @@ function MoreMenu() {
 }
 
 /**
- * Largura do conteúdo por tamanho de tela (pedido do dono, 23/12): 1280 px no notebook, mais
- * largo no Full HD (1536 → ~1730 px) e no QHD/ultrawide (até ~2300 px, com a letra um pouco
- * maior). Cabeçalho e página usam o mesmo contêiner, então tudo fica alinhado.
+ * Largura do conteúdo (pedido do dono, 23/12): a mesma proporção em qualquer tela. No celular e
+ * no tablet, 16–24 px de respiro; a partir de 1024 px, 4% de margem de cada lado (o conteúdo ocupa
+ * 92% da largura) — no notebook, no Full HD, no QHD e no ultrawide. Cabeçalho e página usam o
+ * mesmo contêiner, então tudo fica alinhado.
  */
-const APP_CONTAINER =
-  'mx-auto w-full max-w-7xl px-4 sm:px-6 2xl:max-w-[96rem] 2xl:px-8 3xl:max-w-[108rem] 4xl:max-w-[136rem]';
+const APP_CONTAINER = 'mx-auto w-full px-4 sm:px-6 lg:w-[92%] lg:px-0';
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {

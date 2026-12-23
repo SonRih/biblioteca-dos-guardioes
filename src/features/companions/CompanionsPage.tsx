@@ -240,7 +240,7 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
       </div>
       <ul
         aria-label="Companheiros"
-        className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7"
+        className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4"
       >
         {shown.map((item) => (
           <li
