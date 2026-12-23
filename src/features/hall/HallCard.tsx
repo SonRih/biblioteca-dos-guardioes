@@ -4,7 +4,9 @@ import { Link } from 'react-router';
 
 import type { HallCard as HallCardData } from '../../domain/journey/hall-of-fame';
 import { formatDuration, formatPartialDate } from '../../shared/format';
+import { cn } from '../../shared/cn';
 import { CoverImage } from '../../shared/ui/CoverImage';
+import { MASTERPIECE_FRAME, MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
 import { PLAY_MODE_LABELS } from '../journey/labels';
 import type { HallDensity } from './hall-density';
 
@@ -36,10 +38,14 @@ export function HallCard({
   return (
     <article
       aria-labelledby={headingId}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface"
+      className={cn(
+        'group flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface',
+        card.masterpiece && MASTERPIECE_FRAME,
+      )}
     >
       <div className="relative">
         <CoverImage title={card.title} url={card.coverUrl} className="w-full rounded-none" />
+        {card.masterpiece && <MasterpieceBadge className="absolute left-2 top-2" />}
         <span className="absolute right-2 top-2 rounded-full bg-black/75 px-2.5 py-1 text-sm font-medium text-accent">
           {many ? `Zerado ${String(card.count)}×` : 'Zerado'}
         </span>
@@ -82,7 +88,7 @@ export function HallCard({
             <div>
               <dt className="text-muted">Nota</dt>
               <dd>
-                {formatRatingOutOf(card.rating)}
+                {card.masterpiece ? '10+' : formatRatingOutOf(card.rating)}
                 {card.ratingFromCompletions && (
                   <span className="ml-1 text-xs text-muted">(média das conclusões)</span>
                 )}
@@ -117,13 +123,16 @@ function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: s
   const details = [
     formatPartialDate(card.last),
     card.lastDurationSeconds !== null ? formatDuration(card.lastDurationSeconds) : null,
-    card.rating !== null ? formatRatingOutOf(card.rating) : null,
+    card.rating !== null ? (card.masterpiece ? '10+' : formatRatingOutOf(card.rating)) : null,
   ].filter((part): part is string => part !== null);
   const together = card.lastMode !== 'SOLO';
   return (
     <article
       aria-labelledby={headingId}
-      className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface"
+      className={cn(
+        'flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface',
+        card.masterpiece && MASTERPIECE_FRAME,
+      )}
     >
       <div className="relative">
         <CoverImage
@@ -136,6 +145,9 @@ function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: s
             <span aria-hidden="true">{`${String(card.count)}×`}</span>
             <span className="sr-only">{`Zerado ${String(card.count)}×`}</span>
           </span>
+        )}
+        {card.masterpiece && (
+          <MasterpieceBadge className="absolute bottom-1.5 left-1.5 px-1.5 text-[11px]" />
         )}
         {together && (
           <span

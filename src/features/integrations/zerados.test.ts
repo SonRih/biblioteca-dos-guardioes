@@ -203,6 +203,20 @@ describe('planilha completa (tempo, tipo, parceiros, meio ponto)', () => {
     expect(mapRows([['X', '0,5']], { title: 0, rating: 1 }, TODAY).problems).toHaveLength(1);
   });
 
+  it('11 ou "10+" é o jogo especial (ADR-085); acima disso continua problema', () => {
+    const special = mapRows(
+      [
+        ['Mafia', '11'],
+        ['Cyberpunk', '10 +'],
+        ['Demais', '12'],
+      ],
+      { title: 0, rating: 1 },
+      TODAY,
+    );
+    expect(special.rows.map((row) => row.rating)).toEqual([11, 11]);
+    expect(special.problems).toHaveLength(1);
+  });
+
   it('traz tempo, tipo e parceiros na linha', () => {
     const { rows } = mapRows(table.rows, mapping, TODAY);
     expect(rows[1]).toMatchObject({

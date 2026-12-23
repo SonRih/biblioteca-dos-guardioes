@@ -29,6 +29,8 @@ export interface HallGame {
   coverUrl: string | null;
   /** Avaliação do jogo (user_games.rating). */
   rating: number | null;
+  /** Selo 10+ do jogo (ADR-085). */
+  masterpiece?: boolean;
   completions: Pick<
     Completion,
     | 'id'
@@ -64,6 +66,8 @@ export interface HallCard {
   rating: number | null;
   /** A nota é a média das conclusões (o jogo não tem nota própria; 14.2B). */
   ratingFromCompletions: boolean;
+  /** Selo 10+ (ADR-085): nota do jogo 10 marcada como especial. */
+  masterpiece: boolean;
   highlight: HallHighlight | null;
 }
 
@@ -103,6 +107,7 @@ export function buildHallCard(game: HallGame): HallCard | null {
     ),
     rating: consolidated?.value ?? null,
     ratingFromCompletions: consolidated?.source === 'COMPLETIONS',
+    masterpiece: (game.masterpiece ?? false) && game.rating === 10,
     highlight: game.highlight,
   };
 }

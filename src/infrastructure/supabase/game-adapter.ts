@@ -122,6 +122,7 @@ export function createSupabaseGameAdapter(client: AppSupabaseClient): GamePort {
             ...(changes.trackingMode !== undefined && { tracking_mode: changes.trackingMode }),
             ...(changes.visibility !== undefined && { visibility: changes.visibility }),
             ...(changes.rating !== undefined && { rating: changes.rating }),
+            ...(changes.masterpiece !== undefined && { masterpiece: changes.masterpiece }),
             ...(changes.progressPercent !== undefined && {
               progress_percent: changes.progressPercent,
             }),

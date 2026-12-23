@@ -19,6 +19,7 @@ import { Skeleton } from '../../shared/ui/Skeleton';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
 import { useHallOfFame } from '../journey/use-journey';
 import { usePlatforms } from '../library/library-queries';
+import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from './HallCard';
 import { HALL_DENSITIES, useHallDensity, type HallDensity } from './hall-density';
 import { HallShelf } from './HallShelf';
@@ -293,7 +294,9 @@ export function HallOfFamePage() {
                 <ul className={GRID_CLASSES[density]}>
                   {group.cards.map((card) => (
                     <li key={card.userGameId}>
-                      <HallCard card={card} density={density} />
+                      <GameHoverPreview userGameId={card.userGameId}>
+                        <HallCard card={card} density={density} />
+                      </GameHoverPreview>
                     </li>
                   ))}
                 </ul>

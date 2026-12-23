@@ -6,6 +6,7 @@ import type { LibraryItem } from '../../../domain/library/library';
 import { cn } from '../../../shared/cn';
 import { formatDuration } from '../../../shared/format';
 import { CoverImage } from '../../../shared/ui/CoverImage';
+import { MASTERPIECE_FRAME, MasterpieceBadge } from '../../../shared/ui/MasterpieceBadge';
 import { statusText } from '../labels';
 import { ListsButton } from '../../collections/components';
 import { StartSessionButton } from '../../timer/components';
@@ -121,11 +122,14 @@ export function GameCard({
 }) {
   return (
     <article aria-label={item.title} className="group flex flex-col gap-2">
-      <div className="relative">
+      <div className={cn('relative rounded-md', item.masterpiece && MASTERPIECE_FRAME)}>
         <Link to={gamePath(item)} tabIndex={-1} aria-hidden="true">
           <CoverImage title={item.title} url={item.coverUrl} />
         </Link>
         {item.featuredSlot !== null && <FeaturedBadge slot={item.featuredSlot} />}
+        {item.masterpiece && (
+          <MasterpieceBadge className={cn('absolute right-2', item.favorite ? 'top-9' : 'top-2')} />
+        )}
         {item.favorite && (
           <span
             aria-label="Favorito"

@@ -2,6 +2,9 @@ import { DIFFICULTY_MAX } from '../journey/schemas';
 import type { DatePrecision } from '../library/types';
 import type { CompletionRowResult } from './types';
 
+/** Nota da planilha para o jogo 10+ (ADR-085): o servidor grava 10 com o selo. */
+export const RATING_MASTERPIECE = 11;
+
 export const ZERADOS_MAX_BYTES = 2 * 1024 * 1024;
 export const ZERADOS_MAX_ROWS = 5000;
 export const ZERADOS_BATCH_SIZE = 200;
@@ -637,12 +640,13 @@ export function mapRows(
       problem(`data não reconhecida ("${cell(row, 'date')}")`);
       return;
     }
-    const ratingText = cell(row, 'rating').replace(',', '.');
+    const ratingText = cell(row, 'rating').replace(',', '.').replace(/\s+/g, '');
     let rating: number | null = null;
     if (ratingText !== '') {
-      const value = Number(ratingText);
-      if (!Number.isFinite(value) || value < 1 || value > 10) {
-        problem('nota fora de 1 a 10');
+      // 10+ (ADR-085): "11" ou "10+" marcam o jogo especial; o servidor grava 10 com o selo.
+      const value = ratingText === '10+' ? RATING_MASTERPIECE : Number(ratingText);
+      if (!Number.isFinite(value) || value < 1 || (value > 10 && value !== RATING_MASTERPIECE)) {
+        problem('nota fora de 1 a 10 (ou 11 / 10+ para jogo especial)');
         return;
       }
       // Passos de 0,5 (7,5 vale 7,5); 7,3 vira 7,5.

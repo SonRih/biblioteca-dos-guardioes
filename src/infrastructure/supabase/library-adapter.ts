@@ -197,6 +197,7 @@ export function createSupabaseLibraryAdapter(client: AppSupabaseClient): Library
         lastActivityAt: row.last_activity_at,
         createdAt: row.created_at,
         lastCompletedOn: row.last_completed_on,
+        masterpiece: row.masterpiece,
       }));
     },
 

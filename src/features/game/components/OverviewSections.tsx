@@ -7,6 +7,7 @@ import {
   formatRatingOutOf,
   nearestHalfPoint,
   RATING_OPTIONS,
+  MASTERPIECE_OPTION,
 } from '../../../domain/library/rating';
 import type { GameDetail, StatusEvent } from '../../../domain/game/types';
 import type { LibraryItem } from '../../../domain/library/library';
@@ -213,13 +214,26 @@ export function RatingReview({ item, detail }: { item: LibraryItem; detail: Game
       <label className="flex max-w-48 flex-col gap-1 text-sm">
         <span className="font-medium">Nota</span>
         <Select
-          value={item.rating === null ? '' : String(item.rating)}
+          value={
+            item.rating === null
+              ? ''
+              : item.masterpiece && item.rating === 10
+                ? MASTERPIECE_OPTION
+                : String(item.rating)
+          }
           onChange={(event) => {
             const value = event.target.value;
+            // 10+ (ADR-085): nota 10 com o selo; qualquer outra escolha tira o selo.
+            const masterpiece = value === MASTERPIECE_OPTION;
+            const rating = value === '' ? null : masterpiece ? 10 : Number(value);
             update.mutate({
-              changes: { rating: value === '' ? null : Number(value) },
+              changes: { rating, masterpiece },
               message:
-                value === '' ? 'Nota removida.' : `Nota ${formatRatingOutOf(Number(value))} salva.`,
+                rating === null
+                  ? 'Nota removida.'
+                  : masterpiece
+                    ? 'Nota 10+ salva. Este é um jogo especial.'
+                    : `Nota ${formatRatingOutOf(rating)} salva.`,
             });
           }}
         >
@@ -229,6 +243,7 @@ export function RatingReview({ item, detail }: { item: LibraryItem; detail: Game
               {formatRatingOutOf(value)}
             </option>
           ))}
+          <option value={MASTERPIECE_OPTION}>10+ · obra-prima</option>
         </Select>
       </label>
       <ConsolidatedNote

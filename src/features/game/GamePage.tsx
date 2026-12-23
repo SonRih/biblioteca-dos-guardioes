@@ -7,6 +7,7 @@ import { completionTimes } from '../../domain/journey/completion-time';
 import { formatDuration } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
+import { MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameCollectionsSection } from '../collections/components';
@@ -68,7 +69,10 @@ function GameHeader({ item }: { item: LibraryItem }) {
           className="w-32 shrink-0 sm:w-44"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h1 className="font-display text-3xl sm:text-4xl">{item.title}</h1>
+          <h1 className="flex flex-wrap items-center gap-3 font-display text-3xl sm:text-4xl">
+            {item.title}
+            {item.masterpiece && item.rating === 10 && <MasterpieceBadge className="text-sm" />}
+          </h1>
           <p className="text-sm text-muted">
             {[
               year,

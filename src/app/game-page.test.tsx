@@ -167,7 +167,11 @@ describe('página do jogo: visão geral', () => {
   it('avaliação 1–10 e review', async () => {
     const { user, game } = setup();
     await user.selectOptions(await screen.findByLabelText('Nota'), '10');
-    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 10 });
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 10, masterpiece: false });
+    // 10+ (ADR-085): nota 10 com o selo de jogo especial.
+    await user.selectOptions(screen.getByLabelText('Nota'), '10+');
+    expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 10, masterpiece: true });
+    expect(await screen.findByText('Nota 10+ salva. Este é um jogo especial.')).toBeInTheDocument();
 
     const review = await screen.findByLabelText('Review');
     expect(review).toHaveValue('Explosões.');

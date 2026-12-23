@@ -115,3 +115,9 @@ Evitar (estética, não densidade):
 - gamificação visual exagerada.
 
 Gráficos são permitidos e esperados na área Estatísticas, seguindo o doc 12.
+
+## Prévia ao passar o mouse (Fase 14.6F, 22/12/2026)
+
+- Nos cards de jogo da Biblioteca (grade), do Zerados e dos "Últimos zerados" do Início, parar o mouse sobre o card (300 ms) abre ao lado um painel com banner ou captura em destaque, ano e gêneros, status, plataformas, tempo de jogo, datas de zeramento, tempo para zerar, modo, tipo e nota. Abre para o lado com espaço.
+- Só com mouse (`hover: hover` e `pointer: fine`). No celular nada muda: tocar abre a página do jogo. O painel não recebe foco nem cliques e repete o que está na página do jogo, então leitores de tela não perdem nada.
+- "Últimos zerados" no Início usa o card compacto do Zerados, com até 6 jogos por linha.
