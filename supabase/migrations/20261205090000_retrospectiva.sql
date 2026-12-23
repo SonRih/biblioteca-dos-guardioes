@@ -165,21 +165,24 @@ begin
       p_tracking_mode => 'OPEN_ENDED', p_limit => 1) -> 'items' -> 0,
     -- Maiores notas: jogos zerados no ano, 10+ primeiro.
     'best_rated', coalesce((
-      select jsonb_agg(x.item order by x.masterpiece desc, x.rating desc, x.title)
+      select jsonb_agg(t.item order by t.masterpiece desc, t.rating desc, t.title)
       from (
-        select distinct on (ug.id) ug.masterpiece, ug.rating, gm.title,
-          jsonb_build_object('user_game_id', ug.id, 'title', gm.title, 'cover_url', gm.cover_url,
-            'rating', ug.rating, 'masterpiece', ug.masterpiece) as item
-        from public.game_completions c
-        join public.user_games ug on ug.id = c.user_game_id
-        join public.games gm on gm.id = ug.game_id
-        where c.user_id = v_uid and c.deleted_at is null and ug.deleted_at is null
-          and ug.rating is not null
-          and private.fits_period(c.completed_on, c.date_precision, v_from, v_to)
-        order by ug.id
-      ) x
-      order by x.masterpiece desc, x.rating desc, x.title
-      limit 3
+        select x.item, x.masterpiece, x.rating, x.title
+        from (
+          select distinct on (ug.id) ug.masterpiece, ug.rating, gm.title,
+            jsonb_build_object('user_game_id', ug.id, 'title', gm.title, 'cover_url', gm.cover_url,
+              'rating', ug.rating, 'masterpiece', ug.masterpiece) as item
+          from public.game_completions c
+          join public.user_games ug on ug.id = c.user_game_id
+          join public.games gm on gm.id = ug.game_id
+          where c.user_id = v_uid and c.deleted_at is null and ug.deleted_at is null
+            and ug.rating is not null
+            and private.fits_period(c.completed_on, c.date_precision, v_from, v_to)
+          order by ug.id
+        ) x
+        order by x.masterpiece desc, x.rating desc, x.title
+        limit 3
+      ) t
     ), '[]'::jsonb),
     'captures', jsonb_build_object(
       'total', (
