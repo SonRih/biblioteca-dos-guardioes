@@ -240,6 +240,62 @@ Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
 - **Objetivos do ano (19/12, ideia do painel de um amigo do dono):** metas pessoais declaradas ("10 jogos 100% · 5/10"), com progresso calculado das conclusões, sem XP nem recompensa (ADR-028). Exige ADR e tabela própria.
 - **CI:** a Steam simulada às vezes falha com "porta em uso" (54398) no job de integração; usar porta livre ou esperar a anterior liberar.
 
+## Backlog do dono — 23/12/2026 (noite), para os próximos pacotes
+
+O dono está testando com calma e prefere **pacotes de atualização** em vez de soltar cada ponto. Os
+itens abaixo ficam anotados e saem juntos.
+
+### Pacote A — acabamento de telas (sem banco)
+
+- **LED dos Zerados:** a luz que cai ainda parece concentrada no centro; deixar mais **linear** ao
+  longo da prateleira (fita uniforme, sem foco no meio).
+- **Salão dos Heróis — destaque automático:** o herói com **mais jogos zerados juntos** vira o
+  destaque sozinho (o "Destacar" manual continua como escolha do dono, se ele quiser fixar outro).
+- **Banner da Missão atual:** a arte é cortada em telas largas (o nome do jogo some). Enquadrar
+  a arte no espaço em qualquer largura (sem cortar o logotipo; fundo desfocado da mesma arte nas
+  sobras).
+- **Números do Início clicáveis:** cada cartão leva ao que ele representa (zerados do ano → Zerados
+  filtrado por ano; jogado no mês → Estatísticas/Tempo; biblioteca → Biblioteca; jogando agora →
+  Biblioteca filtrada por "Jogando").
+- **"Jogando agora":** a capa da missão maior ou como fundo do cartão; mostrar os outros em
+  andamento.
+- **Janelas das ações rápidas mais largas:** Importar e Adicionar jogo usam boa parte da tela;
+  "Escolher o próximo da fila" mais largo e com capas maiores.
+- **Feed:** cards com mais informação e menos espaço vazio (capa grande, contexto do jogo, nota
+  e tempo quando houver, agrupar conquistas do mesmo dia), em grade/colunas na tela larga.
+
+### Pacote B — dados e integrações
+
+- **Wishlist com preço automático:** preço atual da Steam (já existe para jogos ligados à Steam
+  desde a Fase 14C; revisar por que o formulário ainda pede à mão) e **menor preço histórico + loja
+  vindos da integração**, não digitados. O menor histórico depende do IsThereAnyDeal (cadastro de
+  apps reaberto só no 1º tri de 2027). Sem integração, o campo some em vez de pedir à mão. A faixa
+  que aceita pagar, plataforma desejada, prioridade e nota continuam do dono.
+- **Publisher/desenvolvedora:** a página do jogo já mostra (Fase 14D) quando o IGDB tem; conferir
+  por que faltou nos jogos do dono e completar pelo IGDB.
+- **Franquias:** página de franquias em ordem alfabética, com os jogos de cada uma (lançados no
+  IGDB), quais você zerou, progresso (%), publisher e um texto "Sobre a franquia" — inspirada na
+  planilha do Sonnet (aba Franquias). Vem do IGDB (`franchises`/`collections`), separado das
+  Coleções manuais. Exige ADR e tabelas globais.
+- **Plataformas com imagem:** cartões de console com ilustração própria (PC, PS1–PS5, Switch, 3DS,
+  GBA, Arcade…), com jogos e horas por plataforma.
+
+### Pacote C — arte e personalização
+
+- **Avatar personalizado de cada herói** (estilo "Hall dos Parceiros" da planilha do Sonnet: cada
+  companheiro com um avatar ilustrado que lembra a pessoa), com o número de jogos juntos. Na tela,
+  dar foco à imagem (formato retrato/medalhão em vez de card genérico). O upload de foto do herói já
+  existe (14.4B); falta a apresentação e as artes.
+- **Banner da amizade que evolui por nível** no destaque do Salão.
+- **Banners mais elaborados** (perfil e recompensas): os atuais estão genéricos. Precisa de arte de
+  melhor qualidade — ver a sugestão de ferramenta de imagem abaixo.
+
+### Referência
+
+A planilha do amigo do dono (Sonnet) serve de **inspiração, não de cópia**: Hall dos Parceiros,
+consoles com imagem, franquias com progresso e publisher, retrospectiva por ano e objetivos do ano.
+Manter a identidade visual do Guardiões.
+
 ## Fase 13.1 — Visibilidade da biblioteca importada
 
 Hotfix: importações passam a respeitar a visibilidade padrão do usuário; correção dos jogos já importados só com consentimento (aviso + aplicar o padrão) e visibilidade em lote; "Ver como os outros veem" com simulação real de visitante e de amigo; estados claros no perfil de amigo. Prompt: `docs/PROMPT-FASE-13.1.md`.
