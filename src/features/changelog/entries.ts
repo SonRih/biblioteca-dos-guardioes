@@ -25,6 +25,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
       {
+        kind: 'melhoria',
+        text: 'Vitrine do perfil com insígnias: bronze é medalha com fita, prata é emblema hexagonal e ouro é escudo com coroa. Medalhas ganham o "armário de troféus" com a contagem de cada metal.',
+      },
+      {
         kind: 'novo',
         text: 'Retrospectiva do ano em cartões: o marco do ano, gênero mais jogado, o jogo que mais te prendeu, a maior jornada com final, o jogo sem fim, as maiores notas, capturas e seu ritmo.',
       },
