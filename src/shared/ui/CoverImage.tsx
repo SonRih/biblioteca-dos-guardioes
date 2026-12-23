@@ -29,6 +29,8 @@ interface CoverImageProps {
   className?: string;
   /** Capas de cartão em lista longa carregam sob demanda. */
   eager?: boolean;
+  /** Sem borda nem cantos próprios: o cartão em volta decide a forma (capa sangrando, Fase 15). */
+  bare?: boolean;
 }
 
 /**
@@ -36,7 +38,13 @@ interface CoverImageProps {
  * gerada: grafite com um tom próprio do jogo e as iniciais do título. A imagem
  * externa é pedida sem Referer (o host não sabe de onde veio o acesso).
  */
-export function CoverImage({ title, url, className, eager = false }: CoverImageProps) {
+export function CoverImage({
+  title,
+  url,
+  className,
+  eager = false,
+  bare = false,
+}: CoverImageProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const showImage = Boolean(url) && failedUrl !== url;
   const hue = hueOf(title);
@@ -44,7 +52,8 @@ export function CoverImage({ title, url, className, eager = false }: CoverImageP
   return (
     <div
       className={cn(
-        'relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-surface-raised',
+        'relative aspect-[2/3] overflow-hidden bg-surface-raised',
+        !bare && 'rounded-lg border border-border',
         className,
       )}
     >

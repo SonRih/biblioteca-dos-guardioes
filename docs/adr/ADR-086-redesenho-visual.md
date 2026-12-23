@@ -46,3 +46,11 @@ Retorno do dono após a primeira versão:
   repositório (`src/features/changelog/entries.ts`), sem banco. Cada PR com mudança visível
   acrescenta a linha do dia. O "visto" fica só no aparelho (localStorage), como estado de
   interface.
+
+## Emenda (23/12/2026) — cards da Biblioteca "capa sangrando"
+
+Entre oito formas comparadas (`docs/design/cards-biblioteca-opcoes.html`, também no artefato do
+dono), ele escolheu a **H**: informações sobre a capa num degradê escuro e cantos diagonais
+(20 px no superior esquerdo e inferior direito, 4 px nos outros). "+ Lista" e "•••" aparecem ao
+passar o mouse (sempre visíveis no toque e com foco do teclado). Zerados e Continuar jogando
+continuam como estão até o dono pedir.
