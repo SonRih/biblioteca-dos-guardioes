@@ -1,0 +1,153 @@
+/**
+ * Novidades do app (pedido do dono, 23/12/2026): o que mudou, agrupado por dia, em linguagem de
+ * quem usa. Conteúdo estático do repositório — cada mudança visível acrescenta uma linha aqui no
+ * mesmo PR. Mais recente primeiro.
+ */
+export type ChangeKind = 'novo' | 'melhoria' | 'correcao';
+
+export interface ChangelogEntry {
+  /** Dia em que entrou no ar (YYYY-MM-DD). */
+  date: string;
+  /** Resumo do dia, numa frase curta. */
+  title: string;
+  changes: { kind: ChangeKind; text: string }[];
+}
+
+export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
+  novo: 'Novo',
+  melhoria: 'Melhoria',
+  correcao: 'Correção',
+};
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: '2026-12-23',
+    title: 'Visual novo, telas largas e Novidades',
+    changes: [
+      { kind: 'novo', text: 'Página de Novidades, com as atualizações agrupadas por dia.' },
+      {
+        kind: 'melhoria',
+        text: 'Telas largas (Full HD, QHD e ultrawide) aproveitam melhor o espaço: conteúdo mais largo, mais jogos por linha e letra um pouco maior nos monitores grandes.',
+      },
+      {
+        kind: 'novo',
+        text: 'Redesenho do site com as mesmas cores: fontes novas, menu no topo com ícones e o menu "Mais", e a página inicial do site repaginada.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Início: o jogo em destaque fica no alto e o fundo pega as cores da arte dele; atividade do ano e ações rápidas lado a lado, na mesma altura.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Estatísticas em formato de painel: números em cartões, gráficos com degradê, linha suave e gráfico em anel da biblioteca por status.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Cabeçalho cabe numa linha e as colunas do Início ficam alinhadas.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-22',
+    title: 'Conclusões, notas e busca mais esperta',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Nota 10+ (obra-prima) com selo e borda dourada; na planilha, a nota 11 entra como 10+.',
+      },
+      {
+        kind: 'novo',
+        text: 'Adicionar um jogo já como Concluído com o zeramento completo: data, tipo, modo, tempo, nota e dificuldade.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Registrar uma conclusão muda o jogo para Concluído; com uma conclusão só, a nota dela vira a nota do jogo, e com replays dá para usar a média.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Biblioteca em ordem alfabética, com a opção "Concluídos recentemente".',
+      },
+      {
+        kind: 'novo',
+        text: 'Trocar o jogo do catálogo quando o vínculo estiver errado (ex.: Tomb Raider de 1996 no lugar do de 2013).',
+      },
+      { kind: 'melhoria', text: 'Busca de jogos tolerante a erro de digitação ("Hollow knigth").' },
+      {
+        kind: 'melhoria',
+        text: 'Passar o mouse num jogo zerado mostra um painel com mais detalhes, sem abrir a página.',
+      },
+      {
+        kind: 'novo',
+        text: 'Salão dos Heróis: cadastro com foto, destaque, galeria e nível de parceria pelos jogos zerados juntos.',
+      },
+      { kind: 'melhoria', text: 'Zerados em modo compacto (padrão) ou detalhado.' },
+      { kind: 'melhoria', text: 'Biblioteca grande carrega mais rápido.' },
+    ],
+  },
+  {
+    date: '2026-12-19',
+    title: 'Planilhas reais e anos lado a lado',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Importador de zerados aceita planilhas do jeito que você já usa, com dificuldade da conclusão.',
+      },
+      { kind: 'novo', text: 'Estatísticas: anos lado a lado e zerados por console.' },
+      { kind: 'melhoria', text: 'Busca mais precisa: todas as palavras e homônimos separados.' },
+      { kind: 'melhoria', text: 'Textos finais de privacidade e termos.' },
+    ],
+  },
+  {
+    date: '2026-12-18',
+    title: 'Companheiros e revisão em lote',
+    changes: [
+      { kind: 'novo', text: 'Companheiros de jogo e escolha de quem jogou junto na conclusão.' },
+      { kind: 'novo', text: 'Nota do jogo pela média das conclusões.' },
+      {
+        kind: 'novo',
+        text: 'O passado conta nas estatísticas: mapa do ano, zerados por mês e tempo para zerar.',
+      },
+      {
+        kind: 'novo',
+        text: '"Revisar o que entrou": edição em lote, filtros, correções sugeridas e desfazer.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-17',
+    title: 'Preços, plataformas e perfil',
+    changes: [
+      { kind: 'novo', text: 'Valor da biblioteca, "Quanto paguei?" e preços na página do jogo.' },
+      { kind: 'novo', text: 'Wishlist com preço atual e menor histórico.' },
+      { kind: 'novo', text: 'Console específico, plataformas próprias e estatística por console.' },
+      { kind: 'novo', text: 'Importação guiada em 5 passos, com página de ajuda.' },
+      { kind: 'novo', text: 'Tempo total por jogo, com o tempo da Steam na página do jogo.' },
+      {
+        kind: 'melhoria',
+        text: 'Configurações em seções e perfil com banner e recorte da foto.',
+      },
+      { kind: 'correcao', text: 'Jogos importados respeitam a visibilidade padrão.' },
+    ],
+  },
+  {
+    date: '2026-12-16',
+    title: 'Importação e integrações',
+    changes: [
+      { kind: 'novo', text: 'Sincronização com a Steam.' },
+      { kind: 'novo', text: 'Importação do Playnite e da planilha de zerados em CSV.' },
+      { kind: 'novo', text: 'Tela "Importar e conectar".' },
+      { kind: 'novo', text: 'Sessão com pausar, retomar e lembrete de 3 horas.' },
+      { kind: 'novo', text: 'Nova página inicial do site e novo logo.' },
+    ],
+  },
+  {
+    date: '2026-12-15',
+    title: 'Funciona sem internet',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Modo offline: biblioteca, jornada, sessões, capturas, coleções e wishlist funcionam sem conexão e sincronizam depois.',
+      },
+    ],
+  },
+];

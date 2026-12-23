@@ -27,12 +27,23 @@
   /* Redesenho 2026 (Fase 15): Onest no texto e Sora nos títulos e números, servidas pelo próprio
      site (CSP font-src 'self'). Visual gamer moderno, sem neon; as cores continuam as mesmas. */
   --font-sans: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Telas largas (23/12): Full HD (~1800 px úteis) e QHD/ultrawide (2400 px ou mais). */
+  --breakpoint-3xl: 112.5rem;
+  --breakpoint-4xl: 150rem;
+
   --font-display: 'Sora Variable', 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   html {
     color-scheme: dark;
+  }
+
+  /* QHD/ultrawide: letra um pouco maior (17 px) para a leitura a um braço de distância. */
+  @media (min-width: 150rem) {
+    html {
+      font-size: 106.25%;
+    }
   }
 
   body {

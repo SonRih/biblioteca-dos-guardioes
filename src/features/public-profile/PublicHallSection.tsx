@@ -81,7 +81,10 @@ export function PublicHallSection({
           {cards.length === 1 ? '1 jogo zerado' : `${String(cards.length)} jogos zerados`}
         </span>
       </h2>
-      <ul id="lista-hall-publico" className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <ul
+        id="lista-hall-publico"
+        className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8"
+      >
         {(expanded ? cards : cards.slice(0, SHOWN)).map((card) => (
           <li key={card.userGameId} className="flex flex-col gap-1 text-sm">
             <CoverImage title={card.title} url={card.coverUrl} />

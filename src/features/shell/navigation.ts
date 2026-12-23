@@ -61,6 +61,12 @@ export const APP_AREAS: AppArea[] = [
   },
   { path: '/perfil', label: 'Perfil', description: 'Como os outros veem você.', group: 'more' },
   {
+    path: '/novidades',
+    label: 'Novidades',
+    description: 'O que mudou no app, agrupado por dia.',
+    group: 'more',
+  },
+  {
     path: '/configuracoes',
     label: 'Configurações',
     description: 'Privacidade, conta, lixeira e seus dados.',

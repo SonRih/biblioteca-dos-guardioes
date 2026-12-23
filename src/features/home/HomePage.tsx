@@ -144,8 +144,9 @@ function RecentCompletions() {
   }
   return (
     // Compacto como o Zerados (14.6F): mais jogos por linha; passar o mouse mostra o resto.
-    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-      {hall.data.slice(0, 6).map((card) => (
+    // Até 8 em telas largas; abaixo disso a 7ª e a 8ª ficam escondidas (uma linha só).
+    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 3xl:grid-cols-8 [&>li:nth-child(n+7)]:hidden 3xl:[&>li:nth-child(n+7)]:block">
+      {hall.data.slice(0, 8).map((card) => (
         <li key={card.userGameId}>
           <GameHoverPreview userGameId={card.userGameId}>
             <HallCard card={card} density="compacta" />
@@ -282,7 +283,7 @@ export function HomePage() {
         </div>
         <MissionBlock />
       </section>
-      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 3xl:grid-cols-[minmax(0,1fr)_26rem]">
         <ActivityCard />
         <QuickActions />
       </div>

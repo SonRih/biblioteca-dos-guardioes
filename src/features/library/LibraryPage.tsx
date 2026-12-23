@@ -187,7 +187,7 @@ export function LibraryPage() {
         <div
           aria-busy="true"
           aria-label="Carregando a biblioteca"
-          className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-10"
         >
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="aspect-[2/3]" />
@@ -454,7 +454,7 @@ export function LibraryPage() {
               description="Tente outro filtro, ou limpe a busca para ver a estante inteira."
             />
           ) : filters.ver === 'grade' ? (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-10">
               {shown.map((item) => (
                 <li key={item.userGameId}>
                   <GameHoverPreview userGameId={item.userGameId}>
