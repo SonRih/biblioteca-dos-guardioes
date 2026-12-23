@@ -7,6 +7,7 @@ import { formatCount, formatTime, plural } from '../stats/format';
 import { StatList } from '../stats/parts';
 import { played } from '../stats/sentences';
 import { ActivityMap } from '../stats/views/ActivityView';
+import { ActivityInsightsPanel } from '../stats/ActivityInsightsPanel';
 
 /**
  * Estatísticas no perfil público (Fase 6C, ADR-046): o ano corrente, só se a
@@ -81,7 +82,14 @@ export function PublicStatsSection({
             },
           ]}
         />
-        <ActivityMap data={heatmap} layer="events" compact />
+        <ActivityMap
+          data={heatmap}
+          layer="events"
+          compact
+          side={
+            <ActivityInsightsPanel data={heatmap} today={new Date().toLocaleDateString('sv')} />
+          }
+        />
       </section>
       {children(true)}
     </>

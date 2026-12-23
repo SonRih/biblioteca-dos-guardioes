@@ -53,8 +53,8 @@ export function CalendarHeatmap({
   const left = compact ? 0 : 26;
   const top = 14;
   const weeks = Math.ceil((offset + total) / 7);
-  // Compacto: o ano ocupa a largura do cartão (entre 9 e 16 px por dia), sem sobra à direita.
-  const cell = compact ? Math.min(16, Math.max(9, Math.floor((width - left) / weeks) - gap)) : 12;
+  // Compacto: o ano ocupa a largura disponível (entre 9 e 22 px por dia), sem sobra à direita.
+  const cell = compact ? Math.min(22, Math.max(9, Math.floor((width - left) / weeks) - gap)) : 12;
   const position = (index: number) => {
     const slot = offset + index;
     return { x: left + Math.floor(slot / 7) * (cell + gap), y: top + (slot % 7) * (cell + gap) };

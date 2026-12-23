@@ -13,6 +13,7 @@ import { useCompletionStats, useHeatmap, useOverview, usePlaytimeStats } from '.
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { DailyHighlight } from './DailyHighlight';
 import { ActivityMap } from '../stats/views/ActivityView';
+import { ActivityInsightsPanel } from '../stats/ActivityInsightsPanel';
 
 const query = (from: string, to: string): StatsQuery => ({
   period: { from, to },
@@ -238,6 +239,7 @@ export function ActivityCard() {
         data={heatmap.data}
         layer="events"
         compact
+        side={<ActivityInsightsPanel data={heatmap.data} today={today} />}
         action={
           <>
             <Link to="/estatisticas" className="text-accent hover:underline">

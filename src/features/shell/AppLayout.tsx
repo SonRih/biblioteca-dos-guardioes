@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { cn } from '../../shared/cn';
@@ -16,7 +16,7 @@ import { UpdateBanner } from '../sync/UpdateBanner';
 import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
 import { SessionReminder, SessionWidget } from '../timer/components';
 import { hasUnseenChanges } from '../changelog/seen';
-import { MAIN_AREAS, MORE_AREAS } from './navigation';
+import { APP_AREAS, MAIN_AREAS, type AppArea } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
 /** Ícones do menu principal (traço de 2 px, mesmo estilo; Fase 15). */
@@ -27,6 +27,14 @@ const AREA_ICONS: Record<string, string> = {
   '/estatisticas': 'M5 20V11M12 20V5M19 20v-6',
   '/companheiros':
     'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5',
+  '/wishlist': 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z',
+  '/colecoes': 'M4 6h16M4 12h16M4 18h10',
+  '/amigos': 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6',
+  '/feed': 'M5 5h14v10H9l-4 4z',
+  '/perfil': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 4-6 8-6s8 2 8 6',
+  '/novidades': 'M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2',
+  '/configuracoes':
+    'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3.9a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1L5 5.6l-2 3.4 2 1.5a7 7 0 0 0 0 2L3 14l2 3.4 2.4-.9a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3.9 2-3.4-2-1.5a7 7 0 0 0 .1-1Z',
 };
 
 function AreaIcon({ path }: { path: string }) {
@@ -109,6 +117,20 @@ function FeedBadge() {
   );
 }
 
+/** Contadores e o ponto de novidade de cada área, no menu de cima ou no "Mais". */
+function AreaExtras({ path }: { path: string }) {
+  if (path === '/amigos') return <PendingBadge />;
+  if (path === '/feed') return <FeedBadge />;
+  if (path === '/novidades' && hasUnseenChanges()) {
+    return (
+      <span className="ml-1 size-2 shrink-0 rounded-full bg-accent">
+        <span className="sr-only"> (há atualizações que você ainda não viu)</span>
+      </span>
+    );
+  }
+  return null;
+}
+
 const NAV_LINK_CLASS = ({ isActive }: { isActive: boolean }) =>
   cn(
     'flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors xl:px-3',
@@ -128,15 +150,17 @@ const MORE_LINK_CLASS = ({ isActive }: { isActive: boolean }) =>
  * Menu "Mais": o que não é do dia a dia continua a um clique (doc 17 §0). Mostra
  * a soma das pendências de amigos e das novidades do feed.
  */
-function MoreMenu() {
+function MoreMenu({ areas }: { areas: AppArea[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const counters = useSocialCounters();
+  const hidden = new Set(areas.map((area) => area.path));
+  // Só conta o que está escondido aqui dentro; o que está no menu de cima mostra o próprio número.
   const total =
-    (counters.data?.pendingRequests ?? 0) +
-    (counters.data?.pendingInvites ?? 0) +
-    (counters.data?.feedNews ?? 0);
+    (hidden.has('/amigos')
+      ? (counters.data?.pendingRequests ?? 0) + (counters.data?.pendingInvites ?? 0)
+      : 0) + (hidden.has('/feed') ? (counters.data?.feedNews ?? 0) : 0);
 
   useEffect(() => {
     if (!open) {
@@ -160,9 +184,9 @@ function MoreMenu() {
     };
   }, [open]);
 
-  const moreActive = MORE_AREAS.some((area) => location.pathname.startsWith(area.path));
+  const moreActive = areas.some((area) => location.pathname.startsWith(area.path));
   // Relido a cada navegação (o menu re-renderiza): some depois de abrir Novidades.
-  const unseen = hasUnseenChanges();
+  const unseen = hidden.has('/novidades') && hasUnseenChanges();
 
   return (
     <div ref={ref} className="relative">
@@ -185,6 +209,11 @@ function MoreMenu() {
           <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         </svg>
         <CountBadge count={total} singular=" pendência" plural=" pendências" />
+        {total === 0 && unseen && (
+          <span className="size-2 rounded-full bg-accent">
+            <span className="sr-only"> (há novidades)</span>
+          </span>
+        )}
       </button>
       {open && (
         <ul
@@ -194,17 +223,11 @@ function MoreMenu() {
           }}
           className="absolute left-0 z-40 mt-2 flex min-w-52 flex-col gap-0.5 rounded-xl border border-border bg-surface-raised p-1.5 shadow-xl"
         >
-          {MORE_AREAS.map((area) => (
+          {areas.map((area) => (
             <li key={area.path}>
               <NavLink to={area.path} className={MORE_LINK_CLASS}>
                 {area.label}
-                {area.path === '/amigos' && <PendingBadge />}
-                {area.path === '/feed' && <FeedBadge />}
-                {area.path === '/novidades' && unseen && (
-                  <span className="ml-auto size-2 rounded-full bg-accent">
-                    <span className="sr-only"> (há atualizações que você ainda não viu)</span>
-                  </span>
-                )}
+                <AreaExtras path={area.path} />
               </NavLink>
             </li>
           ))}
@@ -214,13 +237,104 @@ function MoreMenu() {
   );
 }
 
+const ALL_AREAS = APP_AREAS;
+
+/**
+ * Menu que se adapta (pedido do dono, 23/12): com espaço, todas as áreas ficam no topo; quando a
+ * janela estreita, as últimas passam para "Mais". Mede uma cópia invisível dos itens; sem medida
+ * (ex.: testes sem layout), fica o padrão de cinco itens + "Mais".
+ */
+function AreasNav() {
+  const navRef = useRef<HTMLElement>(null);
+  const measureRef = useRef<HTMLUListElement>(null);
+  const [visible, setVisible] = useState(MAIN_AREAS.length);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const measure = measureRef.current;
+    if (!nav || !measure || typeof ResizeObserver === 'undefined') return undefined;
+    const fit = () => {
+      const available = nav.clientWidth;
+      const items = Array.from(measure.children) as HTMLElement[];
+      const widths = items.map((item) => item.offsetWidth);
+      const more = widths.pop() ?? 0;
+      if (available === 0 || widths.every((width) => width === 0)) return;
+      const gap = 2;
+      const total = widths.reduce((sum, width) => sum + width + gap, 0);
+      if (total <= available) {
+        setVisible(widths.length);
+        return;
+      }
+      let used = more + gap;
+      let count = 0;
+      for (const width of widths) {
+        if (used + width + gap > available) break;
+        used += width + gap;
+        count += 1;
+      }
+      setVisible(Math.max(1, count));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  const shown = ALL_AREAS.slice(0, visible);
+  const rest = ALL_AREAS.slice(visible);
+  return (
+    <nav
+      ref={navRef}
+      aria-label="Áreas"
+      className="relative order-last -mx-1 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:overflow-visible"
+    >
+      <ul className="flex items-center gap-0.5">
+        {shown.map((area) => (
+          <li key={area.path}>
+            <NavLink to={area.path} end={area.path === '/'} className={NAV_LINK_CLASS}>
+              <AreaIcon path={area.path} />
+              {area.label}
+              <AreaExtras path={area.path} />
+            </NavLink>
+          </li>
+        ))}
+        {rest.length > 0 && (
+          <li>
+            <MoreMenu areas={rest} />
+          </li>
+        )}
+      </ul>
+      {/* Cópia invisível só para medir a largura de cada item. */}
+      <div aria-hidden="true" className="pointer-events-none absolute size-0 overflow-hidden">
+        <ul ref={measureRef} className="invisible flex w-max items-center gap-0.5">
+          {ALL_AREAS.map((area) => (
+            <li key={area.path}>
+              <span className={NAV_LINK_CLASS({ isActive: false })}>
+                <AreaIcon path={area.path} />
+                {area.label}
+              </span>
+            </li>
+          ))}
+          <li>
+            <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm">
+              Mais ▾
+            </span>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
 /**
  * Largura do conteúdo (pedido do dono, 23/12): a mesma proporção em qualquer tela. No celular e
- * no tablet, 16–24 px de respiro; a partir de 1024 px, 4% de margem de cada lado (o conteúdo ocupa
- * 92% da largura) — no notebook, no Full HD, no QHD e no ultrawide. Cabeçalho e página usam o
+ * no tablet, 16–24 px de respiro; a partir de 1024 px, 8% de margem de cada lado (o conteúdo ocupa
+ * 84% da largura) — no notebook, no Full HD, no QHD e no ultrawide. Cabeçalho e página usam o
  * mesmo contêiner, então tudo fica alinhado.
  */
-const APP_CONTAINER = 'mx-auto w-full px-4 sm:px-6 lg:w-[92%] lg:px-0';
+const APP_CONTAINER = 'mx-auto w-full px-4 sm:px-6 lg:w-[84%] lg:px-0';
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
@@ -255,24 +369,7 @@ export function AppLayout() {
           <Link to="/" aria-label="Início" className="shrink-0">
             <Logo />
           </Link>
-          <nav
-            aria-label="Áreas"
-            className="order-last -mx-1 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible"
-          >
-            <ul className="flex items-center gap-0.5">
-              {MAIN_AREAS.map((area) => (
-                <li key={area.path}>
-                  <NavLink to={area.path} end={area.path === '/'} className={NAV_LINK_CLASS}>
-                    <AreaIcon path={area.path} />
-                    {area.label}
-                  </NavLink>
-                </li>
-              ))}
-              <li>
-                <MoreMenu />
-              </li>
-            </ul>
-          </nav>
+          <AreasNav />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <ConnectionIndicator />
             {progress.data && <LevelBadge progress={progress.data} />}

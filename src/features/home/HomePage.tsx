@@ -7,7 +7,7 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from '../hall/HallCard';
-import { ShelfBar } from '../hall/ShelfItem';
+import { ShelfBar, ShelfLight } from '../hall/ShelfItem';
 import { ActivityCard, HomeStats } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
 import { QuickActions } from './QuickActions';
@@ -157,8 +157,9 @@ function RecentCompletions() {
           </li>
         ))}
       </ul>
-      {/* Uma fileira só: a prateleira inteira embaixo dela. */}
-      <ShelfBar className="-mx-2 -mb-24" />
+      {/* Uma fileira só: a prateleira inteira embaixo dela, com a luz caindo. */}
+      <ShelfBar className="-mx-2.5 mt-0.5" />
+      <ShelfLight className="-mx-2.5 -mb-40" />
     </div>
   );
 }

@@ -67,3 +67,13 @@ continuam como estão até o dono pedir.
   "Escolher o próximo da fila" com busca e sorteador.
 - **Zerados:** cards de topo arredondado sobre uma prateleira (`ShelfItem`/`ShelfBar`) com fita de
   LED âmbar e luz caindo na fileira de baixo; no Início, uma prateleira só sob a fileira.
+
+## Emenda (23/12/2026, noite) — margem 8%, menu adaptável, prateleira por fileira e perfil
+
+- Margem lateral de 8% (conteúdo em 84%) a partir de 1024 px.
+- Menu do topo mede o espaço (cópia invisível dos itens + ResizeObserver): todas as áreas cabem →
+  sem "Mais"; senão as últimas vão para o "Mais". Sem medida (testes), fica 5 + "Mais".
+- Zerados: `ShelfGrid` mede as fileiras e desenha uma prateleira inteira por fileira; a luz do LED
+  é um cone em degradê radial com queda suave (`ShelfLight`). Títulos com duas linhas reservadas.
+- Mapa de atividade com `ActivityInsightsPanel` ao lado (`domain/stats/activity-insights.ts`,
+  derivado dos dias já devolvidos). Perfil em duas colunas a partir de 1280 px.

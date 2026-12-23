@@ -46,6 +46,7 @@ export function ActivityMap({
   compact = false,
   monthly,
   action,
+  side,
 }: {
   data: Heatmap;
   layer: 'events' | 'minutes';
@@ -53,6 +54,8 @@ export function ActivityMap({
   /** Série mensal das conclusões do ano (14.2C): jogos zerados e tempo para zerar por mês. */
   monthly?: CompletionStats['series'];
   action?: ReactNode;
+  /** Painel ao lado do mapa (leituras do ano), em telas largas. */
+  side?: ReactNode;
 }) {
   const byDate = new Map(data.days.map((day) => [day.date, day]));
   const months = Array.from({ length: 12 }, (_, month) => {
@@ -107,16 +110,21 @@ export function ActivityMap({
       }}
       empty={data.active_days === 0 ? `Nenhum dia ativo em ${String(data.year)}.` : null}
     >
-      <CalendarHeatmap
-        label={`Atividade em ${String(data.year)}`}
-        year={data.year}
-        compact={compact}
-        days={data.days.map((day) => ({
-          date: day.date,
-          value: layer === 'minutes' ? (day.minutes ?? 0) : day.events,
-        }))}
-        describe={(date) => describeDay(byDate.get(date), date)}
-      />
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-center">
+        <div className="min-w-0 flex-1">
+          <CalendarHeatmap
+            label={`Atividade em ${String(data.year)}`}
+            year={data.year}
+            compact={compact}
+            days={data.days.map((day) => ({
+              date: day.date,
+              value: layer === 'minutes' ? (day.minutes ?? 0) : day.events,
+            }))}
+            describe={(date) => describeDay(byDate.get(date), date)}
+          />
+        </div>
+        {side}
+      </div>
     </ChartFigure>
   );
 }

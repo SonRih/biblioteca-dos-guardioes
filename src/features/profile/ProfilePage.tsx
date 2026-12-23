@@ -133,37 +133,47 @@ export function ProfilePage() {
               </>
             }
           />
-          <nav aria-label="Atalhos do perfil" className="flex flex-wrap gap-4 text-sm">
-            <Link to="/progresso" className="text-accent hover:underline">
-              Ver histórico de XP
-            </Link>
-            <Link to="/medalhas" className="text-accent hover:underline">
-              Medalhas
-            </Link>
-          </nav>
-          <Card>
-            <h2 className="mb-2 font-display text-xl">Bio</h2>
-            {account.data.profile.bio ? (
-              <p className="whitespace-pre-line">{account.data.profile.bio}</p>
-            ) : (
-              <p className="text-muted">
-                Você ainda não escreveu uma bio.{' '}
-                <Link to="/configuracoes/perfil" className="text-accent hover:underline">
-                  Escrever agora
-                </Link>
-              </p>
-            )}
-          </Card>
-          <VisibilityRow account={account.data} />
-          <OwnerShowcase visibility={account.data.settings.achievementsVisibility} />
-          <PublicStatsSection userId={account.data.profile.id} viewer="session">
-            {() => null}
-          </PublicStatsSection>
-          <PublicHallSection
-            userId={account.data.profile.id}
-            viewer="session"
-            heading="Zerados recentes"
-          />
+          {/* Duas colunas em telas largas (23/12): quem você é à esquerda, a jornada à direita. */}
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div className="flex min-w-0 flex-col gap-6">
+              <Card className="flex flex-col gap-3">
+                <h2 className="font-display text-xl">Bio</h2>
+                {account.data.profile.bio ? (
+                  <p className="whitespace-pre-line">{account.data.profile.bio}</p>
+                ) : (
+                  <p className="text-muted">
+                    Você ainda não escreveu uma bio.{' '}
+                    <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+                      Escrever agora
+                    </Link>
+                  </p>
+                )}
+                <nav
+                  aria-label="Atalhos do perfil"
+                  className="flex flex-wrap gap-4 border-t border-border pt-3 text-sm"
+                >
+                  <Link to="/progresso" className="text-accent hover:underline">
+                    Ver histórico de XP
+                  </Link>
+                  <Link to="/medalhas" className="text-accent hover:underline">
+                    Medalhas
+                  </Link>
+                </nav>
+              </Card>
+              <OwnerShowcase visibility={account.data.settings.achievementsVisibility} />
+              <VisibilityRow account={account.data} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
+              <PublicStatsSection userId={account.data.profile.id} viewer="session">
+                {() => null}
+              </PublicStatsSection>
+              <PublicHallSection
+                userId={account.data.profile.id}
+                viewer="session"
+                heading="Zerados recentes"
+              />
+            </div>
+          </div>
         </>
       )}
     </section>
