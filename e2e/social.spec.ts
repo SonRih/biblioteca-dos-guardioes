@@ -181,13 +181,16 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
 
     // A vê o contador de novidades e o comentário no próprio card.
     await pageA.goto('/');
-    const more = pageA
-      .getByRole('navigation', { name: 'Áreas' })
-      .getByRole('button', { name: /^Mais/ });
-    // Fase 15: o Feed fica sempre no "Mais", que mostra a soma das pendências.
-    await expect(more).toContainText('pendências');
-    await more.click();
-    await expect(pageA.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
+    const nav = pageA.getByRole('navigation', { name: 'Áreas' });
+    // Menu adaptável (23/12): o Feed fica no topo se couber; senão, no "Mais", que soma as pendências.
+    const more = nav.getByRole('button', { name: /^Mais/ });
+    if (await nav.getByRole('link', { name: /Feed/ }).isVisible()) {
+      await expect(nav.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
+    } else {
+      await expect(more).toContainText('pendências');
+      await more.click();
+      await expect(pageA.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
+    }
     await capture(pageA, testInfo, 'social-inicio-unificado');
     await pageA.goto('/feed');
     const own = pageA.getByRole('article', { name: `${nameA} concluiu ${title}` });

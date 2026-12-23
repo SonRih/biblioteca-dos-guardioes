@@ -23,7 +23,7 @@ import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from './HallCard';
 import { HALL_DENSITIES, useHallDensity, type HallDensity } from './hall-density';
 import { HallShelf } from './HallShelf';
-import { ShelfItem } from './ShelfItem';
+import { ShelfGrid } from './ShelfItem';
 
 const DENSITY_LABELS: Record<HallDensity, string> = {
   compacta: 'Compacta',
@@ -292,15 +292,15 @@ export function HallOfFamePage() {
                     Conclusões registradas como "não lembro". Dá para detalhar a data quando quiser.
                   </p>
                 )}
-                <ul className={GRID_CLASSES[density]}>
+                <ShelfGrid className={GRID_CLASSES[density]}>
                   {group.cards.map((card) => (
-                    <ShelfItem key={card.userGameId}>
+                    <li key={card.userGameId} className="relative">
                       <GameHoverPreview userGameId={card.userGameId}>
                         <HallCard card={card} density={density} />
                       </GameHoverPreview>
-                    </ShelfItem>
+                    </li>
                   ))}
-                </ul>
+                </ShelfGrid>
               </section>
             ))
           )}

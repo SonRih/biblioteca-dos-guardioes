@@ -52,7 +52,7 @@ export function HallCard({
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 id={headingId} className="font-display text-lg leading-tight">
+        <h3 id={headingId} className="line-clamp-2 min-h-[2lh] font-display text-lg leading-tight">
           <Link to={`/zerados/${card.userGameId}`} className="hover:text-accent">
             {card.title}
           </Link>
@@ -164,12 +164,13 @@ function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: s
         )}
       </div>
       <div className="flex flex-1 flex-col gap-0.5 p-2">
-        <h3 id={headingId} className="line-clamp-2 text-sm font-medium leading-snug">
+        {/* Duas linhas reservadas: títulos curtos e longos deixam os cards do mesmo tamanho. */}
+        <h3 id={headingId} className="line-clamp-2 min-h-[2lh] text-sm font-medium leading-snug">
           <Link to={`/zerados/${card.userGameId}`} className="hover:text-accent">
             {card.title}
           </Link>
         </h3>
-        <p className="text-xs text-muted">{details.join(' · ')}</p>
+        <p className="line-clamp-2 min-h-[2lh] text-xs text-muted">{details.join(' · ')}</p>
       </div>
     </article>
   );

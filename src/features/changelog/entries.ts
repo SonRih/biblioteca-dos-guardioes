@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'melhoria',
+        text: 'Margem lateral de 8% e menu do topo com todas as áreas quando há espaço; o "Mais" só aparece quando a janela estreita.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Zerados: uma prateleira inteira por fileira, luz do LED mais natural, cards do mesmo tamanho e o painel de detalhes por cima dos vizinhos.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Mapa de atividade maior com leituras ao lado (sequência atual, mês e dia favoritos) no Início e no perfil; perfil em duas colunas.',
+      },
+      {
+        kind: 'melhoria',
         text: 'Margem lateral proporcional (4% de cada lado) em qualquer tela e tamanhos mais contidos; as grades se ajustam sozinhas à largura.',
       },
       {
