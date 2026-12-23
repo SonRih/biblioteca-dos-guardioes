@@ -192,7 +192,7 @@ export function ConsoleGrid({ query }: { query: StatsQuery }) {
           ) : (
             <ul
               aria-label="Zerados por console"
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-6"
+              className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3"
             >
               {data.map((item) => {
                 const name = item.name ?? 'Sem plataforma';

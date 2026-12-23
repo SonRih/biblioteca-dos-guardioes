@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { addExternalGame } from '../../application/catalog/external-game';
@@ -152,15 +152,26 @@ function useAddWithCompletion(add: (input: AddInput) => Promise<string>, complet
   };
 }
 
+/**
+ * Depois de adicionar: na página, volta para a Biblioteca; na janela do Início (ações rápidas,
+ * 23/12), quem abriu decide (fecha a janela e fica onde está).
+ */
+const AfterAddContext = createContext<(() => void) | null>(null);
+
 function useAfterAdd() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
+  const onDone = useContext(AfterAddContext);
   return async (title: string) => {
     // Busca, biblioteca e Início passam a refletir o jogo novo.
     await queryClient.invalidateQueries();
     toast.show({ tone: 'success', title: `${title} entrou na sua biblioteca.` });
-    void navigate('/biblioteca');
+    if (onDone) {
+      onDone();
+    } else {
+      void navigate('/biblioteca');
+    }
   };
 }
 
@@ -465,8 +476,8 @@ function ManualGameForm({
 
 type Step = { kind: 'search' } | { kind: 'add'; chosen: Chosen } | { kind: 'manual' };
 
-/** Adicionar jogo (doc 03 §Biblioteca): busca unificada (catálogo + IGDB) ou cadastro manual. */
-export function AddGamePage() {
+/** Busca, escolha e cadastro de um jogo: a página e a janela do Início usam o mesmo fluxo. */
+export function AddGameFlow({ onDone }: { onDone?: () => void }) {
   const [query, setQuery] = useState('');
   const [step, setStep] = useState<Step>({ kind: 'search' });
   const back = () => {
@@ -475,18 +486,8 @@ export function AddGamePage() {
   const choose = (game: GameSearchResult) => {
     setStep({ kind: 'add', chosen: { kind: 'existing', game } });
   };
-
   return (
-    <section aria-labelledby="titulo-adicionar" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-adicionar" className="font-display text-3xl">
-          Adicionar jogo
-        </h1>
-        <Link to="/biblioteca" className="text-sm text-muted hover:text-text">
-          Voltar para a biblioteca
-        </Link>
-      </div>
-
+    <AfterAddContext.Provider value={onDone ?? null}>
       {step.kind === 'add' && <AddPanel chosen={step.chosen} onCancel={back} />}
       {step.kind === 'manual' && <ManualGameForm initialTitle={query.trim()} onCancel={back} />}
 
@@ -512,6 +513,23 @@ export function AddGamePage() {
           </div>
         </Card>
       )}
+    </AfterAddContext.Provider>
+  );
+}
+
+/** Adicionar jogo (doc 03 §Biblioteca): busca unificada (catálogo + IGDB) ou cadastro manual. */
+export function AddGamePage() {
+  return (
+    <section aria-labelledby="titulo-adicionar" className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 id="titulo-adicionar" className="font-display text-3xl">
+          Adicionar jogo
+        </h1>
+        <Link to="/biblioteca" className="text-sm text-muted hover:text-text">
+          Voltar para a biblioteca
+        </Link>
+      </div>
+      <AddGameFlow />
     </section>
   );
 }

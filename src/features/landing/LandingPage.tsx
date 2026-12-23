@@ -151,7 +151,7 @@ export function LandingPage() {
   return (
     <SiteLayout>
       <section aria-labelledby="titulo-hero" className="overflow-hidden">
-        <div className="mx-auto grid max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] items-center gap-12 px-4 py-14 md:grid-cols-[1fr_1.05fr] md:py-20">
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-12 px-4 py-14 md:grid-cols-[1fr_1.05fr] md:py-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-sm font-medium text-accent">
               Biblioteca pessoal de jogos
@@ -204,7 +204,7 @@ export function LandingPage() {
 
       <section
         aria-labelledby="titulo-o-que-e"
-        className="mx-auto max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] px-4 py-16"
+        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
       >
         <SectionTitle id="titulo-o-que-e" eyebrow="Para quem joga">
           O que é
@@ -225,7 +225,7 @@ export function LandingPage() {
 
       <section
         aria-labelledby="titulo-como-funciona"
-        className="mx-auto max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] px-4 py-16"
+        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
       >
         <SectionTitle id="titulo-como-funciona" eyebrow="Em três passos">
           Como funciona
@@ -248,7 +248,7 @@ export function LandingPage() {
 
       <section
         aria-labelledby="titulo-destaques"
-        className="mx-auto max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] px-4 py-16"
+        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
       >
         <SectionTitle id="titulo-destaques" eyebrow="Feito para a sua história">
           Destaques
@@ -271,7 +271,7 @@ export function LandingPage() {
 
       <section
         aria-labelledby="titulo-cta"
-        className="mx-auto max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] px-4 pb-20 pt-4"
+        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 pb-20 pt-4"
       >
         <div className="flex flex-col items-start gap-6 rounded-3xl border border-accent/30 bg-surface p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
           <div>

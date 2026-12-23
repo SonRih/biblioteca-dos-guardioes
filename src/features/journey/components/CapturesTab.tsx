@@ -434,7 +434,7 @@ export function CapturesTab({ item }: { item: LibraryItem }) {
       ) : (
         <ul
           aria-label="Galeria de capturas"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6"
+          className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3"
         >
           {captures.map((capture, index) => (
             <li key={capture.id}>

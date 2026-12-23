@@ -187,7 +187,7 @@ export function LibraryPage() {
         <div
           aria-busy="true"
           aria-label="Carregando a biblioteca"
-          className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-10"
+          className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4"
         >
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton
@@ -457,7 +457,7 @@ export function LibraryPage() {
               description="Tente outro filtro, ou limpe a busca para ver a estante inteira."
             />
           ) : filters.ver === 'grade' ? (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 4xl:grid-cols-10">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
               {shown.map((item) => (
                 <li key={item.userGameId}>
                   <GameHoverPreview userGameId={item.userGameId}>

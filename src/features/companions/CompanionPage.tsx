@@ -204,7 +204,7 @@ function Games({ companion }: { companion: Companion }) {
                       {list.length === 1 ? '1 conclusão' : `${String(list.length)} conclusões`}
                     </span>
                   </h3>
-                  <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 3xl:grid-cols-8 4xl:grid-cols-10">
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
                     {list.map((item) => (
                       <li key={item.completionId} className="flex flex-col gap-1 text-sm">
                         <CoverImage title={item.title} url={item.coverUrl} className="w-full" />

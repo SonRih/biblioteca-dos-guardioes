@@ -60,7 +60,7 @@ export function PublicWishlistSection({
       <h2 id="titulo-wishlist-publica" className="font-display text-2xl">
         Wishlist
       </h2>
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
         {games.map((game) => (
           <li key={game.id} className="flex flex-col gap-1 text-sm">
             <CoverImage title={game.title} url={game.coverUrl} />

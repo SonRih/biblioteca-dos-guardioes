@@ -8,7 +8,7 @@ export function SiteHeader() {
   const session = useSessionState();
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] items-center justify-between gap-2 px-4 py-4">
+      <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl items-center justify-between gap-2 px-4 py-4">
         <Link to="/" aria-label="Biblioteca dos Guardiões, página inicial">
           <Logo />
         </Link>
@@ -45,7 +45,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60">
-      <div className="mx-auto flex max-w-6xl 3xl:max-w-7xl 4xl:max-w-[96rem] flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>Biblioteca dos Guardiões — feita por quem joga, para quem joga.</p>
         <nav aria-label="Informações legais" className="flex gap-4">
           <Link to="/termos" className="hover:text-text">

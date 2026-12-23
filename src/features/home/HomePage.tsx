@@ -7,8 +7,10 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from '../hall/HallCard';
+import { ShelfBar } from '../hall/ShelfItem';
 import { ActivityCard, HomeStats } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
+import { QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
@@ -17,7 +19,6 @@ import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
 import { useAccount } from '../account/account-queries';
-import { useImportOverview } from '../integrations/use-import-overview';
 
 function MainMission({ item }: { item: LibraryItem }) {
   return (
@@ -47,13 +48,13 @@ function MainMission({ item }: { item: LibraryItem }) {
           title={item.title}
           url={item.coverUrl}
           eager
-          className="w-32 shrink-0 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)] ring-1 ring-white/10 sm:w-44"
+          className="w-28 shrink-0 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)] ring-1 ring-white/10 sm:w-36"
         />
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">
             Jogo principal
           </p>
-          <h3 className="font-display text-2xl drop-shadow sm:text-4xl">
+          <h3 className="font-display text-2xl drop-shadow sm:text-3xl">
             <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
               {item.title}
             </Link>
@@ -145,62 +146,20 @@ function RecentCompletions() {
   }
   return (
     // Compacto como o Zerados (14.6F): mais jogos por linha; passar o mouse mostra o resto.
-    // Até 8 em telas largas; abaixo disso a 7ª e a 8ª ficam escondidas (uma linha só).
-    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 3xl:grid-cols-8 [&>li:nth-child(n+7)]:hidden 3xl:[&>li:nth-child(n+7)]:block">
-      {hall.data.slice(0, 8).map((card) => (
-        <li key={card.userGameId}>
-          <GameHoverPreview userGameId={card.userGameId}>
-            <HallCard card={card} density="compacta" />
-          </GameHoverPreview>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Atalhos do dia a dia (Fase 15): o que se faz no Início sem procurar no menu. */
-function QuickActions() {
-  const overview = useImportOverview();
-  const links: { to: string; label: string; extra?: string }[] = [
-    { to: '/biblioteca/adicionar', label: 'Adicionar jogo' },
-    overview.pending > 0
-      ? {
-          to: '/configuracoes/importar',
-          label: 'Continuar a importação',
-          extra: String(overview.pending),
-        }
-      : { to: '/configuracoes/importar', label: 'Importar jogos' },
-    { to: '/biblioteca?status=BACKLOG', label: 'Escolher o próximo da fila' },
-    { to: '/zerados', label: 'Ver todos os zerados' },
-  ];
-  return (
-    // Mesma altura do mapa de atividade ao lado (o grid estica os dois cartões).
-    <section
-      aria-labelledby="titulo-acoes"
-      className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
-    >
-      <h2 id="titulo-acoes" className="font-display text-base sm:text-lg">
-        Ações rápidas
-      </h2>
-      <ul className="flex flex-1 flex-col justify-between gap-2">
-        {links.map((link) => (
-          <li key={link.label}>
-            <Link
-              to={link.to}
-              className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/60 px-3 py-3 text-sm hover:border-accent/50 hover:bg-accent/10"
-            >
-              {link.label}
-              <span className="flex items-center gap-2">
-                {link.extra && <span className="font-semibold text-accent">{link.extra}</span>}
-                <span aria-hidden="true" className="text-muted group-hover:text-accent">
-                  →
-                </span>
-              </span>
-            </Link>
+    // Uma linha só, com quantos couberem na tela (linhas extras têm altura zero e ficam escondidas).
+    <div className="relative">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] grid-rows-[auto] auto-rows-[0] gap-x-4 overflow-hidden">
+        {hall.data.slice(0, 16).map((card) => (
+          <li key={card.userGameId}>
+            <GameHoverPreview userGameId={card.userGameId}>
+              <HallCard card={card} density="compacta" />
+            </GameHoverPreview>
           </li>
         ))}
       </ul>
-    </section>
+      {/* Uma fileira só: a prateleira inteira embaixo dela. */}
+      <ShelfBar className="-mx-2 -mb-24" />
+    </div>
   );
 }
 
@@ -285,7 +244,7 @@ export function HomePage() {
         </div>
         <MissionBlock />
       </section>
-      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 3xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ActivityCard />
         <QuickActions />
       </div>

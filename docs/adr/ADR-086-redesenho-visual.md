@@ -54,3 +54,16 @@ dono), ele escolheu a **H**: informações sobre a capa num degradê escuro e ca
 (20 px no superior esquerdo e inferior direito, 4 px nos outros). "+ Lista" e "•••" aparecem ao
 passar o mouse (sempre visíveis no toque e com foco do teclado). Zerados e Continuar jogando
 continuam como estão até o dono pedir.
+
+## Emenda (23/12/2026, tarde) — margem proporcional, Início compacto e prateleira
+
+- **Margem:** 4% de cada lado a partir de 1024 px (conteúdo em 92% da largura), em qualquer
+  resolução; abaixo disso, 16–24 px. Sai o aumento de letra em telas grandes. As grades de capas
+  usam `auto-fill` com largura mínima, então o número de colunas acompanha a tela.
+- **Início:** cartões de número menores com mini gráfico (zerados por mês, tempo por dia, anel de
+  status, capa da missão) e o "Destaque do dia" (`domain/home/highlight.ts`: oferta da wishlist,
+  desejo, sugestão da fila ou recorde; muda por dia; "Sortear outro"). Ações rápidas abrem
+  janelas: o mesmo fluxo de Adicionar jogo (`AddGameFlow`), o assistente de importação e
+  "Escolher o próximo da fila" com busca e sorteador.
+- **Zerados:** cards de topo arredondado sobre uma prateleira (`ShelfItem`/`ShelfBar`) com fita de
+  LED âmbar e luz caindo na fileira de baixo; no Início, uma prateleira só sob a fileira.
