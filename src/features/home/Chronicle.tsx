@@ -129,19 +129,26 @@ export function ActivityCard() {
     return null;
   }
   return (
+    // O cartão ocupa a altura toda da linha: fica do tamanho das ações rápidas ao lado.
     <section
       aria-label={`Atividade em ${String(year)}`}
-      className="flex h-full min-w-0 flex-col gap-2 [&>figure]:flex-1"
+      className="flex h-full min-w-0 flex-col [&>figure]:flex-1"
     >
-      <ActivityMap data={heatmap.data} layer="events" compact />
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link to="/estatisticas" className="text-accent hover:underline">
-          Ver estatísticas
-        </Link>
-        <Link to={`/estatisticas/ano/${String(year)}`} className="text-accent hover:underline">
-          Resumo de {year}
-        </Link>
-      </p>
+      <ActivityMap
+        data={heatmap.data}
+        layer="events"
+        compact
+        action={
+          <>
+            <Link to="/estatisticas" className="text-accent hover:underline">
+              Ver estatísticas
+            </Link>
+            <Link to={`/estatisticas/ano/${String(year)}`} className="text-accent hover:underline">
+              Resumo de {year}
+            </Link>
+          </>
+        }
+      />
     </section>
   );
 }

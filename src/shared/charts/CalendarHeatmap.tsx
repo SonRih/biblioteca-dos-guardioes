@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { HEAT_RAMP, SURFACE } from './palette';
 import { heatLevels } from './scale';
-import { useChartNav } from './use-chart-nav';
+import { useChartNav, useWidth } from './use-chart-nav';
 
 export interface HeatDay {
   /** YYYY-MM-DD */
@@ -16,7 +16,7 @@ interface CalendarHeatmapProps {
   days: HeatDay[];
   /** Texto do dia para tooltip e anúncio ("12 de mar.: 3 eventos"). */
   describe: (date: string, value: number) => string;
-  /** Células menores (Início). */
+  /** Sem rótulos dos dias e células que se ajustam à largura do cartão (Início, perfil). */
   compact?: boolean;
 }
 
@@ -48,11 +48,13 @@ export function CalendarHeatmap({
     vertical: 1,
   });
   const level = heatLevels(days.map((day) => day.value));
-  const cell = compact ? 9 : 12;
+  const { ref, width } = useWidth<HTMLDivElement>(0);
   const gap = 2;
   const left = compact ? 0 : 26;
   const top = 14;
   const weeks = Math.ceil((offset + total) / 7);
+  // Compacto: o ano ocupa a largura do cartão (entre 9 e 16 px por dia), sem sobra à direita.
+  const cell = compact ? Math.min(16, Math.max(9, Math.floor((width - left) / weeks) - gap)) : 12;
   const position = (index: number) => {
     const slot = offset + index;
     return { x: left + Math.floor(slot / 7) * (cell + gap), y: top + (slot % 7) * (cell + gap) };
@@ -60,7 +62,7 @@ export function CalendarHeatmap({
   const activeDate = active === null ? null : dates[active];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={ref} className="flex flex-col gap-2">
       <div
         role="group"
         aria-label={`${label}. Use as setas para percorrer os dias.`}
