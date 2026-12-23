@@ -113,51 +113,28 @@ export function HomeStats() {
   );
 }
 
-/** Mapa de atividade compacto (doc 18 §2), na coluna lateral do Início. */
+/**
+ * Mapa de atividade do ano (doc 18 §2), na largura toda do Início (Fase 15): numa coluna estreita
+ * ele precisava rolar para o lado e repetia o título e os números.
+ */
 export function ActivityCard() {
   const { today } = useUserClock();
   const year = Number(today.slice(0, 4));
   const heatmap = useHeatmap(year, false);
 
+  if (heatmap.isPending) {
+    return <Skeleton className="h-48" />;
+  }
+  if (!heatmap.data) {
+    return null;
+  }
   return (
-    <section
-      aria-labelledby="titulo-atividade"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="titulo-atividade" className="font-display text-lg">
-          Atividade em {year}
-        </h2>
-        <Link to="/estatisticas" className="text-sm text-accent hover:underline">
+    <section aria-label={`Atividade em ${String(year)}`} className="flex flex-col gap-2">
+      <ActivityMap data={heatmap.data} layer="events" compact />
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <Link to="/estatisticas" className="text-accent hover:underline">
           Ver estatísticas
         </Link>
-      </div>
-      {heatmap.isPending ? (
-        <Skeleton className="h-24" />
-      ) : heatmap.data && heatmap.data.active_days > 0 ? (
-        <>
-          <ActivityMap data={heatmap.data} layer="events" compact />
-          <dl className="flex gap-6 text-sm text-muted">
-            <div className="flex flex-col-reverse">
-              <dt>{heatmap.data.active_days === 1 ? 'dia ativo' : 'dias ativos'}</dt>
-              <dd className="font-display text-xl text-text">
-                {formatCount(heatmap.data.active_days)}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse">
-              <dt>maior sequência</dt>
-              <dd className="font-display text-xl text-text">
-                {formatCount(heatmap.data.longest_streak)}
-              </dd>
-            </div>
-          </dl>
-        </>
-      ) : (
-        <p className="text-sm text-muted">
-          Sua atividade aparece aqui quando você registrar uma sessão ou uma conclusão.
-        </p>
-      )}
-      <p className="text-sm">
         <Link to={`/estatisticas/ano/${String(year)}`} className="text-accent hover:underline">
           Resumo de {year}
         </Link>

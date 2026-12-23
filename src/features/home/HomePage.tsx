@@ -168,14 +168,12 @@ function QuickActions() {
     { to: '/zerados', label: 'Ver todos os zerados' },
   ];
   return (
-    <section
-      aria-labelledby="titulo-acoes"
-      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
-    >
-      <h2 id="titulo-acoes" className="font-display text-lg">
+    <section aria-labelledby="titulo-acoes" className="flex flex-col gap-4">
+      {/* Título fora do cartão, como nas seções ao lado: as duas colunas começam na mesma linha. */}
+      <h2 id="titulo-acoes" className="font-display text-xl">
         Ações rápidas
       </h2>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface p-3">
         {links.map((link) => (
           <li key={link.label}>
             <Link
@@ -200,7 +198,7 @@ const weekday = new Intl.DateTimeFormat('pt-BR', {
 
 /**
  * Início (doc 03, doc 18 §2; redesenho da Fase 15): saudação, números com contexto, missão atual,
- * continuar jogando e últimos zerados; ao lado, a atividade do ano e as ações rápidas.
+ * continuar jogando e últimos zerados; ao lado, as ações rápidas.
  */
 export function HomePage() {
   const account = useAccount();
@@ -231,7 +229,8 @@ export function HomePage() {
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <ActivityCard />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-10">
           <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -257,8 +256,7 @@ export function HomePage() {
             <RecentCompletions />
           </section>
         </div>
-        <aside aria-label="Resumo" className="flex flex-col gap-6">
-          <ActivityCard />
+        <aside aria-label="Atalhos">
           <QuickActions />
         </aside>
       </div>
