@@ -8,6 +8,8 @@ export interface GameUpdate {
   visibility?: Visibility;
   /** 1–10; nulo remove a nota. */
   rating?: number | null;
+  /** Selo 10+ (ADR-085): só vale com nota 10; o banco tira o selo de qualquer outra nota. */
+  masterpiece?: boolean;
   /** 0–100 declarado; nulo remove. Nunca altera o status. */
   progressPercent?: number | null;
   review?: string | null;

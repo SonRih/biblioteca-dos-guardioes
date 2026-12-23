@@ -44,6 +44,8 @@ export interface LibraryItem {
   createdAt: string;
   /** Data da conclusão mais recente com data conhecida (14.6, ordenar por conclusão). */
   lastCompletedOn?: string | null;
+  /** Nota 10+ (ADR-085): selo de jogo especial, só com nota 10. */
+  masterpiece?: boolean;
 }
 
 /** Nota do jogo ou, sem ela, a média das conclusões (Fase 14.2B). */

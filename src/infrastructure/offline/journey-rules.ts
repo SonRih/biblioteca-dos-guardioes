@@ -96,6 +96,7 @@ const UPDATE_COLUMNS: Record<keyof GameUpdate, string> = {
   trackingMode: 'tracking_mode',
   visibility: 'visibility',
   rating: 'rating',
+  masterpiece: 'masterpiece',
   progressPercent: 'progress_percent',
   review: 'review',
   excludedSources: 'excluded_playtime_sources',
@@ -106,6 +107,7 @@ const FIELD_LABEL: Record<string, string> = {
   status: 'Status',
   tracking_mode: 'Modo de acompanhamento',
   rating: 'Avaliação',
+  masterpiece: 'Selo 10+',
   progress_percent: 'Progresso',
   review: 'Resenha',
   excluded_playtime_sources: 'Fontes de tempo ignoradas',
@@ -428,6 +430,7 @@ export function createJourneyOffline(
               ...(changes.trackingMode !== undefined && { trackingMode: changes.trackingMode }),
               ...(changes.visibility !== undefined && { visibility: changes.visibility }),
               ...(changes.rating !== undefined && { rating: changes.rating }),
+              ...(changes.masterpiece !== undefined && { masterpiece: changes.masterpiece }),
               ...(changes.progressPercent !== undefined && {
                 progressPercent: changes.progressPercent,
               }),

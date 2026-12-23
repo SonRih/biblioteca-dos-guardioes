@@ -1,6 +1,14 @@
 /** Notas de 1 a 10 em passos de 0,5 (ADR-070). */
 export const RATING_OPTIONS: number[] = Array.from({ length: 19 }, (_, index) => 1 + index * 0.5);
 
+/** Valor da opção "10+" nos seletores de nota (ADR-085): grava nota 10 com o selo. */
+export const MASTERPIECE_OPTION = '10+';
+
+/** "8", "7,5" ou, com o selo, "10+". */
+export function formatGameRating(value: number, masterpiece = false): string {
+  return masterpiece && value === 10 ? '10+' : formatRating(value);
+}
+
 /** "8" ou "7,5": vírgula, sem casa decimal quando a nota é inteira. */
 export function formatRating(value: number): string {
   return Number.isInteger(value) ? String(value) : String(value).replace('.', ',');

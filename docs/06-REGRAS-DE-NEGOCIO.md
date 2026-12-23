@@ -49,6 +49,7 @@ O diagrama mostra os caminhos comuns; as demais transições declaradas também 
 9. **Conclusão leva a Concluído (ADR-083).** Toda conclusão que chega ao jogo (nova ou por junção) muda o status para Concluído, sem opção de desmarcar e sem XP. Depois disso o dono pode declarar outro status (ex.: Abandonado com zeramento, doc 17). Integrações não criam conclusões, então nunca mudam status.
 10. **Dificuldade (ADR-075).** Declarada pelo dono na conclusão (texto curto, até 40 caracteres; o app sugere Fácil, Normal, Difícil e Muito difícil). Segue a visibilidade da conclusão, como a nota. Importar só completa a dificuldade vazia; editar sem informar mantém; apagar é explícito.
 11. **Replays na planilha (ADR-075).** O mesmo jogo (título normalizado e ano de lançamento) em várias linhas é um jogo com várias conclusões; mesma data e precisão é a mesma conclusão.
+12. **Nota 10+ (ADR-085).** O jogo especial tem nota 10 com o selo "10+" (borda dourada); qualquer outra nota tira o selo. Na planilha, 11 ou "10+": a conclusão fica com 10 e o jogo ganha o selo. Médias e estatísticas contam 10.
 
 ## 3. Participantes (ADR-014)
 

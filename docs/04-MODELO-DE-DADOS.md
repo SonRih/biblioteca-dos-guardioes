@@ -326,6 +326,8 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 
 Índices: `(user_id, completed_on)`, `(user_game_id, completed_on)`. Ordinal não armazenado (ADR-013).
 
+`user_games.masterpiece` boolean NOT NULL default false (ADR-085): selo 10+, só com `rating = 10` (gatilho `user_games_masterpiece` tira o selo de outra nota).
+
 Gatilho `game_completions_settle_game` (ADR-083): conclusão que chega ao jogo (insert ou junção) leva o `user_game` a `COMPLETED` via `private.apply_status`; com uma única conclusão com nota e o jogo sem nota, a nota vai para `user_games.rating`.
 
 ### `companions` [S]

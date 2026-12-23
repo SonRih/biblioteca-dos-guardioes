@@ -21,6 +21,7 @@ import {
   mapRows,
   parseCsv,
   previewSummary,
+  RATING_MASTERPIECE,
   type ColumnMapping,
   type ParsedTable,
   type PreviewBucket,
@@ -37,6 +38,11 @@ import { Select } from '../../shared/ui/Select';
 import { Textarea } from '../../shared/ui/Textarea';
 import { useDependencies } from '../core/dependencies-context';
 import { integrationKeys } from './integration-queries';
+
+/** 11 na planilha é o 10+ (ADR-085). */
+function planilhaRating(value: number): string {
+  return value === RATING_MASTERPIECE ? '10+ (jogo especial)' : formatRating(value);
+}
 
 const STATUS_TEXT: Record<CompletionRowResult['status'], string> = {
   FOUND: 'Na sua biblioteca',
@@ -801,7 +807,7 @@ export function ZeradosImport() {
                         row.replayCount > 1
                           ? `${String(row.replayIndex)}ª de ${String(row.replayCount)} vezes na planilha`
                           : null,
-                        row.rating !== null ? `nota ${formatRating(row.rating)}` : null,
+                        row.rating !== null ? `nota ${planilhaRating(row.rating)}` : null,
                         row.durationSeconds !== null
                           ? `tempo ${formatDuration(row.durationSeconds)}`
                           : null,
@@ -842,8 +848,8 @@ export function ZeradosImport() {
                   )}
                   {item.gameRatingWillSet && row?.rating != null && (
                     <p className="text-muted">
-                      A nota {formatRating(row.rating)} também vai para &quot;Sua avaliação&quot; do
-                      jogo (hoje vazia).
+                      A nota {planilhaRating(row.rating)} também vai para &quot;Sua avaliação&quot;
+                      do jogo (hoje vazia).
                     </p>
                   )}
                   {item.status === 'DUPLICATE' && (

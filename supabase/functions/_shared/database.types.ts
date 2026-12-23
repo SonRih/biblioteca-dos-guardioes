@@ -2779,6 +2779,7 @@ export type Database = {
           game_id: string;
           hold_reason: Database['public']['Enums']['hold_reason'] | null;
           id: string;
+          masterpiece: boolean;
           origin: Database['public']['Enums']['data_origin'];
           primary_platform_id: string | null;
           progress_percent: number | null;
@@ -2809,6 +2810,7 @@ export type Database = {
           game_id: string;
           hold_reason?: Database['public']['Enums']['hold_reason'] | null;
           id: string;
+          masterpiece?: boolean;
           origin?: Database['public']['Enums']['data_origin'];
           primary_platform_id?: string | null;
           progress_percent?: number | null;
@@ -2838,6 +2840,7 @@ export type Database = {
           game_id?: string;
           hold_reason?: Database['public']['Enums']['hold_reason'] | null;
           id?: string;
+          masterpiece?: boolean;
           origin?: Database['public']['Enums']['data_origin'];
           primary_platform_id?: string | null;
           progress_percent?: number | null;
@@ -3466,6 +3469,7 @@ export type Database = {
           game_id: string;
           hold_reason: Database['public']['Enums']['hold_reason'] | null;
           id: string;
+          masterpiece: boolean;
           origin: Database['public']['Enums']['data_origin'];
           primary_platform_id: string | null;
           progress_percent: number | null;
@@ -4099,6 +4103,7 @@ export type Database = {
           last_activity_at: string;
           last_completed_on: string;
           last_session_on: string;
+          masterpiece: boolean;
           platform_ids: string[];
           playtime_seconds: number;
           progress_percent: number;
@@ -4442,6 +4447,7 @@ export type Database = {
           game_id: string;
           hold_reason: Database['public']['Enums']['hold_reason'] | null;
           id: string;
+          masterpiece: boolean;
           origin: Database['public']['Enums']['data_origin'];
           primary_platform_id: string | null;
           progress_percent: number | null;

@@ -55,6 +55,7 @@ function PreviewPanel({ userGameId }: { userGameId: string }) {
     .filter((name): name is string => Boolean(name))
     .slice(0, 3);
   const rating = item?.rating ?? card?.rating ?? null;
+  const masterpiece = (item?.masterpiece ?? card?.masterpiece ?? false) && rating === 10;
 
   return (
     <>
@@ -108,7 +109,15 @@ function PreviewPanel({ userGameId }: { userGameId: string }) {
               )}
             </>
           )}
-          {rating !== null && <Row label="Nota">{formatRatingOutOf(rating)}</Row>}
+          {rating !== null && (
+            <Row label="Nota">
+              {masterpiece ? (
+                <span className="font-semibold text-gold">10+ · obra-prima</span>
+              ) : (
+                formatRatingOutOf(rating)
+              )}
+            </Row>
+          )}
         </dl>
         {card?.highlight?.thumbUrl && image !== card.highlight.thumbUrl && (
           <figure className="flex flex-col gap-1">

@@ -76,7 +76,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
                 client
                   .from('game_completions')
                   .select(
-                    'id, user_game_id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, created_at, user_game:user_games!inner(id, rating, deleted_at, game:games(title, cover_url))',
+                    'id, user_game_id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, created_at, user_game:user_games!inner(id, rating, masterpiece, deleted_at, game:games(title, cover_url))',
                   )
                   .eq('user_id', userId)
                   .is('deleted_at', null)
@@ -116,6 +116,7 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           title: row.user_game.game.title,
           coverUrl: row.user_game.game.cover_url,
           rating: row.user_game.rating,
+          masterpiece: row.user_game.masterpiece,
           completions: [],
           highlight: null,
         };

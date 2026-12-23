@@ -65,6 +65,14 @@ async function openActions(user: ReturnType<typeof userEvent.setup>, title: stri
 }
 
 describe('biblioteca: visualização e filtros', () => {
+  it('jogo 10+ tem o selo e a borda dourada (ADR-085)', async () => {
+    setup('/biblioteca', [
+      libraryItem({ userGameId: 'ug-mafia', title: 'Mafia', rating: 10, masterpiece: true }),
+    ]);
+    const card = await screen.findByRole('article', { name: 'Mafia' });
+    expect(within(card).getByRole('img', { name: 'Nota 10+: jogo especial' })).toBeInTheDocument();
+  });
+
   it('mostra a grade de capas com contadores por status', async () => {
     setup();
     expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
