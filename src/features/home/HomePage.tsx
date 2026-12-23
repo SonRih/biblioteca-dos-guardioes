@@ -7,7 +7,7 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { GameHoverPreview } from '../game/GameHoverPreview';
 import { HallCard } from '../hall/HallCard';
-import { Chronicle } from './Chronicle';
+import { ActivityCard, HomeStats } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
@@ -15,37 +15,46 @@ import { FeedNotice } from '../feed/FeedNotice';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
+import { useAccount } from '../account/account-queries';
+import { useImportOverview } from '../integrations/use-import-overview';
 
 function MainMission({ item }: { item: LibraryItem }) {
   return (
     <article
       aria-label={`Jogo principal: ${item.title}`}
-      className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface"
+      className="relative overflow-hidden rounded-2xl border border-accent/25 bg-surface"
     >
       {item.bannerUrl && (
         <img
           src={item.bannerUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover opacity-25"
+          className="absolute inset-0 size-full object-cover opacity-30"
         />
       )}
-      <div className="relative flex flex-col gap-6 p-6 sm:flex-row sm:items-end">
+      {/* Escurece da esquerda para a direita: o texto fica legível sobre qualquer arte. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40"
+      />
+      <div className="relative flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:p-6">
         <CoverImage
           title={item.title}
           url={item.coverUrl}
           eager
-          className="w-40 shrink-0 sm:w-48"
+          className="w-32 shrink-0 shadow-xl sm:w-40"
         />
         <div className="flex flex-col gap-2">
-          <p className="text-sm uppercase tracking-widest text-accent">Jogo principal</p>
-          <h3 className="font-display text-3xl sm:text-4xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+            Jogo principal
+          </p>
+          <h3 className="font-display text-2xl sm:text-3xl">
             <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
               {item.title}
             </Link>
           </h3>
-          <p className="text-lg">{statusText(item)}</p>
-          <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          <p className="text-muted">{statusText(item)}</p>
+          <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <div>
               <dt className="text-muted">Tempo de jogo</dt>
               <dd className="text-base">{formatDuration(item.playtimeSeconds)}</dd>
@@ -143,40 +152,116 @@ function RecentCompletions() {
   );
 }
 
+/** Atalhos do dia a dia (Fase 15): o que se faz no Início sem procurar no menu. */
+function QuickActions() {
+  const overview = useImportOverview();
+  const links: { to: string; label: string; extra?: string }[] = [
+    { to: '/biblioteca/adicionar', label: 'Adicionar jogo' },
+    overview.pending > 0
+      ? {
+          to: '/configuracoes/importar',
+          label: 'Continuar a importação',
+          extra: String(overview.pending),
+        }
+      : { to: '/configuracoes/importar', label: 'Importar jogos' },
+    { to: '/biblioteca?status=BACKLOG', label: 'Escolher o próximo da fila' },
+    { to: '/zerados', label: 'Ver todos os zerados' },
+  ];
+  return (
+    <section
+      aria-labelledby="titulo-acoes"
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
+    >
+      <h2 id="titulo-acoes" className="font-display text-lg">
+        Ações rápidas
+      </h2>
+      <ul className="flex flex-col gap-1.5">
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link
+              to={link.to}
+              className="flex items-center justify-between rounded-xl bg-surface-raised px-3 py-2.5 text-sm hover:bg-border"
+            >
+              {link.label}
+              {link.extra && <span className="font-semibold text-accent">{link.extra}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const weekday = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
 /**
- * Início (doc 03, doc 18 §2): sessão atual, crônica, missão atual (só o jogo
- * principal), continuar jogando (os demais, sem repetir) e últimos zerados.
+ * Início (doc 03, doc 18 §2; redesenho da Fase 15): saudação, números com contexto, missão atual,
+ * continuar jogando e últimos zerados; ao lado, a atividade do ano e as ações rápidas.
  */
 export function HomePage() {
+  const account = useAccount();
+  const name = account.data?.profile.displayName.split(' ')[0];
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="font-display text-3xl">Início</h1>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm text-muted first-letter:uppercase">{weekday.format(new Date())}</p>
+          <h1 className="font-display text-3xl sm:text-4xl">Início</h1>
+          {name && <p className="mt-1 text-muted">Bem-vindo de volta, {name}.</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/configuracoes/importar"
+            className="inline-flex h-10 items-center rounded-lg border border-border-strong px-4 text-sm hover:bg-surface-raised"
+          >
+            Importar jogos
+          </Link>
+          <Link
+            to="/biblioteca/adicionar"
+            className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+          >
+            Adicionar jogo
+          </Link>
+        </div>
+      </header>
       <FeedNotice />
       <CurrentSessionCard />
-      <Chronicle />
-      <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="titulo-missao" className="font-display text-2xl">
-            Missão atual
-          </h2>
-          <Link to="/biblioteca" className="text-sm text-accent hover:underline">
-            Ver biblioteca
-          </Link>
+      <HomeStats />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-10">
+          <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="titulo-missao" className="font-display text-xl">
+                Missão atual
+              </h2>
+              <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+                Ver biblioteca
+              </Link>
+            </div>
+            <MissionBlock />
+          </section>
+          <ContinuePlaying />
+          <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="titulo-zerados" className="font-display text-xl">
+                Últimos zerados
+              </h2>
+              <Link to="/zerados" className="text-sm text-accent hover:underline">
+                Ver Zerados
+              </Link>
+            </div>
+            <RecentCompletions />
+          </section>
         </div>
-        <MissionBlock />
-      </section>
-      <ContinuePlaying />
-      <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="titulo-zerados" className="font-display text-2xl">
-            Últimos zerados
-          </h2>
-          <Link to="/zerados" className="text-sm text-accent hover:underline">
-            Ver Zerados
-          </Link>
-        </div>
-        <RecentCompletions />
-      </section>
+        <aside aria-label="Resumo" className="flex flex-col gap-6">
+          <ActivityCard />
+          <QuickActions />
+        </aside>
+      </div>
     </div>
   );
 }

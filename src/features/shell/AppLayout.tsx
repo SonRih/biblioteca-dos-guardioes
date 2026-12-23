@@ -16,8 +16,38 @@ import { UpdateBanner } from '../sync/UpdateBanner';
 import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
 import { SessionReminder, SessionWidget } from '../timer/components';
 import { MAIN_AREAS, MORE_AREAS } from './navigation';
-import { useWideMenu } from './use-wide-menu';
 import { Logo } from '../../shared/ui/Logo';
+
+/** Ícones do menu principal (traço de 2 px, mesmo estilo; Fase 15). */
+const AREA_ICONS: Record<string, string> = {
+  '/': 'M3 11 12 4l9 7v9H3z',
+  '/biblioteca': 'M5 4v16M10 4v16M15 5l4 15',
+  '/zerados': 'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8',
+  '/estatisticas': 'M5 20V11M12 20V5M19 20v-6',
+  '/companheiros':
+    'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5',
+};
+
+function AreaIcon({ path }: { path: string }) {
+  const d = AREA_ICONS[path];
+  if (!d) {
+    return null;
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4 shrink-0"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
 
 /** Contador discreto (sem tempo real, ADR-056/057). */
 function CountBadge({
@@ -80,8 +110,17 @@ function FeedBadge() {
 
 const NAV_LINK_CLASS = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'block whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors',
-    isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-surface-raised hover:text-text',
+    'flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors',
+    isActive
+      ? 'bg-accent font-semibold text-on-accent'
+      : 'text-muted hover:bg-surface-raised hover:text-text',
+  );
+
+/** Item do menu "Mais": sem o destaque cheio, para não competir com o menu principal. */
+const MORE_LINK_CLASS = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'flex items-center whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors',
+    isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-surface hover:text-text',
   );
 
 /**
@@ -132,13 +171,16 @@ function MoreMenu() {
           setOpen((value) => !value);
         }}
         className={cn(
-          'whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors',
+          'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors',
           moreActive
             ? 'bg-accent/15 text-accent'
             : 'text-muted hover:bg-surface-raised hover:text-text',
         )}
       >
         Mais
+        <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
+          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
         <CountBadge count={total} singular=" pendência" plural=" pendências" />
       </button>
       {open && (
@@ -147,11 +189,11 @@ function MoreMenu() {
           onClick={() => {
             setOpen(false);
           }}
-          className="absolute right-0 z-40 mt-1 flex min-w-48 flex-col gap-0.5 rounded-lg border border-border bg-surface-raised p-1 shadow-lg"
+          className="absolute left-0 z-40 mt-2 flex min-w-52 flex-col gap-0.5 rounded-xl border border-border bg-surface-raised p-1.5 shadow-xl"
         >
           {MORE_AREAS.map((area) => (
             <li key={area.path}>
-              <NavLink to={area.path} className={NAV_LINK_CLASS}>
+              <NavLink to={area.path} className={MORE_LINK_CLASS}>
                 {area.label}
                 {area.path === '/amigos' && <PendingBadge />}
                 {area.path === '/feed' && <FeedBadge />}
@@ -174,7 +216,6 @@ export function AppLayout() {
   useOfflineSavedToast();
 
   const profile = account.data?.profile;
-  const wide = useWideMenu();
 
   return (
     <div className="min-h-dvh">
@@ -186,18 +227,38 @@ export function AppLayout() {
       </a>
       <UpdateBanner />
       {signOut.dialog}
-      <header className="border-b border-border bg-surface/80">
-        <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <Link to="/" aria-label="Início">
+      {/* Fase 15: uma linha só no computador (marca, cinco áreas com ícone, "Mais", conta);
+          no celular as áreas descem para uma segunda linha que rola na horizontal. */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link to="/" aria-label="Início" className="shrink-0">
             <Logo />
           </Link>
+          <nav
+            aria-label="Áreas"
+            className="order-last -mx-1 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible"
+          >
+            <ul className="flex items-center gap-1">
+              {MAIN_AREAS.map((area) => (
+                <li key={area.path}>
+                  <NavLink to={area.path} end={area.path === '/'} className={NAV_LINK_CLASS}>
+                    <AreaIcon path={area.path} />
+                    {area.label}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <MoreMenu />
+              </li>
+            </ul>
+          </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
             <ConnectionIndicator />
             {progress.data && <LevelBadge progress={progress.data} />}
             {profile && (
               <Link
                 to="/perfil"
-                className="flex items-center gap-2 rounded-md px-1 text-sm text-muted hover:text-text"
+                className="flex items-center gap-2 rounded-lg px-1 text-sm text-muted hover:text-text"
               >
                 <Avatar
                   displayName={profile.displayName}
@@ -220,35 +281,6 @@ export function AppLayout() {
             </Button>
           </div>
         </div>
-        <nav aria-label="Áreas" className="mx-auto max-w-6xl 2xl:max-w-7xl px-2">
-          <ul className="flex flex-wrap gap-1 pb-2">
-            {MAIN_AREAS.map((area) => (
-              <li key={area.path}>
-                <NavLink to={area.path} end={area.path === '/'} className={NAV_LINK_CLASS}>
-                  {area.label}
-                </NavLink>
-              </li>
-            ))}
-            {wide ? (
-              MORE_AREAS.map((area, index) => (
-                <li
-                  key={area.path}
-                  className={cn(index === 0 && 'ml-2 border-l border-border pl-3')}
-                >
-                  <NavLink to={area.path} className={NAV_LINK_CLASS}>
-                    {area.label}
-                    {area.path === '/amigos' && <PendingBadge />}
-                    {area.path === '/feed' && <FeedBadge />}
-                  </NavLink>
-                </li>
-              ))
-            ) : (
-              <li className="ml-auto">
-                <MoreMenu />
-              </li>
-            )}
-          </ul>
-        </nav>
       </header>
       <main id="conteudo" className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-8">
         <Outlet />

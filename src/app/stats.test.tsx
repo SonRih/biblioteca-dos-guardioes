@@ -226,13 +226,17 @@ describe('mapa de atividade e resumo do ano (Fase 6C)', () => {
     expect(stats.yearRecap).not.toHaveBeenCalledWith(Number.NaN);
   });
 
-  it('Início: crônica com frases e o mapa compacto', async () => {
+  it('Início: números com contexto, a frase da crônica e o mapa compacto ao lado (Fase 15)', async () => {
     setup('/');
     const chronicle = await screen.findByRole('region', { name: 'Sua crônica' });
+    expect(await within(chronicle).findByText('em 25 sessões')).toBeInTheDocument();
+    expect(within(chronicle).getByText('42 h')).toBeInTheDocument();
+    // A frase completa segue para leitores de tela.
     expect(
-      await within(chronicle).findByText(/você jogou 42 h em 25 sessões e zerou 3 jogos/),
-    ).toBeVisible();
-    expect(within(chronicle).getByRole('link', { name: /Resumo de \d{4}/ })).toBeVisible();
-    expect(await within(chronicle).findByRole('figure', { name: /Atividade em/ })).toBeVisible();
+      within(chronicle).getByText(/você jogou 42 h em 25 sessões e zerou 3 jogos/),
+    ).toBeInTheDocument();
+    const activity = screen.getByRole('region', { name: /Atividade em \d{4}/ });
+    expect(within(activity).getByRole('link', { name: /Resumo de \d{4}/ })).toBeVisible();
+    expect(await within(activity).findByRole('figure', { name: /Atividade em/ })).toBeVisible();
   });
 });

@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
 import { createDependencies } from './composition';
+import '@fontsource-variable/onest';
+import '@fontsource-variable/sora';
 import './styles.css';
 
 const rootElement = document.getElementById('root');

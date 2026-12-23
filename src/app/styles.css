@@ -24,9 +24,10 @@
   --color-silver: #c9ccd3;
   --color-gold: #e9c46a;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Títulos com serifa: sensação de biblioteca/coleção pessoal. */
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Redesenho 2026 (Fase 15): Onest no texto e Sora nos títulos e números, servidas pelo próprio
+     site (CSP font-src 'self'). Visual gamer moderno, sem neon; as cores continuam as mesmas. */
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Sora Variable', 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -39,6 +40,11 @@
     color: var(--color-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Números alinhados em tabelas, cartões e contadores. */
+  body {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Foco sempre visível ao navegar por teclado. */
@@ -55,5 +61,13 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Títulos em Sora: peso e espaçamento próprios, para não ficarem finos (Fase 15). */
+@layer utilities {
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 }

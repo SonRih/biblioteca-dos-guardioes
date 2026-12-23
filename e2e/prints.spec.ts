@@ -204,8 +204,8 @@ test('prints da Fase 6 (Estatísticas)', async ({ page }, testInfo) => {
 test('prints da Fase 6 (crônica, atividade e resumo)', async ({ page }, testInfo) => {
   const project = testInfo.project.name;
   await signIn(page, { email: 'demo@guardioes.local', password: 'guardiao-demo-123' });
-  const chronicle = page.getByRole('region', { name: 'Sua crônica' });
-  await expect(chronicle.getByRole('figure')).toBeVisible();
+  const activity = page.getByRole('region', { name: /^Atividade em/ });
+  await expect(activity.getByRole('figure')).toBeVisible();
   await shot(page, project, '66-inicio-cronica');
 
   await page.goto('/estatisticas?visao=atividade&periodo=2025');
