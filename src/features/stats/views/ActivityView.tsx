@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import type { CompletionStats, Heatmap } from '../../../domain/stats/types';
@@ -44,12 +45,14 @@ export function ActivityMap({
   layer,
   compact = false,
   monthly,
+  action,
 }: {
   data: Heatmap;
   layer: 'events' | 'minutes';
   compact?: boolean;
   /** Série mensal das conclusões do ano (14.2C): jogos zerados e tempo para zerar por mês. */
   monthly?: CompletionStats['series'];
+  action?: ReactNode;
 }) {
   const byDate = new Map(data.days.map((day) => [day.date, day]));
   const months = Array.from({ length: 12 }, (_, month) => {
@@ -73,6 +76,7 @@ export function ActivityMap({
   ].filter(Boolean);
   return (
     <ChartFigure
+      action={action}
       title={`Atividade em ${String(data.year)}`}
       description={
         layer === 'minutes'

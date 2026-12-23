@@ -16,6 +16,8 @@ interface ChartFigureProps {
   /** O que ficou de fora ("+3 conclusões sem data"). */
   footnote?: ReactNode;
   children: ReactNode;
+  /** Links ao lado do título (ex.: "Ver estatísticas"). */
+  action?: ReactNode;
   /** Sem dados: mostra a mensagem no lugar do gráfico (e da tabela). */
   empty?: string | null;
 }
@@ -31,6 +33,7 @@ export function ChartFigure({
   table,
   footnote,
   children,
+  action,
   empty,
 }: ChartFigureProps) {
   const id = useId();
@@ -41,9 +44,12 @@ export function ChartFigure({
       className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.04)]"
     >
       <div className="flex flex-col gap-1">
-        <h3 id={`${id}-title`} className="font-display text-base sm:text-lg">
-          {title}
-        </h3>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 id={`${id}-title`} className="font-display text-base sm:text-lg">
+            {title}
+          </h3>
+          {action && <div className="flex gap-4 text-sm">{action}</div>}
+        </div>
         {description && (
           <p id={`${id}-desc`} className="text-sm text-muted">
             {description}
