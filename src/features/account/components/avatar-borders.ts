@@ -12,6 +12,8 @@ const BORDER_CLASSES: Record<AvatarBorder, string> = {
   'border-amber':
     'ring-[3px] ring-accent ring-offset-2 ring-offset-background shadow-[0_0_0_7px_rgb(240_166_58_/_0.25)]',
   'border-squad': 'ring-2 ring-silver ring-offset-[3px] ring-offset-bronze',
+  // Presente da Retrospectiva 2026 (ADR-087): anel âmbar e ouro que pulsa (parado com movimento reduzido).
+  'border-retro-2026': 'ring-[3px] ring-accent ring-offset-2 ring-offset-background retro-eclipse',
 };
 
 export function avatarBorderClass(border: string | null | undefined): string | null {

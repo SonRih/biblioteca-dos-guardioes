@@ -1,3 +1,4 @@
+import type { Retrospective } from '../../domain/stats/retrospective';
 import { vi } from 'vitest';
 
 import type { StatsPort } from '../../domain/ports/stats-port';
@@ -358,6 +359,101 @@ export function createFakeStats() {
         },
       }),
     ),
+    retrospective: vi.fn<StatsPort['retrospective']>((year): Promise<Retrospective> =>
+      Promise.resolve(retrospectiveFixture(year)),
+    ),
   } satisfies StatsPort;
   return { stats };
+}
+
+/** Retrospectiva de exemplo (ADR-087): presente aberto, elegível e ainda não resgatado. */
+export function retrospectiveFixture(
+  year: number,
+  overrides: Partial<Retrospective> = {},
+): Retrospective {
+  return {
+    recap: {
+      year,
+      overview: overviewFixture(),
+      previous: overviewFixture(),
+      completions: completionsFixture(),
+      playtime: playtimeFixture(),
+      top_games: rankingFixture('top_games_by_time').items,
+      top_genres: rankingFixture('top_genres_by_time').items,
+      activity: {
+        year,
+        active_days: 40,
+        total_minutes: 3000,
+        longest_streak: 5,
+        excluded: { imports: 0, partial: 0 },
+      },
+    },
+    longest_completion: {
+      user_game_id: 'ug-rdr2',
+      title: 'Red Dead Redemption 2',
+      cover_url: null,
+      seconds: 60 * 3600,
+      completed_on: `${String(year)}-08-10`,
+    },
+    longest_open_ended: {
+      user_game_id: 'ug-gta',
+      title: 'GTA Online',
+      cover_url: null,
+      value: 20 * 3600,
+    },
+    best_rated: [
+      { user_game_id: 'ug-mafia', title: 'Mafia', cover_url: null, rating: 10, masterpiece: true },
+      {
+        user_game_id: 'ug-alan',
+        title: 'Alan Wake',
+        cover_url: null,
+        rating: 9,
+        masterpiece: false,
+      },
+    ],
+    captures: {
+      total: 12,
+      items: [
+        {
+          id: 'cap-1',
+          caption: 'Pôr do sol',
+          title: 'Red Dead Redemption 2',
+          taken_on: `${String(year)}-08-01`,
+          url: null,
+        },
+      ],
+    },
+    gift: {
+      year,
+      opens_on: `${String(year)}-12-15`,
+      closes_on: `${String(year + 1)}-01-31`,
+      window_open: true,
+      eligible: true,
+      claimed: false,
+      items: [
+        {
+          id: 'g-title',
+          key: `TITLE_RETRO_${String(year)}`,
+          type: 'TITLE',
+          name: `Guardião de ${String(year)}`,
+          asset_ref: null,
+        },
+        {
+          id: 'g-border',
+          key: `BORDER_RETRO_${String(year)}`,
+          type: 'AVATAR_BORDER',
+          name: `Moldura Eclipse ${String(year)}`,
+          asset_ref: `border-retro-${String(year)}`,
+        },
+        {
+          id: 'g-banner',
+          key: `BANNER_RETRO_${String(year)}`,
+          type: 'PROFILE_BANNER',
+          name: `Banner Eclipse ${String(year)}`,
+          asset_ref: `banner-retro-${String(year)}`,
+        },
+      ],
+    },
+    ...overrides,
+  };
 }

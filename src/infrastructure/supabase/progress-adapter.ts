@@ -1,3 +1,4 @@
+import { yearGiftSchema } from '../../domain/stats/retrospective';
 import { z } from 'zod';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';
@@ -36,6 +37,7 @@ const rewardsSchema = z.array(
     unlock_level: z.number().nullable(),
     unlock_achievement: z.string().nullable(),
     unlock_tier: z.enum(ACHIEVEMENT_TIERS).nullable(),
+    edition_year: z.number().nullable().default(null),
     unlocked_at: z.string().nullable(),
     equipped: z.boolean(),
   }),
@@ -91,6 +93,7 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
         unlockLevel: row.unlock_level,
         unlockAchievement: row.unlock_achievement,
         unlockTier: row.unlock_tier,
+        editionYear: row.edition_year,
         unlockedAt: row.unlocked_at,
         equipped: row.equipped,
       }));
@@ -103,6 +106,11 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
           ...(rewardId !== null && { p_reward_id: rewardId }),
         }),
       );
+    },
+
+    async claimYearGift(year) {
+      const { data } = await run(() => client.rpc('claim_year_gift', { p_year: year }));
+      return yearGiftSchema.parse(data);
     },
 
     async setShowcase(unlockIds) {

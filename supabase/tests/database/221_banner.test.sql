@@ -11,9 +11,9 @@ insert into auth.users (id, email) values
 insert into public.games (id, title) values ('01920000-0000-7000-8000-000000000ac1', 'Borderlands 2');
 
 select is(
-  (select count(*)::integer from public.rewards where type = 'PROFILE_BANNER'),
+  (select count(*)::integer from public.rewards where type = 'PROFILE_BANNER' and edition_year is null),
   6,
-  'seis banners no catálogo'
+  'seis banners no catálogo (presentes de edição à parte, ADR-087)'
 );
 
 set local role authenticated;

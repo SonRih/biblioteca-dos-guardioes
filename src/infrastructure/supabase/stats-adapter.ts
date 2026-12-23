@@ -1,7 +1,8 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { StatsQuery } from '../../domain/stats/filters';
+import { retrospectiveSchema } from '../../domain/stats/retrospective';
 import {
   backlogSchema,
   completionGamesSchema,
@@ -137,5 +138,47 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
       );
       return parse(yearRecapSchema, data);
     },
+    async retrospective(year) {
+      const { data } = await run(() => client.rpc('year_retrospective', { p_year: year }));
+      // Capturas são privadas: troca o caminho do arquivo por uma URL assinada de 1 h.
+      const raw = rawCaptures.safeParse(data);
+      const rows = raw.success ? raw.data.captures.items : [];
+      const paths = rows.map((row) => row.thumb_path ?? row.storage_path);
+      const signed = new Map<string, string>();
+      if (paths.length > 0) {
+        const { data: urls } = await run(() =>
+          client.storage.from(CAPTURE_BUCKET).createSignedUrls(paths, CAPTURE_URL_TTL_SECONDS),
+        );
+        for (const item of urls ?? []) {
+          if (item.path && item.signedUrl) {
+            signed.set(item.path, item.signedUrl);
+          }
+        }
+      }
+      const retro = parse(retrospectiveSchema, data);
+      return {
+        ...retro,
+        captures: {
+          ...retro.captures,
+          items: retro.captures.items.map((item, index) => {
+            const row = rows[index];
+            return {
+              ...item,
+              url: row ? (signed.get(row.thumb_path ?? row.storage_path) ?? null) : null,
+            };
+          }),
+        },
+      };
+    },
   };
 }
+
+const CAPTURE_BUCKET = 'captures';
+const CAPTURE_URL_TTL_SECONDS = 3600;
+
+/** Só os caminhos das capturas da retrospectiva, antes de virarem URL. */
+const rawCaptures = z.object({
+  captures: z.object({
+    items: z.array(z.object({ storage_path: z.string(), thumb_path: z.string().nullable() })),
+  }),
+});

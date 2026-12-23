@@ -12,6 +12,7 @@ import { ContinuePlaying } from './ContinuePlaying';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
+import { RetrospectiveInvite } from '../retrospective/RetrospectivePage';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
@@ -268,6 +269,7 @@ export function HomePage() {
           </Link>
         </div>
       </header>
+      <RetrospectiveInvite />
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />

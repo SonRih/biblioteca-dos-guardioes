@@ -82,3 +82,37 @@
     letter-spacing: -0.015em;
   }
 }
+
+/* Moldura Eclipse 2026 (presente da Retrospectiva, ADR-087): brilho que alterna âmbar e ouro. */
+@keyframes retro-eclipse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px 3px rgb(240 166 58 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 20px 7px rgb(233 196 106 / 0.35);
+  }
+}
+
+.retro-eclipse {
+  animation: retro-eclipse 3.2s ease-in-out infinite;
+}
+
+/* Entrada de cada cartão da Retrospectiva (só com movimento permitido, via motion-safe). */
+@keyframes retro-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-eclipse {
+    animation: none;
+    box-shadow: 0 0 12px 4px rgb(240 166 58 / 0.45);
+  }
+}

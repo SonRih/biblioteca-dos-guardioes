@@ -22,8 +22,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-23',
-    title: 'Visual novo, telas largas e Novidades',
+    title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
+      {
+        kind: 'novo',
+        text: 'Retrospectiva do ano em cartões: o marco do ano, gênero mais jogado, o jogo que mais te prendeu, a maior jornada com final, o jogo sem fim, as maiores notas, capturas e seu ritmo.',
+      },
+      {
+        kind: 'novo',
+        text: 'Presente da Retrospectiva 2026 para quem zerou pelo menos um jogo no ano: título, moldura animada e banner exclusivos, para abrir de 15/12 a 31/01. Não se repete nos próximos anos.',
+      },
       { kind: 'novo', text: 'Página de Novidades, com as atualizações agrupadas por dia.' },
       {
         kind: 'melhoria',

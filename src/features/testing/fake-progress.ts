@@ -47,6 +47,7 @@ export function reward(overrides: Partial<Reward> = {}): Reward {
     unlockLevel: 2,
     unlockAchievement: null,
     unlockTier: null,
+    editionYear: null,
     unlockedAt: '2026-10-20T15:00:00Z',
     equipped: false,
     ...overrides,
@@ -81,6 +82,17 @@ export function createFakeProgress(
       return Promise.resolve();
     }),
     setShowcase: vi.fn<ProgressPort['setShowcase']>(() => Promise.resolve()),
+    claimYearGift: vi.fn<ProgressPort['claimYearGift']>((year) =>
+      Promise.resolve({
+        year,
+        opens_on: `${String(year)}-12-15`,
+        closes_on: `${String(year + 1)}-01-31`,
+        window_open: true,
+        eligible: true,
+        claimed: true,
+        items: [],
+      }),
+    ),
   } satisfies ProgressPort;
   return {
     progress,

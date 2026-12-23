@@ -14,6 +14,7 @@ export const AVATAR_BORDERS = [
   'border-gold',
   'border-amber',
   'border-squad',
+  'border-retro-2026',
 ] as const;
 export type AvatarBorder = (typeof AVATAR_BORDERS)[number];
 
@@ -29,6 +30,7 @@ export const PROFILE_BANNERS = [
   'banner-constellation',
   'banner-gold',
   'banner-aurora',
+  'banner-retro-2026',
 ] as const;
 export type ProfileBannerArt = (typeof PROFILE_BANNERS)[number];
 
@@ -46,6 +48,8 @@ export interface Reward {
   /** Nome da medalha que desbloqueia (quando a regra é por tier). */
   unlockAchievement: string | null;
   unlockTier: AchievementTier | null;
+  /** Presente da Retrospectiva daquele ano (ADR-087); só aparece para quem ganhou. */
+  editionYear: number | null;
   unlockedAt: string | null;
   equipped: boolean;
 }

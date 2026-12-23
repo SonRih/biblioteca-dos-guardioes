@@ -1,5 +1,6 @@
 import type { Achievement } from '../progress/achievements';
 import type { Reward, RewardType } from '../progress/rewards';
+import type { YearGift } from '../stats/retrospective';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
 /**
@@ -16,6 +17,11 @@ export interface ProgressPort {
   listRewards(): Promise<Reward[]>;
   /** `null` tira o equipado. O banco recusa o que não foi desbloqueado. */
   equipReward(type: RewardType, rewardId: string | null): Promise<void>;
+  /**
+   * Resgata o presente da Retrospectiva (ADR-087). O banco decide janela, elegibilidade e itens;
+   * repetir é seguro.
+   */
+  claimYearGift(year: number): Promise<YearGift>;
   /** Vitrine inteira, na ordem (até 6 desbloqueios de medalha do próprio usuário). */
   setShowcase(unlockIds: string[]): Promise<void>;
 }
