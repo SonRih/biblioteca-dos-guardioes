@@ -239,6 +239,13 @@ const routes: RouteObject[] = [
                 },
               ),
               {
+                path: '/retrospectiva/:ano?',
+                lazy: page(
+                  () => import('../features/retrospective/RetrospectivePage'),
+                  (module) => module.RetrospectivePage,
+                ),
+              },
+              {
                 path: '/biblioteca/adicionar',
                 lazy: page(
                   () => import('../features/library/AddGamePage'),

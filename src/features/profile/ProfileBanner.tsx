@@ -148,6 +148,70 @@ function Aurora() {
   );
 }
 
+/** Banner Eclipse 2026 (presente da Retrospectiva, ADR-087): sol âmbar atrás de um disco escuro. */
+function Eclipse2026() {
+  const stars = [
+    [30, 18],
+    [62, 70],
+    [110, 30],
+    [150, 82],
+    [205, 14],
+    [250, 64],
+    [330, 22],
+    [372, 76],
+    [92, 52],
+    [290, 40],
+  ] as const;
+  return (
+    <svg
+      className="absolute inset-0 size-full"
+      viewBox="0 0 400 100"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <defs>
+        <radialGradient id="eclipse-2026-corona" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.55" stopColor="#f5b85c" stopOpacity="0.9" />
+          <stop offset="0.75" stopColor="#f0a63a" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#f0a63a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="100" fill="#0a0a0d" />
+      {stars.map(([cx, cy]) => (
+        <circle
+          key={`${String(cx)}-${String(cy)}`}
+          cx={cx}
+          cy={cy}
+          r="0.8"
+          fill="#e9c46a"
+          opacity="0.7"
+        />
+      ))}
+      <text
+        x="40"
+        y="88"
+        fontSize="58"
+        fontWeight="800"
+        fill="#f0a63a"
+        opacity="0.08"
+        fontFamily="Sora Variable, sans-serif"
+      >
+        2026
+      </text>
+      <circle cx="300" cy="50" r="62" fill="url(#eclipse-2026-corona)" />
+      <circle cx="300" cy="50" r="34" fill="#0a0a0d" />
+      <circle
+        cx="300"
+        cy="50"
+        r="34"
+        fill="none"
+        stroke="#e9c46a"
+        strokeWidth="1.2"
+        opacity="0.8"
+      />
+    </svg>
+  );
+}
+
 const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-graphite': Graphite,
   'banner-ember': Ember,
@@ -155,6 +219,7 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-constellation': Constellation,
   'banner-gold': Gold,
   'banner-aurora': Aurora,
+  'banner-retro-2026': Eclipse2026,
 };
 
 /** Fundo do bloco do perfil: o banner equipado ou o fundo grafite padrão. */

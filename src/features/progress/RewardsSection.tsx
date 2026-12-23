@@ -29,6 +29,9 @@ const TYPE_LABELS: Record<RewardType, { field: string; none: string }> = {
 };
 
 function unlockRule(reward: Reward): string {
+  if (reward.editionYear !== null) {
+    return `Retrospectiva ${String(reward.editionYear)}`;
+  }
   if (reward.unlockLevel !== null) {
     return `nível ${String(reward.unlockLevel)}`;
   }

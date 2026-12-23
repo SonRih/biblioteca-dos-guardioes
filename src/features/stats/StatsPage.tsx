@@ -73,12 +73,20 @@ export function StatsPage() {
             Sua jornada {periodLabel(query.period)}: quanto, como e com quem você jogou.
           </p>
         </div>
-        <Link
-          to={`/estatisticas/ano/${today.slice(0, 4)}`}
-          className="inline-flex h-10 items-center rounded-lg border border-accent/40 px-4 text-sm text-accent hover:bg-accent/10"
-        >
-          Ver o resumo de {today.slice(0, 4)}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/retrospectiva"
+            className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+          >
+            Retrospectiva
+          </Link>
+          <Link
+            to={`/estatisticas/ano/${today.slice(0, 4)}`}
+            className="inline-flex h-10 items-center rounded-lg border border-accent/40 px-4 text-sm text-accent hover:bg-accent/10"
+          >
+            Ver o resumo de {today.slice(0, 4)}
+          </Link>
+        </div>
       </header>
       <OfflineDataNotice port="stats" />
       {view !== 'valor' && (

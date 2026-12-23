@@ -1,4 +1,5 @@
 import type { StatsQuery } from '../stats/filters';
+import type { Retrospective } from '../stats/retrospective';
 import type {
   BacklogStats,
   CompletionStats,
@@ -64,4 +65,6 @@ export interface StatsPort {
   heatmap(year: number, includeImports: boolean, userId?: string): Promise<Heatmap>;
   milestones(): Promise<Milestones>;
   yearRecap(year: number, userId?: string): Promise<YearRecap>;
+  /** Retrospectiva do ano (ADR-087): só do próprio usuário, com as capturas já assinadas. */
+  retrospective(year: number): Promise<Retrospective>;
 }

@@ -2444,6 +2444,7 @@ export type Database = {
         Row: {
           asset_ref: string | null;
           created_at: string;
+          edition_year: number | null;
           id: string;
           key: string;
           name: string;
@@ -2458,6 +2459,7 @@ export type Database = {
         Insert: {
           asset_ref?: string | null;
           created_at?: string;
+          edition_year?: number | null;
           id?: string;
           key: string;
           name: string;
@@ -2471,6 +2473,7 @@ export type Database = {
         Update: {
           asset_ref?: string | null;
           created_at?: string;
+          edition_year?: number | null;
           id?: string;
           key?: string;
           name?: string;
@@ -3538,6 +3541,7 @@ export type Database = {
         }[];
       };
       catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
+      claim_year_gift: { Args: { p_year: number }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       companion_completions: {
         Args: { p_companion_id: string };
@@ -4713,6 +4717,7 @@ export type Database = {
       };
       xp_progress: { Args: Record<PropertyKey, never>; Returns: Json };
       year_recap: { Args: { p_user_id?: string; p_year: number }; Returns: Json };
+      year_retrospective: { Args: { p_year: number }; Returns: Json };
     };
     Enums: {
       achievement_tier: 'BRONZE' | 'SILVER' | 'GOLD';
