@@ -235,7 +235,7 @@ describe('mapa de atividade e resumo do ano (Fase 6C)', () => {
     expect(
       within(chronicle).getByText(/você jogou 42 h em 25 sessões e zerou 3 jogos/),
     ).toBeInTheDocument();
-    const activity = screen.getByRole('region', { name: /Atividade em \d{4}/ });
+    const activity = await screen.findByRole('region', { name: /Atividade em \d{4}/ });
     expect(within(activity).getByRole('link', { name: /Resumo de \d{4}/ })).toBeVisible();
     expect(await within(activity).findByRole('figure', { name: /Atividade em/ })).toBeVisible();
   });

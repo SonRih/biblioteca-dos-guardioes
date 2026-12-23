@@ -33,6 +33,7 @@ export function ConnectionIndicator() {
       to="/configuracoes/sincronizacao"
       role="status"
       aria-live="polite"
+      title={text}
       className={cn(
         'flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-surface-raised',
         tone === 'ok' && 'text-muted/70',
@@ -53,7 +54,8 @@ export function ConnectionIndicator() {
       <span
         className={cn(
           'max-w-[11rem] truncate sm:max-w-none',
-          (tone === 'ok' || tone === 'busy') && 'sr-only sm:not-sr-only',
+          // Fase 15: com o menu numa linha só, o "tudo certo" vira um ponto até telas bem largas.
+          (tone === 'ok' || tone === 'busy') && 'sr-only 2xl:not-sr-only',
         )}
       >
         {text}

@@ -110,7 +110,7 @@ function FeedBadge() {
 
 const NAV_LINK_CLASS = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors',
+    'flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm transition-colors xl:px-3',
     isActive
       ? 'bg-accent font-semibold text-on-accent'
       : 'text-muted hover:bg-surface-raised hover:text-text',
@@ -230,7 +230,7 @@ export function AppLayout() {
       {/* Fase 15: uma linha só no computador (marca, cinco áreas com ícone, "Mais", conta);
           no celular as áreas descem para uma segunda linha que rola na horizontal. */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 lg:flex-nowrap">
           <Link to="/" aria-label="Início" className="shrink-0">
             <Logo />
           </Link>
@@ -238,7 +238,7 @@ export function AppLayout() {
             aria-label="Áreas"
             className="order-last -mx-1 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible"
           >
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0.5">
               {MAIN_AREAS.map((area) => (
                 <li key={area.path}>
                   <NavLink to={area.path} end={area.path === '/'} className={NAV_LINK_CLASS}>
@@ -252,7 +252,7 @@ export function AppLayout() {
               </li>
             </ul>
           </nav>
-          <div className="ml-auto flex items-center gap-1 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <ConnectionIndicator />
             {progress.data && <LevelBadge progress={progress.data} />}
             {profile && (
@@ -265,7 +265,7 @@ export function AppLayout() {
                   path={profile.avatarPath}
                   border={profile.border}
                 />
-                <span className="hidden sm:inline">{profile.displayName}</span>
+                <span className="hidden 2xl:inline">{profile.displayName}</span>
                 <AvatarCounter />
               </Link>
             )}
@@ -282,7 +282,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="conteudo" className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-8">
+      <main id="conteudo" className="mx-auto max-w-7xl px-4 py-8">
         <Outlet />
       </main>
       <SteamAutoSync />
