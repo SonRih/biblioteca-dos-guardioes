@@ -289,6 +289,8 @@ itens abaixo ficam anotados e saem juntos.
 - **Banner da amizade que evolui por nível** no destaque do Salão.
 - **Banners mais elaborados** (perfil e recompensas): os atuais estão genéricos. Precisa de arte de
   melhor qualidade — ver a sugestão de ferramenta de imagem abaixo.
+- **Prompts prontos:** `docs/design/prompts-arte.md` (avatares, banners da amizade por nível,
+  banners do perfil e plataformas).
 
 ### Referência
 
