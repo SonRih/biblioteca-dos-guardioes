@@ -21,8 +21,8 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: '2026-12-24',
-    title: 'Pacote A: acabamento de telas',
+    date: '2026-12-23',
+    title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
       { kind: 'melhoria', text: 'Luz do LED dos Zerados uniforme ao longo da prateleira.' },
       {
@@ -46,12 +46,6 @@ export const CHANGELOG: ChangelogEntry[] = [
         text: 'Feed em grade, com a arte do jogo, insígnia da medalha ou o número do nível em destaque.',
       },
       { kind: 'melhoria', text: 'Cada página tem o próprio título na aba do navegador.' },
-    ],
-  },
-  {
-    date: '2026-12-23',
-    title: 'Retrospectiva, visual novo, telas largas e Novidades',
-    changes: [
       {
         kind: 'melhoria',
         text: 'Margem lateral de 8% e menu do topo com todas as áreas quando há espaço; o "Mais" só aparece quando a janela estreita.',
