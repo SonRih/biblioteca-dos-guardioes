@@ -121,7 +121,7 @@ select set_eq(
     'user_settings|authenticated|UPDATE|timezone,locale,currency,profile_visibility,library_visibility,default_game_visibility,default_completion_visibility,default_moment_visibility,default_capture_visibility,stats_visibility,achievements_visibility,wishlist_visibility,onboarding_completed_at',
     -- jornada
     'user_games|authenticated|INSERT|id,user_id,game_id,status,hold_reason,status_note,tracking_mode,added_on,added_precision,featured_slot,favorite,progress_percent,rating,review,primary_platform_id,excluded_playtime_sources,forced_playtime_sources,visibility,client_created_at',
-    'user_games|authenticated|UPDATE|tracking_mode,added_on,added_precision,featured_slot,favorite,progress_percent,rating,review,primary_platform_id,excluded_playtime_sources,forced_playtime_sources,visibility',
+    'user_games|authenticated|UPDATE|tracking_mode,added_on,added_precision,featured_slot,favorite,progress_percent,rating,review,primary_platform_id,excluded_playtime_sources,forced_playtime_sources,visibility,masterpiece',
     'user_game_private_notes|authenticated|INSERT|id,user_id,user_game_id,body,client_created_at',
     'user_game_private_notes|authenticated|UPDATE|body',
     'user_game_platforms|authenticated|INSERT|id,user_id,user_game_id,platform_id,client_created_at',

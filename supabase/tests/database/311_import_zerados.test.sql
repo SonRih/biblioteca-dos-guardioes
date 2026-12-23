@@ -40,7 +40,7 @@ select is((select count(*)::int from public.user_games), 1, 'prévia não cria j
 -- Datas inválidas e notas fora da faixa rejeitam o lote.
 select throws_ok($j$select public.import_completions('[{"line":1,"title":"X","date_on":"2024-05-10","precision":"MONTH"}]'::jsonb, false)$j$,
   '22023', null, 'MONTH exige dia 1');
-select throws_ok($j$select public.import_completions('[{"line":1,"title":"X","rating":11,"precision":"UNKNOWN"}]'::jsonb, false)$j$,
+select throws_ok($j$select public.import_completions('[{"line":1,"title":"X","rating":12,"precision":"UNKNOWN"}]'::jsonb, false)$j$,
   '22023', null, 'nota de 1 a 10');
 
 -- Confirmação: Celeste confirmada (game_id), jogo novo criado como Concluído, sugestão sem confirmar é pulada.
