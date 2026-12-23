@@ -17,3 +17,21 @@
 
 - Duas dependências de fontes (só arquivos de fonte, sem código). Nenhuma mudança de banco.
 - Testes do menu, da crônica e da landing atualizados.
+
+## Emenda (23/12/2026) — Início em ordem de destaque e Estatísticas como painel
+
+Retorno do dono após a primeira versão:
+
+- **Início:** a missão atual (jogo em destaque) fica logo abaixo dos números; o mapa de atividade
+  divide a linha com as ações rápidas, na mesma altura. O cabeçalho usa a mesma largura do
+  conteúdo e cabe numa linha.
+- **Cores do jogo em destaque:** a arte da missão atual aparece borrada e esmaecida atrás do topo
+  do Início (só decoração, `aria-hidden`), e o cartão da missão ganha um brilho âmbar discreto.
+  Sem extrair cores por canvas: a imagem vem de outra origem e o CSS faz a mistura.
+- **Estatísticas:** abas em pílulas, números em cartões separados, figuras com degradê; gráficos
+  com degradê nas barras, linha suave que não inventa picos (pontos de controle presos entre os
+  vizinhos) e rosca nova (`DonutChart`) para partes de um todo. O Panorama virou painel: tempo no
+  período (linha), biblioteca por status (rosca), conclusões no período (colunas) e onde você
+  zerou (barras). A leitura acessível (título, resumo, tabela, legenda com valores) continua.
+- **Processo:** por pedido do dono, ajustes visuais sobem direto para produção quando o CI passa;
+  ele pede para refazer ou voltar se não gostar.

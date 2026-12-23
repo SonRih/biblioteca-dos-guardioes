@@ -22,33 +22,37 @@ function MainMission({ item }: { item: LibraryItem }) {
   return (
     <article
       aria-label={`Jogo principal: ${item.title}`}
-      className="relative overflow-hidden rounded-2xl border border-accent/25 bg-surface"
+      className="relative overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[0_0_48px_-12px_rgb(240_166_58/0.45)]"
     >
-      {item.bannerUrl && (
+      {(item.bannerUrl ?? item.coverUrl) && (
         <img
-          src={item.bannerUrl}
+          src={item.bannerUrl ?? item.coverUrl ?? undefined}
           alt=""
           referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover opacity-30"
+          className="absolute inset-0 size-full object-cover opacity-70"
         />
       )}
-      {/* Escurece da esquerda para a direita: o texto fica legível sobre qualquer arte. */}
+      {/* Escurece da esquerda para a direita: o texto fica legível e a arte aparece à direita. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40"
+        className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/10"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent"
       />
       <div className="relative flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:p-6">
         <CoverImage
           title={item.title}
           url={item.coverUrl}
           eager
-          className="w-32 shrink-0 shadow-xl sm:w-40"
+          className="w-32 shrink-0 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)] ring-1 ring-white/10 sm:w-44"
         />
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">
             Jogo principal
           </p>
-          <h3 className="font-display text-2xl sm:text-3xl">
+          <h3 className="font-display text-2xl drop-shadow sm:text-4xl">
             <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
               {item.title}
             </Link>
@@ -168,25 +172,60 @@ function QuickActions() {
     { to: '/zerados', label: 'Ver todos os zerados' },
   ];
   return (
-    <section aria-labelledby="titulo-acoes" className="flex flex-col gap-4">
-      {/* Título fora do cartão, como nas seções ao lado: as duas colunas começam na mesma linha. */}
-      <h2 id="titulo-acoes" className="font-display text-xl">
+    // Mesma altura do mapa de atividade ao lado (o grid estica os dois cartões).
+    <section
+      aria-labelledby="titulo-acoes"
+      className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
+    >
+      <h2 id="titulo-acoes" className="font-display text-base sm:text-lg">
         Ações rápidas
       </h2>
-      <ul className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface p-3">
+      <ul className="flex flex-1 flex-col justify-between gap-2">
         {links.map((link) => (
           <li key={link.label}>
             <Link
               to={link.to}
-              className="flex items-center justify-between rounded-xl bg-surface-raised px-3 py-2.5 text-sm hover:bg-border"
+              className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/60 px-3 py-3 text-sm hover:border-accent/50 hover:bg-accent/10"
             >
               {link.label}
-              {link.extra && <span className="font-semibold text-accent">{link.extra}</span>}
+              <span className="flex items-center gap-2">
+                {link.extra && <span className="font-semibold text-accent">{link.extra}</span>}
+                <span aria-hidden="true" className="text-muted group-hover:text-accent">
+                  →
+                </span>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Fundo que pega as cores do jogo em destaque (Fase 15, retorno do dono): a arte da missão atual,
+ * muito borrada e esmaecida, atrás do topo do Início. Só decoração; some para quem não tem missão.
+ */
+function AmbientBackdrop() {
+  const library = useMyLibrary();
+  const main = library.data ? mainMission(library.data) : null;
+  const art = main?.bannerUrl ?? main?.coverUrl;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-8 left-1/2 -z-10 h-[44rem] w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(to_bottom,black_35%,transparent)]"
+    >
+      {art && (
+        <img
+          src={art}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-full scale-125 object-cover opacity-45 blur-3xl saturate-150"
+        />
+      )}
+      {/* Brilho âmbar discreto no canto, a assinatura do site mesmo sem arte. */}
+      <div className="absolute -left-40 -top-40 size-[36rem] rounded-full bg-accent/10 blur-3xl" />
+    </div>
   );
 }
 
@@ -198,13 +237,15 @@ const weekday = new Intl.DateTimeFormat('pt-BR', {
 
 /**
  * Início (doc 03, doc 18 §2; redesenho da Fase 15): saudação, números com contexto, missão atual,
- * continuar jogando e últimos zerados; ao lado, as ações rápidas.
+ * atividade do ano ao lado das ações rápidas, continuar jogando e últimos zerados; o fundo pega
+ * as cores do jogo em destaque.
  */
 export function HomePage() {
   const account = useAccount();
   const name = account.data?.profile.displayName.split(' ')[0];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="relative isolate flex flex-col gap-8">
+      <AmbientBackdrop />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted first-letter:uppercase">{weekday.format(new Date())}</p>
@@ -229,37 +270,34 @@ export function HomePage() {
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />
-      <ActivityCard />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-10">
-          <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="titulo-missao" className="font-display text-xl">
-                Missão atual
-              </h2>
-              <Link to="/biblioteca" className="text-sm text-accent hover:underline">
-                Ver biblioteca
-              </Link>
-            </div>
-            <MissionBlock />
-          </section>
-          <ContinuePlaying />
-          <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="titulo-zerados" className="font-display text-xl">
-                Últimos zerados
-              </h2>
-              <Link to="/zerados" className="text-sm text-accent hover:underline">
-                Ver Zerados
-              </Link>
-            </div>
-            <RecentCompletions />
-          </section>
+      {/* Ordem do dono (23/12): o jogo em destaque no alto; atividade e atalhos dividem a linha. */}
+      <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="titulo-missao" className="font-display text-xl">
+            Missão atual
+          </h2>
+          <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+            Ver biblioteca
+          </Link>
         </div>
-        <aside aria-label="Atalhos">
-          <QuickActions />
-        </aside>
+        <MissionBlock />
+      </section>
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <ActivityCard />
+        <QuickActions />
       </div>
+      <ContinuePlaying />
+      <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="titulo-zerados" className="font-display text-xl">
+            Últimos zerados
+          </h2>
+          <Link to="/zerados" className="text-sm text-accent hover:underline">
+            Ver Zerados
+          </Link>
+        </div>
+        <RecentCompletions />
+      </section>
     </div>
   );
 }

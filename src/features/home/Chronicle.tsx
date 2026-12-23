@@ -114,8 +114,8 @@ export function HomeStats() {
 }
 
 /**
- * Mapa de atividade do ano (doc 18 §2), na largura toda do Início (Fase 15): numa coluna estreita
- * ele precisava rolar para o lado e repetia o título e os números.
+ * Mapa de atividade do ano (doc 18 §2), ao lado das ações rápidas no Início (Fase 15). Antes, numa
+ * coluna estreita, ele precisava rolar para o lado e repetia o título e os números.
  */
 export function ActivityCard() {
   const { today } = useUserClock();
@@ -129,7 +129,10 @@ export function ActivityCard() {
     return null;
   }
   return (
-    <section aria-label={`Atividade em ${String(year)}`} className="flex flex-col gap-2">
+    <section
+      aria-label={`Atividade em ${String(year)}`}
+      className="flex h-full min-w-0 flex-col gap-2 [&>figure]:flex-1"
+    >
       <ActivityMap data={heatmap.data} layer="events" compact />
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <Link to="/estatisticas" className="text-accent hover:underline">

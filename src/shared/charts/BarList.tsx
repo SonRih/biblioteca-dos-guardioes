@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { SERIES_COLORS } from './palette';
+import { SERIES_COLORS, SERIES_HIGHLIGHT } from './palette';
 
 export interface BarListItem {
   key: string;
@@ -63,7 +63,7 @@ export function BarList({ label, items, format }: BarListProps) {
               className="h-2 rounded-full"
               style={{
                 width: `${String(max > 0 ? Math.max(2, (item.value / max) * 100) : 0)}%`,
-                backgroundColor: SERIES_COLORS.primary,
+                backgroundImage: `linear-gradient(90deg, ${SERIES_COLORS.primary}, ${SERIES_HIGHLIGHT.primary})`,
               }}
             />
           </div>

@@ -65,23 +65,29 @@ export function StatsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Estatísticas</h1>
-        <p className="text-muted">
-          Sua jornada {periodLabel(query.period)}: quanto, como e com quem você jogou.{' '}
-          <Link
-            to={`/estatisticas/ano/${today.slice(0, 4)}`}
-            className="text-accent hover:text-accent-hover"
-          >
-            Ver o resumo de {today.slice(0, 4)}
-          </Link>
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Painel</p>
+          <h1 className="font-display text-3xl sm:text-4xl">Estatísticas</h1>
+          <p className="text-muted">
+            Sua jornada {periodLabel(query.period)}: quanto, como e com quem você jogou.
+          </p>
+        </div>
+        <Link
+          to={`/estatisticas/ano/${today.slice(0, 4)}`}
+          className="inline-flex h-10 items-center rounded-lg border border-accent/40 px-4 text-sm text-accent hover:bg-accent/10"
+        >
+          Ver o resumo de {today.slice(0, 4)}
+        </Link>
       </header>
       <OfflineDataNotice port="stats" />
       {view !== 'valor' && (
         <StatsFiltersBar filters={filters} today={today} onChange={setFilters} />
       )}
-      <nav aria-label="Visões" className="-mx-1 flex gap-1 overflow-x-auto border-b border-border">
+      <nav
+        aria-label="Visões"
+        className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1"
+      >
         {STATS_VIEWS.map((item) => (
           <Link
             key={item.id}
@@ -89,10 +95,10 @@ export function StatsPage() {
             replace
             aria-current={item.id === view ? 'page' : undefined}
             className={cn(
-              'shrink-0 border-b-2 px-3 py-2 text-sm',
+              'shrink-0 rounded-full px-3.5 py-1.5 text-sm transition-colors',
               item.id === view
-                ? 'border-accent text-text'
-                : 'border-transparent text-muted hover:text-text',
+                ? 'bg-accent font-semibold text-on-accent'
+                : 'text-muted hover:bg-surface-raised hover:text-text',
             )}
           >
             {item.label}

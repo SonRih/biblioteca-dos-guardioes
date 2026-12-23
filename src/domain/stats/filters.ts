@@ -109,3 +109,13 @@ export function bucketsFor(period: Period | null): ('day' | 'week' | 'month' | '
     (bucket) => (bucket !== 'day' || days <= 366) && (bucket !== 'week' || days <= 1100),
   );
 }
+
+/** Conclusões: mês até dois anos; ano para a vida toda e intervalos longos. */
+export function completionBucket(query: StatsQuery): 'month' | 'year' {
+  if (!query.period) {
+    return 'year';
+  }
+  return Date.parse(query.period.to) - Date.parse(query.period.from) > 731 * 86_400_000
+    ? 'year'
+    : 'month';
+}

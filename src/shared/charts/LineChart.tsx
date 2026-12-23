@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { GRID, SERIES_COLORS, SURFACE } from './palette';
+import { GRID, SERIES_COLORS, SERIES_HIGHLIGHT, SURFACE } from './palette';
 import { labelStride, niceTicks } from './scale';
 import { useChartNav, useWidth } from './use-chart-nav';
 
@@ -20,7 +20,37 @@ interface LineChartProps {
 const PAD = { top: 12, right: 12, bottom: 24, left: 40 };
 
 /**
- * Linha de uma série (ADR-044): 2 px, área a 10%, cruz e ponto com anel de
+ * Curva suave (Catmull-Rom em Bézier) que não passa do valor real: os pontos de controle ficam
+ * presos entre os vizinhos na vertical, então não aparece pico ou vale que não existe.
+ */
+function smoothPath(points: { px: number; py: number }[]): string {
+  const first = points[0];
+  if (!first) {
+    return '';
+  }
+  let d = `M${String(first.px)},${String(first.py)}`;
+  for (let index = 1; index < points.length; index += 1) {
+    const p0 = points[index - 2] ?? points[index - 1];
+    const p1 = points[index - 1];
+    const p2 = points[index];
+    const p3 = points[index + 1] ?? p2;
+    if (!p0 || !p1 || !p2 || !p3) {
+      continue;
+    }
+    const low = Math.min(p1.py, p2.py);
+    const high = Math.max(p1.py, p2.py);
+    const clamp = (value: number) => Math.min(high, Math.max(low, value));
+    const c1x = p1.px + (p2.px - p0.px) / 6;
+    const c1y = clamp(p1.py + (p2.py - p0.py) / 6);
+    const c2x = p2.px - (p3.px - p1.px) / 6;
+    const c2y = clamp(p2.py - (p3.py - p1.py) / 6);
+    d += `C${String(c1x)},${String(c1y)} ${String(c2x)},${String(c2y)} ${String(p2.px)},${String(p2.py)}`;
+  }
+  return d;
+}
+
+/**
+ * Linha de uma série (ADR-044): curva suave de 2,5 px, área em degradê, cruz e ponto com anel de
  * 2 px no valor ativo (mouse ou setas), anúncio em região viva.
  */
 export function LineChart({ label, data, format, height = 180 }: LineChartProps) {
@@ -35,11 +65,8 @@ export function LineChart({ label, data, format, height = 180 }: LineChartProps)
   const step = data.length > 1 ? plotWidth / (data.length - 1) : 0;
   const x = (index: number) => PAD.left + (data.length > 1 ? index * step : plotWidth / 2);
   const y = (value: number) => PAD.top + plotHeight - (value / top) * plotHeight;
-  const line = data
-    .map(
-      (point, index) => `${index === 0 ? 'M' : 'L'}${String(x(index))},${String(y(point.value))}`,
-    )
-    .join('');
+  const points = data.map((point, index) => ({ px: x(index), py: y(point.value) }));
+  const line = smoothPath(points);
   const area = data.length
     ? `${line}L${String(x(data.length - 1))},${String(y(0))}L${String(x(0))},${String(y(0))}Z`
     : '';
@@ -84,12 +111,47 @@ export function LineChart({ label, data, format, height = 180 }: LineChartProps)
             </text>
           </g>
         ))}
-        <path d={area} fill={SERIES_COLORS.primary} opacity="0.1" />
+        <defs>
+          <linearGradient
+            id={`${id}-area`}
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1={PAD.top}
+            x2="0"
+            y2={y(0)}
+          >
+            <stop offset="0" stopColor={SERIES_COLORS.primary} stopOpacity="0.35" />
+            <stop offset="1" stopColor={SERIES_COLORS.primary} stopOpacity="0" />
+          </linearGradient>
+          {/* Em coordenadas do gráfico: uma linha reta (altura 0) com degradê relativo sumiria. */}
+          <linearGradient
+            id={`${id}-stroke`}
+            gradientUnits="userSpaceOnUse"
+            x1={PAD.left}
+            y1="0"
+            x2={PAD.left + plotWidth}
+            y2="0"
+          >
+            <stop offset="0" stopColor={SERIES_COLORS.primary} />
+            <stop offset="1" stopColor={SERIES_HIGHLIGHT.primary} />
+          </linearGradient>
+        </defs>
+        <path d={area} fill={`url(#${id}-area)`} />
+        {/* Brilho discreto sob a linha. */}
         <path
           d={line}
           fill="none"
           stroke={SERIES_COLORS.primary}
-          strokeWidth="2"
+          strokeOpacity="0.25"
+          strokeWidth="6"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <path
+          d={line}
+          fill="none"
+          stroke={`url(#${id}-stroke)`}
+          strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
