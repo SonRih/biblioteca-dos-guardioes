@@ -10,13 +10,13 @@ import {
 import { cn } from '../../shared/cn';
 
 /**
- * Luz da fita de LED: um cone que nasce na fita e cai sobre a fileira de baixo. Vários pontos no
- * degradê (curva de queda suave, como luz de verdade) em vez de uma faixa linear que parecia borrão.
+ * Luz da fita de LED (23/12, retorno do dono): uniforme ao longo de toda a prateleira, como uma fita
+ * de verdade — a intensidade só cai para baixo, numa curva suave (vários pontos), e some nas pontas.
  */
 const SPILL: CSSProperties = {
   background:
-    'radial-gradient(ellipse 70% 100% at 50% 0%, rgb(255 176 80 / 0.20) 0%, rgb(255 168 70 / 0.13) 12%, rgb(250 160 60 / 0.075) 28%, rgb(240 150 50 / 0.04) 45%, rgb(240 150 50 / 0.018) 62%, rgb(240 150 50 / 0.006) 80%, transparent 100%)',
-  maskImage: 'linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%)',
+    'linear-gradient(180deg, rgb(255 176 80 / 0.17) 0%, rgb(255 168 70 / 0.11) 10%, rgb(250 160 60 / 0.065) 24%, rgb(240 150 50 / 0.035) 42%, rgb(240 150 50 / 0.015) 62%, rgb(240 150 50 / 0.005) 82%, transparent 100%)',
+  maskImage: 'linear-gradient(90deg, transparent 0%, black 3%, black 97%, transparent 100%)',
 };
 
 /**

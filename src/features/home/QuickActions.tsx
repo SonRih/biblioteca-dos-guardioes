@@ -50,7 +50,7 @@ function NextGamePanel() {
   const backlog = (library.data ?? [])
     .filter((item) => item.status === 'BACKLOG')
     .sort((a, b) => a.statusChangedAt.localeCompare(b.statusChangedAt));
-  const shown = (term.trim().length >= 2 ? findOwnedByTitle(backlog, term) : backlog).slice(0, 8);
+  const shown = (term.trim().length >= 2 ? findOwnedByTitle(backlog, term) : backlog).slice(0, 12);
 
   const draw = () => {
     if (backlog.length === 0) return;
@@ -102,7 +102,7 @@ function NextGamePanel() {
 
       {picked && (
         <div className="flex items-center gap-4 rounded-xl border border-border bg-surface-raised p-3">
-          <CoverImage title={picked.title} url={picked.coverUrl} className="w-16 shrink-0" />
+          <CoverImage title={picked.title} url={picked.coverUrl} className="w-28 shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Link
               to={`/biblioteca/jogo/${picked.userGameId}`}
@@ -139,7 +139,10 @@ function NextGamePanel() {
           placeholder="Digite parte do nome"
         />
       </label>
-      <ul aria-label="Jogos na fila" className="flex flex-col gap-1.5">
+      <ul
+        aria-label="Jogos na fila"
+        className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2"
+      >
         {shown.map((item) => (
           <li key={item.userGameId}>
             <button
@@ -149,7 +152,7 @@ function NextGamePanel() {
               }}
               className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-surface-raised"
             >
-              <CoverImage title={item.title} url={item.coverUrl} className="w-8 shrink-0" />
+              <CoverImage title={item.title} url={item.coverUrl} className="w-12 shrink-0" />
               <span className="min-w-0 flex-1 truncate text-sm">{item.title}</span>
               <span className="shrink-0 text-xs text-muted">
                 {plural(daysWaiting(item, today), 'dia', 'dias')}
@@ -250,14 +253,14 @@ export function QuickActions() {
         </li>
       </ul>
 
-      <Dialog open={panel === 'add'} onClose={close} title="Adicionar jogo" className="max-w-2xl">
+      <Dialog open={panel === 'add'} onClose={close} title="Adicionar jogo" className="max-w-5xl">
         <AddGameFlow onDone={close} />
       </Dialog>
       <Dialog
         open={panel === 'import'}
         onClose={close}
         title="Importar jogos"
-        className="max-w-3xl"
+        className="max-w-6xl"
       >
         <div className="flex flex-col gap-4">
           <ImportWizard />
@@ -275,7 +278,7 @@ export function QuickActions() {
         onClose={close}
         title="Escolher o próximo da fila"
         description="Procure na fila ou deixe a sorte decidir."
-        className="max-w-xl"
+        className="max-w-4xl"
       >
         <NextGamePanel />
       </Dialog>

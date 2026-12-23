@@ -87,7 +87,9 @@ export function Dialog({ open, onClose, title, description, children, className 
         aria-describedby={description ? `${id}-desc` : undefined}
         tabIndex={-1}
         className={cn(
-          'relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-2xl shadow-black/60',
+          'relative max-h-[90dvh] w-full overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-2xl shadow-black/60',
+          // Largura padrão só quando quem abre não escolheu outra (duas max-w juntas: vence a do CSS).
+          !className?.includes('max-w-') && 'max-w-md',
           className,
         )}
       >

@@ -69,7 +69,11 @@ export function FeedPage() {
           }
         />
       ) : (
-        <ul aria-label="Atividades" className="flex flex-col gap-3">
+        // Em grade (23/12): a tela larga mostra várias atividades lado a lado.
+        <ul
+          aria-label="Atividades"
+          className="grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] items-start gap-4"
+        >
           {items.map((item) => (
             <li key={item.activityId}>
               <FeedCard item={item} />

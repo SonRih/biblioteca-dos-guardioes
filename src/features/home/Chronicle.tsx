@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { mainMission } from '../../domain/library/library';
 import { partialEnd } from '../../domain/stats/period';
 import type { StatsQuery } from '../../domain/stats/filters';
+import { cn } from '../../shared/cn';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useUserClock } from '../journey/use-journey';
 import { useMyLibrary } from '../library/use-library';
@@ -31,22 +32,44 @@ function StatCard({
   value,
   children,
   visual,
+  to,
+  backdrop,
 }: {
   label: string;
   value: string;
   children: ReactNode;
   /** Mini gráfico ou imagem à direita: ocupa o espaço que sobrava (pedido do dono, 23/12). */
   visual?: ReactNode;
+  /** Para onde o número leva (23/12): o cartão inteiro é clicável. */
+  to?: string;
+  /** Arte de fundo, à direita e esmaecida. */
+  backdrop?: string | null;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-4 transition-colors hover:border-accent/50">
+      {backdrop && (
+        <img
+          src={backdrop}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-25 [mask-image:linear-gradient(90deg,transparent,black_60%)]"
+        />
+      )}
+      {to && (
+        <Link
+          to={to}
+          aria-label={`${label}: ver detalhes`}
+          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-accent"
+        />
+      )}
+      <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
         <dt className="truncate text-xs text-muted">{label}</dt>
         <dd className="font-display text-2xl tabular-nums">{value}</dd>
         <dd className="truncate text-xs text-muted">{children}</dd>
       </div>
       {visual && (
-        <dd aria-hidden="true" className="flex shrink-0 items-end">
+        <dd aria-hidden="true" className="relative flex shrink-0 items-end">
           {visual}
         </dd>
       )}
@@ -146,6 +169,10 @@ export function HomeStats() {
   const added = month.data.library.added_in_period;
   const playing = month.data.library.by_status.PLAYING ?? 0;
   const mission = library.data ? mainMission(library.data) : null;
+  // A missão primeiro, depois os outros em andamento (capas empilhadas no cartão).
+  const playingItems = (library.data ?? [])
+    .filter((item) => item.status === 'PLAYING')
+    .sort((a, b) => (a === mission ? -1 : b === mission ? 1 : 0));
 
   return (
     <section aria-label="Sua crônica" className="flex flex-col gap-3">
@@ -153,6 +180,7 @@ export function HomeStats() {
         <StatCard
           label={`Zerados em ${String(year)}`}
           value={formatCount(yearly.data.completions.unique_games)}
+          to={`/zerados?ano=${String(year)}`}
           visual={
             byMonth.data && (
               <MiniBars
@@ -174,6 +202,7 @@ export function HomeStats() {
         <StatCard
           label={`Jogado em ${monthLabel}`}
           value={monthTime > 0 ? formatTime(monthTime) : '—'}
+          to={`/estatisticas?visao=tempo&periodo=${today.slice(0, 7)}`}
           visual={
             byDay.data && (
               <MiniBars
@@ -188,6 +217,7 @@ export function HomeStats() {
         <StatCard
           label="Na biblioteca"
           value={formatCount(month.data.library.total)}
+          to="/biblioteca"
           visual={<StatusRing byStatus={month.data.library.by_status} />}
         >
           {added > 0 ? (
@@ -201,8 +231,21 @@ export function HomeStats() {
         <StatCard
           label="Jogando agora"
           value={formatCount(playing)}
+          to="/biblioteca?status=PLAYING"
+          backdrop={mission?.bannerUrl ?? mission?.coverUrl ?? null}
           visual={
-            mission && <CoverImage title={mission.title} url={mission.coverUrl} className="w-9" />
+            playingItems.length > 0 && (
+              <span className="flex">
+                {playingItems.slice(0, 3).map((item, index) => (
+                  <CoverImage
+                    key={item.userGameId}
+                    title={item.title}
+                    url={item.coverUrl}
+                    className={cn('w-10 shadow-lg ring-1 ring-black/60', index > 0 && '-ml-4')}
+                  />
+                ))}
+              </span>
+            )
           }
         >
           {mission ? `missão: ${mission.title}` : 'sem jogo principal'}

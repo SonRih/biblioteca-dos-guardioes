@@ -21,6 +21,34 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-24',
+    title: 'Pacote A: acabamento de telas',
+    changes: [
+      { kind: 'melhoria', text: 'Luz do LED dos Zerados uniforme ao longo da prateleira.' },
+      {
+        kind: 'melhoria',
+        text: 'Salão dos Heróis: o destaque é automático, para quem tem mais jogos zerados juntos (dá para fixar outro); busca e ordem ficam no endereço.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Banner da Missão atual enquadrado em qualquer largura, sem cortar o nome do jogo.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Números do Início clicáveis; "Jogando agora" com as capas dos jogos em andamento e a arte da missão ao fundo.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Janelas de adicionar, importar e escolher o próximo da fila bem mais largas, com capas maiores.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Feed em grade, com a arte do jogo, insígnia da medalha ou o número do nível em destaque.',
+      },
+      { kind: 'melhoria', text: 'Cada página tem o próprio título na aba do navegador.' },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
