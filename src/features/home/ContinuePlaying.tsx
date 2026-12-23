@@ -28,16 +28,32 @@ export function ContinuePlaying() {
 
   return (
     <section aria-labelledby="titulo-continuar" className="flex flex-col gap-4">
-      <h2 id="titulo-continuar" className="font-display text-2xl">
+      <h2 id="titulo-continuar" className="font-display text-xl">
         Continuar jogando
       </h2>
       {playing.length > 0 ? (
-        <ul className="flex gap-4 overflow-x-auto pb-2">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           {playing.map((item) => (
-            <li key={item.userGameId} className="flex w-36 shrink-0 flex-col gap-2 sm:w-40">
+            <li key={item.userGameId} className="flex min-w-0 flex-col gap-2">
               <Link to={`/biblioteca/jogo/${item.userGameId}`} tabIndex={-1} aria-hidden="true">
                 <CoverImage title={item.title} url={item.coverUrl} />
               </Link>
+              {/* Progresso só quando o dono declarou (0–100); nunca inferido (doc 06). */}
+              {item.progressPercent !== null && (
+                <div
+                  role="progressbar"
+                  aria-label={`Progresso de ${item.title}`}
+                  aria-valuenow={item.progressPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-1 overflow-hidden rounded-full bg-border"
+                >
+                  <div
+                    className="h-full rounded-full bg-accent"
+                    style={{ width: `${String(item.progressPercent)}%` }}
+                  />
+                </div>
+              )}
               <p className="truncate font-medium" title={item.title}>
                 <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
                   {item.title}

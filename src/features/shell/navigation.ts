@@ -4,7 +4,7 @@ export interface AppArea {
   label: string;
   /** Frase do placeholder, na linguagem pessoal do doc 03. */
   description: string;
-  /** Menu principal (cinco itens, doc 17 §0) ou menu "Mais": nada é removido, só reagrupado. */
+  /** Menu principal (cinco itens, doc 17 §0; redesenho da Fase 15) ou menu "Mais": nada é removido, só reagrupado. */
   group: 'main' | 'more';
 }
 
@@ -34,10 +34,16 @@ export const APP_AREAS: AppArea[] = [
     group: 'main',
   },
   {
+    path: '/companheiros',
+    label: 'Salão dos Heróis',
+    description: 'Quem joga com você, mesmo sem conta no app, e o que vocês zeraram juntos.',
+    group: 'main',
+  },
+  {
     path: '/wishlist',
     label: 'Wishlist',
     description: 'Os jogos que você quer, com preços que você acompanha.',
-    group: 'main',
+    group: 'more',
   },
   {
     path: '/colecoes',
@@ -47,12 +53,6 @@ export const APP_AREAS: AppArea[] = [
     group: 'more',
   },
   { path: '/amigos', label: 'Amigos', description: 'Quem joga com você.', group: 'more' },
-  {
-    path: '/companheiros',
-    label: 'Salão dos Heróis',
-    description: 'Quem joga com você, mesmo sem conta no app, e o que vocês zeraram juntos.',
-    group: 'more',
-  },
   {
     path: '/feed',
     label: 'Feed',
