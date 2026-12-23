@@ -27,12 +27,22 @@ function MainMission({ item }: { item: LibraryItem }) {
       className="relative overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[0_0_48px_-12px_rgb(240_166_58/0.45)]"
     >
       {(item.bannerUrl ?? item.coverUrl) && (
-        <img
-          src={item.bannerUrl ?? item.coverUrl ?? undefined}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover opacity-70"
-        />
+        <>
+          {/* Fundo: a mesma arte, borrada, preenche qualquer largura. */}
+          <img
+            src={item.bannerUrl ?? item.coverUrl ?? undefined}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-2xl"
+          />
+          {/* A arte inteira, sem cortar o logotipo, encostada à direita (23/12). */}
+          <img
+            src={item.bannerUrl ?? item.coverUrl ?? undefined}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute inset-y-0 right-0 h-full w-auto max-w-[75%] object-contain object-right opacity-80 [mask-image:linear-gradient(90deg,transparent,black_30%)]"
+          />
+        </>
       )}
       {/* Escurece da esquerda para a direita: o texto fica legível e a arte aparece à direita. */}
       <div

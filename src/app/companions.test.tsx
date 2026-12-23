@@ -74,6 +74,15 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(within(list).getByText('Ainda sem jogos zerados juntos')).toBeInTheDocument();
   });
 
+  it('a aba do navegador mostra o nome da página e a busca fica na URL', async () => {
+    const { user, router } = setupSalao('/companheiros?ordem=nome');
+    await screen.findByRole('region', { name: 'Herói em destaque' });
+    expect(document.title).toBe('Salão dos Heróis — Biblioteca dos Guardiões');
+    expect(screen.getByLabelText('Ordenar por')).toHaveValue('nome');
+    await user.selectOptions(screen.getByLabelText('Ordenar por'), 'nivel');
+    expect(router.state.location.search).toBe('');
+  });
+
   it('destaque automático, destacar outro e tirar o destaque', async () => {
     const { user, fake } = setupSalao('/companheiros', [
       { ...GIH, gamesLast12m: 2 },
@@ -82,7 +91,7 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     ]);
     let featured = await screen.findByRole('region', { name: 'Herói em destaque' });
     expect(within(featured).getByRole('heading', { name: 'Gih' })).toBeVisible();
-    expect(within(featured).getByText('Em destaque')).toBeInTheDocument();
+    expect(within(featured).getByText('Mais jogos juntos')).toBeInTheDocument();
     expect(within(featured).getByRole('link', { name: 'Ver história' })).toHaveAttribute(
       'href',
       '/companheiros/c-gih',

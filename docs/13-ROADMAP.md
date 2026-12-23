@@ -264,6 +264,13 @@ itens abaixo ficam anotados e saem juntos.
 - **Feed:** cards com mais informação e menos espaço vazio (capa grande, contexto do jogo, nota
   e tempo quando houver, agrupar conquistas do mesmo dia), em grade/colunas na tela larga.
 
+- **Título da aba por página (23/12, da análise externa):** hoje quase todas as páginas mostram o
+  mesmo título no navegador ("Biblioteca dos Guardiões — sua jornada nos jogos"). Cada rota passa a
+  ter o seu ("Salão dos Heróis — Biblioteca dos Guardiões"), o que ajuda abas, histórico e leitor de
+  tela.
+- **Busca e ordem no Salão na URL:** a busca de herói já existe; refletir busca e ordenação na URL
+  para reabrir igual.
+
 ### Pacote B — dados e integrações
 
 - **Wishlist com preço automático:** preço atual da Steam (já existe para jogos ligados à Steam
@@ -279,6 +286,11 @@ itens abaixo ficam anotados e saem juntos.
   Coleções manuais. Exige ADR e tabelas globais.
 - **Plataformas com imagem:** cartões de console com ilustração própria (PC, PS1–PS5, Switch, 3DS,
   GBA, Arcade…), com jogos e horas por plataforma.
+
+- **Prévia de link do perfil público (`/u/:username`):** no WhatsApp/Discord aparece só o título
+  genérico, porque o site é montado no navegador. Gerar título, descrição e imagem do perfil
+  público por uma função de borda (só o que o dono deixou público). As páginas logadas continuam
+  fora de buscadores (`robots`), já que são privadas.
 
 ### Pacote C — arte e personalização
 

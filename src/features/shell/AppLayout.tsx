@@ -336,8 +336,39 @@ function AreasNav() {
  */
 const APP_CONTAINER = 'mx-auto w-full px-4 sm:px-6 lg:w-[84%] lg:px-0';
 
+const SITE = 'Biblioteca dos Guardiões';
+
+/** Páginas fora do menu, com nome próprio na aba. */
+const EXTRA_TITLES: [string, string][] = [
+  ['/biblioteca/adicionar', 'Adicionar jogo'],
+  ['/wishlist/adicionar', 'Adicionar à wishlist'],
+  ['/retrospectiva', 'Retrospectiva'],
+  ['/medalhas', 'Medalhas'],
+  ['/progresso', 'Histórico de XP'],
+  ['/revisar', 'Revisar o que entrou'],
+  ['/ajuda/importar', 'Como importar'],
+  ['/estatisticas/ano', 'Resumo do ano'],
+];
+
+/**
+ * Título da aba por página (23/12): "Salão dos Heróis — Biblioteca dos Guardiões". Roda antes dos
+ * efeitos das páginas, então uma página com título próprio (jogo, perfil público) ainda o troca.
+ */
+function usePageTitle() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    const extra = EXTRA_TITLES.find(([prefix]) => pathname.startsWith(prefix));
+    const area = [...APP_AREAS]
+      .filter((item) => (item.path === '/' ? pathname === '/' : pathname.startsWith(item.path)))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    const name = extra?.[1] ?? area?.label;
+    document.title = name ? `${name} — ${SITE}` : SITE;
+  }, [pathname]);
+}
+
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
+  usePageTitle();
   const account = useAccount();
   const progress = useXpProgress();
   const signOut = useGuardedSignOut();

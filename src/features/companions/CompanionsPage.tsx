@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import {
   companionKey,
@@ -42,14 +42,20 @@ function sortHeroes(items: Companion[], order: Order): Companion[] {
   });
 }
 
-/** O fixado; sem fixado, quem mais zerou jogos com o dono nos últimos 12 meses. */
+/**
+ * O destaque é automático (pedido do dono, 23/12): quem tem mais jogos zerados juntos, no total;
+ * empate decide por conclusões e pelos últimos 12 meses. Fixar outro continua possível.
+ */
 function featuredHero(items: Companion[]): Companion | null {
   const pinned = items.find((item) => item.pinned);
   if (pinned) return pinned;
-  const candidates = items.filter((item) => item.gamesLast12m > 0);
+  const candidates = items.filter((item) => item.gamesCount > 0);
   return (
     [...candidates].sort(
-      (a, b) => b.gamesLast12m - a.gamesLast12m || b.gamesCount - a.gamesCount,
+      (a, b) =>
+        b.gamesCount - a.gamesCount ||
+        b.completionsCount - a.completionsCount ||
+        b.gamesLast12m - a.gamesLast12m,
     )[0] ?? null
   );
 }
@@ -62,7 +68,7 @@ function Featured({ hero }: { hero: Companion }) {
       className="relative overflow-hidden rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/20 via-surface to-surface p-5 sm:p-6"
     >
       <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
-        <span aria-hidden="true">★</span> {hero.pinned ? 'Destaque escolhido' : 'Em destaque'}
+        <span aria-hidden="true">★</span> {hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
       </span>
       <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
         <CompanionAvatar companion={hero} size="lg" />
@@ -190,8 +196,23 @@ function Recent({ overview }: { overview: CompanionOverview }) {
 
 function Gallery({ heroes }: { heroes: Companion[] }) {
   const { pin } = useCompanionActions();
-  const [search, setSearch] = useState('');
-  const [order, setOrder] = useState<Order>('nivel');
+  // Busca e ordem na URL (23/12): o link reabre o Salão igual.
+  const [params, setParams] = useSearchParams();
+  const search = params.get('busca') ?? '';
+  const orderParam = params.get('ordem');
+  const order: Order = orderParam && orderParam in ORDER_LABELS ? (orderParam as Order) : 'nivel';
+  const setParam = (key: string, value: string, fallback: string) => {
+    const next = new URLSearchParams(params);
+    if (value && value !== fallback) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
+  const setSearch = (value: string) => {
+    setParam('busca', value, '');
+  };
+  const setOrder = (value: Order) => {
+    setParam('ordem', value, 'nivel');
+  };
   const key = companionKey(search);
   const shown = sortHeroes(
     heroes.filter(
