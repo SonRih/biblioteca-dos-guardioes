@@ -38,10 +38,10 @@ export function ChartFigure({
     <figure
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-desc` : undefined}
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.04)]"
     >
       <div className="flex flex-col gap-1">
-        <h3 id={`${id}-title`} className="font-display text-lg">
+        <h3 id={`${id}-title`} className="font-display text-base sm:text-lg">
           {title}
         </h3>
         {description && (
@@ -55,7 +55,7 @@ export function ChartFigure({
       ) : (
         <>
           {children}
-          {summary && <p className="text-sm">{summary}</p>}
+          {summary && <p className="text-sm text-muted [&_strong]:text-text">{summary}</p>}
           {footnote && <p className="text-xs text-muted">{footnote}</p>}
           <details className="text-sm">
             <summary className="cursor-pointer text-muted hover:text-text">Ver como tabela</summary>

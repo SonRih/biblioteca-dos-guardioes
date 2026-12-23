@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { COMPLETION_KINDS, PLAY_MODES } from '../../../domain/journey/types';
-import type { StatsQuery } from '../../../domain/stats/filters';
+import { completionBucket, type StatsQuery } from '../../../domain/stats/filters';
 import type { CompletionGameGroup, CompletionStats } from '../../../domain/stats/types';
 import { BarList } from '../../../shared/charts/BarList';
 import { ChartFigure } from '../../../shared/charts/ChartFigure';
@@ -18,16 +18,6 @@ import {
   useOverview,
   useRanking,
 } from '../use-stats';
-
-/** Mês até dois anos; ano para a vida toda e intervalos longos. */
-function completionBucket(query: StatsQuery): CompletionStats['bucket'] {
-  if (!query.period) {
-    return 'year';
-  }
-  return Date.parse(query.period.to) - Date.parse(query.period.from) > 731 * 86_400_000
-    ? 'year'
-    : 'month';
-}
 
 /** "+3 conclusões sem data", na linguagem do que ficou fora (regra 2). */
 function completionFootnote(outside: CompletionStats['outside']): string | null {

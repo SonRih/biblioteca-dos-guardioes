@@ -52,17 +52,22 @@ export interface StatItem {
  */
 export function StatList({ items, label }: { items: StatItem[]; label: string }) {
   return (
-    <dl
-      aria-label={label}
-      className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3 lg:grid-cols-4"
-    >
+    <dl aria-label={label} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse gap-0.5">
-          <dt className="text-sm text-muted">
+        <div
+          key={item.label}
+          className="relative flex flex-col-reverse gap-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised to-surface p-4"
+        >
+          {/* Brilho âmbar no canto: o cartão de número do painel (Fase 15). */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-accent/10 blur-2xl"
+          />
+          <dt className="relative text-sm text-muted">
             {item.label}
             {item.hint && <span className="block text-xs">{item.hint}</span>}
           </dt>
-          <dd className="font-display text-2xl tabular-nums text-text">
+          <dd className="relative font-display text-2xl tabular-nums text-text sm:text-3xl">
             {item.onOpen ? (
               <button
                 type="button"
@@ -85,8 +90,11 @@ export function StatList({ items, label }: { items: StatItem[]; label: string })
 /** Título de grupo dentro de uma visão. */
 export function ViewSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="font-display text-xl">{title}</h2>
+    <section className="flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 font-display text-xl">
+        <span aria-hidden="true" className="h-5 w-1 rounded-full bg-accent" />
+        {title}
+      </h2>
       {children}
     </section>
   );

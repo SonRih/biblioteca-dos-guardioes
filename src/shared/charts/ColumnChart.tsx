@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { GRID, SERIES_COLORS, SURFACE } from './palette';
+import { GRID, SERIES_COLORS, SERIES_HIGHLIGHT, SURFACE } from './palette';
 import { labelStride, niceTicks } from './scale';
 import { useChartNav, useWidth } from './use-chart-nav';
 
@@ -32,9 +32,9 @@ interface ColumnChartProps {
 
 const PAD = { top: 12, right: 8, bottom: 24, left: 44 };
 
-/** Coluna com o topo arredondado (4 px) e base reta. */
+/** Coluna com o topo arredondado (até 6 px) e base reta. */
 function columnPath(x: number, y: number, width: number, height: number, rounded: boolean) {
-  const r = rounded ? Math.min(4, width / 2, height) : 0;
+  const r = rounded ? Math.min(6, width / 2, height) : 0;
   return `M${String(x)},${String(y + height)}V${String(y + r)}Q${String(x)},${String(y)} ${String(x + r)},${String(y)}H${String(x + width - r)}Q${String(x + width)},${String(y)} ${String(x + width)},${String(y + r)}V${String(y + height)}Z`;
 }
 
@@ -60,7 +60,7 @@ export function ColumnChart({
   const plotWidth = Math.max(40, width - PAD.left - PAD.right);
   const plotHeight = height - PAD.top - PAD.bottom;
   const band = plotWidth / Math.max(1, data.length);
-  const barWidth = Math.max(2, Math.min(24, band * 0.7));
+  const barWidth = Math.max(2, Math.min(28, band * 0.62));
   const stride = labelStride(data.length, plotWidth);
   const y = (value: number) => PAD.top + plotHeight - (value / top) * plotHeight;
   const activeDatum = active === null ? null : data[active];
@@ -103,6 +103,12 @@ export function ColumnChart({
       >
         <svg width={width} height={height} aria-hidden="true" className="block">
           <defs>
+            {(['primary', 'secondary'] as const).map((tone) => (
+              <linearGradient key={tone} id={`${id}-${tone}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor={SERIES_HIGHLIGHT[tone]} />
+                <stop offset="1" stopColor={SERIES_COLORS[tone]} />
+              </linearGradient>
+            ))}
             <pattern
               id={`${id}-hatch`}
               width="6"
@@ -187,8 +193,8 @@ export function ColumnChart({
                         tone === 'approx'
                           ? `url(#${id}-hatch)`
                           : tone === 'secondary'
-                            ? SERIES_COLORS.secondary
-                            : SERIES_COLORS.primary
+                            ? `url(#${id}-secondary)`
+                            : `url(#${id}-primary)`
                       }
                     />
                   );

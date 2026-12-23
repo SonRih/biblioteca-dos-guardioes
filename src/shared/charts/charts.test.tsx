@@ -6,6 +6,8 @@ import { BarList } from './BarList';
 import { CalendarHeatmap } from './CalendarHeatmap';
 import { ChartFigure } from './ChartFigure';
 import { ColumnChart } from './ColumnChart';
+import { DonutChart } from './DonutChart';
+import { LineChart } from './LineChart';
 import { niceTicks } from './scale';
 
 const DATA = [
@@ -135,5 +137,41 @@ describe('eixo de contagens (ajuste da revisão da Fase 6)', () => {
     expect(screen.queryByText('0.25')).toBeNull();
     expect(screen.queryByText('0.5')).toBeNull();
     expect(screen.getByText('1')).toBeInTheDocument();
+  });
+
+  it('rosca: a leitura fica na legenda, com valor e porcentagem; zeros ficam de fora', () => {
+    render(
+      <DonutChart
+        label="Jogos por status"
+        format={String}
+        centerValue="4"
+        centerLabel="jogos"
+        items={[
+          { key: 'a', label: 'Na fila', value: 3 },
+          { key: 'b', label: 'Concluído', value: 1 },
+          { key: 'c', label: 'Abandonado', value: 0 },
+        ]}
+      />,
+    );
+    const legend = screen.getByRole('list', { name: 'Jogos por status' });
+    const rows = within(legend).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Na fila375%');
+    expect(rows[1]).toHaveTextContent('Concluído125%');
+  });
+
+  it('linha suave desenha mesmo com um ponto só ou valores iguais', () => {
+    const { container } = render(
+      <LineChart
+        label="Tempo"
+        format={String}
+        data={[
+          { label: 'jan', tick: 'jan', value: 2 },
+          { label: 'fev', tick: 'fev', value: 2 },
+        ]}
+      />,
+    );
+    expect(container.querySelector('path[stroke^="url("]')?.getAttribute('d')).toMatch(/^M.*C/);
+    expect(screen.getByRole('group', { name: /Tempo/ })).toBeVisible();
   });
 });
