@@ -29,6 +29,10 @@ function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType): Ro
 
 /** Áreas já construídas; as demais seguem como placeholder (ADR-033). */
 const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
+  '/novidades': page(
+    () => import('../features/changelog/ChangelogPage'),
+    (module) => module.ChangelogPage,
+  ),
   '/': page(
     () => import('../features/home/HomePage'),
     (module) => module.HomePage,

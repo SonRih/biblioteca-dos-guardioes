@@ -80,7 +80,8 @@ Para cada feature relevante:
 8. definir testes;
 9. implementar incrementalmente, só o escopo da fase atual (ADR-033);
 10. validar;
-11. atualizar documentação.
+11. atualizar documentação;
+12. mudança visível para o usuário: acrescentar a linha do dia em `src/features/changelog/entries.ts` (página Novidades).
 
 ## Banco
 

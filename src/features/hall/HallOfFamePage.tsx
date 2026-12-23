@@ -31,8 +31,9 @@ const DENSITY_LABELS: Record<HallDensity, string> = {
 
 const GRID_CLASSES: Record<HallDensity, string> = {
   compacta:
-    'grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 min-[1800px]:grid-cols-8',
-  detalhada: 'grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4',
+    'grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 3xl:grid-cols-8 4xl:grid-cols-10',
+  detalhada:
+    'grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6',
 };
 
 const ORDER_LABELS: Record<HallOrder, string> = {

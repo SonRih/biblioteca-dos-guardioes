@@ -69,7 +69,10 @@ export function PublicLibrarySection({
           {section.visible === 1 ? '1 jogo' : `${String(section.visible)} jogos`}
         </span>
       </h2>
-      <ul id="lista-biblioteca-publica" className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <ul
+        id="lista-biblioteca-publica"
+        className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8"
+      >
         {(expanded ? games : games.slice(0, SHOWN)).map((game) => (
           <li key={game.userGameId} className="flex flex-col gap-1 text-sm">
             <CoverImage title={game.title} url={game.coverUrl} />

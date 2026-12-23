@@ -4,7 +4,7 @@
 
 **Menu principal** (Fase 15, ADR-086; antes Fase 11A), numa linha só, com ícone, nesta ordem: **Início**, **Biblioteca**, **Zerados**, **Estatísticas**, **Salão dos Heróis**. A página atual fica destacada em âmbar. No celular, o menu desce para uma segunda linha que rola na horizontal.
 
-**Menu "Mais"** (nada foi removido; sempre um menu, em qualquer largura): Wishlist, Coleções, Amigos (com o contador de pendências), Feed (com o contador de novidades), Perfil (a página do seu perfil, com banner, nível, vitrine e Zerados recentes; editar fica em Configurações → Perfil) e Configurações. O contador total aparece no "Mais" e ao lado do avatar.
+**Menu "Mais"** (nada foi removido; sempre um menu, em qualquer largura): Wishlist, Coleções, Amigos (com o contador de pendências), Feed (com o contador de novidades), Perfil (a página do seu perfil, com banner, nível, vitrine e Zerados recentes; editar fica em Configurações → Perfil), Novidades (o changelog do app, agrupado por dia, com filtro por tipo e um ponto âmbar enquanto houver atualização não vista neste aparelho) e Configurações. O contador total aparece no "Mais" e ao lado do avatar.
 
 Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 

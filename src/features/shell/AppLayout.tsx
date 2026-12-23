@@ -15,6 +15,7 @@ import { useRefreshOnSyncData } from '../sync/use-sync';
 import { UpdateBanner } from '../sync/UpdateBanner';
 import { useOfflineSavedToast } from '../sync/useOfflineSavedToast';
 import { SessionReminder, SessionWidget } from '../timer/components';
+import { hasUnseenChanges } from '../changelog/seen';
 import { MAIN_AREAS, MORE_AREAS } from './navigation';
 import { Logo } from '../../shared/ui/Logo';
 
@@ -160,6 +161,8 @@ function MoreMenu() {
   }, [open]);
 
   const moreActive = MORE_AREAS.some((area) => location.pathname.startsWith(area.path));
+  // Relido a cada navegação (o menu re-renderiza): some depois de abrir Novidades.
+  const unseen = hasUnseenChanges();
 
   return (
     <div ref={ref} className="relative">
@@ -197,6 +200,11 @@ function MoreMenu() {
                 {area.label}
                 {area.path === '/amigos' && <PendingBadge />}
                 {area.path === '/feed' && <FeedBadge />}
+                {area.path === '/novidades' && unseen && (
+                  <span className="ml-auto size-2 rounded-full bg-accent">
+                    <span className="sr-only"> (há atualizações que você ainda não viu)</span>
+                  </span>
+                )}
               </NavLink>
             </li>
           ))}
@@ -205,6 +213,14 @@ function MoreMenu() {
     </div>
   );
 }
+
+/**
+ * Largura do conteúdo por tamanho de tela (pedido do dono, 23/12): 1280 px no notebook, mais
+ * largo no Full HD (1536 → ~1730 px) e no QHD/ultrawide (até ~2300 px, com a letra um pouco
+ * maior). Cabeçalho e página usam o mesmo contêiner, então tudo fica alinhado.
+ */
+const APP_CONTAINER =
+  'mx-auto w-full max-w-7xl px-4 sm:px-6 2xl:max-w-[96rem] 2xl:px-8 3xl:max-w-[108rem] 4xl:max-w-[136rem]';
 
 /** Shell da área autenticada: marca, navegação das áreas e saída. */
 export function AppLayout() {
@@ -230,7 +246,12 @@ export function AppLayout() {
       {/* Fase 15: uma linha só no computador (marca, cinco áreas com ícone, "Mais", conta);
           no celular as áreas descem para uma segunda linha que rola na horizontal. */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 lg:flex-nowrap">
+        <div
+          className={cn(
+            APP_CONTAINER,
+            'flex flex-wrap items-center gap-x-5 gap-y-2 py-3 lg:flex-nowrap',
+          )}
+        >
           <Link to="/" aria-label="Início" className="shrink-0">
             <Logo />
           </Link>
@@ -282,7 +303,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="conteudo" className="mx-auto max-w-7xl px-4 py-8">
+      <main id="conteudo" className={cn(APP_CONTAINER, 'py-8')}>
         <Outlet />
       </main>
       <SteamAutoSync />

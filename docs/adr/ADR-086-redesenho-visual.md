@@ -35,3 +35,14 @@ Retorno do dono após a primeira versão:
   zerou (barras). A leitura acessível (título, resumo, tabela, legenda com valores) continua.
 - **Processo:** por pedido do dono, ajustes visuais sobem direto para produção quando o CI passa;
   ele pede para refazer ou voltar se não gostar.
+
+## Emenda (23/12/2026) — telas largas e Novidades
+
+- **Telas largas:** breakpoints `3xl` (1800 px, Full HD) e `4xl` (2400 px, QHD/ultrawide). O
+  contêiner do cabeçalho e das páginas cresce de 1280 px para ~1536/1730/2300 px conforme a tela,
+  as grades de capas ganham colunas (Biblioteca até 10, Zerados até 10, Continuar jogando até 6)
+  e, a partir de 2400 px, a letra base sobe para 17 px.
+- **Novidades (changelog):** página `/novidades` no menu "Mais", com o conteúdo num arquivo do
+  repositório (`src/features/changelog/entries.ts`), sem banco. Cada PR com mudança visível
+  acrescenta a linha do dia. O "visto" fica só no aparelho (localStorage), como estado de
+  interface.

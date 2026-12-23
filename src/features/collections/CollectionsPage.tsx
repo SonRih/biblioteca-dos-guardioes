@@ -32,7 +32,7 @@ export function CollectionsPage() {
     return (
       <div aria-busy="true" aria-label="Carregando suas listas" className="flex flex-col gap-6">
         <Skeleton className="h-10 w-48" />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6">
           <Skeleton className="aspect-[3/4]" />
           <Skeleton className="aspect-[3/4]" />
         </div>
@@ -79,7 +79,7 @@ export function CollectionsPage() {
       {data.length > 0 && (
         <ul
           aria-label="Suas listas"
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6"
         >
           {data.map((collection) => (
             <li key={collection.id}>
