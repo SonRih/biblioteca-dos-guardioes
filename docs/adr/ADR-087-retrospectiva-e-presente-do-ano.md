@@ -44,3 +44,19 @@ Uma migration nova insere o kit do ano (`TITLE_RETRO_AAAA`, `BORDER_RETRO_AAAA`,
 - Migration `20261205090000_retrospectiva.sql`; pgTAP 337.
 - Sem moeda, loja ou troca (ADR-028 continua valendo): o presente é cosmético, pessoal e não
   transferível.
+
+## Emenda (24/12/2026) — tela cheia e uma cena por destaque
+
+O dono achou a primeira versão "muito morta". Dados, janela e presente não mudam; muda a tela:
+
+- A rota sai do `AppLayout` (continua atrás de `RequireAuth` e `RequireOnboarding`) e ocupa a tela
+  inteira.
+- Cada destaque tem cor e desenho próprios (`features/retrospective/scenes.tsx`): capas na abertura,
+  um bloco por conclusão em cada mês, gênero em letreiro, capa desfocada no fundo do mais jogado,
+  créditos finais, símbolo de infinito, pódio, fotos, relógio de 24 h com dias da semana e um cartão
+  com o resumo do ano. Usa só o que `year_retrospective` já devolvia.
+- Conclusões sem mês exato ficam fora dos blocos, e a cena diz quantas são.
+- Passa por toque, arraste, setas ou botões; nada passa sozinho. Com movimento reduzido, tudo
+  aparece parado no estado final.
+- O presente é uma caixa em SVG que abre só depois da resposta do servidor (`claim_year_gift`).
+- `.retro-stage` ajusta a escala no notebook baixo e no ultrawide.

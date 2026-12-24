@@ -21,6 +21,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-24',
+    title: 'Retrospectiva em tela cheia',
+    changes: [
+      {
+        kind: 'melhoria',
+        text: 'Retrospectiva refeita: tela cheia, uma cor e uma cena para cada destaque, com as capas dos seus jogos, blocos por mês, créditos finais, pódio de notas e fotos das capturas.',
+      },
+      {
+        kind: 'novo',
+        text: 'Retrospectiva: gráfico das horas do dia em que você mais joga e um cartão com o ano inteiro.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'O presente do ano agora é uma caixa que abre, com confete. Dá para passar as cenas tocando ou arrastando.',
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [

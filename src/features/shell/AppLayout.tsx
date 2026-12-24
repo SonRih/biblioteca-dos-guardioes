@@ -344,7 +344,6 @@ const SITE = 'Biblioteca dos Guardiões';
 const EXTRA_TITLES: [string, string][] = [
   ['/biblioteca/adicionar', 'Adicionar jogo'],
   ['/wishlist/adicionar', 'Adicionar à wishlist'],
-  ['/retrospectiva', 'Retrospectiva'],
   ['/medalhas', 'Medalhas'],
   ['/progresso', 'Histórico de XP'],
   ['/revisar', 'Revisar o que entrou'],

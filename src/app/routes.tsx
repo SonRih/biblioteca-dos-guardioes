@@ -211,6 +211,14 @@ const routes: RouteObject[] = [
       {
         element: <RequireOnboarding />,
         children: [
+          // Retrospectiva em tela cheia: sem menu nem cabeçalho (ADR-087, emenda).
+          {
+            path: '/retrospectiva/:ano?',
+            lazy: page(
+              () => import('../features/retrospective/RetrospectivePage'),
+              (module) => module.RetrospectivePage,
+            ),
+          },
           {
             element: <AppLayout />,
             children: [
@@ -242,13 +250,6 @@ const routes: RouteObject[] = [
                       };
                 },
               ),
-              {
-                path: '/retrospectiva/:ano?',
-                lazy: page(
-                  () => import('../features/retrospective/RetrospectivePage'),
-                  (module) => module.RetrospectivePage,
-                ),
-              },
               {
                 path: '/biblioteca/adicionar',
                 lazy: page(
