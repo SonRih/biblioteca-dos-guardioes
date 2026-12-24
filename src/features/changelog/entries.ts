@@ -25,6 +25,22 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Retrospectiva em tela cheia e heróis em 3D',
     changes: [
       {
+        kind: 'correcao',
+        text: 'Privacidade: preço pago, faixa de preço e anotações da wishlist e das sessões agora são só seus, mesmo com o perfil público.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Importar: central de fontes, com o que está conectado, quantos jogos esperam você e o histórico. No Playnite, dá para copiar o script com um clique e arrastar o arquivo.',
+      },
+      {
+        kind: 'novo',
+        text: 'Biblioteca: salve seus filtros com um nome e adicione vários jogos a uma lista de uma vez.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Acessibilidade: links dentro de textos têm sublinhado e os leitores de tela entendem melhor o Início.',
+      },
+      {
         kind: 'novo',
         text: 'Salão dos Heróis: quem não tem foto ganha um herói em 3D, em pé e sem moldura.',
       },

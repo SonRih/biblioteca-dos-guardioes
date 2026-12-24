@@ -31,6 +31,7 @@ function setup(options: Parameters<typeof createFakeIntegrations>[0]) {
 }
 
 async function readPreview(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: /^Enviar (outra )?planilha$/ }));
   await user.click(
     await screen.findByLabelText('Ou cole a planilha aqui (com a linha de cabeçalho)'),
   );
@@ -62,7 +63,8 @@ const OPTIONS = {
 
 describe('Planilha de zerados completa (Fase 14.1A)', () => {
   it('explica as colunas e oferece a planilha de exemplo', async () => {
-    setup(OPTIONS);
+    const { user } = setup(OPTIONS);
+    await user.click(await screen.findByRole('button', { name: /^Enviar (outra )?planilha$/ }));
     expect(await screen.findByText('Quais colunas a planilha pode ter?')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Baixar planilha de exemplo' })).toBeInTheDocument();
   });

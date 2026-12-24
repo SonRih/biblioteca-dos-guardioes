@@ -74,6 +74,7 @@ describe('sincronizar a Steam ao abrir o app (Fase 13D, ADR-064)', () => {
   it('a tela da Steam avisa das compras novas e liga a opção', async () => {
     const { fake } = setup('/configuracoes/importar', { accounts: [STEAM()] });
     const user = userEvent.setup();
+    await user.click(await screen.findByText('Configurações', { selector: 'summary' }));
     expect(
       await screen.findByText(
         /Jogos que você comprar depois só aparecem aqui depois de sincronizar/,

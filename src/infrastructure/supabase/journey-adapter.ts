@@ -17,6 +17,9 @@ import { run, toLibraryFailure } from './library-adapter';
 import { isNetworkFailure } from '../offline/network';
 import { fetchPages } from './pages';
 
+/** PostgREST: tabela inexistente no schema. */
+const MISSING_TABLE = 'PGRST205';
+
 const CAPTURE_BUCKET = 'captures';
 
 /** O Storage recusou por já haver um arquivo no caminho (envio anterior da mesma captura). */
@@ -61,6 +64,21 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
       throw new LibraryFailure('rejected');
     }
     return userId;
+  };
+
+  /** Anotações das sessões, numa tabela só do dono (ADR-089): para terceiros volta vazio. */
+  const sessionNotesOf = async (userGameId: string): Promise<Map<string, string>> => {
+    const { data, error } = await client
+      .from('game_session_notes')
+      .select('session_id, body, session:game_sessions!inner(user_game_id)')
+      .eq('session.user_game_id', userGameId)
+      .limit(500);
+    if (error) {
+      // Tabela ainda não criada no banco: a anotação continua vindo de game_sessions.
+      if (error.code === MISSING_TABLE) return new Map();
+      throw toLibraryFailure(error);
+    }
+    return new Map(data.map((row) => [row.session_id, row.body]));
   };
 
   return {
@@ -166,65 +184,67 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
     },
 
     async getJourney(userGameId) {
-      const [sessions, completions, moments, captures, achievements] = await Promise.all([
-        run(() =>
-          client
-            .from('game_sessions')
-            .select('id, local_date, duration_seconds, platform_id, note, created_at')
-            .eq('user_game_id', userGameId)
-            .is('deleted_at', null)
-            .order('local_date', { ascending: false })
-            .limit(500),
-        ),
-        run(() =>
-          client
-            .from('game_completions')
-            .select(
-              // Observações em tabela só do dono (ADR-055): o embed volta vazio para terceiros.
-              'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, difficulty, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, participant_user_id, invite_status, deleted_at, created_at, friend:profiles!participant_user_id(display_name))',
-            )
-            .eq('user_game_id', userGameId)
-            .is('deleted_at', null),
-        ),
-        run(() =>
-          client
-            .from('game_moments')
-            .select(
-              'id, type, title, body, occurred_on, date_precision, completion_id, visibility, created_at',
-            )
-            .eq('user_game_id', userGameId)
-            .is('deleted_at', null)
-            .limit(500),
-        ),
-        run(() =>
-          client
-            .from('captures')
-            .select(
-              'id, caption, taken_on, date_precision, completion_id, moment_id, visibility, width, height, storage_path, thumb_path, has_thumbnail, created_at',
-            )
-            .eq('user_game_id', userGameId)
-            .is('deleted_at', null)
-            .order('created_at', { ascending: false })
-            .limit(500),
-        ),
-        fetchPages(
-          async (from, to) =>
-            (
-              await run(() =>
-                client
-                  .from('user_game_achievements')
-                  .select(
-                    'id, custom_name, description, unlocked_on, date_precision, icon_url, created_at',
-                  )
-                  .eq('user_game_id', userGameId)
-                  .is('deleted_at', null)
-                  .order('id')
-                  .range(from, to),
+      const [sessions, sessionNotes, completions, moments, captures, achievements] =
+        await Promise.all([
+          run(() =>
+            client
+              .from('game_sessions')
+              .select('id, local_date, duration_seconds, platform_id, note, created_at')
+              .eq('user_game_id', userGameId)
+              .is('deleted_at', null)
+              .order('local_date', { ascending: false })
+              .limit(500),
+          ),
+          sessionNotesOf(userGameId),
+          run(() =>
+            client
+              .from('game_completions')
+              .select(
+                // Observações em tabela só do dono (ADR-055): o embed volta vazio para terceiros.
+                'id, completed_on, date_precision, kind, mode, platform_id, duration_seconds, rating, difficulty, visibility, created_at, note:completion_notes(body), participants:completion_participants(id, kind, display_name, participant_user_id, invite_status, deleted_at, created_at, friend:profiles!participant_user_id(display_name))',
               )
-            ).data,
-          1000,
-        ).then((data) => ({ data })),
-      ]);
+              .eq('user_game_id', userGameId)
+              .is('deleted_at', null),
+          ),
+          run(() =>
+            client
+              .from('game_moments')
+              .select(
+                'id, type, title, body, occurred_on, date_precision, completion_id, visibility, created_at',
+              )
+              .eq('user_game_id', userGameId)
+              .is('deleted_at', null)
+              .limit(500),
+          ),
+          run(() =>
+            client
+              .from('captures')
+              .select(
+                'id, caption, taken_on, date_precision, completion_id, moment_id, visibility, width, height, storage_path, thumb_path, has_thumbnail, created_at',
+              )
+              .eq('user_game_id', userGameId)
+              .is('deleted_at', null)
+              .order('created_at', { ascending: false })
+              .limit(500),
+          ),
+          fetchPages(
+            async (from, to) =>
+              (
+                await run(() =>
+                  client
+                    .from('user_game_achievements')
+                    .select(
+                      'id, custom_name, description, unlocked_on, date_precision, icon_url, created_at',
+                    )
+                    .eq('user_game_id', userGameId)
+                    .is('deleted_at', null)
+                    .order('id')
+                    .range(from, to),
+                )
+              ).data,
+            1000,
+          ).then((data) => ({ data })),
+        ]);
 
       // Arquivos privados: URLs assinadas de 1 h para miniaturas e originais.
       const captureRows = captures.data ?? [];
@@ -250,7 +270,8 @@ export function createSupabaseJourneyAdapter(client: AppSupabaseClient): Journey
           localDate: row.local_date,
           durationSeconds: row.duration_seconds,
           platformId: row.platform_id,
-          note: row.note,
+          // `row.note` só tem texto enquanto o banco não recebeu a migration da ADR-089.
+          note: sessionNotes.get(row.id) ?? row.note,
           createdAt: row.created_at,
         })),
         completions: (completions.data ?? []).map((row): Completion => ({

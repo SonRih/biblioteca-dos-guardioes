@@ -15,8 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Secret scanning próprio (ADR-025): os recursos nativos do GitHub podem não
-  # estar disponíveis em repositório privado no plano gratuito.
+  # Secret scanning próprio (ADR-025): vale em qualquer plano e varre o histórico inteiro.
   secrets:
     name: Segredos (gitleaks)
     runs-on: ubuntu-latest
@@ -60,6 +59,10 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # Falha conhecida (alta ou crítica) no que vai para o navegador barra o PR (auditoria de 24/12).
+      # As ferramentas de desenvolvimento ficam com o Dependabot.
+      - run: pnpm audit --prod --audit-level high
 
       # Migration nova ordena depois da última da main (aplicadas são imutáveis).
       - name: Ordem das migrations

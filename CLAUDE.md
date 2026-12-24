@@ -56,13 +56,13 @@ Nenhuma integração externa pode ser requisito para o funcionamento básico.
 
 - React, TypeScript strict, Vite, Tailwind CSS v4
 - React Router
-- TanStack Query; Zustand apenas para estado de UI
+- TanStack Query; estado de UI com React (Zustand só se um dia fizer falta)
 - Zod
 - Supabase: PostgreSQL, RLS, funções (RPC), Auth, Storage, Edge Functions
-- IndexedDB/Dexie (fase Offline)
-- Vitest, Testing Library, pgTAP; Playwright depois
+- IndexedDB/Dexie (offline)
+- Vitest, Testing Library, pgTAP e Playwright (E2E no CI)
 - ESLint (com lint de fronteiras), Prettier
-- pnpm, GitHub (privado), GitHub Actions, Vercel
+- pnpm, GitHub (repositório **público**: nada sensível em código, prints ou docs), GitHub Actions, Vercel
 - Docker Desktop + Supabase CLI para ambiente local
 
 Regras transacionais vivem em funções Postgres; Edge Functions só para chamadas externas e segredos. Mudanças na stack exigem nova ADR.

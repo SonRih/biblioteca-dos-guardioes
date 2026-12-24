@@ -56,9 +56,7 @@ export function LevelBadge({ progress }: { progress: XpProgress }) {
       className="flex flex-col gap-1 rounded-md px-2 py-1 text-xs text-muted hover:text-text"
     >
       <span>
-        <span className="hidden sm:inline">Nível </span>
-        <span className="sm:hidden">Nv </span>
-        <span className="font-medium text-text">{progress.level}</span>
+        Nível <span className="font-medium text-text">{progress.level}</span>
       </span>
       <XpBar progress={progress} className="w-14" />
     </Link>

@@ -170,7 +170,7 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
     const card = pageB.getByRole('article', { name: `${nameA} concluiu ${title}` });
     await expect(card).toBeVisible();
     await card.getByRole('button', { name: 'Curtir' }).click();
-    await expect(card.getByRole('button', { name: 'Descurtir' })).toContainText('Curtiu · 1');
+    await expect(card.getByRole('button', { name: /^Curtiu/ })).toContainText('Curtiu · 1');
     await card.getByRole('button', { name: /Comentários/ }).click();
     await card.getByLabel('Comentar').fill('Que parceria boa!');
     await card.getByRole('button', { name: 'Comentar' }).click();

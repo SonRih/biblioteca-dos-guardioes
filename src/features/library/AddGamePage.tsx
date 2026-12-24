@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { addExternalGame } from '../../application/catalog/external-game';
 import { addExistingGame, addManualGame, newAddGameKeys } from '../../application/library/add-game';
@@ -478,7 +478,9 @@ type Step = { kind: 'search' } | { kind: 'add'; chosen: Chosen } | { kind: 'manu
 
 /** Busca, escolha e cadastro de um jogo: a página e a janela do Início usam o mesmo fluxo. */
 export function AddGameFlow({ onDone }: { onDone?: () => void }) {
-  const [query, setQuery] = useState('');
+  // "Adicionar 'Hades'" da busca vazia da Biblioteca chega com o título pronto.
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(() => (params.get('q') ?? '').slice(0, 100));
   const [step, setStep] = useState<Step>({ kind: 'search' });
   const back = () => {
     setStep({ kind: 'search' });

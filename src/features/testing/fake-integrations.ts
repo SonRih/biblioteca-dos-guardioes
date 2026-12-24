@@ -200,6 +200,9 @@ export function createFakeIntegrations(options: FakeIntegrationsOptions = {}) {
       return Promise.resolve();
     }),
     lastRun: spy<IntegrationsPort['lastRun']>(() => Promise.resolve(lastRun)),
+    listRuns: spy<IntegrationsPort['listRuns']>(() =>
+      Promise.resolve(lastRun ? [{ ...lastRun, source: 'STEAM', undone: false }] : []),
+    ),
     undoLast: spy<IntegrationsPort['undoLast']>(() => {
       entries = entries.map((e) => (e.state === 'IMPORTED' ? { ...e, state: 'PENDING' } : e));
       const games = lastRun?.games ?? 0;

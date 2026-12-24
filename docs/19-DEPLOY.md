@@ -1,6 +1,6 @@
 # 19 — Deploy (staging e produção)
 
-> Preparado na Fase 3C e revisado na Fase 9.1C (2026-12-15), com o que as Fases 7 a 9 acrescentaram. **Nada disto foi executado:** todo passo em nuvem é do dono do produto (ADR-024).
+> **Estado em 24/12/2026:** produção no ar. O site publica sozinho na Vercel a cada merge na `main`; migrations e Edge Functions sobem pelo workflow "Deploy Supabase (manual)", com aprovação do dono no ambiente `producao` (ADR-081). Os passos abaixo servem para montar um ambiente novo.
 > Ambientes: local (Docker + Supabase CLI), **staging** (projeto Supabase existente + preview da Vercel) e **produção** (projeto Supabase próprio + domínio da Vercel). Todos em PostgreSQL 17 (ADR-020).
 
 ## 0. Antes de tudo (bloqueios do dono)
@@ -26,7 +26,7 @@ Só siga se terminar com "Tudo certo".
 
 ### O que as Fases 7 a 9 acrescentaram ao deploy
 
-Nada novo em nuvem além das migrations (`supabase db push` já as aplica em ordem): Hall e estante (7), compras/custos e catálogo (8), amizades, participantes e feed (9, 9.1). **Sem novas Edge Functions, buckets, secrets ou agendamentos.** O social usa só tabelas, RLS e RPCs. As Edge Functions continuam as seis: `export-data`, `delete-account`, `purge-trash`, `catalog-search`, `catalog-import` e `connections-health`. Conferir após o `db push`: `select count(*) from public.friendships;` e `public.activities` existem (vazias).
+Nada novo em nuvem além das migrations (`supabase db push` já as aplica em ordem): Hall e estante (7), compras/custos e catálogo (8), amizades, participantes e feed (9, 9.1). **Sem novas Edge Functions, buckets, secrets ou agendamentos.** O social usa só tabelas, RLS e RPCs. Naquele momento as Edge Functions eram seis: `export-data`, `delete-account`, `purge-trash`, `catalog-search`, `catalog-import` e `connections-health`. Conferir após o `db push`: `select count(*) from public.friendships;` e `public.activities` existem (vazias).
 
 ### O staging começa vazio
 
@@ -38,7 +38,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 
 1. `supabase login` e `supabase link --project-ref <ref>`.
 2. **Migrations:** `supabase db push`. Aplica `supabase/migrations` em ordem: tabelas, RLS, RPCs, buckets (`captures`, `avatars`, `exports`), `pg_cron`/`pg_net` e o job `purge-trash-daily`. Migrations são imutáveis; correções viram migration nova.
-3. **Edge Functions:** `supabase functions deploy export-data delete-account purge-trash catalog-search catalog-import connections-health`. A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
+3. **Edge Functions:** `supabase functions deploy` (sem nomes, sobe as nove: `export-data`, `delete-account`, `purge-trash`, `catalog-search`, `catalog-import`, `connections-health`, `import-link`, `steam-sync` e `prices-refresh`). A `purge-trash` vai **sem verificação de JWT**, como em `config.toml`; confira no painel que `verify_jwt` está desligado só nela.
 4. **Secrets das funções:**
    ```bash
    supabase secrets set PURGE_TRASH_SECRET=$(openssl rand -hex 32) \
@@ -78,7 +78,7 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 
 ## 2. Vercel
 
-1. Importar o repositório GitHub (privado). Framework: **Vite**. O `vercel.json` define build (`pnpm build`), saída (`dist`), rewrites da SPA e cabeçalhos de segurança.
+1. Importar o repositório GitHub. Framework: **Vite**. O `vercel.json` define build (`pnpm build`), saída (`dist`), rewrites da SPA e cabeçalhos de segurança.
 2. **Variáveis de ambiente** (Settings → Environment Variables), por ambiente:
 
    | Variável | Preview (staging) | Production |
@@ -112,4 +112,4 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
 ## 4. CI e ambientes
 
 - O CI (GitHub Actions) testa só o Supabase **local**: pgTAP, Edge Functions e E2E com Playwright contra o build com CSP. Ele não tem nenhum segredo de nuvem.
-- Deploy automático de migrations/funções a partir do CI não está configurado. Quando for, exige ADR (segredos de deploy no GitHub, ambientes protegidos e aprovação manual para produção).
+- Migrations e funções sobem pelo workflow manual `deploy-supabase.yml` (ADR-081): segredos só no ambiente `producao`, com aprovação do dono a cada execução.

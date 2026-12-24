@@ -226,7 +226,6 @@ export function FeedCard({ item }: { item: FeedItem }) {
             size="sm"
             variant={item.iReacted ? 'primary' : 'secondary'}
             aria-pressed={item.iReacted}
-            aria-label={item.iReacted ? 'Descurtir' : 'Curtir'}
             onClick={() => {
               actions.react.mutate({ activityId: item.activityId, on: !item.iReacted });
             }}

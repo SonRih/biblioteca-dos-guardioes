@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
 import { Card } from '../../shared/ui/Card';
-import { PLAYNITE_SCRIPT } from './ImportSources';
+import { PlayniteScript } from './PlayniteScript';
 
 function Shot({ file, alt }: { file: string; alt: string }) {
   return (
@@ -77,9 +77,7 @@ export function ImportGuidePage() {
           </li>
           <li>Em Importar, escolha Playnite e selecione esse arquivo.</li>
         </ol>
-        <pre className="overflow-x-auto rounded-md bg-background p-3 text-xs">
-          {PLAYNITE_SCRIPT}
-        </pre>
+        <PlayniteScript />
         <p className="text-sm text-muted">
           O arquivo é lido no seu navegador e descartado: só os dados dos jogos vão para a sua
           conta.

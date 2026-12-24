@@ -79,7 +79,7 @@ update public.wishlist_items set visibility = 'PUBLIC' where id = '01920000-0000
 set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 select is_empty(
-  $$ select 1 from public.wishlist_items where id = '01920000-0000-7000-8000-00000004d001' $$,
+  $$ select 1 from public.public_wishlist('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') where id = '01920000-0000-7000-8000-00000004d001' $$,
   'item público com a seção Wishlist "Só eu": anônimo não vê (a mais restritiva)'
 );
 reset role;
@@ -87,7 +87,7 @@ update public.user_settings set wishlist_visibility = 'PUBLIC' where user_id = '
 set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 select is(
-  (select count(*)::int from public.wishlist_items where id = '01920000-0000-7000-8000-00000004d001'), 1,
+  (select count(*)::int from public.public_wishlist('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') where id = '01920000-0000-7000-8000-00000004d001'), 1,
   'item e seção públicos: anônimo vê'
 );
 select throws_ok(

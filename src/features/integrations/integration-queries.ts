@@ -17,6 +17,7 @@ export const integrationKeys = {
     ['integrations', 'review', accountId, filter] as const,
   suggestions: ['integrations', 'suggestions'] as const,
   lastRun: ['integrations', 'last-run'] as const,
+  runs: ['integrations', 'runs'] as const,
   visibility: ['integrations', 'visibility'] as const,
   gameSources: (userGameId: string) => ['integrations', 'game-sources', userGameId] as const,
 };
@@ -69,6 +70,12 @@ export function useLastImportRun() {
   return useQuery({ queryKey: integrationKeys.lastRun, queryFn: () => integrations.lastRun() });
 }
 
+/** Histórico da central: as últimas importações que criaram jogos ou conclusões. */
+export function useImportRuns() {
+  const { integrations } = useDependencies();
+  return useQuery({ queryKey: integrationKeys.runs, queryFn: () => integrations.listRuns(10) });
+}
+
 export function useGameSources(userGameId: string) {
   const { integrations } = useDependencies();
   return useQuery({
@@ -78,56 +85,61 @@ export function useGameSources(userGameId: string) {
   });
 }
 
-/** Mutações da importação: tudo o que mexe na biblioteca invalida o cache inteiro (Biblioteca, jogo, stats). */
+/**
+ * Mutações da importação. Só o que muda a biblioteca recarrega tudo (Biblioteca, jogo, stats); o que
+ * mexe apenas na conexão ou na revisão recarrega só as integrações. Antes, um arquivo de 1.500 jogos
+ * (8 lotes) recarregava o app inteiro 8 vezes.
+ */
 export function useIntegrationActions() {
   const { integrations } = useDependencies();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries();
+  const refreshAll = () => queryClient.invalidateQueries();
+  const refreshOwn = () => queryClient.invalidateQueries({ queryKey: integrationKeys.all });
 
   return {
     connect: useMutation({
       mutationFn: (input: { source: IntegrationSource; externalId: string; name?: string }) =>
         integrations.connect(input.source, input.externalId, input.name),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
     disconnect: useMutation({
       mutationFn: (input: { source: IntegrationSource; removeStaging: boolean }) =>
         integrations.disconnect(input.source, input.removeStaging),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
     stage: useMutation({
       mutationFn: (input: { accountId: string; entries: StagedEntry[] }) =>
         integrations.stage(input.accountId, input.entries),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
     resolveEntry: useMutation({
       mutationFn: (input: { entryId: string; action: ResolveAction; gameId?: string }) =>
         integrations.resolveEntry(input.entryId, input.action, input.gameId),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
     accept: useMutation({
       mutationFn: (input: { accountId: string; entryIds: string[] | null; status: ImportStatus }) =>
         integrations.accept(input.accountId, input.entryIds, input.status),
-      onSuccess: refresh,
+      onSuccess: refreshAll,
     }),
     resolveSuggestion: useMutation({
       mutationFn: (input: { id: string; accept: boolean }) =>
         integrations.resolveSuggestion(input.id, input.accept),
-      onSuccess: refresh,
+      onSuccess: refreshAll,
     }),
     setSyncOnOpen: useMutation({
       mutationFn: (input: { accountId: string; enabled: boolean }) =>
         integrations.setSyncOnOpen(input.accountId, input.enabled),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
     applyImportVisibility: useMutation({
       mutationFn: () => integrations.applyImportVisibilityDefault(),
-      onSuccess: refresh,
+      onSuccess: refreshAll,
     }),
     dismissImportVisibility: useMutation({
       mutationFn: () => integrations.dismissImportVisibilityPrompt(),
-      onSuccess: refresh,
+      onSuccess: refreshOwn,
     }),
-    undo: useMutation({ mutationFn: () => integrations.undoLast(), onSuccess: refresh }),
+    undo: useMutation({ mutationFn: () => integrations.undoLast(), onSuccess: refreshAll }),
   };
 }

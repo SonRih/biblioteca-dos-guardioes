@@ -65,6 +65,35 @@ async function openActions(user: ReturnType<typeof userEvent.setup>, title: stri
 }
 
 describe('biblioteca: visualização e filtros', () => {
+  it('salva o filtro atual com nome, aplica com um clique e apaga', async () => {
+    localStorage.clear();
+    const { user } = setup('/biblioteca?q=division');
+    await user.click(await screen.findByRole('button', { name: 'Salvar este filtro' }));
+    await user.type(screen.getByLabelText('Nome do filtro'), 'Jogando agora');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    const chip = await screen.findByRole('button', { name: 'Jogando agora' });
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    expect(cardTitles()).toHaveLength(ITEMS.length);
+    await user.click(screen.getByRole('button', { name: 'Jogando agora' }));
+    expect(cardTitles()).toEqual(['The Division 2']);
+
+    await user.click(screen.getByRole('button', { name: 'Apagar o filtro Jogando agora' }));
+    expect(screen.queryByRole('list', { name: 'Filtros salvos' })).not.toBeInTheDocument();
+    localStorage.clear();
+  });
+
+  it('busca sem resultado oferece adicionar o jogo e voltar à estante', async () => {
+    const { user } = setup('/biblioteca?q=zelda');
+    expect(await screen.findByRole('link', { name: 'Adicionar "zelda"' })).toHaveAttribute(
+      'href',
+      '/biblioteca/adicionar?q=zelda',
+    );
+    await user.click(screen.getByRole('button', { name: 'Ver a estante inteira' }));
+    expect(cardTitles()).toHaveLength(ITEMS.length);
+  });
+
   it('jogo 10+ tem o selo e a borda dourada (ADR-085)', async () => {
     setup('/biblioteca', [
       libraryItem({ userGameId: 'ug-mafia', title: 'Mafia', rating: 10, masterpiece: true }),

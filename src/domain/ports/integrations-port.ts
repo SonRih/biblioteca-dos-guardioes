@@ -3,6 +3,7 @@ import type {
   CompletionImportRow,
   CompletionRowResult,
   GameSourceTime,
+  ImportRun,
   ImportStatus,
   ImportVisibilityOverview,
   ImportSuggestion,
@@ -52,6 +53,8 @@ export interface IntegrationsPort {
   listSuggestions(): Promise<ImportSuggestion[]>;
   resolveSuggestion(suggestionId: string, accept: boolean): Promise<void>;
   lastRun(): Promise<LastRun | null>;
+  /** As últimas importações que criaram algo, da mais nova para a mais antiga. */
+  listRuns(limit: number): Promise<ImportRun[]>;
   undoLast(): Promise<UndoResult>;
   /** Conecta pelo SteamID64, link do perfil ou nome personalizado e lê a biblioteca (Edge Function). */
   steamConnect(profile: string): Promise<SteamOutcome>;

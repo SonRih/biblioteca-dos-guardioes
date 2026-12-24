@@ -64,14 +64,16 @@ function StatCard({
         />
       )}
       <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
-        <dt className="truncate text-xs text-muted">{label}</dt>
-        <dd className="whitespace-nowrap font-display text-xl tabular-nums sm:text-2xl">{value}</dd>
-        <dd className="truncate text-xs text-muted">{children}</dd>
+        <p className="truncate text-xs text-muted">{label}</p>
+        <div className="whitespace-nowrap font-display text-xl tabular-nums sm:text-2xl">
+          {value}
+        </div>
+        <div className="truncate text-xs text-muted">{children}</div>
       </div>
       {visual && (
-        <dd aria-hidden="true" className="relative flex shrink-0 items-end max-sm:hidden">
+        <div aria-hidden="true" className="relative flex shrink-0 items-end max-sm:hidden">
           {visual}
-        </dd>
+        </div>
       )}
     </div>
   );
@@ -178,7 +180,7 @@ export function HomeStats() {
 
   return (
     <section aria-label="Sua crônica" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard
           label={`Zerados em ${String(year)}`}
           value={formatCount(yearly.data.completions.unique_games)}
@@ -253,7 +255,7 @@ export function HomeStats() {
           {mission ? `missão: ${mission.title}` : 'sem jogo principal'}
         </StatCard>
         <DailyHighlight />
-      </dl>
+      </div>
       {sentences.length > 0 && <p className="sr-only">{sentences.join(' ')}</p>}
     </section>
   );

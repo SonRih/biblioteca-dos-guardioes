@@ -5,6 +5,7 @@ import { cn } from '../../shared/cn';
 import { HelpTip } from '../../shared/ui/HelpTip';
 import { ImportSources, PlayniteImport } from './ImportSources';
 import { IMPORT_GUIDE_PATH, importStep } from './import-steps';
+import { SourceHub } from './SourceHub';
 import { SteamConnect } from './SteamConnect';
 import { useImportOverview } from './use-import-overview';
 import { ZeradosImport } from './ZeradosImport';
@@ -110,8 +111,8 @@ function SourceChoice({ onPick }: { onPick: (source: Source) => void }) {
 
 /**
  * Assistente em passos da tela Importar (Fase 13E): escolher a fonte → conectar/enviar →
- * procurando → revisar só o que precisa → pronto. Quem já tem fontes conectadas continua vendo o
- * modo detalhado (a revisão completa), com o passo atual no topo.
+ * procurando → revisar só o que precisa → pronto. Quem já tem fontes conectadas vê a
+ * central (`SourceHub`), com o passo atual no topo e a revisão embaixo.
  */
 export function ImportWizard({ children }: { children?: ReactNode }) {
   const overview = useImportOverview();
@@ -156,6 +157,8 @@ export function ImportWizard({ children }: { children?: ReactNode }) {
             {source === 'csv' && <ZeradosImport />}
           </div>
         )
+      ) : overview.hasAccounts ? (
+        <SourceHub />
       ) : (
         <ImportSources />
       )}

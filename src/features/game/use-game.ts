@@ -60,9 +60,9 @@ export function useUpdateGame(userGameId: string) {
   const { game } = useDependencies();
   return useGameMutation(
     userGameId,
-    ({ changes }: { changes: Parameters<typeof game.update>[1]; message?: string }) =>
-      game.update(userGameId, changes),
-    ({ message }) => message ?? 'Salvo.',
+    (variables: { changes: Parameters<typeof game.update>[1]; message?: string }) =>
+      game.update(userGameId, variables.changes),
+    (variables) => variables.message ?? 'Salvo.',
   );
 }
 

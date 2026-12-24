@@ -91,7 +91,7 @@ select is(
   'o Zerados simulado bate com a RLS do amigo'
 );
 select is(
-  (select count(*)::int from public.wishlist_items where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  (select count(*)::int from public.public_wishlist('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')),
   jsonb_array_length((select v -> 'wishlist' from ctx where k = 'sim_friend_data')),
   'a wishlist simulada bate com a RLS do amigo'
 );
@@ -115,7 +115,7 @@ select is(
   'o Zerados simulado como visitante bate com a RLS anônima'
 );
 select is(
-  (select count(*)::int from public.wishlist_items where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  (select count(*)::int from public.public_wishlist('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')),
   jsonb_array_length((select v -> 'wishlist' from ctx where k = 'sim_public_data')),
   'a wishlist simulada como visitante bate com a RLS anônima'
 );

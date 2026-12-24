@@ -56,7 +56,7 @@ export const manualGameFormSchema = z
     bannerUrl: imageUrlField,
   })
   .refine((data) => data.releaseMonth === '' || data.releaseYear !== '', {
-    message: 'Informe o ano junto com o mês.',
+    error: 'Informe o ano junto com o mês.',
     path: ['releaseMonth'],
   });
 
@@ -70,6 +70,6 @@ export const addToLibraryFormSchema = z
     completionYear: yearField,
   })
   .refine((data) => (data.status === 'ON_HOLD') === (data.holdReason !== null), {
-    message: 'Escolha o motivo da pausa.',
+    error: 'Escolha o motivo da pausa.',
     path: ['holdReason'],
   });

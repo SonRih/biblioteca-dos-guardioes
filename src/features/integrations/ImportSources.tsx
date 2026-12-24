@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState, type DragEvent } from 'react';
 
 import {
   PLAYNITE_MAX_BYTES,
@@ -6,41 +7,28 @@ import {
   parsePlaynite,
   type PlayniteParseResult,
 } from '../../domain/integrations/playnite';
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { useIntegrationActions } from './integration-queries';
+import { PlayniteScript } from './PlayniteScript';
 import { SteamConnect } from './SteamConnect';
 import { ZeradosImport } from './ZeradosImport';
 
-/** Passo a passo oficial do Playnite (script do próprio Playnite; doc 08, ADR-062). */
-export const PLAYNITE_SCRIPT = `$games = $PlayniteApi.Database.Games | ForEach-Object {
-  [pscustomobject]@{
-    id = $_.Id.ToString()
-    name = $_.Name
-    source = if ($_.Source) { $_.Source.Name } else { $null }
-    plugin = $_.PluginId.ToString()
-    gameId = $_.GameId
-    platforms = @($_.Platforms | ForEach-Object { $_.Name })
-    playtime = [int64]$_.Playtime
-    lastActivity = if ($_.LastActivity) { $_.LastActivity.ToUniversalTime().ToString("o") } else { $null }
-    completion = if ($_.CompletionStatus) { $_.CompletionStatus.Name } else { $null }
-    favorite = [bool]$_.Favorite
-    year = if ($_.ReleaseDate) { $_.ReleaseDate.Value.Year } else { $null }
-  }
-}
-ConvertTo-Json -InputObject @($games) -Depth 4 | Set-Content "$env:USERPROFILE\\Desktop\\playnite-biblioteca.json" -Encoding UTF8`;
-
 export function PlayniteImport() {
   const { connect, stage } = useIntegrationActions();
+  const queryClient = useQueryClient();
+  const [dragging, setDragging] = useState(false);
+  /** Jogos já enviados; `null` fora do envio. */
+  const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<PlayniteParseResult | null>(null);
   const [fileName, setFileName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const onFile = async (file: File | undefined) => {
     setSent(false);
     setError(null);
     setResult(null);
@@ -61,6 +49,7 @@ export function PlayniteImport() {
     if (!result || result.entries.length === 0) return;
     setBusy(true);
     setError(null);
+    setProgress(0);
     try {
       const account = await connect.mutateAsync({
         source: 'PLAYNITE',
@@ -72,6 +61,7 @@ export function PlayniteImport() {
           accountId: account.id,
           entries: result.entries.slice(start, start + STAGE_BATCH_SIZE),
         });
+        setProgress(Math.min(result.entries.length, start + STAGE_BATCH_SIZE));
       }
       setSent(true);
       setResult(null);
@@ -79,6 +69,9 @@ export function PlayniteImport() {
       setError('Não foi possível enviar agora. O arquivo não foi guardado; tente de novo.');
     } finally {
       setBusy(false);
+      setProgress(null);
+      // Um só recarregamento no fim: reenviar o arquivo pode atualizar o tempo de jogos da biblioteca.
+      await queryClient.invalidateQueries();
     }
   };
 
@@ -103,18 +96,34 @@ export function PlayniteImport() {
           </li>
           <li>Volte aqui e escolha esse arquivo.</li>
         </ol>
-        <pre className="mt-3 overflow-x-auto rounded-md bg-background p-3 text-xs">
-          {PLAYNITE_SCRIPT}
-        </pre>
+        <PlayniteScript />
       </details>
-      <label className="flex flex-col gap-1 text-sm">
-        Arquivo do Playnite (.json)
+      <label
+        onDragOver={(event: DragEvent) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => {
+          setDragging(false);
+        }}
+        onDrop={(event: DragEvent) => {
+          event.preventDefault();
+          setDragging(false);
+          void onFile(event.dataTransfer.files[0]);
+        }}
+        className={cn(
+          'flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center text-sm transition-colors focus-within:border-accent hover:border-accent',
+          dragging ? 'border-accent bg-accent/10' : 'border-border-strong',
+        )}
+      >
+        <span className="font-medium">Arraste o arquivo do Playnite para cá</span>
+        <span className="text-muted">ou clique para escolher (.json, até 8 MB)</span>
         <input
           type="file"
           accept=".json,application/json"
           aria-label="Arquivo do Playnite"
-          onChange={(event) => void onFile(event)}
-          className="text-sm"
+          onChange={(event) => void onFile(event.target.files?.[0])}
+          className="sr-only"
         />
       </label>
       {result?.fatal && <FormError message={result.fatal} />}
@@ -140,6 +149,19 @@ export function PlayniteImport() {
               Enviar {String(result.entries.length)} jogos para revisão
             </Button>
           </div>
+          {progress !== null && (
+            <div className="flex flex-col gap-1">
+              <progress
+                aria-label="Envio dos jogos"
+                value={progress}
+                max={result.entries.length}
+                className="h-2 w-full max-w-md accent-accent"
+              />
+              <p role="status" className="text-muted">
+                {String(progress)} de {String(result.entries.length)} enviados
+              </p>
+            </div>
+          )}
         </div>
       )}
       <FormError message={error} />
