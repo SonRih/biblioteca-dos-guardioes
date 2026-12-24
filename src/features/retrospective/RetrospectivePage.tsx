@@ -1,415 +1,172 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type TouchEvent,
+} from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
-import {
-  retroWindowOpen,
-  retroYearFor,
-  type Retrospective,
-  type YearGift,
-} from '../../domain/stats/retrospective';
+import { retroYearFor, type Retrospective } from '../../domain/stats/retrospective';
 import { cn } from '../../shared/cn';
-import { formatLocalDate } from '../../shared/format';
-import { Button } from '../../shared/ui/Button';
-import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
-import { MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
-import { Skeleton } from '../../shared/ui/Skeleton';
-import { useAccount } from '../account/account-queries';
-import { Avatar } from '../account/components/Avatar';
+import { Spinner } from '../../shared/ui/Spinner';
 import { useUserClock } from '../journey/use-journey';
-import { ProfileBanner } from '../profile/ProfileBanner';
-import { formatCount, formatTime, plural } from '../stats/format';
-import { useClaimYearGift, useRetrospective } from './use-retrospective';
+import { GiftScene } from './GiftScene';
+import {
+  CreditsScene,
+  EndlessScene,
+  GenreScene,
+  MilestoneScene,
+  MostPlayedScene,
+  OpeningScene,
+  PhotosScene,
+  PodiumScene,
+  PosterScene,
+  RhythmScene,
+} from './scenes';
+import { useRetrospective } from './use-retrospective';
 
-interface Slide {
+interface Scene {
   id: string;
-  /** Título do cartão (anunciado ao trocar). */
+  /** Anunciado ao trocar de cena. */
   title: string;
+  background: string;
+  ink: string;
   body: ReactNode;
 }
 
-const MONTHS = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' });
-
-function Big({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="font-display text-4xl text-accent tabular-nums sm:text-5xl">{value}</span>
-      <span className="text-sm text-muted">{label}</span>
-    </div>
-  );
-}
-
-function GameSpot({
-  game,
-  caption,
-  extra,
-}: {
-  game: { user_game_id: string; title: string; cover_url: string | null };
-  caption: string;
-  extra?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <CoverImage
-        title={game.title}
-        url={game.cover_url}
-        eager
-        className="w-36 shadow-[0_0_48px_-8px_rgb(240_166_58/0.6)] ring-1 ring-accent/40 sm:w-44"
-      />
-      <Link
-        to={`/biblioteca/jogo/${game.user_game_id}`}
-        className="font-display text-2xl hover:text-accent sm:text-3xl"
-      >
-        {game.title}
-      </Link>
-      <p className="text-muted">{caption}</p>
-      {extra}
-    </div>
-  );
-}
-
-function GiftItemPreview({ item }: { item: YearGift['items'][number] }) {
-  const account = useAccount();
-  const profile = account.data?.profile;
-  if (item.type === 'PROFILE_BANNER') {
-    return (
-      <div className="relative h-20 w-full overflow-hidden rounded-xl border border-border">
-        <ProfileBanner art={item.asset_ref} />
-      </div>
-    );
-  }
-  if (item.type === 'AVATAR_BORDER') {
-    return (
-      <div className="flex h-20 items-center justify-center">
-        <Avatar
-          displayName={profile?.displayName ?? 'Você'}
-          path={profile?.avatarPath ?? null}
-          border={item.asset_ref}
-          size="lg"
-        />
-      </div>
-    );
-  }
-  return (
-    <div className="flex h-20 items-center justify-center">
-      <span className="rounded-full border border-gold/60 bg-gold/10 px-3 py-1 font-display text-gold">
-        {item.name}
-      </span>
-    </div>
-  );
-}
-
-const GIFT_TYPE_LABELS: Record<YearGift['items'][number]['type'], string> = {
-  TITLE: 'Título',
-  AVATAR_BORDER: 'Moldura da foto',
-  PROFILE_BANNER: 'Banner do perfil',
-};
-
-function GiftSlide({ gift }: { gift: YearGift }) {
-  const claim = useClaimYearGift(gift.year);
-  const { today } = useUserClock();
-  const [revealed, setRevealed] = useState(gift.claimed);
-  const closes = formatLocalDate(gift.closes_on, 'long');
-
-  if (!gift.claimed && !gift.window_open) {
-    return (
-      <p className="max-w-md text-center text-muted">
-        {gift.opens_on > today
-          ? `O presente de ${String(gift.year)} abre em ${formatLocalDate(gift.opens_on, 'long')}.`
-          : `A janela do presente de ${String(gift.year)} fechou em ${closes}. Cada ano tem o seu, e ele não volta.`}
-      </p>
-    );
-  }
-  if (!gift.claimed && !gift.eligible) {
-    return (
-      <p className="max-w-md text-center text-muted">
-        O presente de {gift.year} é de quem zerou pelo menos um jogo no ano. Registre uma conclusão
-        de {gift.year} até {closes} e volte aqui para abrir o seu.
-      </p>
-    );
-  }
-  if (!revealed) {
-    return (
-      <div className="flex flex-col items-center gap-6 text-center">
-        <div
-          aria-hidden="true"
-          className="retro-eclipse flex size-28 items-center justify-center rounded-3xl border border-accent/60 bg-gradient-to-br from-accent/30 to-gold/10"
-        >
-          <svg viewBox="0 0 24 24" className="size-14 text-accent">
-            <path
-              fill="currentColor"
-              d="M20 7h-2.2A3 3 0 0 0 12 4.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-6-1a1 1 0 1 1 0 2h-1V7a1 1 0 0 1 1-1Zm-5 1a1 1 0 0 1 2 0v1h-1a1 1 0 0 1-1-1Zm-4 3V9h6v1Zm2 2h4v7H7Zm10 7h-4v-7h4Zm2-9h-6V9h6Z"
-            />
-          </svg>
-        </div>
-        <p className="max-w-md text-muted">
-          Um kit exclusivo de {gift.year}: título, moldura e banner. Ele só pode ser aberto até{' '}
-          {closes} e não se repete nos próximos anos.
-        </p>
-        <Button
-          loading={claim.isPending}
-          onClick={() => {
-            claim.mutate(undefined, {
-              onSuccess: () => {
-                setRevealed(true);
-              },
-            });
-          }}
-        >
-          Abrir o presente
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <div className="flex w-full max-w-2xl flex-col items-center gap-6 text-center">
-      <p className="text-muted">É seu, para sempre. Edição {gift.year}, que não volta.</p>
-      <ul className="grid w-full gap-3 sm:grid-cols-3">
-        {gift.items.map((item) => (
-          <li
-            key={item.id}
-            className="flex flex-col gap-3 rounded-2xl border border-gold/40 bg-surface/80 p-4"
-          >
-            <GiftItemPreview item={item} />
-            <div>
-              <p className="text-xs uppercase tracking-wider text-muted">
-                {GIFT_TYPE_LABELS[item.type]}
-              </p>
-              <p className="font-display">{item.name}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <Link
-        to="/configuracoes/perfil"
-        className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
-      >
-        Equipar no perfil
-      </Link>
-    </div>
-  );
-}
-
-function buildSlides(retro: Retrospective): Slide[] {
+function buildScenes(retro: Retrospective): Scene[] {
   const { recap } = retro;
-  const year = recap.year;
-  const seconds = recap.overview.playtime.sessions_seconds + recap.overview.playtime.approx_seconds;
-  const done = recap.overview.completions;
-  const before = recap.previous.completions.unique_games;
-  const slides: Slide[] = [];
-
-  slides.push({
-    id: 'abertura',
-    title: `Sua retrospectiva ${String(year)}`,
-    body: (
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-8 sm:grid-cols-3">
-        <Big value={seconds > 0 ? formatTime(seconds) : '—'} label="jogados no ano" />
-        <Big value={formatCount(done.unique_games)} label="jogos zerados" />
-        <Big value={formatCount(recap.activity.active_days)} label="dias de jornada" />
-      </div>
-    ),
-  });
-
-  slides.push({
-    id: 'marco',
-    title: 'O marco do ano',
-    body: (
-      <div className="flex flex-col items-center gap-6 text-center">
-        <Big
-          value={formatCount(done.total)}
-          label={done.total === 1 ? 'conclusão' : 'conclusões'}
-        />
-        <p className="max-w-md text-muted">
-          {plural(done.first, 'primeira vez', 'primeiras vezes')},{' '}
-          {plural(done.replays, 'replay', 'replays')} e {formatCount(done.coop)} em co-op.{' '}
-          {done.unique_games > before
-            ? `Foram ${formatCount(done.unique_games - before)} jogos a mais que em ${String(year - 1)}.`
-            : done.unique_games === before
-              ? `O mesmo número de ${String(year - 1)}.`
-              : `Em ${String(year - 1)} foram ${formatCount(before)}.`}
-        </p>
-      </div>
-    ),
-  });
-
-  const genre = recap.top_genres[0];
-  if (genre) {
-    slides.push({
+  const year = String(recap.year);
+  const scenes: Scene[] = [
+    {
+      id: 'abertura',
+      title: `Sua retrospectiva ${year}`,
+      background: '#f0a63a',
+      ink: '#1a1204',
+      body: <OpeningScene retro={retro} />,
+    },
+    {
+      id: 'marco',
+      title: 'O marco do ano',
+      background: '#8f2a1f',
+      ink: '#ffe9d2',
+      body: <MilestoneScene retro={retro} />,
+    },
+  ];
+  if (recap.top_genres.length > 0) {
+    scenes.push({
       id: 'genero',
       title: 'Seu gênero do ano',
-      body: (
-        <div className="flex flex-col items-center gap-6 text-center">
-          <p className="font-display text-4xl text-accent sm:text-6xl">
-            {genre.label ?? 'Sem gênero'}
-          </p>
-          <p className="text-muted">{formatTime(genre.value ?? 0)} nele.</p>
-          {recap.top_genres.length > 1 && (
-            <ol className="flex flex-wrap justify-center gap-2 text-sm">
-              {recap.top_genres.slice(1).map((item, index) => (
-                <li
-                  key={item.key ?? String(index)}
-                  className="rounded-full border border-border px-3 py-1 text-muted"
-                >
-                  {index + 2}. {item.label ?? 'Sem gênero'}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      ),
+      background: '#3d1d63',
+      ink: '#f3e6ff',
+      body: <GenreScene retro={retro} />,
     });
   }
-
   const top = recap.top_games[0];
   if (top?.user_game_id && top.title) {
-    slides.push({
+    scenes.push({
       id: 'mais-jogado',
       title: 'O jogo que mais te prendeu',
+      background: '#33212b',
+      ink: '#ffffff',
       body: (
-        <GameSpot
+        <MostPlayedScene
+          retro={retro}
           game={{
             user_game_id: top.user_game_id,
             title: top.title,
             cover_url: top.cover_url ?? null,
           }}
-          caption={`${formatTime(top.value ?? 0)} jogados no ano.`}
         />
       ),
     });
   }
-
   if (retro.longest_completion) {
-    slides.push({
+    scenes.push({
       id: 'maior-final',
       title: 'A maior jornada com final',
-      body: (
-        <GameSpot
-          game={retro.longest_completion}
-          caption={`${formatTime(retro.longest_completion.seconds)} até os créditos.`}
-        />
-      ),
+      background: '#000000',
+      ink: '#f4f1ea',
+      body: <CreditsScene game={retro.longest_completion} />,
     });
   }
-
   if (retro.longest_open_ended) {
-    slides.push({
+    scenes.push({
       id: 'continuo',
       title: 'O jogo sem fim do ano',
-      body: (
-        <GameSpot
-          game={retro.longest_open_ended}
-          caption={`${formatTime(retro.longest_open_ended.value)} num jogo que não termina.`}
-        />
-      ),
+      background: '#0b4a47',
+      ink: '#e2fff6',
+      body: <EndlessScene game={retro.longest_open_ended} />,
     });
   }
-
   if (retro.best_rated.length > 0) {
-    slides.push({
+    scenes.push({
       id: 'notas',
       title: 'As maiores notas',
-      body: (
-        <ol className="grid w-full max-w-2xl gap-4 sm:grid-cols-3">
-          {retro.best_rated.map((game, index) => (
-            <li key={game.user_game_id} className="flex flex-col items-center gap-2 text-center">
-              <CoverImage
-                title={game.title}
-                url={game.cover_url}
-                className={cn(
-                  'w-28',
-                  game.masterpiece &&
-                    'ring-2 ring-gold shadow-[0_0_32px_-6px_rgb(233_196_106/0.7)]',
-                )}
-              />
-              <span className="text-xs text-muted">{index + 1}º</span>
-              <Link
-                to={`/biblioteca/jogo/${game.user_game_id}`}
-                className="font-display hover:text-accent"
-              >
-                {game.title}
-              </Link>
-              <span className="flex items-center gap-1.5 font-display text-2xl text-accent">
-                {game.masterpiece ? '10+' : String(game.rating)}
-                {game.masterpiece && <MasterpieceBadge />}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ),
+      background: '#4a0f2c',
+      ink: '#ffe3ec',
+      body: <PodiumScene games={retro.best_rated} />,
     });
   }
-
   if (retro.captures.total > 0) {
-    slides.push({
+    scenes.push({
       id: 'capturas',
       title: 'Momentos que você guardou',
-      body: (
-        <div className="flex w-full max-w-3xl flex-col items-center gap-4">
-          <p className="text-muted">
-            {plural(retro.captures.total, 'captura de tela', 'capturas de tela')} no ano.
-          </p>
-          <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
-            {retro.captures.items.map((capture) => (
-              <li
-                key={capture.id}
-                className="overflow-hidden rounded-xl border border-border bg-surface"
-              >
-                {capture.url ? (
-                  <img
-                    src={capture.url}
-                    alt={capture.caption ?? `Captura de ${capture.title}`}
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : (
-                  <div className="aspect-video w-full bg-surface-raised" />
-                )}
-                <p className="truncate px-2 py-1.5 text-xs text-muted">{capture.title}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ),
+      background: '#d9b98a',
+      ink: '#2a2013',
+      body: <PhotosScene captures={retro.captures} />,
     });
   }
-
-  const busiest = [...recap.playtime.series].sort((a, b) => b.seconds - a.seconds)[0];
-  slides.push({
-    id: 'ritmo',
-    title: 'Seu ritmo',
-    body: (
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-8 sm:grid-cols-3">
-        <Big value={formatCount(recap.activity.active_days)} label="dias ativos" />
-        <Big value={plural(recap.activity.longest_streak, 'dia', 'dias')} label="maior sequência" />
-        <Big
-          value={
-            busiest && busiest.seconds > 0
-              ? MONTHS.format(new Date(`${busiest.start.slice(0, 7)}-01T00:00:00Z`))
-              : '—'
-          }
-          label="mês mais jogado"
-        />
-      </div>
-    ),
-  });
-
-  slides.push({
-    id: 'presente',
-    title: `Seu presente de ${String(year)}`,
-    body: <GiftSlide gift={retro.gift} />,
-  });
-  return slides;
+  scenes.push(
+    {
+      id: 'ritmo',
+      title: 'Seu ritmo',
+      background: '#1c2466',
+      ink: '#e9ecff',
+      body: <RhythmScene retro={retro} />,
+    },
+    {
+      id: 'cartao',
+      title: 'O ano inteiro num cartão',
+      background: '#2b1145',
+      ink: '#f3e6ff',
+      body: <PosterScene retro={retro} />,
+    },
+    {
+      id: 'presente',
+      title: `Seu presente de ${year}`,
+      background: '#0c0c0e',
+      ink: '#ececee',
+      body: <GiftScene gift={retro.gift} />,
+    },
+  );
+  return scenes;
 }
+
+const NAV_BUTTON =
+  'inline-flex h-11 items-center rounded-full px-5 font-semibold transition-[scale,opacity] duration-150 active:not-disabled:scale-[0.97] focus-visible:outline-current';
 
 function Stories({ retro }: { retro: Retrospective }) {
   const navigate = useNavigate();
-  const slides = buildSlides(retro);
-  const [index, setIndex] = useState(0);
-  const slide = slides[Math.min(index, slides.length - 1)];
+  const scenes = buildScenes(retro);
+  const last = scenes.length - 1;
+  const [{ index, from }, setPosition] = useState({ index: 0, from: 0 });
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const scene = scenes[Math.min(index, last)];
+  const previous = scenes[Math.min(from, last)];
+
   const go = useCallback(
     (delta: number) => {
-      setIndex((value) => Math.min(slides.length - 1, Math.max(0, value + delta)));
+      setPosition((current) => {
+        const next = Math.min(last, Math.max(0, current.index + delta));
+        return next === current.index ? current : { index: next, from: current.index };
+      });
     },
-    [slides.length],
+    [last],
   );
 
   useEffect(() => {
@@ -424,77 +181,117 @@ function Stories({ retro }: { retro: Retrospective }) {
     };
   }, [go, navigate]);
 
-  if (!slide) {
+  if (!scene || !previous) {
     return null;
   }
+
+  /** Como nos stories: tocar à esquerda volta, no resto avança. Links e botões seguem normais. */
+  const onTap = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a, button')) return;
+    if (window.getSelection()?.toString()) return;
+    go(event.clientX < window.innerWidth * 0.3 ? -1 : 1);
+  };
+  const onTouchStart = (event: TouchEvent) => {
+    const point = event.touches[0];
+    touch.current = point ? { x: point.clientX, y: point.clientY } : null;
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    const point = event.changedTouches[0];
+    if (!touch.current || !point) return;
+    const dx = point.clientX - touch.current.x;
+    const dy = point.clientY - touch.current.y;
+    touch.current = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  };
+
   return (
-    <section
+    <main
       aria-label={`Retrospectiva ${String(retro.recap.year)}`}
-      className="relative isolate flex min-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-3xl border border-accent/30 bg-background shadow-[0_0_80px_-20px_rgb(240_166_58/0.45)]"
+      className="relative isolate h-dvh overflow-hidden"
+      style={{ backgroundColor: previous.background }}
     >
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-32 size-[30rem] rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute -bottom-40 -right-24 size-[28rem] rounded-full bg-[#9085e9]/15 blur-3xl" />
+      <p aria-live="polite" className="sr-only">
+        {scene.title}, {index + 1} de {scenes.length}
+      </p>
+      <div
+        key={scene.id}
+        className={cn(
+          'absolute inset-0 isolate flex flex-col',
+          index !== from && (index > from ? 'retro-wipe-next' : 'retro-wipe-back'),
+        )}
+        style={{ backgroundColor: scene.background, color: scene.ink }}
+        onClick={onTap}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <div className="flex retro-stage mb-20 mt-16 min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-5 py-3 sm:px-10 lg:px-[8%]">
+          {scene.body}
+        </div>
       </div>
-      <div className="flex gap-1.5 p-4" aria-hidden="true">
-        {slides.map((item, position) => (
-          <span
-            key={item.id}
-            className={cn('h-1 flex-1 rounded-full', position <= index ? 'bg-accent' : 'bg-border')}
-          />
-        ))}
-      </div>
-      <div className="flex items-center justify-between px-5 text-sm text-muted">
-        <span>
-          {index + 1} de {slides.length}
-        </span>
-        <Link to="/" className="hover:text-text">
-          Fechar
+
+      <div className="absolute inset-x-0 top-0 p-4 sm:px-6" style={{ color: scene.ink }}>
+        <div className="flex gap-1.5" aria-hidden="true">
+          {scenes.map((item, position) => (
+            <span
+              key={item.id}
+              className={cn(
+                'h-1 flex-1 rounded-full bg-current transition-opacity duration-300',
+                position > index && 'opacity-30',
+              )}
+            />
+          ))}
+        </div>
+        <Link
+          to="/"
+          aria-label="Fechar"
+          className="ml-auto mt-2 flex size-10 items-center justify-center rounded-full text-3xl leading-none focus-visible:outline-current"
+        >
+          ×
         </Link>
       </div>
       <div
-        key={slide.id}
-        className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 motion-safe:animate-[retro-in_400ms_ease-out]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4 sm:p-6 [&>*]:pointer-events-auto"
+        style={{ color: scene.ink }}
       >
-        <h1 aria-live="polite" className="text-center font-display text-3xl sm:text-5xl">
-          {slide.title}
-        </h1>
-        {slide.body}
-      </div>
-      <div className="flex items-center justify-between gap-3 p-5">
-        <Button
-          variant="secondary"
+        <button
+          type="button"
           disabled={index === 0}
+          className={cn(NAV_BUTTON, 'border-2 border-current disabled:invisible')}
+          style={{ backgroundColor: scene.background }}
           onClick={() => {
             go(-1);
           }}
         >
           Anterior
-        </Button>
-        {index < slides.length - 1 ? (
-          <Button
+        </button>
+        {index < last ? (
+          <button
+            type="button"
+            className={NAV_BUTTON}
+            style={{ backgroundColor: scene.ink, color: scene.background }}
             onClick={() => {
               go(1);
             }}
           >
             Próximo
-          </Button>
+          </button>
         ) : (
           <Link
             to={`/estatisticas/ano/${String(retro.recap.year)}`}
-            className="text-sm text-accent hover:underline"
+            className={NAV_BUTTON}
+            style={{ backgroundColor: scene.ink, color: scene.background }}
           >
             Ver o resumo completo
           </Link>
         )}
       </div>
-    </section>
+    </main>
   );
 }
 
 /**
- * Retrospectiva do ano (Fase 15.1, ADR-087): cartões um de cada vez, do marco do ano ao presente
- * exclusivo no final. Setas do teclado ou botões; nada passa sozinho.
+ * Retrospectiva do ano (Fase 15.1, ADR-087): tela cheia, uma cena de cada vez, do marco do ano ao
+ * presente exclusivo no final. Toque, arraste, setas ou botões; nada passa sozinho.
  */
 export function RetrospectivePage() {
   const { today } = useUserClock();
@@ -506,47 +303,30 @@ export function RetrospectivePage() {
       : retroYearFor(today);
   const retro = useRetrospective(year);
 
+  // Fora do shell (tela cheia), a página cuida do próprio título na aba.
+  useEffect(() => {
+    document.title = `Retrospectiva ${String(year)} — Biblioteca dos Guardiões`;
+  }, [year]);
+
   if (retro.isPending) {
-    return <Skeleton className="h-[70dvh] w-full rounded-3xl" />;
+    return (
+      <main className="flex h-dvh items-center justify-center bg-accent text-on-accent">
+        <Spinner label="Montando a retrospectiva" className="size-8" />
+      </main>
+    );
   }
   if (retro.isError) {
     return (
-      <EmptyState
-        title="Não foi possível carregar a retrospectiva"
-        description="Verifique a conexão e recarregue a página."
-      />
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+        <EmptyState
+          title="Não foi possível carregar a retrospectiva"
+          description="Verifique a conexão e recarregue a página."
+        />
+        <Link to="/" className="text-accent hover:underline">
+          Voltar ao Início
+        </Link>
+      </main>
     );
   }
   return <Stories key={year} retro={retro.data} />;
-}
-
-/** Convite do Início durante a janela do presente (15/12 a 31/01). */
-export function RetrospectiveInvite() {
-  const { today } = useUserClock();
-  const year = retroYearFor(today);
-  if (!retroWindowOpen(year, today)) {
-    return null;
-  }
-  return (
-    <Link
-      to={`/retrospectiva/${String(year)}`}
-      className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-accent/40 bg-gradient-to-r from-accent/20 via-surface to-[#9085e9]/15 p-5 shadow-[0_0_40px_-14px_rgb(240_166_58/0.6)] hover:border-accent"
-    >
-      <span className="flex flex-col gap-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Chegou a hora
-        </span>
-        <span className="font-display text-xl sm:text-2xl">Sua retrospectiva {year}</span>
-        <span className="text-sm text-muted">
-          O ano em cartões e um presente exclusivo no final.
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="text-2xl text-accent transition-transform group-hover:translate-x-1"
-      >
-        →
-      </span>
-    </Link>
-  );
 }

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -57,6 +57,28 @@ describe('Retrospectiva (ADR-087)', () => {
     expect(progress.claimYearGift).toHaveBeenCalledWith(2026);
     expect(await screen.findByText('Moldura Eclipse 2026')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Equipar no perfil' })).toBeVisible();
+  });
+
+  it('tela cheia: toque nas laterais e arraste trocam de cena; links não', async () => {
+    setup('/retrospectiva/2026');
+    const opening = await screen.findByRole('heading', { name: 'Sua retrospectiva 2026' });
+    expect(screen.queryByRole('navigation', { name: 'Áreas' })).toBeNull();
+
+    fireEvent.click(opening, { clientX: window.innerWidth * 0.8 });
+    const milestone = screen.getByRole('heading', { name: 'O marco do ano' });
+    fireEvent.click(milestone, { clientX: 5 });
+    expect(screen.getByRole('heading', { name: 'Sua retrospectiva 2026' })).toBeVisible();
+
+    const drag = (from: number, to: number) => {
+      const target = screen.getByRole('heading', { level: 1 });
+      fireEvent.touchStart(target, { touches: [{ clientX: from, clientY: 100 }] });
+      fireEvent.touchEnd(target, { changedTouches: [{ clientX: to, clientY: 110 }] });
+    };
+    drag(300, 100);
+    drag(300, 100);
+    expect(screen.getByRole('heading', { name: 'Seu gênero do ano' })).toBeVisible();
+    drag(100, 300);
+    expect(screen.getByRole('heading', { name: 'O marco do ano' })).toBeVisible();
   });
 
   it('sem conclusão no ano, explica como ganhar e não oferece o botão', async () => {

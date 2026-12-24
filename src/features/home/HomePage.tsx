@@ -14,7 +14,7 @@ import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
-import { RetrospectiveInvite } from '../retrospective/RetrospectivePage';
+import { RetrospectiveInvite } from '../retrospective/RetrospectiveInvite';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';

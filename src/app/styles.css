@@ -111,15 +111,235 @@
   animation: retro-eclipse 3.2s ease-in-out infinite;
 }
 
-/* Entrada de cada cartão da Retrospectiva (só com movimento permitido, via motion-safe). */
-@keyframes retro-in {
+/* Cenas da Retrospectiva (ADR-087): tudo parte de uma ação da pessoa (trocar de cena, abrir). */
+@keyframes retro-wipe-next {
   from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    clip-path: inset(0 0 0 100%);
   }
   to {
+    clip-path: inset(0);
+  }
+}
+@keyframes retro-wipe-back {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes retro-rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+@keyframes retro-stamp {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+@keyframes retro-drop {
+  from {
+    opacity: 0;
+    translate: 0 -60vh;
+  }
+  70% {
     opacity: 1;
+    translate: 0 0;
+  }
+  82% {
+    translate: 0 -5%;
+  }
+}
+@keyframes retro-grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes retro-raise {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes retro-turn {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(75deg) scale(0.8);
+  }
+}
+@keyframes retro-credits {
+  from {
+    translate: 0 70vh;
+  }
+}
+@keyframes retro-toss {
+  from {
+    opacity: 0;
+    transform: translateY(-40vh) rotate(24deg) scale(1.3);
+  }
+}
+@keyframes retro-deal {
+  from {
+    opacity: 0;
+    transform: translateY(50vh) rotate(-14deg);
+  }
+}
+@keyframes retro-drift {
+  from {
+    translate: 0 var(--from);
+  }
+  to {
+    translate: 0 var(--to);
+  }
+}
+@keyframes retro-breathe {
+  from {
+    scale: 1.15;
+  }
+  to {
+    scale: 1.4;
+  }
+}
+@keyframes retro-loop {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes retro-box-idle {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  89%,
+  95% {
+    rotate: -3deg;
+  }
+  92%,
+  98% {
+    rotate: 3deg;
+  }
+}
+@keyframes retro-box-shake {
+  25% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(6px) rotate(3deg);
+  }
+}
+@keyframes retro-lid-off {
+  from {
     transform: none;
+  }
+}
+@keyframes retro-flip {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(-6rem) rotateY(180deg) scale(0.4);
+  }
+}
+@keyframes retro-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 70vh)) rotate(calc(var(--r) * 2));
+  }
+}
+
+/* A cena acompanha a altura da tela: menor no notebook baixo, maior no QHD e no ultrawide. */
+@media (min-width: 64rem) and (max-height: 47.5rem) {
+  .retro-stage {
+    zoom: 0.76;
+  }
+}
+@media (min-width: 150rem) and (min-height: 68rem) {
+  .retro-stage {
+    zoom: 1.35;
+  }
+}
+.retro-wipe-next {
+  animation: retro-wipe-next 520ms cubic-bezier(0.77, 0, 0.18, 1);
+}
+.retro-wipe-back {
+  animation: retro-wipe-back 520ms cubic-bezier(0.77, 0, 0.18, 1);
+}
+.retro-rise {
+  animation: retro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-stamp {
+  animation: retro-stamp 600ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
+}
+.retro-drop {
+  animation: retro-drop 700ms ease-in var(--d, 0ms) backwards;
+}
+.retro-grow {
+  animation: retro-grow 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-raise {
+  animation: retro-raise 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-spoke {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: retro-raise 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-turn {
+  transform: perspective(1200px) rotateY(-14deg) rotateX(4deg);
+  animation: retro-turn 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards;
+}
+.retro-credits {
+  animation: retro-credits 2600ms cubic-bezier(0.22, 0.7, 0.3, 1) backwards;
+}
+.retro-toss {
+  transform: rotate(var(--tilt, 0deg));
+  animation: retro-toss 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-deal {
+  transform: rotate(-2deg);
+  animation: retro-deal 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.retro-drift {
+  animation: retro-drift 24s ease-in-out infinite alternate;
+}
+.retro-breathe {
+  scale: 1.25;
+  animation: retro-breathe 14s ease-in-out infinite alternate;
+}
+.retro-loop {
+  animation: retro-loop 4s linear infinite;
+}
+.retro-box-idle {
+  transform-origin: 50% 95%;
+  animation: retro-box-idle 3.4s ease-in-out infinite;
+}
+.retro-box-shake {
+  animation: retro-box-shake 160ms linear infinite;
+}
+.retro-lid-off {
+  transform: translate(76px, -58px) rotate(28deg);
+  animation: retro-lid-off 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.retro-flip {
+  animation: retro-flip 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+}
+.retro-confetti {
+  opacity: 0;
+  animation: retro-confetti 2600ms cubic-bezier(0.2, 0.7, 0.4, 1) var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='retro-']:not(.retro-eclipse) {
+    animation: none !important;
   }
 }
 
