@@ -30,6 +30,7 @@ test('wishlist: IGDB, faixa, selo e Comprei', async ({ page }, testInfo) => {
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByLabel('Mínimo (R$)').fill('15');
     await page.getByLabel('Máximo (R$)').fill('20');
+    await page.getByText('Sem preço automático? Anotar o preço atual à mão').click();
     await page.getByLabel('Preço atual (R$)').fill('18,90');
     await page.getByRole('button', { name: 'Adicionar à wishlist' }).click();
     await expect(page.getByText(`${title} está na sua wishlist.`)).toBeVisible();
