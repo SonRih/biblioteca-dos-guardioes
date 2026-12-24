@@ -8,7 +8,7 @@ Identificador técnico: `biblioteca-dos-guardioes`.
 
 ## Estado atual
 
-Fases 0 (fundação), 1 (banco), 2 (conta), 3 (landing, perfil público e preparação de deploy) 4 (núcleo da biblioteca: adicionar jogos, biblioteca, missão atual, página do jogo e tempo de jogo), 4.5 (catálogo com IGDB: busca, importação sob demanda e vínculo sugerido) 5 (jornada: sessões, conclusões e replays, momentos, capturas, conquistas manuais e Hall da Fama) e 6 (estatísticas: área com filtros e comparativos, crônica no Início, mapa de atividade, resumo do ano e estatísticas no perfil público) concluídas. Deploy: `docs/19-DEPLOY.md`. Ver `docs/13-ROADMAP.md`.
+Em produção (https://biblioteca-dos-guardioes.vercel.app). Concluídas as fases 0 a 14 e a 15 (redesenho visual, retrospectiva e franquias): conta e privacidade, biblioteca com catálogo do IGDB, jornada (sessões, conclusões, replays, momentos, capturas), estatísticas, listas e wishlist, gamificação, amigos e feed, uso offline, importação (Steam, Playnite e planilha), preços e valor da biblioteca, e o Salão dos Heróis. O detalhe por fase está em `docs/13-ROADMAP.md`; o deploy, em `docs/19-DEPLOY.md`.
 
 ## Rodando localmente
 
@@ -31,10 +31,10 @@ pnpm dev                                  # http://127.0.0.1:3000
 
 ## Stack (ADR-021)
 
-- **Frontend:** React, TypeScript strict, Vite, Tailwind CSS v4, React Router, TanStack Query, Zustand (estado de UI), Zod.
+- **Frontend:** React, TypeScript strict, Vite, Tailwind CSS v4, React Router, TanStack Query, Zod.
 - **Backend:** Supabase — PostgreSQL com RLS, funções (RPC), Auth (e-mail/senha e Google), Storage, Edge Functions.
-- **Offline (fase própria):** IndexedDB com Dexie.
-- **Testes:** Vitest, Testing Library, pgTAP; Playwright depois.
+- **Offline:** IndexedDB com Dexie e service worker do app shell.
+- **Testes:** Vitest, Testing Library, pgTAP e Playwright (E2E no CI).
 - **Qualidade e entrega:** ESLint, Prettier, GitHub Actions, pnpm, Vercel.
 - **Ambiente local:** Docker Desktop + Supabase CLI.
 

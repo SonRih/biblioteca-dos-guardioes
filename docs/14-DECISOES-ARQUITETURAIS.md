@@ -92,5 +92,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [086](adr/ADR-086-redesenho-visual.md) | Redesenho visual: Sora/Onest servidas pelo site, menu de cinco itens com ícones e "Mais", Início em painel e landing repaginada; cores mantidas | APROVADA | Pedido do dono (22–23/12) |
 | [087](adr/ADR-087-retrospectiva-e-presente-do-ano.md) | Retrospectiva do ano e presente da edição | APROVADA | dono 23/12 |
 | [088](adr/ADR-088-franquias-do-igdb.md) | Franquias vindas do IGDB | APROVADA | dono 23/12 |
+| [089](adr/ADR-089-leitura-de-terceiros.md) | Terceiros leem só colunas públicas: wishlist por função própria e anotação da sessão em tabela só do dono | APROVADA | auditoria 24/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

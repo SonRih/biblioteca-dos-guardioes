@@ -35,6 +35,7 @@ function setup(options: Parameters<typeof createFakeIntegrations>[0] = {}) {
 }
 
 async function readPreview(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: /^Enviar (outra )?planilha$/ }));
   await user.click(
     await screen.findByLabelText('Ou cole a planilha aqui (com a linha de cabeçalho)'),
   );
@@ -48,6 +49,7 @@ async function readPreview(user: ReturnType<typeof userEvent.setup>) {
 describe('Planilha real (Fase 14.3A)', () => {
   it('mapeia as caixas de seleção nos campos certos e nunca em "Com quem"', async () => {
     const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Enviar planilha' }));
     await user.click(
       await screen.findByLabelText('Ou cole a planilha aqui (com a linha de cabeçalho)'),
     );

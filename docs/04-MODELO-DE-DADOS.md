@@ -289,7 +289,7 @@ O onboarding pré-seleciona `FRIENDS` para biblioteca, jogos, conclusões e meda
 | `started_at`, `ended_at` | timestamptz NULL | CHECK `ended_at ≥ started_at` |
 | `duration_seconds` | integer NOT NULL | CHECK 1–86400 |
 | `platform_id` | uuid NULL | → `platforms` **SET NULL** |
-| `note` | text NULL | ≤ 1000 |
+| `note` | text NULL | ≤ 1000; só porta de escrita: um gatilho guarda em `game_session_notes` (só do dono, ADR-089) e esvazia |
 | `source` | `session_source` NOT NULL default `MANUAL` | |
 
 Índices: `(user_id, local_date)`, `(user_game_id, local_date)`. Se o cliente omitir `tz`/`local_date`, o servidor usa o fuso atual de `user_settings` e `started_at` (ou agora). O cliente não declara `source = IMPORT`.
@@ -562,6 +562,8 @@ PK `(user_id, local_date)` · `user_id` → `profiles` **CASCADE** · `active_ev
 | `visibility` | `visibility` NOT NULL | |
 
 `UNIQUE(user_id, game_id) WHERE deleted_at IS NULL AND converted_at IS NULL`.
+
+**Leitura só do dono** (ADR-089): terceiros recebem título, capa e data por `public_wishlist(user_id)`.
 
 ---
 

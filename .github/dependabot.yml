@@ -1,0 +1,23 @@
+# Atualizações de dependências agrupadas, uma vez por semana (auditoria de 24/12/2026).
+# Cada PR passa pelo CI inteiro. Versões maiores ficam de fora: são decisão do dono.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      menores:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

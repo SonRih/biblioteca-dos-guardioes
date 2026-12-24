@@ -240,6 +240,17 @@ Pedidos registrados em 16/12/2026, para entrar numa sprint futura:
 - **Objetivos do ano (19/12, ideia do painel de um amigo do dono):** metas pessoais declaradas ("10 jogos 100% · 5/10"), com progresso calculado das conclusões, sem XP nem recompensa (ADR-028). Exige ADR e tabela própria.
 - **CI:** a Steam simulada às vezes falha com "porta em uso" (54398) no job de integração; usar porta livre ou esperar a anterior liberar.
 
+## Auditoria externa de 24/12/2026 — destino de cada ponto
+
+Análise feita por outra IA, conferida no código. O relatório completo está em
+`docs/relatorios/AUDITORIA-2026-12-24.md`.
+
+**Feito:** leitura de terceiros (ADR-089), dependências com falha conhecida, `pnpm audit` no CI e
+Dependabot, central de fontes, Playnite com menos passos, cache da importação, filtros salvos, lista em
+lote, busca vazia com saída, acessibilidade e documentação.
+
+**Fica para depois:** extensão do Playnite, preço entre lojas (chave do ITAD), objetivos do ano.
+
 ## Backlog do dono — 23/12/2026 (noite), para os próximos pacotes
 
 O dono está testando com calma e prefere **pacotes de atualização** em vez de soltar cada ponto. Os

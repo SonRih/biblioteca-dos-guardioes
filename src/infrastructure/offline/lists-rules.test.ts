@@ -103,7 +103,7 @@ function setup() {
       journey: onlineJourney as never,
       data: {} as never,
     },
-    {} as AppSupabaseClient,
+    null as unknown as AppSupabaseClient,
     engine,
     registry,
     rebasers,

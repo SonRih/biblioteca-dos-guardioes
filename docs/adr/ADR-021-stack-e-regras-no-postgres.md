@@ -15,7 +15,7 @@ A stack proposta precisava ser avaliada criticamente, sem ser aceita apenas por 
 |---|---|
 | Frontend | React + TypeScript strict + Vite (SPA) + Tailwind CSS v4 |
 | Roteamento | React Router (ADR-023) |
-| Dados no cliente | TanStack Query; Zustand apenas para estado de UI |
+| Dados no cliente | TanStack Query; Zustand apenas para estado de UI (24/12/2026: nunca foi necessário e não está instalado) |
 | Validação | Zod, com schemas compartilhados entre cliente e Edge Functions |
 | Backend | Supabase: PostgreSQL, Auth, Storage, RLS, Edge Functions |
 | Tipos do banco | gerados por `supabase gen types`, nunca escritos à mão |

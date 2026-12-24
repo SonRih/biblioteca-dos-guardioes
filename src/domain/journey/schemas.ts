@@ -97,7 +97,7 @@ export const momentTextSchema = z
   })
   .refine((value) => value.title !== '' || value.body !== '', {
     path: ['title'],
-    message: 'Escreva um título ou um texto.',
+    error: 'Escreva um título ou um texto.',
   })
   .transform((value) => ({ title: value.title || null, body: value.body || null }));
 

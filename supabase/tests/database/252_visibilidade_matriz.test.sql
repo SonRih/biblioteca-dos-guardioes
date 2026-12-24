@@ -132,7 +132,7 @@ begin
       (8, 'capturas', 'select 1 from public.captures where user_id = ' || v_owner),
       (9, 'listas', 'select 1 from public.collections where user_id = ' || v_owner),
       (10, 'lista_jogos', 'select 1 from public.collection_games where user_id = ' || v_owner),
-      (11, 'wishlist', 'select 1 from public.wishlist_items where user_id = ' || v_owner),
+      (11, 'wishlist', 'select 1 from public.public_wishlist(' || v_owner || ')'),
       (12, 'estatisticas', 'select 1 where public.stats_overview(' || v_owner || ') is not null'),
       (13, 'medalhas', 'select 1 from public.user_platform_achievements where user_id = ' || v_owner),
       (14, 'vitrine', 'select 1 from public.profile_showcase where user_id = ' || v_owner),

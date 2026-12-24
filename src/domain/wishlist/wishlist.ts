@@ -118,7 +118,7 @@ export const wishlistFormSchema = z
   .refine(
     (value) =>
       value.acceptMin === null || value.acceptMax === null || value.acceptMax >= value.acceptMin,
-    { message: 'O máximo precisa ser maior ou igual ao mínimo.', path: ['acceptMax'] },
+    { error: 'O máximo precisa ser maior ou igual ao mínimo.', path: ['acceptMax'] },
   );
 
 export type WishlistFormValues = z.input<typeof wishlistFormSchema>;

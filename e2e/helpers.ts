@@ -306,7 +306,15 @@ export async function openImportSource(page: Page, name: RegExp): Promise<void> 
     .getByRole('button', { name });
   if (await card.count()) {
     await card.click();
+    return;
   }
+  // Com alguma fonte conectada, a central abre o formulário de cada uma pelo botão dela.
+  const label = name.test('Planilha')
+    ? /^Enviar (outra )?planilha$/
+    : name.test('Playnite')
+      ? /^Enviar arquivo/
+      : /^Conectar$/;
+  await page.getByRole('button', { name: label }).click();
 }
 
 /**

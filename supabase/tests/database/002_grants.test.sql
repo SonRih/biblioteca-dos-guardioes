@@ -68,11 +68,14 @@ select set_eq(
     'game_merges|authenticated|SELECT',
     -- observações da conclusão (Fase 9A, ADR-055): só o dono lê; escrita só por RPC
     'completion_notes|authenticated|SELECT',
+    -- anotação da sessão (ADR-089): só o dono lê; escrita pela porta de game_sessions.note
+    'game_session_notes|authenticated|SELECT',
     'v_journey_events|anon|SELECT', 'v_journey_events|authenticated|SELECT',
     -- coleção (Fase 7A): anon lê só o que for visível, pela RLS
     'collections|anon|SELECT', 'collections|authenticated|SELECT',
     'collection_games|anon|SELECT', 'collection_games|authenticated|SELECT',
-    'wishlist_items|anon|SELECT', 'wishlist_items|authenticated|SELECT',
+    -- wishlist (ADR-089): terceiros só por public_wishlist
+    'wishlist_items|authenticated|SELECT',
     -- gamificação (Fase 8A, ADR-028): só leitura; nenhuma escrita do cliente
     'xp_rules|authenticated|SELECT', 'library_milestones|authenticated|SELECT', 'levels|authenticated|SELECT',
     'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',

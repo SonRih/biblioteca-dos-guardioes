@@ -208,5 +208,31 @@ describe('importar e conectar', () => {
         );
       });
     });
+
+    it('central: conectada separada das disponíveis; o formulário só abre quando pedido', async () => {
+      setup({
+        accounts: [integrationAccount({ id: 'acc-steam', source: 'STEAM', displayName: 'Steam' })],
+        entries: ENTRIES.slice(0, 2),
+      });
+      const user = userEvent.setup();
+      const connected = await screen.findByRole('region', { name: 'Conectadas' });
+      expect(await within(connected).findByText('esperam você')).toBeInTheDocument();
+      const available = screen.getByRole('region', { name: 'Disponíveis' });
+      expect(screen.queryByLabelText('Arquivo do Playnite')).not.toBeInTheDocument();
+      await user.click(within(available).getByRole('button', { name: 'Enviar arquivo' }));
+      expect(screen.getByLabelText('Arquivo do Playnite')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /Importar os 1/ }));
+      expect(await screen.findByText('Histórico de importações (1)')).toBeInTheDocument();
+    });
+
+    it('Playnite: copia o script com um clique', async () => {
+      setup({});
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: /^Playnite/ }));
+      await user.click(screen.getByText('Como gerar o arquivo no Playnite'));
+      await user.click(screen.getByRole('button', { name: 'Copiar script' }));
+      expect(await screen.findByText('Copiado. Agora cole no Playnite.')).toBeVisible();
+      expect(await navigator.clipboard.readText()).toContain('$PlayniteApi.Database.Games');
+    });
   });
 });

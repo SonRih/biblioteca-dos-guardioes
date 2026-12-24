@@ -206,6 +206,7 @@ describe('importar: procurar no IGDB (Fase 12.1)', () => {
       igdbLookup: { 'Farol de Vidro': candidate('555', 'Farol de Vidro', 2021) },
     });
     const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Enviar planilha' }));
     await user.type(
       await screen.findByLabelText('Ou cole a planilha aqui (com a linha de cabeçalho)'),
       'Jogo,Data\nFarol de Vidro,15/03/2023',

@@ -398,7 +398,7 @@ export function AppLayout() {
             'flex flex-wrap items-center gap-x-5 gap-y-2 py-3 lg:flex-nowrap',
           )}
         >
-          <Link to="/" aria-label="Início" className="shrink-0">
+          <Link to="/" aria-label="Biblioteca dos Guardiões: Início" className="shrink-0">
             {/* No celular só o emblema: marca e conta cabem numa linha (23/12). */}
             <Logo compact />
           </Link>

@@ -267,6 +267,13 @@
     zoom: 1.35;
   }
 }
+/* Link no meio de um texto não pode depender só da cor (WCAG 1.4.1, auditoria de 24/12). */
+:is(p, dd, li) > a.text-accent:not(:only-child),
+p > a.text-accent {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 0.2em;
+}
 .retro-wipe-next {
   animation: retro-wipe-next 520ms cubic-bezier(0.77, 0, 0.18, 1);
 }

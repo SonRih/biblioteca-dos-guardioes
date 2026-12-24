@@ -100,24 +100,19 @@ export default defineConfig(({ mode }) => ({
   server: { host: '127.0.0.1', port: 3000, strictPort: true },
   preview: { host: '127.0.0.1', port: 3000, strictPort: true },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Bibliotecas estáveis em pedaços próprios: o cache do navegador sobrevive
         // aos deploys do app e o pacote inicial fica abaixo do aviso de 500 kB.
-        manualChunks(id: string) {
-          if (!id.includes('node_modules')) {
-            return undefined;
-          }
-          if (id.includes('@supabase')) {
-            return 'vendor-supabase';
-          }
-          if (/[\\/](react-router|@tanstack)[\\/]/.test(id)) {
-            return 'vendor-router-query';
-          }
-          if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
-            return 'vendor-react';
-          }
-          return undefined;
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-supabase', test: /node_modules.*@supabase/ },
+            {
+              name: 'vendor-router-query',
+              test: /node_modules.*[\\/](react-router|@tanstack)[\\/]/,
+            },
+            { name: 'vendor-react', test: /node_modules.*[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
         },
       },
     },

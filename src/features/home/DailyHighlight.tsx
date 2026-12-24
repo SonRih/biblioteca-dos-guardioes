@@ -75,13 +75,13 @@ export function DailyHighlight() {
   return (
     <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-[#9085e9]/10 p-4 col-span-2 lg:col-span-1">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <dt className="truncate text-xs font-semibold text-accent">{view.label}</dt>
-        <dd className="truncate font-display text-base">
+        <p className="truncate text-xs font-semibold text-accent">{view.label}</p>
+        <div className="truncate font-display text-base">
           <Link to={view.to} className="hover:text-accent">
             {view.title}
           </Link>
-        </dd>
-        <dd className="flex items-center gap-2 text-xs text-muted">
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted">
           <span className="truncate">{view.hint}</span>
           {canReroll && (
             <button
@@ -94,12 +94,12 @@ export function DailyHighlight() {
               Sortear outro
             </button>
           )}
-        </dd>
+        </div>
       </div>
       {view.cover !== null && (
-        <dd aria-hidden="true" className="shrink-0">
+        <div aria-hidden="true" className="shrink-0">
           <CoverImage title={view.title} url={view.cover} className="w-10" />
-        </dd>
+        </div>
       )}
     </div>
   );

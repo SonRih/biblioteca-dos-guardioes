@@ -1544,6 +1544,43 @@ export type Database = {
           },
         ];
       };
+      game_session_notes: {
+        Row: {
+          body: string;
+          session_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          session_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          session_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_session_notes_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_session_notes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       game_sessions: {
         Row: {
           client_created_at: string | null;
@@ -4285,6 +4322,16 @@ export type Database = {
       };
       profile_preview_data: { Args: { p_as: string }; Returns: Json };
       public_profile_state: { Args: { p_as?: string; p_user_id: string }; Returns: Json };
+      public_wishlist: {
+        Args: { p_user_id: string };
+        Returns: {
+          cover_url: string;
+          first_release_on: string;
+          first_release_precision: Database['public']['Enums']['date_precision'];
+          id: string;
+          title: string;
+        }[];
+      };
       purge_expired_trash: { Args: Record<PropertyKey, never>; Returns: number };
       react_activity: { Args: { p_activity_id: string; p_on: boolean }; Returns: number };
       record_integration_health: {

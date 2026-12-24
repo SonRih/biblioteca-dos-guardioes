@@ -87,7 +87,7 @@ select is(
   'stop calcula a duração no servidor (72 min)'
 );
 select results_eq(
-  $$ select duration_seconds, note, origin::text, source::text, ended_at - started_at
+  $$ select duration_seconds, (select n.body from public.game_session_notes n where n.session_id = game_sessions.id), origin::text, source::text, ended_at - started_at
      from public.game_sessions where id = '01920000-0000-7000-8000-00000000bd01' $$,
   $$ values (4320, 'Zona Escura'::text, 'MANUAL'::text, 'MANUAL'::text, interval '72 minutes') $$,
   'vira uma game_session manual, com início, fim e nota'

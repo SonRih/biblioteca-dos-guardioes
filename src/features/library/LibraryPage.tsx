@@ -23,9 +23,11 @@ import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useWindow } from '../../shared/use-window';
+import { BatchList } from './components/BatchList';
 import { BatchVisibilityDialog } from './components/BatchVisibility';
 import { GameCard, GameRow, type Selection } from './components/GameCard';
 import { ImportVisibilityNotice } from './components/ImportVisibilityNotice';
+import { SavedFilters } from './components/SavedFilters';
 import { OwnershipSearch } from './components/OwnershipSearch';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
 import { useGenres, usePlatforms } from './library-queries';
@@ -152,6 +154,33 @@ export function LibraryPage() {
         }
       : undefined;
   const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
+
+  const clearFilters = () => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams();
+        for (const key of ['ordem', 'ver']) {
+          const value = current.get(key);
+          if (value) next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  const applySaved = (query: string) => {
+    setParams((current) => {
+      const next = new URLSearchParams(query);
+      const view = current.get('ver');
+      if (view) next.set('ver', view);
+      return next;
+    });
+  };
+  const finishBatch = () => {
+    setBatchOpen(false);
+    setSelecting(false);
+    setSelected(new Set());
+  };
 
   return (
     <section aria-labelledby="titulo-biblioteca" className="flex flex-col gap-6">
@@ -369,25 +398,7 @@ export function LibraryPage() {
                 Sem preço informado
               </label>
               {hasFilters && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setParams(
-                      (current) => {
-                        const next = new URLSearchParams();
-                        for (const key of ['ordem', 'ver']) {
-                          const value = current.get(key);
-                          if (value) {
-                            next.set(key, value);
-                          }
-                        }
-                        return next;
-                      },
-                      { replace: true },
-                    );
-                  }}
-                >
+                <Button size="sm" variant="ghost" onClick={clearFilters}>
                   Limpar filtros
                 </Button>
               )}
@@ -402,11 +413,20 @@ export function LibraryPage() {
             />
           </div>
 
+          <SavedFilters params={params} hasFilters={hasFilters} onApply={applySaved} />
+
           <p className="sr-only" aria-live="polite">
             {visible.length === 1 ? '1 jogo' : `${String(visible.length)} jogos`}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Selecionando, a barra acompanha a rolagem: a ação fica à mão no fim de uma lista longa. */}
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-3',
+              selecting &&
+                'sticky bottom-3 z-20 order-last rounded-xl border border-border-strong bg-surface-raised p-3 shadow-xl',
+            )}
+          >
             <Button
               size="sm"
               variant={selecting ? 'secondary' : 'ghost'}
@@ -441,6 +461,7 @@ export function LibraryPage() {
                 >
                   Mudar visibilidade
                 </Button>
+                <BatchList ids={[...selected]} onDone={finishBatch} />
               </>
             )}
           </div>
@@ -450,17 +471,32 @@ export function LibraryPage() {
             onClose={() => {
               setBatchOpen(false);
             }}
-            onDone={() => {
-              setBatchOpen(false);
-              setSelecting(false);
-              setSelected(new Set());
-            }}
+            onDone={finishBatch}
           />
 
           {visible.length === 0 ? (
             <EmptyState
               title="Nenhum jogo com esses filtros"
-              description="Tente outro filtro, ou limpe a busca para ver a estante inteira."
+              description={
+                filters.q
+                  ? `"${filters.q}" não apareceu na sua biblioteca com os filtros de agora.`
+                  : 'Tente outro filtro, ou limpe tudo para ver a estante inteira.'
+              }
+              action={
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Ver a estante inteira
+                  </Button>
+                  {filters.q && (
+                    <Link
+                      to={`/biblioteca/adicionar?q=${encodeURIComponent(filters.q)}`}
+                      className="text-sm text-accent hover:underline"
+                    >
+                      Adicionar "{filters.q}"
+                    </Link>
+                  )}
+                </div>
+              }
             />
           ) : filters.ver === 'grade' ? (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">

@@ -496,6 +496,28 @@ export function createSupabaseIntegrationsAdapter(client: AppSupabaseClient): In
       return r && { id: r.id, createdAt: r.created_at, games: r.games, completions: r.completions };
     },
 
+    async listRuns(limit) {
+      const { data } = await run(() =>
+        client
+          .from('import_runs')
+          .select(
+            'id, created_at, undone_at, created_user_game_ids, created_completion_ids, account:integration_accounts(source)',
+          )
+          .order('created_at', { ascending: false })
+          .limit(limit),
+      );
+      return (data ?? [])
+        .map((row) => ({
+          id: row.id,
+          createdAt: row.created_at,
+          source: row.account?.source ?? null,
+          games: row.created_user_game_ids.length,
+          completions: row.created_completion_ids.length,
+          undone: row.undone_at !== null,
+        }))
+        .filter((item) => item.games > 0 || item.completions > 0);
+    },
+
     async undoLast() {
       const { data } = await run(() => client.rpc('import_undo_last'));
       const r = undoSchema.parse(data);

@@ -144,14 +144,14 @@ describe('Feed (Fase 9C)', () => {
   it('curte e descurte; o botão acompanha e o total vem do servidor', async () => {
     const { feed, user } = setup({ items: [COMPLETION] });
     const card = await screen.findByRole('article');
-    await user.click(within(card).getByRole('button', { name: 'Curtir' }));
+    await user.click(within(card).getByRole('button', { name: /^Curtir/ }));
     expect(feed.react).toHaveBeenCalledWith('act-1', true);
-    expect(await within(card).findByRole('button', { name: 'Descurtir' })).toHaveAttribute(
+    expect(await within(card).findByRole('button', { name: /^Curtiu/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(within(card).getByRole('button', { name: 'Descurtir' })).toHaveTextContent('Curtiu · 1');
-    await user.click(within(card).getByRole('button', { name: 'Descurtir' }));
+    expect(within(card).getByRole('button', { name: /^Curtiu/ })).toHaveTextContent('Curtiu · 1');
+    await user.click(within(card).getByRole('button', { name: /^Curtiu/ }));
     expect(feed.react).toHaveBeenLastCalledWith('act-1', false);
   });
 

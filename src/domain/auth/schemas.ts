@@ -63,7 +63,7 @@ export const signUpSchema = z
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As senhas não conferem.',
+    error: 'As senhas não conferem.',
     path: ['confirmPassword'],
   });
 
@@ -75,7 +75,7 @@ export const passwordUpdateSchema = z
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As senhas não conferem.',
+    error: 'As senhas não conferem.',
     path: ['confirmPassword'],
   });
 
@@ -87,11 +87,11 @@ export const passwordChangeSchema = z
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As senhas não conferem.',
+    error: 'As senhas não conferem.',
     path: ['confirmPassword'],
   })
   .refine((data) => data.password !== data.currentPassword, {
-    message: 'A nova senha precisa ser diferente da atual.',
+    error: 'A nova senha precisa ser diferente da atual.',
     path: ['password'],
   });
 

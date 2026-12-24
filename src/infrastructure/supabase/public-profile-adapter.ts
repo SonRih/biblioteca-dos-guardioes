@@ -20,6 +20,9 @@ const LIBRARY_LIMIT = 2000;
  * `anonymous`: cliente sem sessão (o que um visitante sem conta vê), usado na
  * pré-visualização. Os dois passam pela mesma RLS; nenhum filtra no cliente.
  */
+/** PostgREST: função inexistente no schema. */
+const MISSING_FUNCTION = 'PGRST202';
+
 const sectionSchema = z.object({ open: z.boolean(), visible: z.number(), has_hidden: z.boolean() });
 const stateSchema = z.object({
   level: z.number(),
@@ -199,26 +202,20 @@ export function createSupabasePublicProfileAdapter(
           firstRelease: { date: row.first_release_on, precision: row.first_release_precision },
         }));
       }
-      // Só o que a RLS libera (item ∧ seção Wishlist); preços não são pedidos.
-      const { data, error } = await clientFor(viewer)
-        .from('wishlist_items')
-        .select('id, game:games!inner(title, cover_url, first_release_on, first_release_precision)')
-        .eq('user_id', userId)
-        .is('deleted_at', null)
-        .is('converted_at', null)
-        .order('created_at', { ascending: false })
-        .limit(24);
+      // Só título, capa e data: preços e anotação não saem do banco (ADR-089).
+      const { data, error } = await clientFor(viewer).rpc('public_wishlist', {
+        p_user_id: userId,
+      });
       if (error) {
+        // Banco ainda sem a migration da ADR-089: a seção fica vazia em vez de derrubar o perfil.
+        if (error.code === MISSING_FUNCTION) return [];
         throw new Error('profile_lookup_failed');
       }
       return data.map((row) => ({
         id: row.id,
-        title: row.game.title,
-        coverUrl: row.game.cover_url,
-        firstRelease: {
-          date: row.game.first_release_on,
-          precision: row.game.first_release_precision,
-        },
+        title: row.title,
+        coverUrl: row.cover_url,
+        firstRelease: { date: row.first_release_on, precision: row.first_release_precision },
       }));
     },
 

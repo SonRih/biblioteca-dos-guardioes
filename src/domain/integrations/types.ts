@@ -142,6 +142,17 @@ export interface LastRun {
   completions: number;
 }
 
+/** Uma importação feita (histórico da central): quanto entrou, de onde e se foi desfeita. */
+export interface ImportRun {
+  id: string;
+  createdAt: string;
+  /** `null` = planilha de zerados ou fonte já removida. */
+  source: IntegrationSource | null;
+  games: number;
+  completions: number;
+  undone: boolean;
+}
+
 export interface UndoResult {
   undoneGames: number;
   undoneCompletions: number;
