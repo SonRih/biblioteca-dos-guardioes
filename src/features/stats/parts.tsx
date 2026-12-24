@@ -56,7 +56,7 @@ export function StatList({ items, label }: { items: StatItem[]; label: string })
       {items.map((item) => (
         <div
           key={item.label}
-          className="relative flex flex-col-reverse gap-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised to-surface p-4"
+          className="relative flex flex-col-reverse justify-end gap-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised to-surface p-4"
         >
           {/* Brilho âmbar no canto: o cartão de número do painel (Fase 15). */}
           <span

@@ -32,22 +32,22 @@ export function ContinuePlaying() {
         Continuar jogando
       </h2>
       {playing.length > 0 ? (
-        // Ultrawide: cards deitados (capa e texto lado a lado), para dividir a linha com a missão.
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4 4xl:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+        // Ao lado da missão (1024 px ou mais): cards deitados, com a mesma altura dela.
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4 lg:flex-1 lg:auto-rows-fr lg:gap-3 lg:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] 3xl:gap-4">
           {playing.map((item) => (
             <li
               key={item.userGameId}
-              className="flex min-w-0 flex-col gap-2 4xl:flex-row 4xl:gap-4 4xl:rounded-2xl 4xl:border 4xl:border-border 4xl:bg-surface/70 4xl:p-4"
+              className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-4 lg:rounded-2xl lg:border lg:border-border lg:bg-surface/70 lg:p-3 3xl:p-4"
             >
               <Link
                 to={`/biblioteca/jogo/${item.userGameId}`}
                 tabIndex={-1}
                 aria-hidden="true"
-                className="4xl:w-36 4xl:shrink-0"
+                className="lg:w-20 lg:shrink-0 xl:w-24 3xl:w-28 4xl:w-36"
               >
                 <CoverImage title={item.title} url={item.coverUrl} />
               </Link>
-              <div className="flex min-w-0 flex-col gap-2 4xl:flex-1 4xl:justify-center">
+              <div className="flex min-w-0 flex-col gap-2 lg:flex-1 lg:justify-center">
                 {/* Progresso só quando o dono declarou (0–100); nunca inferido (doc 06). */}
                 {item.progressPercent !== null && (
                   <div
@@ -64,7 +64,10 @@ export function ContinuePlaying() {
                     />
                   </div>
                 )}
-                <p className="truncate font-medium" title={item.title}>
+                <p
+                  className="truncate font-medium lg:line-clamp-2 lg:whitespace-normal"
+                  title={item.title}
+                >
                   <Link to={`/biblioteca/jogo/${item.userGameId}`} className="hover:text-accent">
                     {item.title}
                   </Link>

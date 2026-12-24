@@ -1,11 +1,12 @@
 import { missingLabel, partnershipLevel } from '../../domain/companions/partnership';
+import { cn } from '../../shared/cn';
 
 /** Faixa de parceria com a barra até a próxima. */
 export function PartnershipMeter({ games, compact = false }: { games: number; compact?: boolean }) {
   const level = partnershipLevel(games);
   const label = level.tier?.label ?? 'Sem nível ainda';
   return (
-    <div className="flex w-full flex-col items-center gap-1 sm:items-start">
+    <div className={cn('flex w-full flex-col items-center gap-1', !compact && 'sm:items-start')}>
       <p className={compact ? 'text-sm font-medium text-accent' : 'font-medium text-accent'}>
         {label}
       </p>

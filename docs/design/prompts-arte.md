@@ -4,6 +4,9 @@ Prompts para gerar as artes do app numa ferramenta de imagem (Mage, Gemini, GPT 
 O dono gera, escolhe e manda o arquivo; a aplicação no app fica com o Claude. Escritos em inglês
 porque os modelos de imagem respondem melhor; o sentido de cada um está em português logo acima.
 
+> **24/12/2026:** os heróis genéricos (item 1) e o banner da amizade (item 2) já existem em 3D,
+> gerados por `scripts/arte/`. Os prompts continuam valendo para quem quiser retratos próprios.
+
 ## Regras para todas as artes
 
 - **Paleta do site:** fundo quase preto `#0c0c0e`, grafite `#1f1f24`, âmbar `#f0a63a` como

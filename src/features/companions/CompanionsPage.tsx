@@ -17,6 +17,7 @@ import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
+import { friendshipUnlock } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
 import { useCompanionActions, useCompanionOverview, useCompanions } from './use-companions';
 
@@ -63,29 +64,32 @@ function featuredHero(items: Companion[]): Companion | null {
 
 function Featured({ hero }: { hero: Companion }) {
   const { pin } = useCompanionActions();
+  const unlock = friendshipUnlock(hero.gamesCount);
   return (
     <section
       aria-label="Herói em destaque"
-      className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-surface p-5 sm:p-6"
+      className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[22rem] xl:items-center"
     >
-      {/* Banner da amizade: evolui com o nível de parceria (23/12). */}
+      {/* Banner da amizade: a sala dos dois cresce com o nível de parceria (24/12). */}
       <FriendshipBanner games={hero.gamesCount} />
-      <span className="relative mb-3 inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
-        <span aria-hidden="true">★</span> {hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
-      </span>
-      <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-        {/* O retrato em destaque, como no "Hall dos Parceiros" (foco na imagem). */}
-        <CompanionPortrait
-          companion={hero}
-          className="w-40 shrink-0 rounded-2xl shadow-2xl ring-2 ring-accent/60 sm:w-48"
-        />
+      <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
+        <CompanionPortrait companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
+            <span aria-hidden="true">★</span>{' '}
+            {hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
+          </span>
           <div>
             <h2 className="font-display text-3xl leading-tight">{hero.name}</h2>
             {hero.nickname && <p className="text-muted">“{hero.nickname}”</p>}
             {hero.note && <p className="mt-1">{hero.note}</p>}
           </div>
           <PartnershipMeter games={hero.gamesCount} />
+          {unlock && (
+            <p className="max-w-xs text-sm text-balance">
+              No próximo nível, a sala de vocês ganha {unlock}.
+            </p>
+          )}
           <dl className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm sm:justify-start">
             <div>
               <dt className="text-muted">Jogos zerados juntos</dt>
@@ -268,63 +272,40 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
       </div>
       <ul
         aria-label="Companheiros"
-        className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4"
+        className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]"
       >
         {shown.map((item) => (
-          <li
-            key={item.id}
-            className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface transition-colors hover:border-accent ${
-              item.pinned
-                ? 'border-accent shadow-[0_0_0_1px] shadow-accent/40'
-                : 'border-border-strong'
-            }`}
-          >
-            <div className="relative">
-              <CompanionPortrait companion={item} />
-              {item.pinned && (
-                <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-medium text-accent">
-                  ★ Destaque
-                </span>
-              )}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent"
-              />
-              {/* Número de jogos juntos em destaque sobre o retrato (estilo "Hall dos Parceiros"). */}
-              <span className="absolute bottom-10 left-3 font-display text-4xl text-accent drop-shadow">
-                {item.gamesCount}
-                <span className="sr-only"> jogos zerados juntos</span>
+          <li key={item.id} className="group relative flex flex-col items-center gap-3 text-center">
+            {/* Sem bloco em volta (24/12): só o herói, em pé, e os dados embaixo. */}
+            <CompanionPortrait companion={item} className="max-w-60" />
+            {item.pinned && (
+              <span className="absolute right-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
+                ★ Destaque
               </span>
-              <p className="absolute inset-x-3 bottom-2 truncate font-display text-xl text-white drop-shadow">
+            )}
+            <div className="flex w-full max-w-60 flex-1 flex-col items-center gap-2">
+              <p className="w-full truncate font-display text-xl" title={companionLabel(item)}>
                 {/* O card inteiro abre a história do herói (link esticado). */}
                 <Link
                   to={`/companheiros/${item.id}`}
-                  className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                  className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
                 >
                   {companionLabel(item)}
                 </Link>
               </p>
-            </div>
-            <div className="flex flex-1 flex-col gap-2 p-3">
               <PartnershipMeter games={item.gamesCount} compact />
-              <dl className="grid grid-cols-2 gap-1 text-xs">
-                <div>
-                  <dt className="text-muted">Jogos juntos</dt>
-                  <dd className="font-display text-lg">{item.gamesCount}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Conclusões</dt>
-                  <dd className="font-display text-lg">{item.completionsCount}</dd>
-                </div>
-              </dl>
-              <p className="text-xs text-muted">
+              <p className="text-sm">
                 {item.gamesCount === 0
                   ? 'Ainda sem jogos zerados juntos'
                   : `${plural(item.gamesCount, 'jogo', 'jogos')} · ${plural(item.completionsCount, 'conclusão', 'conclusões')}`}
-                {item.lastCompletedOn && ` · último em ${formatLocalDate(item.lastCompletedOn)}`}
               </p>
+              {item.lastCompletedOn && (
+                <p className="text-xs text-muted">
+                  último em {formatLocalDate(item.lastCompletedOn)}
+                </p>
+              )}
               {item.linkedUsername && (
-                <span className="self-start rounded-full border border-border-strong px-2 py-0.5 text-xs text-muted">
+                <span className="rounded-full border border-border-strong px-2 py-0.5 text-xs text-muted">
                   no app · @{item.linkedUsername}
                 </span>
               )}
@@ -333,7 +314,7 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
                   variant="ghost"
                   size="sm"
                   aria-label={`Destacar ${item.name}`}
-                  className="relative z-10 mt-auto self-start"
+                  className="relative z-10 mt-auto"
                   onClick={() => {
                     pin.mutate({ companionId: item.id, pinned: true });
                   }}
@@ -401,8 +382,10 @@ export function CompanionsPage() {
             <>
               {featured && <Featured hero={featured} />}
               {overview.data && <Numbers overview={overview.data} />}
-              <Gallery heroes={heroes} />
-              {overview.data && <Recent overview={overview.data} />}
+              <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] xl:has-[>:only-child]:grid-cols-1">
+                <Gallery heroes={heroes} />
+                {overview.data && <Recent overview={overview.data} />}
+              </div>
             </>
           );
         }}

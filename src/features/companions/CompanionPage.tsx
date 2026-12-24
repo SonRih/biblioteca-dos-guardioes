@@ -12,7 +12,7 @@ import { Select } from '../../shared/ui/Select';
 import { useFriends } from '../friends/use-social';
 import { PLAY_MODE_LABELS } from '../journey/labels';
 import { QueryBlock } from '../stats/parts';
-import { CompanionAvatar } from './CompanionAvatar';
+import { CompanionPortrait } from './CompanionAvatar';
 import { PartnershipMeter } from './PartnershipMeter';
 import { HeroDialog } from './HeroDialog';
 import {
@@ -256,8 +256,8 @@ export function CompanionPage() {
           }
           return (
             <>
-              <header className="flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
-                <CompanionAvatar companion={companion} size="lg" />
+              <header className="group flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
+                <CompanionPortrait companion={companion} className="w-40 shrink-0 sm:w-48" />
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
                   <h1 className="font-display text-3xl">{companion.name}</h1>
                   <PartnershipMeter games={companion.gamesCount} />

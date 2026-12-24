@@ -1,12 +1,12 @@
 import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
-import { useCompanionPhotoUrl } from './use-companions';
+import { heroFigure } from './figures';
+import { useCompanionPhotoUrl, useCompanions } from './use-companions';
 
 const SIZES = {
   sm: 'size-9',
   md: 'size-16',
-  lg: 'size-28 sm:size-36',
 } as const;
 
 /**
@@ -38,52 +38,57 @@ export function CompanionAvatar({
   return (
     <CompanionBadge
       companion={companion}
-      className={cn(
-        SIZES[size],
-        size === 'lg' ? 'text-4xl' : size === 'md' ? 'text-2xl' : '',
-        className,
-      )}
+      className={cn(SIZES[size], size === 'md' && 'text-2xl', className)}
     />
   );
 }
 
 /**
- * Retrato grande do herói para os cards do Salão (Fase 14.4C): a foto ocupa o topo do
- * card. Sem foto, um fundo na cor do herói com a inicial (ou o ícone) bem grande.
+ * Retrato grande do herói (Fase 14.4C; bonecos 3D em 24/12). Com foto, a foto; sem foto, o boneco
+ * 3D recortado, em pé e sem moldura, com uma luz na cor do herói atrás.
  */
 export function CompanionPortrait({
   companion,
   className,
 }: {
-  companion: Pick<Companion, 'name' | 'icon' | 'color' | 'photoPath'>;
+  companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath'>;
   className?: string;
 }) {
   const url = useCompanionPhotoUrl(companion.photoPath);
+  const list = useCompanions();
   const color = companion.color ?? '#d97706';
-  return (
-    <div
-      className={cn('relative aspect-[4/5] w-full overflow-hidden bg-surface-raised', className)}
-      style={
-        url.data ? undefined : { background: `linear-gradient(160deg, ${color}55, ${color}11)` }
-      }
-    >
-      {companion.photoPath && url.data ? (
+  if (companion.photoPath && url.data) {
+    return (
+      <div className={cn('relative aspect-[4/5] w-full', className)}>
         <img
           src={url.data}
           alt={`Foto de ${companion.name}`}
           loading="lazy"
           decoding="async"
-          className="size-full object-cover"
+          className="size-full rounded-2xl object-cover [mask-image:linear-gradient(black_80%,transparent)]"
         />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 grid place-items-center font-display text-7xl text-text/80"
-        >
-          {companion.icon ?? companion.name.slice(0, 1).toUpperCase()}
-        </span>
-      )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+      </div>
+    );
+  }
+  return (
+    <div className={cn('relative aspect-[4/5] w-full', className)}>
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-[4%] top-[14%] aspect-square rounded-full opacity-45 blur-2xl"
+        style={{ backgroundColor: color }}
+      />
+      {/* Sombra no chão: o boneco fica em pé, não solto. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] bg-black/70 blur-md"
+      />
+      <img
+        src={heroFigure(companion.id, list.data ?? [])}
+        alt=""
+        data-boneco=""
+        decoding="async"
+        className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
+      />
     </div>
   );
 }

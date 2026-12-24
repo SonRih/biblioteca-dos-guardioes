@@ -166,29 +166,70 @@ function NextGamePanel() {
   );
 }
 
+const ICONS = {
+  add: 'M12 5v14M5 12h14',
+  import: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
+  next: 'M4 7h3c6 0 4 10 10 10h3m0 0-3-3m3 3-3 3M4 17h3c2 0 3-1 4-3m2-4c1-2 2-3 4-3h3m0 0-3-3m3 3-3 3',
+  wish: 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.400-7.5 10-7.5 10Z',
+  shelf: 'M4 20h16M6 20V6h4v14m0-11h4v11m0-12 3.5-1 2.5 13',
+  trophy: 'M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4.5c0 3 1.5 5 4 5M16 6h3.5c0 3-1.5 5-4 5M12 14v4m-4 2h8',
+} as const;
+
+const TILE =
+  'group relative flex size-full min-h-16 flex-col justify-center gap-1.5 rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-left text-sm leading-tight transition-[border-color,background-color,scale] duration-150 hover:border-accent/50 hover:bg-accent/10 active:scale-[0.97]';
+
+function TileContent({ icon, children }: { icon: keyof typeof ICONS; children: ReactNode }) {
+  return (
+    <>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-5 shrink-0 text-accent"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={ICONS[icon]} />
+      </svg>
+      {children}
+    </>
+  );
+}
+
 function ActionButton({
+  icon,
   children,
   onClick,
   extra,
 }: {
+  icon: keyof typeof ICONS;
   children: ReactNode;
   onClick: () => void;
   extra?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/60 px-3 py-3 text-left text-sm hover:border-accent/50 hover:bg-accent/10"
-    >
-      {children}
-      <span className="flex items-center gap-2">
-        {extra && <span className="font-semibold text-accent">{extra}</span>}
-        <span aria-hidden="true" className="text-muted group-hover:text-accent">
-          +
-        </span>
-      </span>
+    <button type="button" onClick={onClick} className={TILE}>
+      <TileContent icon={icon}>{children}</TileContent>
+      {extra && <span className="absolute right-3 top-2 font-semibold text-accent">{extra}</span>}
     </button>
+  );
+}
+
+function ActionLink({
+  icon,
+  to,
+  children,
+}: {
+  icon: keyof typeof ICONS;
+  to: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link to={to} className={TILE}>
+      <TileContent icon={icon}>{children}</TileContent>
+    </Link>
   );
 }
 
@@ -217,7 +258,7 @@ export function AddGameButton({ className }: { className?: string }) {
 
 /**
  * Ações rápidas do Início (pedido do dono, 23/12): adicionar, importar e escolher o próximo da
- * fila abrem numa janela aqui mesmo, sem sair do Início.
+ * fila abrem numa janela aqui mesmo, sem sair do Início; wishlist, coleções e zerados são atalhos.
  */
 export function QuickActions() {
   const overview = useImportOverview();
@@ -229,14 +270,15 @@ export function QuickActions() {
     // Mesma altura do mapa de atividade ao lado (o grid estica os dois cartões).
     <section
       aria-labelledby="titulo-acoes"
-      className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
+      className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
     >
       <h2 id="titulo-acoes" className="font-display text-base sm:text-lg">
         Ações rápidas
       </h2>
-      <ul className="flex flex-1 flex-col justify-between gap-2">
+      <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
         <li>
           <ActionButton
+            icon="add"
             onClick={() => {
               setPanel('add');
             }}
@@ -246,6 +288,7 @@ export function QuickActions() {
         </li>
         <li>
           <ActionButton
+            icon="import"
             onClick={() => {
               setPanel('import');
             }}
@@ -256,6 +299,7 @@ export function QuickActions() {
         </li>
         <li>
           <ActionButton
+            icon="next"
             onClick={() => {
               setPanel('next');
             }}
@@ -264,15 +308,19 @@ export function QuickActions() {
           </ActionButton>
         </li>
         <li>
-          <Link
-            to="/zerados"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/60 px-3 py-3 text-sm hover:border-accent/50 hover:bg-accent/10"
-          >
+          <ActionLink icon="wish" to="/wishlist/adicionar">
+            Adicionar à wishlist
+          </ActionLink>
+        </li>
+        <li>
+          <ActionLink icon="shelf" to="/colecoes">
+            Ver coleções
+          </ActionLink>
+        </li>
+        <li>
+          <ActionLink icon="trophy" to="/zerados">
             Ver todos os zerados
-            <span aria-hidden="true" className="text-muted group-hover:text-accent">
-              →
-            </span>
-          </Link>
+          </ActionLink>
         </li>
       </ul>
 
