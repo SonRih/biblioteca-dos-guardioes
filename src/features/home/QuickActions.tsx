@@ -192,6 +192,29 @@ function ActionButton({
   );
 }
 
+/** "Adicionar jogo" no topo do Início (celular): a mesma janela das ações rápidas. */
+export function AddGameButton({ className }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const close = () => {
+    setOpen(false);
+  };
+  return (
+    <>
+      <Button
+        className={className}
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Adicionar jogo
+      </Button>
+      <Dialog open={open} onClose={close} title="Adicionar jogo" className="max-w-5xl">
+        <AddGameFlow onDone={close} />
+      </Dialog>
+    </>
+  );
+}
+
 /**
  * Ações rápidas do Início (pedido do dono, 23/12): adicionar, importar e escolher o próximo da
  * fila abrem numa janela aqui mesmo, sem sair do Início.

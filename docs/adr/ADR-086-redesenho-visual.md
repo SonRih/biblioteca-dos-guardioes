@@ -77,3 +77,16 @@ continuam como estão até o dono pedir.
   é um cone em degradê radial com queda suave (`ShelfLight`). Títulos com duas linhas reservadas.
 - Mapa de atividade com `ActivityInsightsPanel` ao lado (`domain/stats/activity-insights.ts`,
   derivado dos dias já devolvidos). Perfil em duas colunas a partir de 1280 px.
+
+## Emenda (23/12/2026) — auditoria das telas renderizadas
+
+- **Celular:** grades com largura mínima usam `minmax(min(100%, N), 1fr)`; o topo mostra só o
+  emblema abaixo de 640 px; os números do Início ficam em duas colunas; a arte da Missão atual
+  ocupa o topo do cartão e some em degradê.
+- **Ultrawide (a partir de 2400 px):** Missão atual e Continuar jogando lado a lado; Atividade e
+  Ações rápidas na linha de baixo; o mapa de atividade aumenta a célula até ocupar a largura.
+- **Início:** saem os links repetidos do cabeçalho; até 1024 px fica um botão "Adicionar jogo", que
+  abre a janela.
+- **Movimento:** utilitários `fade-in` e `pop-in` (`@starting-style`) em janelas e menus; botões
+  encolhem de leve ao pressionar.
+- Conferência com dados de teste em 8 larguras (320 a 3440 px), sem rolagem lateral.

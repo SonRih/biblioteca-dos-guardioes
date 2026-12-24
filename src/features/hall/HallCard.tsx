@@ -121,8 +121,8 @@ export function HallCard({
 /** Card compacto: muitos jogos por tela, só o essencial (Fase 14.4A). */
 function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: string }) {
   const many = card.count > 1;
+  // A data numa linha e tempo · nota na outra: a nota nunca some por falta de espaço (23/12).
   const details = [
-    formatPartialDate(card.last),
     card.lastDurationSeconds !== null ? formatDuration(card.lastDurationSeconds) : null,
     card.rating !== null ? (card.masterpiece ? '10+' : formatRatingOutOf(card.rating)) : null,
   ].filter((part): part is string => part !== null);
@@ -170,7 +170,10 @@ function CompactHallCard({ card, headingId }: { card: HallCardData; headingId: s
             {card.title}
           </Link>
         </h3>
-        <p className="line-clamp-2 min-h-[2lh] text-xs text-muted">{details.join(' · ')}</p>
+        <p className="min-h-[2lh] text-xs text-muted">
+          <span className="block truncate">{formatPartialDate(card.last)}</span>
+          <span className="block truncate">{details.join(' · ')}</span>
+        </p>
       </div>
     </article>
   );

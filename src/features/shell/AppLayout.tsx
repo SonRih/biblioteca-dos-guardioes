@@ -222,7 +222,7 @@ function MoreMenu({ areas }: { areas: AppArea[] }) {
           onClick={() => {
             setOpen(false);
           }}
-          className="absolute left-0 z-40 mt-2 flex min-w-52 flex-col gap-0.5 rounded-xl border border-border bg-surface-raised p-1.5 shadow-xl"
+          className="absolute right-0 z-40 mt-2 flex pop-in origin-top-right lg:left-0 lg:right-auto lg:origin-top-left min-w-52 flex-col gap-0.5 rounded-xl border border-border bg-surface-raised p-1.5 shadow-xl"
         >
           {areas.map((area) => (
             <li key={area.path}>
@@ -289,7 +289,7 @@ function AreasNav() {
     <nav
       ref={navRef}
       aria-label="Áreas"
-      className="relative order-last -mx-1 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:overflow-visible"
+      className="relative order-last -mx-1 w-full lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1"
     >
       <ul className="flex items-center gap-0.5">
         {shown.map((area) => (
@@ -320,7 +320,8 @@ function AreasNav() {
           ))}
           <li>
             <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm">
-              Mais ▾
+              Mais ▾{/* Folga para o contador ou o ponto de novidade. */}
+              <span className="w-6" />
             </span>
           </li>
         </ul>
@@ -390,7 +391,7 @@ export function AppLayout() {
       <UpdateBanner />
       {signOut.dialog}
       {/* Fase 15: uma linha só no computador (marca, cinco áreas com ícone, "Mais", conta);
-          no celular as áreas descem para uma segunda linha que rola na horizontal. */}
+          no celular as áreas descem para uma segunda linha. */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div
           className={cn(
@@ -399,7 +400,8 @@ export function AppLayout() {
           )}
         >
           <Link to="/" aria-label="Início" className="shrink-0">
-            <Logo />
+            {/* No celular só o emblema: marca e conta cabem numa linha (23/12). */}
+            <Logo compact />
           </Link>
           <AreasNav />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">

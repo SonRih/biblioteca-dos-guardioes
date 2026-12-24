@@ -42,7 +42,7 @@ export function ChangelogPage() {
         <div
           role="group"
           aria-label="Filtrar por tipo"
-          className="flex gap-1 rounded-full border border-border bg-surface p-1"
+          className="flex flex-wrap gap-1 rounded-2xl border border-border bg-surface p-1"
         >
           {FILTERS.map((item) => (
             <button
@@ -53,7 +53,7 @@ export function ChangelogPage() {
                 setFilter(item.id);
               }}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-sm transition-colors',
+                'rounded-full px-3 py-1.5 text-sm transition-colors sm:px-3.5',
                 filter === item.id
                   ? 'bg-accent font-semibold text-on-accent'
                   : 'text-muted hover:bg-surface-raised hover:text-text',

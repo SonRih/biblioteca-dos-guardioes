@@ -32,11 +32,16 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /** Emblema + nome. O texto é real (acessível e selecionável). */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
       <LogoMark />
-      <span className="font-display text-base tracking-tight whitespace-nowrap sm:text-xl">
+      <span
+        className={cn(
+          'font-display text-base tracking-tight whitespace-nowrap sm:text-xl',
+          compact && 'max-sm:hidden',
+        )}
+      >
         Biblioteca dos <span className="text-accent">Guardiões</span>
       </span>
     </span>

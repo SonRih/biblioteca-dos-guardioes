@@ -46,7 +46,7 @@ function StatCard({
   backdrop?: string | null;
 }) {
   return (
-    <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-4 transition-colors hover:border-accent/50">
+    <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-3 transition-colors hover:border-accent/50 sm:p-4">
       {backdrop && (
         <img
           src={backdrop}
@@ -65,11 +65,11 @@ function StatCard({
       )}
       <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
         <dt className="truncate text-xs text-muted">{label}</dt>
-        <dd className="font-display text-2xl tabular-nums">{value}</dd>
+        <dd className="font-display text-xl tabular-nums sm:text-2xl">{value}</dd>
         <dd className="truncate text-xs text-muted">{children}</dd>
       </div>
       {visual && (
-        <dd aria-hidden="true" className="relative flex shrink-0 items-end">
+        <dd aria-hidden="true" className="relative flex shrink-0 items-end max-sm:hidden">
           {visual}
         </dd>
       )}
@@ -176,7 +176,7 @@ export function HomeStats() {
 
   return (
     <section aria-label="Sua crônica" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard
           label={`Zerados em ${String(year)}`}
           value={formatCount(yearly.data.completions.unique_games)}

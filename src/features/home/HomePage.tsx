@@ -10,7 +10,7 @@ import { HallCard } from '../hall/HallCard';
 import { ShelfBar, ShelfLight } from '../hall/ShelfItem';
 import { ActivityCard, HomeStats } from './Chronicle';
 import { ContinuePlaying } from './ContinuePlaying';
-import { QuickActions } from './QuickActions';
+import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
@@ -24,7 +24,7 @@ function MainMission({ item }: { item: LibraryItem }) {
   return (
     <article
       aria-label={`Jogo principal: ${item.title}`}
-      className="relative overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[0_0_48px_-12px_rgb(240_166_58/0.45)]"
+      className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[0_0_48px_-12px_rgb(240_166_58/0.45)]"
     >
       {(item.bannerUrl ?? item.coverUrl) && (
         <>
@@ -35,12 +35,13 @@ function MainMission({ item }: { item: LibraryItem }) {
             referrerPolicy="no-referrer"
             className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-2xl"
           />
-          {/* A arte inteira, sem cortar o logotipo, encostada à direita (23/12). */}
+          {/* A arte inteira, sem cortar o logotipo: no celular, no alto e sumindo para baixo; em
+              telas maiores, encostada à direita (23/12). */}
           <img
             src={item.bannerUrl ?? item.coverUrl ?? undefined}
             alt=""
             referrerPolicy="no-referrer"
-            className="absolute inset-y-0 right-0 h-full w-auto max-w-[75%] object-contain object-right opacity-80 [mask-image:linear-gradient(90deg,transparent,black_30%)]"
+            className="absolute right-0 top-0 h-auto w-full opacity-80 [mask-image:linear-gradient(180deg,black_35%,transparent)] sm:inset-y-0 sm:h-full sm:w-auto sm:max-w-[75%] sm:object-contain sm:object-right sm:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
           />
         </>
       )}
@@ -158,8 +159,8 @@ function RecentCompletions() {
     // Compacto como o Zerados (14.6F): mais jogos por linha; passar o mouse mostra o resto.
     // Uma linha só, com quantos couberem na tela (linhas extras têm altura zero e ficam escondidas).
     <div className="relative">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] grid-rows-[auto] auto-rows-[0] gap-x-4 overflow-hidden">
-        {hall.data.slice(0, 16).map((card) => (
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] grid-rows-[auto] auto-rows-[0] gap-x-4 overflow-hidden">
+        {hall.data.slice(0, 24).map((card) => (
           <li key={card.userGameId}>
             <GameHoverPreview userGameId={card.userGameId}>
               <HallCard card={card} density="compacta" />
@@ -224,42 +225,39 @@ export function HomePage() {
           <h1 className="font-display text-3xl sm:text-4xl">Início</h1>
           {name && <p className="mt-1 text-muted">Bem-vindo de volta, {name}.</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/configuracoes/importar"
-            className="inline-flex h-10 items-center rounded-lg border border-border-strong px-4 text-sm hover:bg-surface-raised"
-          >
-            Importar jogos
-          </Link>
-          <Link
-            to="/biblioteca/adicionar"
-            className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
-          >
-            Adicionar jogo
-          </Link>
-        </div>
+        {/* No computador, adicionar e importar ficam nas Ações rápidas; no celular elas estão mais
+            abaixo, então o botão principal aparece também aqui (abre a mesma janela). */}
+        <AddGameButton className="lg:hidden" />
       </header>
       <RetrospectiveInvite />
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />
-      {/* Ordem do dono (23/12): o jogo em destaque no alto; atividade e atalhos dividem a linha. */}
-      <section aria-labelledby="titulo-missao" className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="titulo-missao" className="font-display text-xl">
-            Missão atual
-          </h2>
-          <Link to="/biblioteca" className="text-sm text-accent hover:underline">
-            Ver biblioteca
-          </Link>
+      {/* Ordem do dono (23/12): o jogo em destaque no alto; atividade e atalhos dividem a linha.
+          No ultrawide, Continuar jogando sobe para o lado da missão e nenhuma das duas fica vazia. */}
+      <div className="group/topo grid grid-cols-1 gap-8 4xl:grid-cols-2 4xl:gap-6">
+        <section
+          aria-labelledby="titulo-missao"
+          className="flex min-w-0 flex-col gap-4 4xl:col-span-2 4xl:group-has-[#titulo-continuar]/topo:col-span-1"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="titulo-missao" className="font-display text-xl">
+              Missão atual
+            </h2>
+            <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+              Ver biblioteca
+            </Link>
+          </div>
+          <div className="flex-1">
+            <MissionBlock />
+          </div>
+        </section>
+        <div className="grid min-w-0 items-stretch gap-6 4xl:order-last 4xl:col-span-2 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <ActivityCard />
+          <QuickActions />
         </div>
-        <MissionBlock />
-      </section>
-      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <ActivityCard />
-        <QuickActions />
+        <ContinuePlaying />
       </div>
-      <ContinuePlaying />
       <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="titulo-zerados" className="font-display text-xl">

@@ -142,12 +142,13 @@ describe('Zerados', () => {
     const alan = await screen.findByRole('article', { name: 'Alan Wake' });
     expect(within(alan).getByText('Zerado 2×')).toBeInTheDocument();
     expect(within(alan).getByRole('img', { name: 'Co-op online' })).toBeInTheDocument();
-    expect(within(alan).getByText('março de 2024 · 9/10')).toBeInTheDocument();
+    expect(within(alan).getByText('março de 2024')).toBeInTheDocument();
+    expect(within(alan).getByText('9/10')).toBeInTheDocument();
     expect(within(alan).queryByRole('img', { name: 'O farol' })).not.toBeInTheDocument();
 
     const greenHell = screen.getByRole('article', { name: 'Green Hell' });
     expect(within(greenHell).queryByText(/Zerado/)).not.toBeInTheDocument();
-    expect(within(greenHell).getByText(/2024 · 30 h$/)).toBeInTheDocument();
+    expect(within(greenHell).getByText('30 h')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Compacta' })).toHaveAttribute(
       'aria-pressed',
       'true',
