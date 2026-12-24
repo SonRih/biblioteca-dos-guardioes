@@ -1,4 +1,5 @@
 import type { Retrospective } from '../../domain/stats/retrospective';
+import type { Franchise } from '../../domain/stats/franchises';
 import { vi } from 'vitest';
 
 import type { StatsPort } from '../../domain/ports/stats-port';
@@ -359,6 +360,7 @@ export function createFakeStats() {
         },
       }),
     ),
+    franchises: vi.fn<StatsPort['franchises']>(() => Promise.resolve(franchisesFixture())),
     retrospective: vi.fn<StatsPort['retrospective']>((year): Promise<Retrospective> =>
       Promise.resolve(retrospectiveFixture(year)),
     ),
@@ -456,4 +458,62 @@ export function retrospectiveFixture(
     },
     ...overrides,
   };
+}
+
+/** Duas franquias de exemplo (ADR-088): uma com lista do IGDB, outra só com o jogo do usuário. */
+export function franchisesFixture(): Franchise[] {
+  return [
+    {
+      id: 'f-dr',
+      name: 'Dead Rising',
+      kind: 'FRANCHISE',
+      publishers: ['Capcom'],
+      members: [
+        {
+          igdb_game_id: '1',
+          title: 'Dead Rising',
+          release_year: 2006,
+          cover_url: null,
+          user_game_id: 'ug-dr1',
+          status: 'COMPLETED',
+          completed: true,
+        },
+        {
+          igdb_game_id: '2',
+          title: 'Dead Rising 2',
+          release_year: 2010,
+          cover_url: null,
+          user_game_id: 'ug-dr2',
+          status: 'BACKLOG',
+          completed: false,
+        },
+        {
+          igdb_game_id: '3',
+          title: 'Dead Rising 4',
+          release_year: 2016,
+          cover_url: null,
+          user_game_id: null,
+          status: null,
+          completed: false,
+        },
+      ],
+    },
+    {
+      id: 'f-ac',
+      name: "Assassin's Creed",
+      kind: 'FRANCHISE',
+      publishers: ['Ubisoft'],
+      members: [
+        {
+          igdb_game_id: '10',
+          title: "Assassin's Creed Unity",
+          release_year: 2014,
+          cover_url: null,
+          user_game_id: 'ug-acu',
+          status: 'COMPLETED',
+          completed: true,
+        },
+      ],
+    },
+  ];
 }

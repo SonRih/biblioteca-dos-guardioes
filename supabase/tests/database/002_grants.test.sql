@@ -47,6 +47,7 @@ select set_eq(
     'game_platforms|anon|SELECT', 'game_platforms|authenticated|SELECT', 'game_platforms|authenticated|DELETE',
     -- preços e dados de loja (Fase 14A): o cliente só lê; escrita só da service_role
     'game_store_data|authenticated|SELECT', 'price_observations|authenticated|SELECT', 'price_lows|authenticated|SELECT',
+    'franchises|authenticated|SELECT', 'franchise_members|authenticated|SELECT', 'game_franchises|authenticated|SELECT',
     -- conta
     'profiles|anon|SELECT', 'profiles|authenticated|SELECT',
     'profile_bios|anon|SELECT', 'profile_bios|authenticated|SELECT',

@@ -26,6 +26,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Franquias: as séries dos seus jogos em ordem alfabética, com tudo o que foi lançado (IGDB), o que você tem, o que zerou e o progresso.',
+      },
+      {
+        kind: 'novo',
         text: 'Salão dos Heróis: banner da amizade que evolui com o nível de parceria e foco no retrato do herói, com o número de jogos juntos em destaque.',
       },
       {

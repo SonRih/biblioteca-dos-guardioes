@@ -881,6 +881,73 @@ export type Database = {
           },
         ];
       };
+      franchise_members: {
+        Row: {
+          cover_url: string | null;
+          franchise_id: string;
+          igdb_game_id: number;
+          release_year: number | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cover_url?: string | null;
+          franchise_id: string;
+          igdb_game_id: number;
+          release_year?: number | null;
+          title: string;
+        };
+        Update: {
+          cover_url?: string | null;
+          franchise_id?: string;
+          igdb_game_id?: number;
+          release_year?: number | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'franchise_members_franchise_id_fkey';
+            columns: ['franchise_id'];
+            isOneToOne: false;
+            referencedRelation: 'franchises';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      franchises: {
+        Row: {
+          created_at: string;
+          id: string;
+          igdb_id: number;
+          kind: string;
+          members_synced_at: string | null;
+          name: string;
+          slug: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          igdb_id: number;
+          kind: string;
+          members_synced_at?: string | null;
+          name: string;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          igdb_id?: number;
+          kind?: string;
+          members_synced_at?: string | null;
+          name?: string;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       friendships: {
         Row: {
           addressee_id: string;
@@ -1075,6 +1142,40 @@ export type Database = {
             foreignKeyName: 'game_external_refs_game_id_fkey';
             columns: ['game_id'];
             isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      game_franchises: {
+        Row: {
+          checked_at: string;
+          franchise_id: string | null;
+          game_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          franchise_id?: string | null;
+          game_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          franchise_id?: string | null;
+          game_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_franchises_franchise_id_fkey';
+            columns: ['franchise_id'];
+            isOneToOne: false;
+            referencedRelation: 'franchises';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'game_franchises_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: true;
             referencedRelation: 'games';
             referencedColumns: ['id'];
           },
@@ -3771,6 +3872,7 @@ export type Database = {
           username: string;
         }[];
       };
+      franchises_apply: { Args: { p_items: Json }; Returns: number };
       game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };
       import_accept: {
         Args: {
@@ -4064,6 +4166,7 @@ export type Database = {
         }[];
       };
       my_feed_preferences: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_franchises: { Args: Record<PropertyKey, never>; Returns: Json };
       my_friend_requests: {
         Args: Record<PropertyKey, never>;
         Returns: {

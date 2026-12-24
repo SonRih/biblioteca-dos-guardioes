@@ -5,6 +5,7 @@
  * pega o resto numa próxima chamada.
  */
 import type { Companies } from './igdb-companies.ts';
+import type { FranchiseData } from './igdb-franchises.ts';
 import { type ItadOverview, type ItadPort } from './itad.ts';
 import { StoreError, type SteamAppInfo, type SteamStorePort } from './steam-store.ts';
 
@@ -19,6 +20,8 @@ export interface Target {
   need_itad: boolean;
   igdb_id: string | null;
   need_companies: boolean;
+  /** Franquia ainda não consultada no IGDB (ADR-088). */
+  need_franchise?: boolean;
 }
 
 export interface TargetBatch {
@@ -36,6 +39,7 @@ export interface RefreshDeps {
   targets(scope: RefreshScope, force: boolean, limit: number): Promise<TargetBatch>;
   apply(items: RefreshItem[]): Promise<void>;
   companies?(igdbIds: string[]): Promise<Map<string, Companies>>;
+  franchises?(igdbIds: string[]): Promise<Map<string, FranchiseData | null>>;
   recordHealth(source: 'STEAM_STORE' | 'ITAD', ok: boolean, code?: string): Promise<void>;
 }
 
@@ -228,8 +232,31 @@ export async function refreshPrices(
     }
   }
 
+  // Franquias do IGDB (ADR-088): consulta uma vez; "sem franquia" também fica gravado.
+  if (deps.franchises && !limited) {
+    const wanted = batch.items.filter((target) => target.need_franchise && target.igdb_id);
+    if (wanted.length > 0) {
+      try {
+        const found = await deps.franchises(
+          wanted.flatMap((target) => (target.igdb_id ? [target.igdb_id] : [])),
+        );
+        for (const target of wanted) {
+          if (target.igdb_id && found.has(target.igdb_id)) {
+            entry(target.game_id).franchise = found.get(target.igdb_id) ?? null;
+          }
+        }
+      } catch {
+        // O IGDB é opcional (ADR-017): sem ele, a franquia fica para outro dia.
+      }
+    }
+  }
+
   const items = [...out.values()].filter(
-    (item) => item.steam !== undefined || item.itad !== undefined || item.companies !== undefined,
+    (item) =>
+      item.steam !== undefined ||
+      item.itad !== undefined ||
+      item.companies !== undefined ||
+      item.franchise !== undefined,
   );
   if (items.length > 0) {
     await deps.apply(items);

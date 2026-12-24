@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePlayerInfo } from '../steam/client.ts';
 import { appTypeHint } from '../steam/sync.ts';
 import { parseCompanies } from './igdb-companies.ts';
+import { parseGameFranchises, parseMembers } from './igdb-franchises.ts';
 import {
   ItadClient,
   parseLookup,
@@ -472,5 +473,87 @@ describe('atualização de preços', () => {
     await refreshPrices(value, 'all', false);
     const item = applied[0]?.[0];
     expect(item?.companies).toEqual({ developers: ['IGDB Dev'], publishers: [] });
+  });
+
+  it('franquia do IGDB: grava a franquia e marca "sem franquia" também', async () => {
+    const { value, applied } = deps(
+      {
+        steam: null,
+        franchises: () =>
+          Promise.resolve(
+            new Map([
+              ['100', { igdb_id: 7, kind: 'FRANCHISE' as const, name: 'Dead Rising', slug: null }],
+              ['200', null],
+            ]),
+          ),
+      },
+      [
+        target({
+          game_id: 'a',
+          steam_appid: null,
+          need_steam: false,
+          need_itad: false,
+          igdb_id: '100',
+          need_franchise: true,
+        }),
+        target({
+          game_id: 'b',
+          steam_appid: null,
+          need_steam: false,
+          need_itad: false,
+          igdb_id: '200',
+          need_franchise: true,
+        }),
+      ],
+    );
+    const result = await refreshPrices(value, 'all', false);
+    expect(result.updated).toBe(2);
+    const items = applied[0] ?? [];
+    expect(items.find((item) => item.game_id === 'a')?.franchise).toMatchObject({
+      name: 'Dead Rising',
+    });
+    expect(items.find((item) => item.game_id === 'b')?.franchise).toBeNull();
+  });
+});
+
+describe('franquias do IGDB (ADR-088)', () => {
+  it('franquia principal, senão a primeira, senão a série', () => {
+    const refs = parseGameFranchises([
+      { id: 1, franchise: { id: 7, name: 'Dead Rising', slug: 'dead-rising' } },
+      { id: 2, franchises: [{ id: 8, name: "Assassin's Creed" }] },
+      { id: 3, collections: [{ id: 9, name: 'Prototype' }] },
+      { id: 4 },
+    ]);
+    expect(refs.get('1')).toEqual({
+      igdbId: 7,
+      kind: 'FRANCHISE',
+      name: 'Dead Rising',
+      slug: 'dead-rising',
+    });
+    expect(refs.get('2')?.name).toBe("Assassin's Creed");
+    expect(refs.get('3')).toMatchObject({ kind: 'COLLECTION', name: 'Prototype' });
+    expect(refs.get('4')).toBeNull();
+  });
+
+  it('jogos da franquia: só principais, remakes e remasters, com ano e capa do IGDB', () => {
+    const members = parseMembers([
+      {
+        id: 10,
+        name: 'Dead Rising',
+        first_release_date: 1155081600,
+        cover: { image_id: 'co1' },
+        game_type: 0,
+      },
+      { id: 11, name: 'Dead Rising DLC', game_type: 1 },
+      { id: 12, name: 'Dead Rising Deluxe Remaster', category: 9 },
+    ]);
+    expect(members.map((member) => member.title)).toEqual([
+      'Dead Rising',
+      'Dead Rising Deluxe Remaster',
+    ]);
+    expect(members[0]).toMatchObject({
+      release_year: 2006,
+      cover_url: 'https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1.jpg',
+    });
   });
 });

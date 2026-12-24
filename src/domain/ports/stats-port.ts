@@ -1,5 +1,6 @@
 import type { StatsQuery } from '../stats/filters';
 import type { Retrospective } from '../stats/retrospective';
+import type { Franchise } from '../stats/franchises';
 import type {
   BacklogStats,
   CompletionStats,
@@ -67,4 +68,6 @@ export interface StatsPort {
   yearRecap(year: number, userId?: string): Promise<YearRecap>;
   /** Retrospectiva do ano (ADR-087): só do próprio usuário, com as capturas já assinadas. */
   retrospective(year: number): Promise<Retrospective>;
+  /** Franquias de que o usuário tem algum jogo (ADR-088). */
+  franchises(): Promise<Franchise[]>;
 }

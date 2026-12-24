@@ -52,6 +52,12 @@ export const APP_AREAS: AppArea[] = [
       'Listas que você monta — por exemplo, uma franquia ou jogos para jogar com a squad.',
     group: 'more',
   },
+  {
+    path: '/franquias',
+    label: 'Franquias',
+    description: 'As séries dos seus jogos, com o que foi lançado e o que você já zerou.',
+    group: 'more',
+  },
   { path: '/amigos', label: 'Amigos', description: 'Quem joga com você.', group: 'more' },
   {
     path: '/feed',

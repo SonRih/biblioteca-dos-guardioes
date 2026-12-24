@@ -91,5 +91,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [085](adr/ADR-085-nota-10-mais.md) | Nota 10+: nota 10 com selo de jogo especial (borda dourada); planilha aceita 11 ou "10+"; médias não mudam | APROVADA | Pedido do dono (22/12) |
 | [086](adr/ADR-086-redesenho-visual.md) | Redesenho visual: Sora/Onest servidas pelo site, menu de cinco itens com ícones e "Mais", Início em painel e landing repaginada; cores mantidas | APROVADA | Pedido do dono (22–23/12) |
 | [087](adr/ADR-087-retrospectiva-e-presente-do-ano.md) | Retrospectiva do ano e presente da edição | APROVADA | dono 23/12 |
+| [088](adr/ADR-088-franquias-do-igdb.md) | Franquias vindas do IGDB | APROVADA | dono 23/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

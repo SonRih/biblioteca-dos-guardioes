@@ -1,0 +1,247 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router';
+
+import { franchiseProgress, sortFranchises, type Franchise } from '../../domain/stats/franchises';
+import { cn } from '../../shared/cn';
+import { Button } from '../../shared/ui/Button';
+import { CoverImage } from '../../shared/ui/CoverImage';
+import { EmptyState } from '../../shared/ui/EmptyState';
+import { Input } from '../../shared/ui/Input';
+import { Skeleton } from '../../shared/ui/Skeleton';
+import { useCurrentUserId } from '../account/account-queries';
+import { useDependencies } from '../core/dependencies-context';
+import { STATUS_LABELS } from '../library/labels';
+import { usePriceRefresh } from '../prices/use-prices';
+
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+function useFranchises() {
+  const { stats } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: ['franchises', userId],
+    queryFn: () => stats.franchises(),
+    staleTime: 5 * 60_000,
+  });
+}
+
+function MemberStatus({ member }: { member: Franchise['members'][number] }) {
+  if (member.completed) {
+    return <span className="font-medium text-success">✓ Zerado</span>;
+  }
+  if (member.user_game_id) {
+    return (
+      <span className="text-text">
+        {member.status && member.status in STATUS_LABELS
+          ? STATUS_LABELS[member.status as keyof typeof STATUS_LABELS]
+          : 'Na biblioteca'}
+      </span>
+    );
+  }
+  return <span className="text-muted">Não tenho</span>;
+}
+
+function FranchiseCard({ franchise }: { franchise: Franchise }) {
+  const [open, setOpen] = useState(false);
+  const progress = franchiseProgress(franchise);
+  const done = progress.total > 0 && progress.completed === progress.total;
+  const covers = franchise.members.filter((member) => member.cover_url).slice(0, 6);
+  return (
+    <li>
+      <article
+        aria-labelledby={`franquia-${franchise.id}`}
+        className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id={`franquia-${franchise.id}`} className="font-display text-xl">
+              {franchise.name}
+            </h2>
+            {franchise.publishers.length > 0 && (
+              <p className="text-sm text-muted">{franchise.publishers.join(' · ')}</p>
+            )}
+          </div>
+          <span
+            className={cn(
+              'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+              done ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent',
+            )}
+          >
+            {done ? 'Concluída' : 'Em progresso'}
+          </span>
+        </div>
+        {covers.length > 0 && (
+          <ul aria-hidden="true" className="flex gap-1.5">
+            {covers.map((member) => (
+              <li key={member.igdb_game_id ?? member.title} className="w-12">
+                <CoverImage
+                  title={member.title}
+                  url={member.cover_url}
+                  className={cn(!member.user_game_id && 'opacity-40 grayscale')}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="text-muted">Progresso</span>
+            <span className="font-display tabular-nums">{progress.percent}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`Progresso em ${franchise.name}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress.percent}
+            className="h-2 overflow-hidden rounded-full bg-surface-raised"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-accent to-gold"
+              style={{ width: `${String(progress.percent)}%` }}
+            />
+          </div>
+          <p className="text-sm text-muted">
+            {progress.total} {progress.total === 1 ? 'jogo' : 'jogos'} · você tem {progress.owned} ·{' '}
+            {progress.completed} {progress.completed === 1 ? 'zerado' : 'zerados'}
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="mt-auto self-start"
+          aria-expanded={open}
+          onClick={() => {
+            setOpen((value) => !value);
+          }}
+        >
+          {open ? 'Esconder jogos' : 'Ver jogos'}
+        </Button>
+        {open && (
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Jogos de {franchise.name}</caption>
+              <thead>
+                <tr className="text-muted">
+                  <th scope="col" className="py-1 pr-2 font-medium">
+                    Nº
+                  </th>
+                  <th scope="col" className="py-1 pr-2 font-medium">
+                    Jogo
+                  </th>
+                  <th scope="col" className="py-1 pr-2 font-medium">
+                    Lançamento
+                  </th>
+                  <th scope="col" className="py-1 font-medium">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {franchise.members.map((member, index) => (
+                  <tr
+                    key={`${member.igdb_game_id ?? ''}-${member.title}`}
+                    className="border-t border-border/60"
+                  >
+                    <td className="py-1.5 pr-2 tabular-nums text-muted">{index + 1}</td>
+                    <td className="py-1.5 pr-2">
+                      {member.user_game_id ? (
+                        <Link
+                          to={`/biblioteca/jogo/${member.user_game_id}`}
+                          className="hover:text-accent"
+                        >
+                          {member.title}
+                        </Link>
+                      ) : (
+                        member.title
+                      )}
+                    </td>
+                    <td className="py-1.5 pr-2 tabular-nums">{member.release_year ?? '—'}</td>
+                    <td className="py-1.5">
+                      <MemberStatus member={member} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </article>
+    </li>
+  );
+}
+
+/**
+ * Franquias (Fase 15.2, ADR-088): em ordem alfabética, com os jogos lançados (IGDB), o que você tem,
+ * o que zerou e o progresso. Inspirada na aba "Franquias" da planilha de um amigo do dono.
+ */
+export function FranchisesPage() {
+  const franchises = useFranchises();
+  const refresh = usePriceRefresh('library', false);
+  const [term, setTerm] = useState('');
+  const key = normalize(term.trim());
+  const list = sortFranchises(franchises.data ?? []).filter(
+    (item) => key === '' || normalize(item.name).includes(key),
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Coleção</p>
+          <h1 className="font-display text-3xl sm:text-4xl">Franquias</h1>
+          <p className="max-w-2xl text-muted">
+            As séries dos seus jogos, com tudo o que foi lançado, o que você tem e o que já zerou.
+            Os dados vêm do IGDB e são preenchidos aos poucos, uma vez por dia.
+          </p>
+        </div>
+        {franchises.data && franchises.data.length > 6 && (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted">Buscar franquia</span>
+            <Input
+              type="search"
+              value={term}
+              onChange={(event) => {
+                setTerm(event.target.value);
+              }}
+            />
+          </label>
+        )}
+      </header>
+      {franchises.isPending ? (
+        <Skeleton className="h-64 w-full" />
+      ) : franchises.isError ? (
+        <EmptyState
+          title="Não foi possível carregar as franquias"
+          description="Verifique a conexão e recarregue a página."
+        />
+      ) : franchises.data.length === 0 ? (
+        <EmptyState
+          title="Suas franquias aparecem aqui"
+          description="O app consulta o IGDB uma vez por dia e vai descobrindo a franquia de cada jogo da sua biblioteca. Dá para adiantar agora."
+          action={
+            <Button
+              loading={refresh.state.running}
+              onClick={() => {
+                void refresh.refresh(true).then(() => franchises.refetch());
+              }}
+            >
+              Buscar franquias agora
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(22rem,1fr))] gap-4">
+          {list.map((item) => (
+            <FranchiseCard key={item.id} franchise={item} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

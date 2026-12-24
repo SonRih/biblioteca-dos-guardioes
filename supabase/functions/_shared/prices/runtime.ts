@@ -7,6 +7,7 @@ import type { Json } from '../database.types.ts';
 import type { AdminClient } from '../supabase.ts';
 import { userClient } from '../steam/runtime.ts';
 import { companiesForIgdbIds } from './igdb-companies.ts';
+import { franchisesForIgdbIds } from './igdb-franchises.ts';
 import { ItadClient, resolveItadEndpoint, type ItadPort } from './itad.ts';
 import type { RefreshDeps, RefreshItem, TargetBatch } from './refresh.ts';
 import { resolveStoreEndpoint, SteamStoreClient, type SteamStorePort } from './steam-store.ts';
@@ -86,15 +87,40 @@ export function pricesDeps(admin: AdminClient, token: string, userId: string): R
       return data as unknown as TargetBatch;
     },
     async apply(items: RefreshItem[]) {
-      const { error } = await admin.rpc('prices_apply', {
-        p_items: items as unknown as Json,
-        p_country: COUNTRY,
-      });
-      if (error) {
-        throw new Error('falha ao gravar os preços');
+      // Preços e empresas numa RPC; franquias (ADR-088) em outra.
+      const priced = items
+        .filter(
+          (item) =>
+            item.steam !== undefined || item.itad !== undefined || item.companies !== undefined,
+        )
+        .map((item) => {
+          const rest = { ...item };
+          delete rest.franchise;
+          return rest;
+        });
+      if (priced.length > 0) {
+        const { error } = await admin.rpc('prices_apply', {
+          p_items: priced as unknown as Json,
+          p_country: COUNTRY,
+        });
+        if (error) {
+          throw new Error('falha ao gravar os preços');
+        }
+      }
+      const franchised = items
+        .filter((item) => item.franchise !== undefined)
+        .map((item) => ({ game_id: item.game_id, franchise: item.franchise }));
+      if (franchised.length > 0) {
+        const { error } = await admin.rpc('franchises_apply', {
+          p_items: franchised as unknown as Json,
+        });
+        if (error) {
+          throw new Error('falha ao gravar as franquias');
+        }
       }
     },
     companies: igdb ? (ids) => companiesForIgdbIds(igdb, ids) : undefined,
+    franchises: igdb ? (ids) => franchisesForIgdbIds(igdb, ids) : undefined,
     recordHealth(source, ok, code) {
       // Sem chave nem dado pessoal no log; só a fonte e o código estável.
       if (!ok) {
