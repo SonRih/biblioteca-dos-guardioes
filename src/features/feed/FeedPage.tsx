@@ -35,7 +35,7 @@ export function FeedPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Feed</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">Feed</h1>
         <p className="max-w-2xl text-muted">
           O que você e seus amigos andam concluindo. Só aparece o que a privacidade de cada item
           deixa.{' '}

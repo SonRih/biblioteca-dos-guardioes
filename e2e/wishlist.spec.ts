@@ -78,11 +78,11 @@ test('wishlist: IGDB, faixa, selo e Comprei', async ({ page }, testInfo) => {
   // Fase 11C: "Tenho esse jogo?" e aviso de repetido.
   await test.step('"Tenho esse jogo?" acha o jogo na biblioteca', async () => {
     await page.goto('/biblioteca');
-    const search = page.getByRole('region', { name: 'Tenho esse jogo?' });
-    await search.getByRole('searchbox').fill(title);
-    await expect(search.getByRole('list', { name: 'Onde está' })).toContainText(title);
-    await search.getByRole('searchbox').fill('jogo-que-nao-existe-xyz');
-    await expect(search).toContainText('Você não tem');
+    const search = page.getByRole('searchbox', { name: 'Buscar na biblioteca' });
+    await search.fill(title);
+    await expect(page.getByRole('article', { name: title })).toBeVisible();
+    await search.fill('jogo-que-nao-existe-xyz');
+    await expect(page.getByRole('heading', { name: /Você não tem/ })).toBeVisible();
   });
 
   await test.step('wishlist de um jogo que já tenho mostra o aviso', async () => {

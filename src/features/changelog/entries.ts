@@ -22,8 +22,32 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-24',
-    title: 'Retrospectiva em tela cheia e heróis em 3D',
+    title: 'Telas redesenhadas, Retrospectiva em tela cheia e heróis em 3D',
     changes: [
+      {
+        kind: 'novo',
+        text: 'Celular: o menu virou uma barra fixa embaixo, com Início, Biblioteca, Zerados, Estatísticas e "Mais".',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Biblioteca: uma busca só, que também diz se você já tem o jogo, e filtros recolhidos num botão. As capas aparecem logo.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Página do jogo refeita em painéis, com a cor da capa no topo, tempo e nota em destaque. Os campos só abrem quando você vai escrever.',
+      },
+      {
+        kind: 'novo',
+        text: 'Wishlist, Coleções, Amigos, Medalhas e Zerados ganharam artes em 3D quando ainda estão vazias, e o seu nível agora tem um emblema.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Franquias mostram as capas dos jogos; as que você ainda não tem ficam apagadas.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Estatísticas: os números do Panorama cabem numa linha só no computador e, no celular, vêm antes dos filtros.',
+      },
       {
         kind: 'correcao',
         text: 'Privacidade: preço pago, faixa de preço e anotações da wishlist e das sessões agora são só seus, mesmo com o perfil público.',

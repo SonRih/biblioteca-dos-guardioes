@@ -51,3 +51,11 @@
 **Gamificação (fase 8):** LevelBar discreta, AchievementBadge com tier, Showcase, AvatarBorder.
 
 Desktop é importante, mas a arquitetura deve permitir mobile.
+
+### Componentes de página (24/12/2026)
+
+- `PageHeader`: título, descrição e ações de toda página. Não criar cabeçalho próprio nem etiqueta acima do título.
+- `FilterToggle`: botão que recolhe filtros, com a contagem dos ativos. O que a pessoa veio ver aparece antes dos filtros.
+- `EmptyState` com `art`: telas vazias das áreas principais usam uma arte de `src/shared/arte`; resultados de busca vazios usam a versão sem arte.
+- `LevelEmblem`: o escudo do nível.
+- Elementos presos embaixo usam `bottom-[calc(… + var(--dock))]`, para não ficarem sob a barra do celular.

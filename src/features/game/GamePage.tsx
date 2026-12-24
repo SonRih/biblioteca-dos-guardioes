@@ -28,7 +28,8 @@ import { MergeSection } from './components/MergeSection';
 import {
   GameDetails,
   PrivateNotes,
-  RatingReview,
+  RatingSection,
+  ReviewSection,
   StatusHistory,
 } from './components/OverviewSections';
 import { PlaytimeSection } from './components/PlaytimeSection';
@@ -53,27 +54,40 @@ function GameHeader({ item }: { item: LibraryItem }) {
   const year = item.firstRelease.date?.slice(0, 4);
   return (
     <header className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface">
+      {/* A cor do cabeçalho vem do próprio jogo: a capa desfocada e, por cima, a arte dele. */}
+      {(item.coverUrl ?? item.bannerUrl) && (
+        <img
+          src={item.coverUrl ?? item.bannerUrl ?? ''}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-3xl"
+        />
+      )}
       {item.bannerUrl && (
         <img
           src={item.bannerUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover opacity-25"
+          className="absolute inset-0 size-full object-cover opacity-45 [mask-image:linear-gradient(90deg,transparent_15%,black_75%)]"
         />
       )}
-      <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:p-6">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/45 to-background/10"
+      />
+      <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:p-8">
         <CoverImage
           title={item.title}
           url={item.coverUrl}
           eager
-          className="w-32 shrink-0 sm:w-44"
+          className="w-32 shrink-0 shadow-2xl shadow-black/60 sm:w-48"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h1 className="flex flex-wrap items-center gap-3 font-display text-3xl sm:text-4xl">
+          <h1 className="flex flex-wrap items-center gap-3 text-balance font-display text-3xl sm:text-5xl">
             {item.title}
             {item.masterpiece && item.rating === 10 && <MasterpieceBadge className="text-sm" />}
           </h1>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-text/75">
             {[
               year,
               TRACKING_LABELS[item.trackingMode].label,
@@ -82,8 +96,8 @@ function GameHeader({ item }: { item: LibraryItem }) {
               .filter(Boolean)
               .join(' · ')}
           </p>
-          <p className="text-lg">{statusText(item)}</p>
-          <p className="text-sm text-muted">
+          <p className="font-display text-lg text-accent">{statusText(item)}</p>
+          <p className="text-sm text-text/75">
             {forCompletion.length > 0
               ? // "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)": três tempos, três
                 // significados, nunca somados (14.2C).
@@ -101,7 +115,7 @@ function GameHeader({ item }: { item: LibraryItem }) {
             {item.progressPercent !== null && ` · ${String(item.progressPercent)}% de progresso`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <StartSessionButton item={item} />
+            <StartSessionButton item={item} variant="primary" />
             <Button
               variant="secondary"
               onClick={() => {
@@ -148,6 +162,10 @@ function GameHeader({ item }: { item: LibraryItem }) {
   );
 }
 
+/** Cada seção da visão geral é um painel do mesmo desenho (24/12). */
+const PANELS =
+  'flex min-w-0 flex-col items-stretch gap-4 [&>section]:min-w-0 [&>section]:rounded-2xl [&>section]:border [&>section]:border-border [&>section]:bg-surface [&>section]:p-5';
+
 function Overview({ item }: { item: LibraryItem }) {
   const detail = useGameDetail(item.userGameId);
   if (detail.isPending) {
@@ -172,17 +190,20 @@ function Overview({ item }: { item: LibraryItem }) {
     );
   }
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-4">
       {item.isManual && <IgdbLinkSuggestion item={item} />}
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div className="flex flex-col gap-10">
+      <div className="grid items-start gap-4 lg:grid-cols-2 3xl:grid-cols-3">
+        <div className={PANELS}>
           <PlaytimeSection detail={detail.data} />
-          <PurchasesSection item={item} />
+          <RatingSection item={item} />
           <StatusHistory history={detail.data.history} />
         </div>
-        <div className="flex flex-col gap-10">
-          <RatingReview item={item} detail={detail.data} />
+        <div className={PANELS}>
+          <ReviewSection item={item} detail={detail.data} />
           <PrivateNotes detail={detail.data} />
+          <PurchasesSection item={item} />
+        </div>
+        <div className={cn(PANELS, 'lg:col-span-2 lg:grid lg:grid-cols-2 3xl:col-span-1 3xl:flex')}>
           <StoreInfo item={item} detail={detail.data} />
           <GameDetails item={item} detail={detail.data} />
           <GameCollectionsSection item={item} />

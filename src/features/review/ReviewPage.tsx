@@ -596,7 +596,7 @@ export function ReviewPage() {
   return (
     <section aria-labelledby="titulo-revisar" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h1 id="titulo-revisar" className="font-display text-3xl">
+        <h1 id="titulo-revisar" className="font-display text-3xl sm:text-4xl">
           Revisar o que entrou
         </h1>
         <p className="text-sm text-muted">

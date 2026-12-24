@@ -106,13 +106,14 @@ test('página do jogo: tempo, nota privada e vínculo com o catálogo', async ({
   await test.step('nota privada', async () => {
     const notes = page.getByRole('region', { name: 'Notas privadas' });
     await expect(notes.getByText('Só você vê')).toBeVisible();
+    await notes.getByRole('button', { name: 'Escrever nota' }).click();
     await notes.getByLabel('Texto das notas privadas').fill('Combinei de terminar com o Leo.');
     await notes.getByRole('button', { name: 'Guardar nota' }).click();
     await expect(page.getByText('Nota guardada. Só você vê.')).toBeVisible();
     await page.reload();
-    await expect(
-      page.getByRole('region', { name: 'Notas privadas' }).getByLabel('Texto das notas privadas'),
-    ).toHaveValue('Combinei de terminar com o Leo.');
+    await expect(page.getByRole('region', { name: 'Notas privadas' })).toContainText(
+      'Combinei de terminar com o Leo.',
+    );
     await capture(page, testInfo, '21-pagina-do-jogo');
   });
 

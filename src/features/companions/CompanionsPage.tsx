@@ -345,7 +345,7 @@ export function CompanionsPage() {
     <section aria-labelledby="titulo-salao" className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 rounded-2xl border border-border bg-gradient-to-r from-surface-raised to-surface p-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 id="titulo-salao" className="font-display text-3xl">
+          <h1 id="titulo-salao" className="font-display text-3xl sm:text-4xl">
             Salão dos Heróis
           </h1>
           <p className="text-muted">

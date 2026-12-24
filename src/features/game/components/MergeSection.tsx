@@ -332,9 +332,9 @@ export function MergeSection({ item, detail }: { item: LibraryItem; detail: Game
   }
   const active = detail.merges.find((merge) => merge.revertedAt === null);
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {active && <ActiveMerge merge={active} />}
       <RelinkSection item={item} />
-    </div>
+    </>
   );
 }

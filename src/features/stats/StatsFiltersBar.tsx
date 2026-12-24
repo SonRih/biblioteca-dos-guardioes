@@ -1,6 +1,10 @@
+import { useId, useState } from 'react';
+
 import { TRACKING_MODES, USER_GAME_STATUSES } from '../../domain/library/types';
 import type { StatsFilters } from '../../domain/stats/filters';
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
+import { FilterToggle } from '../../shared/ui/FilterToggle';
 import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { STATUS_LABELS, TRACKING_LABELS } from '../library/labels';
@@ -30,6 +34,18 @@ export function StatsFiltersBar({ filters, today, onChange }: StatsFiltersBarPro
     filters.periodo !== undefined ||
     Boolean(filters.plataforma ?? filters.genero ?? filters.status ?? filters.modo) ||
     filters.importados === '0';
+
+  // No celular só o período fica à vista; o resto abre no botão, para os números virem logo (24/12).
+  const [open, setOpen] = useState(false);
+  const extraId = useId();
+  const extraCount = [
+    filters.plataforma,
+    filters.genero,
+    filters.status,
+    filters.modo,
+    filters.importados === '0' && '0',
+    filters.comparar === '1' && '1',
+  ].filter(Boolean).length;
 
   return (
     <div role="group" aria-label="Filtros" className="flex flex-wrap items-end gap-3">
@@ -79,88 +95,105 @@ export function StatsFiltersBar({ filters, today, onChange }: StatsFiltersBarPro
           </label>
         </>
       )}
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">Plataforma</span>
-        <Select
-          value={filters.plataforma ?? ''}
-          onChange={(event) => {
-            onChange({ plataforma: event.target.value || undefined });
-          }}
-        >
-          <option value="">Todas</option>
-          <PlatformOptions platforms={platforms.data ?? []} scope="filter" />
-        </Select>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">Gênero</span>
-        <Select
-          value={filters.genero ?? ''}
-          onChange={(event) => {
-            onChange({ genero: event.target.value || undefined });
-          }}
-        >
-          <option value="">Todos</option>
-          {(genres.data ?? []).map((genre) => (
-            <option key={genre.id} value={genre.id}>
-              {genre.name}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">Status</span>
-        <Select
-          value={filters.status ?? ''}
-          onChange={(event) => {
-            onChange({ status: (event.target.value || undefined) as StatsFilters['status'] });
-          }}
-        >
-          <option value="">Todos</option>
-          {USER_GAME_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">Modo</span>
-        <Select
-          value={filters.modo ?? ''}
-          onChange={(event) => {
-            onChange({ modo: (event.target.value || undefined) as StatsFilters['modo'] });
-          }}
-        >
-          <option value="">Todos</option>
-          {TRACKING_MODES.map((mode) => (
-            <option key={mode} value={mode}>
-              {TRACKING_LABELS[mode].label}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="flex items-center gap-2 pb-2 text-sm">
-        <input
-          type="checkbox"
-          checked={filters.importados !== '0'}
-          onChange={(event) => {
-            onChange({ importados: event.target.checked ? undefined : '0' });
-          }}
-        />
-        Incluir importados
-      </label>
-      {periodo !== 'vida' && (
+      <FilterToggle
+        className="lg:hidden"
+        open={open}
+        count={extraCount}
+        controls={extraId}
+        onToggle={() => {
+          setOpen((value) => !value);
+        }}
+      />
+      <div
+        id={extraId}
+        className={cn(
+          open ? 'grid' : 'hidden',
+          'w-full grid-cols-2 items-end gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3 lg:contents',
+        )}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">Plataforma</span>
+          <Select
+            value={filters.plataforma ?? ''}
+            onChange={(event) => {
+              onChange({ plataforma: event.target.value || undefined });
+            }}
+          >
+            <option value="">Todas</option>
+            <PlatformOptions platforms={platforms.data ?? []} scope="filter" />
+          </Select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">Gênero</span>
+          <Select
+            value={filters.genero ?? ''}
+            onChange={(event) => {
+              onChange({ genero: event.target.value || undefined });
+            }}
+          >
+            <option value="">Todos</option>
+            {(genres.data ?? []).map((genre) => (
+              <option key={genre.id} value={genre.id}>
+                {genre.name}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">Status</span>
+          <Select
+            value={filters.status ?? ''}
+            onChange={(event) => {
+              onChange({ status: (event.target.value || undefined) as StatsFilters['status'] });
+            }}
+          >
+            <option value="">Todos</option>
+            {USER_GAME_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">Modo</span>
+          <Select
+            value={filters.modo ?? ''}
+            onChange={(event) => {
+              onChange({ modo: (event.target.value || undefined) as StatsFilters['modo'] });
+            }}
+          >
+            <option value="">Todos</option>
+            {TRACKING_MODES.map((mode) => (
+              <option key={mode} value={mode}>
+                {TRACKING_LABELS[mode].label}
+              </option>
+            ))}
+          </Select>
+        </label>
         <label className="flex items-center gap-2 pb-2 text-sm">
           <input
             type="checkbox"
-            checked={filters.comparar === '1'}
+            checked={filters.importados !== '0'}
             onChange={(event) => {
-              onChange({ comparar: event.target.checked ? '1' : undefined });
+              onChange({ importados: event.target.checked ? undefined : '0' });
             }}
           />
-          Comparar com o período anterior
+          Incluir importados
         </label>
-      )}
+        {periodo !== 'vida' && (
+          <label className="flex items-center gap-2 pb-2 text-sm">
+            <input
+              type="checkbox"
+              checked={filters.comparar === '1'}
+              onChange={(event) => {
+                onChange({ comparar: event.target.checked ? '1' : undefined });
+              }}
+            />
+            Comparar com o período anterior
+          </label>
+        )}
+      </div>
       {active && (
         <Button
           variant="ghost"

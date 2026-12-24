@@ -8,9 +8,12 @@ import {
   type RelationshipState,
 } from '../../domain/social/types';
 import { formatInstantDate } from '../../shared/format';
+import controles from '../../shared/arte/controles.webp';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
+import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useCurrentUserId } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
@@ -214,21 +217,11 @@ export function FriendsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Amigos</h1>
-        <p className="max-w-2xl text-muted">
-          Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é “Só
-          eu” continua só seu.
-        </p>
-        <p className="max-w-2xl text-sm text-muted">
-          Joga com alguém que não usa o app?{' '}
-          <Link to="/companheiros" className="text-accent hover:underline">
-            Cadastre no Salão dos Heróis
-          </Link>
-          .
-        </p>
-      </header>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="Amigos"
+        description="Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é “Só eu” continua só seu."
+      />
 
       <Section id="titulo-buscar" title="Encontrar pessoas">
         <label className="flex max-w-md flex-col gap-1 text-sm">
@@ -297,12 +290,22 @@ export function FriendsPage() {
         ) : friends.isError ? (
           <p className="text-sm text-muted">Não foi possível carregar seus amigos.</p>
         ) : friends.data.length === 0 ? (
-          <p className="text-muted">
-            Ainda ninguém por aqui. Busque alguém pelo nome de usuário: a biblioteca continua
-            completa sem amigos.
-          </p>
+          <EmptyState
+            art={controles}
+            title="Ainda ninguém por aqui"
+            description="Busque alguém pelo nome de usuário. A biblioteca continua completa sem amigos."
+            action={
+              <p className="text-sm text-muted">
+                Joga com alguém que não usa o app?{' '}
+                <Link to="/companheiros" className="text-accent hover:underline">
+                  Cadastre no Salão dos Heróis
+                </Link>
+                .
+              </p>
+            }
+          />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="grid gap-2 lg:grid-cols-2">
             {friends.data.map((friend) => (
               <PersonRow
                 key={friend.userId}

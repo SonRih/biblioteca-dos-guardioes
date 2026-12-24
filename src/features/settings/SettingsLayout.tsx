@@ -48,7 +48,7 @@ export function SettingsIndex() {
   }
   return (
     <section aria-labelledby="titulo-config" className="flex flex-col gap-4">
-      <h1 id="titulo-config" className="font-display text-3xl">
+      <h1 id="titulo-config" className="font-display text-3xl sm:text-4xl">
         Configurações
       </h1>
       <SectionNav list />

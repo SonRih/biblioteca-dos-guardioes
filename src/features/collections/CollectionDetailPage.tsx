@@ -262,7 +262,7 @@ export function CollectionDetailPage() {
           className="w-36 shrink-0"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <h1 className="font-display text-3xl">{collection.name}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl">{collection.name}</h1>
           {collection.description && <p className="text-muted">{collection.description}</p>}
           <div className="flex flex-wrap gap-2">
             <Button

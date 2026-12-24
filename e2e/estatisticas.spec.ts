@@ -19,6 +19,9 @@ test('estatísticas: filtrar por plataforma muda os números', async ({ page }, 
   const numbers = page.getByLabel('Números do período');
   await expect(numbers.getByText('3 h', { exact: true }).first()).toBeVisible();
 
+  // No celular, os filtros além do período abrem no botão.
+  const toggle = page.getByRole('button', { name: /^Filtros/ });
+  if (await toggle.isVisible()) await toggle.click();
   await page
     .getByRole('combobox', { name: 'Plataforma', exact: true })
     .selectOption({ label: 'PlayStation (todas)' });

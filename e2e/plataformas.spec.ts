@@ -27,6 +27,7 @@ test('jogo no PS2 e plataforma própria Mega Drive', async ({ page }, testInfo) 
   await expect(page.getByRole('article', { name: title })).toBeVisible();
 
   // O filtro "PlayStation" inclui o jogo que está no PS2.
+  await page.getByRole('button', { name: /^Filtros/ }).click();
   await page
     .getByRole('combobox', { name: 'Plataforma', exact: true })
     .selectOption({ label: 'PlayStation (1)' });
@@ -35,5 +36,6 @@ test('jogo no PS2 e plataforma própria Mega Drive', async ({ page }, testInfo) 
   // A plataforma própria segue na conta depois de recarregar.
   await page.reload();
   await page.getByRole('article', { name: title }).getByRole('link').first().click();
+  await page.getByRole('button', { name: 'Editar detalhes' }).click();
   await expect(page.getByRole('button', { name: 'Mega Drive', pressed: true })).toBeVisible();
 });

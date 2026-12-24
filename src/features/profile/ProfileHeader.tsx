@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { levelProgress, type XpProgress } from '../../domain/progress/xp';
 import { AvatarImage } from '../account/components/AvatarImage';
-import { XpBar } from '../progress/components';
+import { LevelEmblem, XpBar } from '../progress/components';
 import { ProfileBanner } from './ProfileBanner';
 
 interface ProfileHeaderProps {
@@ -50,17 +50,20 @@ export function ProfileHeader({
           <p className="text-muted">@{username}</p>
           {title && <p className="text-sm text-accent">{title}</p>}
           {progress && level && (
-            <div className="mt-3 flex max-w-md flex-col gap-1.5">
-              <p className="flex items-baseline gap-2 text-sm">
-                <span className="font-display text-xl">Nível {progress.level}</span>
-                <span className="text-muted">{progress.totalXp.toLocaleString('pt-BR')} XP</span>
-              </p>
-              <XpBar progress={progress} />
-              <p className="text-xs text-muted">
-                {level.needed === null
-                  ? 'Você chegou ao último nível.'
-                  : `Faltam ${(level.needed - level.earned).toLocaleString('pt-BR')} XP para o nível ${String(progress.level + 1)}.`}
-              </p>
+            <div className="mt-3 flex max-w-lg items-center gap-4">
+              <LevelEmblem level={progress.level} className="w-14" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <p className="flex items-baseline gap-2 text-sm">
+                  <span className="font-display text-xl">Nível {progress.level}</span>
+                  <span className="text-muted">{progress.totalXp.toLocaleString('pt-BR')} XP</span>
+                </p>
+                <XpBar progress={progress} className="h-2" />
+                <p className="text-xs text-muted">
+                  {level.needed === null
+                    ? 'Você chegou ao último nível.'
+                    : `Faltam ${(level.needed - level.earned).toLocaleString('pt-BR')} XP para o nível ${String(progress.level + 1)}.`}
+                </p>
+              </div>
             </div>
           )}
         </div>

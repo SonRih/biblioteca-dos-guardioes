@@ -32,6 +32,7 @@ test('listas: criar "No radar", adicionar jogo e filtrar a biblioteca', async ({
   });
 
   await test.step('filtrar a biblioteca pela lista', async () => {
+    await page.getByRole('button', { name: /^Filtros/ }).click();
     await page.getByRole('combobox', { name: 'Lista' }).selectOption({ label: 'No radar' });
     await expect(page).toHaveURL(/lista=/);
     await expect(page.getByRole('article', { name: 'Torre do Console' })).toBeVisible();

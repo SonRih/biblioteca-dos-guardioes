@@ -440,7 +440,7 @@ export function ImportPage() {
   return (
     <section aria-labelledby="titulo-importar" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 id="titulo-importar" className="font-display text-3xl">
+        <h1 id="titulo-importar" className="font-display text-3xl sm:text-4xl">
           Importar e conectar
         </h1>
         <span className="flex flex-wrap gap-4 text-sm">

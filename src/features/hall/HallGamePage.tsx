@@ -194,7 +194,7 @@ export function HallGamePage() {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
         <CoverImage title={card.title} url={card.coverUrl} className="w-40 shrink-0" />
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl">{card.title}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl">{card.title}</h1>
           <p className="text-lg text-accent">
             {card.count > 1 ? `Zerado ${String(card.count)}×` : 'Zerado'}
           </p>

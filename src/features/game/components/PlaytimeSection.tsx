@@ -7,6 +7,7 @@ import {
   toggleSource,
 } from '../../../domain/game/playtime';
 import type { GameDetail, PlaytimeEntry } from '../../../domain/game/types';
+import { cn } from '../../../shared/cn';
 import { formatDuration, formatNumericDate } from '../../../shared/format';
 import { Button } from '../../../shared/ui/Button';
 import { TextField } from '../../../shared/ui/Field';
@@ -40,6 +41,7 @@ function ManualTotalForm({ userGameId, current }: { userGameId: string; current:
       <Button
         size="sm"
         variant="secondary"
+        className="self-start"
         onClick={() => {
           setHours(current > 0 ? String(Math.floor(current / 3600)) : '');
           setMinutes(current > 0 ? String(Math.round((current % 3600) / 60)) : '');
@@ -159,11 +161,17 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         Tempo de jogo
       </h2>
       <div>
-        <p className="font-display text-4xl" aria-label={`Total: ${formatDuration(total)}`}>
-          {formatDuration(total)}
+        <p
+          className={cn(
+            'font-display leading-none',
+            total > 0 ? 'text-5xl text-accent' : 'text-2xl text-muted',
+          )}
+          aria-label={`Total: ${formatDuration(total)}`}
+        >
+          {total > 0 ? formatDuration(total) : 'Sem tempo ainda'}
         </p>
         {included.length > 1 && (
-          <p className="text-sm text-muted">
+          <p className="mt-2 text-sm text-muted">
             {included
               .map(
                 (entry) => `${SOURCE_LABELS[entry.source]} ${formatDuration(entry.totalSeconds)}`,
@@ -173,12 +181,15 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         )}
       </div>
 
-      <p className="text-sm text-muted">
-        <strong className="font-medium text-text">Tempo real</strong> é a soma das sessões que você
-        registrou aqui. <strong className="font-medium text-text">Tempo do save/loja</strong> é o
-        total que você declara ou que vem de uma loja; pode incluir horas de antes de usar a
-        Biblioteca.
-      </p>
+      <details className="text-sm text-muted">
+        <summary className="cursor-pointer hover:text-text">Como o tempo é contado</summary>
+        <p className="mt-2">
+          <strong className="font-medium text-text">Tempo real</strong> é a soma das sessões que
+          você registrou aqui. <strong className="font-medium text-text">Tempo do save/loja</strong>{' '}
+          é o total que você declara ou que vem de uma loja; pode incluir horas de antes de usar a
+          Biblioteca.
+        </p>
+      </details>
 
       {hasDoubleCountRisk(entries) && (
         <p role="note" className="rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
@@ -234,7 +245,7 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         </ul>
       ) : (
         <p className="text-sm text-muted">
-          Nenhum tempo registrado ainda. Declare um total, se quiser: não é obrigatório.
+          Inicie uma sessão ou declare um total, se quiser: não é obrigatório.
         </p>
       )}
 

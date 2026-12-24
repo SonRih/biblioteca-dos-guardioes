@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
@@ -88,6 +89,7 @@ describe('Página do jogo: dados da loja (Fase 14D)', () => {
   it('separa "onde roda" (o jogo) de "onde você tem" (a sua cópia)', async () => {
     setup({ price: FULL });
     await screen.findByRole('region', { name: 'Sobre o jogo' });
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Editar detalhes' }));
     expect(await screen.findByRole('group', { name: 'Onde você tem' })).toBeVisible();
   });
 

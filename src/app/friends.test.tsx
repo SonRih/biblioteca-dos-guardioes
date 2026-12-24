@@ -37,7 +37,7 @@ describe('Amigos (Fase 9A)', () => {
   it('sem amigos, a página explica que a biblioteca continua completa', async () => {
     setup();
     expect(await screen.findByRole('heading', { level: 1, name: 'Amigos' })).toBeInTheDocument();
-    expect(await screen.findByText(/a biblioteca continua\s+completa sem amigos/)).toBeVisible();
+    expect(await screen.findByText(/A biblioteca continua\s+completa sem amigos/)).toBeVisible();
   });
 
   it('busca pelo nome de usuário e pede amizade', async () => {

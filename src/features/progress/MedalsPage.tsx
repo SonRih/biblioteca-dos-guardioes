@@ -9,9 +9,12 @@ import {
   ACHIEVEMENT_TIERS,
   type Achievement,
 } from '../../domain/progress/achievements';
+import trofeu from '../../shared/arte/trofeu.webp';
+import { cn } from '../../shared/cn';
 import { formatInstantDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { TrophyBadge } from './TrophyBadge';
 import { useAchievements } from './use-progress';
@@ -99,19 +102,29 @@ function TrophyCabinet({ achievements }: { achievements: Achievement[] }) {
   return (
     <section
       aria-labelledby="titulo-armario"
-      className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-6"
+      className="relative isolate flex flex-col gap-6 overflow-hidden rounded-2xl border border-border bg-[radial-gradient(ellipse_70%_130%_at_85%_110%,rgb(233_196_106/0.2),transparent_65%)] p-6 sm:p-8"
     >
       <h2 id="titulo-armario" className="font-display text-xl">
         Seu armário de troféus
       </h2>
-      <ul className="flex flex-wrap justify-center gap-10">
+      <ul className="grid grid-cols-3 gap-3 sm:gap-8">
         {counts.map(({ tier, count }) => (
-          <li key={tier} className="flex flex-col items-center gap-2">
-            <TrophyBadge icon="zerador" tier={tier} size={72} />
-            <span className="font-display text-3xl tabular-nums">{count}</span>
-            <span className="text-sm text-muted">
-              de {TIER_LABELS[tier]}
-              {total > 0 && ` · ${String(Math.round((count / total) * 100))}%`}
+          <li
+            key={tier}
+            className={cn(
+              'flex flex-col items-center gap-3 sm:flex-row sm:gap-5',
+              count === 0 && 'opacity-60',
+            )}
+          >
+            <TrophyBadge icon="zerador" tier={tier} size={88} />
+            <span className="flex flex-col items-center sm:items-start">
+              <span className="font-display text-4xl leading-none tabular-nums sm:text-5xl">
+                {count}
+              </span>
+              <span className="mt-1 text-sm text-muted">
+                de {TIER_LABELS[tier]}
+                {total > 0 && ` · ${String(Math.round((count / total) * 100))}%`}
+              </span>
             </span>
           </li>
         ))}
@@ -153,14 +166,10 @@ export function MedalsPage() {
   const { earned, pending } = sortAchievements(achievements.data);
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Medalhas</h1>
-        <p className="max-w-2xl text-muted">
-          Marcos da sua jornada na Biblioteca, em bronze, prata e ouro. Contam tudo o que você já
-          registrou, inclusive o importado, e nunca expiram. As conquistas de cada jogo ficam na
-          página do jogo.
-        </p>
-      </header>
+      <PageHeader
+        title="Medalhas"
+        description="Marcos da sua jornada, em bronze, prata e ouro. Contam tudo o que você já registrou, inclusive o importado, e nunca expiram. As conquistas de cada jogo ficam na página dele."
+      />
       <OfflineDataNotice port="progress" />
       <TrophyCabinet achievements={achievements.data} />
       <section aria-labelledby="titulo-obtidas" className="flex flex-col gap-3">
@@ -168,11 +177,13 @@ export function MedalsPage() {
           Obtidas ({earned.length})
         </h2>
         {earned.length === 0 ? (
-          <p className="text-muted">
-            Nenhuma ainda. A primeira costuma vir com o primeiro jogo zerado.
-          </p>
+          <EmptyState
+            art={trofeu}
+            title="O armário espera a primeira"
+            description="Nenhuma ainda. A primeira costuma vir com o primeiro jogo zerado."
+          />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 4xl:grid-cols-4">
             {earned.map((item) => (
               <MedalCard key={item.key} achievement={item} />
             ))}
@@ -184,7 +195,7 @@ export function MedalsPage() {
           <h2 id="titulo-por-obter" className="font-display text-xl">
             Por obter ({pending.length})
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 4xl:grid-cols-4">
             {pending.map((item) => (
               <MedalCard key={item.key} achievement={item} />
             ))}
