@@ -4,6 +4,7 @@ import type { YearRecap } from '../../domain/stats/types';
 import { BarList } from '../../shared/charts/BarList';
 import { ChartFigure } from '../../shared/charts/ChartFigure';
 import { ColumnChart } from '../../shared/charts/ColumnChart';
+import { cn } from '../../shared/cn';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { useUserClock } from '../journey/use-journey';
@@ -11,50 +12,65 @@ import { bucketLabels, formatCount, formatHoursAxis, formatTime, plural } from '
 import { played, recapSentences, versus } from './sentences';
 import { QueryBlock, StatList } from './parts';
 import { useHeatmap, useYearRecap } from './use-stats';
+import { ActivityInsightsPanel } from './ActivityInsightsPanel';
 import { ActivityMap } from './views/ActivityView';
 import { OfflineDataNotice } from '../sync/OfflineDataNotice';
+
+/** Jogos do ano em lista, com a barra de horas: a capa é pequena de propósito (24/12). */
+function TopGames({ games }: { games: YearRecap['top_games'] }) {
+  const max = Math.max(1, ...games.map((game) => game.value ?? 0));
+  return (
+    <section
+      aria-label="Jogos do ano"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
+    >
+      <h2 className="font-display text-base sm:text-lg">Jogos do ano, em horas</h2>
+      <ol className="flex flex-col gap-3">
+        {games.map((game, index) => (
+          <li key={game.user_game_id ?? index} className="flex items-center gap-4">
+            <CoverImage
+              title={game.title ?? ''}
+              url={game.cover_url ?? null}
+              className="w-12 shrink-0 [&_span]:hidden"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-4">
+                {game.user_game_id ? (
+                  <Link
+                    to={`/biblioteca/jogo/${game.user_game_id}`}
+                    className="truncate font-medium hover:text-accent"
+                  >
+                    {game.title}
+                  </Link>
+                ) : (
+                  <span className="truncate font-medium">{game.title}</span>
+                )}
+                <span className="shrink-0 font-display tabular-nums">
+                  {formatTime(game.value ?? 0)}
+                </span>
+              </div>
+              <span
+                aria-hidden="true"
+                className="h-1.5 rounded-full bg-accent"
+                style={{ width: `${String(Math.max(1.5, ((game.value ?? 0) / max) * 100))}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 function Recap({ recap }: { recap: YearRecap }) {
   const { overview, previous, completions, playtime, year } = recap;
   const heatmap = useHeatmap(year, false);
+  const { today } = useUserClock();
   const sentences = recapSentences(recap);
   const outside = completions.outside.unknown + completions.outside.partial;
+  const hasGenres = recap.top_genres.length > 0;
   return (
-    <div className="flex flex-col gap-6">
-      {sentences.length > 0 ? (
-        <ul className="flex flex-col gap-1 text-lg">
-          {sentences.map((sentence) => (
-            <li key={sentence}>{sentence}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-muted">Nada registrado com data em {year}.</p>
-      )}
-      {recap.top_games.length > 0 && (
-        <section aria-label="Jogos do ano">
-          <ol className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {recap.top_games.map((game, index) => (
-              <li key={game.user_game_id ?? index} className="flex flex-col gap-1 text-sm">
-                {game.user_game_id ? (
-                  <Link
-                    to={`/biblioteca/jogo/${game.user_game_id}`}
-                    className="flex flex-col gap-1 hover:text-accent"
-                  >
-                    <CoverImage title={game.title ?? ''} url={game.cover_url ?? null} />
-                    <span className="truncate">{game.title}</span>
-                  </Link>
-                ) : (
-                  <>
-                    <CoverImage title={game.title ?? ''} url={game.cover_url ?? null} />
-                    <span className="truncate">{game.title}</span>
-                  </>
-                )}
-                <span className="text-muted">{formatTime(game.value ?? 0)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+    <div className="flex flex-col gap-4">
       <StatList
         label={`Números de ${String(year)}`}
         items={[
@@ -84,7 +100,30 @@ function Recap({ recap }: { recap: YearRecap }) {
           },
         ]}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={cn('grid gap-4', recap.top_games.length > 0 && 'lg:grid-cols-2')}>
+        <section
+          aria-label="O ano em frases"
+          className="flex min-w-0 flex-col justify-center gap-3 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
+        >
+          {sentences.length > 0 ? (
+            <ul className="flex flex-col gap-2 sm:text-lg">
+              {sentences.map((sentence) => (
+                <li key={sentence}>{sentence}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">Nada registrado com data em {year}.</p>
+          )}
+          <Link
+            to={`/retrospectiva/${String(year)}`}
+            className="self-start text-sm text-accent hover:underline"
+          >
+            Ver a retrospectiva de {year}
+          </Link>
+        </section>
+        {recap.top_games.length > 0 && <TopGames games={recap.top_games} />}
+      </div>
+      <div className={cn('grid gap-4 lg:grid-cols-2', hasGenres && '2xl:grid-cols-3')}>
         <ChartFigure
           title="Tempo por mês"
           table={{
@@ -141,32 +180,39 @@ function Recap({ recap }: { recap: YearRecap }) {
             height={160}
           />
         </ChartFigure>
+        {hasGenres && (
+          <ChartFigure
+            title="Seus gêneros do ano"
+            description="Pelo tempo jogado."
+            table={{
+              columns: ['Gênero', 'Tempo'],
+              rows: recap.top_genres.map((item) => [
+                item.label ?? 'Sem gênero',
+                formatTime(item.value ?? 0),
+              ]),
+            }}
+          >
+            <BarList
+              label="Gêneros do ano"
+              format={formatTime}
+              items={recap.top_genres.map((item, index) => ({
+                key: item.key ?? String(index),
+                label: item.label ?? 'Sem gênero',
+                value: item.value ?? 0,
+              }))}
+            />
+          </ChartFigure>
+        )}
       </div>
-      {recap.top_genres.length > 0 && (
-        <ChartFigure
-          title="Seus gêneros do ano"
-          description="Pelo tempo jogado."
-          table={{
-            columns: ['Gênero', 'Tempo'],
-            rows: recap.top_genres.map((item) => [
-              item.label ?? 'Sem gênero',
-              formatTime(item.value ?? 0),
-            ]),
-          }}
-        >
-          <BarList
-            label="Gêneros do ano"
-            format={formatTime}
-            items={recap.top_genres.map((item, index) => ({
-              key: item.key ?? String(index),
-              label: item.label ?? 'Sem gênero',
-              value: item.value ?? 0,
-            }))}
-          />
-        </ChartFigure>
-      )}
       <QueryBlock query={heatmap} label="o mapa de atividade" className="h-40">
-        {(data) => <ActivityMap data={data} layer="events" />}
+        {(data) => (
+          <ActivityMap
+            data={data}
+            layer="events"
+            compact
+            side={<ActivityInsightsPanel data={data} today={today} />}
+          />
+        )}
       </QueryBlock>
     </div>
   );

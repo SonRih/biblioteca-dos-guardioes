@@ -90,3 +90,18 @@ continuam como estão até o dono pedir.
 - **Movimento:** utilitários `fade-in` e `pop-in` (`@starting-style`) em janelas e menus; botões
   encolhem de leve ao pressionar.
 - Conferência com dados de teste em 8 larguras (320 a 3440 px), sem rolagem lateral.
+
+## Emenda (24/12/2026) — Início mais baixo, resumo do ano e Salão em 3D
+
+- **Início:** Missão atual e Continuar jogando dividem a linha a partir de 1024 px (antes, 2400).
+  No mapa compacto o dia é um retângulo de até 18 px de altura; com o painel ao lado, a frase de
+  resumo sai (repetia os números) e nota e tabela dividem uma linha (`ChartFigure dense`). Ações
+  rápidas viram seis atalhos em grade, com a mesma altura da Atividade.
+- **Resumo do ano:** números, frases e jogos em lista (capa de 48 px e barra de horas), gráficos em
+  três colunas e o mapa compacto.
+- **Salão:** herói sem foto recebe um de oito bonecos 3D (`features/companions/figures.ts`), sem
+  moldura. A escolha é derivada (ordem do cadastro, ou o nome quando lembra um boneco); nada é
+  gravado no banco. Com foto, a foto continua valendo.
+- **Banner da amizade:** uma cena por nível de parceria (ADR-080), que substitui os degradês.
+- **Artes:** próprias, modeladas em código em `scripts/arte/` e renderizadas com o Blender
+  (`pip install bpy`, só na máquina de quem gera; não é dependência do app). Saem em WebP.

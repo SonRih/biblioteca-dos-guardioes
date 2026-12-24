@@ -1,57 +1,40 @@
-import type { CSSProperties } from 'react';
-
 import { PARTNERSHIP_TIERS, partnershipLevel } from '../../domain/companions/partnership';
+import amizade1 from './arte/amizade-1.webp';
+import amizade2 from './arte/amizade-2.webp';
+import amizade3 from './arte/amizade-3.webp';
+import amizade4 from './arte/amizade-4.webp';
+import amizade5 from './arte/amizade-5.webp';
 
 /**
- * Banner da amizade (pedido do dono, 23/12): o fundo do herói em destaque evolui com o nível de
- * parceria — de uma luz discreta (Conhecido) até a aurora dourada (Irmão de jornada). Arte em CSS,
- * provisória até as artes geradas (docs/design/prompts-arte.md, "Banner da amizade por nível").
+ * Banner da amizade (pedido do dono, 23 e 24/12): a sala de jogos dos dois amigos, que ganha
+ * coisas a cada nível de parceria. Arte própria em 3D (`scripts/arte/amizade.py`).
  */
-const ART: CSSProperties[] = [
-  // Sem nível ainda.
-  { background: 'linear-gradient(120deg, #18181c 0%, #232328 60%, #18181c 100%)' },
-  // Conhecido: a luz da tela no sofá.
-  {
-    background:
-      'radial-gradient(ellipse 45% 90% at 85% 60%, rgb(240 166 58 / 0.28), transparent 70%), linear-gradient(120deg, #141417, #1c1c21)',
-  },
-  // Companheiro: fogueira.
-  {
-    background:
-      'radial-gradient(ellipse 30% 70% at 82% 100%, rgb(255 150 50 / 0.55), transparent 70%), radial-gradient(ellipse 60% 90% at 80% 110%, rgb(197 138 92 / 0.3), transparent 75%), linear-gradient(180deg, #0f0f14, #19140f)',
-  },
-  // Parceiro de batalha: brasas e bronze.
-  {
-    background:
-      'radial-gradient(circle at 70% 30%, rgb(255 190 110 / 0.35) 0 1px, transparent 2px) 0 0 / 38px 38px, radial-gradient(ellipse 70% 100% at 80% 100%, rgb(197 138 92 / 0.5), transparent 70%), linear-gradient(160deg, #1a120c, #0d0d10 70%)',
-  },
-  // Aliado lendário: céu prata e ouro.
-  {
-    background:
-      'radial-gradient(ellipse 60% 120% at 85% 0%, rgb(233 196 106 / 0.45), transparent 70%), radial-gradient(ellipse 50% 100% at 60% 0%, rgb(201 204 211 / 0.3), transparent 70%), linear-gradient(180deg, #14161c, #0c0c0e)',
-  },
-  // Irmão de jornada: aurora dourada e estrelas.
-  {
-    background:
-      'radial-gradient(circle, rgb(255 255 255 / 0.5) 0 1px, transparent 1.5px) 0 0 / 46px 46px, radial-gradient(ellipse 80% 100% at 70% 0%, rgb(233 196 106 / 0.55), transparent 65%), radial-gradient(ellipse 50% 90% at 95% 10%, rgb(134 199 154 / 0.35), transparent 70%), linear-gradient(180deg, #0b0d14, #0c0c0e)',
-  },
-];
-
-function friendshipTierIndex(games: number): number {
-  const tier = partnershipLevel(games).tier;
-  return tier ? PARTNERSHIP_TIERS.findIndex((item) => item.label === tier.label) + 1 : 0;
-}
+const SCENES = [amizade1, amizade2, amizade3, amizade4, amizade5] as const;
 
 export function FriendshipBanner({ games }: { games: number }) {
-  const index = friendshipTierIndex(games);
+  const { tier } = partnershipLevel(games);
+  const index = tier ? PARTNERSHIP_TIERS.findIndex((item) => item.label === tier.label) + 1 : 0;
+  const scene = SCENES[Math.max(0, index - 1)] ?? SCENES[0];
   return (
     <div
       aria-hidden="true"
       data-amizade={index}
-      className="pointer-events-none absolute inset-0"
-      style={ART[index] ?? ART[0]}
+      className="pointer-events-none relative -z-10 overflow-hidden xl:absolute xl:inset-0"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-background/85 via-background/40 to-transparent" />
+      {/* A mesma cena, bem desfocada, enche o resto do cartão em telas largas. */}
+      <img
+        src={scene}
+        alt=""
+        className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-3xl max-xl:hidden"
+      />
+      <img
+        src={scene}
+        alt=""
+        width={1600}
+        height={608}
+        className="relative w-full object-cover max-sm:aspect-video [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-44 2xl:right-0 xl:h-full xl:w-auto xl:max-w-none xl:[mask-image:linear-gradient(90deg,transparent,black_24%)]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/55 via-35% to-transparent to-60% max-xl:hidden" />
     </div>
   );
 }

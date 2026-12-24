@@ -65,7 +65,7 @@ function StatCard({
       )}
       <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
         <dt className="truncate text-xs text-muted">{label}</dt>
-        <dd className="font-display text-xl tabular-nums sm:text-2xl">{value}</dd>
+        <dd className="whitespace-nowrap font-display text-xl tabular-nums sm:text-2xl">{value}</dd>
         <dd className="truncate text-xs text-muted">{children}</dd>
       </div>
       {visual && (
@@ -80,16 +80,18 @@ function StatCard({
 /** Barrinhas decorativas (o número ao lado é a leitura): a última marcada em âmbar. */
 function MiniBars({ values, current }: { values: number[]; current?: number }) {
   const max = Math.max(1, ...values);
+  // Um mês tem 31 barras: mais finas, para o número ao lado caber numa linha.
+  const step = values.length > 12 ? 3 : 6;
   return (
-    <svg width={values.length * 6} height="40" className="block">
+    <svg width={values.length * step} height="40" className="block">
       {values.map((value, index) => {
         const height = value > 0 ? Math.max(3, (value / max) * 38) : 2;
         return (
           <rect
             key={index}
-            x={index * 6}
+            x={index * step}
             y={40 - height}
-            width="4"
+            width={step * 0.67}
             height={height}
             rx="1.5"
             fill={index === current ? '#f0a63a' : value > 0 ? '#7a5610' : '#2c2c31'}

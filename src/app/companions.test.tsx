@@ -74,6 +74,18 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(within(list).getByText('Ainda sem jogos zerados juntos')).toBeInTheDocument();
   });
 
+  it('sem foto, cada herói ganha um boneco; o banner segue o nível e diz o que vem depois', async () => {
+    const { container } = setupSalao();
+    const list = await screen.findByRole('list', { name: 'Companheiros' });
+    const figures = [...list.querySelectorAll('img[data-boneco]')].map((img) =>
+      img.getAttribute('src'),
+    );
+    expect(new Set(figures).size).toBe(3);
+    // Gih, 2 jogos juntos: nível Conhecido.
+    expect(container.querySelector('[data-amizade="1"]')).not.toBeNull();
+    expect(screen.getByText(/sala de vocês ganha o sofá, a pipoca e as luzinhas/)).toBeVisible();
+  });
+
   it('a aba do navegador mostra o nome da página e a busca fica na URL', async () => {
     const { user, router } = setupSalao('/companheiros?ordem=nome');
     await screen.findByRole('region', { name: 'Herói em destaque' });

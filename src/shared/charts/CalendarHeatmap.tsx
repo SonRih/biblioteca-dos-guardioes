@@ -52,14 +52,20 @@ export function CalendarHeatmap({
   const left = compact ? 0 : 26;
   const top = 14;
   const weeks = Math.ceil((offset + total) / 7);
-  // Compacto: o ano ocupa a largura toda. O dia vai de 9 a 34 px; em telas muito largas o que
+  // Compacto: o ano ocupa a largura toda. O dia vai de 9 a 48 px; em telas muito largas o que
   // ainda sobra vira espaço entre os dias (até 7 px).
   const pitch = Math.floor((width - left) / weeks);
-  const cell = compact ? Math.min(34, Math.max(9, pitch - (pitch > 24 ? 3 : 2))) : 12;
+  const cell = compact ? Math.min(48, Math.max(9, pitch - (pitch > 24 ? 3 : 2))) : 12;
   const gap = compact ? Math.min(7, Math.max(2, pitch - cell)) : 2;
+  // No compacto o dia vira um retângulo deitado: enche a largura sem deixar o cartão alto (24/12).
+  const cellHeight = compact ? Math.min(18, cell) : cell;
+  const rowGap = compact ? Math.min(4, gap) : gap;
   const position = (index: number) => {
     const slot = offset + index;
-    return { x: left + Math.floor(slot / 7) * (cell + gap), y: top + (slot % 7) * (cell + gap) };
+    return {
+      x: left + Math.floor(slot / 7) * (cell + gap),
+      y: top + (slot % 7) * (cellHeight + rowGap),
+    };
   };
   const activeDate = active === null ? null : dates[active];
 
@@ -74,7 +80,7 @@ export function CalendarHeatmap({
       >
         <svg
           width={left + weeks * (cell + gap)}
-          height={top + 7 * (cell + gap)}
+          height={top + 7 * (cellHeight + rowGap)}
           aria-hidden="true"
           className="block"
         >
@@ -118,7 +124,7 @@ export function CalendarHeatmap({
                 x={x}
                 y={y}
                 width={cell}
-                height={cell}
+                height={cellHeight}
                 rx={cell > 20 ? 4 : 2}
                 fill={tone === 0 ? '#1f1f24' : HEAT_RAMP[tone - 1]}
                 stroke={active === index ? '#ececee' : SURFACE}

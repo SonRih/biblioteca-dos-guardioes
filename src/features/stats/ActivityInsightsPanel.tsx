@@ -38,10 +38,10 @@ export function ActivityInsightsPanel({ data, today }: { data: Heatmap; today: s
   return (
     <dl
       aria-label={`Leituras da atividade em ${String(data.year)}`}
-      className="grid grid-cols-2 gap-x-6 gap-y-4 border-border sm:grid-cols-3 xl:w-80 xl:shrink-0 xl:grid-cols-2 xl:border-l xl:pl-6"
+      className="grid grid-cols-2 gap-x-6 gap-y-2.5 border-border sm:grid-cols-3 xl:w-72 xl:shrink-0 xl:grid-cols-2 xl:border-l xl:pl-6"
     >
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse gap-0.5">
+        <div key={item.label} className="flex flex-col-reverse justify-end gap-0.5">
           <dt className="text-xs text-muted">
             {item.label}
             {item.hint && <span className="block">{item.hint}</span>}

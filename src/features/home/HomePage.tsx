@@ -41,7 +41,7 @@ function MainMission({ item }: { item: LibraryItem }) {
             src={item.bannerUrl ?? item.coverUrl ?? undefined}
             alt=""
             referrerPolicy="no-referrer"
-            className="absolute right-0 top-0 h-auto w-full opacity-80 [mask-image:linear-gradient(180deg,black_35%,transparent)] sm:inset-y-0 sm:h-full sm:w-auto sm:max-w-[75%] sm:object-contain sm:object-right sm:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
+            className="absolute right-0 top-0 h-auto w-full opacity-80 [mask-image:linear-gradient(180deg,black_35%,transparent)] sm:top-1/2 sm:max-h-full sm:w-auto sm:max-w-[75%] sm:-translate-y-1/2 sm:[mask-composite:intersect] sm:[mask-image:linear-gradient(90deg,transparent,black_30%),linear-gradient(transparent,black_14%,black_86%,transparent)]"
           />
         </>
       )}
@@ -234,11 +234,11 @@ export function HomePage() {
       <CurrentSessionCard />
       <HomeStats />
       {/* Ordem do dono (23/12): o jogo em destaque no alto; atividade e atalhos dividem a linha.
-          No ultrawide, Continuar jogando sobe para o lado da missão e nenhuma das duas fica vazia. */}
-      <div className="group/topo grid grid-cols-1 gap-8 4xl:grid-cols-2 4xl:gap-6">
+          A partir de 1024 px, Continuar jogando fica ao lado da missão (24/12). */}
+      <div className="group/topo grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-x-6">
         <section
           aria-labelledby="titulo-missao"
-          className="flex min-w-0 flex-col gap-4 4xl:col-span-2 4xl:group-has-[#titulo-continuar]/topo:col-span-1"
+          className="flex min-w-0 flex-col gap-4 lg:col-span-2 lg:group-has-[#titulo-continuar]/topo:col-span-1"
         >
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="titulo-missao" className="font-display text-xl">
@@ -252,7 +252,7 @@ export function HomePage() {
             <MissionBlock />
           </div>
         </section>
-        <div className="grid min-w-0 items-stretch gap-6 4xl:order-last 4xl:col-span-2 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid min-w-0 items-stretch gap-6 lg:order-last lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
           <ActivityCard />
           <QuickActions />
         </div>

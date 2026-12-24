@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { CompletionStats, Heatmap } from '../../../domain/stats/types';
 import { CalendarHeatmap } from '../../../shared/charts/CalendarHeatmap';
 import { ChartFigure } from '../../../shared/charts/ChartFigure';
+import { cn } from '../../../shared/cn';
 import { formatLocalDate } from '../../../shared/format';
 import type { StatsQuery } from '../../../domain/stats/filters';
 import { Select } from '../../../shared/ui/Select';
@@ -80,6 +81,7 @@ export function ActivityMap({
   return (
     <ChartFigure
       action={action}
+      dense={side !== undefined}
       title={`Atividade em ${String(data.year)}`}
       description={
         layer === 'minutes'
@@ -87,7 +89,8 @@ export function ActivityMap({
           : 'Cor = quantos registros da jornada no dia: sessões, conclusões, momentos, capturas, conquistas e quando começou a jogar.'
       }
       summary={
-        data.active_days > 0
+        // Com o painel ao lado, a frase repetiria os mesmos números.
+        data.active_days > 0 && side === undefined
           ? `${plural(data.active_days, 'dia ativo', 'dias ativos')}; maior sequência de ${plural(data.longest_streak, 'dia', 'dias')}${data.total_minutes > 0 ? `; ${formatTime(data.total_minutes * 60)} em sessões` : ''}.`
           : null
       }
@@ -110,7 +113,7 @@ export function ActivityMap({
       }}
       empty={data.active_days === 0 ? `Nenhum dia ativo em ${String(data.year)}.` : null}
     >
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-center">
+      <div className={cn('flex flex-col xl:flex-row xl:items-center', side ? 'gap-4' : 'gap-6')}>
         <div className="min-w-0 flex-1">
           <CalendarHeatmap
             label={`Atividade em ${String(data.year)}`}

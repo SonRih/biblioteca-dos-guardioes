@@ -22,8 +22,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-24',
-    title: 'Retrospectiva em tela cheia',
+    title: 'Retrospectiva em tela cheia e heróis em 3D',
     changes: [
+      {
+        kind: 'novo',
+        text: 'Salão dos Heróis: quem não tem foto ganha um herói em 3D, em pé e sem moldura.',
+      },
+      {
+        kind: 'novo',
+        text: 'Banner da amizade: a sala de jogos de vocês dois no destaque do Salão. Ela ganha coisas novas a cada nível de parceria.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Início: Continuar jogando fica ao lado da Missão atual também no Full HD e no notebook; Atividade e Ações rápidas ficaram mais baixas, com novos atalhos.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Resumo do ano: as capas não ocupam mais a tela inteira; os jogos viraram uma lista com barras de horas.',
+      },
       {
         kind: 'melhoria',
         text: 'Retrospectiva refeita: tela cheia, uma cor e uma cena para cada destaque, com as capas dos seus jogos, blocos por mês, créditos finais, pódio de notas e fotos das capturas.',
