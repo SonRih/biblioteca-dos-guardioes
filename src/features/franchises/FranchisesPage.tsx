@@ -236,7 +236,7 @@ export function FranchisesPage() {
           }
         />
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(22rem,1fr))] gap-4">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-4">
           {list.map((item) => (
             <FranchiseCard key={item.id} franchise={item} />
           ))}

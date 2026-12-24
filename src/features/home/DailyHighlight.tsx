@@ -73,7 +73,7 @@ export function DailyHighlight() {
   const view = content(highlight);
   const canReroll = highlight.kind === 'backlog' || highlight.kind === 'wishlist';
   return (
-    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-[#9085e9]/10 p-4 sm:col-span-2 lg:col-span-1">
+    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-[#9085e9]/10 p-4 col-span-2 lg:col-span-1">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <dt className="truncate text-xs font-semibold text-accent">{view.label}</dt>
         <dd className="truncate font-display text-base">

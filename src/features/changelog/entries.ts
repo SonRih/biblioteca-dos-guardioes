@@ -25,6 +25,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
       {
+        kind: 'correcao',
+        text: 'Celular: Feed, Franquias e Novidades não cortam mais nas laterais, a nota volta a aparecer nos Últimos zerados e o topo ocupa menos espaço.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Telas ultrawide: Continuar jogando fica ao lado da Missão atual, e o mapa de atividade ocupa a largura toda.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Botões respondem ao clique e as janelas abrem com uma transição curta.',
+      },
+      {
         kind: 'novo',
         text: 'Franquias: as séries dos seus jogos em ordem alfabética, com tudo o que foi lançado (IGDB), o que você tem, o que zerou e o progresso.',
       },

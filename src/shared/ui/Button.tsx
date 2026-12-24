@@ -41,7 +41,9 @@ export function Button({
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-md font-medium',
+        // Resposta ao clique: afunda de leve enquanto está pressionado.
+        'transition-[color,background-color,border-color,scale] duration-150 ease-out active:not-disabled:scale-[0.97]',
         'disabled:cursor-not-allowed disabled:opacity-60',
         VARIANTS[variant],
         SIZES[size],

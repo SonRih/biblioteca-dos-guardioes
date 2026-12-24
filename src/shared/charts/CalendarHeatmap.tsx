@@ -49,12 +49,14 @@ export function CalendarHeatmap({
   });
   const level = heatLevels(days.map((day) => day.value));
   const { ref, width } = useWidth<HTMLDivElement>(0);
-  const gap = 2;
   const left = compact ? 0 : 26;
   const top = 14;
   const weeks = Math.ceil((offset + total) / 7);
-  // Compacto: o ano ocupa a largura disponível (entre 9 e 22 px por dia), sem sobra à direita.
-  const cell = compact ? Math.min(22, Math.max(9, Math.floor((width - left) / weeks) - gap)) : 12;
+  // Compacto: o ano ocupa a largura toda. O dia vai de 9 a 34 px; em telas muito largas o que
+  // ainda sobra vira espaço entre os dias (até 7 px).
+  const pitch = Math.floor((width - left) / weeks);
+  const cell = compact ? Math.min(34, Math.max(9, pitch - (pitch > 24 ? 3 : 2))) : 12;
+  const gap = compact ? Math.min(7, Math.max(2, pitch - cell)) : 2;
   const position = (index: number) => {
     const slot = offset + index;
     return { x: left + Math.floor(slot / 7) * (cell + gap), y: top + (slot % 7) * (cell + gap) };
@@ -117,7 +119,7 @@ export function CalendarHeatmap({
                 y={y}
                 width={cell}
                 height={cell}
-                rx="2"
+                rx={cell > 20 ? 4 : 2}
                 fill={tone === 0 ? '#1f1f24' : HEAT_RAMP[tone - 1]}
                 stroke={active === index ? '#ececee' : SURFACE}
                 strokeWidth={active === index ? 1.5 : 0}
