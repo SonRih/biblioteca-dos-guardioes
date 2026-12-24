@@ -83,8 +83,11 @@ test('Playnite: arquivo fictício, revisão, aceite e lojas na Biblioteca', asyn
     const card = page.getByRole('article', { name: 'Torre de Cobre' });
     await expect(card.getByLabel('Lojas e plataformas')).toContainText('Steam');
     await expect(card.getByLabel('Lojas e plataformas')).toContainText('Epic');
-    await page.getByRole('searchbox', { name: 'Tenho esse jogo?' }).fill('Ecos');
-    await expect(page.getByLabel('Onde está')).toContainText('GOG');
+    const search = page.getByRole('searchbox', { name: 'Buscar na biblioteca' });
+    await search.fill('Ecos');
+    await expect(card).toHaveCount(0);
+    await expect(page.getByLabel('Lojas e plataformas').first()).toContainText('GOG');
+    await search.fill('');
   });
 
   await test.step('jogo importado: tempo por loja e sem XP nem conclusão', async () => {

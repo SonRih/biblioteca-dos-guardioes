@@ -142,7 +142,7 @@ export function GameCard({
       <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="flex flex-col items-start gap-1.5">
           {item.featuredSlot !== null && (
-            <span className="rounded-tl-[2px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[2px] bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent shadow">
+            <span className="rounded-tl-[2px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[2px] whitespace-nowrap bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent shadow">
               {item.featuredSlot === 1 ? 'Missão atual' : 'Destaque'}
             </span>
           )}
@@ -176,7 +176,7 @@ export function GameCard({
             {item.title}
           </Link>
         </h3>
-        <p className={cn('truncate text-xs sm:text-sm', STATUS_TONES[item.status])}>
+        <p className={cn('truncate text-xs', STATUS_TONES[item.status])}>
           {statusText(item)}
           {item.playtimeSeconds > 0 && (
             <span className="text-muted"> · {formatDuration(item.playtimeSeconds)}</span>
@@ -184,7 +184,16 @@ export function GameCard({
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
           <StoreBadges stores={stores} />
-          <StartSessionButton item={item} size="sm" />
+          {/* Só o que você está jogando mostra o botão sempre; nos outros ele aparece ao passar o
+              mouse ou no foco (24/12). No toque, fica na página do jogo. */}
+          <div
+            className={cn(
+              item.status !== 'PLAYING' &&
+                'hidden [@media(hover:hover)]:group-focus-within:block [@media(hover:hover)]:group-hover:block',
+            )}
+          >
+            <StartSessionButton item={item} size="sm" />
+          </div>
         </div>
       </div>
     </article>

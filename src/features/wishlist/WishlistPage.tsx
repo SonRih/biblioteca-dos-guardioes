@@ -11,9 +11,11 @@ import {
   type WishlistItem,
   type WishlistSort,
 } from '../../domain/wishlist/wishlist';
+import desejo from '../../shared/arte/desejo.webp';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useUserClock } from '../journey/use-journey';
@@ -112,34 +114,44 @@ export function WishlistPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl">Wishlist</h1>
-          <p className="text-muted">
-            {active.length === 0
-              ? 'Os jogos que você quer, com a faixa de preço que aceita pagar.'
-              : `${String(active.length)} ${active.length === 1 ? 'jogo' : 'jogos'}${matches > 0 ? `, ${String(matches)} na sua faixa` : ''}.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            disabled={refresh.state.running}
-            onClick={() => {
-              void refresh.refresh(true);
-            }}
-          >
-            Atualizar preços
-          </Button>
-          <Link
-            to="/wishlist/adicionar"
-            className="rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover"
-          >
-            Adicionar à wishlist
-          </Link>
-        </div>
-      </header>
+      <PageHeader
+        title="Wishlist"
+        description={
+          active.length === 0
+            ? 'Os jogos que você quer, com a faixa de preço que aceita pagar.'
+            : `${String(active.length)} ${active.length === 1 ? 'jogo' : 'jogos'}${matches > 0 ? `, ${String(matches)} na sua faixa` : ''}.`
+        }
+      >
+        <Button
+          variant="secondary"
+          disabled={refresh.state.running}
+          onClick={() => {
+            void refresh.refresh(true);
+          }}
+        >
+          Atualizar preços
+        </Button>
+        <Link
+          to="/wishlist/adicionar"
+          className="rounded-md bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover"
+        >
+          Adicionar à wishlist
+        </Link>
+      </PageHeader>
       <RefreshNote {...refresh.state} />
+
+      {active.length === 0 && (
+        <EmptyState
+          art={desejo}
+          title="Qual é o próximo da lista?"
+          description="Diga até quanto aceita pagar. O app acompanha o preço na Steam e em outras lojas e avisa aqui quando chegar na sua faixa."
+          action={
+            <Link to="/wishlist/adicionar" className="text-accent hover:underline">
+              Escolher um jogo
+            </Link>
+          }
+        />
+      )}
 
       {upcoming.length > 0 && (
         <section aria-labelledby="titulo-proximos" className="flex flex-col gap-3">

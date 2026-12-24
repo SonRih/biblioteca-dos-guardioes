@@ -28,7 +28,7 @@ function PageShell({ path, children }: { path: string; children: ReactNode }) {
   const label = SETTINGS_SECTIONS.find((section) => section.path === path)?.label ?? '';
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl">{label}</h1>
+      <h1 className="font-display text-3xl sm:text-4xl">{label}</h1>
       {children}
     </div>
   );

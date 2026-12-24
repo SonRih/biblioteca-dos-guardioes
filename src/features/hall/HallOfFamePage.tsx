@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import {
@@ -12,8 +13,12 @@ import {
 } from '../../domain/journey/hall-of-fame';
 import { familyIndex } from '../../domain/library/platforms';
 import { COMPLETION_KINDS, PLAY_MODES } from '../../domain/journey/types';
+import trofeu from '../../shared/arte/trofeu.webp';
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { FilterToggle } from '../../shared/ui/FilterToggle';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { COMPLETION_KIND_LABELS, PLAY_MODE_LABELS } from '../journey/labels';
@@ -54,6 +59,8 @@ export function HallOfFamePage() {
   const [params, setParams] = useSearchParams();
   const filters = parseHallFilters(params);
   const [density, setDensity] = useHallDensity();
+  const filtersId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const setFilter = (key: keyof HallFilters, value: string) => {
     const next = new URLSearchParams(params);
@@ -104,19 +111,34 @@ export function HallOfFamePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Zerados</h1>
-        <p className="text-muted">
-          {cards.length === 0
+      <PageHeader
+        title="Zerados"
+        description={
+          cards.length === 0
             ? 'Os jogos que você zerar ficam aqui, com cada conclusão contada.'
             : cards.length === 1
               ? '1 jogo zerado.'
-              : `${String(cards.length)} jogos zerados.`}
-        </p>
-      </header>
+              : `${String(cards.length)} jogos zerados.`
+        }
+      >
+        {cards.length > 0 && (
+          <FilterToggle
+            className="lg:hidden"
+            open={filtersOpen}
+            count={
+              [filters.ano, filters.plataforma, filters.modo, filters.tipo].filter(Boolean).length
+            }
+            controls={filtersId}
+            onToggle={() => {
+              setFiltersOpen((value) => !value);
+            }}
+          />
+        )}
+      </PageHeader>
 
       {cards.length === 0 ? (
         <EmptyState
+          art={trofeu}
           title="A estante ainda está vazia"
           description="Conclua um jogo (com a data que lembrar, ou sem data) e ele entra aqui."
           action={
@@ -133,7 +155,15 @@ export function HallOfFamePage() {
               setFilter('ano', year);
             }}
           />
-          <div role="group" aria-label="Filtros" className="flex flex-wrap items-end gap-4">
+          <div
+            id={filtersId}
+            role="group"
+            aria-label="Filtros"
+            className={cn(
+              filtersOpen ? 'grid' : 'hidden',
+              'grid-cols-2 items-end gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0',
+            )}
+          >
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted">Ano</span>
               <Select

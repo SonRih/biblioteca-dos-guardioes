@@ -27,6 +27,7 @@ describe('Estatísticas (Fase 6B)', () => {
         /Ficaram de fora: 1 conclusão sem data e 1 conclusão com data parcial que não cabe inteira no período/,
       ),
     ).toBeVisible();
+    await userEvent.setup().click(screen.getByText('Como estes números são contados'));
     expect(screen.getByText(/O tempo sem data .* só entra em “Toda a vida”/)).toBeVisible();
     expect(screen.getByRole('figure', { name: 'Sua biblioteca por status' })).toBeVisible();
   });

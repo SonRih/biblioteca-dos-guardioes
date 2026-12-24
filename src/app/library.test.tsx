@@ -147,7 +147,7 @@ describe('biblioteca: visualização e filtros', () => {
     await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
     await user.type(screen.getByLabelText('Buscar na biblioteca'), 'DIVISÃO');
     expect(screen.queryAllByRole('article')).toHaveLength(0);
-    expect(screen.getByText('Nenhum jogo com esses filtros')).toBeInTheDocument();
+    expect(screen.getByText('Você não tem “DIVISÃO”')).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Buscar na biblioteca'));
     await user.type(screen.getByLabelText('Buscar na biblioteca'), 'just cáuse');
     expect(cardTitles()).toEqual(['Just Cause 3']);
@@ -159,7 +159,7 @@ describe('biblioteca: visualização e filtros', () => {
     expect(await screen.findByRole('article', { name: 'The Division 2' })).toBeInTheDocument();
     expect(cardTitles().slice(0, 2)).toEqual(['The Division 2', 'Just Cause 3']);
 
-    await user.click(screen.getByRole('radio', { name: 'Lista' }));
+    await user.click(screen.getByRole('button', { name: 'Lista' }));
     expect(screen.queryAllByRole('article')).toHaveLength(0);
     expect(screen.getByText('8/10')).toBeInTheDocument();
   });
@@ -406,28 +406,45 @@ describe('início: missão atual', () => {
 });
 
 describe('biblioteca: "Tenho esse jogo?" (11C)', () => {
-  it('mostra as lojas onde o jogo está e a contagem por loja', async () => {
+  it('a busca mostra o jogo com as lojas onde ele está', async () => {
     const { user } = setup();
-    const search = await screen.findByRole('region', { name: 'Tenho esse jogo?' });
-    await user.type(within(search).getByRole('searchbox'), 'division');
-    const list = await within(search).findByRole('list', { name: 'Onde está' });
-    expect(within(list).getByText('The Division 2')).toBeInTheDocument();
-    expect(within(list).getByText('Steam')).toBeInTheDocument();
+    await user.type(await screen.findByLabelText('Buscar na biblioteca'), 'division');
+    const card = await screen.findByRole('article', { name: 'The Division 2' });
+    expect(within(card).getByRole('list', { name: 'Lojas e plataformas' })).toHaveTextContent(
+      'Steam',
+    );
+    expect(cardTitles()).toEqual(['The Division 2']);
     expect(screen.getByRole('option', { name: 'Steam (2)' })).toBeInTheDocument();
   });
 
   it('sem o jogo, mostra "Você não tem" com atalhos', async () => {
     const { user } = setup();
-    const search = await screen.findByRole('region', { name: 'Tenho esse jogo?' });
-    await user.type(within(search).getByRole('searchbox'), 'zelda');
-    expect(await within(search).findByText(/Você não tem “zelda”/)).toBeInTheDocument();
-    expect(within(search).getByRole('link', { name: 'Pôr na wishlist' })).toHaveAttribute(
+    await user.type(await screen.findByLabelText('Buscar na biblioteca'), 'zelda');
+    expect(await screen.findByRole('heading', { name: 'Você não tem “zelda”' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Pôr na wishlist' })).toHaveAttribute(
       'href',
       '/wishlist/adicionar?q=zelda',
     );
-    expect(
-      within(search).getByRole('link', { name: 'Adicionar à biblioteca' }),
-    ).toBeInTheDocument();
+  });
+
+  it('avisa quando o jogo existe, mas outro filtro o esconde', async () => {
+    const { user } = setup('/biblioteca?status=BACKLOG&q=division');
+    expect(await screen.findByRole('heading', { name: 'Você tem The Division 2' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Mostrar só pela busca' }));
+    expect(cardTitles()).toEqual(['The Division 2']);
+  });
+});
+
+describe('biblioteca: barra de filtros (24/12)', () => {
+  it('abre os filtros, conta os ativos e tira um de cada vez', async () => {
+    const { user } = setup('/biblioteca?favoritos=1&plataforma=p-steam');
+    const toggle = await screen.findByRole('button', { name: /^Filtros/ });
+    expect(toggle).toHaveTextContent('2');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'Tirar o filtro Favoritos' }));
+    expect(cardTitles()).toEqual(['Borderlands 2', 'The Division 2']);
   });
 });
 

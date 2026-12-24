@@ -173,7 +173,7 @@ export function PaidPricesPage() {
         >
           ← Valor da biblioteca
         </Link>
-        <h1 className="font-display text-3xl">Quanto paguei?</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">Quanto paguei?</h1>
         <p className="text-muted">
           Informe o que você pagou em cada jogo. Presentes e jogos grátis valem R$ 0. O preço que
           você pagou sempre vence o preço de tabela; sem ele, o valor é estimado.

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { renderApp } from './test-utils';
@@ -53,6 +53,33 @@ describe('guard de rota', () => {
     await userEvent.setup().click(within(nav).getByRole('button', { name: /^Mais/ }));
     for (const label of ['Wishlist', 'Coleções', 'Amigos', 'Feed', 'Perfil', 'Configurações']) {
       expect(within(nav).getByRole('link', { name: new RegExp(label) })).toBeVisible();
+    }
+  });
+
+  it('no celular, as áreas ficam na barra de baixo e "Mais" abre as outras (24/12)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const { auth } = createFakeAuth(SESSION_A);
+      renderApp('/biblioteca', createFakeDependencies(auth));
+      const nav = await screen.findByRole('navigation', { name: 'Áreas' });
+      expect(within(nav).getByRole('link', { name: 'Biblioteca' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(within(nav).queryByRole('link', { name: /Wishlist/ })).toBeNull();
+      const user = userEvent.setup();
+      await user.click(within(nav).getByRole('button', { name: /^Mais/ }));
+      expect(within(nav).getByRole('button', { name: 'Sair' })).toBeVisible();
+      await user.click(within(nav).getByRole('link', { name: /Wishlist/ }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Wishlist' })).toBeVisible();
+      expect(within(nav).queryByRole('link', { name: /Coleções/ })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 

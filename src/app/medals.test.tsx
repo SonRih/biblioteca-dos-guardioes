@@ -97,6 +97,6 @@ describe('Medalhas (Fase 8B)', () => {
   it('separa das conquistas do jogo e explica quando ainda não há nenhuma', async () => {
     setup([FOTOGRAFO]);
     expect(await screen.findByText(/A primeira costuma vir/)).toBeVisible();
-    expect(screen.getByText(/As conquistas de cada jogo ficam na página do jogo/)).toBeVisible();
+    expect(screen.getByText(/As conquistas de cada jogo ficam na página dele/)).toBeVisible();
   });
 });

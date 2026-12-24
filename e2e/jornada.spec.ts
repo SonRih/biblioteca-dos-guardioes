@@ -81,6 +81,9 @@ test('jornada: sessão, conclusão com data parcial e replay', async ({ page }, 
     await expect(compact.getByText('2×', { exact: true })).toBeVisible();
     await expect(compact.getByRole('img', { name: 'Co-op online' })).toBeVisible();
 
+    // No celular, a exibição fica com os filtros.
+    const filters = page.getByRole('button', { name: /^Filtros/ });
+    if (await filters.isVisible()) await filters.click();
     await page.getByRole('button', { name: 'Detalhada' }).click();
     const card = page.getByRole('article', { name: title });
     await expect(card.getByText('Zerado 2×')).toBeVisible();

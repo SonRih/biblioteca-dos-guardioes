@@ -105,21 +105,26 @@ function Panorama({ overview, previous }: { overview: Overview; previous: Overvi
   return (
     <div className="flex flex-col gap-6">
       <StatList label="Números do período" items={items} />
-      <div className="flex flex-col gap-1 text-xs text-muted">
-        {approx > 0 && (
-          <p>
-            {formatTime(approx)} do tempo vêm da diferença entre registros de tempo total
-            (aproximado, na data do registro mais novo).
-          </p>
-        )}
-        {overview.playtime.lifetime_seconds === null && (
-          <p>
-            O tempo sem data (total manual e primeiro registro de cada fonte) só entra em “Toda a
-            vida”.
-          </p>
-        )}
-        {outside && <p>{outside}</p>}
-      </div>
+      {outside && <p className="-mt-2 text-sm text-muted">{outside}</p>}
+      <details className="-mt-2 text-sm text-muted">
+        <summary className="w-fit cursor-pointer hover:text-text">
+          Como estes números são contados
+        </summary>
+        <div className="mt-2 flex flex-col gap-1">
+          {approx > 0 && (
+            <p>
+              {formatTime(approx)} do tempo vêm da diferença entre registros de tempo total
+              (aproximado, na data do registro mais novo).
+            </p>
+          )}
+          {overview.playtime.lifetime_seconds === null && (
+            <p>
+              O tempo sem data (total manual e primeiro registro de cada fonte) só entra em “Toda a
+              vida”.
+            </p>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

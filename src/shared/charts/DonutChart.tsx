@@ -42,7 +42,7 @@ export function DonutChart({ label, items, format, centerValue, centerLabel }: D
     total > 0 ? `${String(Math.round((value / total) * 100))}%` : '0%';
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+    <div className="flex flex-wrap items-center justify-center gap-5">
       <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
         <svg width={SIZE} height={SIZE} aria-hidden="true" className="-rotate-90">
           <circle
@@ -75,7 +75,7 @@ export function DonutChart({ label, items, format, centerValue, centerLabel }: D
           <span className="text-xs text-muted">{centerLabel}</span>
         </div>
       </div>
-      <ul aria-label={label} className="flex w-full min-w-0 flex-col gap-2 text-sm">
+      <ul aria-label={label} className="flex min-w-0 flex-[1_1_12rem] flex-col gap-2 text-sm">
         {visible.map((item, index) => (
           <li key={item.key} className="flex items-center gap-2">
             <span

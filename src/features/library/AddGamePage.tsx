@@ -524,7 +524,7 @@ export function AddGamePage() {
   return (
     <section aria-labelledby="titulo-adicionar" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-adicionar" className="font-display text-3xl">
+        <h1 id="titulo-adicionar" className="font-display text-3xl sm:text-4xl">
           Adicionar jogo
         </h1>
         <Link to="/biblioteca" className="text-sm text-muted hover:text-text">

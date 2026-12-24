@@ -62,7 +62,7 @@ export function WishlistAddPage() {
   return (
     <section aria-labelledby="titulo-adicionar-wishlist" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-adicionar-wishlist" className="font-display text-3xl">
+        <h1 id="titulo-adicionar-wishlist" className="font-display text-3xl sm:text-4xl">
           Adicionar à wishlist
         </h1>
         <Link to="/wishlist" className="text-sm text-muted hover:text-text">

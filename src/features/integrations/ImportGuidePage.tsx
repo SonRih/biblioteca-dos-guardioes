@@ -26,7 +26,7 @@ export function ImportGuidePage() {
   return (
     <section aria-labelledby="titulo-guia-importar" className="flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 id="titulo-guia-importar" className="font-display text-3xl">
+        <h1 id="titulo-guia-importar" className="font-display text-3xl sm:text-4xl">
           Como importar sua biblioteca
         </h1>
         <p className="mt-2 text-muted">

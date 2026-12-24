@@ -4,8 +4,8 @@ import { formatXp, xpEntryReason, type XpHistoryEntry } from '../../domain/progr
 import { cn } from '../../shared/cn';
 import { formatInstantDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
-import { Card } from '../../shared/ui/Card';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 import { LevelSummary } from './components';
@@ -49,25 +49,24 @@ export function ProgressPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl">Seu progresso</h1>
-        <p className="max-w-2xl text-muted">
-          O XP vem do que você registra: jogos, a primeira vez jogando, sessões de 15 min ou mais,
-          conclusões, momentos, capturas e listas. Importações e edições não rendem XP. Um item na
-          lixeira devolve o XP dele enquanto estiver lá.
-        </p>
-      </header>
+      <PageHeader
+        title="Seu progresso"
+        description="O XP vem do que você registra: jogos, a primeira vez jogando, sessões de 15 min ou mais, conclusões, momentos, capturas e listas. Importações e edições não rendem XP. Um item na lixeira devolve o XP dele enquanto estiver lá."
+      />
 
       <OfflineDataNotice port="progress" />
 
-      <Card>
+      <div className="rounded-2xl border border-border bg-[radial-gradient(ellipse_50%_140%_at_8%_50%,rgb(240_166_58/0.2),transparent_70%)] p-6 sm:p-8">
         {progress.isPending && <Skeleton className="h-24" />}
         {progress.isError && <p className="text-muted">Não foi possível carregar o seu nível.</p>}
-        {progress.data && <LevelSummary progress={progress.data} />}
-        <Link to="/medalhas" className="mt-4 inline-block text-sm text-accent hover:underline">
-          Ver suas medalhas
-        </Link>
-      </Card>
+        {progress.data && (
+          <LevelSummary progress={progress.data}>
+            <Link to="/medalhas" className="text-sm text-accent hover:underline">
+              Ver suas medalhas
+            </Link>
+          </LevelSummary>
+        )}
+      </div>
 
       <section aria-labelledby="titulo-historico-xp" className="flex flex-col gap-3">
         <h2 id="titulo-historico-xp" className="font-display text-xl">

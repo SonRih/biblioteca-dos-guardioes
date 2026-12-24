@@ -105,3 +105,25 @@ continuam como estão até o dono pedir.
 - **Banner da amizade:** uma cena por nível de parceria (ADR-080), que substitui os degradês.
 - **Artes:** próprias, modeladas em código em `scripts/arte/` e renderizadas com o Blender
   (`pip install bpy`, só na máquina de quem gera; não é dependência do app). Saem em WebP.
+
+## Emenda (24/12/2026, tarde) — telas do dia a dia, navegação do celular e telas vazias
+
+Pedido do dono: "atualmente eu quero mexer em tudo o que for relacionado ao design". Cores, fontes,
+logo e artes já criadas não mudam.
+
+- **Navegação abaixo de 1024 px:** barra fixa embaixo (`MobileDock`), com quatro áreas e "Mais" (as
+  outras áreas e Sair). Só um dos menus existe por vez (`useIsDesktop`). A altura da barra vira a
+  variável `--dock`; tudo o que fica preso embaixo (sessão em andamento, avisos, seleção) sobe com ela.
+- **Biblioteca:** uma busca só. Ela substitui o bloco "Tenho esse jogo?" (11C) e mantém a função:
+  o cartão mostra as lojas, "Você não tem…" oferece adicionar ou pôr na wishlist, e avisa quando o
+  jogo existe mas outro filtro o esconde. Filtros recolhidos (`FilterToggle`) com os ativos em
+  etiquetas removíveis. "Iniciar sessão" fica sempre à vista só nos jogos em andamento.
+- **Página do jogo:** painéis do mesmo desenho, em 1, 2 ou 3 colunas. Review, notas, progresso e
+  detalhes são lidos como conteúdo e viram campo ao editar.
+- **Cabeçalho único** (`PageHeader`), sem etiqueta acima do título.
+- **Telas vazias com arte 3D própria** (`EmptyState art`, `src/shared/arte`), gerada por
+  `scripts/arte/vazios.py` com as peças do Salão dos Heróis.
+- **Franquias** com as capas como capa do cartão; **emblema de nível** (`LevelEmblem`) no perfil e em
+  Seu progresso; **Novidades** agrupadas por tipo; **Panorama** sem espaço sobrando.
+
+Sem mudança de banco, permissões ou contratos.

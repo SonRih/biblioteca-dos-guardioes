@@ -618,9 +618,8 @@ test('prints da Fase 11 (uso diário com o demo)', async ({ page }, testInfo) =>
 
   // 6. "Tenho esse jogo?".
   await page.goto('/biblioteca');
-  const search = page.getByRole('region', { name: 'Tenho esse jogo?' });
-  await search.getByRole('searchbox').fill('division');
-  await expect(search.getByRole('list', { name: 'Onde está' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Buscar na biblioteca' }).fill('division');
+  await expect(page.getByLabel('Lojas e plataformas').first()).toBeVisible();
   await shot(page, project, '115-tenho-esse-jogo');
 
   // 7. Aviso de repetido na wishlist.

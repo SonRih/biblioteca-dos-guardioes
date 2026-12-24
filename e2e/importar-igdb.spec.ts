@@ -84,7 +84,8 @@ test('Playnite → Procurar no IGDB → ligados com capa → importar → Biblio
     await page.goto('/biblioteca');
     const card = page.getByRole('article', { name: fixture.name('Torre de Cobre Oeste') });
     await expect(card.getByLabel('Lojas e plataformas')).toContainText('Steam');
-    await page.getByRole('searchbox', { name: 'Tenho esse jogo?' }).fill('Ecos do Sal');
-    await expect(page.getByLabel('Onde está')).toContainText('GOG');
+    await page.getByRole('searchbox', { name: 'Buscar na biblioteca' }).fill('Ecos do Sal');
+    await expect(card).toHaveCount(0);
+    await expect(page.getByLabel('Lojas e plataformas').first()).toContainText('GOG');
   });
 });

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { useDependencies } from '../core/dependencies-context';
 import { ManualGamesPanel } from './IgdbLink';
@@ -22,10 +23,10 @@ export function ManualGamesNotice() {
     return null;
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn('flex flex-col gap-3', open && 'basis-full')}>
       <p
         role="note"
-        className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-3 text-sm"
+        className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
       >
         <span>
           <strong>{String(count)}</strong>{' '}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { cn } from '../../shared/cn';
 import { formatLocalDate } from '../../shared/format';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { CHANGE_KIND_LABELS, CHANGELOG, type ChangeKind } from './entries';
 import { markChangesSeen } from './seen';
 
@@ -10,6 +11,8 @@ const KIND_STYLES: Record<ChangeKind, string> = {
   melhoria: 'border-[#9085e9]/40 bg-[#9085e9]/15 text-[#c4bdf7]',
   correcao: 'border-success/40 bg-success/15 text-success',
 };
+
+const KINDS: ChangeKind[] = ['novo', 'melhoria', 'correcao'];
 
 const FILTERS: { id: ChangeKind | 'todas'; label: string }[] = [
   { id: 'todas', label: 'Todas' },
@@ -33,12 +36,10 @@ export function ChangelogPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Changelog</p>
-          <h1 className="font-display text-3xl sm:text-4xl">Novidades</h1>
-          <p className="text-muted">O que mudou na Biblioteca dos Guardiões, dia a dia.</p>
-        </div>
+      <PageHeader
+        title="Novidades"
+        description="O que mudou na Biblioteca dos Guardiões, dia a dia."
+      >
         <div
           role="group"
           aria-label="Filtrar por tipo"
@@ -63,10 +64,10 @@ export function ChangelogPage() {
             </button>
           ))}
         </div>
-      </header>
-      <ol className="relative flex flex-col gap-6 md:before:absolute md:before:bottom-0 md:before:left-[9.5rem] md:before:top-2 md:before:w-px md:before:bg-border">
+      </PageHeader>
+      <ol className="relative flex flex-col gap-6 md:before:absolute md:before:bottom-0 md:before:left-[10.5rem] md:before:top-2 md:before:w-px md:before:bg-border">
         {entries.map((entry, index) => (
-          <li key={entry.date} className="grid gap-3 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8">
+          <li key={entry.date} className="grid gap-3 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-12">
             <div className="flex items-center gap-2 md:flex-col md:items-end md:pt-5">
               <time dateTime={entry.date} className="font-display text-sm text-text">
                 {formatLocalDate(entry.date, 'long')}
@@ -84,26 +85,43 @@ export function ChangelogPage() {
               {/* Ponto na linha do tempo. */}
               <span
                 aria-hidden="true"
-                className="absolute -left-[2.3rem] top-6 hidden size-3 rounded-full border-2 border-background bg-accent md:block"
+                className="absolute -left-[1.95rem] top-6 hidden size-3 rounded-full border-2 border-background bg-accent md:block"
               />
               <h2 id={`novidade-${entry.date}`} className="font-display text-lg">
                 {entry.title}
               </h2>
-              <ul className="mt-3 flex flex-col gap-2.5">
-                {entry.changes.map((change) => (
-                  <li key={change.text} className="flex items-start gap-3 text-sm">
-                    <span
-                      className={cn(
-                        'mt-0.5 w-20 shrink-0 rounded-full border px-2 py-0.5 text-center text-xs font-semibold',
-                        KIND_STYLES[change.kind],
-                      )}
+              {/* Por tipo, com a etiqueta uma vez só; o leitor de tela ouve o tipo em cada linha. */}
+              <div className="mt-4 flex flex-col gap-5">
+                {KINDS.map((kind) => ({
+                  kind,
+                  changes: entry.changes.filter((change) => change.kind === kind),
+                }))
+                  .filter((group) => group.changes.length > 0)
+                  .map(({ kind, changes }) => (
+                    <div
+                      key={kind}
+                      className="grid gap-2.5 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-4"
                     >
-                      {CHANGE_KIND_LABELS[change.kind]}
-                    </span>
-                    <span className="text-muted">{change.text}</span>
-                  </li>
-                ))}
-              </ul>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'h-fit w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                          KIND_STYLES[kind],
+                        )}
+                      >
+                        {CHANGE_KIND_LABELS[kind]}
+                      </span>
+                      <ul className="grid gap-x-10 gap-y-2 text-sm leading-relaxed text-text/85 xl:grid-cols-2">
+                        {changes.map((change) => (
+                          <li key={change.text} className="text-pretty">
+                            <span className="sr-only">{CHANGE_KIND_LABELS[kind]}: </span>
+                            {change.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+              </div>
             </article>
           </li>
         ))}

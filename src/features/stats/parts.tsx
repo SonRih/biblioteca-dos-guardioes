@@ -1,6 +1,7 @@
 import type { UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Skeleton } from '../../shared/ui/Skeleton';
 
@@ -51,12 +52,29 @@ export interface StatItem {
  * grande, rótulo pessoal e, no comparativo, a diferença por extenso.
  */
 export function StatList({ items, label }: { items: StatItem[]; label: string }) {
+  const count = items.length;
+  // Sem buraco no fim (24/12): de 5 a 8 números cabem numa linha só no computador; com menos
+  // espaço, o primeiro número ocupa o que sobraria.
+  const single = count >= 5 && count <= 8;
   return (
-    <dl aria-label={label} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {items.map((item) => (
+    <dl
+      aria-label={label}
+      className={cn(
+        'grid grid-cols-2 gap-3 md:grid-cols-4',
+        single && 'xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none',
+      )}
+    >
+      {items.map((item, index) => (
         <div
           key={item.label}
-          className="relative flex flex-col-reverse justify-end gap-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised to-surface p-4"
+          className={cn(
+            index === 0 && count % 2 === 1 && 'col-span-2',
+            index === 0 && count % 4 === 3 && 'md:col-span-2',
+            index === 0 && count % 4 === 1 && count > 1 && 'md:col-span-4',
+            index < 2 && count % 4 === 2 && 'md:col-span-2',
+            index < 2 && single && 'xl:col-span-1',
+            'relative flex flex-col-reverse justify-end gap-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised to-surface p-4',
+          )}
         >
           {/* Brilho âmbar no canto: o cartão de número do painel (Fase 15). */}
           <span

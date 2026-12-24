@@ -417,6 +417,7 @@ describe('aba Conclusões', () => {
 describe('progresso declarado', () => {
   it('salva 0–100 e não muda o status', async () => {
     const { user, library } = setup('/biblioteca/jogo/ug-div2');
+    await user.click(await screen.findByRole('button', { name: 'Informar progresso' }));
     const field = await screen.findByLabelText('Progresso (opcional)');
     await user.type(field, '140');
     await user.click(screen.getByRole('button', { name: 'Salvar progresso' }));

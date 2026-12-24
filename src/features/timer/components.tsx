@@ -585,7 +585,7 @@ export function SessionWidget() {
   return (
     <aside
       aria-label="Sessão em andamento"
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-3 rounded-full border border-accent/50 bg-surface-raised py-2 pl-4 pr-2 shadow-lg shadow-black/40"
+      className="fixed bottom-[calc(1rem+var(--dock))] right-4 z-40 flex items-center gap-3 rounded-full border border-accent/50 bg-surface-raised py-2 pl-4 pr-2 shadow-lg shadow-black/40"
     >
       <span
         aria-hidden="true"

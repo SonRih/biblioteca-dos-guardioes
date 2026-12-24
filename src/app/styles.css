@@ -35,6 +35,15 @@
 }
 
 @layer base {
+  /* Altura da barra de navegação do celular: o que fica preso embaixo sobe junto (24/12). */
+  :root {
+    --dock: 0px;
+  }
+  :root:has([data-dock]) {
+    --dock: calc(3.5rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: 5rem;
+  }
+
   html {
     color-scheme: dark;
     /* Foco e âncoras não ficam escondidos atrás do cabeçalho fixo. */

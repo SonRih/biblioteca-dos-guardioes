@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { collectionSuggestions } from '../../domain/collections/collections';
+import colecao from '../../shared/arte/colecao.webp';
 import { uuidv7 } from '../../shared/id';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useUserClock } from '../journey/use-journey';
 import { useMyLibrary } from '../library/use-library';
@@ -59,14 +61,10 @@ export function CollectionsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl">Coleções</h1>
-          <p className="text-muted">
-            Listas que você monta — por exemplo, uma franquia ou jogos para jogar com a squad. Elas
-            só organizam: nada muda no status.
-          </p>
-        </div>
+      <PageHeader
+        title="Coleções"
+        description="Listas que você monta, como uma franquia ou os jogos da squad. Elas só organizam: nada muda no status."
+      >
         <Button
           onClick={() => {
             setCreating(true);
@@ -74,12 +72,29 @@ export function CollectionsPage() {
         >
           Nova lista
         </Button>
-      </header>
+      </PageHeader>
+
+      {data.length === 0 && (
+        <EmptyState
+          art={colecao}
+          title="Monte sua primeira lista"
+          description="Dê um nome, junte os jogos e escolha quem vê. Ou comece com uma das ideias abaixo."
+          action={
+            <Button
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              Criar uma lista
+            </Button>
+          }
+        />
+      )}
 
       {data.length > 0 && (
         <ul
           aria-label="Suas listas"
-          className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4"
+          className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-5"
         >
           {data.map((collection) => (
             <li key={collection.id}>
@@ -118,20 +133,32 @@ export function CollectionsPage() {
               Nada é criado sozinho: escolha as que fizerem sentido para você.
             </p>
           )}
-          <ul className="flex flex-wrap gap-2">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
             {suggestions.map((suggestion) => (
               <li key={suggestion.name}>
-                <Button
-                  variant="secondary"
-                  size="sm"
+                <button
+                  type="button"
                   aria-label={`Criar a lista ${suggestion.name}`}
-                  title={suggestion.description}
+                  aria-describedby={`ideia-${suggestion.name.replaceAll(' ', '-')}`}
                   onClick={() => {
                     createList(suggestion);
                   }}
+                  className="flex h-full w-full flex-col gap-1 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-accent/60 hover:bg-surface-raised"
                 >
-                  + {suggestion.name}
-                </Button>
+                  <span className="flex items-center justify-between gap-2 font-display">
+                    {suggestion.name}
+                    <span aria-hidden="true" className="text-xl leading-none text-accent">
+                      +
+                    </span>
+                  </span>
+                  <span
+                    id={`ideia-${suggestion.name.replaceAll(' ', '-')}`}
+                    aria-hidden="true"
+                    className="text-sm text-muted"
+                  >
+                    {suggestion.description}
+                  </span>
+                </button>
               </li>
             ))}
           </ul>

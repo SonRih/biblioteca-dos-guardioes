@@ -153,6 +153,7 @@ describe('página do jogo: visão geral', () => {
     const notes = await screen.findByRole('region', { name: 'Notas privadas' });
     expect(within(notes).getByText('Só você vê')).toBeInTheDocument();
 
+    await user.click(within(notes).getByRole('button', { name: 'Escrever nota' }));
     await user.type(within(notes).getByLabelText('Texto das notas privadas'), 'Save no slot 3');
     await user.click(within(notes).getByRole('button', { name: 'Guardar nota' }));
     expect(game.game.saveNote).toHaveBeenCalledWith(
@@ -173,7 +174,9 @@ describe('página do jogo: visão geral', () => {
     expect(game.game.update).toHaveBeenCalledWith('ug-jc3', { rating: 10, masterpiece: true });
     expect(await screen.findByText('Nota 10+ salva. Este é um jogo especial.')).toBeInTheDocument();
 
-    const review = await screen.findByLabelText('Review');
+    expect(screen.getByText('Explosões.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Editar review' }));
+    const review = await screen.findByLabelText('Texto da review');
     expect(review).toHaveValue('Explosões.');
     await user.type(review, ' Muitas.');
     await user.click(screen.getByRole('button', { name: 'Salvar review' }));
@@ -216,6 +219,7 @@ describe('página do jogo: visão geral', () => {
 
   it('plataformas: marcar adiciona, desmarcar manda para a lixeira', async () => {
     const { user, game } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Editar detalhes' }));
     const group = await screen.findByRole('group', { name: 'Onde você tem' });
     await user.click(await within(group).findByRole('button', { name: 'Steam' }));
     expect(game.game.removePlatform).toHaveBeenCalledWith('link-steam');
