@@ -27,6 +27,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         kind: 'novo',
         text: 'Salão dos Heróis: banner da amizade que evolui com o nível de parceria e foco no retrato do herói, com o número de jogos juntos em destaque.',
+      },
+      {
         kind: 'melhoria',
         text: 'Wishlist: o preço atual vem da Steam e o menor histórico do IsThereAnyDeal, sem digitar; anotar à mão fica só para jogos sem preço automático.',
       },
