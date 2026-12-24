@@ -1,3 +1,5 @@
+import { dueToday, usePriceRefresh } from '../prices/use-prices';
+import { useUserClock } from '../journey/use-journey';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -83,6 +85,10 @@ export function LibraryPage() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [batchOpen, setBatchOpen] = useState(false);
+  // Dados de loja (publisher, preço) dos jogos novos, uma vez por dia (23/12).
+  const { today } = useUserClock();
+  const [storeDataDue] = useState(() => dueToday('bdg:dados-de-loja', today));
+  usePriceRefresh('library', storeDataDue);
 
   const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
     setParams(

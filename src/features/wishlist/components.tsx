@@ -33,7 +33,7 @@ import {
   wishlistErrorMessage,
 } from './use-wishlist';
 
-/** Faixa aceita, preços manuais, prioridade, plataforma e nota (ADR-034). */
+/** Faixa aceita, prioridade, plataforma e nota (ADR-034); preços vêm da integração (Fase 14C). */
 export function WishlistForm({
   initial,
   submitLabel,
@@ -91,28 +91,24 @@ export function WishlistForm({
         {money('acceptMin', 'Mínimo (R$)')}
         {money('acceptMax', 'Máximo (R$)')}
       </fieldset>
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-medium">Preços que você viu</legend>
-        {money('currentPrice', 'Preço atual (R$)', 'A data da verificação é salva junto.')}
-        {money('lowestPrice', 'Menor preço histórico (R$)')}
-        <TextField
-          label="Data do menor preço"
-          type="date"
-          value={values.lowestOn}
-          onChange={(event) => {
-            set('lowestOn')(event.target.value);
-          }}
-        />
-        <TextField
-          label="Loja do menor preço"
-          maxLength={80}
-          value={values.lowestStore}
-          error={errors.lowestStore}
-          onChange={(event) => {
-            set('lowestStore')(event.target.value);
-          }}
-        />
-      </fieldset>
+      {/* Preços vêm da integração (23/12, pedido do dono): Steam para o preço atual e
+          IsThereAnyDeal para o menor histórico, atualizados sozinhos na Wishlist. Anotar à mão
+          fica só para quando não há preço automático (ex.: jogo só de console). */}
+      <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface-raised/50 p-4 text-sm">
+        <p className="font-medium">Preços automáticos</p>
+        <p className="text-muted">
+          O preço atual vem da Steam e o menor preço histórico (com a loja) do IsThereAnyDeal,
+          quando disponíveis. Eles atualizam sozinhos na Wishlist; você não precisa digitar.
+        </p>
+        <details>
+          <summary className="cursor-pointer text-accent">
+            Sem preço automático? Anotar o preço atual à mão
+          </summary>
+          <div className="mt-3 max-w-xs">
+            {money('currentPrice', 'Preço atual (R$)', 'A data da verificação é salva junto.')}
+          </div>
+        </details>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Prioridade">
           {(control) => (

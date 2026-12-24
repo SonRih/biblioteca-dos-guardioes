@@ -24,6 +24,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-23',
     title: 'Retrospectiva, visual novo, telas largas e Novidades',
     changes: [
+      {
+        kind: 'melhoria',
+        text: 'Wishlist: o preço atual vem da Steam e o menor histórico do IsThereAnyDeal, sem digitar; anotar à mão fica só para jogos sem preço automático.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Publisher, desenvolvedora e preço dos jogos da biblioteca passam a ser buscados sozinhos uma vez por dia (antes só ao abrir o painel Valor).',
+      },
       { kind: 'melhoria', text: 'Luz do LED dos Zerados uniforme ao longo da prateleira.' },
       {
         kind: 'melhoria',

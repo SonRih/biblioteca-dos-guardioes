@@ -128,3 +128,18 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
 
   return { state, refresh: (force = true) => run(force) };
 }
+
+/**
+ * Uma vez por dia por aparelho (23/12): a Biblioteca busca sozinha preço e dados de loja
+ * (publisher, desenvolvedora) dos jogos que ainda não têm; antes isso só rodava no painel Valor.
+ * O servidor já limita a 1x por dia por jogo. Sem armazenamento disponível, não roda sozinho.
+ */
+export function dueToday(key: string, today: string): boolean {
+  try {
+    if (window.localStorage.getItem(key) === today) return false;
+    window.localStorage.setItem(key, today);
+    return true;
+  } catch {
+    return false;
+  }
+}
