@@ -14,9 +14,10 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { QueryBlock } from '../stats/parts';
-import { CompanionAvatar, CompanionPortrait } from './CompanionAvatar';
+import { CompanionPortrait } from './CompanionAvatar';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
+import { FriendshipBanner } from './FriendshipBanner';
 import { useCompanionActions, useCompanionOverview, useCompanions } from './use-companions';
 
 type Order = 'nivel' | 'recente' | 'nome';
@@ -65,13 +66,19 @@ function Featured({ hero }: { hero: Companion }) {
   return (
     <section
       aria-label="Herói em destaque"
-      className="relative overflow-hidden rounded-2xl border border-accent/50 bg-gradient-to-br from-accent/20 via-surface to-surface p-5 sm:p-6"
+      className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-surface p-5 sm:p-6"
     >
-      <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
+      {/* Banner da amizade: evolui com o nível de parceria (23/12). */}
+      <FriendshipBanner games={hero.gamesCount} />
+      <span className="relative mb-3 inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
         <span aria-hidden="true">★</span> {hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
       </span>
-      <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-        <CompanionAvatar companion={hero} size="lg" />
+      <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+        {/* O retrato em destaque, como no "Hall dos Parceiros" (foco na imagem). */}
+        <CompanionPortrait
+          companion={hero}
+          className="w-40 shrink-0 rounded-2xl shadow-2xl ring-2 ring-accent/60 sm:w-48"
+        />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
           <div>
             <h2 className="font-display text-3xl leading-tight">{hero.name}</h2>
@@ -279,6 +286,15 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
                   ★ Destaque
                 </span>
               )}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent"
+              />
+              {/* Número de jogos juntos em destaque sobre o retrato (estilo "Hall dos Parceiros"). */}
+              <span className="absolute bottom-10 left-3 font-display text-4xl text-accent drop-shadow">
+                {item.gamesCount}
+                <span className="sr-only"> jogos zerados juntos</span>
+              </span>
               <p className="absolute inset-x-3 bottom-2 truncate font-display text-xl text-white drop-shadow">
                 {/* O card inteiro abre a história do herói (link esticado). */}
                 <Link
