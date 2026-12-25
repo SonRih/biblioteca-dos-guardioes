@@ -1,8 +1,8 @@
-"""Baú do ano (ADR-091): quatro baús que se abrem, e a moldura e o banner de cada estilo.
+"""Baú do ano (ADR-091): quatro baús que se abrem e a moldura de cada estilo.
 
 Uso: python scripts/arte/bau.py <pasta> [amostras] [nomes…]
-Baús saem em quadros (a tampa subindo); molduras têm o centro vazado, para a foto; banners são
-paisagens de `horizonte.py` com um marco próprio. Arte própria.
+Baús saem em quadros (a tampa subindo); molduras têm o centro vazado, para a foto. Os banners dos
+estilos ficam em `banners.py`. Arte própria.
 """
 
 import math
@@ -10,9 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import horizonte  # noqa: E402
 from base import *  # noqa: E402,F403
-from horizonte import cliff, flat, landscape, tower  # noqa: E402
 
 GOLD = "#e0a83c"
 ANGLES = (0, 5, 16, 34, 56, 78, 95, 104)
@@ -206,109 +204,12 @@ def frame_scene(name):
     camera((0, -30, 0), (0, 0, 0), 338)
 
 
-# ---------------------------------------------------------------------------
-# Marcos dos banners (silhuetas chapadas, na escala da cidadela)
-# ---------------------------------------------------------------------------
-
-
-def ilhas(x, y, z, s, stone, roof, window):
-    """Ilhas flutuantes e um dirigível."""
-    leaf = flat("#1f6f62")
-    for dx, dz, size in ((-3.0, 5.4, 1.35), (1.9, 7.4, 1.05), (3.9, 3.6, 0.85), (-6.2, 8.6, 0.7)):
-        cx, cz = x + dx * s, z + dz * s * 0.55
-        lathe([(0.02, -1.7 * size * s), (0.35 * size * s, -1.0 * size * s), (0.8 * size * s, -0.42 * size * s), (1.25 * size * s, 0), (0.02, 0.08)], stone, (cx, y, cz), subsurf=0, segments=9)
-        ball((cx, y - 0.3, cz), (1.28 * size * s, 0.7 * s, 0.2 * size * s), leaf)
-        for t, h in ((-0.6, 0.8), (-0.2, 1.15), (0.55, 0.95)):
-            lathe([(0.24 * size * s, 0), (0.01, h * size * s)], roof, (cx + t * size * s, y - 0.6, cz + 0.1), subsurf=0, segments=7)
-        if size > 1.2:
-            tower(cx + 0.15 * s, y - 0.2, cz, 0.42 * s, 1.5 * s, stone, roof, window)
-    ax, az = x - 7.4 * s, z + 3.6 * s
-    ball((ax, y - 2, az), (1.5 * s, 0.6 * s, 0.55 * s), roof)
-    box((ax, y - 2, az - 0.72 * s), (0.9 * s, 0.3 * s, 0.26 * s), stone, bevel=0.1)
-    for k in (-0.25, 0.05, 0.35):
-        box((ax + k * s, y - 2.4 - 0.15 * s, az - 0.7 * s), (0.12 * s, 0.05, 0.12 * s), window, bevel=0.01)
-    plate([(0, 0), (-0.7 * s, 0.5 * s), (-0.7 * s, -0.5 * s)], 0.05, roof, (ax - 1.0 * s, y - 2, az), bevel=0)
-
-
-def ampulheta_gigante(x, y, z, s, stone, roof, window):
-    k = 2.3 * s
-    for level in (0.0, 2.0):
-        box((x, y, z + level * k + 0.1 * k), (1.75 * k, 1.0, 0.2 * k), roof, bevel=0.08)
-    for dx in (-0.76, 0.76):
-        box((x + dx * k, y, z + 1.1 * k), (0.12 * k, 0.5, 2.0 * k), roof, bevel=0.05)
-    glass = [(0.52, 0.2), (0.6, 0.42), (0.52, 0.72), (0.08, 1.1), (0.52, 1.48), (0.6, 1.78), (0.52, 2.0)]
-    lathe([(0.02, 0.2), *glass, (0.02, 2.0)], stone, (x, y, z), subsurf=0).scale = (k, 0.4, k)
-    sand = flat("#ffc861", 2.2)
-    lathe([(0.02, 0.22), (0.5, 0.24), (0.42, 0.42), (0.02, 0.78)], sand, (x, y - 0.8, z), subsurf=0).scale = (k, 0.2, k)
-    lathe([(0.02, 1.14), (0.1, 1.18), (0.42, 1.5), (0.02, 1.52)], sand, (x, y - 0.8, z), subsurf=0).scale = (k, 0.2, k)
-    box((x, y - 0.9, z + 0.95 * k), (0.035 * k, 0.05, 0.4 * k), sand, bevel=0)
-    for dx, h in ((-1.9, 1.7), (1.95, 1.3), (-2.75, 0.9)):
-        tower(x + dx * k * 0.72, y + 1, z - 0.5, 0.6 * s, h * s * 1.5, stone, roof, window)
-
-
-def colosso(x, y, z, s, stone, roof, window):
-    """Troféu monumental entre estandartes."""
-    k = 2.25 * s
-    box((x, y, z + 0.25 * k), (1.5 * k, 1.0, 0.5 * k), roof, bevel=0.05)
-    box((x, y, z + 0.6 * k), (1.05 * k, 0.9, 0.24 * k), stone, bevel=0.05)
-    gold = flat("#ffb53d", 1.15)
-    lathe([(0.02, 0.7), (0.36, 0.7), (0.12, 0.86), (0.1, 1.06), (0.42, 1.24), (0.62, 1.62), (0.66, 2.05), (0.02, 2.05)], gold, (x, y, z), subsurf=0).scale = (k, 0.4, k)
-    for side in (-1, 1):
-        tube([(x + side * 0.58 * k, y, z + 1.95 * k), (x + side * 0.98 * k, y, z + 1.86 * k), (x + side * 0.84 * k, y, z + 1.44 * k), (x + side * 0.44 * k, y, z + 1.28 * k)], 0.06 * k, gold)
-    flag = flat("#e23a26", 1.1)
-    for dx, h in ((-3.9, 4.4), (-2.6, 5.4), (2.7, 5.2), (4.0, 4.2)):
-        px = x + dx * s
-        box((px, y - 1, z + h * s / 2 - 0.5), (0.1 * s, 0.1, h * s), roof, bevel=0.02)
-        plate([(0, 0), (1.05 * s, -0.12 * s), (0.8 * s, -0.45 * s), (1.05 * s, -0.85 * s), (0, -0.95 * s)], 0.03, flag, (px, y - 1.1, z + h * s - 0.5), bevel=0)
-
-
-def explorador():
-    landscape(("#ffe3a0", "#1f7f88"), ("#fffbe0", "#7fc4b0", "#a8d6b4", "#d4e6b4"),
-              [("#8fd0b8", "#3f9a94"), ("#4fa89c", "#23706f"), ("#2c7f78", "#155250"), ("#175a56", "#082e2e")],
-              "#2a6a68", "#0f4444", "#e08a24", "#15302c", marco=ilhas)
-
-
-def especialista():
-    landscape(("#ffa24a", "#3b1c4e"), ("#fff0c8", "#b5563f", "#d3724a", "#ee955a"),
-              [("#c2624c", "#7a3a55"), ("#8a4152", "#542a4e"), ("#5c2c4a", "#361a3a"), ("#381a33", "#1a0c1f")],
-              "#4a2347", "#26102b", "#f0a63a", "#1f1220", marco=ampulheta_gigante)
-
-
-def conquistador():
-    landscape(("#ff8a4a", "#4a0d16"), ("#fff2cc", "#c23a26", "#e0552f", "#f5803f"),
-              [("#cf4a2c", "#8a2220"), ("#a02c22", "#64161b"), ("#6e1a1a", "#400d12"), ("#420f12", "#1e0608")],
-              "#5e171a", "#2e090d", "#e9c46a", "#200d0d", marco=colosso)
-
-
-def companheiro():
-    """Três amigos em volta da fogueira, à noite."""
-    landscape(("#3f7fae", "#081a33"), ("#fff6da", "#255277", "#356c92", "#4b89ab"),
-              [("#3f7ba0", "#23526f"), ("#2c5f82", "#173a56"), ("#1d4664", "#0e263c"), ("#13304a", "#081624")],
-              "#12324c", "#091c2e", "#d8472c", "#0f1c26", True,
-              grupo=((0.2, 0.7, "#2f7fd6", 0.86), (5.7, 0.9, "#3f9a55", 0.88)))
-    for x in (0.2, 5.8):
-        cliff(x, -0.2, mat("#0f1c26", 0.9))
-    for i, (x, h) in enumerate(((1.45, 0.5), (1.62, 0.85), (1.82, 0.58))):
-        lathe([(0.02, 0), (0.17, 0.14), (0.12, 0.45 * h / 0.5), (0.01, h)], mat(("#ff8a2e", "#ffc24a", "#ff6a22")[i], 0.5, glow=2.6), (x, -0.5, -0.12), subsurf=1)
-    for a in (-28, 28):
-        tube([(1.62 - math.cos(math.radians(a)) * 0.42, -0.5 - math.sin(math.radians(a)) * 0.4, -0.1), (1.62 + math.cos(math.radians(a)) * 0.42, -0.5 + math.sin(math.radians(a)) * 0.4, -0.08)], 0.075, mat("#4a2c18", 0.8))
-    area((1.62, -1.3, 0.6), (1.62, 2, 1), 0.8, 90, "#ff9a3c")
-    area((1.6, -3.4, 1.4), (5.9, 0.9, 1.0), 1.2, 260, "#ffb56a")
-
-
-def guardiao():
-    landscape(("#f7a6c4", "#3a2a78"), ("#fff4ea", "#a763a8", "#c57cb2", "#e098bd"),
-              [("#b678b8", "#6f4a9c"), ("#80519f", "#4a327c"), ("#543a86", "#302260"), ("#34245f", "#170f33")],
-              "#3c2a70", "#1f1447", "#e08a24", "#1a1430")
-
-
 FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao}
-PLACES = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     samples = int(sys.argv[2]) if len(sys.argv) > 2 else 48
-    names = sys.argv[3:] or [*(f"bau-{k}" for k in CHESTS), *(f"moldura-{k}" for k in FRAMES), *(f"banner-{k}" for k in PLACES)]
+    names = sys.argv[3:] or [*(f"bau-{k}" for k in CHESTS), *(f"moldura-{k}" for k in FRAMES)]
     for name in names:
         kind, _, rest = name.partition("-")
         if kind == "bau":
@@ -323,9 +224,3 @@ if __name__ == "__main__":
             reset()
             frame_scene(rest)
             render(str(out / f"{name}.png"), 512, 512, samples)
-        else:
-            reset()
-            horizonte.WIDE = True
-            PLACES[rest]()
-            width = 2400 if samples > 16 else 960
-            render(str(out / f"{name}.png"), width, round(width * 0.3125), samples, 0.35, False, "#4a4a68")

@@ -35,7 +35,7 @@ abrir, prêmios que tenham a ver com quem abre e quantidade proporcional ao ano 
    loja.
 6. **Personalização:** a primeira coisa que sai do baú é a carta do ano (nome, estilo, jogo do ano e
    números), montada na tela com dados que a pessoa já vê. Não é gravada nem é prêmio de catálogo.
-7. **Arte própria:** `scripts/arte/bau.py` (quatro baús em oito quadros, cinco molduras, cinco banners).
+7. **Arte própria:** `scripts/arte/bau.py` (quatro baús em oito quadros, cinco molduras) e `scripts/arte/banners.py` (cinco banners, refeitos em 25/12 como lugares diferentes).
 
 ## Todo ano
 

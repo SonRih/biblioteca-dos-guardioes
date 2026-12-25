@@ -3,8 +3,8 @@ import { inRange, type WishlistItem } from '../wishlist/wishlist';
 
 /**
  * "Destaque do dia" do Início (pedido do dono, 23/12): um cartão que sempre tem algo a mostrar.
- * A escolha muda uma vez por dia (mesmo dia, mesmo destaque) e o "sortear outro" só avança a
- * semente. Nada aqui muda dados: é leitura da biblioteca e da wishlist.
+ * A escolha do dia é estável (mesmo dia, mesmo destaque); "sortear outro" é sorteio de verdade
+ * (`drawHighlight`), sem repetir até passar por todos. Nada aqui muda dados.
  */
 export type Highlight =
   | { kind: 'wishlist-price'; item: WishlistItem }
@@ -23,9 +23,9 @@ export function dayHash(text: string): number {
   return hash >>> 0;
 }
 
-export function pickOfDay<T>(items: T[], today: string, seed = 0): T | null {
+export function pickOfDay<T>(items: T[], today: string): T | null {
   if (items.length === 0) return null;
-  return items[(dayHash(today) + seed) % items.length] ?? null;
+  return items[dayHash(today) % items.length] ?? null;
 }
 
 const daysBetween = (from: string, to: string) =>
@@ -34,34 +34,73 @@ const daysBetween = (from: string, to: string) =>
     Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000),
   );
 
+function backlogHighlight(item: LibraryItem, today: string): Highlight {
+  return {
+    kind: 'backlog',
+    item,
+    waitingDays: daysBetween(item.statusChangedAt.slice(0, 10), today),
+  };
+}
+
 export function dailyHighlight(
   library: LibraryItem[],
   wishlist: WishlistItem[],
   today: string,
-  seed = 0,
 ): Highlight {
   const wanted = wishlist.filter((item) => item.converted === null);
-  // Só no primeiro sorteio: oferta na faixa de preço vale mais que qualquer sugestão.
-  const deal = seed === 0 ? wanted.find((item) => inRange(item)) : undefined;
+  // Oferta na faixa de preço vale mais que qualquer sugestão.
+  const deal = wanted.find((item) => inRange(item));
   if (deal) return { kind: 'wishlist-price', item: deal };
 
   const backlog = library.filter((item) => item.status === 'BACKLOG');
-  // Alterna entre wishlist e fila quando há as duas; a semente avança dentro de cada lista.
-  const useWishlist =
-    wanted.length > 0 && (backlog.length === 0 || (dayHash(today) + seed) % 3 === 0);
-  if (useWishlist) {
-    const item = pickOfDay(wanted, today, seed);
+  // Alterna entre wishlist e fila quando há as duas.
+  if (wanted.length > 0 && (backlog.length === 0 || dayHash(today) % 3 === 0)) {
+    const item = pickOfDay(wanted, today);
     if (item) return { kind: 'wishlist', item };
   }
-  const next = pickOfDay(backlog, today, seed);
-  if (next) {
-    return {
-      kind: 'backlog',
-      item: next,
-      waitingDays: daysBetween(next.statusChangedAt.slice(0, 10), today),
-    };
-  }
+  const next = pickOfDay(backlog, today);
+  if (next) return backlogHighlight(next, today);
   const record = [...library].sort((a, b) => b.playtimeSeconds - a.playtimeSeconds)[0];
   if (record && record.playtimeSeconds > 0) return { kind: 'record', item: record };
   return { kind: 'empty' };
+}
+
+/** Quem é o destaque, para não sortear de novo logo em seguida. */
+export function highlightId(highlight: Highlight): string | null {
+  switch (highlight.kind) {
+    case 'wishlist-price':
+    case 'wishlist':
+      return `w:${highlight.item.id}`;
+    case 'backlog':
+    case 'record':
+      return `l:${highlight.item.userGameId}`;
+    case 'empty':
+      return null;
+  }
+}
+
+/**
+ * Sorteio (pedido do dono, 25/12): qualquer jogo da fila ou da lista de desejos, ao acaso e sem
+ * repetir quem já saiu. Quando todos saíram, começa de novo, sem repetir o último.
+ */
+export function drawHighlight(
+  library: LibraryItem[],
+  wishlist: WishlistItem[],
+  today: string,
+  seen: readonly string[],
+  random: () => number = Math.random,
+): Highlight | null {
+  const pool: Highlight[] = [
+    ...library
+      .filter((item) => item.status === 'BACKLOG')
+      .map((item) => backlogHighlight(item, today)),
+    ...wishlist
+      .filter((item) => item.converted === null)
+      .map((item): Highlight => ({ kind: 'wishlist', item })),
+  ];
+  const without = (ids: readonly (string | undefined)[]) =>
+    pool.filter((highlight) => !ids.includes(highlightId(highlight) ?? undefined));
+  const fresh = without(seen);
+  const candidates = fresh.length > 0 ? fresh : without(seen.slice(-1));
+  return candidates[Math.floor(random() * candidates.length)] ?? null;
 }

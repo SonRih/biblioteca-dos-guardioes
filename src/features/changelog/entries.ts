@@ -25,6 +25,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Perfil com a sua cara e Retrospectiva em capítulos',
     changes: [
       {
+        kind: 'melhoria',
+        text: 'Página do jogo repaginada: a arte e as cores do próprio jogo, os números numa faixa só, suas capturas no topo e painéis alinhados.',
+      },
+      {
+        kind: 'novo',
+        text: 'Destaque do Início: "Sortear outro" agora sorteia ao acaso entre a fila e a lista de desejos, sem repetir até passar por todos.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Os cinco banners do baú do ano ganharam cenas novas, e a arte do site passou a mostrar games (caixas, consoles e fliperamas) no lugar do que parecia livro.',
+      },
+      {
         kind: 'novo',
         text: 'Banners de nível refeitos: a parede de grafite, a forja, o salão da biblioteca, o planetário, a câmara do tesouro e o santuário de cristal. O Eclipse 2026 também ganhou arte nova.',
       },

@@ -1,4 +1,4 @@
-"""Banners do perfil por nível e o Eclipse 2026 (ADR-054 e ADR-087): cada um é um lugar próprio.
+"""Banners do perfil por nível, o Eclipse 2026 e os do baú do ano (ADR-054, ADR-087 e ADR-091): cada um é um lugar próprio.
 
 Uso: python scripts/arte/banners.py <pasta> [largura] [amostras] [nomes…]
 Formato 4:1, com o assunto perto de 2/3 da largura e a esquerda calma, para o nome por cima. O
@@ -11,10 +11,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from amizade import controller, trophy  # noqa: E402
+import herois  # noqa: E402
+from amizade import arcade, controller, trophy  # noqa: E402
 from base import *  # noqa: E402,F403
 from bau import chest  # noqa: E402
 from horizonte import disc, fade, flat, ridge  # noqa: E402
+from vazios import case, console, handheld  # noqa: E402
 
 GOLD = "#e0a83c"
 FOCUS = 2.7  # x do assunto
@@ -177,81 +179,101 @@ def brasa():
 
 
 def biblioteca():
-    """Nível 15: o salão da biblioteca, com o vitral e livros que voam."""
+    """Nível 15: o salão da biblioteca de GAMES: estantes de caixas, consoles, fliperamas e o letreiro."""
     rnd = random.Random(15)
-    wood, dark, gold = mat("#6a3f22", 0.4, coat=0.4), mat("#3a2114", 0.5, coat=0.3), mat(GOLD, 0.25, 1)
-    hues = ("#a8321f", "#1d4f6e", "#d98f2b", "#2f6b3c", "#6a3b86", "#c9b48a", "#8a2a3a", "#28405e", "#b0602a")
-    books = [box((0, -400, 0), (1, 0.5, 1), mat(h, 0.45, coat=0.3), bevel=0.02) for h in hues]
-    trim = box((0, -400, 0), (1, 0.52, 0.06), gold, bevel=0)
+    wood, dark, gold = mat("#6a3f22", 0.4, coat=0.4), mat("#2a1a1c", 0.5, coat=0.3), mat(GOLD, 0.25, 1)
+    hues = ("#c8321f", "#1d6fae", "#e0952b", "#2f8b4c", "#6a3bb6", "#e8e2d4", "#0f8b85", "#c83a7a")
+    shell = box((0, -400, 0), (0.13, 0.5, 0.6), mat("#1b1d25", 0.3, coat=0.7), bevel=0.015)
+    art = [box((0, -400, 0), (0.108, 0.02, 0.47), mat(h, 0.35, coat=0.6), bevel=0) for h in hues]
+    band = [box((0, -400, 0), (0.108, 0.022, 0.07), mat(c, 0.4, glow=0.15), bevel=0) for c in ("#f4efe2", "#3f8fe0", "#5ac05a", "#e23a2a")]
+    label = box((0, -400, 0), (0.034, 0.012, 0.24), mat("#fff3d6", 0.5), bevel=0)
+
+    def row(x0, x1, y, z):
+        x = x0
+        while x < x1 - 0.12:
+            kind, run = rnd.randrange(4), rnd.randint(4, 9)  # blocos por plataforma, todos da mesma altura
+            for _ in range(run):
+                if x > x1 - 0.12:
+                    return
+                cx = x + 0.07
+                again(shell, (cx, y, z + 0.3))
+                again(rnd.choice(art), (cx, y - 0.25, z + 0.255))
+                again(band[kind], (cx, y - 0.25, z + 0.545))
+                again(label, (cx, y - 0.262, z + 0.27))
+                x += 0.142
+            x += 0.05
 
     def shelf(x0, x1, y, floors, step):
         box(((x0 + x1) / 2, y + 0.45, 0.4), (x1 - x0, 0.1, 6), dark, bevel=0)
+        led = mat("#ffb65a", 0.4, glow=2.6)
         for f in range(floors + 1):
             z = -2 + f * step
             box(((x0 + x1) / 2, y, z), (x1 - x0 + 0.1, 0.9, 0.1), wood, bevel=0.02)
+            box(((x0 + x1) / 2, y - 0.42, z - 0.065), (x1 - x0 - 0.2, 0.03, 0.02), led, bevel=0)
             if f == floors:
                 break
-            x = x0 + 0.12
-            while x < x1 - 0.2:
-                w, h = rnd.uniform(0.09, 0.19), step * rnd.uniform(0.6, 0.88)
-                lean = rnd.uniform(5, 10) if rnd.random() < 0.05 else 0
-                again(rnd.choice(books), (x + w / 2, y - 0.05, z + 0.05 + h / 2), (0, lean, 0), (w, 1, h))
-                if rnd.random() < 0.4:
-                    again(trim, (x + w / 2, y - 0.055, z + h * 0.8), (0, lean, 0), (w * 1.02, 1, 1))
-                x += w + (0.05 if lean else 0.012) + (0.25 if rnd.random() < 0.03 else 0)
+            base, mid = z + 0.05, (x0 + x1) / 2
+            show = (f + int(x0 * 10)) % 3
+            if show == 0:  # um console no meio da prateleira
+                row(x0 + 0.12, mid - 0.62, y, base)
+                console(mid, y - 0.12, base, rnd.choice(("#e9e6df", "#8a8f9c", "#3a3f58")), 1.15)
+                row(mid + 0.62, x1 - 0.12, y, base)
+            elif show == 1:  # caixas de frente
+                row(x0 + 0.12, mid + 0.1, y, base)
+                for k, m in enumerate(("disco", "monte", "losango")):
+                    case((mid + 0.42 + k * 0.42, y - 0.2, base + 0.31), hues[(f * 3 + k) % 8], (-6, 0, 0), (0.4, 0.09, 0.56), m, peek=False)
+            else:  # portátil e controle
+                row(x0 + 0.12, mid - 0.55, y, base)
+                handheld(mid - 0.26, y - 0.2, base, rnd.choice(hues[:5]), 0.72)
+                with Group("pad") as pad_group:
+                    controller((0, 0, 0), rnd.choice(("#e9e6df", "#e2902c", "#3f8fe0")), (55, 0, 0))
+                pad_group.root.location, pad_group.root.scale = (mid + 0.28, y - 0.25, base + 0.2), (0.95,) * 3
+                row(mid + 0.58, x1 - 0.12, y, base)
         for x in (x0, x1):
             box((x, y - 0.1, 0.5), (0.2, 1.1, 6), wood, bevel=0.03)
-            for z in (-0.6, 1.0):
-                box((x, y - 0.68, z), (0.1, 0.05, 0.9), gold, bevel=0.02)
 
-    for x0, x1 in ((-10.2, -7.3), (-7.1, -4.2), (-4.0, -1.1), (6.5, 9.4)):
-        shelf(x0, x1, 2.2, 6, 0.78)
-    # Vitral
-    halo(FOCUS, 7, 0.6, 5.5, "#ff9a3c", 0.55, power=1.6)
-    disc(FOCUS, 6, 0.65, 1.95, flat("#ffcf80", 0.9))
-    for i in range(12):
-        a = i * math.pi / 6
-        petal = [(0, 0.62), (0.2, 0.95), (0.17, 1.2), (0, 1.36), (-0.17, 1.2), (-0.2, 0.95)]
-        plate(petal, 0.04, flat(("#ff8a1c", "#e2a02c")[i % 2], 0.8), (FOCUS, 5.8, 0.65), (0, math.degrees(a), 0), 0)
-        px, pz = FOCUS + math.sin(a) * 1.66, 0.65 + math.cos(a) * 1.66
-        disc(px, 5.75, pz, 0.24, flat(("#1f7fa8", "#c23a26", "#2f8a5a")[i % 3], 0.8))
-        torus_xz(px, 5.7, pz, 0.26, 0.035, dark, (90, 0, 0))
-        tube([(FOCUS + math.sin(a + 0.26) * 0.5, 5.7, 0.65 + math.cos(a + 0.26) * 0.5), (FOCUS + math.sin(a + 0.26) * 2.0, 5.7, 0.65 + math.cos(a + 0.26) * 2.0)], 0.045, dark)
-    for r in (0.5, 1.42, 2.0):
-        torus_xz(FOCUS, 5.7, 0.65, r, 0.07, gold, (90, 0, 0))
-    for side in (-1, 1):  # colunas e arco
-        lathe([(0.5, -2.2), (0.5, -1.9), (0.34, -1.7), (0.3, 1.2), (0.46, 1.5), (0.5, 1.6)], mat("#8a5a34", 0.45, coat=0.3), (FOCUS + side * 2.95, 3.4, 0))
-    arc = [(math.cos(math.pi * i / 24) * 3.3, math.sin(math.pi * i / 24) * 2.2) for i in range(25)]
-    arc += [(math.cos(math.pi * i / 24) * 2.65, math.sin(math.pi * i / 24) * 1.6) for i in range(24, -1, -1)]
-    plate(arc, 0.7, wood, (FOCUS, 3.4, 1.3), bevel=0.04)
-    plate([(-13, -3), (13, -3), (13, 5), (-13, 5)], 0.05, mat("#2a1810", 0.8), (0, 8, 0), bevel=0)
-    box((0, 0, -2.25), (28, 16, 0.4), mat("#4a2a18", 0.16, coat=0.9), bevel=0)
-    # Escada de rodinhas
-    for dx in (-0.28, 0.28):
-        tube([(-2.6 + dx, 0.9, -2.0), (-2.2 + dx, 1.7, 3)], 0.05, gold)
-    for k in range(10):
-        t = k / 10
-        tube([(-2.88 + 0.4 * t, 0.9 + 0.8 * t, -1.8 + 5 * t), (-2.32 + 0.4 * t, 0.9 + 0.8 * t, -1.8 + 5 * t)], 0.035, wood)
-    # Pedestal com o livro aberto e os livros que saem dele
-    lathe([(0.02, -2), (0.62, -2), (0.55, -1.8), (0.22, -1.6), (0.2, -1.0), (0.5, -0.8), (0.55, -0.7), (0.02, -0.7)], gold, (FOCUS, 0.2, 0))
-    for side in (-1, 1):
-        box((FOCUS + side * 0.42, 0.1, -0.5), (0.84, 0.75, 0.12), mat("#ffe6b0", 0.6, glow=0.7), (24, -side * 14, 0), 0.04)
-    for i, (dx, z, s, r) in enumerate(((-1.5, 0.3, 0.62, 24), (1.45, 0.75, 0.66, -30), (-0.75, 1.35, 0.5, -18), (0.85, 1.75, 0.46, 30), (-2.3, 1.45, 0.42, 40), (2.3, -0.35, 0.5, 18), (-3.4, 0.6, 0.34, -30))):
-        with Group("voa") as g:
-            for side in (-1, 1):
-                box((side * 0.36, 0, 0), (0.74, 0.95, 0.06), mat(hues[i % 6], 0.4, coat=0.4), (0, -side * 28, 0), 0.02)
-                box((side * 0.34, 0, 0.06), (0.66, 0.86, 0.08), mat("#f3e4c0", 0.7, glow=0.22), (0, -side * 28, 0), 0.02)
-        g.root.rotation_euler = (math.radians(48), math.radians(r), 0)
-        g.root.location, g.root.scale = (FOCUS + dx, -0.2, z), (s,) * 3
-    for x, z in ((-8.6, 1.5), (-5.6, 1.5), (-2.55, 1.6), (6.0, 1.5)):
+    for x0, x1 in ((-10.2, -7.3), (-7.1, -4.2), (-4.0, -1.1), (6.6, 9.5)):
+        shelf(x0, x1, 2.2, 5, 0.86)
+    plate([(-14, -4), (14, -4), (14, 6), (-14, 6)], 0.05, mat("#2b1a3a", 0.8), (0, 7, 0), bevel=0)
+    # Letreiro de neon: um controle gigante
+    halo(FOCUS, 6.6, 0.75, 4.8, "#ff7a2a", 0.55, power=1.6)
+    amber, cyan = mat("#ff9a1c", 0.4, glow=1.7), mat("#1fb8ff", 0.4, glow=1.5)
+    k = 1.95
+    pad = [(-0.42, 0.42), (0.42, 0.42), (0.78, 0.36), (0.98, 0.08), (1.1, -0.42), (0.98, -0.66), (0.76, -0.6), (0.5, -0.22), (-0.5, -0.22), (-0.76, -0.6), (-0.98, -0.66), (-1.1, -0.42), (-0.98, 0.08), (-0.78, 0.36)]
+    plate([(x * k * 1.0, z * k) for x, z in pad], 0.12, mat("#1c1428", 0.4, coat=0.6), (FOCUS, 5.6, 0.85), bevel=0.05)
+    tube([(FOCUS + x * k, 5.4, 0.85 + z * k) for x, z in [*pad, pad[0]]], 0.045, amber, caps=False)
+    a, b = 0.075 * k, 0.21 * k
+    cross = [(-a, b), (a, b), (a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a)]
+    tube([(FOCUS - 0.62 * k + x, 5.4, 0.93 + z) for x, z in [*cross, cross[0]]], 0.035, cyan, caps=False, bezier=False)
+    for dx, dz, c in ((0, 0.15, "#ffd23a"), (0.15, 0, "#ff4a2a"), (0, -0.15, "#4aff9a"), (-0.15, 0, "#ff5ad0")):
+        torus_xz(FOCUS + (0.62 + dx) * k, 5.4, 0.93 + dz * k, 0.12, 0.034, mat(c, 0.4, glow=1.5), (90, 0, 0))
+    box((0, 0, -2.25), (28, 16, 0.4), mat("#3a2230", 0.14, coat=0.9), bevel=0)
+    # Fliperamas e o pedestal com o controle dourado
+    for x, y, turn in ((FOCUS - 2.35, 1.7, 14), (FOCUS + 2.35, 1.7, -14)):
+        cab = gather(lambda: arcade(0, 0), (x, y, -2.05), turn, 0.95)
+        cab.rotation_euler = (0, 0, math.radians(turn + 16))
+    lathe([(0.02, -2.05), (0.66, -2.05), (0.6, -1.85), (0.28, -1.7), (0.25, -1.05), (0.55, -0.86), (0.6, -0.76), (0.02, -0.76)], gold, (FOCUS, -0.2, 0))
+    torus_xz(FOCUS, -0.2, -0.78, 0.56, 0.03, cyan)
+    with Group("premio") as prize:
+        controller((0, 0, 0), "#e9a53a", (62, 0, 0))
+    prize.root.location, prize.root.scale = (FOCUS, -0.35, -0.16), (2.5,) * 3
+    halo(FOCUS, 0.4, -0.15, 1.5, "#ffc060", 0.8, power=2)
+    # Jogos que voam: caixas, cartuchos e um portátil
+    for i, (dx, z, s, r, m) in enumerate(((-2.05, 1.25, 0.8, 18, "disco"), (1.5, 0.95, 0.9, -20, "monte"), (-2.75, -0.1, 0.62, -14, "losango"), (0.55, 1.45, 0.6, 10, "losango"), (-3.7, 0.95, 0.52, 24, "monte"))):
+        group = case((0, 0, 0), hues[(i * 3 + 1) % 8], mark=m)
+        group.root.location, group.root.scale = (FOCUS + dx, -0.6, z), (s,) * 3
+        group.root.rotation_euler = (math.radians(-8), math.radians(r), math.radians(-r * 0.8))
+    handheld(FOCUS + 2.55, -0.6, -0.55, "#e2552c", 0.85, (-10, 14, -16))
+    for x, z in ((-8.6, 1.62), (-5.6, 1.62), (-2.55, 1.62), (8.0, 1.62)):
         tube([(x, 0.6, z + 0.2), (x, 0.6, 6)], 0.02, gold)
         ball((x, 0.6, z), 0.17, mat("#ffc870", 0.3, glow=3))
-        area((x, 0.3, z - 0.1), (x, 2.2, -0.4), 0.5, 46, "#ffc27a")
-    sparks(90, (FOCUS, 0, -0.4), (2.6, 2.4), "#ffe0a0", 5, 0.016)
-    area((FOCUS, 5, 1), (FOCUS - 1, -4, -2), 3, 420, "#ffbf70")
-    area((-2, -9, 5), (-3, 2, 0), 5, 420, "#ffdcae")
-    area((FOCUS - 1, -6, 1.5), (FOCUS, 0, 0.6), 2, 160, "#ffe2b8")
-    camera((0, -13.5, 0.4), (0, 0, 0.18), 38)
+        area((x, 0.3, z - 0.1), (x, 2.2, -0.4), 0.5, 60, "#ffc27a")
+    sparks(80, (FOCUS, 0, -0.3), (2.8, 2.2), "#ffe0a0", 5, 0.015)
+    area((FOCUS, -2.5, 1.5), (FOCUS, -0.2, -0.3), 1.4, 110, "#ffd9a0")
+    area((-2, -9, 5), (-3, 2, 0), 5, 560, "#ffdcae")
+    area((FOCUS - 1, -6, 1.5), (FOCUS, 0, 0.6), 2, 170, "#ffe2b8")
+    area((8, -4, 3), (4, 2, 0), 3, 300, "#9a8aff")
+    camera((0, -13.5, 0.4), (0, 0, 0.08), 38)
 
 
 def constelacao():
@@ -496,13 +518,340 @@ def eclipse():
     camera((0, -13.5, 0.1), (0, 0, 0.1), 38)
 
 
+# ---------------------------------------------------------------------------
+# Baú do ano (ADR-091): um lugar por estilo de jogador
+# ---------------------------------------------------------------------------
+
+
+def gather(make, loc, turn=0.0, size=1.0):
+    """Roda uma peça pronta e a leva inteira para outro lugar."""
+    before = set(bpy.data.objects)
+    make()
+    root = bpy.data.objects.new("lugar", None)
+    bpy.context.scene.collection.objects.link(root)
+    for obj in set(bpy.data.objects) - before - {root}:
+        if obj.parent is None and obj.type not in ("LIGHT", "CAMERA"):
+            obj.parent = root
+    root.location, root.scale, root.rotation_euler = loc, (size,) * 3, (0, 0, math.radians(turn))
+    return root
+
+
+def clouds(count, seed, low, high, depth, color, size=(0.5, 1.4), keep=None):
+    rnd = random.Random(seed)
+    puff = ball((0, -400, 0), 1.0, mat(color, 0.95, glow=0.3))
+    for _ in range(count):
+        x, y, z = rnd.uniform(-11, 11), rnd.uniform(*depth), rnd.uniform(low, high)
+        x *= 1 + max(0, y) / 16
+        if keep and keep(x, y, z):
+            continue
+        s = rnd.uniform(*size)
+        for k in range(5):
+            again(puff, (x + (k - 2) * s * 0.62, y + rnd.uniform(-0.3, 0.3), z + rnd.uniform(0, 0.22) * s), (0, 0, 0), s * (0.62 - abs(k - 2) * 0.13))
+
+
+def explorador():
+    """Balão e ilhas flutuantes sobre um mar de nuvens."""
+    rnd = random.Random(31)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#f0b860", "#0f6f94", -7, 10), (0, 70, 0), bevel=0)
+    halo(16, 66, 5, 20, "#fff0b8", 0.9, power=1.8)
+    disc(16, 65, 5, 3.2, flat("#fff6d8", 1.4))
+    rock, moss, trunk, leaf = mat("#7a5a44", 0.9), mat("#4f9a4a", 0.85), mat("#6a4428", 0.8), mat("#2f7f52", 0.8)
+
+    def island(x, y, z, s, seed):
+        r = random.Random(seed)
+        lathe([(0.02, -1.5), (0.22, -1.25), (0.5, -0.75), (0.72, -0.35), (1.0, -0.08), (0.98, 0.04), (0.02, 0.06)], rock, (x, y, z), segments=13, subsurf=0).scale = (s, s * 0.8, s)
+        ball((x, y, z + 0.02 * s), (1.04 * s, 0.84 * s, 0.17 * s), moss)
+        for _ in range(9):
+            a, d = r.uniform(0, 6.28), r.uniform(0.2, 0.85)
+            tx, ty, h = x + math.cos(a) * d * s, y + math.sin(a) * d * s * 0.7, r.uniform(0.35, 0.62) * s
+            tube([(tx, ty, z + 0.1 * s), (tx, ty, z + 0.1 * s + h * 0.5)], 0.03 * s, trunk)
+            for k in range(3):
+                lathe([(0.02, 0), (h * (0.36 - k * 0.09), 0.01), (0.01, h * 0.5)], leaf, (tx, ty, z + 0.14 * s + h * (0.22 + k * 0.24)), subsurf=0, segments=9)
+
+    island(FOCUS + 3.3, 3.4, -0.35, 1.75, 1)
+    island(-1.0, 7.5, 0.7, 1.35, 2)
+    island(-7.5, 10, 0.3, 1.6, 3)
+    island(FOCUS + 0.6, 13, 2.3, 1.3, 4)
+    white = mat("#f4efe2", 0.6)  # farol na ilha da frente
+    lathe([(0.02, 0), (0.24, 0), (0.17, 1.15), (0.02, 1.15)], white, (FOCUS + 3.1, 2.9, -0.2), subsurf=0)
+    for z in (0.25, 0.7):
+        lathe([(0.215 - z * 0.05, 0), (0.205 - z * 0.05, 0.2)], mat("#c23a26", 0.5), (FOCUS + 3.1, 2.88, -0.2 + z), subsurf=0).scale = (1.05, 1.05, 1)
+    lathe([(0.02, 0), (0.2, 0), (0.2, 0.05), (0.13, 0.06), (0.13, 0.26), (0.24, 0.28), (0.02, 0.5)], mat("#c23a26", 0.5), (FOCUS + 3.1, 2.9, 0.95), subsurf=0)
+    ball((FOCUS + 3.1, 2.8, 1.12), 0.13, mat("#ffe9a0", 0.3, glow=6))
+    bx, bz = FOCUS - 0.35, 0.55  # o balão
+    colors = ("#e2552c", "#f4e3b8", "#e0a02c", "#f4e3b8")
+    for i in range(16):
+        a0, a1 = i * math.pi / 8, (i + 1) * math.pi / 8
+        mesh = bpy.data.meshes.new("gomo")
+        profile = [(0.17, -1.0), (0.34, -0.78), (0.72, -0.3), (0.94, 0.12), (0.92, 0.46), (0.7, 0.78), (0.36, 0.97), (0.02, 1.03)]
+        verts, faces = [], []
+        for r, z in profile:
+            for k in range(5):
+                a = a0 + (a1 - a0) * k / 4
+                bulge = 1 + 0.035 * math.sin(math.pi * k / 4)
+                verts.append((math.cos(a) * r * bulge, math.sin(a) * r * bulge, z))
+        for row in range(len(profile) - 1):
+            for k in range(4):
+                faces.append((row * 5 + k, row * 5 + k + 1, row * 5 + k + 6, row * 5 + k + 5))
+        mesh.from_pydata(verts, [], faces)
+        for poly in mesh.polygons:
+            poly.use_smooth = True
+        mesh.materials.append(mat(colors[i % 4], 0.55, coat=0.2))
+        gore = bpy.data.objects.new("gomo", mesh)
+        bpy.context.scene.collection.objects.link(gore)
+        sub = gore.modifiers.new("s", "SUBSURF")
+        sub.levels = sub.render_levels = 2
+        gore.location = (bx, 0, bz)
+    basket = mat("#a8713a", 0.75)
+    lathe([(0.02, 0), (0.17, 0), (0.21, 0.24), (0.18, 0.24), (0.15, 0.04), (0.02, 0.04)], basket, (bx, 0, bz - 1.62), subsurf=0, segments=16)
+    for a in range(4):
+        t = a * math.pi / 2 + 0.78
+        tube([(bx + math.cos(t) * 0.18, math.sin(t) * 0.18, bz - 1.4), (bx + math.cos(t) * 0.19, math.sin(t) * 0.19, bz - 0.95)], 0.012, trunk)
+    ball((bx, 0, bz - 1.12), (0.07, 0.07, 0.12), mat("#ffb030", 0.4, glow=6))
+    clouds(120, 5, -3.2, -2.1, (-1, 22), "#ffe9cc", (0.7, 1.7))
+    clouds(12, 9, 0.6, 2.4, (14, 24), "#ffeeda", (0.5, 1.0))
+    coin = lathe([(0.02, -0.03), (0.15, -0.03), (0.17, 0), (0.15, 0.03), (0.02, 0.03)], mat("#ffc23a", 0.2, 0.9, glow=0.5), (0, -400, 0), (90, 0, 0), subsurf=0)
+    for k in range(9):  # moedas de fase, em arco entre as ilhas
+        t = k / 8
+        again(coin, (-0.1 - 5.4 * t, 3.5, 0.75 + math.sin(math.pi * t) * 0.65), (0, 0, 22 * math.sin(k)), 1.0)
+    dark = mat("#22323a", 0.8)
+    for _ in range(12):
+        x, z, s = rnd.uniform(-7, 1), rnd.uniform(0.2, 1.5), rnd.uniform(0.07, 0.13)
+        tube([(x - s, 3, z + s * 0.4), (x, 3, z), (x + s, 3, z + s * 0.4)], s * 0.12, dark)
+    area((-5, -7, 6), (0, 0, 0), 4, 1100, "#fff0d0")
+    area((9, 6, 6), (2, 2, 0), 4, 1600, "#ffd08a")
+    area((0, -6, -3), (0, 2, 0), 5, 320, "#8fd8e6")
+    camera((0, -13.5, 0.4), (0, 0, 0.1), 38)
+
+
+def gear(x, y, z, radius, teeth, material, turn=0.0, thick=0.22):
+    points = []
+    for i in range(teeth * 4):
+        a = 2 * math.pi * i / (teeth * 4) + turn
+        r = radius if i % 4 in (0, 1) else radius * (1 - 1.5 / teeth)
+        points.append((math.sin(a) * r, math.cos(a) * r))
+    plate(points, thick, material, (x, y, z), bevel=0.02)
+    lathe([(radius * 0.62, 0), (radius * 0.7, 0), (radius * 0.7, 0.05), (radius * 0.62, 0.05)], material, (x, y - thick / 2, z), (90, 0, 0), subsurf=0, ring=True)
+    a, b = radius * 0.12, radius * 0.36  # o eixo é um direcional de controle
+    plate([(-a, b), (a, b), (a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a)], 0.1, mat(GOLD, 0.22, 1), (x, y - thick / 2 - 0.02, z), (0, math.degrees(turn), 0), 0.02)
+
+
+def especialista():
+    """Dentro do grande relógio: engrenagens e a ampulheta gigante."""
+    metals = [mat(c, r, 1) for c, r in (("#c98a3a", 0.3), ("#3f8f92", 0.36), ("#d9a441", 0.24), ("#7a5aa8", 0.4))]
+    plate([(-14, -5), (14, -5), (14, 5), (-14, 5)], 0.05, mat("#1d2440", 0.8), (0, 5.5, 0), bevel=0)
+    for i, (x, y, z, r, t) in enumerate(((-6.6, 3.2, 0.5, 1.75, 22), (-4.1, 3.6, -0.75, 1.15, 16), (-3.3, 3.1, 1.25, 0.95, 14), (-1.35, 3.7, 0.15, 1.45, 20), (0.35, 3.3, -1.3, 0.85, 12), (6.2, 3.3, 0.7, 1.6, 22), (7.4, 3.7, -1.35, 1.1, 16), (4.9, 3.8, -1.1, 0.9, 14), (-8.8, 3.8, -1.2, 1.2, 16), (9.0, 3.5, 1.4, 1.2, 16), (0.7, 3.9, 1.7, 0.95, 14))):
+        gear(x, y, z, r, t, metals[i % 4], i * 0.37)
+    halo(FOCUS, 4.6, 0, 3.6, "#ff9a3c", 0.5, power=2.2)
+    x, k = FOCUS, 1.28
+    brass, wood = metals[2], mat("#5a2a22", 0.35, coat=0.7)
+    for side in (-1, 1):
+        lathe([(0.02, -0.12), (1.02, -0.12), (1.1, -0.05), (1.1, 0.05), (1.02, 0.12), (0.02, 0.12)], wood, (x, 0, side * 1.2 * k + 0.02))
+        torus_xz(x, 0, side * 1.2 * k + 0.02, 1.1, 0.045, brass)
+        torus_xz(x, 0, side * 1.08 * k, 0.8, 0.04, brass)
+    glass = mat("#ffe9d0", 0.03, coat=1)
+    node = next(n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    node.inputs["Transmission Weight"].default_value, node.inputs["IOR"].default_value = 1.0, 1.06
+    outline = [(0.62, -1.08), (0.76, -0.86), (0.74, -0.52), (0.42, -0.2), (0.075, 0), (0.42, 0.2), (0.74, 0.52), (0.76, 0.86), (0.62, 1.08)]
+    lathe([(r * k, z * k) for r, z in outline], glass, (x, 0, 0))
+    sand = mat("#ff9a20", 0.6, glow=0.9)
+    lathe([(0.02, -1.06), (0.64, -1.06), (0.7, -0.88), (0.5, -0.7), (0.02, -0.4)], sand, (x, 0, 0)).scale = (k, k, k)
+    lathe([(0.02, 0.05), (0.09, 0.07), (0.38, 0.23), (0.62, 0.48), (0.3, 0.44), (0.02, 0.34)], sand, (x, 0, 0)).scale = (k, k, k)
+    tube([(x, 0, 0.1), (x, 0, -0.62)], 0.022, mat("#ffc24a", 0.4, glow=3))
+    for i in range(4):
+        a = i * math.pi / 2 + 0.6
+        lathe([(0.07, -1.45), (0.09, -1.0), (0.05, -0.2), (0.08, 0), (0.05, 0.2), (0.09, 1.0), (0.07, 1.45)], brass, (x + math.cos(a) * 0.98, math.sin(a) * 0.98, 0), segments=16)
+    for cx, cz, r in ((-6.0, -1.25, 0.62), (6.3, -0.3, 0.8)):  # mostradores
+        lathe([(0.02, 0), (r, 0), (r, 0.1), (0.02, 0.1)], mat("#f6e7c4", 0.5, glow=0.35), (cx, 1.9, cz), (90, 0, 0), subsurf=0)
+        torus_xz(cx, 1.82, cz, r, 0.07, brass, (90, 0, 0))
+        for h in range(12):
+            a = h * math.pi / 6
+            box((cx + math.sin(a) * r * 0.8, 1.76, cz + math.cos(a) * r * 0.8), (0.035, 0.03, 0.12 if h % 3 else 0.2), wood, (0, math.degrees(a), 0), 0.005)
+        for angle, size in ((-52, 0.6), (38, 0.42)):
+            a = math.radians(angle)
+            tube([(cx, 1.74, cz), (cx + math.sin(a) * r * size, 1.74, cz + math.cos(a) * r * size)], 0.03, wood)
+    sparks(110, (FOCUS, -0.7, -0.3), (3.4, 2.0), "#ffc860", 3, 0.016)
+    area((x, -1.6, -0.6), (x, 0, -1), 1.0, 60, "#ffae50")
+    area((-6, -7, 5), (-3, 3, 0), 3, 950, "#ffe0c0")
+    area((8, -5, 3), (4, 2, 0), 3, 620, "#ffd0b0")
+    area((0, -8, -2), (0, 3, 0), 4, 260, "#a07ad8")
+    camera((0, -13.5, 0.2), (0, 0, 0.0), 38)
+
+
+def conquistador():
+    """O pódio no alto da montanha, ao pôr do sol, com o grande troféu."""
+    rnd = random.Random(12)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#f08a2a", "#4a1030", -6, 9), (0, 70, 0), bevel=0)
+    halo(FOCUS * 5.6, 66, 3, 16, "#ffb84a", 0.7, power=2)
+    ridge(34, -3.0, 5.0, 1.3, 11, fade("#d8622c", "#7a2226", -3, 2.4), 34)
+    ridge(24, -3.4, 4.0, 1.2, 25, fade("#a83a24", "#4c1520", -3.4, 0.6), 26)
+    clouds(60, 4, -3.0, -2.0, (4, 20), "#ffb482", (0.8, 1.7))
+    stone, light, gold = mat("#6a4438", 0.85), mat("#a87a58", 0.7), mat("#efb743", 0.18, 1)
+    lump = ball((0, -400, 0), 1.0, stone)
+    for _ in range(80):
+        x = rnd.uniform(-10, 10)
+        s = rnd.uniform(0.35, 0.95)
+        again(lump, (x, rnd.uniform(-0.8, 3), -2.35 + 0.5 * math.exp(-((x - FOCUS) ** 2) / 9)), (rnd.uniform(0, 60), rnd.uniform(0, 60), 0), (s * 1.4, s, s * 0.6))
+    for dx, h, number in ((0, 0.95, 1), (-1.35, 0.62, 2), (1.35, 0.4, 3)):
+        lathe([(0.02, 0), (0.78, 0), (0.78, h), (0.7, h + 0.06), (0.02, h + 0.06)], light, (FOCUS + dx, 0.3, -1.95), segments=8, subsurf=0)
+        lathe([(0.8, h - 0.1), (0.83, h - 0.1), (0.83, h - 0.02), (0.8, h - 0.02)], gold, (FOCUS + dx, 0.3, -1.95), segments=8, subsurf=0, ring=True)
+        for k in range(number):
+            box((FOCUS + dx + (k - (number - 1) / 2) * 0.16, -0.46, -1.95 + h * 0.45), (0.07, 0.06, 0.28), gold, bevel=0.01)
+    trophy(FOCUS, 0.2, -0.95, 3.3)
+    ball((FOCUS, -0.25, 0.62), (0.17, 0.08, 0.17), mat("#d42a1c", 0.08, coat=1, glow=0.5))
+    trophy(FOCUS - 1.35, 0.2, -1.27, 1.5, "#cfd6de")
+    trophy(FOCUS + 1.35, 0.2, -1.49, 1.4, "#c07a44")
+    leaf = [(0, 0.2), (0.075, 0.06), (0.05, -0.1), (0, -0.14), (-0.05, -0.1), (-0.075, 0.06)]
+    for side in (-1, 1):  # louros atrás do troféu
+        for k in range(12):
+            a = side * (2.75 - k * 0.2)
+            for r, tilt in ((1.42, 30), (1.6, 62)):
+                plate(leaf, 0.03, gold, (FOCUS + math.sin(a) * r, 0.95, 0.12 + math.cos(a) * r), (0, math.degrees(a) - side * (90 - tilt), 0), 0.015)
+    red = [mat(c, 0.7) for c in ("#c8281e", "#e0852c")]
+    pole = mat("#4a2a1e", 0.5)
+    for i, x in enumerate((-8.4, -6.1, -3.9, -1.7, FOCUS + 3.5, FOCUS + 5.6)):
+        top = (1.5, 1.15, 1.45, 1.05, 1.35, 1.1)[i]
+        y = 1.6 + (i % 2) * 0.8
+        tube([(x, y, -2.6), (x, y, top + 0.15)], 0.045, pole)
+        ball((x, y, top + 0.2), 0.08, gold)
+        rows, cols = 6, 14
+        mesh = bpy.data.meshes.new("bandeira")
+        verts = [(x + c / cols * 1.25, y + math.sin(c * 0.75 + i) * 0.13 * c / cols, top - r / rows * 0.72 + math.sin(c * 0.6 + i) * 0.05) for r in range(rows + 1) for c in range(cols + 1)]
+        mesh.from_pydata(verts, [], [(r * 15 + c, r * 15 + c + 1, (r + 1) * 15 + c + 1, (r + 1) * 15 + c) for r in range(rows) for c in range(cols)])
+        mesh.materials.append(red[i % 2])
+        for poly in mesh.polygons:
+            poly.use_smooth = True
+        flag = bpy.data.objects.new("bandeira", mesh)
+        bpy.context.scene.collection.objects.link(flag)
+        flag.modifiers.new("g", "SOLIDIFY").thickness = 0.02
+    papers = [box((0, -400, 0), (0.09, 0.015, 0.05), mat(c, 0.5, glow=0.25), bevel=0) for c in ("#ffd24a", "#e2552c", "#ffffff", "#ff9a3c")]
+    for _ in range(170):
+        again(rnd.choice(papers), (rnd.gauss(FOCUS, 3), rnd.uniform(-2, 2), rnd.uniform(-1.4, 1.9)), (rnd.uniform(0, 180), rnd.uniform(0, 180), rnd.uniform(0, 180)), rnd.uniform(0.6, 1.2))
+    area((FOCUS + 3, 5, 4), (FOCUS, 0, 0), 2, 1300, "#ffb040")
+    area((FOCUS - 3, -6, 4), (FOCUS, 0, 0), 2.5, 1500, "#fff0d0")
+    area((-7, -5, 4), (-4, 2, 0), 3, 620, "#ffb088")
+    camera((0, -13.5, 0.3), (0, 0, 0.05), 38)
+
+
+def companheiro():
+    """A squad inteira em volta da fogueira."""
+    rnd = random.Random(44)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#2f7a9a", "#060d26", -3, 14), (0, 70, 0), bevel=0)
+    stars(420, 66, 44, spread=(48, 20), size=(0.04, 0.16))
+    halo(-20, 64, 9, 9, "#cfe6ff", 0.5, power=2)
+    disc(-20, 63, 9, 2.3, flat("#f4f8ff", 1.3))
+    ridge(34, -3.0, 5.0, 1.3, 25, fade("#1f5a7a", "#0f2f4c", -3, 2.6), 34)
+    pine, trunk = [mat(c, 0.9) for c in ("#123c3a", "#0f3034", "#1a4a40")], mat("#3a2418", 0.9)
+    for i in range(46):
+        x, y = rnd.uniform(-13, 13), rnd.uniform(4, 11)
+        h = rnd.uniform(1.7, 3.2)
+        tube([(x, y, -2.2), (x, y, -1.4)], 0.08, trunk)
+        for k in range(4):
+            lathe([(0.02, 0), (h * (0.27 - k * 0.055), 0.02), (0.01, h * 0.42)], pine[i % 3], (x, y, -1.7 + h * k * 0.2), subsurf=0, segments=10)
+    box((0, 3, -2.2), (40, 14, 0.5), mat("#2a3a34", 0.95), bevel=0)
+    fx, fz = FOCUS, -1.9
+    for k in range(9):
+        a = k * 0.7
+        ball((fx + math.cos(a) * 0.52, -0.5 + math.sin(a) * 0.4, fz + 0.02), (0.15, 0.13, 0.11), mat("#5a5660", 0.9))
+    for a in (-35, 30, 85):
+        t = math.radians(a)
+        tube([(fx - math.cos(t) * 0.42, -0.5 - math.sin(t) * 0.34, fz + 0.08), (fx + math.cos(t) * 0.42, -0.5 + math.sin(t) * 0.34, fz + 0.16)], 0.075, trunk)
+    for dx, h, w, color, g in ((-0.13, 0.75, 0.2, "#ff6a08", 1.4), (0.14, 0.86, 0.2, "#ff8a10", 1.5), (0.0, 1.15, 0.26, "#ffa81c", 1.7), (0.02, 0.62, 0.15, "#ffe27a", 2.4)):
+        lathe([(0.02, 0), (w, h * 0.2), (w * 0.72, h * 0.5), (0.01, h)], mat(color, 0.5, glow=g), (fx + dx, -0.55, fz + 0.12))
+    halo(fx, 1.2, fz + 0.75, 3.0, "#ff8a2a", 0.75, power=2)
+    squad = ((herois.cavaleiro, -2.55, 0.1, 42), (herois.arqueira, -1.3, 0.75, 20), (herois.mago, 1.3, 0.75, -20), (herois.samurai, 2.55, 0.1, -42))
+    for make, dx, y, turn in squad:
+        gather(make, (fx + dx, y, fz - 0.05), turn, 0.74)
+    for x, y, color, s in ((-3.7, 2.2, "#d8622c", 1.0), (-7.4, 3.2, "#2f7a8a", 1.05)):  # barracas
+        cloth = mat(color, 0.8)
+        plate([(-1.15, 0), (1.15, 0), (0, 1.75)], 1.9, cloth, (x, y, -1.98), bevel=0.03)
+        plate([(-0.5, 0), (0.5, 0), (0, 1.25)], 0.05, mat("#ffc468", 0.7, glow=1.5), (x, y - 0.98, -1.97), bevel=0)
+        area((x, y - 1.4, -1.3), (x, y - 4, -2), 0.6, 30, "#ffb860")
+    sparks(120, (fx, -0.4, fz + 0.9), (1.7, 2.4), "#ffb040", 3, 0.016)
+    area((fx, -0.6, fz + 0.8), (fx, 0.7, fz + 1.3), 0.9, 210, "#ff9a40")
+    area((fx, -3.2, fz + 0.9), (fx, 1, fz + 0.9), 1.6, 150, "#ffb468")
+    area((-8, -5, 6), (0, 2, -1), 4, 560, "#7fa8ff")
+    area((8, 5, 5), (2, 0, -1), 3, 520, "#6fd0e0")
+    camera((0, -13.5, -0.1), (0, 0, -0.35), 38)
+
+
+def guardiao():
+    """O portão da cidadela, com o cavaleiro de guarda."""
+    rnd = random.Random(90)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#f08ab0", "#241850", -3, 14), (0, 70, 0), bevel=0)
+    halo(-18, 66, 5, 18, "#ffd0c0", 0.6, power=1.8)
+    ridge(34, -3.0, 5.5, 1.3, 8, fade("#8a4a90", "#4a2c78", -3, 3), 34)
+    stones = [mat(c, 0.85) for c in ("#7a62a8", "#6c5698", "#8a72b8")]
+    block = [box((0, -400, 0), (1.0, 0.6, 0.4), m, bevel=0.05) for m in stones]
+    gold, roof = mat(GOLD, 0.22, 1), mat("#3a2470", 0.5, coat=0.4)
+
+    def wall(x0, x1, y, top):
+        z = -2.4
+        row = 0
+        while z < top:
+            x = x0 + (row % 2) * 0.5
+            while x < x1:
+                if not (abs(x - FOCUS) < 1.05 and z < 0.55 - max(0, abs(x - FOCUS) - 0.55) * 1.2):
+                    again(rnd.choice(block), (x, y + rnd.uniform(-0.05, 0.05), z))
+                x += 1.03
+            z += 0.43
+            row += 1
+        x = x0
+        while x < x1:
+            box((x, y, top + 0.22), (0.5, 0.66, 0.46), rnd.choice(stones), bevel=0.05)
+            x += 0.92
+
+    wall(-10.5, 10.5, 3.2, 0.55)
+    wall(FOCUS - 2.2, FOCUS + 2.2, 2.3, 1.15)
+    window = mat("#ffc860", 0.4, glow=3)
+    for x, y, h, r in ((FOCUS - 2.75, 2.0, 3.6, 0.62), (FOCUS + 2.75, 2.0, 3.6, 0.62), (-6.4, 3.6, 3.1, 0.7), (-2.6, 5.5, 4.3, 0.75), (FOCUS + 5.6, 4.5, 4.4, 0.8), (FOCUS, 6.5, 5.6, 1.0)):
+        lathe([(0.02, 0), (r * 1.12, 0), (r, 0.5), (r * 0.96, h), (r * 1.2, h + 0.12), (r * 1.2, h + 0.36), (0.02, h + 0.36)], stones[0], (x, y, -2.4), segments=18, subsurf=0)
+        lathe([(r * 1.3, 0), (r * 0.5, r * 1.3), (0.01, r * 2.6)], roof, (x, y, -2.05 + h), segments=18, subsurf=0)
+        for z in (0.45, 0.72):
+            box((x, y - r - 0.01, -2.4 + h * z), (0.16, 0.12, 0.36), window, bevel=0.03)
+    halo(FOCUS, 3.0, -0.7, 1.7, "#ffb84a", 1.5, power=1.1)  # luz do portão
+    arch = [(math.cos(math.pi * i / 16) * 1.12, math.sin(math.pi * i / 16) * 1.05) for i in range(17)]
+    arch += [(math.cos(math.pi * i / 16) * 0.9, math.sin(math.pi * i / 16) * 0.84) for i in range(16, -1, -1)]
+    plate(arch, 0.5, gold, (FOCUS, 1.95, -0.62), bevel=0.03)
+    for side in (-1, 1):
+        box((FOCUS + side * 1.01, 1.95, -1.5), (0.23, 0.5, 1.8), gold, bevel=0.03)
+    iron = mat("#2a2238", 0.4, 0.8)
+    for k in range(-3, 4):
+        tube([(FOCUS + k * 0.26, 2.15, 0.6), (FOCUS + k * 0.26, 2.15, -0.35)], 0.035, iron)
+    for z in (0.1, -0.2):
+        tube([(FOCUS - 0.95, 2.15, z), (FOCUS + 0.95, 2.15, z)], 0.035, iron)
+    outline = [(-0.95, 1.05), (-0.45, 1.16), (0, 1.32), (0.45, 1.16), (0.95, 1.05), (0.95, 0.1), (0.78, -0.55), (0.42, -1.02), (0, -1.32), (-0.42, -1.02), (-0.78, -0.55), (-0.95, 0.1)]
+    plate([(x * 0.42, z * 0.42) for x, z in outline], 0.12, gold, (FOCUS, 1.72, 0.92), bevel=0.02)
+    plate([(x * 0.35, z * 0.35) for x, z in outline], 0.16, mat("#5a2ec0", 0.12, coat=1, glow=0.5), (FOCUS, 1.68, 0.92), bevel=0.02)
+    for x, y in ((FOCUS - 1.75, 1.7), (FOCUS + 1.75, 1.7), (-4.5, 2.7), (-8.3, 2.7), (FOCUS + 4.2, 2.7)):  # estandartes
+        tube([(x - 0.36, y, 0.62), (x + 0.36, y, 0.62)], 0.035, gold)
+        plate([(-0.3, 0.6), (0.3, 0.6), (0.3, -0.62), (0, -0.42), (-0.3, -0.62)], 0.03, mat("#6a2ec8", 0.7), (x, y, 0), bevel=0)
+        plate([(0, 0.24), (0.13, 0), (0, -0.24), (-0.13, 0)], 0.05, gold, (x, y - 0.03, 0.12), bevel=0.01)
+    box((0, 0, -2.35), (30, 9, 0.4), mat("#5a4a78", 0.7), bevel=0)
+    for i in range(7):
+        box((FOCUS, 1.4 - i * 0.62, -2.13), (2.3 - (i % 2) * 0.14, 0.54, 0.06), mat("#a08ac0", 0.7), bevel=0.03)
+    for side in (-1, 1):  # braseiros
+        x = FOCUS + side * 1.5
+        lathe([(0.02, 0), (0.2, 0), (0.06, 0.12), (0.05, 0.62), (0.24, 0.8), (0.28, 0.95), (0.02, 0.9)], iron, (x, -0.3, -2.12), subsurf=0)
+        lathe([(0.02, 0), (0.19, 0.12), (0.1, 0.36), (0.01, 0.62)], mat("#ff9a2a", 0.5, glow=3), (x, -0.3, -1.22))
+        halo(x, -0.2, -1.0, 0.85, "#ff9a3a", 0.8, power=2)
+        area((x, -0.6, -0.9), (FOCUS, 1.5, -0.8), 0.5, 60, "#ffa04a")
+    gather(herois.cavaleiro, (FOCUS, -0.5, -2.12), 0, 0.8)
+    sparks(80, (FOCUS, -0.5, -0.9), (3.0, 2.2), "#ffc870", 5, 0.015)
+    area((-7, -6, 5), (-2, 3, 0), 3.5, 1000, "#ffc0b0")
+    area((FOCUS + 5, -5, 4), (FOCUS, 1, 0), 3, 620, "#c0a0ff")
+    area((FOCUS - 1, -6, 1.5), (FOCUS, 0, -1), 2, 280, "#fff0dc")
+    camera((0, -13.5, -0.1), (0, 0, -0.3), 38)
+
+
 SCENES = {"grafite": grafite, "forja": brasa, "biblioteca": biblioteca, "constelacao": constelacao, "tesouro": ouro, "cristal": aurora, "eclipse": eclipse}
+YEAR = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     width = int(sys.argv[2]) if len(sys.argv) > 2 else 2400
     samples = int(sys.argv[3]) if len(sys.argv) > 3 else 64
-    for name in sys.argv[4:] or SCENES:
+    for name in sys.argv[4:] or [*SCENES, *YEAR]:
         reset()
-        SCENES[name]()
-        render(str(out / f"nivel-{name}.png"), width, width // 4, samples, 0.22, False, "#5a5668")
+        {**SCENES, **YEAR}[name]()
+        render(str(out / f"{'banner' if name in YEAR else 'nivel'}-{name}.png"), width, width // 4, samples, 0.22, False, "#5a5668")

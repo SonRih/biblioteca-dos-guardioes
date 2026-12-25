@@ -1,12 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 
-/** Sem `matchMedia` (testes) ou com movimento reduzido, tudo já aparece no estado final. */
-export function motionAllowed(): boolean {
-  return (
-    typeof window.matchMedia === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+import { motionAllowed } from '../../shared/motion';
 
 /** Conta de zero até o valor ao entrar na cena. */
 export function useCountUp(value: number, duration = 1400): number {

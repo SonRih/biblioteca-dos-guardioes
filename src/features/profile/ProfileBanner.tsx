@@ -18,8 +18,7 @@ import { cn } from '../../shared/cn';
 
 /**
  * Banners do perfil (ADR-054 e emendas): arte própria em 3D, nada de imagem de terceiros. Os de
- * nível e o Eclipse são lugares diferentes (`scripts/arte/banners.py`); os do baú do ano são
- * paisagens (`scripts/arte/bau.py`). Cada arte é decorativa (`aria-hidden`); a paisagem do
+ * nível, o Eclipse e os do baú do ano são lugares diferentes (`scripts/arte/banners.py`). Cada arte é decorativa (`aria-hidden`); a paisagem do
  * amanhecer vale para quem não equipou nenhum.
  */
 /** Paisagens próprias em 3D (`scripts/arte/horizonte.py`), no mundo da Retrospectiva (ADR-090). */
@@ -54,11 +53,11 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-gold': () => <Place src={tesouro} />,
   'banner-aurora': () => <Place src={cristal} />,
   'banner-retro-2026': () => <Place src={eclipse} />,
-  'banner-2026-explorador': () => <Panorama src={explorador} />,
-  'banner-2026-especialista': () => <Panorama src={especialista} />,
-  'banner-2026-conquistador': () => <Panorama src={conquistador} />,
-  'banner-2026-companheiro': () => <Panorama src={companheiro} />,
-  'banner-2026-guardiao': () => <Panorama src={guardiao} />,
+  'banner-2026-explorador': () => <Place src={explorador} />,
+  'banner-2026-especialista': () => <Place src={especialista} />,
+  'banner-2026-conquistador': () => <Place src={conquistador} />,
+  'banner-2026-companheiro': () => <Place src={companheiro} />,
+  'banner-2026-guardiao': () => <Place src={guardiao} />,
 };
 
 /** Fundo do bloco do perfil: o banner equipado ou o fundo grafite padrão. */

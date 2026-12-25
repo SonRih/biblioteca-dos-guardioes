@@ -26,6 +26,14 @@ Gamificação (XP, medalhas), amigos e feed continuam existindo e funcionando, c
 - **Segurança da conta no dia a dia:** trocar senha exige a senha atual; sair pede confirmação (este aparelho / todos).
 - **Tempo das lojas conta:** o total da Steam aparece nas estatísticas como "total acumulado", sem inventar horas por ano; daqui em diante, a diferença entre sincronizações vira tempo por período.
 
+## 0.2 Decisão de 25/12/2026 — biblioteca de GAMES, nunca de livros
+
+O nome "Biblioteca" confunde. Nenhuma arte, texto ou ilustração pode parecer biblioteca de livros:
+
+- nada de livros, páginas abertas, pergaminhos ou lombadas lisas; no lugar, caixas de jogo (com a faixa da plataforma, o disco ou o cartucho), consoles, controles, portáteis e fliperamas;
+- na primeira tela de quem chega, "games" ou "jogos" aparece escrito e na imagem;
+- "estante" e "prateleira" valem quando está claro que são de jogos.
+
 ## 1. Foco do produto
 
 Ordem de importância:
