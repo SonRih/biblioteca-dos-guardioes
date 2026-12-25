@@ -1,0 +1,124 @@
+import { characterLayers, type CharacterLook } from '../../domain/characters/look';
+import tintsEsq from './arte/esq.json';
+import tintsDir from './arte/dir.json';
+import tintsPe from './arte/pe.json';
+
+/** `pe`: em pé, para retratos. `esq` e `dir`: sentado no sofá, em cada lugar. */
+export type CharacterPose = 'pe' | 'esq' | 'dir';
+
+export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }> = {
+  pe: { width: 480, height: 600 },
+  esq: { width: 720, height: 730 },
+  dir: { width: 720, height: 730 },
+};
+
+// Arquivos à parte (nunca embutidos no código): cada personagem baixa só as próprias peças.
+const FILES = import.meta.glob<string>('./arte/*/*.webp', {
+  eager: true,
+  query: '?no-inline',
+  import: 'default',
+});
+const TINTS: Record<CharacterPose, Record<string, string>> = {
+  pe: tintsPe,
+  esq: tintsEsq,
+  dir: tintsDir,
+};
+
+const images = new Map<string, Promise<HTMLImageElement>>();
+
+function loadImage(url: string): Promise<HTMLImageElement> {
+  const known = images.get(url);
+  if (known) {
+    return known;
+  }
+  const loading = new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => {
+      resolve(image);
+    };
+    image.onerror = () => {
+      images.delete(url);
+      reject(new Error('peça do personagem não carregou'));
+    };
+    image.src = url;
+  });
+  images.set(url, loading);
+  return loading;
+}
+
+interface Piece {
+  art: HTMLImageElement;
+  color: string | null;
+  /** Onde a cor entra; sem máscara, na peça toda. */
+  mask: HTMLImageElement | null;
+}
+
+async function loadPieces(look: CharacterLook, pose: CharacterPose): Promise<Piece[]> {
+  const pieces = characterLayers(look, pose !== 'pe').map(async ({ name, color }) => {
+    const file = FILES[`./arte/${pose}/${name}.webp`];
+    if (!file) {
+      return null; // nem toda peça existe em toda pose (ex.: careca, mãos sem luva)
+    }
+    const tint = TINTS[pose][name];
+    const maskFile = tint === 'parte' ? FILES[`./arte/${pose}/${name}.m.webp`] : undefined;
+    const [art, mask] = await Promise.all([
+      loadImage(file),
+      maskFile ? loadImage(maskFile) : Promise.resolve(null),
+    ]);
+    return { art, mask, color: tint === 'tudo' || mask ? color : null };
+  });
+  return (await Promise.all(pieces)).filter((piece): piece is Piece => piece !== null);
+}
+
+function blank(width: number, height: number): CanvasRenderingContext2D | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext('2d');
+}
+
+/**
+ * Monta o personagem: cada peça foi renderizada em cor neutra; a cor escolhida multiplica a luz da
+ * peça (ou só da parte tingível) e as peças se empilham de trás para a frente. Devolve `false` se
+ * outra montagem começou no meio do caminho ou se o navegador não desenha.
+ */
+export async function drawCharacter(
+  canvas: HTMLCanvasElement,
+  look: CharacterLook,
+  pose: CharacterPose,
+  isCurrent: () => boolean,
+): Promise<boolean> {
+  const pieces = await loadPieces(look, pose);
+  const context = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const piece = blank(width, height);
+  const paint = blank(width, height);
+  if (!isCurrent() || !context || !piece || !paint) {
+    return false;
+  }
+  context.clearRect(0, 0, width, height);
+  for (const { art, color, mask } of pieces) {
+    if (!color) {
+      context.drawImage(art, 0, 0, width, height);
+      continue;
+    }
+    paint.globalCompositeOperation = 'source-over';
+    paint.clearRect(0, 0, width, height);
+    paint.drawImage(mask ?? art, 0, 0, width, height);
+    paint.globalCompositeOperation = 'source-in';
+    paint.fillStyle = color;
+    paint.fillRect(0, 0, width, height);
+
+    piece.globalCompositeOperation = 'source-over';
+    piece.clearRect(0, 0, width, height);
+    piece.drawImage(art, 0, 0, width, height);
+    piece.globalCompositeOperation = 'multiply';
+    piece.drawImage(paint.canvas, 0, 0);
+    // A multiplicação pinta também o vazio das bordas; o recorte da peça volta aqui.
+    piece.globalCompositeOperation = 'destination-in';
+    piece.drawImage(art, 0, 0, width, height);
+    context.drawImage(piece.canvas, 0, 0);
+  }
+  return true;
+}

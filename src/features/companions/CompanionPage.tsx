@@ -14,6 +14,7 @@ import { PLAY_MODE_LABELS } from '../journey/labels';
 import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { PartnershipMeter } from './PartnershipMeter';
+import { HeroCharacterButton } from './CharacterButtons';
 import { HeroDialog } from './HeroDialog';
 import {
   companionErrorMessage,
@@ -257,7 +258,10 @@ export function CompanionPage() {
           return (
             <>
               <header className="group flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
-                <CompanionPortrait companion={companion} className="w-40 shrink-0 sm:w-48" />
+                <div className="flex shrink-0 flex-col items-center gap-3">
+                  <CompanionPortrait companion={companion} className="w-40 sm:w-48" />
+                  <HeroCharacterButton hero={companion} />
+                </div>
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
                   <h1 className="font-display text-3xl">{companion.name}</h1>
                   <PartnershipMeter games={companion.gamesCount} />

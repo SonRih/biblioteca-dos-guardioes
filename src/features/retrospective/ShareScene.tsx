@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 
 import { cn } from '../../shared/cn';
 import { useToast } from '../../shared/ui/toast-context';
@@ -120,6 +121,9 @@ export function ShareScene({ data }: { data: CardData }) {
         <p className="max-w-sm text-sm opacity-80 max-lg:hidden">
           A imagem é feita no seu aparelho. Ela só sai daqui se você baixar ou compartilhar.
         </p>
+        <Link to="/cartas" className="font-semibold underline underline-offset-4">
+          Ver minhas cartas
+        </Link>
       </div>
       <div className="flex flex-col items-center gap-4">
         <canvas

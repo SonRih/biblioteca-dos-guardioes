@@ -3,6 +3,7 @@
 Uso: python scripts/arte/amizade.py <pasta> [largura] [amostras] [níveis…]
 Nível 1: tapete e abajur. 2: sofá, lanche e luzinhas. 3: capas, troféus e quadro.
 4: fliperama e coroas. 5: janela com aurora e a sala inteira em ouro.
+No site, a sala sai em camadas por `personagem.py sala`, com os personagens montados por cima (ADR-092).
 """
 
 import math
@@ -136,14 +137,13 @@ def shelf(x, y, z, width):
     box((x, y, z), (width, 0.36, 0.07), mat("#5a3820", 0.5), bevel=0.02)
 
 
-def cases(x, y, z, count, seed):
-    draw = random.Random(seed)
-    colors = ["#a8321f", "#1d4f6e", "#d98f2b", "#2f6b3c", "#4b2a86", "#d8cfbd", "#0f6b65"]
-    for _ in range(count):
-        w, h = 0.08 + draw.random() * 0.04, 0.42 + draw.random() * 0.14
-        x += w / 2
-        box((x, y, z + 0.035 + h / 2), (w, 0.26, h), mat(draw.choice(colors), 0.4), bevel=0.01)
-        x += w / 2 + 0.008
+def collection(x, y, z):
+    """Videogame e duas caixas de jogo de frente (biblioteca de games: nada de fileira de lombadas)."""
+    from vazios import case, console  # vazios.py usa peças daqui
+
+    console(x + 0.42, y - 0.02, z + 0.035, size=0.8)
+    for dx, color, mark in ((1.06, "#1d6f8e", "disco"), (1.44, "#4b2a86", "nave")):
+        case((x + dx, y + 0.04, z + 0.29), color, (-8, 0, 0), (0.34, 0.07, 0.48), mark, False)
 
 
 def snacks(big):
@@ -241,8 +241,8 @@ def room(level):
         tube([c + Vector((math.cos(a) * r0, 0, math.sin(a) * r0)), c + Vector((math.cos(a) * r1, 0, math.sin(a) * r1))], [0.026, 0.008], mat("#ffd873", 0.4, glow=9))
     if level >= 2:
         shelf(-4.3, 2.05, 2.2, 2.3)
-        cases(-5.3, 2.05, 2.2, 9, 2)
-        trophy(-3.75, 2.0, 2.23, 1.0, "#c58a5c")
+        collection(-5.4, 2.05, 2.2)
+        trophy(-3.52, 2.0, 2.23, 1.0, "#c58a5c")
     if level >= 3:
         shelf(-4.3, 2.05, 3.1, 2.3)
         trophy(-5.0, 2.0, 3.13, 1.15)

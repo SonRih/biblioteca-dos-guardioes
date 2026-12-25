@@ -4,8 +4,8 @@ import { partnershipLevel } from '../../domain/companions/partnership';
 const NEXT_UNLOCK: Record<string, string> = {
   Conhecido: 'a sala com almofadas e abajur',
   Companheiro: 'o sofá, a pipoca e as luzinhas',
-  'Parceiro de batalha': 'as capas, os troféus e o brasão',
-  'Aliado lendário': 'as coroas e o fliperama',
+  'Parceiro de batalha': 'os troféus, as espadas e o brasão',
+  'Aliado lendário': 'o fliperama e as luzes coloridas',
   'Irmão de jornada': 'a janela da aurora e os troféus de ouro',
 };
 

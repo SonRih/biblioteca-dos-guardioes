@@ -122,6 +122,14 @@ export function HallOfFamePage() {
         }
       >
         {cards.length > 0 && (
+          <Link
+            to="/cartas"
+            className="inline-flex h-10 items-center rounded-lg border border-accent px-4 text-accent hover:bg-accent/10"
+          >
+            Ver minhas cartas
+          </Link>
+        )}
+        {cards.length > 0 && (
           <FilterToggle
             className="lg:hidden"
             open={filtersOpen}

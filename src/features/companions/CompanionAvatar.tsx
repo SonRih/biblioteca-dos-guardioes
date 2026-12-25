@@ -1,7 +1,8 @@
 import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
-import { heroFigure } from './figures';
+import { CharacterFigure } from '../characters/CharacterFigure';
+import { heroLook } from './figures';
 import { useCompanionPhotoUrl, useCompanions } from './use-companions';
 
 const SIZES = {
@@ -44,20 +45,20 @@ export function CompanionAvatar({
 }
 
 /**
- * Retrato grande do herói (Fase 14.4C; bonecos 3D em 24/12). Com foto, a foto; sem foto, o boneco
- * 3D recortado, em pé e sem moldura, com uma luz na cor do herói atrás.
+ * Retrato grande do herói (Fase 14.4C; personagens em 25/12, ADR-092). O personagem montado vale
+ * mais que a foto; sem os dois, o modelo dele, em pé e sem moldura, com uma luz na cor do herói atrás.
  */
 export function CompanionPortrait({
   companion,
   className,
 }: {
-  companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath'>;
+  companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look'>;
   className?: string;
 }) {
   const url = useCompanionPhotoUrl(companion.photoPath);
   const list = useCompanions();
   const color = companion.color ?? '#d97706';
-  if (companion.photoPath && url.data) {
+  if (!companion.look && companion.photoPath && url.data) {
     return (
       <div className={cn('relative aspect-[4/5] w-full', className)}>
         <img
@@ -82,11 +83,8 @@ export function CompanionPortrait({
         aria-hidden="true"
         className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] bg-black/70 blur-md"
       />
-      <img
-        src={heroFigure(companion.id, list.data ?? [])}
-        alt=""
-        data-boneco=""
-        decoding="async"
+      <CharacterFigure
+        look={heroLook(companion, list.data ?? [])}
         className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
       />
     </div>

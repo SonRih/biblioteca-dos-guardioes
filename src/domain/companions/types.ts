@@ -1,3 +1,4 @@
+import type { CharacterLook } from '../characters/look';
 import type { PlayMode } from '../journey/types';
 import type { DatePrecision } from '../library/types';
 
@@ -14,6 +15,8 @@ export interface Companion {
   icon: string | null;
   /** Foto do herói (bucket privado; só o dono vê). */
   photoPath: string | null;
+  /** Personagem que o dono montou (ADR-092); nulo = o boneco padrão dele. */
+  look: CharacterLook | null;
   /** Fixado em destaque no Salão (no máximo um). */
   pinned: boolean;
   linkedUserId: string | null;

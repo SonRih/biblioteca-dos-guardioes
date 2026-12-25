@@ -5,7 +5,8 @@ import {
   isCompanionFailure,
   type CompanionInput,
 } from '../../domain/companions/types';
-import { useCurrentUserId } from '../account/account-queries';
+import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
+import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
 
 const companionsRoot = (userId: string) => ['companions', userId] as const;
@@ -18,6 +19,11 @@ export function useCompanions() {
     queryKey: [...companionsRoot(userId), 'list'],
     queryFn: () => companions.list(),
   });
+}
+
+/** O personagem do próprio jogador (ADR-092). */
+export function useMyLook(): CharacterLook {
+  return useAccount().data?.settings.look ?? DEFAULT_LOOK;
 }
 
 /** Números da parceria e últimos zeramentos juntos (Fase 14.4C). */
@@ -91,6 +97,16 @@ export function useCompanionActions() {
       mutationFn: (args: { companionId: string; pinned: boolean }) =>
         companions.setPinned(args.companionId, args.pinned),
       onSettled: refresh,
+    }),
+    setLook: useMutation({
+      mutationFn: (args: { companionId: string | null; look: CharacterLook | null }) =>
+        companions.setLook(args.companionId, args.look),
+      onSettled: async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: [...companionsRoot(userId), 'list'] }),
+          queryClient.invalidateQueries({ queryKey: accountKeys.account(userId) }),
+        ]);
+      },
     }),
     setPhoto: useMutation({
       mutationFn: (args: { companionId: string; image: Blob | null }) =>

@@ -441,6 +441,7 @@ export type Database = {
       };
       companions: {
         Row: {
+          character_look: Json | null;
           client_created_at: string | null;
           color: string | null;
           created_at: string;
@@ -463,6 +464,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          character_look?: Json | null;
           client_created_at?: string | null;
           color?: string | null;
           created_at?: string;
@@ -484,6 +486,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          character_look?: Json | null;
           client_created_at?: string | null;
           color?: string | null;
           created_at?: string;
@@ -3255,6 +3258,7 @@ export type Database = {
       user_settings: {
         Row: {
           achievements_visibility: Database['public']['Enums']['visibility'];
+          character_look: Json | null;
           currency: string;
           default_capture_visibility: Database['public']['Enums']['visibility'];
           default_completion_visibility: Database['public']['Enums']['visibility'];
@@ -3276,6 +3280,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           achievements_visibility?: Database['public']['Enums']['visibility'];
+          character_look?: Json | null;
           currency?: string;
           default_capture_visibility?: Database['public']['Enums']['visibility'];
           default_completion_visibility?: Database['public']['Enums']['visibility'];
@@ -3296,6 +3301,7 @@ export type Database = {
         };
         Update: {
           achievements_visibility?: Database['public']['Enums']['visibility'];
+          character_look?: Json | null;
           currency?: string;
           default_capture_visibility?: Database['public']['Enums']['visibility'];
           default_completion_visibility?: Database['public']['Enums']['visibility'];
@@ -4094,6 +4100,7 @@ export type Database = {
       list_companions: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          character_look: Json;
           color: string;
           completions_count: number;
           first_completed_on: string;
@@ -4547,6 +4554,10 @@ export type Database = {
         }[];
       };
       set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
+      set_character: {
+        Args: { p_companion_id?: string; p_look?: Json };
+        Returns: undefined;
+      };
       set_companion_pinned: {
         Args: { p_companion_id: string; p_pinned: boolean };
         Returns: undefined;

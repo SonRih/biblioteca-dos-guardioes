@@ -18,6 +18,7 @@ export function companion(overrides: Partial<Companion> = {}): Companion {
     color: null,
     icon: null,
     photoPath: null,
+    look: null,
     pinned: false,
     linkedUserId: null,
     linkedUsername: null,
@@ -129,6 +130,10 @@ export function createFakeCompanions(
         return Promise.reject(new CompanionFailure('in_use'));
       }
       items = items.filter((item) => item.id !== id);
+      return Promise.resolve();
+    }),
+    setLook: vi.fn<CompanionsPort['setLook']>((id, look) => {
+      items = items.map((item) => (item.id === id ? { ...item, look } : item));
       return Promise.resolve();
     }),
     setPhoto: vi.fn<CompanionsPort['setPhoto']>((id, image) => {

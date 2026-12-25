@@ -1,6 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { parseLook } from '../../domain/characters/look';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
 import { isNetworkFailure } from '../offline/network';
@@ -26,6 +27,9 @@ const listSchema = z.array(
     last_completed_on: z.string().nullable(),
     together_seconds: z.coerce.number(),
     with_duration: z.number(),
+    // Ausente enquanto a migration da ADR-092 não está no servidor.
+    // Ausente enquanto o banco não recebe a migration dos personagens.
+    character_look: z.unknown().optional(),
   }),
 );
 
@@ -125,6 +129,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         color: row.color,
         icon: row.icon,
         photoPath: row.photo_path,
+        look: parseLook(row.character_look),
         pinned: row.pinned,
         linkedUserId: row.linked_user_id,
         linkedUsername: row.linked_username,
@@ -234,6 +239,15 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
     async setPinned(companionId, pinned) {
       await call(() =>
         client.rpc('set_companion_pinned', { p_companion_id: companionId, p_pinned: pinned }),
+      );
+    },
+
+    async setLook(companionId, look) {
+      await call(() =>
+        client.rpc('set_character', {
+          p_companion_id: companionId ?? undefined,
+          p_look: look ? { ...look } : undefined,
+        }),
       );
     },
 

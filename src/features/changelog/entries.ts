@@ -25,6 +25,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Perfil com a sua cara e Retrospectiva em capítulos',
     changes: [
       {
+        kind: 'novo',
+        text: 'Personagens: monte o seu e o de cada amigo, com rosto, cabelo, barba, roupa, chapéu, capa e cores. No Salão dos Heróis, quem senta no sofá são vocês dois.',
+      },
+      {
+        kind: 'novo',
+        text: 'Minhas cartas: cada jogo zerado vira uma carta, com raridade pelo que você fez com ele, e cada ano tem a sua. Fica no menu e em Zerados.',
+      },
+      {
         kind: 'melhoria',
         text: 'Página do jogo repaginada: a arte e as cores do próprio jogo, os números numa faixa só, suas capturas no topo e painéis alinhados.',
       },

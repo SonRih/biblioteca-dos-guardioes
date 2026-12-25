@@ -28,6 +28,11 @@ Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 - **Seções futuras:** biblioteca, estatísticas e medalhas aparecem como espaço reservado discreto ("Nada para mostrar aqui ainda").
 - **No perfil do usuário:** painel "Seu perfil público" explica quem vê o quê (a partir das próprias configurações). Leva a `/u/:username` e à **pré-visualização** `/u/:username?como=visitante`, que consulta com um cliente Supabase **sem sessão**: é a RLS de um anônimo de verdade, não uma simulação no cliente.
 
+## Personagens e cartas (25/12/2026)
+
+- **Personagem** (ADR-092): botão "Meu personagem" no topo do Salão dos Heróis; "Personalizar <nome>" no destaque e na página do companheiro. O editor mostra o personagem grande e as peças em miniatura, já no corpo da pessoa. No banner do destaque, sentam o jogador (à esquerda) e o amigo (à direita).
+- **Minhas cartas** (ADR-093): rota `/cartas`, no menu "Mais", em Zerados e no fim da Retrospectiva. Tocar numa carta abre a carta grande, o motivo da raridade e quem zerou junto.
+
 ## Início / Grande Salão
 
 Leve, no estilo crônica, **sem excesso de gráficos**:

@@ -28,6 +28,7 @@ const AREA_ICONS: Record<string, string> = {
   '/estatisticas': 'M5 20V11M12 20V5M19 20v-6',
   '/companheiros':
     'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5',
+  '/cartas': 'M4 7l9-3 4 13-9 3zM15 4l5 2-3 11',
   '/wishlist': 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z',
   '/colecoes': 'M4 6h16M4 12h16M4 18h10',
   '/franquias': 'M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5 1-3 12-3.5-1z',

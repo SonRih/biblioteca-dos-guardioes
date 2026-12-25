@@ -204,6 +204,7 @@ Linha criada no cadastro. Leitura: dono ou `can_view(user_id, profile_visibility
 | `stats_visibility` | `visibility` | `PRIVATE` |
 | `achievements_visibility` | `visibility` | `PRIVATE` (usada a partir da Gamificação) |
 | `wishlist_visibility` | `visibility` | `PRIVATE` (usada a partir da Coleção) |
+| `character_look` | jsonb NULL | personagem do próprio jogador (ADR-092); escrita só por `set_character` |
 | `onboarding_completed_at` | timestamptz NULL | |
 | + `updated_at`, `row_version`, `server_seq` | | |
 
@@ -344,8 +345,9 @@ Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por 
 | `icon` | text NULL | 1–8 caracteres |
 | `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
 | `photo_path` | text NULL | foto no bucket privado `companion-photos`, `{user_id}/companions/{uuid}.{jpg\|png\|webp}`, sempre na pasta do dono (Fase 14.4B, ADR-079) |
+| `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 600 bytes; nulo = modelo padrão |
 
-`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`.
+`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`, `set_character`.
 
 ### `completion_participants` [S]
 

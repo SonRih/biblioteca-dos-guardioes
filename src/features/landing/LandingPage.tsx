@@ -9,7 +9,7 @@ import forja from '../../shared/arte/nivel-forja.webp';
 import grafite from '../../shared/arte/nivel-grafite.webp';
 import tesouro from '../../shared/arte/nivel-tesouro.webp';
 import { cn } from '../../shared/cn';
-import parceria from '../companions/arte/amizade-4.webp';
+import parceria from './arte/parceria.webp';
 import { Chest } from '../retrospective/Chest';
 import { SiteLayout } from './SiteLayout';
 

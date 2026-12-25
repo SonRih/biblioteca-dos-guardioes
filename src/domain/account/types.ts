@@ -1,3 +1,5 @@
+import type { CharacterLook } from '../characters/look';
+
 /** Visibilidade (ADR-018). Ordem: da mais para a menos restritiva. */
 export const VISIBILITIES = ['PRIVATE', 'FRIENDS', 'PUBLIC'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
@@ -40,6 +42,8 @@ export interface VisibilitySettings {
 export interface Settings extends VisibilitySettings {
   timezone: string;
   onboardingCompletedAt: string | null;
+  /** Personagem do jogador (ADR-092); nulo = o padrão. */
+  look: CharacterLook | null;
 }
 
 export interface Account {

@@ -46,6 +46,12 @@ export const APP_AREAS: AppArea[] = [
     group: 'more',
   },
   {
+    path: '/cartas',
+    label: 'Minhas cartas',
+    description: 'Uma carta para cada jogo que você zerou.',
+    group: 'more',
+  },
+  {
     path: '/colecoes',
     label: 'Coleções',
     description:
