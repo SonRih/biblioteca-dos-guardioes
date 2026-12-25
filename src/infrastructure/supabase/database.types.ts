@@ -3772,6 +3772,7 @@ export type Database = {
         };
         Returns: {
           achievements_visibility: Database['public']['Enums']['visibility'];
+          character_look: Json | null;
           currency: string;
           default_capture_visibility: Database['public']['Enums']['visibility'];
           default_completion_visibility: Database['public']['Enums']['visibility'];
@@ -4070,6 +4071,7 @@ export type Database = {
       link_companion: {
         Args: { p_companion_id: string; p_friend_id?: string };
         Returns: {
+          character_look: Json | null;
           client_created_at: string | null;
           color: string | null;
           created_at: string;
@@ -4150,6 +4152,7 @@ export type Database = {
       merge_companions: {
         Args: { p_from: string; p_into: string };
         Returns: {
+          character_look: Json | null;
           client_created_at: string | null;
           color: string | null;
           created_at: string;
@@ -4454,6 +4457,7 @@ export type Database = {
           p_note?: string;
         };
         Returns: {
+          character_look: Json | null;
           client_created_at: string | null;
           color: string | null;
           created_at: string;
@@ -4553,11 +4557,8 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      set_character: { Args: { p_companion_id?: string; p_look?: Json }; Returns: undefined };
       set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
-      set_character: {
-        Args: { p_companion_id?: string; p_look?: Json };
-        Returns: undefined;
-      };
       set_companion_pinned: {
         Args: { p_companion_id: string; p_pinned: boolean };
         Returns: undefined;
