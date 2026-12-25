@@ -229,7 +229,7 @@ export function HomePage() {
             <h2 id="titulo-missao" className="font-display text-xl">
               Missão atual
             </h2>
-            <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+            <Link to="/biblioteca" className="text-sm text-accent hover:underline tap">
               Ver biblioteca
             </Link>
           </div>

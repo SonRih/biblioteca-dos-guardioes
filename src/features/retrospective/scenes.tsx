@@ -57,7 +57,7 @@ function Split({
   visualFirst?: boolean;
 }) {
   return (
-    <div className="m-auto grid w-full max-w-[100rem] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+    <div className="retro-split m-auto grid w-full max-w-[100rem] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div className="flex min-w-0 flex-col gap-4 sm:gap-6">{text}</div>
       <div className={cn('min-w-0', visualFirst && 'max-lg:-order-1')}>{visual}</div>
     </div>
@@ -711,6 +711,7 @@ export function PhotosScene({ captures }: { captures: Retrospective['captures'] 
       <ul
         className={cn(
           'grid gap-3 sm:gap-6',
+          !single && 'retro-fotos',
           single ? 'mx-auto w-full max-w-3xl' : 'grid-cols-2 lg:grid-cols-3',
         )}
       >

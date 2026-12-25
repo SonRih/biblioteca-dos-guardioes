@@ -527,7 +527,7 @@ export function AddGamePage() {
         <h1 id="titulo-adicionar" className="font-display text-3xl sm:text-4xl">
           Adicionar jogo
         </h1>
-        <Link to="/biblioteca" className="text-sm text-muted hover:text-text">
+        <Link to="/biblioteca" className="text-sm text-muted hover:text-text tap">
           Voltar para a biblioteca
         </Link>
       </div>

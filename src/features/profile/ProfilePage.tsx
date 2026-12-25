@@ -90,10 +90,10 @@ function OwnerShowcase({ visibility }: { visibility: Visibility }) {
         </section>
       )}
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+        <Link to="/configuracoes/perfil" className="text-accent hover:underline tap">
           Escolher medalhas
         </Link>
-        <Link to="/medalhas" className="text-accent hover:underline">
+        <Link to="/medalhas" className="text-accent hover:underline tap">
           Ver todas as medalhas
         </Link>
         {medals.length > 0 && <VisibilityBadge label="Vitrine" visibility={visibility} />}

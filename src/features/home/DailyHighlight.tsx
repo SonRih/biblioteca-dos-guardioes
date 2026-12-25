@@ -146,7 +146,7 @@ export function DailyHighlight() {
               type="button"
               disabled={rolling !== null}
               onClick={draw}
-              className="shrink-0 rounded-md border border-border-strong px-1.5 py-0.5 text-text hover:border-accent hover:text-accent"
+              className="shrink-0 rounded-md border border-border-strong px-1.5 py-0.5 text-text hover:border-accent hover:text-accent tap"
             >
               Sortear outro
             </button>

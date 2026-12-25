@@ -408,7 +408,7 @@ function Stories({ retro, extras }: { retro: Retrospective; extras: Extras }) {
         </div>
       </div>
 
-      <div className="absolute inset-x-0 top-0 p-4 sm:px-6" style={{ color: scene.ink }}>
+      <div className="retro-nav absolute inset-x-0 top-0 p-4 sm:px-6" style={{ color: scene.ink }}>
         <div className="flex gap-1.5" aria-hidden="true">
           {scenes.map((item, position) => (
             <span
@@ -455,7 +455,7 @@ function Stories({ retro, extras }: { retro: Retrospective; extras: Extras }) {
       </div>
       {menu && <ChapterMenu scenes={scenes} index={index} onPick={jump} />}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4 sm:p-6 [&>*]:pointer-events-auto"
+        className="retro-nav pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4 sm:p-6 [&>*]:pointer-events-auto"
         style={{ color: scene.ink }}
       >
         <button

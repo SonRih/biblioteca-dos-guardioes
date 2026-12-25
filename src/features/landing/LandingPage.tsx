@@ -40,22 +40,10 @@ const LEVEL_BANNERS = [
 ];
 
 const PROMISES = [
-  {
-    title: 'Privado por padrão',
-    text: 'Nada é público sem você escolher. Exporte seus dados ou exclua sua conta quando quiser.',
-  },
-  {
-    title: 'Manual primeiro',
-    text: 'Funciona sem conectar nenhuma conta. Importações entram como sugestão, nunca como dona dos seus dados.',
-  },
-  {
-    title: 'Você declara o status',
-    text: 'Pausar para esperar a squad não é abandonar. Nada é decidido por inatividade.',
-  },
-  {
-    title: 'Sem moeda, sem loja, sem ranking',
-    text: 'Medalhas, níveis e títulos nascem do que você realmente fez.',
-  },
+  'Tudo privado até você escolher o contrário',
+  'Funciona sem conectar nenhuma conta',
+  'Quem diz se você zerou é você',
+  'Sem moeda, sem loja, sem ranking',
 ];
 
 /** Uma parte do produto com a arte ao lado; as linhas alternam o lado. */
@@ -75,7 +63,7 @@ function Feature({
   return (
     <section
       aria-labelledby={id}
-      className={cn(WRAP, 'grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16')}
+      className={cn(WRAP, 'grid items-center gap-6 py-8 md:grid-cols-2 md:gap-16 md:py-16')}
     >
       <div className={cn('max-w-xl', flip && 'md:order-2')}>
         <h2 id={id} className="font-display text-3xl leading-tight text-balance sm:text-4xl">
@@ -200,13 +188,14 @@ export function LandingPage() {
         </p>
       </Feature>
 
-      <section aria-labelledby="titulo-niveis" className={cn(WRAP, 'py-12 md:py-16')}>
+      <section aria-labelledby="titulo-niveis" className={cn(WRAP, 'py-8 md:py-16')}>
         <h2 id="titulo-niveis" className="font-display text-3xl text-balance sm:text-4xl">
           Suba de nível e mude o cenário do seu perfil
         </h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {/* No celular, uma fileira que desliza; no computador, a grade inteira. */}
+        <ul className="-mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:mt-8 xl:grid-cols-3">
           {LEVEL_BANNERS.map((banner) => (
-            <li key={banner.level}>
+            <li key={banner.level} className="w-[78vw] shrink-0 snap-start sm:w-auto">
               <img
                 src={banner.art}
                 alt=""
@@ -224,42 +213,31 @@ export function LandingPage() {
         </ul>
       </section>
 
-      <section
-        aria-labelledby="titulo-como-funciona"
-        className={cn(WRAP, 'grid gap-12 py-12 md:py-16 lg:grid-cols-2 lg:gap-16')}
-      >
-        <div>
-          <h2 id="titulo-como-funciona" className="font-display text-3xl sm:text-4xl">
-            Como começar
-          </h2>
-          <ol className="mt-6 flex flex-col gap-5">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="w-8 shrink-0 font-display text-3xl leading-none text-accent"
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg">{step.title}</h3>
-                  <p className="text-muted">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <h2 className="font-display text-3xl sm:text-4xl">O que você pode esperar</h2>
-          <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            {PROMISES.map((promise) => (
-              <div key={promise.title}>
-                <dt className="font-display text-lg">{promise.title}</dt>
-                <dd className="text-muted">{promise.text}</dd>
+      <section aria-labelledby="titulo-como-funciona" className={cn(WRAP, 'py-8 md:py-16')}>
+        <h2 id="titulo-como-funciona" className="font-display text-3xl sm:text-4xl">
+          Como começar
+        </h2>
+        <ol className="mt-6 grid gap-5 md:grid-cols-3 md:gap-10">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="flex gap-4">
+              <span
+                aria-hidden="true"
+                className="w-8 shrink-0 font-display text-3xl leading-none text-accent"
+              >
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="font-display text-lg">{step.title}</h3>
+                <p className="text-muted">{step.text}</p>
               </div>
-            ))}
-          </dl>
-        </div>
+            </li>
+          ))}
+        </ol>
+        <ul className="mt-8 grid gap-x-10 gap-y-2 border-t border-border pt-6 text-text/90 sm:grid-cols-2 xl:grid-cols-4">
+          {PROMISES.map((promise) => (
+            <li key={promise}>{promise}</li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="titulo-cta" className={cn(WRAP, 'pt-6 pb-16')}>

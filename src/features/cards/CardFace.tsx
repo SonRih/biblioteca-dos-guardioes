@@ -3,8 +3,8 @@ import type { PointerEvent, ReactNode } from 'react';
 import { RARITY_LABELS, type GameCard, type Rarity, type YearCard } from '../../domain/cards/cards';
 import type { CharacterLook } from '../../domain/characters/look';
 import { formatGameRating, formatRating } from '../../domain/library/rating';
+import type { PartialDate } from '../../domain/library/types';
 import { cn } from '../../shared/cn';
-import { formatPartialDate } from '../../shared/format';
 import { motionAllowed } from '../../shared/motion';
 import { CharacterFigure } from '../characters/CharacterFigure';
 
@@ -74,6 +74,12 @@ function Cover({ title, url }: { title: string; url: string | null }) {
   );
 }
 
+/** "09/2024", "2024" ou "sem data": na carta pequena a data por extenso não cabe. */
+function shortDate({ date, precision }: PartialDate): string {
+  if (!date) return 'sem data';
+  return precision === 'YEAR' ? date.slice(0, 4) : `${date.slice(5, 7)}/${date.slice(0, 4)}`;
+}
+
 /** Frente da carta de um jogo. Os textos crescem com a carta (`cqw`). */
 export function GameCardFace({ card, className }: { card: GameCard; className?: string }) {
   const { hall } = card;
@@ -83,7 +89,7 @@ export function GameCardFace({ card, className }: { card: GameCard; className?: 
       className={className ?? ''}
       art={<Cover title={hall.title} url={hall.coverUrl} />}
     >
-      <span className="absolute top-[4cqw] left-[4cqw] rounded-full bg-black/70 px-[3cqw] py-[1cqw] text-[5.5cqw] leading-tight text-white tabular-nums">
+      <span className="absolute top-[4cqw] left-[4cqw] rounded-full bg-black/70 px-[3cqw] py-[1cqw] text-[max(0.6875rem,5.5cqw)] leading-tight text-white tabular-nums">
         Nº {card.number}
       </span>
       {hall.rating !== null && (
@@ -96,11 +102,9 @@ export function GameCardFace({ card, className }: { card: GameCard; className?: 
         <span className="line-clamp-2 font-display text-[8.5cqw] leading-[1.1] text-balance">
           {hall.title}
         </span>
-        <span className="flex items-baseline justify-between gap-2 text-[5.8cqw] leading-tight">
+        <span className="flex items-baseline justify-between gap-2 text-[max(0.6875rem,5.8cqw)] leading-tight">
           <span className="game-card-ink font-semibold">{RARITY_LABELS[card.rarity].one}</span>
-          <span className="truncate text-white/80">
-            {hall.first.date ? formatPartialDate(hall.first) : 'sem data'}
-          </span>
+          <span className="truncate text-white/80">{shortDate(hall.first)}</span>
         </span>
       </span>
     </CardShell>
@@ -132,10 +136,10 @@ export function YearCardFace({
       </span>
       <span className="absolute inset-x-[6cqw] bottom-[5cqw] flex flex-col text-left text-white">
         <span className="line-clamp-1 font-display text-[9cqw] leading-tight">{name}</span>
-        <span className="text-[5.8cqw] leading-tight">
+        <span className="text-[max(0.6875rem,5.8cqw)] leading-tight">
           {card.games === 1 ? '1 jogo zerado' : `${String(card.games)} jogos zerados`}
         </span>
-        <span className="line-clamp-1 text-[5.8cqw] leading-tight text-white/80">
+        <span className="line-clamp-1 text-[max(0.6875rem,5.8cqw)] leading-tight text-white/80">
           Jogo do ano: {card.best.title}
         </span>
       </span>

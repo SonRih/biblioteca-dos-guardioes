@@ -35,8 +35,8 @@ export function ConnectionIndicator() {
       aria-live="polite"
       title={text}
       className={cn(
-        'flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-surface-raised',
-        tone === 'ok' && 'text-muted/70',
+        'tap flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-surface-raised',
+        tone === 'ok' && 'text-muted',
         tone === 'busy' && 'text-muted',
         (tone === 'warn' || tone === 'alert') && 'text-accent',
       )}

@@ -372,7 +372,7 @@ export function GamePage() {
   return (
     <div className="relative isolate flex flex-col gap-6">
       <ArtBackdrop art={item.bannerUrl ?? item.coverUrl} />
-      <Link to="/biblioteca" className="text-sm text-accent hover:underline">
+      <Link to="/biblioteca" className="text-sm text-accent hover:underline tap">
         ← Biblioteca
       </Link>
       <GameConflicts userGameId={item.userGameId} />
