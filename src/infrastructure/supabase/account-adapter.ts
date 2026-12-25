@@ -1,3 +1,4 @@
+import { parseLook } from '../../domain/characters/look';
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import {
@@ -101,6 +102,7 @@ function toSettings(row: SettingsRow): Settings {
     defaultCaptureVisibility: row.default_capture_visibility,
     statsVisibility: row.stats_visibility,
     achievementsVisibility: row.achievements_visibility,
+    look: parseLook(row.character_look),
   };
 }
 

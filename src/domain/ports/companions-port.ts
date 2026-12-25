@@ -1,3 +1,4 @@
+import type { CharacterLook } from '../characters/look';
 import type {
   Companion,
   CompanionCompletion,
@@ -31,6 +32,11 @@ export interface CompanionsPort {
   photoUrl(path: string): Promise<string>;
   /** Fixa (ou tira) o herói em destaque; fixar um tira o anterior. */
   setPinned(companionId: string, pinned: boolean): Promise<void>;
+  /**
+   * Guarda o personagem do companheiro, ou o do próprio usuário (`null` no id). Aparência `null`
+   * volta ao padrão (ADR-092).
+   */
+  setLook(companionId: string | null, look: CharacterLook | null): Promise<void>;
   /** Números da parceria e os últimos zeramentos juntos. */
   overview(): Promise<CompanionOverview>;
 }

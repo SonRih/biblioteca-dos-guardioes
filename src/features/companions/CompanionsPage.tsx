@@ -15,11 +15,18 @@ import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
+import { HeroCharacterButton, MyCharacterButton } from './CharacterButtons';
+import { heroLook } from './figures';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
 import { friendshipUnlock } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
-import { useCompanionActions, useCompanionOverview, useCompanions } from './use-companions';
+import {
+  useCompanionActions,
+  useCompanionOverview,
+  useCompanions,
+  useMyLook,
+} from './use-companions';
 
 type Order = 'nivel' | 'recente' | 'nome';
 
@@ -64,6 +71,8 @@ function featuredHero(items: Companion[]): Companion | null {
 
 function Featured({ hero }: { hero: Companion }) {
   const { pin } = useCompanionActions();
+  const heroes = useCompanions();
+  const mine = useMyLook();
   const unlock = friendshipUnlock(hero.gamesCount);
   return (
     <section
@@ -71,7 +80,11 @@ function Featured({ hero }: { hero: Companion }) {
       className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[22rem] xl:items-center"
     >
       {/* Banner da amizade: a sala dos dois cresce com o nível de parceria (24/12). */}
-      <FriendshipBanner games={hero.gamesCount} />
+      <FriendshipBanner
+        games={hero.gamesCount}
+        mine={mine}
+        friend={heroLook(hero, heroes.data ?? [])}
+      />
       <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
         <CompanionPortrait companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
@@ -109,6 +122,7 @@ function Featured({ hero }: { hero: Companion }) {
             >
               Ver história
             </Link>
+            <HeroCharacterButton hero={hero} />
             {hero.pinned && (
               <Button
                 variant="ghost"
@@ -352,13 +366,16 @@ export function CompanionsPage() {
             Quem joga com você, mesmo quem não usa o app. Só você vê este salão.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setCreating(true);
-          }}
-        >
-          Novo herói
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <MyCharacterButton />
+          <Button
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            Novo herói
+          </Button>
+        </div>
       </header>
       <HeroDialog
         open={creating}

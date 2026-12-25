@@ -33,6 +33,10 @@ const AREA_PAGES: Partial<Record<string, RouteObject['lazy']>> = {
     () => import('../features/franchises/FranchisesPage'),
     (module) => module.FranchisesPage,
   ),
+  '/cartas': page(
+    () => import('../features/cards/CardsPage'),
+    (module) => module.CardsPage,
+  ),
   '/novidades': page(
     () => import('../features/changelog/ChangelogPage'),
     (module) => module.ChangelogPage,

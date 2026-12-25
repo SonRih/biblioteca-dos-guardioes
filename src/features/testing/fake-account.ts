@@ -18,6 +18,7 @@ export function makeAccount(
     },
     settings: {
       timezone: 'America/Sao_Paulo',
+      look: null,
       onboardingCompletedAt: overrides.onboarded === false ? null : '2026-10-12T12:00:00Z',
       profileVisibility: 'PRIVATE',
       libraryVisibility: 'PRIVATE',
