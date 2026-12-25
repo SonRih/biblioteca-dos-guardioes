@@ -118,7 +118,7 @@ def birds(x, y, z, material, seed, count=7):
         tube([(bx - s, y, bz + s * 0.35), (bx - s * 0.4, y, bz + s * 0.42), (bx, y, bz), (bx + s * 0.4, y, bz + s * 0.42), (bx + s, y, bz + s * 0.35)], s * 0.09, material)
 
 
-def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False):
+def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False, marco=None, grupo=()):
     wide = WIDE
     plate([(-130, -40), (130, -40), (130, 60), (-130, 60)], 0.02, fade(sky[0], sky[1], 0, 34), (0, 100, 0), bevel=0)
     if night:
@@ -135,11 +135,13 @@ def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False):
     for (y, base, height, rough, seed), (low, high), width in zip(spec, ranges, widths):
         ridge(y, base, height, rough, seed, fade(low, high, base - 1, base + height * 0.9), width)
     window = flat("#ffd27a", 5)
-    citadel(14.5, 52, 3.2, 1.75, flat(stone), flat(roof), window)
+    (marco or citadel)(14.5, 52, 3.2, 1.75, flat(stone), flat(roof), window)
     ridge(47, 1.8, 5.2, 1.0, 77, fade(ranges[2][0], ranges[2][1], 1, 7), 66 if wide else 46)
     birds(3.5, 40, 11.5, flat(roof), 5)
     cliff(3.1, -0.2, mat(ground, 0.9))
     guardian(3.0, 0, -0.2, cloth, 0.92)
+    for x, y, color, size in grupo:
+        guardian(x, y, -0.2, color, size)
     area((9, 9, 7), (3, 0, 1), 3.0, 1500, sun[0])
     area((-6, -5, 4), (3, 0, 1), 4.0, 700, "#ffcf9a" if not night else "#8f9cff")
     camera((0, -13.0, 2.0), (0, 0, 2.35), 23.6 if wide else 42)

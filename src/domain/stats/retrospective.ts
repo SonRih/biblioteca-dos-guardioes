@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { yearGiftSchema } from './gift';
 import { yearRecapSchema } from './types';
 
 /**
@@ -11,25 +12,6 @@ const gameRef = z.object({
   title: z.string(),
   cover_url: z.string().nullable(),
 });
-
-export const giftItemSchema = z.object({
-  id: z.string(),
-  key: z.string(),
-  type: z.enum(['TITLE', 'AVATAR_BORDER', 'PROFILE_BANNER']),
-  name: z.string(),
-  asset_ref: z.string().nullable(),
-});
-
-export const yearGiftSchema = z.object({
-  year: z.number().int(),
-  opens_on: z.string(),
-  closes_on: z.string(),
-  window_open: z.boolean(),
-  eligible: z.boolean(),
-  claimed: z.boolean(),
-  items: z.array(giftItemSchema),
-});
-export type YearGift = z.infer<typeof yearGiftSchema>;
 
 export const retrospectiveSchema = z.object({
   recap: yearRecapSchema,

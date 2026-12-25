@@ -1,10 +1,15 @@
 import { isAvatarBorder, type AvatarBorder } from '../../../domain/progress/rewards';
+import companheiro from '../../../shared/arte/moldura-companheiro.webp';
+import conquistador from '../../../shared/arte/moldura-conquistador.webp';
+import especialista from '../../../shared/arte/moldura-especialista.webp';
+import explorador from '../../../shared/arte/moldura-explorador.webp';
+import guardiao from '../../../shared/arte/moldura-guardiao.webp';
 
 /**
  * Bordas próprias (ADR-054): anéis em CSS na paleta preto/grafite/âmbar e nos
  * metais das medalhas. Nada de imagem de terceiros.
  */
-const BORDER_CLASSES: Record<AvatarBorder, string> = {
+const BORDER_CLASSES: Partial<Record<AvatarBorder, string>> = {
   'border-graphite': 'ring-2 ring-border-strong ring-offset-2 ring-offset-background',
   'border-bronze': 'ring-2 ring-bronze ring-offset-2 ring-offset-background',
   'border-silver': 'ring-2 ring-silver ring-offset-2 ring-offset-background',
@@ -16,6 +21,19 @@ const BORDER_CLASSES: Record<AvatarBorder, string> = {
   'border-retro-2026': 'ring-[3px] ring-accent ring-offset-2 ring-offset-background retro-eclipse',
 };
 
+/** Molduras 3D do baú do ano (ADR-091): imagem própria com o centro vazado, por cima da foto. */
+const FRAME_ART: Partial<Record<AvatarBorder, string>> = {
+  'border-2026-explorador': explorador,
+  'border-2026-especialista': especialista,
+  'border-2026-conquistador': conquistador,
+  'border-2026-companheiro': companheiro,
+  'border-2026-guardiao': guardiao,
+};
+
 export function avatarBorderClass(border: string | null | undefined): string | null {
-  return isAvatarBorder(border) ? BORDER_CLASSES[border] : null;
+  return isAvatarBorder(border) ? (BORDER_CLASSES[border] ?? null) : null;
+}
+
+export function avatarFrameArt(border: string | null | undefined): string | null {
+  return isAvatarBorder(border) ? (FRAME_ART[border] ?? null) : null;
 }

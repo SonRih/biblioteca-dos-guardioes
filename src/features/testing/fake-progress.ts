@@ -4,6 +4,7 @@ import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { Achievement } from '../../domain/progress/achievements';
 import type { Reward } from '../../domain/progress/rewards';
 import { INITIAL_PROGRESS, type XpHistoryEntry, type XpProgress } from '../../domain/progress/xp';
+import { retrospectiveFixture } from './fake-stats';
 
 export function xpEntry(overrides: Partial<XpHistoryEntry> = {}): XpHistoryEntry {
   return {
@@ -82,17 +83,11 @@ export function createFakeProgress(
       return Promise.resolve();
     }),
     setShowcase: vi.fn<ProgressPort['setShowcase']>(() => Promise.resolve()),
-    claimYearGift: vi.fn<ProgressPort['claimYearGift']>((year) =>
-      Promise.resolve({
-        year,
-        opens_on: `${String(year)}-12-15`,
-        closes_on: `${String(year + 1)}-01-31`,
-        window_open: true,
-        eligible: true,
-        claimed: true,
-        items: [],
-      }),
-    ),
+    claimYearGift: vi.fn<ProgressPort['claimYearGift']>((year) => {
+      const { gift } = retrospectiveFixture(year);
+      const items = gift.items.map((item) => ({ ...item, owned: true }));
+      return Promise.resolve({ ...gift, claimed: true, items });
+    }),
   } satisfies ProgressPort;
   return {
     progress,

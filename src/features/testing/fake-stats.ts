@@ -1,3 +1,4 @@
+import type { GiftItem } from '../../domain/stats/gift';
 import type { Retrospective } from '../../domain/stats/retrospective';
 import type { Franchise } from '../../domain/stats/franchises';
 import { vi } from 'vitest';
@@ -369,6 +370,15 @@ export function createFakeStats() {
 }
 
 /** Retrospectiva de exemplo (ADR-087): presente aberto, elegível e ainda não resgatado. */
+function giftItem(
+  tier: number,
+  type: GiftItem['type'],
+  name: string,
+  assetRef: string | null,
+): GiftItem {
+  return { id: `g-${name}`, key: name, type, name, asset_ref: assetRef, tier, owned: false };
+}
+
 export function retrospectiveFixture(
   year: number,
   overrides: Partial<Retrospective> = {},
@@ -432,28 +442,26 @@ export function retrospectiveFixture(
       window_open: true,
       eligible: true,
       claimed: false,
+      style: 'ESPECIALISTA',
+      tier: 2,
+      tier_goals: [0, 3, 5, 7],
+      goals: [
+        { key: 'GAMES_3', kind: 'PLAY', value: 3, target: 3, done: true },
+        { key: 'GAMES_10', kind: 'PLAY', value: 3, target: 10, done: false },
+        { key: 'HOURS_50', kind: 'PLAY', value: 96, target: 50, done: true },
+        { key: 'HOURS_150', kind: 'PLAY', value: 96, target: 150, done: false },
+        { key: 'SESSIONS_10', kind: 'LOG', value: 4, target: 10, done: false },
+        { key: 'RATINGS_3', kind: 'LOG', value: 3, target: 3, done: true },
+        { key: 'MOMENTS_3', kind: 'LOG', value: 1, target: 3, done: false },
+        { key: 'CAPTURES_3', kind: 'LOG', value: 0, target: 3, done: false },
+      ],
       items: [
-        {
-          id: 'g-title',
-          key: `TITLE_RETRO_${String(year)}`,
-          type: 'TITLE',
-          name: `Guardião de ${String(year)}`,
-          asset_ref: null,
-        },
-        {
-          id: 'g-border',
-          key: `BORDER_RETRO_${String(year)}`,
-          type: 'AVATAR_BORDER',
-          name: `Moldura Eclipse ${String(year)}`,
-          asset_ref: `border-retro-${String(year)}`,
-        },
-        {
-          id: 'g-banner',
-          key: `BANNER_RETRO_${String(year)}`,
-          type: 'PROFILE_BANNER',
-          name: `Banner Eclipse ${String(year)}`,
-          asset_ref: `banner-retro-${String(year)}`,
-        },
+        giftItem(1, 'TITLE', 'Especialista de 2026', null),
+        giftItem(2, 'AVATAR_BORDER', 'Moldura Mostrador Solar 2026', 'border-2026-especialista'),
+      ],
+      locked: [
+        giftItem(3, 'PROFILE_BANNER', 'Banner Grande Ampulheta 2026', 'banner-2026-especialista'),
+        giftItem(4, 'AVATAR_BORDER', 'Moldura Eclipse 2026', 'border-retro-2026'),
       ],
     },
     ...overrides,

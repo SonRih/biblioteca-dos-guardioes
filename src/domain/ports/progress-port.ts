@@ -1,6 +1,6 @@
 import type { Achievement } from '../progress/achievements';
 import type { Reward, RewardType } from '../progress/rewards';
-import type { YearGift } from '../stats/retrospective';
+import type { YearGift } from '../stats/gift';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
 /**

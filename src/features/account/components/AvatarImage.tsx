@@ -1,6 +1,6 @@
 import { cn } from '../../../shared/cn';
 import { initialsOf } from '../initials';
-import { avatarBorderClass } from './avatar-borders';
+import { avatarBorderClass, avatarFrameArt } from './avatar-borders';
 
 const SIZES = {
   md: 'size-10 text-sm',
@@ -43,6 +43,23 @@ function Picture({ displayName, url, size = 'md' }: AvatarImageProps) {
 
 /** Parte visual do avatar: foto ou iniciais (avatar padrão gerado), com a borda equipada. */
 export function AvatarImage(props: AvatarImageProps) {
+  const frame = avatarFrameArt(props.border);
+  if (frame) {
+    // A foto encolhe um pouco para a moldura caber quase no mesmo espaço.
+    return (
+      <span data-border={props.border} className="relative inline-flex shrink-0">
+        <span className="inline-flex scale-[0.82]">
+          <Picture {...props} />
+        </span>
+        <img
+          src={frame}
+          alt=""
+          decoding="async"
+          className="pointer-events-none absolute -inset-[15.5%] size-[131%] max-w-none"
+        />
+      </span>
+    );
+  }
   const ring = avatarBorderClass(props.border);
   if (!ring) {
     return <Picture {...props} />;

@@ -151,22 +151,23 @@ def tube(points, radius, material, caps=True, bezier=True):
     return obj
 
 
-def lathe(profile, material, loc=(0, 0, 0), rot=(0, 0, 0), squash=1.0, segments=56, subsurf=1):
-    """Gira um perfil [(raio, z)…] em volta do eixo z."""
+def lathe(profile, material, loc=(0, 0, 0), rot=(0, 0, 0), squash=1.0, segments=56, subsurf=1, ring=False):
+    """Gira um perfil [(raio, z)…] em volta do eixo z. Com `ring`, o perfil fecha em anel, sem tampas."""
     mesh = bpy.data.meshes.new("torno")
     verts, faces = [], []
     for r, z in profile:
         for s in range(segments):
             a = 2 * math.pi * s / segments
             verts.append((math.cos(a) * r, math.sin(a) * r * squash, z))
-    for ring in range(len(profile) - 1):
+    count = len(profile)
+    for level in range(count if ring else count - 1):
+        low, high = level * segments, (level + 1) % count * segments
         for s in range(segments):
             n = (s + 1) % segments
-            faces.append(
-                (ring * segments + s, ring * segments + n, (ring + 1) * segments + n, (ring + 1) * segments + s)
-            )
-    faces.append(tuple(range(segments - 1, -1, -1)))
-    faces.append(tuple((len(profile) - 1) * segments + s for s in range(segments)))
+            faces.append((low + s, low + n, high + n, high + s))
+    if not ring:
+        faces.append(tuple(range(segments - 1, -1, -1)))
+        faces.append(tuple((count - 1) * segments + s for s in range(segments)))
     mesh.from_pydata(verts, [], faces)
     _smooth(mesh)
     obj = _add(mesh, material)

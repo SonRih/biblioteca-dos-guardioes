@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { yearGiftSchema } from '../domain/stats/gift';
 import { retroWindowOpen, retroYearFor } from '../domain/stats/retrospective';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeLibrary } from '../features/testing/fake-library';
@@ -62,9 +63,19 @@ describe('Retrospectiva (ADR-087)', () => {
     // Segue até o presente.
     await goTo(user, 'Seu presente de 2026');
     expect(screen.getByRole('heading', { level: 1, name: 'Seu presente de 2026' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Abrir o presente' }));
+    expect(screen.getByText('Baú de prata')).toBeVisible();
+    expect(screen.getByText(/2 prêmios para você, no estilo Especialista/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir o baú' }));
     expect(progress.claimYearGift).toHaveBeenCalledWith(2026);
-    expect(await screen.findByText('Moldura Eclipse 2026')).toBeVisible();
+    // A carta sai primeiro; depois, um prêmio por vez.
+    expect(await screen.findByText('Sua carta de 2026')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Tirar mais um (2 no baú)' }));
+    expect(screen.getAllByText('Especialista de 2026')[0]).toBeVisible();
+    expect(screen.queryByText('Moldura Mostrador Solar 2026')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Tirar mais um (1 no baú)' }));
+    expect(screen.getByText('Moldura Mostrador Solar 2026')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Ver tudo junto' }));
+    expect(screen.getByText(/Faltam 2 metas para o baú de ouro/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Equipar no perfil' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.getByRole('heading', { name: 'Até a próxima aventura' })).toBeVisible();
@@ -110,7 +121,34 @@ describe('Retrospectiva (ADR-087)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Sua retrospectiva 2026' });
     await goTo(user, 'Seu presente de 2026');
     expect(screen.getByText(/é de quem zerou pelo menos um jogo no ano/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Abrir o presente' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Abrir o baú' })).toBeNull();
+  });
+
+  it('quem já abriu revê a abertura sem resgatar de novo; servidor antigo também funciona', async () => {
+    const user = userEvent.setup();
+    const base = retrospectiveFixture(2026);
+    const old = yearGiftSchema.parse({
+      year: 2026,
+      opens_on: '2026-12-15',
+      closes_on: '2027-01-31',
+      window_open: true,
+      eligible: true,
+      claimed: true,
+      items: base.gift.items.map(({ id, key, type, name, asset_ref }) => ({
+        id,
+        key,
+        type,
+        name,
+        asset_ref,
+      })),
+    });
+    const { progress } = setup('/retrospectiva/2026', { ...base, gift: old });
+    await screen.findByRole('heading', { level: 1, name: 'Sua retrospectiva 2026' });
+    await goTo(user, 'Seu presente de 2026');
+    expect(screen.getByText('Baú do ano')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir de novo' }));
+    expect(await screen.findByText('Sua carta de 2026')).toBeVisible();
+    expect(progress.claimYearGift).not.toHaveBeenCalled();
   });
 
   it('os cartões para compartilhar dizem em texto o que a imagem mostra (ADR-090)', async () => {

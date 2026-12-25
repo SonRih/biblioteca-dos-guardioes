@@ -1,4 +1,4 @@
-import { yearGiftSchema } from '../../domain/stats/retrospective';
+import { yearGiftSchema } from '../../domain/stats/gift';
 import { z } from 'zod';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';

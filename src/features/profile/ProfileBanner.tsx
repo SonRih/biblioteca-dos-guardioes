@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 
 import { isProfileBanner, type ProfileBannerArt } from '../../domain/progress/rewards';
 import amanhecer from '../../shared/arte/banner-amanhecer.webp';
+import companheiro from '../../shared/arte/banner-companheiro.webp';
+import conquistador from '../../shared/arte/banner-conquistador.webp';
+import especialista from '../../shared/arte/banner-especialista.webp';
+import explorador from '../../shared/arte/banner-explorador.webp';
+import guardiao from '../../shared/arte/banner-guardiao.webp';
 import aurora from '../../shared/arte/banner-aurora.webp';
 import brasa from '../../shared/arte/banner-brasa.webp';
 import noite from '../../shared/arte/banner-noite.webp';
@@ -155,15 +160,23 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-gold': () => <Panorama src={ouro} />,
   'banner-aurora': () => <Panorama src={aurora} />,
   'banner-retro-2026': Eclipse2026,
+  'banner-2026-explorador': () => <Panorama src={explorador} />,
+  'banner-2026-especialista': () => <Panorama src={especialista} />,
+  'banner-2026-conquistador': () => <Panorama src={conquistador} />,
+  'banner-2026-companheiro': () => <Panorama src={companheiro} />,
+  'banner-2026-guardiao': () => <Panorama src={guardiao} />,
 };
 
 /** Fundo do bloco do perfil: o banner equipado ou o fundo grafite padrão. */
 export function ProfileBanner({
   art,
   className,
+  shaded = true,
 }: {
   art: string | null | undefined;
   className?: string;
+  /** Escurece a base para o texto por cima; desligado quando a arte aparece sozinha. */
+  shaded?: boolean;
 }) {
   const Art = isProfileBanner(art) ? ARTS[art] : null;
   return (
@@ -173,8 +186,9 @@ export function ProfileBanner({
       className={cn('absolute inset-0 overflow-hidden', className)}
     >
       {Art ? <Art /> : <Panorama src={amanhecer} />}
-      {/* Escurece a base para o texto do cabeçalho manter contraste sobre qualquer arte. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/95 from-10% via-background/60 via-50% to-transparent to-90%" />
+      {shaded && (
+        <div className="absolute inset-0 bg-gradient-to-t from-background/95 from-10% via-background/60 via-50% to-transparent to-90%" />
+      )}
     </div>
   );
 }
