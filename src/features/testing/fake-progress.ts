@@ -1,3 +1,4 @@
+import type { Quest, Wardrobe, WardrobeSkin } from '../../domain/wardrobe/wardrobe';
 import { vi } from 'vitest';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';
@@ -56,12 +57,119 @@ export function reward(overrides: Partial<Reward> = {}): Reward {
 }
 
 /** Progresso em memória; `set` simula o servidor creditando XP. */
+const SKIN_RULES = [
+  ['arcade', 'Rei do Fliperama', { unlockLevel: 10 }],
+  ['neon', 'Piloto Neon', { unlockLevel: 20 }],
+  ['cristal', 'Guardião de Cristal', { unlockLevel: 30 }],
+  ['dragao', 'Cavaleiro Dragão', { unlockLevel: 50 }],
+  ['cacador', 'Caçador de Feras', { quests: [quest('GAMES', 5, 5, ['role-playing-rpg'])] }],
+  ['detetive', 'Detetive da Névoa', { quests: [quest('GAMES', 2, 5, ['puzzle'])] }],
+  ['cyber', 'Mercenário Cromado', { quests: [quest('GAMES', 3, 5, ['shooter'])] }],
+  [
+    'solar',
+    'Guardião Solar',
+    {
+      legendary: true,
+      quests: [
+        quest('GAMES', 4, 12),
+        quest('COOP_GAMES', 1, 3),
+        quest('GENRES', 6, 6),
+        quest('HIGH_RATED', 1, 1),
+      ],
+    },
+  ],
+  [
+    'tempo',
+    'Viajante do Tempo',
+    {
+      legendary: true,
+      quests: [
+        quest('REPLAYS', 0, 2),
+        quest('DECADES', 2, 3),
+        quest('MEMORIES', 6, 15),
+        quest('HOURS', 38, 100),
+      ],
+    },
+  ],
+  ['lanternas', 'Mestre das Lanternas', { eventSeries: 'ANO_NOVO_CHINES' }],
+] as const;
+
+function quest(metric: Quest['metric'], value: number, target: number, genres?: string[]): Quest {
+  const key = `${metric}_${String(target)}`;
+  return { key, metric, genres: genres ?? null, value, target, done: value >= target };
+}
+
+/** Guarda-roupa de exemplo: nível 12, uma missão pronta para resgatar e o evento aberto. */
+export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
+  return {
+    level: 12,
+    skins: SKIN_RULES.map(([piece, name, rule]): WardrobeSkin => ({
+      id: `skin-${piece}`,
+      key: `SKIN_${piece.toUpperCase()}`,
+      name,
+      piece,
+      unlockLevel: null,
+      legendary: false,
+      eventSeries: null,
+      quests: [],
+      unlockedAt: piece === 'arcade' ? '2026-12-26T12:00:00Z' : null,
+      ...(rule as Partial<WardrobeSkin>),
+    })),
+    event: {
+      key: 'LANTERNAS_2027',
+      series: 'ANO_NOVO_CHINES',
+      name: 'Ano Novo Chinês 2027',
+      startsOn: '2027-02-06',
+      endsOn: '2027-02-21',
+      open: true,
+      needs: 2,
+      done: 2,
+      picked: null,
+      quests: [quest('SESSIONS', 5, 5), quest('GAMES', 1, 1), quest('MEMORIES', 1, 3)],
+      prizes: [
+        {
+          id: 'skin-lanternas',
+          type: 'CHARACTER_SKIN',
+          name: 'Mestre das Lanternas',
+          assetRef: 'skin-lanternas',
+          owned: false,
+        },
+        {
+          id: 'banner-lanternas',
+          type: 'PROFILE_BANNER',
+          name: 'Banner Noite das Lanternas',
+          assetRef: 'banner-lanternas',
+          owned: false,
+        },
+        {
+          id: 'border-lanternas',
+          type: 'AVATAR_BORDER',
+          name: 'Moldura Lanternas',
+          assetRef: 'border-lanternas',
+          owned: false,
+        },
+      ],
+    },
+    ...overrides,
+  };
+}
+
 export function createFakeProgress(
   initial: XpProgress = INITIAL_PROGRESS,
   history: XpHistoryEntry[] = [],
   achievements: Achievement[] = [],
   rewards: Reward[] = [],
+  wardrobe: Wardrobe = wardrobeFixture({ event: null }),
 ) {
+  let closet = structuredClone(wardrobe);
+  const own = (id: string) => {
+    closet = {
+      ...closet,
+      skins: closet.skins.map((skin) =>
+        skin.id === id ? { ...skin, unlockedAt: '2027-02-10T12:00:00Z' } : skin,
+      ),
+    };
+  };
   let current = { ...initial };
   let catalog = rewards.map((item) => ({ ...item }));
   const progress = {
@@ -83,6 +191,26 @@ export function createFakeProgress(
       return Promise.resolve();
     }),
     setShowcase: vi.fn<ProgressPort['setShowcase']>(() => Promise.resolve()),
+    getWardrobe: vi.fn(() => Promise.resolve(structuredClone(closet))),
+    claimSkin: vi.fn<ProgressPort['claimSkin']>((id) => {
+      own(id);
+      return Promise.resolve();
+    }),
+    claimEventPrize: vi.fn<ProgressPort['claimEventPrize']>((_event, id) => {
+      own(id);
+      closet = {
+        ...closet,
+        event: closet.event && {
+          ...closet.event,
+          picked: id,
+          prizes: closet.event.prizes.map((prize) => ({
+            ...prize,
+            owned: prize.owned || prize.id === id,
+          })),
+        },
+      };
+      return Promise.resolve();
+    }),
     claimYearGift: vi.fn<ProgressPort['claimYearGift']>((year) => {
       const { gift } = retrospectiveFixture(year);
       const items = gift.items.map((item) => ({ ...item, owned: true }));

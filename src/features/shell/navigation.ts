@@ -52,6 +52,12 @@ export const APP_AREAS: AppArea[] = [
     group: 'more',
   },
   {
+    path: '/guarda-roupa',
+    label: 'Guarda-roupa',
+    description: 'As skins do seu personagem e como ganhar cada uma.',
+    group: 'more',
+  },
+  {
     path: '/colecoes',
     label: 'Coleções',
     description:

@@ -85,6 +85,38 @@ export function useRewards() {
   return useQuery({ queryKey: rewardsKey(userId), queryFn: () => progress.listRewards() });
 }
 
+/** Skins, missões e evento (ADR-094). */
+export function useWardrobe() {
+  const { progress } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...PROGRESS_KEY, userId, 'wardrobe'],
+    queryFn: () => progress.getWardrobe(),
+  });
+}
+
+/** Resgatar: o banco confere tudo; depois, guarda-roupa e prêmios são lidos de novo. */
+export function useClaimSkin() {
+  const { progress } = useDependencies();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (prize: { id: string; name: string; eventKey?: string }) =>
+      prize.eventKey
+        ? progress.claimEventPrize(prize.eventKey, prize.id)
+        : progress.claimSkin(prize.id),
+    onSuccess: (_result, { name }) => {
+      toast.show({ tone: 'success', title: `${name} agora é seu.` });
+    },
+    onError: () => {
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível resgatar.',
+        description: 'Nada mudou.',
+      });
+    },
+  });
+}
+
 /** Vitrine atual do próprio usuário (a mesma leitura do perfil público). */
 export function useMyShowcase() {
   const { publicProfile } = useDependencies();

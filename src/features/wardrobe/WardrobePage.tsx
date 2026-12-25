@@ -1,0 +1,368 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+
+import type { CharacterLook } from '../../domain/characters/look';
+import {
+  claimable,
+  questLabel,
+  skinPiece,
+  wearSkin,
+  type GameEvent,
+  type Quest,
+  type Wardrobe,
+  type WardrobeSkin,
+} from '../../domain/wardrobe/wardrobe';
+import { cn } from '../../shared/cn';
+import { Button } from '../../shared/ui/Button';
+import { PageHeader } from '../../shared/ui/PageHeader';
+import { useToast } from '../../shared/ui/toast-context';
+import { avatarFrameArt } from '../account/components/avatar-borders';
+import { CharacterFigure } from '../characters/CharacterFigure';
+import { MyCharacterButton } from '../companions/CharacterButtons';
+import { useCompanionActions, useMyLook } from '../companions/use-companions';
+import { useUserClock } from '../journey/use-journey';
+import { ProfileBanner } from '../profile/ProfileBanner';
+import { useClaimSkin, useWardrobe } from '../progress/use-progress';
+import { QueryBlock } from '../stats/parts';
+import { EVENT_ART, eventWhen } from './event';
+
+function Bar({ value, target, label }: { value: number; target: number; label: string }) {
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={target}
+      aria-valuenow={Math.min(value, target)}
+      className="h-1.5 overflow-hidden rounded-full bg-white/10"
+    >
+      <div
+        className={cn('h-full rounded-full', value >= target ? 'bg-emerald-400' : 'bg-accent')}
+        style={{ width: `${String(Math.min(100, (value / target) * 100))}%` }}
+      />
+    </div>
+  );
+}
+
+function QuestList({ quests }: { quests: Quest[] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {quests.map((quest) => (
+        <li key={quest.key} className="flex flex-col gap-1.5 text-sm">
+          <span className="flex items-baseline justify-between gap-3">
+            <span>{questLabel(quest)}</span>
+            <span
+              className={cn(
+                'shrink-0 tabular-nums',
+                quest.done ? 'text-emerald-300' : 'text-muted',
+              )}
+            >
+              {quest.done
+                ? 'Feito'
+                : `${String(Math.min(quest.value, quest.target))} de ${String(quest.target)}`}
+            </span>
+          </span>
+          <Bar value={quest.value} target={quest.target} label={questLabel(quest)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Uma skin no corpo da própria pessoa: vestir, resgatar ou o que falta. */
+function SkinCard({
+  skin,
+  level,
+  look,
+}: {
+  skin: WardrobeSkin;
+  level: number;
+  look: CharacterLook;
+}) {
+  const claim = useClaimSkin();
+  const { setLook } = useCompanionActions();
+  const toast = useToast();
+  const owned = skin.unlockedAt !== null;
+  const wearing = look.outfit === skin.piece && look.hat === skin.piece;
+  let action: ReactNode;
+  if (owned) {
+    action = (
+      <Button
+        variant={wearing ? 'secondary' : 'primary'}
+        disabled={wearing}
+        loading={setLook.isPending}
+        onClick={() => {
+          setLook.mutate(
+            { companionId: null, look: wearSkin(look, skin.piece) },
+            {
+              onError: () => {
+                toast.show({ tone: 'error', title: 'Não foi possível vestir a skin.' });
+              },
+            },
+          );
+        }}
+      >
+        {wearing ? 'Vestindo' : 'Vestir'}
+      </Button>
+    );
+  } else if (claimable(skin)) {
+    action = (
+      <Button
+        loading={claim.isPending}
+        onClick={() => {
+          claim.mutate(skin);
+        }}
+      >
+        Resgatar
+      </Button>
+    );
+  } else if (skin.unlockLevel !== null) {
+    action = (
+      <div className="flex flex-col gap-1.5 text-sm">
+        <span className="flex flex-wrap justify-between gap-x-3">
+          <span>Chegar ao nível {skin.unlockLevel}</span>
+          <span className="text-muted">você está no {level}</span>
+        </span>
+        <Bar value={level} target={skin.unlockLevel} label={`Nível ${String(skin.unlockLevel)}`} />
+      </div>
+    );
+  } else if (skin.eventSeries) {
+    action = <p className="text-sm text-muted">Prêmio do baú do Ano Novo Chinês.</p>;
+  } else {
+    action = <QuestList quests={skin.quests} />;
+  }
+  return (
+    <li
+      data-skin={skin.piece}
+      className={cn(
+        'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
+        skin.legendary
+          ? 'border-gold/60 bg-[radial-gradient(circle_at_50%_28%,rgb(233_196_106/0.28),transparent_62%)] sm:flex-row sm:items-center'
+          : owned
+            ? 'border-accent/60 bg-[radial-gradient(circle_at_50%_30%,rgb(240_166_58/0.2),transparent_60%)]'
+            : 'border-border bg-surface',
+      )}
+    >
+      <CharacterFigure
+        look={wearSkin(look, skin.piece)}
+        className={cn(
+          'mx-auto w-full',
+          skin.legendary ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
+          !owned && !claimable(skin) && 'opacity-80 saturate-[0.65]',
+        )}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <h3
+          className={cn(
+            'font-display text-lg leading-tight sm:text-xl',
+            skin.legendary && 'text-gold sm:text-2xl',
+          )}
+        >
+          {skin.name}
+        </h3>
+        {action}
+      </div>
+    </li>
+  );
+}
+
+function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
+  const piece = skinPiece(prize.assetRef);
+  if (piece) {
+    return <CharacterFigure look={wearSkin(look, piece)} className="h-44 w-auto" />;
+  }
+  const frame = avatarFrameArt(prize.assetRef);
+  if (frame) {
+    return <img src={frame} alt="" className="size-36" />;
+  }
+  return (
+    <span className="relative block aspect-[5/2] w-full max-w-72 overflow-hidden rounded-lg">
+      <ProfileBanner art={prize.assetRef} shaded={false} />
+    </span>
+  );
+}
+
+/** O evento de agora ou o próximo: missões e o baú com um prêmio para escolher. */
+function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) {
+  const { today } = useUserClock();
+  const claim = useClaimSkin();
+  const ready = event.open && event.done >= event.needs && event.picked === null;
+  const missing = event.needs - event.done;
+  return (
+    <section
+      aria-labelledby="titulo-evento"
+      className="relative isolate overflow-hidden rounded-3xl border border-[#c8231c]/60 bg-[#1b0b1f]"
+    >
+      <img
+        src={EVENT_ART[event.series]}
+        alt=""
+        className="h-40 w-full object-cover object-[72%_50%] [mask-image:linear-gradient(black_55%,transparent)] sm:h-64 2xl:h-80"
+      />
+      <div className="flex flex-col gap-6 p-5 pt-0 sm:p-8 sm:pt-0">
+        <div className="-mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="titulo-evento" className="font-display text-3xl sm:text-4xl">
+            {event.name}
+          </h2>
+          <p className="text-[#ffc98a]">{eventWhen(event, today)}</p>
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="flex flex-col gap-4">
+            <p>
+              {event.picked
+                ? 'Baú aberto. O evento volta no ano que vem, com outra escolha.'
+                : ready
+                  ? 'Missões cumpridas. Escolha um prêmio.'
+                  : event.open
+                    ? `Cumpra mais ${missing === 1 ? 'uma missão' : `${String(missing)} missões`} para abrir o baú e escolher um prêmio.`
+                    : `Cumpra ${String(event.needs)} das ${String(event.quests.length)} missões durante o evento para abrir o baú e escolher um prêmio.`}
+            </p>
+            <QuestList quests={event.quests} />
+            <p className="text-sm text-muted">
+              Vale o que você registrar aqui durante o evento. Importação não conta.
+            </p>
+          </div>
+          <ul aria-label="Prêmios do baú" className="grid gap-4 sm:grid-cols-3">
+            {event.prizes.map((prize) => (
+              <li
+                key={prize.id}
+                className={cn(
+                  'flex flex-col items-center gap-3 rounded-2xl border bg-black/25 p-4 text-center',
+                  prize.owned ? 'border-accent' : 'border-white/10',
+                )}
+              >
+                <span aria-hidden="true" className="grid h-44 w-full place-items-center">
+                  <Prize prize={prize} look={look} />
+                </span>
+                <span className="font-display leading-tight">{prize.name}</span>
+                {prize.owned ? (
+                  <span className="mt-auto text-sm text-accent">É seu</span>
+                ) : (
+                  ready && (
+                    <Button
+                      size="sm"
+                      className="mt-auto"
+                      loading={claim.isPending && claim.variables.id === prize.id}
+                      disabled={claim.isPending}
+                      aria-label={`Escolher ${prize.name}`}
+                      onClick={() => {
+                        claim.mutate({ id: prize.id, name: prize.name, eventKey: event.key });
+                      }}
+                    >
+                      Escolher
+                    </Button>
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Shelf({
+  id,
+  title,
+  text,
+  wide = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  text: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <div>
+        <h2 id={id} className="font-display text-2xl">
+          {title}
+        </h2>
+        <p className="text-muted">{text}</p>
+      </div>
+      <ul
+        className={cn(
+          'grid gap-3 sm:gap-5',
+          wide ? 'xl:grid-cols-2' : 'grid-cols-2 xl:grid-cols-4',
+        )}
+      >
+        {children}
+      </ul>
+    </section>
+  );
+}
+
+function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
+  const look = useMyLook();
+  const { skins, level, event } = wardrobe;
+  // Com o evento na tela, o prêmio que falta já aparece no baú.
+  const fromEvents = skins.filter(
+    (skin) => skin.eventSeries && (skin.unlockedAt !== null || skin.eventSeries !== event?.series),
+  );
+  const card = (skin: WardrobeSkin) => (
+    <SkinCard key={skin.id} skin={skin} level={level} look={look} />
+  );
+  return (
+    <>
+      {event && <EventPanel event={event} look={look} />}
+      <Shelf
+        id="titulo-skins-nivel"
+        title="Por nível"
+        text="Uma skin inteira em cada nível marcante."
+      >
+        {skins.filter((skin) => skin.unlockLevel !== null).map(card)}
+      </Shelf>
+      <Shelf
+        id="titulo-skins-missao"
+        title="Pelo que você joga"
+        text="Contam todos os jogos que você já zerou."
+      >
+        {skins
+          .filter((skin) => skin.unlockLevel === null && !skin.legendary && !skin.eventSeries)
+          .map(card)}
+      </Shelf>
+      <Shelf
+        id="titulo-skins-lendarias"
+        title="Lendárias"
+        text="Contam de 26 de dezembro de 2026 em diante, só com o que você registrar aqui. Sem prazo."
+        wide
+      >
+        {skins.filter((skin) => skin.legendary).map(card)}
+      </Shelf>
+      {fromEvents.length > 0 && (
+        <Shelf id="titulo-skins-evento" title="De eventos" text="Os eventos voltam todo ano.">
+          {fromEvents.map(card)}
+        </Shelf>
+      )}
+    </>
+  );
+}
+
+/** Guarda-roupa (ADR-094): o que a pessoa já tem, o que falta e como ganhar cada skin. */
+export function WardrobePage() {
+  const wardrobe = useWardrobe();
+  return (
+    <section aria-labelledby="titulo-guarda-roupa" className="flex flex-col gap-10">
+      <PageHeader
+        id="titulo-guarda-roupa"
+        title="Guarda-roupa"
+        description={
+          <>
+            Skins para o seu personagem e para os heróis do{' '}
+            <Link to="/companheiros" className="text-accent underline">
+              Salão
+            </Link>
+            .
+          </>
+        }
+      >
+        <MyCharacterButton />
+      </PageHeader>
+      <QueryBlock query={wardrobe} label="o guarda-roupa" className="h-96">
+        {(data) => <Closet wardrobe={data} />}
+      </QueryBlock>
+    </section>
+  );
+}

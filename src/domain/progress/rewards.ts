@@ -20,6 +20,7 @@ export const AVATAR_BORDERS = [
   'border-2026-conquistador',
   'border-2026-companheiro',
   'border-2026-guardiao',
+  'border-lanternas',
 ] as const;
 export type AvatarBorder = (typeof AVATAR_BORDERS)[number];
 
@@ -41,6 +42,7 @@ export const PROFILE_BANNERS = [
   'banner-2026-conquistador',
   'banner-2026-companheiro',
   'banner-2026-guardiao',
+  'banner-lanternas',
 ] as const;
 export type ProfileBannerArt = (typeof PROFILE_BANNERS)[number];
 

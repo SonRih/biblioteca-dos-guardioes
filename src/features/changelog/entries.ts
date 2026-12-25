@@ -26,6 +26,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Guarda-roupa: dez skins completas para o seu personagem e os dos amigos, por nível marcante, pelos gêneros que você joga, por missões lendárias e por evento.',
+      },
+      {
+        kind: 'novo',
+        text: 'Ano Novo Chinês, de 6 a 21 de fevereiro: cumpra duas missões, abra o baú e escolha um prêmio. A sala do Salão dos Heróis fica com lanternas.',
+      },
+      {
+        kind: 'novo',
         text: 'Personagens: monte o seu e o de cada amigo, com rosto, cabelo, barba, roupa, chapéu, capa e cores. No Salão dos Heróis, quem senta no sofá são vocês dois.',
       },
       {

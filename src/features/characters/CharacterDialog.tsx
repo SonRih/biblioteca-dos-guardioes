@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import {
   BEARDS,
@@ -10,17 +11,22 @@ import {
   OUTFITS,
   PRESETS,
   randomLook,
+  SKIN_HATS,
+  SKIN_OUTFITS,
   SKINS,
   type CharacterLook,
 } from '../../domain/characters/look';
+import { lockedPieces, wearSkin } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { FormError } from '../../shared/ui/FormError';
+import { useWardrobe } from '../progress/use-progress';
 import { CharacterFigure } from './CharacterFigure';
 
 const TABS = [
   { id: 'modelos', label: 'Modelos' },
+  { id: 'skins', label: 'Skins' },
   { id: 'rosto', label: 'Rosto' },
   { id: 'cabelo', label: 'Cabelo' },
   { id: 'roupa', label: 'Roupa' },
@@ -36,12 +42,15 @@ function PieceButton({
   label,
   selected,
   zoom,
+  locked = false,
   onSelect,
 }: {
   look: CharacterLook;
   label: string;
   selected: boolean;
   zoom: Zoom;
+  /** Skin que ainda não foi ganha: dá para experimentar, não para salvar. */
+  locked?: boolean;
   onSelect: () => void;
 }) {
   return (
@@ -65,6 +74,7 @@ function PieceButton({
         />
       </span>
       {label}
+      {locked && <span className="text-xs text-muted">Falta ganhar</span>}
     </button>
   );
 }
@@ -185,6 +195,9 @@ function Editor({
 }) {
   const [look, setLook] = useState(initial);
   const [tab, setTab] = useState<Tab>('modelos');
+  const skins = useWardrobe().data?.skins ?? [];
+  const locked = lockedPieces(look, skins);
+  const owned = new Set<string>(skins.filter((skin) => skin.unlockedAt).map((skin) => skin.piece));
   const change = (update: Partial<CharacterLook>) => {
     setLook((current) => ({ ...current, ...update }));
   };
@@ -202,6 +215,33 @@ function Editor({
               selected={JSON.stringify(preset.look) === JSON.stringify(look)}
               onSelect={() => {
                 setLook(preset.look);
+              }}
+            />
+          ))}
+        </div>
+      </fieldset>
+    ),
+    skins: (
+      <fieldset>
+        <legend className="mb-2 font-semibold">Skins completas</legend>
+        <p className="mb-3 text-sm text-muted">
+          Dá para experimentar todas; salvar, só as suas. Veja como ganhar cada uma no{' '}
+          <Link to="/guarda-roupa" className="text-accent">
+            guarda-roupa
+          </Link>
+          .
+        </p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {skins.map((skin) => (
+            <PieceButton
+              key={skin.id}
+              label={skin.name}
+              locked={!skin.unlockedAt}
+              look={wearSkin(look, skin.piece)}
+              zoom="corpo"
+              selected={look.outfit === skin.piece && look.hat === skin.piece}
+              onSelect={() => {
+                setLook((current) => wearSkin(current, skin.piece));
               }}
             />
           ))}
@@ -271,7 +311,7 @@ function Editor({
         />
         <Pieces
           title="Roupa"
-          options={OUTFITS}
+          options={[...OUTFITS, ...SKIN_OUTFITS.filter((item) => owned.has(item.value))]}
           value={look.outfit}
           look={look}
           zoom="corpo"
@@ -293,7 +333,7 @@ function Editor({
       <Pieces
         title="Na cabeça"
         none="Nada"
-        options={HATS}
+        options={[...HATS, ...SKIN_HATS.filter((item) => owned.has(item.value))]}
         value={look.hat}
         look={look}
         apply={(hat) => ({ hat })}
@@ -347,6 +387,12 @@ function Editor({
           </div>
         </div>
       </div>
+      {locked.length > 0 && (
+        <p role="status" className="text-sm text-accent">
+          Você está experimentando {locked.map((skin) => skin.name).join(' e ')}. Para salvar, ganhe
+          a skin ou troque a roupa e o chapéu.
+        </p>
+      )}
       <FormError message={error} />
       <div className="sticky -bottom-6 flex flex-wrap items-center justify-end gap-2 bg-surface py-3 max-md:z-10">
         {canReset && (
@@ -366,6 +412,7 @@ function Editor({
         </Button>
         <Button
           loading={saving}
+          disabled={locked.length > 0}
           onClick={() => {
             onSave(look);
           }}

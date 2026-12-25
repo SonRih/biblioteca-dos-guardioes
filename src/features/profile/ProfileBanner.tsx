@@ -7,6 +7,7 @@ import conquistador from '../../shared/arte/banner-conquistador.webp';
 import especialista from '../../shared/arte/banner-especialista.webp';
 import explorador from '../../shared/arte/banner-explorador.webp';
 import guardiao from '../../shared/arte/banner-guardiao.webp';
+import lanternas from '../../shared/arte/banner-lanternas.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
 import constelacao from '../../shared/arte/nivel-constelacao.webp';
 import cristal from '../../shared/arte/nivel-cristal.webp';
@@ -58,6 +59,7 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-2026-conquistador': () => <Place src={conquistador} />,
   'banner-2026-companheiro': () => <Place src={companheiro} />,
   'banner-2026-guardiao': () => <Place src={guardiao} />,
+  'banner-lanternas': () => <Place src={lanternas} />,
 };
 
 /** Fundo do bloco do perfil: o banner equipado ou o fundo grafite padrão. */

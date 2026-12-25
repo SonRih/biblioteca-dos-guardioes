@@ -700,6 +700,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      events: {
+        Row: {
+          created_at: string;
+          ends_on: string;
+          key: string;
+          name: string;
+          needs: number;
+          series: string;
+          starts_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_on: string;
+          key: string;
+          name: string;
+          needs: number;
+          series: string;
+          starts_on: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_on?: string;
+          key?: string;
+          name?: string;
+          needs?: number;
+          series?: string;
+          starts_on?: string;
+        };
+        Relationships: [];
+      };
       external_library_entries: {
         Row: {
           app_type: string | null;
@@ -2544,6 +2575,48 @@ export type Database = {
           },
         ];
       };
+      quests: {
+        Row: {
+          created_at: string;
+          event_series: string | null;
+          genres: string[] | null;
+          key: string;
+          metric: string;
+          reward_id: string | null;
+          sort_order: number;
+          target: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_series?: string | null;
+          genres?: string[] | null;
+          key: string;
+          metric: string;
+          reward_id?: string | null;
+          sort_order: number;
+          target: number;
+        };
+        Update: {
+          created_at?: string;
+          event_series?: string | null;
+          genres?: string[] | null;
+          key?: string;
+          metric?: string;
+          reward_id?: string | null;
+          sort_order?: number;
+          target?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quests_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reactions: {
         Row: {
           activity_id: string;
@@ -2584,13 +2657,16 @@ export type Database = {
       rewards: {
         Row: {
           asset_ref: string | null;
+          by_quests: boolean;
           created_at: string;
           edition_style: string | null;
           edition_tier: number | null;
           edition_year: number | null;
+          event_series: string | null;
           id: string;
           key: string;
           name: string;
+          quest_from: string | null;
           sort_order: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id: string | null;
@@ -2601,13 +2677,16 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           asset_ref?: string | null;
+          by_quests?: boolean;
           created_at?: string;
           edition_style?: string | null;
           edition_tier?: number | null;
           edition_year?: number | null;
+          event_series?: string | null;
           id?: string;
           key: string;
           name: string;
+          quest_from?: string | null;
           sort_order?: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -2617,13 +2696,16 @@ export type Database = {
         };
         Update: {
           asset_ref?: string | null;
+          by_quests?: boolean;
           created_at?: string;
           edition_style?: string | null;
           edition_tier?: number | null;
           edition_year?: number | null;
+          event_series?: string | null;
           id?: string;
           key?: string;
           name?: string;
+          quest_from?: string | null;
           sort_order?: number;
           type?: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -3691,6 +3773,8 @@ export type Database = {
         }[];
       };
       catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
+      claim_event_prize: { Args: { p_event_key: string; p_reward_id: string }; Returns: undefined };
+      claim_skin: { Args: { p_reward_id: string }; Returns: undefined };
       claim_year_gift: { Args: { p_year: number }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       companion_completions: {
@@ -4298,6 +4382,7 @@ export type Database = {
         }[];
       };
       my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_wardrobe: { Args: Record<PropertyKey, never>; Returns: Json };
       pause_session: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4917,7 +5002,7 @@ export type Database = {
       platform_kind: 'PC_STORE' | 'CONSOLE' | 'MOBILE' | 'OTHER';
       play_mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
       playtime_source: 'MANUAL' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
-      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE' | 'PROFILE_BANNER';
+      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE' | 'PROFILE_BANNER' | 'CHARACTER_SKIN';
       session_source: 'MANUAL' | 'IMPORT';
       suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
       suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
@@ -5065,7 +5150,7 @@ export const Constants = {
       platform_kind: ['PC_STORE', 'CONSOLE', 'MOBILE', 'OTHER'],
       play_mode: ['SOLO', 'COOP_LOCAL', 'COOP_ONLINE'],
       playtime_source: ['MANUAL', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
-      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE', 'PROFILE_BANNER'],
+      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE', 'PROFILE_BANNER', 'CHARACTER_SKIN'],
       session_source: ['MANUAL', 'IMPORT'],
       suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],
       suggestion_status: ['PENDING', 'ACCEPTED', 'DISMISSED'],

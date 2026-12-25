@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Personagem montável (ADR-092): um punhado de escolhas visuais. O app desenha com peças próprias;
- * o servidor só guarda e confere o formato. Não vale XP nem depende de nível.
+ * o servidor guarda, confere o formato e só aceita peça de skin que a pessoa ganhou (ADR-094).
  */
 export const SKINS = [
   { value: '#ffe0cc', label: 'Tom 1' },
@@ -93,6 +93,33 @@ export const HATS = [
   { value: 'viking', label: 'Elmo viking' },
 ] as const;
 
+/** Peças das skins do guarda-roupa (ADR-094): só vestem quem as ganhou. */
+export const SKIN_OUTFITS = [
+  { value: 'arcade', label: 'Jaqueta do fliperama' },
+  { value: 'neon', label: 'Macacão neon' },
+  { value: 'cristal', label: 'Armadura de cristal' },
+  { value: 'dragao', label: 'Armadura de dragão' },
+  { value: 'cacador', label: 'Couro de caçador' },
+  { value: 'detetive', label: 'Sobretudo' },
+  { value: 'cyber', label: 'Colete cromado' },
+  { value: 'solar', label: 'Armadura solar' },
+  { value: 'tempo', label: 'Casaco do tempo' },
+  { value: 'lanternas', label: 'Manto das lanternas' },
+] as const;
+
+export const SKIN_HATS = [
+  { value: 'arcade', label: 'Boné-manete' },
+  { value: 'neon', label: 'Capacete neon' },
+  { value: 'cristal', label: 'Coroa de cristal' },
+  { value: 'dragao', label: 'Elmo de dragão' },
+  { value: 'cacador', label: 'Capuz de lobo' },
+  { value: 'detetive', label: 'Chapéu de detetive' },
+  { value: 'cyber', label: 'Visor neon' },
+  { value: 'solar', label: 'Elmo solar' },
+  { value: 'tempo', label: 'Cartola do tempo' },
+  { value: 'lanternas', label: 'Chifres da cabra' },
+] as const;
+
 type Option = readonly { value: string; label: string }[];
 type Value<T extends Option> = T[number]['value'];
 
@@ -102,10 +129,10 @@ export interface CharacterLook {
   hair: Value<typeof HAIRS> | null;
   hairColor: string;
   beard: Value<typeof BEARDS> | null;
-  outfit: Value<typeof OUTFITS>;
+  outfit: Value<typeof OUTFITS> | Value<typeof SKIN_OUTFITS>;
   /** Cor da roupa e do chapéu. */
   outfitColor: string;
-  hat: Value<typeof HATS> | null;
+  hat: Value<typeof HATS> | Value<typeof SKIN_HATS> | null;
   /** Cor da capa; nulo = sem capa. */
   cape: string | null;
 }
@@ -261,9 +288,12 @@ const lookSchema = z.object({
   hair: one(HAIRS).nullable().catch(DEFAULT_LOOK.hair),
   hairColor: color.catch(DEFAULT_LOOK.hairColor),
   beard: one(BEARDS).nullable().catch(null),
-  outfit: one(OUTFITS).catch(DEFAULT_LOOK.outfit),
+  outfit: z.union([one(OUTFITS), one(SKIN_OUTFITS)]).catch(DEFAULT_LOOK.outfit),
   outfitColor: color.catch(DEFAULT_LOOK.outfitColor),
-  hat: one(HATS).nullable().catch(null),
+  hat: z
+    .union([one(HATS), one(SKIN_HATS)])
+    .nullable()
+    .catch(null),
   cape: color.nullable().catch(null),
 });
 
@@ -296,7 +326,13 @@ export interface CharacterLayer {
 }
 
 /** Chapéus que deixam o cabelo todo à mostra; o capuz mostra só as mechas da frente. */
-const OPEN_HATS: readonly (CharacterLook['hat'] | null)[] = [null, 'fone', 'coroa', 'faixa'];
+const OPEN_HATS: readonly (CharacterLook['hat'] | null)[] = [
+  null,
+  'fone',
+  'coroa',
+  'faixa',
+  'cyber',
+];
 
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
 export function characterLayers(look: CharacterLook, seated: boolean): CharacterLayer[] {
