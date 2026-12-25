@@ -25,13 +25,15 @@ describe('landing e logo (Fase 11.1B)', () => {
     expect(note).not.toHaveTextContent('Ainda não há uso sem internet');
   });
 
-  it('a ilustração é decorativa e não usa texto de marcas', async () => {
+  it('as artes são decorativas e os banners dizem o nível que os desbloqueia', async () => {
     const { container } = renderLanding();
     await screen.findByText(/O que já funciona:/);
-    const shelf = container.querySelector('svg[viewBox="0 0 560 450"]');
-    expect(shelf).not.toBeNull();
-    expect(shelf).toHaveAttribute('aria-hidden', 'true');
-    expect(shelf?.textContent).toBe('');
+    const images = [...container.querySelectorAll('img')];
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.every((image) => image.alt === '')).toBe(true);
+    for (const level of [4, 8, 15, 25, 40, 60]) {
+      expect(screen.getByText(`Nível ${String(level)}`)).toBeVisible();
+    }
   });
 
   it('o logo é um SVG decorativo com escudo, controle e teclas', () => {

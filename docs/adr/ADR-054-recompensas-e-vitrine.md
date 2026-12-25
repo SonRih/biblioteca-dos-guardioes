@@ -48,6 +48,10 @@ A ADR-028 prevê recompensas (`TITLE`, `AVATAR_BORDER`, `BADGE`) desbloqueadas p
 - Alternativa descartada: coluna em `profiles` + grants por coluna. Mudaria o grant de uma tabela legível por todos e arriscaria o cartão.
 - Recorte da foto: janela própria em canvas (zoom, arrastar, pinça, teclado), sem biblioteca nova, então sem ADR de dependência.
 
+## Emenda — arte dos banners (25/12/2026)
+
+O dono achou os banners genéricos. As seis artes de nível e o Eclipse 2026 foram refeitas em 3D (`scripts/arte/banners.py`), cada uma com um lugar próprio. Nomes, níveis (4, 8, 15, 25, 40 e 60), `asset_ref` e banco não mudam: quem já tinha um banner recebe a arte nova.
+
 ## Consequências
 
 - `user_rewards` e `profile_showcase` entram no registro de dados pessoais.

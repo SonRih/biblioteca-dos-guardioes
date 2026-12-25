@@ -60,7 +60,7 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 |---|---|
 | `TITLE` | título exibido no perfil |
 | `AVATAR_BORDER` | borda/moldura da foto de perfil |
-| `PROFILE_BANNER` | banner de fundo do cabeçalho do perfil (Fase 13A): seis artes próprias em SVG/CSS, desbloqueadas por nível (4, 8, 15, 25, 40 e 60) |
+| `PROFILE_BANNER` | banner de fundo do cabeçalho do perfil (Fase 13A): seis cenas próprias em 3D (`scripts/arte/banners.py`), desbloqueadas por nível (4, 8, 15, 25, 40 e 60) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível ou por tier de medalha.

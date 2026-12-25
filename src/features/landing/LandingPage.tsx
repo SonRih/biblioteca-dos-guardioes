@@ -1,69 +1,27 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { GameShelf } from './GameShelf';
+import estante from '../../shared/arte/estante.webp';
+import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
+import constelacao from '../../shared/arte/nivel-constelacao.webp';
+import cristal from '../../shared/arte/nivel-cristal.webp';
+import forja from '../../shared/arte/nivel-forja.webp';
+import grafite from '../../shared/arte/nivel-grafite.webp';
+import tesouro from '../../shared/arte/nivel-tesouro.webp';
+import { cn } from '../../shared/cn';
+import parceria from '../companions/arte/amizade-4.webp';
+import { Chest } from '../retrospective/Chest';
 import { SiteLayout } from './SiteLayout';
 
-/** Ícones de traço (2 px), no mesmo estilo do menu do app (Fase 15). */
-const ICONS = {
-  library: 'M5 4v16M10 4v16M15 5l4 15',
-  trophy: 'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8',
-  people:
-    'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5',
-  replay: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
-  pause: 'M9 6v12M15 6v12',
-  chart: 'M5 20V11M12 20V5M19 20v-6',
-  medal: 'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM8 3l2 6M16 3l-2 6',
-  lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
-  hand: 'M12 3v10M8 7l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4',
-} as const;
-
-function Icon({ name }: { name: keyof typeof ICONS }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-5"
-      >
-        <path d={ICONS[name]} />
-      </svg>
-    </span>
-  );
-}
-
-const PILLARS: { title: string; text: string; icon: keyof typeof ICONS }[] = [
-  {
-    icon: 'library',
-    title: 'Sua biblioteca e o que ela conta',
-    text: 'Registre o que você joga, zera, pausa e revisita. Depois, veja padrões, marcos e comparativos da sua própria história como jogador.',
-  },
-  {
-    icon: 'trophy',
-    title: 'Progresso que é seu',
-    text: 'Medalhas, níveis e títulos que nascem do que você realmente fez. Sem moeda, sem loja, sem ranking para te pressionar.',
-  },
-  {
-    icon: 'people',
-    title: 'Amigos, se você quiser',
-    text: 'Compartilhe conclusões e conquistas com quem você escolher. O social complementa a sua jornada; não é o centro dela.',
-  },
-];
+const WRAP = 'mx-auto w-full max-w-[100rem] px-4 sm:px-[4%]';
+const PRIMARY =
+  'inline-flex items-center rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover';
 
 const STEPS = [
-  {
-    title: 'Crie sua conta',
-    text: 'E escolha quem vê o quê. Tudo começa privado.',
-  },
+  { title: 'Crie sua conta', text: 'E escolha quem vê o quê. Tudo começa privado.' },
   {
     title: 'Monte sua biblioteca',
-    text: 'Adicione seus jogos à mão e registre status, sessões e conclusões, até as que você não lembra a data exata.',
+    text: 'Adicione os jogos à mão ou importe do Playnite, da Steam ou de uma planilha.',
   },
   {
     title: 'Acompanhe sua jornada',
@@ -71,222 +29,255 @@ const STEPS = [
   },
 ];
 
-const HIGHLIGHTS: { title: string; text: string; icon: keyof typeof ICONS }[] = [
+/** Os banners de nível (ADR-054), na ordem em que são desbloqueados. */
+const LEVEL_BANNERS = [
+  { level: 4, name: 'Grafite', art: grafite },
+  { level: 8, name: 'Brasa', art: forja },
+  { level: 15, name: 'Biblioteca', art: biblioteca },
+  { level: 25, name: 'Constelação', art: constelacao },
+  { level: 40, name: 'Ouro Antigo', art: tesouro },
+  { level: 60, name: 'Aurora', art: cristal },
+];
+
+const PROMISES = [
   {
-    icon: 'replay',
-    title: 'Conclusões e replays',
-    text: 'Zerou de novo? Cada conclusão fica guardada, com data (mesmo aproximada), modo e com quem.',
-  },
-  {
-    icon: 'pause',
-    title: 'Pausa com contexto',
-    text: '"Aguardando a squad" não é abandono. Você declara o status; nada é decidido por inatividade.',
-  },
-  {
-    icon: 'chart',
-    title: 'Estatísticas da jornada',
-    text: 'Seus gêneros, seu tempo, seus marcos, contados a partir das datas reais dos acontecimentos.',
-  },
-  {
-    icon: 'medal',
-    title: 'Medalhas e títulos',
-    text: 'Recompensas pessoais em bronze, prata e ouro, para exibir no seu perfil.',
-  },
-  {
-    icon: 'lock',
-    title: 'Privacidade por padrão',
+    title: 'Privado por padrão',
     text: 'Nada é público sem você escolher. Exporte seus dados ou exclua sua conta quando quiser.',
   },
   {
-    icon: 'hand',
     title: 'Manual primeiro',
-    text: 'Funciona sem conectar nenhuma conta. Importações e a Steam entram como sugestão, nunca como dona dos seus dados.',
+    text: 'Funciona sem conectar nenhuma conta. Importações entram como sugestão, nunca como dona dos seus dados.',
+  },
+  {
+    title: 'Você declara o status',
+    text: 'Pausar para esperar a squad não é abandonar. Nada é decidido por inatividade.',
+  },
+  {
+    title: 'Sem moeda, sem loja, sem ranking',
+    text: 'Medalhas, níveis e títulos nascem do que você realmente fez.',
   },
 ];
 
-function SectionTitle({
+/** Uma parte do produto com a arte ao lado; as linhas alternam o lado. */
+function Feature({
   id,
-  eyebrow,
+  title,
   children,
+  art,
+  flip = false,
 }: {
   id: string;
-  eyebrow: string;
-  children: string;
+  title: string;
+  children: ReactNode;
+  art: ReactNode;
+  flip?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-semibold text-accent">{eyebrow}</p>
-      <h2 id={id} className="font-display text-3xl sm:text-4xl">
-        {children}
-      </h2>
-    </div>
-  );
-}
-
-/** Cartõezinhos de exemplo em volta da estante: mostram o tipo de coisa que o app guarda. */
-function FloatingCard({
-  className,
-  label,
-  value,
-}: {
-  className: string;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div
-      className={`absolute hidden rounded-xl border border-border-strong bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur sm:block ${className}`}
+    <section
+      aria-labelledby={id}
+      className={cn(WRAP, 'grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16')}
     >
-      <p className="text-xs text-muted">{label}</p>
-      <p className="font-display text-lg">{value}</p>
-    </div>
+      <div className={cn('max-w-xl', flip && 'md:order-2')}>
+        <h2 id={id} className="font-display text-3xl leading-tight text-balance sm:text-4xl">
+          {title}
+        </h2>
+        <div className="mt-4 flex flex-col gap-3 text-lg text-muted">{children}</div>
+      </div>
+      <div aria-hidden="true" className={cn(flip && 'md:order-1')}>
+        {art}
+      </div>
+    </section>
   );
 }
 
 /**
- * Landing para visitantes (doc 00, doc 17; repaginada na Fase 15): biblioteca e análise em primeiro
- * plano, no mesmo visual do app (Sora/Onest, cartões, âmbar).
+ * Landing para visitantes (doc 00, doc 17; refeita em 25/12): o salão da biblioteca na abertura e,
+ * depois, o que o app faz, com as mesmas artes que a pessoa encontra lá dentro.
  */
 export function LandingPage() {
   return (
     <SiteLayout>
-      <section aria-labelledby="titulo-hero" className="overflow-hidden">
-        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-12 px-4 py-14 md:grid-cols-[1fr_1.05fr] md:py-20">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-sm font-medium text-accent">
-              Biblioteca pessoal de jogos
-            </p>
+      <section aria-labelledby="titulo-hero" className="relative isolate overflow-hidden">
+        <img
+          src={biblioteca}
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-0 -z-10 size-full object-cover object-[64%_50%] md:object-[74%_50%]"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background from-35% via-background/70 via-65% to-background/10 md:bg-gradient-to-r md:from-background md:from-12% md:via-background/80 md:via-42% md:to-transparent md:to-75%" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-background to-transparent" />
+        <div
+          className={cn(
+            WRAP,
+            'pt-64 pb-14 md:flex md:min-h-[min(74vh,38rem)] md:items-center md:py-16',
+          )}
+        >
+          <div className="max-w-2xl">
             <h1
               id="titulo-hero"
-              className="mt-5 font-display text-4xl leading-[1.08] sm:text-5xl lg:text-6xl"
+              className="font-display text-4xl leading-[1.08] text-balance sm:text-5xl xl:text-6xl"
             >
               Sua jornada nos jogos, guardada e contada por você.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
+            <p className="mt-5 max-w-lg text-lg text-text/85">
               Registre o que você joga, zera e revisita, e entenda sua história como jogador em
-              números, marcos e lembranças. Privado por padrão, sem precisar conectar nenhuma conta.
+              números, marcos e lembranças.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/cadastrar"
-                className="rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover"
-              >
+              <Link to="/cadastrar" className={PRIMARY}>
                 Criar minha conta
               </Link>
               <Link
                 to="/entrar"
-                className="rounded-xl border border-border-strong px-6 py-3 hover:bg-surface-raised"
+                className="inline-flex items-center rounded-xl border border-border-strong bg-background/60 px-6 py-3 hover:bg-surface-raised"
               >
                 Já tenho conta
               </Link>
             </div>
-            <p className="mt-8 max-w-xl rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-muted">
-              <strong className="text-text">O que já funciona:</strong> sua biblioteca, com a busca
-              “Tenho esse jogo?”; sessões com pausa; Zerados; estatísticas; wishlist e coleções; uso
-              sem internet; medalhas e amigos; importação do Playnite (GOG, Epic e outras lojas),
-              sincronização com a Steam e planilha de zerados.
-            </p>
-          </div>
-          <div aria-hidden="true" className="relative">
-            <div className="rounded-3xl border border-border bg-surface/60 p-6 sm:p-8">
-              <GameShelf />
-            </div>
-            <FloatingCard className="-left-6 top-6" label="Zerado de novo" value="2ª conclusão" />
-            <FloatingCard
-              className="-right-4 top-1/2"
-              label="Nota do jogo"
-              value="10+ · especial"
-            />
-            <FloatingCard className="-bottom-5 left-10" label="Este mês" value="8 h em 5 sessões" />
           </div>
         </div>
       </section>
 
-      <section
-        aria-labelledby="titulo-o-que-e"
-        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
+      <Feature
+        id="titulo-estante"
+        title="Toda a sua estante num lugar só"
+        art={
+          <img
+            src={estante}
+            alt=""
+            width={640}
+            height={512}
+            loading="lazy"
+            className="mx-auto w-full max-w-md"
+          />
+        }
       >
-        <SectionTitle id="titulo-o-que-e" eyebrow="Para quem joga">
-          O que é
-        </SectionTitle>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
-          {PILLARS.map((pillar) => (
-            <li
-              key={pillar.title}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6"
-            >
-              <Icon name={pillar.icon} />
-              <h3 className="font-display text-lg">{pillar.title}</h3>
-              <p className="text-muted">{pillar.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <p>
+          PC, console, físico ou digital. Zerou de novo? Cada conclusão fica guardada, com a data
+          que você lembrar, o modo e quem estava junto.
+        </p>
+        <p className="text-base">
+          <strong className="text-text">O que já funciona:</strong> sua biblioteca, com a busca
+          “Tenho esse jogo?”; sessões com pausa; Zerados; estatísticas; wishlist e coleções; uso sem
+          internet; medalhas e amigos; importação do Playnite (GOG, Epic e outras lojas),
+          sincronização com a Steam e planilha de zerados.
+        </p>
+      </Feature>
 
-      <section
-        aria-labelledby="titulo-como-funciona"
-        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
+      <Feature
+        id="titulo-parceria"
+        title="Quem zerou com você também faz parte da história"
+        flip
+        art={
+          <img
+            src={parceria}
+            alt=""
+            width={1600}
+            height={608}
+            loading="lazy"
+            className="aspect-[2/1] w-full rounded-3xl object-cover"
+          />
+        }
       >
-        <SectionTitle id="titulo-como-funciona" eyebrow="Em três passos">
-          Como funciona
-        </SectionTitle>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6"
-            >
-              <span aria-hidden="true" className="font-display text-4xl text-accent">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 className="font-display text-lg">{step.title}</h3>
-              <p className="text-muted">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <p>
+          Cada companheiro ganha um herói no seu Salão, e a sala de vocês dois cresce a cada jogo
+          zerado em dupla. O social é opcional: você escolhe quem vê.
+        </p>
+      </Feature>
 
-      <section
-        aria-labelledby="titulo-destaques"
-        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 py-16"
+      <Feature
+        id="titulo-retrospectiva"
+        title="No fim do ano, um baú para abrir"
+        art={
+          <div className="grid place-items-center rounded-3xl bg-[radial-gradient(closest-side,#7a2a14,transparent)] py-6">
+            <Chest tier={3} state="closed" className="w-56 sm:w-72" />
+          </div>
+        }
       >
-        <SectionTitle id="titulo-destaques" eyebrow="Feito para a sua história">
-          Destaques
-        </SectionTitle>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {HIGHLIGHTS.map((item) => (
-            <li
-              key={item.title}
-              className="flex gap-4 rounded-2xl border border-border bg-surface p-5"
-            >
-              <Icon name={item.icon} />
-              <div>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm text-muted">{item.text}</p>
-              </div>
+        <p>
+          A Retrospectiva conta o seu ano em capítulos e termina com um baú. O seu estilo de jogador
+          escolhe os prêmios; quanto mais você jogou e registrou, maior ele fica.
+        </p>
+      </Feature>
+
+      <section aria-labelledby="titulo-niveis" className={cn(WRAP, 'py-12 md:py-16')}>
+        <h2 id="titulo-niveis" className="font-display text-3xl text-balance sm:text-4xl">
+          Suba de nível e mude o cenário do seu perfil
+        </h2>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {LEVEL_BANNERS.map((banner) => (
+            <li key={banner.level}>
+              <img
+                src={banner.art}
+                alt=""
+                width={2400}
+                height={600}
+                loading="lazy"
+                className="aspect-[5/2] w-full rounded-2xl object-cover object-[78%_50%]"
+              />
+              <p className="mt-2 flex items-baseline justify-between gap-3">
+                <span className="font-display text-lg">{banner.name}</span>
+                <span className="text-gold">Nível {banner.level}</span>
+              </p>
             </li>
           ))}
         </ul>
       </section>
 
       <section
-        aria-labelledby="titulo-cta"
-        className="mx-auto max-w-6xl 2xl:max-w-7xl px-4 pb-20 pt-4"
+        aria-labelledby="titulo-como-funciona"
+        className={cn(WRAP, 'grid gap-12 py-12 md:py-16 lg:grid-cols-2 lg:gap-16')}
       >
-        <div className="flex flex-col items-start gap-6 rounded-3xl border border-accent/30 bg-surface p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
-          <div>
-            <h2 id="titulo-cta" className="font-display text-3xl">
-              Comece a guardar a sua história
-            </h2>
-            <p className="mt-3 max-w-xl text-muted">
-              A conta é gratuita e tudo começa privado. Você decide o que mostrar e pode levar seus
-              dados embora quando quiser.
-            </p>
-          </div>
-          <Link
-            to="/cadastrar"
-            className="shrink-0 rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover"
-          >
+        <div>
+          <h2 id="titulo-como-funciona" className="font-display text-3xl sm:text-4xl">
+            Como começar
+          </h2>
+          <ol className="mt-6 flex flex-col gap-5">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="flex gap-4">
+                <span
+                  aria-hidden="true"
+                  className="w-8 shrink-0 font-display text-3xl leading-none text-accent"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="font-display text-lg">{step.title}</h3>
+                  <p className="text-muted">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <h2 className="font-display text-3xl sm:text-4xl">O que você pode esperar</h2>
+          <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {PROMISES.map((promise) => (
+              <div key={promise.title}>
+                <dt className="font-display text-lg">{promise.title}</dt>
+                <dd className="text-muted">{promise.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section aria-labelledby="titulo-cta" className={cn(WRAP, 'pt-6 pb-16')}>
+        <div className="relative isolate overflow-hidden rounded-3xl px-6 pt-48 pb-8 sm:px-12 sm:py-16">
+          <img
+            src={forja}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 -z-10 size-full object-cover object-[78%_50%]"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background/95 from-40% to-transparent sm:bg-gradient-to-r sm:from-background/95 sm:from-20% sm:via-background/60 sm:via-50%" />
+          <h2 id="titulo-cta" className="font-display text-3xl sm:text-4xl">
+            Comece a guardar a sua história
+          </h2>
+          <p className="mt-3 max-w-md text-text/85">
+            A conta é gratuita, e você pode levar seus dados embora quando quiser.
+          </p>
+          <Link to="/cadastrar" className={cn(PRIMARY, 'mt-6')}>
             Criar minha conta
           </Link>
         </div>

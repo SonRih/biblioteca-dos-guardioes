@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Banners de nível refeitos: a parede de grafite, a forja, o salão da biblioteca, o planetário, a câmara do tesouro e o santuário de cristal. O Eclipse 2026 também ganhou arte nova.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Perfil: cabeçalho mais baixo, com a arte do banner à mostra. Atividade e números do ano ficam no Início e em Estatísticas.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Página de entrada do site refeita, com as artes do app e sem botão cortado no celular.',
+      },
+      {
+        kind: 'novo',
         text: 'Retrospectiva: o presente agora vem num baú que você abre. O estilo do seu ano escolhe os prêmios, e quanto mais você jogou e registrou, maior o baú.',
       },
       {

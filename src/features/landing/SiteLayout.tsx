@@ -8,7 +8,7 @@ export function SiteHeader() {
   const session = useSessionState();
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl items-center justify-between gap-2 px-4 py-4">
+      <div className="mx-auto flex max-w-[100rem] items-center justify-between gap-2 px-4 py-3 max-[360px]:px-3 sm:px-[4%]">
         <Link to="/" aria-label="Biblioteca dos Guardiões, página inicial">
           <Logo />
         </Link>
@@ -24,13 +24,13 @@ export function SiteHeader() {
             <>
               <Link
                 to="/entrar"
-                className="whitespace-nowrap rounded-md px-2 py-2 text-muted sm:px-3 hover:bg-surface-raised hover:text-text"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-muted hover:bg-surface-raised hover:text-text max-[360px]:px-2 min-[361px]:max-sm:border min-[361px]:max-sm:border-border-strong max-sm:text-text"
               >
                 Entrar
               </Link>
               <Link
                 to="/cadastrar"
-                className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent hover:bg-accent-hover"
+                className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent hover:bg-accent-hover max-sm:hidden"
               >
                 Criar conta
               </Link>
@@ -45,7 +45,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60">
-      <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-[100rem] flex-col gap-3 px-4 py-8 sm:px-[4%] text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>Biblioteca dos Guardiões — feita por quem joga, para quem joga.</p>
         <nav aria-label="Informações legais" className="flex gap-4">
           <Link to="/termos" className="hover:text-text">
