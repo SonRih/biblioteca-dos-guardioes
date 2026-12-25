@@ -16,6 +16,7 @@ import { Select } from '../../shared/ui/Select';
 import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { HeroCharacterButton, MyCharacterButton } from './CharacterButtons';
+import { useWardrobe } from '../progress/use-progress';
 import { heroLook } from './figures';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
@@ -73,6 +74,7 @@ function Featured({ hero }: { hero: Companion }) {
   const { pin } = useCompanionActions();
   const heroes = useCompanions();
   const mine = useMyLook();
+  const event = useWardrobe().data?.event;
   const unlock = friendshipUnlock(hero.gamesCount);
   return (
     <section
@@ -84,6 +86,7 @@ function Featured({ hero }: { hero: Companion }) {
         games={hero.gamesCount}
         mine={mine}
         friend={heroLook(hero, heroes.data ?? [])}
+        party={event?.open === true && event.series === 'ANO_NOVO_CHINES'}
       />
       <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
         <CompanionPortrait companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />
@@ -368,6 +371,12 @@ export function CompanionsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <MyCharacterButton />
+          <Link
+            to="/guarda-roupa"
+            className="inline-flex h-10 items-center rounded-lg border border-accent px-4 text-accent hover:bg-accent/10"
+          >
+            Guarda-roupa
+          </Link>
           <Button
             onClick={() => {
               setCreating(true);

@@ -583,7 +583,9 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `platform_achievements` | `id`, `key` UNIQUE, `category`, `name`, `description`, `icon`, `criteria_key`, `active` | |
 | `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
 | `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |
-| `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL, `edition_year` NULL, `edition_style` NULL, `edition_tier` NULL (presente do ano, ADR-087 e ADR-091) | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; CHECK uma regra de desbloqueio |
+| `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL, `edition_year` NULL, `edition_style` NULL, `edition_tier` NULL (presente do ano, ADR-087 e ADR-091), `by_quests`, `quest_from` NULL e `event_series` NULL (guarda-roupa, ADR-094) | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; CHECK uma regra de desbloqueio |
+| `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs` | catálogo global; leitura de autenticados (ADR-094) |
+| `quests` | `key` PK, `reward_id` NULL, `event_series` NULL, `metric`, `genres` NULL, `target`, `sort_order` | `reward_id` → `rewards` **CASCADE**; CHECK um dono só; leitura de autenticados (ADR-094) |
 | `user_rewards` [E] | `reward_id`, `unlocked_at` | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 

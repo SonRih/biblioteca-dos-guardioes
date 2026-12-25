@@ -195,6 +195,30 @@ def frame_guardiao():
     plate([(0, 0.16), (0.1, 0), (0, -0.18), (-0.1, 0)], 0.04, mat("#c78bff", 0.08, coat=1, glow=2.2), (0, -0.22, 1.18), bevel=0.02)
 
 
+def frame_lanternas():
+    """Prêmio do Ano Novo Chinês (ADR-094)."""
+    from skins import lantern
+
+    red, gold = mat("#c8231c", 0.3, coat=0.8), mat(GOLD, 0.22, 1)
+    torus(1.1, 0.085, red)
+    torus(1.0, 0.026, gold, -0.05)
+    torus(1.2, 0.022, gold, -0.03)
+    for i, a, x, z in around(10, 1.1, math.pi / 10):
+        if abs(x) < 0.7 or z > 0:
+            for dx, dz, r in ((-0.07, 0, 0.05), (0, 0.045, 0.065), (0.07, 0, 0.05)):
+                ball((x + dx, -0.1, z + dz), (r, 0.04, r), gold)
+    for side in (-1, 1):
+        lantern((side * 1.02, -0.2, -0.5), 0.17)
+        points, radii = [], []
+        for i in range(13):  # chifres da cabra, o ano de 2027
+            t = i / 12
+            a, r = math.radians(110 - 320 * t), 0.24 - 0.14 * t
+            points.append((side * (0.3 + math.cos(a) * r), -0.12, 1.2 + math.sin(a) * r))
+            radii.append(0.085 * (1 - t) + 0.01)
+        tube(points, radii, mat("#efe0bb", 0.4, coat=0.5), bezier=False)
+    ball((0, -0.16, 1.18), (0.13, 0.08, 0.13), mat("#5fd6a0", 0.12, coat=1, glow=0.8))
+
+
 def frame_scene(name):
     FRAMES[name]()
     area((-3, -7, 5), (0, 0, 0), 4, 640, "#fff3df")
@@ -204,7 +228,7 @@ def frame_scene(name):
     camera((0, -30, 0), (0, 0, 0), 338)
 
 
-FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao}
+FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao, "lanternas": frame_lanternas}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

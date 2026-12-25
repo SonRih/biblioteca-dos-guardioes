@@ -2,6 +2,8 @@
 
 Uso: python scripts/arte/personagem.py <pasta> [amostras] [poses…]
      python scripts/arte/personagem.py <pasta> [amostras] sala [níveis…]
+     python scripts/arte/personagem.py <pasta> [amostras] skins [poses…] [nomes…]  (skins.py)
+     python scripts/arte/personagem.py <pasta> [amostras] festa
 Poses: `esq` e `dir` (sentados no sofá, na câmera do quarto) e `pe` (em pé, retrato).
 Saem `<pose>-<camada>.png` (a peça em cor neutra) e, quando só parte dela muda de cor,
 `<pose>-<camada>.m.png` (onde a cor entra). `sala` tira os dois amigos do quarto, mas deixa a sombra
@@ -510,6 +512,37 @@ SEAT_VIEW = (2000, 760)
 CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe": (0, 0, 1, 1)}
 
 
+def skins_doll(pose, chosen):
+    """Só o que as skins acrescentam; a cabeça entra para esconder e fazer sombra."""
+    import skins
+
+    here = sys.modules[__name__]
+    with Group("boneco") as root:
+        with layer("pele"):
+            head()
+            fists(tint(0.5), pose)
+        for kind in chosen:
+            with layer(f"roupa-{kind}"):
+                gloves = skins.outfit(here, kind, pose)
+            with layer(f"frente-{kind}"):
+                if gloves:
+                    fists(gloves, pose, 1.12)
+                if pose == "pe":
+                    skins.weapon(here, kind)
+            with layer(f"chapeu-{kind}"):
+                skins.headwear(here, kind, pose)
+    settle(root, pose)
+
+
+def settle(root, pose):
+    if pose == "esq":
+        root.place((-0.99, -0.12, 0.28), 0, 1.0, 3)
+    elif pose == "dir":
+        root.place((0.99, -0.12, 0.28), 0, 1.0, -3)
+    else:
+        root.place(turn=9)
+
+
 def doll(pose):
     with Group("boneco") as root:
         with layer("pele"):
@@ -542,12 +575,7 @@ def doll(pose):
             outer = -1 if pose == "esq" else 1
             with layer("controle"):
                 controller(Vector(hands(pose)[outer][1]) + Vector((-outer * 0.14, -0.12, 0.05)), "#e9e6df" if pose == "esq" else "#2b2b33", (28, outer * 10, 0))
-    if pose == "esq":
-        root.place((-0.99, -0.12, 0.28), 0, 1.0, 3)
-    elif pose == "dir":
-        root.place((0.99, -0.12, 0.28), 0, 1.0, -3)
-    else:
-        root.place(turn=9)
+    settle(root, pose)
 
 
 def shoot(path, size, samples, pose):
@@ -558,12 +586,15 @@ def shoot(path, size, samples, pose):
     render(str(path), *size, samples, 0.42 if pose != "pe" else 0.25)
 
 
-def poses(out, samples, chosen):
+def poses(out, samples, chosen, skins=None):
     for pose in chosen:
         reset()
         LAYERS.clear()
         TINTS.clear()
-        doll(pose)
+        if skins:
+            skins_doll(pose, skins)
+        else:
+            doll(pose)
         if pose == "pe":
             size = (480, 600)
             area((-3.4, -4.6, 5.2), (0, 0, 1.6), 3.2, 520, "#fff1dc")
@@ -577,7 +608,7 @@ def poses(out, samples, chosen):
             camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
         head_objs, every = LAYERS["pele"], [o for objs in LAYERS.values() for o in objs]
         for name, objs in list(LAYERS.items()):
-            if not objs:
+            if not objs or (skins and name == "pele"):
                 continue
             for o in every:
                 o.hide_render, o.is_holdout, o.visible_camera = True, False, True
@@ -632,11 +663,38 @@ def rooms(out, samples, levels):
             render(str(out / f"sala-{level}-frente.png"), *SEAT_VIEW, samples, 0.42)
 
 
+def party(out, samples):
+    """Lanternas penduradas na sala durante o Ano Novo Chinês, numa camada por cima do quarto."""
+    from skins import lantern
+
+    reset()
+    cord = mat("#2a1512", 0.6)
+    for x0, x1, top, drop, n in ((-6.6, -0.6, 4.5, 0.42, 5), (0.6, 6.9, 4.5, 0.42, 5)):
+        points = [(x0 + (x1 - x0) * i / 24, 1.4, top - drop * math.sin(math.pi * i / 24)) for i in range(25)]
+        tube(points, 0.018, cord, bezier=False)
+        for i in range(n):
+            t = (i + 0.5) / n
+            x, z = x0 + (x1 - x0) * t, top - drop * math.sin(math.pi * t)
+            size = 0.3 if i % 2 else 0.23
+            tube([(x, 1.4, z), (x, 1.4, z - 0.12)], 0.01, cord, bezier=False)
+            lantern((x, 1.4, z - 0.12 - size), size, "#ff3a22" if i % 2 else "#ff9a2e", 1.2)
+    amizade.lights(3)
+    camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
+    render(str(out / "sala-lanternas.png"), *SEAT_VIEW, samples, 0.42)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     samples = int(sys.argv[2]) if len(sys.argv) > 2 else 64
     rest = sys.argv[3:]
     if rest[:1] == ["sala"]:
         rooms(out, samples, [int(v) for v in rest[1:]] or [1, 2, 3, 4, 5])
+    elif rest[:1] == ["festa"]:
+        party(out, samples)
+    elif rest[:1] == ["skins"]:
+        from skins import SKINS
+
+        where = [v for v in rest[1:] if v in CROPS] or list(CROPS)
+        poses(out, samples, where, [v for v in rest[1:] if v not in CROPS] or list(SKINS))
     else:
         poses(out, samples, rest or ["esq", "dir", "pe"])

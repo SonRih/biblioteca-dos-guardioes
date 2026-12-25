@@ -775,6 +775,93 @@ def companheiro():
     camera((0, -13.5, -0.1), (0, 0, -0.35), 38)
 
 
+def lanternas():
+    """Noite das Lanternas (Ano Novo Chinês, ADR-094): o dragão da festa passa pelo portal."""
+    from skins import lantern
+
+    rnd = random.Random(2027)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#b8402e", "#1a0c33", -4, 13), (0, 70, 0), bevel=0)
+    stars(260, 66, 27, spread=(48, 20), size=(0.04, 0.13))
+    halo(-14, 64, 5.5, 11, "#ffd9a0", 0.6, power=2)
+    disc(-14, 63, 5.5, 2.6, flat("#ffe9c4", 1.2))
+    ridge(34, -3.2, 4.2, 1.2, 12, fade("#7a2a3e", "#3a1640", -3, 3), 34)
+    red, dark, gold = mat("#b8231c", 0.35, coat=0.6), mat("#2a1220", 0.6), mat(GOLD, 0.22, 1)
+    box((0, 2, -2.3), (40, 12, 0.4), mat("#4a2432", 0.5, coat=0.5), bevel=0)
+
+    def roof(x, y, z, width, tall):
+        curve = [(-1, 0.22), (-0.8, 0.02), (-0.5, 0.06), (-0.2, 0.5), (0.2, 0.5), (0.5, 0.06), (0.8, 0.02), (1, 0.22), (0.78, -0.08), (-0.78, -0.08)]
+        plate([(a * width, b * tall) for a, b in curve][::-1], 0.7, mat("#1f5a5a", 0.4, coat=0.5), (x, y, z), bevel=0.03)
+        tube([(x + a * width, y - 0.38, z + b * tall) for a, b in ((-1, 0.24), (-0.8, 0.04), (-0.5, 0.08), (-0.2, 0.52))], 0.045, gold)
+        tube([(x + a * width, y - 0.38, z + b * tall) for a, b in ((1, 0.24), (0.8, 0.04), (0.5, 0.08), (0.2, 0.52))], 0.045, gold)
+
+    for side in (-1, 1):  # portal
+        for dx in (1.05, 2.15):
+            tube([(FOCUS + side * dx, 1.2, -2.2), (FOCUS + side * dx, 1.2, 0.75 if dx < 2 else 0.35)], 0.15, red)
+            lathe([(0.02, 0), (0.26, 0), (0.2, 0.22), (0.02, 0.22)], gold, (FOCUS + side * dx, 1.2, -2.15), subsurf=0)
+        roof(FOCUS + side * 1.6, 1.2, 0.42, 1.0, 0.62)
+    box((FOCUS, 1.2, 0.62), (2.5, 0.2, 0.24), red, bevel=0.03)
+    box((FOCUS, 1.05, 0.62), (0.9, 0.12, 0.34), gold, bevel=0.03)
+    d = plate([(0, 0.13), (0.13, 0), (0, -0.13), (-0.13, 0)], 0.06, mat("#5fd6a0", 0.1, coat=1, glow=1), (FOCUS, 0.96, 0.62), bevel=0.02)
+    del d
+    roof(FOCUS, 1.2, 0.86, 1.75, 0.85)
+    for x, y, h in ((-9.4, 7, 1.5), (-6.4, 9, 2.0), (-1.6, 9, 1.6), (7.6, 7, 2.0)):  # casas
+        box((x, y, -2.2 + h / 2), (1.7, 1.2, h), dark, bevel=0.03)
+        for k in (-0.4, 0.4):
+            box((x + k, y - 0.62, -2.2 + h * 0.55), (0.34, 0.05, 0.42), mat("#ffc05a", 0.4, glow=2.4), bevel=0.02)
+        roof(x, y, -2.2 + h, 1.25, 0.6)
+    # dragão da festa: corpo em onda, escamas e crina
+    scale, belly = mat("#e2401f", 0.3, coat=0.7), mat("#ffc648", 0.25, 0.7)
+    body = []
+    for i in range(90):
+        t = i / 89
+        body.append(Vector((FOCUS + 2.9 - 6.6 * t, -0.9 + 0.5 * math.sin(t * 9), -1.05 + 0.55 * math.sin(t * 13 + 0.6) * (0.5 + t / 2) + t * 0.35)))
+    deep, teal, cream = mat("#a81f18", 0.35, coat=0.6), mat("#1f8f86", 0.4, coat=0.5), mat("#fff1d0", 0.4, coat=0.4)
+    for i in range(0, 90, 2):  # corpo de pano, em gomos, como na dança
+        grow = 0.1 + 0.23 * min(1, i / 24)
+        ahead = body[min(89, i + 1)] - body[max(0, i - 1)]
+        tilt = -math.degrees(math.atan2(ahead.z, -ahead.x))
+        ball(body[i], (0.1, grow, grow), scale if i % 4 else deep, (0, -tilt, 0))
+        up = Vector((ahead.z, 0, -ahead.x)).normalized() if ahead.x < 0 else Vector((0, 0, 1))
+        lathe([(0.02, 0), (0.09, 0), (0.05, 0.12), (0.004, 0.26)], teal, body[i] + up * (grow - 0.03), (0, math.degrees(math.atan2(up.x, up.z)) + 24, 0), subsurf=0)
+        ball(body[i] - up * (grow * 0.72) + Vector((0, -grow * 0.55, 0)), (0.07, 0.05, 0.07), belly)
+        if i % 4 == 0:
+            ball(body[i] + Vector((0, -grow * 0.93, 0.03)), (0.075, 0.04, 0.075), belly)
+    head = body[-1] + Vector((-0.34, -0.12, 0.2))
+    for i in range(15):  # crina em labaredas
+        a = math.radians(-35 + i * 15)
+        tip = Vector((math.sin(a) * 0.95, -0.02 + 0.1 * (i % 3), math.cos(a) * 0.8))
+        tube([head + tip * 0.35, head + tip * 0.72 + Vector((0.1, 0, 0)), head + tip * (1.0 if i % 2 else 0.82) + Vector((0.3, 0, 0.05))], [0.15, 0.11, 0.008], belly if i % 2 else teal)
+    ball(head, (0.42, 0.4, 0.36), scale)
+    tube([head + Vector((-0.1, 0, 0.05)), head + Vector((-0.5, 0, 0.04)), head + Vector((-0.86, 0, 0.1))], [0.32, 0.25, 0.17], scale)  # focinho
+    tube([head + Vector((0.0, 0, -0.24)), head + Vector((-0.4, 0, -0.42)), head + Vector((-0.74, 0, -0.4))], [0.2, 0.15, 0.1], deep)  # queixo
+    tube([head + Vector((-0.1, -0.02, -0.17)), head + Vector((-0.5, -0.02, -0.27)), head + Vector((-0.74, -0.02, -0.25))], [0.12, 0.08, 0.03], mat("#ff8a8a", 0.4))
+    ball(head + Vector((-0.94, 0, 0.17)), (0.13, 0.17, 0.12), belly)
+    for y in (-0.22, 0.22):
+        for k in range(4):
+            lathe([(0.045, 0), (0.004, -0.14)], cream, head + Vector((-0.42 - k * 0.12, y * (0.95 - k * 0.12), -0.1 + k * 0.03)), subsurf=0)
+        ball(head + Vector((-0.24, y * 1.25, 0.24)), (0.15, 0.09, 0.14), cream)
+        ball(head + Vector((-0.29, y * 1.58, 0.24)), (0.07, 0.04, 0.085), dark)
+        ball(head + Vector((-0.31, y * 1.74, 0.28)), 0.024, mat("#ffffff", 0.2, glow=2))
+        tube([head + Vector((-0.44, y * 1.3, 0.34)), head + Vector((-0.25, y * 1.4, 0.43)), head + Vector((-0.02, y * 1.3, 0.38))], [0.03, 0.07, 0.03], belly)
+        tube([head + Vector((0.0, y * 0.7, 0.3)), head + Vector((0.16, y, 0.66)), head + Vector((0.46, y * 1.2, 0.86)), head + Vector((0.72, y * 1.2, 0.82))], [0.085, 0.07, 0.045, 0.008], cream)
+        tube([head + Vector((-0.92, y * 0.6, 0.14)), head + Vector((-1.2, y, 0.34)), head + Vector((-1.45, y, 0.2)), head + Vector((-1.62, y, 0.34))], [0.035, 0.03, 0.022, 0.006], belly)
+    for x0, x1, y, top in ((-9.5, -1.2, 2.2, 2.0), (-2.0, 3.8, -0.2, 2.15), (3.4, 9.5, 1.4, 2.05)):  # cordões
+        n = 7
+        tube([(x0 + (x1 - x0) * i / 20, y, top - 0.5 * math.sin(math.pi * i / 20)) for i in range(21)], 0.014, dark, bezier=False)
+        for i in range(n):
+            t = (i + 0.5) / n
+            lantern((x0 + (x1 - x0) * t, y, top - 0.5 * math.sin(math.pi * t) - 0.3), 0.2 if i % 2 else 0.26, rnd.choice(("#ff3a22", "#ff8a2a", "#ff3a22")), 1.5)
+    for i in range(16):  # lanternas no céu
+        x, y, z = rnd.uniform(-22, 20), rnd.uniform(24, 34), rnd.uniform(0.5, 7)
+        ball((x, y, z), (0.28, 0.28, 0.36), mat("#ffb050", 0.5, glow=2.5))
+        halo(x, y + 0.4, z, 1.0, "#ff9a3a", 0.5)
+    sparks(110, (FOCUS, -0.8, 0.2), (3.5, 2.2), "#ffc870", 8, 0.014)
+    area((-6, -6, 5), (-1, 0, -0.5), 3.5, 700, "#ffc9a0")
+    area((FOCUS + 4, -5, 4), (FOCUS, 0, 0), 3, 620, "#ff9a70")
+    area((FOCUS - 3, -6, 1), (FOCUS - 2, 0, -1), 2, 320, "#fff0dc")
+    camera((0, -13.5, -0.1), (0, 0, -0.3), 38)
+
+
 def guardiao():
     """O portão da cidadela, com o cavaleiro de guarda."""
     rnd = random.Random(90)
@@ -845,7 +932,7 @@ def guardiao():
 
 
 SCENES = {"grafite": grafite, "forja": brasa, "biblioteca": biblioteca, "constelacao": constelacao, "tesouro": ouro, "cristal": aurora, "eclipse": eclipse}
-YEAR = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao}
+YEAR = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao, "lanternas": lanternas}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

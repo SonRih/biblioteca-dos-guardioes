@@ -15,6 +15,7 @@ import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
+import { EventInvite } from '../wardrobe/EventInvite';
 import { RetrospectiveInvite } from '../retrospective/RetrospectiveInvite';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
@@ -215,6 +216,7 @@ export function HomePage() {
         <AddGameButton className="lg:hidden" />
       </header>
       <RetrospectiveInvite />
+      <EventInvite />
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />

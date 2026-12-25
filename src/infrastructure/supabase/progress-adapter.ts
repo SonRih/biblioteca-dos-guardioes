@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import { ACHIEVEMENT_TIERS } from '../../domain/progress/achievements';
 import type { Reward } from '../../domain/progress/rewards';
+import { wardrobeSchema } from '../../domain/wardrobe/wardrobe';
 import { XP_HISTORY_PAGE, type XpEventKind } from '../../domain/progress/xp';
 import type { AppSupabaseClient } from './client';
 import { run } from './library-adapter';
@@ -111,6 +112,21 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
     async claimYearGift(year) {
       const { data } = await run(() => client.rpc('claim_year_gift', { p_year: year }));
       return yearGiftSchema.parse(data);
+    },
+
+    async getWardrobe() {
+      const { data } = await run(() => client.rpc('my_wardrobe'));
+      return wardrobeSchema.parse(data);
+    },
+
+    async claimSkin(rewardId) {
+      await run(() => client.rpc('claim_skin', { p_reward_id: rewardId }));
+    },
+
+    async claimEventPrize(eventKey, rewardId) {
+      await run(() =>
+        client.rpc('claim_event_prize', { p_event_key: eventKey, p_reward_id: rewardId }),
+      );
     },
 
     async setShowcase(unlockIds) {

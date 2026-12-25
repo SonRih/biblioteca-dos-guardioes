@@ -1,6 +1,7 @@
 import type { Achievement } from '../progress/achievements';
 import type { Reward, RewardType } from '../progress/rewards';
 import type { YearGift } from '../stats/gift';
+import type { Wardrobe } from '../wardrobe/wardrobe';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
 /**
@@ -22,6 +23,12 @@ export interface ProgressPort {
    * repetir é seguro.
    */
   claimYearGift(year: number): Promise<YearGift>;
+  /** Skins, missões e o evento de agora ou o próximo (ADR-094); tudo calculado no servidor. */
+  getWardrobe(): Promise<Wardrobe>;
+  /** Resgata a skin de uma missão completa. O banco confere cada etapa. */
+  claimSkin(rewardId: string): Promise<void>;
+  /** Escolhe o prêmio do baú do evento: um por edição. */
+  claimEventPrize(eventKey: string, rewardId: string): Promise<void>;
   /** Vitrine inteira, na ordem (até 6 desbloqueios de medalha do próprio usuário). */
   setShowcase(unlockIds: string[]): Promise<void>;
 }
