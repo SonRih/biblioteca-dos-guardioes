@@ -16,7 +16,7 @@ export function SiteHeader() {
           {session.status === 'authenticated' ? (
             <Link
               to="/"
-              className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium text-on-accent hover:bg-accent-hover"
+              className="whitespace-nowrap rounded-md bg-accent px-3 py-2 font-medium max-sm:px-2 max-sm:text-xs text-on-accent hover:bg-accent-hover"
             >
               Abrir minha biblioteca
             </Link>

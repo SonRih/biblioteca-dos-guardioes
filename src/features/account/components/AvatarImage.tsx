@@ -2,7 +2,11 @@ import { cn } from '../../../shared/cn';
 import { initialsOf } from '../initials';
 import { avatarBorderClass } from './avatar-borders';
 
-const SIZES = { md: 'size-10 text-sm', lg: 'size-24 text-3xl', xl: 'size-28 text-4xl sm:size-32' };
+const SIZES = {
+  md: 'size-10 text-sm',
+  lg: 'size-24 text-3xl',
+  xl: 'size-28 text-4xl sm:size-40 sm:text-5xl',
+};
 
 interface AvatarImageProps {
   displayName: string;

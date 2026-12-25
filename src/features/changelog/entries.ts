@@ -21,6 +21,36 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-25',
+    title: 'Perfil com a sua cara e Retrospectiva em capítulos',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Perfil: os jogos que representam você, o seu estilo de jogador, quem joga com você e os marcos da sua jornada.',
+      },
+      {
+        kind: 'novo',
+        text: 'Retrospectiva: baixe ou compartilhe cartões do seu ano em imagem.',
+      },
+      {
+        kind: 'novo',
+        text: 'Retrospectiva: cenas com os jogos que você zerou, os seus companheiros, as medalhas do ano e o seu estilo.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Retrospectiva em capítulos, com índice para rever qualquer parte e nova abertura.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Banners do perfil Brasa, Constelação, Ouro Antigo e Aurora viraram paisagens em 3D.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Retrospectiva: sem registros no ano anterior, ela não faz mais comparação.',
+      },
+    ],
+  },
+  {
     date: '2026-12-24',
     title: 'Telas redesenhadas, Retrospectiva em tela cheia e heróis em 3D',
     changes: [

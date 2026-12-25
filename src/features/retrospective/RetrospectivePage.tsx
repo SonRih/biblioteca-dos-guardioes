@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -9,158 +10,329 @@ import {
 } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
+import { yearStyle, type PlayerStyle } from '../../domain/stats/player-style';
 import { retroYearFor, type Retrospective } from '../../domain/stats/retrospective';
 import { cn } from '../../shared/cn';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Spinner } from '../../shared/ui/Spinner';
+import { useAccount } from '../account/account-queries';
+import { useCompanions } from '../companions/use-companions';
+import { useAchievements } from '../progress/use-progress';
+import { useCompletionGames } from '../stats/use-stats';
 import { useUserClock } from '../journey/use-journey';
 import { GiftScene } from './GiftScene';
+import { ShareScene } from './ShareScene';
 import {
+  ClosingScene,
+  CompanionsScene,
   CreditsScene,
   EndlessScene,
   GenreScene,
+  MedalsScene,
   MilestoneScene,
   MostPlayedScene,
   OpeningScene,
   PhotosScene,
   PodiumScene,
-  PosterScene,
   RhythmScene,
+  ShelfScene,
+  StyleScene,
+  type SceneGame,
+  type YearCompanion,
+  type YearMedal,
 } from './scenes';
 import { useRetrospective } from './use-retrospective';
 
 interface Scene {
   id: string;
-  /** Anunciado ao trocar de cena. */
+  /** Anunciado ao trocar de cena e usado no índice. */
   title: string;
+  chapter: string;
   background: string;
   ink: string;
   body: ReactNode;
 }
 
-function buildScenes(retro: Retrospective): Scene[] {
+/** O que a Retrospectiva mostra além do que vem em `year_retrospective`. */
+interface Extras {
+  name: string;
+  style: PlayerStyle | null;
+  completed: SceneGame[];
+  companions: YearCompanion[];
+  medals: YearMedal[];
+}
+
+/** Capítulos (25/12, ADR-090): jornada, protagonistas, conclusões, companhia, lembranças e você. */
+function buildScenes(retro: Retrospective, extras: Extras, replay: () => void): Scene[] {
   const { recap } = retro;
   const year = String(recap.year);
-  const scenes: Scene[] = [
-    {
-      id: 'abertura',
-      title: `Sua retrospectiva ${year}`,
-      background: '#f0a63a',
-      ink: '#1a1204',
-      body: <OpeningScene retro={retro} />,
-    },
-    {
-      id: 'marco',
-      title: 'O marco do ano',
-      background: '#8f2a1f',
-      ink: '#ffe9d2',
-      body: <MilestoneScene retro={retro} />,
-    },
-  ];
-  if (recap.top_genres.length > 0) {
-    scenes.push({
-      id: 'genero',
-      title: 'Seu gênero do ano',
-      background: '#3d1d63',
-      ink: '#f3e6ff',
-      body: <GenreScene retro={retro} />,
-    });
-  }
+  const scenes: Scene[] = [];
+  const add = (chapter: string, when: unknown, scene: Omit<Scene, 'chapter'>) => {
+    if (when) scenes.push({ chapter, ...scene });
+  };
   const top = recap.top_games[0];
-  if (top?.user_game_id && top.title) {
-    scenes.push({
-      id: 'mais-jogado',
-      title: 'O jogo que mais te prendeu',
-      background: '#33212b',
-      ink: '#ffffff',
-      body: (
-        <MostPlayedScene
-          retro={retro}
-          game={{
-            user_game_id: top.user_game_id,
-            title: top.title,
-            cover_url: top.cover_url ?? null,
-          }}
-        />
-      ),
-    });
-  }
-  if (retro.longest_completion) {
-    scenes.push({
-      id: 'maior-final',
-      title: 'A maior jornada com final',
-      background: '#000000',
-      ink: '#f4f1ea',
-      body: <CreditsScene game={retro.longest_completion} />,
-    });
-  }
-  if (retro.longest_open_ended) {
-    scenes.push({
-      id: 'continuo',
-      title: 'O jogo sem fim do ano',
-      background: '#0b4a47',
-      ink: '#e2fff6',
-      body: <EndlessScene game={retro.longest_open_ended} />,
-    });
-  }
-  if (retro.best_rated.length > 0) {
-    scenes.push({
-      id: 'notas',
-      title: 'As maiores notas',
-      background: '#4a0f2c',
-      ink: '#ffe3ec',
-      body: <PodiumScene games={retro.best_rated} />,
-    });
-  }
-  if (retro.captures.total > 0) {
-    scenes.push({
-      id: 'capturas',
-      title: 'Momentos que você guardou',
-      background: '#d9b98a',
-      ink: '#2a2013',
-      body: <PhotosScene captures={retro.captures} />,
-    });
-  }
-  scenes.push(
-    {
-      id: 'ritmo',
-      title: 'Seu ritmo',
-      background: '#1c2466',
-      ink: '#e9ecff',
-      body: <RhythmScene retro={retro} />,
-    },
-    {
-      id: 'cartao',
-      title: 'O ano inteiro num cartão',
-      background: '#2b1145',
-      ink: '#f3e6ff',
-      body: <PosterScene retro={retro} />,
-    },
-    {
-      id: 'presente',
-      title: `Seu presente de ${year}`,
-      background: '#0c0c0e',
-      ink: '#ececee',
-      body: <GiftScene gift={retro.gift} />,
-    },
-  );
+  const topGame =
+    top?.user_game_id && top.title
+      ? {
+          user_game_id: top.user_game_id,
+          title: top.title,
+          cover_url: top.cover_url ?? null,
+        }
+      : null;
+
+  add('Abertura', true, {
+    id: 'abertura',
+    title: `Sua retrospectiva ${year}`,
+    background: '#3a160c',
+    ink: '#fff1dc',
+    body: <OpeningScene retro={retro} />,
+  });
+  add('Sua jornada', true, {
+    id: 'marco',
+    title: 'O marco do ano',
+    background: '#8f2a1f',
+    ink: '#ffe9d2',
+    body: <MilestoneScene retro={retro} />,
+  });
+  add('Sua jornada', true, {
+    id: 'ritmo',
+    title: 'Seu ritmo',
+    background: '#1c2466',
+    ink: '#e9ecff',
+    body: <RhythmScene retro={retro} />,
+  });
+  add('Os protagonistas', recap.top_genres.length > 0, {
+    id: 'genero',
+    title: 'Seu gênero do ano',
+    background: '#3d1d63',
+    ink: '#f3e6ff',
+    body: <GenreScene retro={retro} />,
+  });
+  add('Os protagonistas', topGame, {
+    id: 'mais-jogado',
+    title: 'O jogo que mais te prendeu',
+    background: '#33212b',
+    ink: '#ffffff',
+    body: topGame && <MostPlayedScene retro={retro} game={topGame} />,
+  });
+  add('Os protagonistas', retro.longest_open_ended, {
+    id: 'continuo',
+    title: 'O jogo sem fim do ano',
+    background: '#0b4a47',
+    ink: '#e2fff6',
+    body: retro.longest_open_ended && <EndlessScene game={retro.longest_open_ended} />,
+  });
+  add('O que você terminou', extras.completed.length > 0, {
+    id: 'zerados',
+    title: 'Os jogos que você zerou',
+    background: '#5a3414',
+    ink: '#fff0d8',
+    body: <ShelfScene games={extras.completed} />,
+  });
+  add('O que você terminou', retro.longest_completion, {
+    id: 'maior-final',
+    title: 'A maior jornada com final',
+    background: '#000000',
+    ink: '#f4f1ea',
+    body: retro.longest_completion && <CreditsScene game={retro.longest_completion} />,
+  });
+  add('O que você terminou', retro.best_rated.length > 0, {
+    id: 'notas',
+    title: 'As maiores notas',
+    background: '#4a0f2c',
+    ink: '#ffe3ec',
+    body: <PodiumScene games={retro.best_rated} />,
+  });
+  add('Quem foi com você', extras.companions.length > 0, {
+    id: 'companheiros',
+    title: 'Quem viveu isso com você',
+    background: '#123a5c',
+    ink: '#e6f3ff',
+    body: <CompanionsScene companions={extras.companions} />,
+  });
+  add('O que ficou', retro.captures.total > 0, {
+    id: 'capturas',
+    title: 'Momentos que você guardou',
+    background: '#d9b98a',
+    ink: '#2a2013',
+    body: <PhotosScene captures={retro.captures} />,
+  });
+  add('O que ficou', extras.medals.length > 0, {
+    id: 'medalhas',
+    title: `As medalhas de ${year}`,
+    background: '#23180a',
+    ink: '#ffe9bf',
+    body: <MedalsScene medals={extras.medals} year={recap.year} />,
+  });
+  add('Você', extras.style, {
+    id: 'estilo',
+    title: 'Seu estilo do ano',
+    background: '#14343a',
+    ink: '#e4fbf6',
+    body: extras.style && <StyleScene style={extras.style} year={recap.year} />,
+  });
+  add('Você', true, {
+    id: 'cartao',
+    title: 'Leve o seu ano com você',
+    background: '#2b1145',
+    ink: '#f3e6ff',
+    body: <ShareScene data={{ retro, ...extras }} />,
+  });
+  add('Seu presente', true, {
+    id: 'presente',
+    title: `Seu presente de ${year}`,
+    background: '#0c0c0e',
+    ink: '#ececee',
+    body: <GiftScene gift={retro.gift} />,
+  });
+  add('Até a próxima', true, {
+    id: 'fim',
+    title: 'Até a próxima aventura',
+    background: '#0d0f2b',
+    ink: '#eef0ff',
+    body: <ClosingScene year={recap.year} onReplay={replay} />,
+  });
   return scenes;
 }
 
-const NAV_BUTTON =
-  'inline-flex h-11 items-center rounded-full px-5 font-semibold transition-[scale,opacity] duration-150 active:not-disabled:scale-[0.97] focus-visible:outline-current';
+/** Junta o que já existe em outras telas; se algo falhar, a cena só não aparece. */
+function useExtras(retro: Retrospective | undefined, year: number): Extras | null {
+  const account = useAccount();
+  const companions = useCompanions();
+  const achievements = useAchievements();
+  const completed = useCompletionGames(
+    {
+      period: { from: `${String(year)}-01-01`, to: `${String(year)}-12-31` },
+      platformId: null,
+      genreId: null,
+      status: null,
+      trackingMode: null,
+      includeImports: true,
+    },
+    'total',
+    null,
+  );
+  const pending =
+    account.isPending || companions.isPending || achievements.isPending || completed.isPending;
+  return useMemo(() => {
+    if (!retro || pending) {
+      return null;
+    }
+    return {
+      name: account.data?.profile.displayName ?? 'Guardião',
+      style: yearStyle(retro.recap),
+      completed: completed.data?.items ?? [],
+      companions: retro.recap.completions.companions
+        .flatMap(({ companion_id: id, count }) => {
+          const companion = companions.data?.find((item) => item.id === id);
+          return companion ? [{ companion, count }] : [];
+        })
+        .sort((a, b) => b.count - a.count),
+      medals: (achievements.data ?? []).flatMap((achievement) => {
+        const tier = achievement.tiers
+          .filter((item) => item.unlockedAt?.startsWith(String(year)))
+          .at(-1);
+        return tier
+          ? [
+              {
+                key: achievement.key,
+                icon: achievement.icon,
+                name: achievement.name,
+                tier: tier.tier,
+              },
+            ]
+          : [];
+      }),
+    };
+  }, [
+    retro,
+    pending,
+    year,
+    account.data?.profile.displayName,
+    completed.data,
+    companions.data,
+    achievements.data,
+  ]);
+}
 
-function Stories({ retro }: { retro: Retrospective }) {
+/** Índice: rever um capítulo sem passar por todos. */
+function ChapterMenu({
+  scenes,
+  index,
+  onPick,
+}: {
+  scenes: Scene[];
+  index: number;
+  onPick: (index: number) => void;
+}) {
+  const chapters = [...new Set(scenes.map((scene) => scene.chapter))];
+  return (
+    <nav
+      id="indice-retrospectiva"
+      aria-label="Capítulos"
+      className="pop-in absolute left-3 top-16 z-10 max-h-[calc(100dvh-10rem)] w-[min(22rem,calc(100vw-1.5rem))] origin-top-left overflow-y-auto rounded-2xl bg-[#111114]/95 p-4 text-[#ececee] shadow-2xl shadow-black/60 backdrop-blur sm:left-5"
+    >
+      <ol className="flex flex-col gap-4">
+        {chapters.map((chapter) => (
+          <li key={chapter}>
+            <p className="px-2 text-sm text-[#f0a63a]">{chapter}</p>
+            <ul>
+              {scenes.map(
+                (scene, position) =>
+                  scene.chapter === chapter && (
+                    <li key={scene.id}>
+                      <button
+                        type="button"
+                        aria-current={position === index ? 'step' : undefined}
+                        onClick={() => {
+                          onPick(position);
+                        }}
+                        className={cn(
+                          'w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/10',
+                          position === index && 'font-semibold underline underline-offset-4',
+                        )}
+                      >
+                        {scene.title}
+                      </button>
+                    </li>
+                  ),
+              )}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+const NAV_BUTTON =
+  'inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 sm:px-5 font-semibold transition-[scale,opacity] duration-150 active:not-disabled:scale-[0.97] focus-visible:outline-current';
+
+function Stories({ retro, extras }: { retro: Retrospective; extras: Extras }) {
   const navigate = useNavigate();
-  const scenes = buildScenes(retro);
-  const last = scenes.length - 1;
+  const [menu, setMenu] = useState(false);
   const [{ index, from }, setPosition] = useState({ index: 0, from: 0 });
+  const jump = useCallback((next: number) => {
+    setMenu(false);
+    setPosition((current) =>
+      current.index === next ? current : { index: next, from: current.index },
+    );
+  }, []);
+  const scenes = useMemo(
+    () =>
+      buildScenes(retro, extras, () => {
+        jump(0);
+      }),
+    [retro, extras, jump],
+  );
+  const last = scenes.length - 1;
   const touch = useRef<{ x: number; y: number } | null>(null);
   const scene = scenes[Math.min(index, last)];
   const previous = scenes[Math.min(from, last)];
 
   const go = useCallback(
     (delta: number) => {
+      setMenu(false);
       setPosition((current) => {
         const next = Math.min(last, Math.max(0, current.index + delta));
         return next === current.index ? current : { index: next, from: current.index };
@@ -173,13 +345,16 @@ function Stories({ retro }: { retro: Retrospective }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') go(1);
       if (event.key === 'ArrowLeft') go(-1);
-      if (event.key === 'Escape') void navigate('/');
+      if (event.key === 'Escape') {
+        if (menu) setMenu(false);
+        else void navigate('/');
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
     };
-  }, [go, navigate]);
+  }, [go, menu, navigate]);
 
   if (!scene || !previous) {
     return null;
@@ -189,6 +364,10 @@ function Stories({ retro }: { retro: Retrospective }) {
   const onTap = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target instanceof Element && event.target.closest('a, button')) return;
     if (window.getSelection()?.toString()) return;
+    if (menu) {
+      setMenu(false);
+      return;
+    }
     go(event.clientX < window.innerWidth * 0.3 ? -1 : 1);
   };
   const onTouchStart = (event: TouchEvent) => {
@@ -241,14 +420,40 @@ function Stories({ retro }: { retro: Retrospective }) {
             />
           ))}
         </div>
-        <Link
-          to="/"
-          aria-label="Fechar"
-          className="ml-auto mt-2 flex size-10 items-center justify-center rounded-full text-3xl leading-none focus-visible:outline-current"
-        >
-          ×
-        </Link>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-expanded={menu}
+            aria-controls="indice-retrospectiva"
+            aria-label={`Capítulos: ${scene.chapter}`}
+            onClick={() => {
+              setMenu((open) => !open);
+            }}
+            className="flex h-10 items-center gap-2.5 rounded-full px-2 text-sm font-semibold focus-visible:outline-current sm:text-base"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M3 5h14M3 10h14M3 15h9" />
+            </svg>
+            {scene.chapter}
+          </button>
+          <Link
+            to="/"
+            aria-label="Fechar"
+            className="flex size-10 items-center justify-center rounded-full text-3xl leading-none focus-visible:outline-current"
+          >
+            ×
+          </Link>
+        </div>
       </div>
+      {menu && <ChapterMenu scenes={scenes} index={index} onPick={jump} />}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4 sm:p-6 [&>*]:pointer-events-auto"
         style={{ color: scene.ink }}
@@ -273,7 +478,7 @@ function Stories({ retro }: { retro: Retrospective }) {
               go(1);
             }}
           >
-            Próximo
+            {index === 0 ? 'Reviver minha jornada' : 'Próximo'}
           </button>
         ) : (
           <Link
@@ -302,20 +507,21 @@ export function RetrospectivePage() {
       ? fromUrl
       : retroYearFor(today);
   const retro = useRetrospective(year);
+  const extras = useExtras(retro.data, year);
 
   // Fora do shell (tela cheia), a página cuida do próprio título na aba.
   useEffect(() => {
     document.title = `Retrospectiva ${String(year)} — Biblioteca dos Guardiões`;
   }, [year]);
 
-  if (retro.isPending) {
+  if (retro.isPending || (retro.data && !extras)) {
     return (
       <main className="flex h-dvh items-center justify-center bg-accent text-on-accent">
         <Spinner label="Montando a retrospectiva" className="size-8" />
       </main>
     );
   }
-  if (retro.isError) {
+  if (retro.isError || !extras) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
         <EmptyState
@@ -328,5 +534,5 @@ export function RetrospectivePage() {
       </main>
     );
   }
-  return <Stories key={year} retro={retro.data} />;
+  return <Stories key={year} retro={retro.data} extras={extras} />;
 }

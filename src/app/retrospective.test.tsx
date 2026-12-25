@@ -7,6 +7,7 @@ import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/t
 import { createFakeLibrary } from '../features/testing/fake-library';
 import { createFakeProgress } from '../features/testing/fake-progress';
 import { createFakeStats, retrospectiveFixture } from '../features/testing/fake-stats';
+import { wrapText } from '../features/retrospective/share-card';
 import { renderApp } from './test-utils';
 
 function setup(path: string, retro = retrospectiveFixture(2026)) {
@@ -17,6 +18,13 @@ function setup(path: string, retro = retrospectiveFixture(2026)) {
   const { progress } = createFakeProgress();
   const view = renderApp(path, createFakeDependencies(auth, {}, { library, stats, progress }));
   return { ...view, stats, progress };
+}
+
+/** Avança com o teclado até a cena com este título. */
+async function goTo(user: ReturnType<typeof userEvent.setup>, title: string) {
+  for (let step = 0; step < 20 && !screen.queryByRole('heading', { name: title }); step += 1) {
+    await user.keyboard('{ArrowRight}');
+  }
 }
 
 describe('Retrospectiva (ADR-087)', () => {
@@ -38,25 +46,30 @@ describe('Retrospectiva (ADR-087)', () => {
     ).toBeVisible();
     expect(stats.retrospective).toHaveBeenCalledWith(2026);
 
-    await user.click(screen.getByRole('button', { name: 'Próximo' }));
+    await user.click(screen.getByRole('button', { name: 'Reviver minha jornada' }));
     expect(screen.getByRole('heading', { level: 1, name: 'O marco do ano' })).toBeVisible();
-    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    // Pelo índice, direto ao capítulo; Esc fecha só o índice.
+    await user.click(screen.getByRole('button', { name: 'Capítulos: Sua jornada' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('navigation', { name: 'Capítulos' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Capítulos: Sua jornada' }));
+    await user.click(screen.getByRole('button', { name: 'A maior jornada com final' }));
     expect(
       screen.getByRole('heading', { level: 1, name: 'A maior jornada com final' }),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Red Dead Redemption 2' })).toBeVisible();
 
-    // Vai até o fim: o presente.
-    for (let step = 0; step < 10; step += 1) {
-      const next = screen.queryByRole('button', { name: 'Próximo' });
-      if (!next) break;
-      await user.click(next);
-    }
+    // Segue até o presente.
+    await goTo(user, 'Seu presente de 2026');
     expect(screen.getByRole('heading', { level: 1, name: 'Seu presente de 2026' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Abrir o presente' }));
     expect(progress.claimYearGift).toHaveBeenCalledWith(2026);
     expect(await screen.findByText('Moldura Eclipse 2026')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Equipar no perfil' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Próximo' }));
+    expect(screen.getByRole('heading', { name: 'Até a próxima aventura' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Rever do começo' }));
+    expect(screen.getByRole('heading', { name: 'Sua retrospectiva 2026' })).toBeVisible();
   });
 
   it('tela cheia: toque nas laterais e arraste trocam de cena; links não', async () => {
@@ -76,7 +89,9 @@ describe('Retrospectiva (ADR-087)', () => {
     };
     drag(300, 100);
     drag(300, 100);
+    drag(300, 100);
     expect(screen.getByRole('heading', { name: 'Seu gênero do ano' })).toBeVisible();
+    drag(100, 300);
     drag(100, 300);
     expect(screen.getByRole('heading', { name: 'O marco do ano' })).toBeVisible();
   });
@@ -93,12 +108,40 @@ describe('Retrospectiva (ADR-087)', () => {
       gift: { ...base.gift, eligible: false },
     });
     await screen.findByRole('heading', { level: 1, name: 'Sua retrospectiva 2026' });
-    for (let step = 0; step < 10; step += 1) {
-      const next = screen.queryByRole('button', { name: 'Próximo' });
-      if (!next) break;
-      await user.click(next);
-    }
+    await goTo(user, 'Seu presente de 2026');
     expect(screen.getByText(/é de quem zerou pelo menos um jogo no ano/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Abrir o presente' })).toBeNull();
+  });
+
+  it('os cartões para compartilhar dizem em texto o que a imagem mostra (ADR-090)', async () => {
+    const user = userEvent.setup();
+    setup('/retrospectiva/2026');
+    await screen.findByRole('heading', { level: 1, name: 'Sua retrospectiva 2026' });
+    await goTo(user, 'Leve o seu ano com você');
+    expect(screen.getByRole('img', { name: /Jogos zerados: 3/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Zerados' }));
+    expect(
+      screen.getByRole('img', { name: /zerados de 2026: Alan Wake, Just Cause 3/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('sem registro no ano anterior, não compara', async () => {
+    const user = userEvent.setup();
+    const base = retrospectiveFixture(2026);
+    const completions = { ...base.recap.previous.completions, total: 0, unique_games: 0 };
+    setup('/retrospectiva/2026', {
+      ...base,
+      recap: { ...base.recap, previous: { ...base.recap.previous, completions } },
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Sua retrospectiva 2026' });
+    await user.keyboard('{ArrowRight}');
+    expect(screen.queryByText(/2025/)).toBeNull();
+  });
+
+  it('texto longo do cartão quebra em linhas e termina com reticências', () => {
+    const measure = (value: string) => value.length;
+    expect(wrapText(measure, 'um dois tres', 7, 2)).toEqual(['um dois', 'tres']);
+    expect(wrapText(measure, 'um dois tres quatro', 7, 2)).toEqual(['um dois', 'tres…']);
+    expect(wrapText(measure, 'extraordinario', 6, 1)).toEqual(['extra…']);
   });
 });

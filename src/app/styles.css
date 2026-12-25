@@ -211,6 +211,11 @@
     scale: 1.4;
   }
 }
+@keyframes retro-dolly {
+  from {
+    transform: scale(1.14);
+  }
+}
 @keyframes retro-loop {
   to {
     stroke-dashoffset: -100;
@@ -330,6 +335,10 @@ p > a.text-accent {
 .retro-breathe {
   scale: 1.25;
   animation: retro-breathe 14s ease-in-out infinite alternate;
+}
+.retro-dolly {
+  transform-origin: 70% 60%;
+  animation: retro-dolly 16s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .retro-loop {
   animation: retro-loop 4s linear infinite;
