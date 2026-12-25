@@ -1,7 +1,7 @@
 """Paisagens da Retrospectiva e emblemas do estilo de jogador.
 
 Uso: python scripts/arte/horizonte.py <pasta> [largura] [amostras] [nomes…]
-Um guardião de capa olha a cidadela dos livros: maquete em camadas, arte própria.
+Um guardião de capa olha a cidadela dos jogos: maquete em camadas, arte própria.
 """
 
 import math
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from amizade import trophy  # noqa: E402, F401
+from amizade import controller, trophy  # noqa: E402, F401
 from base import *  # noqa: E402,F403
 
 GOLD = "#e0a83c"
@@ -75,7 +75,7 @@ def tower(x, y, z, width, height, stone, roof, window):
 
 
 def citadel(x, y, z, scale, stone, roof, window):
-    """A cidadela: torres em volta de uma nave alta, como lombadas numa estante."""
+    """A cidadela: torres em volta de uma nave alta, como jogos numa prateleira."""
     layout = [(-2.6, 1.5, 0.55), (-1.8, 2.7, 0.7), (-0.95, 2.0, 0.6), (0, 4.4, 1.0), (1.0, 2.5, 0.66), (1.8, 3.3, 0.6), (2.6, 1.8, 0.62)]
     for i, (dx, h, w) in enumerate(layout):
         tower(x + dx * scale, y + (i % 2) * scale, z, w * scale, h * scale, stone, roof, window)
@@ -118,7 +118,7 @@ def birds(x, y, z, material, seed, count=7):
         tube([(bx - s, y, bz + s * 0.35), (bx - s * 0.4, y, bz + s * 0.42), (bx, y, bz), (bx + s * 0.4, y, bz + s * 0.42), (bx + s, y, bz + s * 0.35)], s * 0.09, material)
 
 
-def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False, marco=None, grupo=()):
+def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False):
     wide = WIDE
     plate([(-130, -40), (130, -40), (130, 60), (-130, 60)], 0.02, fade(sky[0], sky[1], 0, 34), (0, 100, 0), bevel=0)
     if night:
@@ -135,13 +135,11 @@ def landscape(sky, sun, ranges, stone, roof, cloth, ground, night=False, marco=N
     for (y, base, height, rough, seed), (low, high), width in zip(spec, ranges, widths):
         ridge(y, base, height, rough, seed, fade(low, high, base - 1, base + height * 0.9), width)
     window = flat("#ffd27a", 5)
-    (marco or citadel)(14.5, 52, 3.2, 1.75, flat(stone), flat(roof), window)
+    citadel(14.5, 52, 3.2, 1.75, flat(stone), flat(roof), window)
     ridge(47, 1.8, 5.2, 1.0, 77, fade(ranges[2][0], ranges[2][1], 1, 7), 66 if wide else 46)
     birds(3.5, 40, 11.5, flat(roof), 5)
     cliff(3.1, -0.2, mat(ground, 0.9))
     guardian(3.0, 0, -0.2, cloth, 0.92)
-    for x, y, color, size in grupo:
-        guardian(x, y, -0.2, color, size)
     area((9, 9, 7), (3, 0, 1), 3.0, 1500, sun[0])
     area((-6, -5, 4), (3, 0, 1), 4.0, 700, "#ffcf9a" if not night else "#8f9cff")
     camera((0, -13.0, 2.0), (0, 0, 2.35), 23.6 if wide else 42)
@@ -228,10 +226,11 @@ def escudo():
     with Group("escudo") as g:
         plate([(x * 1.12, z * 1.1) for x, z in outline], 0.14, mat(GOLD, 0.25, 1), bevel=0.05)
         plate(outline, 0.2, mat("#241a14", 0.35, coat=0.6), (0, -0.07, 0), bevel=0.04)
-        for x, color, h in ((-0.42, "#a8321f", 0.95), (-0.14, "#1d4f6e", 1.12), (0.14, "#d98f2b", 1.0), (0.42, "#2f6b3c", 1.12)):
-            box((x, -0.26, -0.12 + (h - 1) / 2), (0.24, 0.14, h), mat(color, 0.35, coat=0.5), bevel=0.03)
-            box((x, -0.335, 0.05), (0.2, 0.02, 0.07), mat(GOLD, 0.25, 1), bevel=0.008)
-        box((0, -0.26, -0.7), (1.16, 0.2, 0.1), mat(GOLD, 0.25, 1), bevel=0.02)
+        with Group("emblema") as pad:
+            controller((0, 0, 0), "#e2902c", (70, 0, 0))
+        pad.root.parent, pad.root.location, pad.root.scale = g.root, (0, -0.4, 0.12), (2.75,) * 3
+        for x, c in ((-0.26, "#e2552c"), (0, "#f0c24a"), (0.26, "#5ad1c0")):
+            ball((x, -0.27, -0.66), (0.08, 0.05, 0.08), mat(c, 0.2, coat=0.8, glow=0.6))
     g.place((0, 0, 1.25), -12, 0.9)
 
 

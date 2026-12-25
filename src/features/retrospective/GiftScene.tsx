@@ -11,6 +11,7 @@ import {
 import { PLAYER_STYLES, type PlayerStyle } from '../../domain/stats/player-style';
 import type { Retrospective } from '../../domain/stats/retrospective';
 import { cn } from '../../shared/cn';
+import { motionAllowed } from '../../shared/motion';
 import { formatLocalDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { useAccount } from '../account/account-queries';
@@ -20,7 +21,7 @@ import { ProfileBanner } from '../profile/ProfileBanner';
 import { STYLE_ART } from '../progress/style-art';
 import { Chest, ChestBackdrop } from './Chest';
 import { GiftGoals } from './GiftGoals';
-import { motionAllowed, vars } from './motion';
+import { vars } from './motion';
 import { useClaimYearGift } from './use-retrospective';
 
 const GIFT_TYPE_LABELS: Record<GiftItem['type'], string> = {

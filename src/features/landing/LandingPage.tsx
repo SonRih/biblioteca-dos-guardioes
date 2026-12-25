@@ -91,7 +91,7 @@ function Feature({
 }
 
 /**
- * Landing para visitantes (doc 00, doc 17; refeita em 25/12): o salão da biblioteca na abertura e,
+ * Landing para visitantes (doc 00, doc 17; refeita em 25/12): o salão da biblioteca de games na abertura e,
  * depois, o que o app faz, com as mesmas artes que a pessoa encontra lá dentro.
  */
 export function LandingPage() {
@@ -102,14 +102,14 @@ export function LandingPage() {
           src={biblioteca}
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 -z-10 size-full object-cover object-[64%_50%] md:object-[74%_50%]"
+          className="absolute inset-x-0 top-0 -z-10 h-80 w-full object-cover object-[80%_50%] lg:h-full lg:object-[74%_50%]"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background from-35% via-background/70 via-65% to-background/10 md:bg-gradient-to-r md:from-background md:from-12% md:via-background/80 md:via-42% md:to-transparent md:to-75%" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-t from-background via-background/20 via-45% to-transparent lg:h-full lg:bg-gradient-to-r lg:from-background lg:from-12% lg:via-background/80 lg:via-42% lg:to-transparent lg:to-75%" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-background to-transparent" />
         <div
           className={cn(
             WRAP,
-            'pt-64 pb-14 md:flex md:min-h-[min(74vh,38rem)] md:items-center md:py-16',
+            'pt-72 pb-14 lg:flex lg:min-h-[min(74vh,38rem)] lg:items-center lg:py-16',
           )}
         >
           <div className="max-w-2xl">
@@ -120,8 +120,8 @@ export function LandingPage() {
               Sua jornada nos jogos, guardada e contada por você.
             </h1>
             <p className="mt-5 max-w-lg text-lg text-text/85">
-              Registre o que você joga, zera e revisita, e entenda sua história como jogador em
-              números, marcos e lembranças.
+              Sua biblioteca de games: registre o que você joga, zera e revisita, e veja a sua
+              história como jogador em números, marcos e lembranças.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/cadastrar" className={PRIMARY}>
@@ -140,7 +140,7 @@ export function LandingPage() {
 
       <Feature
         id="titulo-estante"
-        title="Toda a sua estante num lugar só"
+        title="Todos os seus games num lugar só"
         art={
           <img
             src={estante}

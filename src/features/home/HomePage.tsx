@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { mainMission, type LibraryItem } from '../../domain/library/library';
 import { formatDuration, formatLocalDate } from '../../shared/format';
+import { ArtBackdrop } from '../../shared/ui/ArtBackdrop';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
@@ -183,23 +184,7 @@ function AmbientBackdrop() {
   const library = useMyLibrary();
   const main = library.data ? mainMission(library.data) : null;
   const art = main?.bannerUrl ?? main?.coverUrl;
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -top-8 left-1/2 -z-10 h-[44rem] w-screen -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(to_bottom,black_35%,transparent)]"
-    >
-      {art && (
-        <img
-          src={art}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="size-full scale-125 object-cover opacity-45 blur-3xl saturate-150"
-        />
-      )}
-      {/* Brilho âmbar discreto no canto, a assinatura do site mesmo sem arte. */}
-      <div className="absolute -left-40 -top-40 size-[36rem] rounded-full bg-accent/10 blur-3xl" />
-    </div>
-  );
+  return <ArtBackdrop art={art} />;
 }
 
 const weekday = new Intl.DateTimeFormat('pt-BR', {

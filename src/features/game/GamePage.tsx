@@ -1,10 +1,17 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import type { LibraryItem } from '../../domain/library/library';
 import { cn } from '../../shared/cn';
-import { completionTimes } from '../../domain/journey/completion-time';
-import { formatDuration } from '../../shared/format';
+import type { UserGameStatus } from '../../domain/library/types';
+import { ArtBackdrop } from '../../shared/ui/ArtBackdrop';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
@@ -22,7 +29,8 @@ import { JourneyTab } from '../journey/components/JourneyTab';
 import { LogSessionDialog } from '../journey/components/LogSessionDialog';
 import { GameConflicts } from '../sync/ConflictNotice';
 import { StartSessionButton } from '../timer/components';
-import { useJourney } from '../journey/use-journey';
+import { CaptureStrip } from './components/CaptureStrip';
+import { GameFacts } from './components/GameFacts';
 import { IgdbLinkSuggestion } from './components/IgdbLinkSuggestion';
 import { MergeSection } from './components/MergeSection';
 import {
@@ -38,29 +46,29 @@ import { PurchasesSection } from '../purchases/PurchasesSection';
 import { GAME_TABS, type GameTab } from './labels';
 import { useGameDetail } from './use-game';
 
+/** Cor de cada status, só no selo: o texto continua dizendo qual é. */
+const STATUS_TONES: Record<UserGameStatus, string> = {
+  BACKLOG: 'bg-[#1f3f63] text-[#cfe4ff]',
+  PLAYING: 'bg-[#17503a] text-[#c4f5dc]',
+  ON_HOLD: 'bg-[#5a3f0e] text-[#ffe2a6]',
+  DROPPED: 'bg-[#5c2222] text-[#ffd3cf]',
+  COMPLETED: 'bg-gold text-[#1a1408]',
+};
+
 function GameHeader({ item }: { item: LibraryItem }) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const favorite = useToggleFavorite();
-  // Duração de conclusão não é tempo de jogo (ADR-016, ADR-045): informada à parte, nunca somada.
-  const journey = useJourney(item.userGameId);
-  const forCompletion = completionTimes(journey.data?.completions ?? []);
-  const detail = useGameDetail(item.userGameId);
-  const sessionsSeconds =
-    detail.data?.playtime.find((entry) => entry.source === 'SESSIONS')?.totalSeconds ?? 0;
-  const steamSeconds = detail.data?.playtime.find(
-    (entry) => entry.source === 'STEAM',
-  )?.totalSeconds;
   const year = item.firstRelease.date?.slice(0, 4);
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-border-strong bg-surface">
-      {/* A cor do cabeçalho vem do próprio jogo: a capa desfocada e, por cima, a arte dele. */}
+    <header className="relative isolate overflow-hidden rounded-3xl border border-white/12 bg-surface">
+      {/* A arte do próprio jogo enche o cabeçalho; sem ela, a capa desfocada. */}
       {(item.coverUrl ?? item.bannerUrl) && (
         <img
           src={item.coverUrl ?? item.bannerUrl ?? ''}
           alt=""
           referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-3xl"
+          className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-75 blur-3xl saturate-150"
         />
       )}
       {item.bannerUrl && (
@@ -68,52 +76,41 @@ function GameHeader({ item }: { item: LibraryItem }) {
           src={item.bannerUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover opacity-45 [mask-image:linear-gradient(90deg,transparent_15%,black_75%)]"
+          className="absolute inset-0 -z-10 size-full object-cover object-[50%_25%] [mask-image:linear-gradient(black_35%,transparent)] sm:[mask-image:linear-gradient(90deg,transparent_12rem,black_48rem)]"
         />
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/45 to-background/10"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 from-15% via-black/50 via-55% to-black/15 sm:bg-[linear-gradient(90deg,rgb(0_0_0/0.72)_14rem,rgb(0_0_0/0.58)_40rem,transparent_68rem)]"
       />
-      <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:p-8">
+      <div className="relative flex flex-col gap-5 p-5 pt-16 sm:min-h-80 sm:flex-row sm:items-end sm:gap-8 sm:p-8">
         <CoverImage
           title={item.title}
           url={item.coverUrl}
           eager
-          className="w-32 shrink-0 shadow-2xl shadow-black/60 sm:w-48"
+          className="w-32 shrink-0 shadow-2xl shadow-black/70 sm:w-52"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h1 className="flex flex-wrap items-center gap-3 text-balance font-display text-3xl sm:text-5xl">
-            {item.title}
-            {item.masterpiece && item.rating === 10 && <MasterpieceBadge className="text-sm" />}
-          </h1>
-          <p className="text-sm text-text/75">
+        <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-3">
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className={cn('rounded-full px-3 py-1 font-semibold', STATUS_TONES[item.status])}>
+              {statusText(item)}
+            </span>
             {[
               year,
               TRACKING_LABELS[item.trackingMode].label,
               item.isManual ? 'Cadastrado por você' : null,
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .map((text) => (
+                <span key={text} className="rounded-full bg-black/45 px-3 py-1 text-text/90">
+                  {text}
+                </span>
+              ))}
           </p>
-          <p className="font-display text-lg text-accent">{statusText(item)}</p>
-          <p className="text-sm text-text/75">
-            {forCompletion.length > 0
-              ? // "Tempo real 0 h · Steam — · Para zerar: 6 h 20 (1ª) · 5 h (2ª)": três tempos, três
-                // significados, nunca somados (14.2C).
-                `Tempo real ${sessionsSeconds > 0 ? formatDuration(sessionsSeconds) : '0 h'} · Steam ${steamSeconds ? formatDuration(steamSeconds) : '—'} · Para zerar: ${forCompletion
-                  .map(
-                    (entry) =>
-                      `${formatDuration(entry.seconds).replace(' min', '')} (${String(entry.ordinal)}ª)`,
-                  )
-                  .join(' · ')}`
-              : item.playtimeSeconds > 0
-                ? `${formatDuration(item.playtimeSeconds)} jogadas`
-                : 'Sem tempo registrado'}
-            {item.completionCount > 0 &&
-              ` · ${item.completionCount === 1 ? '1 conclusão' : `${String(item.completionCount)} conclusões`}`}
-            {item.progressPercent !== null && ` · ${String(item.progressPercent)}% de progresso`}
-          </p>
+          <h1 className="flex flex-wrap items-center gap-3 font-display text-3xl leading-tight text-balance [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-5xl">
+            {item.title}
+            {item.masterpiece && item.rating === 10 && <MasterpieceBadge className="text-sm" />}
+          </h1>
           <div className="mt-2 flex flex-wrap gap-2">
             <StartSessionButton item={item} variant="primary" />
             <Button
@@ -144,6 +141,7 @@ function GameHeader({ item }: { item: LibraryItem }) {
           </div>
         </div>
       </div>
+      <GameFacts item={item} />
       <GameActionsDialog
         item={item}
         open={actionsOpen}
@@ -162,9 +160,43 @@ function GameHeader({ item }: { item: LibraryItem }) {
   );
 }
 
-/** Cada seção da visão geral é um painel do mesmo desenho (24/12). */
-const PANELS =
-  'flex min-w-0 flex-col items-stretch gap-4 [&>section]:min-w-0 [&>section]:rounded-2xl [&>section]:border [&>section]:border-border [&>section]:bg-surface [&>section]:p-5';
+/**
+ * Painéis da visão geral: cada um com a sua cor de luz. A linha enche a largura toda e os painéis da
+ * mesma linha têm a mesma altura, qualquer que seja a quantidade (um painel vazio some).
+ */
+function Panel({ tone, children }: { tone: string; children: ReactNode }) {
+  return (
+    <div
+      className="game-panel flex min-w-0 flex-[1_1_100%] empty:hidden md:flex-[1_1_26rem]"
+      style={{ '--tone': tone } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Dois painéis curtos, um sobre o outro, da altura do vizinho comprido. */
+function Stack({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-[1_1_100%] flex-col gap-4 md:flex-[1_1_26rem] md:[&>*]:flex-auto">
+      {children}
+    </div>
+  );
+}
+
+const TONES = {
+  time: '#f0a63a',
+  rating: '#e9c46a',
+  review: '#6fa8ff',
+  about: '#a98bff',
+  details: '#5ad1c0',
+  history: '#ff9a5a',
+  notes: '#8fd46a',
+  money: '#5fd08f',
+  lists: '#6fa8ff',
+  wish: '#ff7f9f',
+  swap: '#a1a1aa',
+};
 
 function Overview({ item }: { item: LibraryItem }) {
   const detail = useGameDetail(item.userGameId);
@@ -192,24 +224,51 @@ function Overview({ item }: { item: LibraryItem }) {
   return (
     <div className="flex flex-col gap-4">
       {item.isManual && <IgdbLinkSuggestion item={item} />}
-      <div className="grid items-start gap-4 lg:grid-cols-2 3xl:grid-cols-3">
-        <div className={PANELS}>
+      <CaptureStrip item={item} />
+      <div className="flex flex-wrap gap-4">
+        <Panel tone={TONES.time}>
           <PlaytimeSection detail={detail.data} />
-          <RatingSection item={item} />
-          <StatusHistory history={detail.data.history} />
-        </div>
-        <div className={PANELS}>
-          <ReviewSection item={item} detail={detail.data} />
-          <PrivateNotes detail={detail.data} />
-          <PurchasesSection item={item} />
-        </div>
-        <div className={cn(PANELS, 'lg:col-span-2 lg:grid lg:grid-cols-2 3xl:col-span-1 3xl:flex')}>
+        </Panel>
+        <Stack>
+          {' '}
+          <Panel tone={TONES.rating}>
+            <RatingSection item={item} />
+          </Panel>
+          <Panel tone={TONES.notes}>
+            <PrivateNotes detail={detail.data} />
+          </Panel>
+        </Stack>
+        <Stack>
+          {' '}
+          <Panel tone={TONES.review}>
+            <ReviewSection item={item} detail={detail.data} />
+          </Panel>
+          <Panel tone={TONES.history}>
+            <StatusHistory history={detail.data.history} />
+          </Panel>
+        </Stack>{' '}
+        <Panel tone={TONES.about}>
           <StoreInfo item={item} detail={detail.data} />
-          <GameDetails item={item} detail={detail.data} />
-          <GameCollectionsSection item={item} />
-          <GameWishlistSection gameId={item.gameId} title={item.title} />
+        </Panel>
+        <Stack>
+          <Panel tone={TONES.details}>
+            <GameDetails item={item} detail={detail.data} />
+          </Panel>
+          <Panel tone={TONES.lists}>
+            <GameCollectionsSection item={item} />
+          </Panel>
+        </Stack>
+        <Stack>
+          <Panel tone={TONES.money}>
+            <PurchasesSection item={item} />
+          </Panel>
+          <Panel tone={TONES.wish}>
+            <GameWishlistSection gameId={item.gameId} title={item.title} />
+          </Panel>
+        </Stack>
+        <Panel tone={TONES.swap}>
           <MergeSection item={item} detail={detail.data} />
-        </div>
+        </Panel>
       </div>
     </div>
   );
@@ -250,7 +309,7 @@ function Tabs({ active, onSelect }: { active: GameTab; onSelect: (tab: GameTab) 
     <div
       role="tablist"
       aria-label="Seções do jogo"
-      className="flex gap-1 overflow-x-auto border-b border-border"
+      className="flex w-full gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-black/35 p-1.5 backdrop-blur-md"
     >
       {GAME_TABS.map((tab, index) => (
         <button
@@ -271,10 +330,10 @@ function Tabs({ active, onSelect }: { active: GameTab; onSelect: (tab: GameTab) 
             onSelect(tab.id);
           }}
           className={cn(
-            '-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors',
+            'flex-1 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-colors',
             active === tab.id
-              ? 'border-accent text-text'
-              : 'border-transparent text-muted hover:text-text',
+              ? 'bg-accent font-semibold text-on-accent'
+              : 'text-text/80 hover:bg-white/8 hover:text-text',
           )}
         >
           {tab.label}
@@ -311,7 +370,8 @@ export function GamePage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="relative isolate flex flex-col gap-6">
+      <ArtBackdrop art={item.bannerUrl ?? item.coverUrl} />
       <Link to="/biblioteca" className="text-sm text-accent hover:underline">
         ← Biblioteca
       </Link>

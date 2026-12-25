@@ -29,6 +29,17 @@ const ORDER: PlaytimeEntry['source'][] = [
   'PLAYNITE',
 ];
 
+/** Uma cor por fonte, na barra e na lista. */
+const SOURCE_COLORS: Record<PlaytimeEntry['source'], string> = {
+  MANUAL: '#e9c46a',
+  SESSIONS: '#f0a63a',
+  STEAM: '#6fa8ff',
+  EPIC: '#b7bcc8',
+  GOG: '#b48cff',
+  OTHER: '#5ad1c0',
+  PLAYNITE: '#ff8f6b',
+};
+
 function ManualTotalForm({ userGameId, current }: { userGameId: string; current: number }) {
   const [open, setOpen] = useState(false);
   const [hours, setHours] = useState('');
@@ -164,12 +175,28 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
         <p
           className={cn(
             'font-display leading-none',
-            total > 0 ? 'text-5xl text-accent' : 'text-2xl text-muted',
+            total > 0 ? 'text-4xl text-accent' : 'text-2xl text-muted',
           )}
           aria-label={`Total: ${formatDuration(total)}`}
         >
           {total > 0 ? formatDuration(total) : 'Sem tempo ainda'}
         </p>
+        {total > 0 && (
+          <div
+            aria-hidden="true"
+            className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full bg-black/30"
+          >
+            {included.map((entry) => (
+              <span
+                key={entry.source}
+                style={{
+                  flexGrow: entry.totalSeconds,
+                  backgroundColor: SOURCE_COLORS[entry.source],
+                }}
+              />
+            ))}
+          </div>
+        )}
         {included.length > 1 && (
           <p className="mt-2 text-sm text-muted">
             {included
@@ -205,6 +232,11 @@ export function PlaytimeSection({ detail }: { detail: GameDetail }) {
             <li key={entry.source} className="flex items-center justify-between gap-3 py-2">
               <div className="min-w-0">
                 <p className={entry.included ? '' : 'text-muted line-through'}>
+                  <span
+                    aria-hidden="true"
+                    className="mr-2 inline-block size-2.5 rounded-full"
+                    style={{ backgroundColor: SOURCE_COLORS[entry.source] }}
+                  />
                   {SOURCE_LABELS[entry.source]}{' '}
                   <span className="tabular-nums">{formatDuration(entry.totalSeconds)}</span>
                 </p>

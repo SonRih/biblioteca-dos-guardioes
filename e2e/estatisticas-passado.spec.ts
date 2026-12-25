@@ -44,6 +44,8 @@ test('estatísticas: o passado importado aparece no mapa, por mês e nas listas'
     await capture(page, testInfo, 'f142-numero-lista');
     await dialog.getByRole('link', { name: 'Just Cause 3' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Just Cause 3' })).toBeVisible();
-    await expect(page.getByText(/Para zerar: 6 h 20 \(1ª\) · 5 h \(2ª\)/)).toBeVisible();
+    const facts = page.getByLabel('Números do jogo');
+    await expect(facts).toContainText('Para zerar');
+    await expect(facts).toContainText('6 h 20 (1ª) · 5 h (2ª)');
   });
 });

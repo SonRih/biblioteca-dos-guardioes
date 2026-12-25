@@ -403,7 +403,7 @@ export function ReviewSection({ item, detail }: { item: LibraryItem; detail: Gam
           />
         </form>
       ) : saved ? (
-        <p className="max-w-prose whitespace-pre-line leading-relaxed">{saved}</p>
+        <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">{saved}</p>
       ) : (
         <InviteToWrite
           text="O que ficou deste jogo para você?"
@@ -469,7 +469,7 @@ export function PrivateNotes({ detail }: { detail: GameDetail }) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="flex flex-wrap items-center gap-2 font-display text-xl">
+        <h2 id={headingId} className="font-display text-xl">
           Notas privadas
         </h2>
         <span

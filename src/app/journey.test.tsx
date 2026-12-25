@@ -410,7 +410,7 @@ describe('aba Conclusões', () => {
     );
     expect(await screen.findByText('2ª — replay')).toBeInTheDocument();
     expect(screen.getByText('1ª conclusão')).toBeInTheDocument();
-    expect(await screen.findByText(/· 2 conclusões/)).toBeInTheDocument();
+    expect(await screen.findByText(/zerado 2 vezes/)).toBeInTheDocument();
   });
 });
 

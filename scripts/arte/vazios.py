@@ -16,21 +16,81 @@ GOLD = "#e0a83c"
 COLORS = ["#a8321f", "#1d4f6e", "#d98f2b", "#2f6b3c", "#4b2a86", "#d8cfbd", "#0f6b65"]
 
 
-def case(loc, color, rot=(0, 0, 0), size=(0.62, 0.13, 0.86), mark="disco"):
-    """Caixa de jogo genérica: capa lisa com um símbolo geométrico."""
+def case(loc, color, rot=(0, 0, 0), size=(0.62, 0.13, 0.86), mark="disco", peek=True):
+    """Caixa de jogo genérica: faixa da plataforma em cima, símbolo de controle na capa e o disco saindo.
+
+    A biblioteca é de GAMES: nada de capa lisa, que parece livro (doc 17).
+    """
     w, d, h = size
+    k = w / 0.62
     with Group("caixa") as group:
-        box((0, 0, 0), (w, d, h), mat(color, 0.35, coat=0.5), bevel=0.03)
-        box((0, 0.01, h * 0.41), (w * 1.005, d * 1.01, h * 0.12), mat("#17171c", 0.4), bevel=0.02)
-        front = -d / 2 - 0.012
-        light = mat("#ffe2b0", 0.5)
-        if mark == "disco":
-            lathe([(0.02, -0.01), (0.17, -0.01), (0.17, 0.01), (0.02, 0.01)], light, (0, front, -0.06), (90, 0, 0), subsurf=0)
-        elif mark == "monte":
-            plate([(-0.22, -0.16), (0, 0.2), (0.22, -0.16)], 0.012, light, (0, front, -0.08), bevel=0.01)
-        else:
-            plate([(-0.2, 0), (0, 0.24), (0.2, 0), (0, -0.24)], 0.012, light, (0, front, -0.07), bevel=0.01)
+        if peek:
+            lathe([(0.05 * k, -0.012), (0.3 * k, -0.012), (0.3 * k, 0.012), (0.05 * k, 0.012)], mat("#dfe6f2", 0.12, 1), (w * 0.36, 0.0, h * 0.06), (90, 0, 0), subsurf=0, ring=True)
+            lathe([(0.05 * k, -0.02), (0.11 * k, -0.02), (0.11 * k, 0.02), (0.05 * k, 0.02)], mat(GOLD, 0.3, 0.6), (w * 0.36, 0.0, h * 0.06), (90, 0, 0), subsurf=0, ring=True)
+        box((0, 0, 0), (w, d, h), mat("#1d1f27", 0.3, coat=0.7), bevel=0.04)
+        front = -d / 2 - 0.004
+        box((0, front, -h * 0.055), (w * 0.9, 0.02, h * 0.8), mat(color, 0.35, coat=0.6), bevel=0.01)
+        box((0, front, h * 0.415), (w * 0.9, 0.022, h * 0.09), mat("#f4efe2", 0.4), bevel=0.008)
+        ball((-w * 0.36, front - 0.012, h * 0.415), (0.022 * k, 0.012, 0.022 * k), mat("#e2552c", 0.3, glow=0.6))
+        y, z, light = front - 0.02, -h * 0.05, mat("#ffe2b0", 0.4, glow=0.25)
+        if mark == "disco":  # direcional
+            lathe([(0.02, 0), (0.215 * k, 0), (0.215 * k, 0.012), (0.02, 0.012)], light, (0, y + 0.012, z), (90, 0, 0), subsurf=0)
+            a, b = 0.05 * k, 0.155 * k
+            plate([(-a, b), (a, b), (a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a)], 0.03, mat("#1d1f27", 0.35, coat=0.5), (0, y - 0.012, z), bevel=0.01)
+            ball((0, y - 0.03, z), (0.03 * k, 0.012, 0.03 * k), light)
+        elif mark == "monte":  # quatro botões
+            for dx, dz, c in ((0, 0.13, "#f0c24a"), (0.13, 0, "#e2552c"), (0, -0.13, "#5ad1c0"), (-0.13, 0, "#ff8fd0")):
+                ball((dx * k, y, z + dz * k), (0.062 * k, 0.03, 0.062 * k), mat(c, 0.2, coat=0.8, glow=0.5))
+        else:  # nave de fliperama
+            plate([(0, 0.21 * k), (0.07 * k, 0.02 * k), (0.2 * k, -0.14 * k), (0.06 * k, -0.09 * k), (0, -0.16 * k), (-0.06 * k, -0.09 * k), (-0.2 * k, -0.14 * k), (-0.07 * k, 0.02 * k)], 0.03, light, (0, y, z), bevel=0.01)
     group.root.location = loc
+    group.root.rotation_euler = [math.radians(v) for v in rot]
+    return group
+
+
+def spine(x, y, z, color, height=0.8, lean=0.0, depth=0.56, band="#f4efe2"):
+    """Lombada de caixa de jogo: todas da mesma altura, com a faixa da plataforma e o selo."""
+    with Group("lombada") as group:
+        box((0, 0, height / 2), (0.13, depth, height), mat("#1d1f27", 0.3, coat=0.7), bevel=0.02)
+        front = -depth / 2 - 0.004
+        box((0, front, height * 0.43), (0.105, 0.02, height * 0.8), mat(color, 0.35, coat=0.6), bevel=0.006)
+        box((0, front, height * 0.91), (0.105, 0.022, height * 0.1), mat(band, 0.4), bevel=0.006)
+        box((0, front - 0.012, height * 0.47), (0.034, 0.01, height * 0.42), mat("#fff3d6", 0.5), bevel=0.004)
+        ball((0, front - 0.012, height * 0.13), (0.03, 0.012, 0.03), mat("#ffd27a", 0.3, glow=0.4))
+    group.root.location, group.root.rotation_euler = (x, y, z), (0, math.radians(lean), 0)
+    if Group.current:
+        group.root.parent = Group.current.root
+    return group
+
+
+def console(x, y, z, color="#e9e6df", size=1.0, turn=0.0):
+    """Videogame de cartucho genérico, com o cartucho encaixado."""
+    with Group("console") as group:
+        box((0, 0, 0.09), (0.82, 0.56, 0.18), mat(color, 0.4, coat=0.4), bevel=0.05)
+        box((0, 0.02, 0.2), (0.44, 0.24, 0.06), mat("#2a2b33", 0.5), bevel=0.02)
+        box((0, 0.02, 0.33), (0.36, 0.1, 0.28), mat("#4b2a86", 0.35, coat=0.4), bevel=0.02)
+        box((0, -0.036, 0.35), (0.26, 0.012, 0.16), mat("#ffd27a", 0.4, glow=0.3), bevel=0.006)
+        for dx, c in ((-0.28, "#e2552c"), (0.28, "#5ad1c0")):
+            box((dx, -0.16, 0.19), (0.12, 0.07, 0.03), mat(c, 0.3, glow=0.5), bevel=0.01)
+        for dx in (-0.2, 0.2):
+            box((dx, -0.285, 0.08), (0.13, 0.02, 0.07), mat("#17171c", 0.5), bevel=0.01)
+    group.root.location, group.root.scale = (x, y, z), (size,) * 3
+    group.root.rotation_euler = (0, 0, math.radians(turn))
+    return group
+
+
+def handheld(x, y, z, color="#d98f2b", size=1.0, rot=(-12, 0, 0)):
+    """Portátil genérico em pé."""
+    with Group("portatil") as group:
+        box((0, 0, 0.42), (0.56, 0.12, 0.84), mat(color, 0.35, coat=0.5), bevel=0.05)
+        box((0, -0.062, 0.6), (0.44, 0.02, 0.36), mat("#17171c", 0.3), bevel=0.02)
+        box((0, -0.074, 0.6), (0.35, 0.012, 0.28), mat("#8ff0c0", 0.3, glow=1.0), bevel=0.01)
+        plate([(-0.11, -0.05), (-0.02, 0.09), (0.05, 0), (0.11, 0.06), (0.15, -0.05)], 0.01, mat("#1f6a4a", 0.5), (0, -0.084, 0.54), bevel=0)
+        a, b = 0.028, 0.08
+        plate([(-a, b), (a, b), (a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a)], 0.03, mat("#17171c", 0.4), (-0.14, -0.07, 0.25), bevel=0.006)
+        for dx, dz in ((0.1, 0.21), (0.19, 0.28)):
+            ball((dx, -0.07, dz), (0.042, 0.025, 0.042), mat("#e2552c", 0.2, coat=0.8, glow=0.4))
+    group.root.location, group.root.scale = (x, y, z), (size,) * 3
     group.root.rotation_euler = [math.radians(v) for v in rot]
     return group
 
@@ -52,18 +112,13 @@ def estante():
         box((0, 0, z), (3.1, 0.82, 0.12), wood, bevel=0.03)
     for z in (1.12, 2.32):
         box((0, -0.3, z), (2.8, 0.04, 0.03), mat("#ffc46b", 0.4, glow=9), bevel=0.01)
-    x = -1.36
-    for i, h in enumerate((0.78, 0.86, 0.74, 0.86, 0.8, 0.86)):
-        box((x + 0.08, -0.05, 1.27 + h / 2), (0.14, 0.56, h), mat(COLORS[i % 7], 0.35, coat=0.4), bevel=0.02)
-        x += 0.165
-    box((x + 0.2, -0.05, 1.27 + 0.4), (0.14, 0.56, 0.84), mat("#d98f2b", 0.35, coat=0.4), (0, -20, 0), 0.02)
-    trophy(0.95, -0.05, 1.26, 1.15)
-    case((-0.95, -0.05, 0.56), "#1d4f6e", (-6, 0, 0), mark="monte")
-    x = 0.62
-    for i, h in enumerate((0.84, 0.76, 0.86, 0.8)):
-        box((x, -0.05, 0.12 + h / 2), (0.14, 0.56, h), mat(COLORS[(i + 3) % 7], 0.35, coat=0.4), bevel=0.02)
-        x += 0.165
-    controller((-0.1, -0.12, 0.26), "#e9e6df", (30, 0, -12))
+    for i in range(7):
+        spine(-1.3 + i * 0.152, -0.05, 1.27, COLORS[i % 7], 0.8, band=("#f4efe2", "#5ad1c0", "#ffd27a")[i % 3])
+    spine(-0.02, -0.05, 1.27, "#d98f2b", 0.8, -14)
+    trophy(0.98, -0.05, 1.26, 1.15)
+    case((-0.92, -0.05, 0.56), "#1d4f6e", (-6, 0, 0), mark="monte")
+    controller((0.0, -0.18, 0.28), "#e9e6df", (34, 0, -10))
+    console(0.92, -0.05, 0.12, size=1.05, turn=-6)
 
 
 def colecao():
@@ -87,7 +142,7 @@ def colecao():
 
 
 def desejo():
-    case((-0.12, 0.1, 0.98), "#4b2a86", (-6, -7, 14), (1.25, 0.24, 1.75), "monte")
+    case((-0.12, 0.1, 0.98), "#4b2a86", (-6, -7, 14), (1.25, 0.24, 1.75), "monte", peek=False)
     heart = []
     for i in range(48):
         t = 2 * math.pi * i / 48

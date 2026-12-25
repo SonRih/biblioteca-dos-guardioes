@@ -494,11 +494,8 @@ describe('página do jogo: navegação', () => {
         },
       ),
     );
-    expect(
-      await screen.findByText(
-        /Tempo real 0 h · Steam 20 h · Para zerar: 14 h \(1ª\) · 11 h \(2ª\)/,
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText('14 h (1ª) · 11 h (2ª)')).toBeVisible();
+    expect(await screen.findByText('Tempo real 0 h · Steam 20 h')).toBeVisible();
   });
 
   it('jogo que não está na biblioteca', async () => {
