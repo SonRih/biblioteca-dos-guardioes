@@ -15,7 +15,11 @@ import eclipse from '../../shared/arte/nivel-eclipse.webp';
 import forja from '../../shared/arte/nivel-forja.webp';
 import grafite from '../../shared/arte/nivel-grafite.webp';
 import tesouro from '../../shared/arte/nivel-tesouro.webp';
+import natal from '../../shared/arte/banner-natal.webp';
+import natalLuz1 from '../../shared/arte/banner-natal-luz-1.webp';
+import natalLuz2 from '../../shared/arte/banner-natal-luz-2.webp';
 import { cn } from '../../shared/cn';
+import { Lights, Particles } from '../../shared/fx/Effects';
 
 /**
  * Banners do perfil (ADR-054 e emendas): arte própria em 3D, nada de imagem de terceiros. Os de
@@ -35,14 +39,27 @@ function Panorama({ src }: { src: string }) {
 }
 
 /** Cena 4:1 com o assunto a dois terços da largura. */
-function Place({ src }: { src: string }) {
+function Place({ src, position = 'object-[72%_50%]' }: { src: string; position?: string }) {
   return (
     <img
       src={src}
       alt=""
       decoding="async"
-      className="absolute inset-0 size-full object-cover object-[72%_50%]"
+      className={cn('absolute inset-0 size-full object-cover', position)}
     />
+  );
+}
+
+/** Cena viva (ADR-095): luzes que piscam e neve caindo na frente. */
+function SnowyPlace({ src, lights }: { src: string; lights: readonly string[] }) {
+  // Em telas largas o corte fica embaixo: a estrela do pinheiro aparece inteira.
+  const position = 'object-[72%_10%]';
+  return (
+    <>
+      <Place src={src} position={position} />
+      <Lights layers={lights} className={cn('object-cover', position)} />
+      <Particles kind="neve" amount={0.8} />
+    </>
   );
 }
 
@@ -60,6 +77,7 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-2026-companheiro': () => <Place src={companheiro} />,
   'banner-2026-guardiao': () => <Place src={guardiao} />,
   'banner-cabra': () => <Place src={cabra} />,
+  'banner-natal': () => <SnowyPlace src={natal} lights={[natalLuz1, natalLuz2]} />,
 };
 
 /** Fundo do bloco do perfil: o banner equipado ou o fundo grafite padrão. */

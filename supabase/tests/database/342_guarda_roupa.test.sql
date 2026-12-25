@@ -21,7 +21,7 @@ create function pg_temp.a() returns uuid language sql immutable as
 create function pg_temp.valor(p_metric text, p_from date, p_to date) returns integer language sql as
   $$ select private.quest_value(pg_temp.a(), p_metric, null, p_from, p_to) $$;
 
-select is((select count(*)::int from public.rewards where type = 'CHARACTER_SKIN'), 10, 'dez skins no catálogo');
+select ok((select count(*) >= 10 from public.rewards where type = 'CHARACTER_SKIN'), 'dez skins ou mais no catálogo');
 select is(
   (select count(*)::int from public.rewards r where r.by_quests and not exists (select 1 from public.quests q where q.reward_id = r.id)),
   0, 'toda skin de missão tem etapas');

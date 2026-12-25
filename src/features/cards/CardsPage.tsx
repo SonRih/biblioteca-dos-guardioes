@@ -24,9 +24,12 @@ import { useAccount } from '../account/account-queries';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { heroLook } from '../companions/figures';
 import { useCompanions, useMyLook } from '../companions/use-companions';
+import { keepsakeArt } from '../gifts/gift-art';
+import { KeepsakeCard } from '../gifts/KeepsakeCard';
 import { participantLabel, PLAY_MODE_LABELS } from '../journey/labels';
 import { useHallOfFame, useJourney } from '../journey/use-journey';
 import { useMyLibrary } from '../library/use-library';
+import { useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
 import { CardShell, GameCardFace, YearCardFace } from './CardFace';
 
@@ -227,6 +230,38 @@ function Album({ cards }: { cards: GameCard[] }) {
   );
 }
 
+/** Cartões ganhos em presentes (ADR-095). Ficam para sempre, com o texto do dia em que foram abertos. */
+function Keepsakes({ name }: { name: string }) {
+  const cards = (useWardrobe().data?.items ?? []).filter(
+    (item) => item.type === 'KEEPSAKE' && keepsakeArt(item.assetRef),
+  );
+  if (cards.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-labelledby="titulo-cartoes" className="flex flex-col gap-4">
+      <div>
+        <h2 id="titulo-cartoes" className="font-display text-2xl">
+          Cartões
+        </h2>
+        <p className="text-muted">Edição única: um retrato da sua biblioteca naquele dia.</p>
+      </div>
+      <ul className="flex flex-col gap-6">
+        {cards.map((item) => (
+          <li key={item.id}>
+            <KeepsakeCard
+              assetRef={item.assetRef}
+              keepsake={item.keepsake}
+              name={name}
+              className="max-w-3xl"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Next() {
   const items = nextCards(useMyLibrary().data ?? []);
   if (items.length === 0) {
@@ -318,6 +353,7 @@ export function CardsPage() {
           );
         }}
       </QueryBlock>
+      <Keepsakes name={name} />
       <Next />
     </section>
   );

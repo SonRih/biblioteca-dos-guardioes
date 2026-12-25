@@ -33,6 +33,9 @@ Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 - **Personagem** (ADR-092): botão "Meu personagem" no topo do Salão dos Heróis; "Personalizar <nome>" no destaque e na página do companheiro. O editor mostra o personagem grande e as peças em miniatura, já no corpo da pessoa. No banner do destaque, sentam o jogador (à esquerda) e o amigo (à direita).
 - **Minhas cartas** (ADR-093): rota `/cartas`, no menu "Mais", em Zerados e no fim da Retrospectiva. Tocar numa carta abre a carta grande, o motivo da raridade e quem zerou junto.
 - **Guarda-roupa** (ADR-094): rota `/guarda-roupa`, no menu "Mais" e no Salão. O evento vem primeiro; depois, skins por nível, pelo que a pessoa joga e lendárias, sempre no corpo do personagem dela. No criador, a aba Skins deixa experimentar todas e salvar só as ganhas.
+- **Presente** (ADR-095): rota `/presente`, em tela cheia. O Início convida enquanto ele está aberto e a pessoa não abriu; o guarda-roupa, até o fim das datas. Título no céu, o personagem da pessoa ao lado da caixa, os itens um a um já nela (foto, perfil, sala e personagem) e, no fim, "Usar tudo agora". Antes de abrir, nada do que tem dentro aparece.
+- **Edição única e festas:** no guarda-roupa, o que veio de presente ou evento fica no topo, com vestir, usar o efeito e pôr na sala. O cartão fica em Minhas cartas.
+- **Efeitos e som** (ADR-095): em Configurações → Preferências e na tela do presente. Efeitos começam ligados; som, desligado. Vale por aparelho.
 
 ## Início / Grande Salão
 

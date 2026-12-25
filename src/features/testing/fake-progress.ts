@@ -1,4 +1,10 @@
-import type { Quest, Wardrobe, WardrobeSkin } from '../../domain/wardrobe/wardrobe';
+import type {
+  GameEvent,
+  Quest,
+  Wardrobe,
+  WardrobeItem,
+  WardrobeSkin,
+} from '../../domain/wardrobe/wardrobe';
 import { vi } from 'vitest';
 
 import type { ProgressPort } from '../../domain/ports/progress-port';
@@ -91,7 +97,7 @@ const SKIN_RULES = [
       ],
     },
   ],
-  ['cabra', 'Guardião da Cabra', { eventSeries: 'ANO_DA_CABRA' }],
+  ['cabra', 'Guardião da Cabra', { eventSeries: 'ANO_DA_CABRA', unique: true }],
 ] as const;
 
 function quest(metric: Quest['metric'], value: number, target: number, genres?: string[]): Quest {
@@ -111,50 +117,152 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       unlockLevel: null,
       legendary: false,
       eventSeries: null,
+      unique: false,
       quests: [],
       unlockedAt: piece === 'arcade' ? '2026-12-26T12:00:00Z' : null,
       ...(rule as Partial<WardrobeSkin>),
     })),
-    event: {
-      key: 'CABRA_2027',
-      series: 'ANO_DA_CABRA',
-      name: 'Ano Novo Chinês: Ano da Cabra',
-      startsOn: '2027-01-30',
-      endsOn: '2027-03-30',
-      open: true,
-      needs: 2,
-      done: 2,
-      picked: null,
-      quests: [
-        { ...quest('SESSIONS', 3, 3), key: 'CABRA_PASSOS' },
-        { ...quest('MEMORIES', 1, 1), key: 'CABRA_VISTA' },
-        { ...quest('GAMES', 0, 1), key: 'CABRA_CUME' },
-      ],
-      prizes: [
-        {
-          id: 'skin-cabra',
-          type: 'CHARACTER_SKIN',
-          name: 'Guardião da Cabra',
-          assetRef: 'skin-cabra',
-          owned: false,
-        },
-        {
-          id: 'banner-cabra',
-          type: 'PROFILE_BANNER',
-          name: 'Banner Cabra Dourada',
-          assetRef: 'banner-cabra',
-          owned: false,
-        },
-        {
-          id: 'border-cabra',
-          type: 'AVATAR_BORDER',
-          name: 'Moldura da Cabra',
-          assetRef: 'border-cabra',
-          owned: false,
-        },
-      ],
-    },
+    items: [],
+    decor: null,
+    events: [cabraEvent()],
     ...overrides,
+  };
+}
+/** O Ano da Cabra aberto, com as missões prontas. */
+function cabraEvent(): GameEvent {
+  return {
+    key: 'CABRA_2027',
+    series: 'ANO_DA_CABRA',
+    kind: 'QUESTS',
+    name: 'Ano Novo Chinês: Ano da Cabra',
+    startsOn: '2027-01-30',
+    endsOn: '2027-03-30',
+    open: true,
+    needs: 2,
+    done: 2,
+    picked: null,
+    claimed: false,
+    quests: [
+      { ...quest('SESSIONS', 3, 3), key: 'CABRA_PASSOS' },
+      { ...quest('MEMORIES', 1, 1), key: 'CABRA_VISTA' },
+      { ...quest('GAMES', 0, 1), key: 'CABRA_CUME' },
+    ],
+    prizes: [
+      {
+        id: 'skin-cabra',
+        type: 'CHARACTER_SKIN',
+        name: 'Guardião da Cabra',
+        assetRef: 'skin-cabra',
+        owned: false,
+      },
+      {
+        id: 'banner-cabra',
+        type: 'PROFILE_BANNER',
+        name: 'Banner Cabra Dourada',
+        assetRef: 'banner-cabra',
+        owned: false,
+      },
+      {
+        id: 'border-cabra',
+        type: 'AVATAR_BORDER',
+        name: 'Moldura da Cabra',
+        assetRef: 'border-cabra',
+        owned: false,
+      },
+    ],
+  };
+}
+
+const GIFT_PRIZES: [string, GameEvent['prizes'][number]['type'], string, string | null][] = [
+  ['card-natal', 'KEEPSAKE', 'Cartão de Natal de 2026', 'cartao-natal'],
+  ['aura-neve', 'CHARACTER_AURA', 'Primeira Neve', 'aura-neve'],
+  ['skin-natal', 'CHARACTER_SKIN', 'Guardião do Natal', 'skin-natal'],
+  ['border-natal', 'AVATAR_BORDER', 'Guirlanda Encantada', 'border-natal'],
+  ['banner-natal', 'PROFILE_BANNER', 'Banner Vila de Natal', 'banner-natal'],
+  ['decor-natal', 'ROOM_DECOR', 'Pinheiro dos Guardiões', 'sala-pinheiro'],
+  ['title-natal', 'TITLE', 'Guardião do Natal de 2026', null],
+];
+
+/** O presente de Natal de 2026, ainda fechado. */
+export function giftEvent(overrides: Partial<GameEvent> = {}): GameEvent {
+  return {
+    key: 'NATAL_2026',
+    series: 'NATAL_2026',
+    kind: 'GIFT',
+    name: 'Natal de 2026',
+    startsOn: '2026-12-25',
+    endsOn: '2027-01-06',
+    open: true,
+    needs: 0,
+    done: 0,
+    picked: null,
+    claimed: false,
+    quests: [],
+    prizes: GIFT_PRIZES.map(([id, type, name, assetRef]) => ({
+      id,
+      type,
+      name,
+      assetRef,
+      owned: false,
+    })),
+    ...overrides,
+  };
+}
+
+/** Como o banco deixa o guarda-roupa depois de abrir o presente. */
+export function openedGift(closet: Wardrobe): Wardrobe {
+  const at = '2026-12-25T23:30:00Z';
+  return {
+    ...closet,
+    skins: [
+      ...closet.skins,
+      {
+        id: 'skin-natal',
+        key: 'SKIN_NATAL_2026',
+        name: 'Guardião do Natal',
+        piece: 'natal',
+        unlockLevel: null,
+        legendary: false,
+        eventSeries: 'NATAL_2026',
+        unique: true,
+        quests: [],
+        unlockedAt: at,
+      },
+    ],
+    items: GIFT_PRIZES.flatMap(([id, type, name, assetRef]): WardrobeItem[] =>
+      type === 'KEEPSAKE' || type === 'CHARACTER_AURA' || type === 'ROOM_DECOR'
+        ? [
+            {
+              id,
+              type,
+              name,
+              assetRef: assetRef ?? '',
+              unique: true,
+              unlockedAt: at,
+              keepsake:
+                type === 'KEEPSAKE'
+                  ? {
+                      on: '2026-12-25',
+                      games: 148,
+                      completed: 46,
+                      first: { title: 'Alan Wake', year: 2012 },
+                      last: { title: 'Split Fiction', year: 2026 },
+                      companion: { name: 'Diego', games: 12 },
+                    }
+                  : null,
+            },
+          ]
+        : [],
+    ),
+    events: closet.events.map((event) =>
+      event.kind === 'GIFT'
+        ? {
+            ...event,
+            claimed: true,
+            prizes: event.prizes.map((prize) => ({ ...prize, owned: true })),
+          }
+        : event,
+    ),
   };
 }
 
@@ -163,7 +271,7 @@ export function createFakeProgress(
   history: XpHistoryEntry[] = [],
   achievements: Achievement[] = [],
   rewards: Reward[] = [],
-  wardrobe: Wardrobe = wardrobeFixture({ event: null }),
+  wardrobe: Wardrobe = wardrobeFixture({ events: [] }),
 ) {
   let closet = structuredClone(wardrobe);
   const own = (id: string) => {
@@ -200,18 +308,33 @@ export function createFakeProgress(
       own(id);
       return Promise.resolve();
     }),
-    claimEventPrize: vi.fn<ProgressPort['claimEventPrize']>((_event, id) => {
+    claimEventPrize: vi.fn<ProgressPort['claimEventPrize']>((key, id) => {
       own(id);
       closet = {
         ...closet,
-        event: closet.event && {
-          ...closet.event,
-          picked: id,
-          prizes: closet.event.prizes.map((prize) => ({
-            ...prize,
-            owned: prize.owned || prize.id === id,
-          })),
-        },
+        events: closet.events.map((event) =>
+          event.key === key
+            ? {
+                ...event,
+                picked: id,
+                prizes: event.prizes.map((prize) => ({
+                  ...prize,
+                  owned: prize.owned || prize.id === id,
+                })),
+              }
+            : event,
+        ),
+      };
+      return Promise.resolve();
+    }),
+    claimGift: vi.fn<ProgressPort['claimGift']>(() => {
+      closet = openedGift(closet);
+      return Promise.resolve();
+    }),
+    setRoomDecor: vi.fn<ProgressPort['setRoomDecor']>((id) => {
+      closet = {
+        ...closet,
+        decor: closet.items.find((item) => item.id === id)?.assetRef ?? null,
       };
       return Promise.resolve();
     }),

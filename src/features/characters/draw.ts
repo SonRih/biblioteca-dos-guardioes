@@ -71,6 +71,18 @@ async function loadPieces(look: CharacterLook, pose: CharacterPose): Promise<Pie
   return (await Promise.all(pieces)).filter((piece): piece is Piece => piece !== null);
 }
 
+/**
+ * Luzes da roupa e do chapéu (ADR-095): imagens só de luz, que piscam por cima do desenho. Vêm em
+ * pares: as de índice par acendem quando as outras apagam.
+ */
+export function lightLayers(look: CharacterLook, pose: CharacterPose): string[] {
+  return [1, 2].flatMap((turn) =>
+    [`roupa-${look.outfit}`, `chapeu-${look.hat ?? ''}`, `frente-${look.outfit}`].flatMap(
+      (piece) => FILES[`./arte/${pose}/luz-${piece}-${String(turn)}.webp`] ?? [],
+    ),
+  );
+}
+
 function blank(width: number, height: number): CanvasRenderingContext2D | null {
   const canvas = document.createElement('canvas');
   canvas.width = width;

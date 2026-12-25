@@ -14,6 +14,7 @@ import { PublicVisibilityPanel } from '../profile/PublicVisibilityPanel';
 import { RewardsSection } from '../progress/RewardsSection';
 import { SyncSection } from '../sync/SyncSection';
 import { ConnectionsSection } from './ConnectionsSection';
+import { EffectsSection } from './EffectsSection';
 import { FeedSection } from './FeedSection';
 import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
@@ -117,6 +118,7 @@ export function SettingsPreferencesPage() {
         <>
           <TimezoneSection settings={account.settings} />
           <SessionReminderSection />
+          <EffectsSection />
         </>
       )}
     </WithAccount>

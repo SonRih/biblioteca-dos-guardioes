@@ -219,6 +219,14 @@ const routes: RouteObject[] = [
       {
         element: <RequireOnboarding />,
         children: [
+          // Presente em tela cheia (ADR-095).
+          {
+            path: '/presente',
+            lazy: page(
+              () => import('../features/gifts/GiftPage'),
+              (module) => module.GiftPage,
+            ),
+          },
           // Retrospectiva em tela cheia: sem menu nem cabeçalho (ADR-087, emenda).
           {
             path: '/retrospectiva/:ano?',

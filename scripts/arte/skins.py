@@ -8,8 +8,9 @@ import math
 
 from base import *  # noqa: F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad
+from luzes import FESTA, estrela, fio, lampada
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra")
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal")
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -246,6 +247,41 @@ def outfit(P, kind, pose):
                 a = i * math.pi / 3
                 ball(mid + Vector((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.03 * (i % 2))), 0.095, wool)
         gloves = hoof
+    elif kind == "natal":
+        fur, hoof = mat("#f7f3ea", 0.95), mat("#4a2418", 0.35, coat=0.6)
+        P.torso(c, mat("#2b2a33", 0.7), hoof, pose, 0.03)
+        hem = 0.4 if pose == "pe" else 0.5
+        lathe([(0.3, 0.6), (0.6, hem), (0.55, 0.6), (0.445, 0.76)], c, squash=0.82)
+        for i in range(24):  # barra e gola de pele
+            a = i / 24 * 2 * math.pi
+            ball((math.cos(a) * 0.59, math.sin(a) * 0.485, hem + 0.02), (0.1, 0.1, 0.085), fur)
+            ball((math.cos(a) * 0.42, math.sin(a) * 0.34, 1.4 + 0.02 * math.sin(i * 2.3)), (0.135, 0.13, 0.11), fur)
+        box((0, -0.36, 1.12), (0.13, 0.12, 0.48), fur, bevel=0.05)
+        belt("#7a1a16", GOLD, 0.84)
+        for z in (1.2, 1.03):
+            ball((0, -0.455, z), 0.045, gold)
+        if pose == "pe":
+            for side in (-1, 1):
+                for i in range(9):
+                    a = i / 9 * 2 * math.pi
+                    ball((side * 0.25 + math.cos(a) * 0.19, 0.02 + math.sin(a) * 0.19, 0.38), 0.075, fur)
+        for turn in (0, 1):  # pisca-pisca enrolado no casaco
+            line = []
+            for i in range(13):
+                a = math.radians(-96 + i * 16)
+                z = 1.24 - turn * 0.36 - i * 0.03 - 0.045 * math.sin(math.pi * i / 12)
+                r = 1.04 + (0.1 if z < 0.75 else 0)
+                line.append((math.sin(a) * 0.46 * r, -math.cos(a) * 0.4 * r - 0.03, z))
+            fio(line)
+            for i in range(1, 12, 2 if pose != "pe" else 1):
+                lampada(Vector(line[i]) + Vector((0, -0.025, -0.035)), 0.036, FESTA[(i + turn * 2) % len(FESTA)], 1 + (i + turn) % 2)
+        P.sleeves(c, pose, 0.155)
+        for side, (elbow, hand) in P.hands(pose).items():
+            mid = Vector(elbow).lerp(Vector(hand), 0.72)
+            for i in range(7):
+                a = i * 2 * math.pi / 7
+                ball(mid + Vector((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.02 * (i % 2))), 0.09, fur)
+        gloves = mat("#b3231d", 0.6)
     return gloves
 
 
@@ -331,6 +367,28 @@ def weapon(P, kind):
         ball((x - 0.4, y, z + 0.68), 0.1, gold)
         box((x - 0.4, y - 0.09, z + 0.65), (0.11, 0.02, 0.024), mat("#3a2a24", 0.5), bevel=0.006)
         tube([(x - 0.4, y, z + 0.88), (x - 0.4, y, z + 0.76)], 0.014, mat("#e23b2a", 0.6))
+    elif kind == "natal":
+        # cetro listrado com a estrela do alto da árvore
+        white, red = mat("#f7f3ea", 0.35, coat=0.7), mat("#d8261c", 0.3, coat=0.7)
+        for i in range(17):
+            lathe([(0.004, -0.075), (0.052, -0.05), (0.052, 0.07), (0.004, 0.045)], red if i % 2 else white, (x, y, 0.1 + i * 0.118), (0, 0, 0), subsurf=0)
+        lathe([(0.02, 0), (0.07, 0), (0.13, 0.12), (0.02, 0.1)], gold, (x, y, 2.05))
+        estrela((x, y - 0.02, 2.44), 0.3, 1, depth=0.1)
+        for i in range(5):
+            a = i * 2 * math.pi / 5 + math.pi / 5
+            lampada((x + math.sin(a) * 0.27, y - 0.06, 2.44 + math.cos(a) * 0.27), 0.03, "#fff2c0", 2)
+        ribbon = mat("#2f9a60", 0.4, coat=0.6)
+        for side in (-1, 1):
+            tube([(x, y - 0.06, 2.02), (x + side * 0.13, y - 0.1, 2.09), (x + side * 0.2, y - 0.08, 2.0), (x, y - 0.07, 1.99)], 0.035, ribbon)
+            tube([(x, y - 0.07, 2.0), (x + side * 0.1, y - 0.09, 1.84), (x + side * 0.12, y - 0.07, 1.66)], [0.03, 0.045, 0.035], ribbon)
+        # um presente na outra mão
+        px, py, pz = right + Vector((0.02, -0.24, 0.2))
+        box((px, py, pz), (0.38, 0.34, 0.3), mat("#17406e", 0.35, coat=0.6), (0, 0, 14), 0.03)
+        box((px, py, pz + 0.12), (0.42, 0.38, 0.1), mat("#17406e", 0.3, coat=0.7), (0, 0, 14), 0.02)
+        box((px, py, pz + 0.01), (0.075, 0.395, 0.34), gold, (0, 0, 14), 0.006)
+        box((px, py, pz + 0.01), (0.435, 0.07, 0.34), gold, (0, 0, 14), 0.006)
+        for side in (-1, 1):
+            tube([(px, py, pz + 0.2), (px + side * 0.13, py - 0.02, pz + 0.32), (px + side * 0.17, py - 0.02, pz + 0.2), (px, py, pz + 0.19)], 0.032, gold)
 
 
 def headwear(P, kind, pose):
@@ -438,3 +496,40 @@ def headwear(P, kind, pose):
         shell(HEAD, 0.93, lambda _x, y, z: min(z - 0.4, 0.55 - z, 0.1 - y), c, 0.04, (1.02, 0.98, 0.98))
         disc_front((0, -0.86, 2.55), 0.12, gold, 0.04, (80, 0, 0))
         ball((0, -0.91, 2.56), (0.075, 0.04, 0.075), mat("#5fd6a0", 0.12, coat=1, glow=0.5))
+    elif kind == "natal":
+        fur, horn = mat("#f7f3ea", 0.95), mat("#e9b34a", 0.2, 0.95, coat=0.4)
+        fall = 1 if pose == "pe" else outer  # a ponta cai para o lado livre
+        shell(HEAD, 0.79, lambda _x, y, z: z - (0.42 - 0.2 * (y + 1) / 2), c, 0.055, (1.03, 0.98, 0.98))
+        tube([(0, 0.04, 2.66), (fall * 0.06, 0.08, 2.98), (fall * 0.34, 0.1, 3.16), (fall * 0.72, 0.1, 2.98), (fall * 0.93, 0.08, 2.62)], [0.6, 0.36, 0.23, 0.14, 0.06], c)
+        ball((fall * 0.96, 0.02, 2.5), 0.17, fur)
+        for i in range(22):  # faixa de pele
+            a = i / 22 * 2 * math.pi
+            ball((math.sin(a) * 0.79, -math.cos(a) * 0.75, HEAD.z + 0.34 + 0.11 * math.cos(a)), (0.155, 0.15, 0.135), fur)
+        tips = {}
+        for side in (-1, 1):  # galhada dourada
+            root = Vector((side * 0.46, 0.02, 2.72))
+            main = [root, root + Vector((side * 0.24, -0.02, 0.24)), root + Vector((side * 0.52, -0.04, 0.4)), root + Vector((side * 0.68, -0.06, 0.72))]
+            tube(main, [0.075, 0.065, 0.055, 0.02], horn)
+            twigs = ((main[1], (side * -0.04, -0.04, 0.36)), (main[2], (side * 0.02, -0.04, 0.32)), (main[2], (side * 0.27, -0.06, 0.12)))
+            tips[side] = [main[3]]
+            for start, go in twigs:
+                end = Vector(start) + Vector(go)
+                tube([start, Vector(start).lerp(end, 0.55) + Vector((side * 0.03, 0, 0)), end], [0.05, 0.042, 0.016], horn)
+                tips[side].append(end)
+        n = 0
+        for side in (-1, 1):
+            for tip in tips[side]:
+                lampada(tip + Vector((0, -0.03, 0.03)), 0.045, FESTA[n % len(FESTA)], 1 + n % 2)
+                n += 1
+        # o fio que vai de um chifre ao outro, pela frente do gorro
+        a, b = tips[-1][1] + Vector((0, -0.05, -0.12)), tips[1][1] + Vector((0, -0.05, -0.12))
+        line = [a.lerp(b, t) + Vector((0, -0.62 * math.sin(math.pi * t), -0.3 * math.sin(math.pi * t))) for t in [i / 16 for i in range(17)]]
+        fio(line)
+        for i in range(1, 16):
+            lampada(line[i] + Vector((0, -0.03, -0.045)), 0.04, FESTA[(i + 2) % len(FESTA)], 1 + i % 2)
+        # azevinho
+        leaf = mat("#1f7a4c", 0.4, coat=0.6)
+        for side in (-1, 1):
+            plate([(0, 0), (0.07, 0.06), (0.09, 0.14), (0.06, 0.22), (0, 0.3), (-0.06, 0.22), (-0.09, 0.14), (-0.07, 0.06)], 0.03, leaf, (-fall * 0.34, -0.87, 2.56), (0, side * 62, 0), 0.012)
+        for dx, dz in ((-0.045, 0), (0.045, 0), (0, 0.07)):
+            ball((-fall * 0.34 + dx, -0.93, 2.56 + dz), 0.05, mat("#d8261c", 0.2, coat=1))

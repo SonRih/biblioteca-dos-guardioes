@@ -98,5 +98,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [092](adr/ADR-092-personagens.md) | Personagens montados pelo dono, para ele e para cada companheiro; peças pré-renderizadas e tingidas no navegador | APROVADA | dono 25/12 |
 | [093](adr/ADR-093-cartas-colecionaveis.md) | Cartas: uma por jogo zerado, derivada, com raridade pelo que a pessoa fez | APROVADA | dono 25/12 |
 | [094](adr/ADR-094-guarda-roupa.md) | Guarda-roupa: skins por nível marcante, missão e evento; baú de evento com escolha de um prêmio | APROVADA | dono 25/12 |
+| [095](adr/ADR-095-presente-edicao-unica-e-efeitos.md) | Presente de Natal, edição única, efeitos do personagem, decoração da sala, partículas e som | APROVADA | dono 25/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

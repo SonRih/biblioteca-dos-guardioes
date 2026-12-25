@@ -2,16 +2,16 @@ import { Link } from 'react-router';
 
 import { useUserClock } from '../journey/use-journey';
 import { useWardrobe } from '../progress/use-progress';
-import { EVENT_ART, eventWhen } from './event';
+import { eventInfo, eventWhen, questEvents } from './event';
 
-/** Convite do Início: duas semanas antes do evento e enquanto ele dura. */
+/** Convite do Início: duas semanas antes do evento e enquanto o baú dele não foi aberto. */
 export function EventInvite() {
   const { today } = useUserClock();
-  const event = useWardrobe().data?.event;
-  const days = event
-    ? (Date.parse(event.startsOn) - Date.parse(today)) / 86_400_000
-    : Number.POSITIVE_INFINITY;
-  if (!event || days > 14 || event.picked) {
+  const soon = Date.parse(today) + 14 * 86_400_000;
+  const event = questEvents(useWardrobe().data?.events ?? []).find(
+    (candidate) => candidate.picked === null && Date.parse(candidate.startsOn) <= soon,
+  );
+  if (!event) {
     return null;
   }
   return (
@@ -20,7 +20,7 @@ export function EventInvite() {
       className="relative isolate flex min-h-32 items-end overflow-hidden rounded-2xl p-5 sm:min-h-40 sm:px-7"
     >
       <img
-        src={EVENT_ART[event.series]}
+        src={eventInfo(event.series)?.art}
         alt=""
         className="absolute inset-0 -z-10 size-full object-cover object-[72%_50%]"
       />

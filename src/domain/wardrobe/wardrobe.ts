@@ -29,6 +29,54 @@ const questSchema = z.object({
 });
 export type Quest = z.infer<typeof questSchema>;
 
+/** Tudo o que um baú, um presente ou um evento entrega. */
+const PRIZE_TYPES = [
+  'TITLE',
+  'AVATAR_BORDER',
+  'PROFILE_BANNER',
+  'CHARACTER_SKIN',
+  'CHARACTER_AURA',
+  'ROOM_DECOR',
+  'KEEPSAKE',
+] as const;
+export type PrizeType = (typeof PRIZE_TYPES)[number];
+
+const eventSchema = z.object({
+  key: z.string(),
+  series: z.string(),
+  /** Presente (`GIFT`) não tem missão e entrega tudo; o evento comum dá um prêmio à escolha. */
+  kind: z.enum(['QUESTS', 'GIFT']).default('QUESTS'),
+  name: z.string(),
+  starts_on: z.string(),
+  ends_on: z.string(),
+  open: z.boolean(),
+  needs: z.number(),
+  done: z.number(),
+  picked: z.string().nullable(),
+  claimed: z.boolean().default(false),
+  quests: z.array(questSchema),
+  prizes: z.array(
+    z.object({
+      id: z.string(),
+      type: z.enum(PRIZE_TYPES),
+      name: z.string(),
+      asset_ref: z.string().nullable(),
+      owned: z.boolean(),
+    }),
+  ),
+});
+
+const keepsakeSchema = z.object({
+  on: z.string(),
+  games: z.number(),
+  completed: z.number(),
+  first: z.object({ title: z.string(), year: z.number() }).nullable(),
+  last: z.object({ title: z.string(), year: z.number() }).nullable(),
+  companion: z.object({ name: z.string(), games: z.number() }).nullable(),
+});
+/** O retrato da jornada guardado num cartão, no dia em que ele foi aberto. */
+export type Keepsake = z.infer<typeof keepsakeSchema>;
+
 export const wardrobeSchema = z
   .object({
     level: z.number(),
@@ -41,33 +89,28 @@ export const wardrobeSchema = z
         unlock_level: z.number().nullable(),
         legendary: z.boolean(),
         event_series: z.string().nullable(),
+        unique: z.boolean().default(false),
         unlocked_at: z.string().nullable(),
         quests: z.array(questSchema),
       }),
     ),
-    event: z
-      .object({
-        key: z.string(),
-        series: z.string(),
-        name: z.string(),
-        starts_on: z.string(),
-        ends_on: z.string(),
-        open: z.boolean(),
-        needs: z.number(),
-        done: z.number(),
-        picked: z.string().nullable(),
-        quests: z.array(questSchema),
-        prizes: z.array(
-          z.object({
-            id: z.string(),
-            type: z.enum(['TITLE', 'AVATAR_BORDER', 'PROFILE_BANNER', 'CHARACTER_SKIN']),
-            name: z.string(),
-            asset_ref: z.string().nullable(),
-            owned: z.boolean(),
-          }),
-        ),
-      })
-      .nullable(),
+    items: z
+      .array(
+        z.object({
+          id: z.string(),
+          type: z.enum(['CHARACTER_AURA', 'ROOM_DECOR', 'KEEPSAKE']),
+          name: z.string(),
+          asset_ref: z.string(),
+          unique: z.boolean(),
+          unlocked_at: z.string(),
+          evidence: keepsakeSchema.nullable().catch(null),
+        }),
+      )
+      .default([]),
+    decor: z.string().nullable().default(null),
+    events: z.array(eventSchema).optional(),
+    /** Servidor anterior à ADR-095: um evento só. */
+    event: eventSchema.nullable().optional(),
   })
   .transform((row) => ({
     level: row.level,
@@ -84,35 +127,58 @@ export const wardrobeSchema = z
               unlockLevel: skin.unlock_level,
               legendary: skin.legendary,
               eventSeries: skin.event_series,
+              /** Edição única: a festa dela não volta. */
+              unique: skin.unique,
               unlockedAt: skin.unlocked_at,
               quests: skin.quests,
             },
           ]
         : [];
     }),
-    event: row.event && {
-      key: row.event.key,
-      series: row.event.series,
-      name: row.event.name,
-      startsOn: row.event.starts_on,
-      endsOn: row.event.ends_on,
-      open: row.event.open,
-      needs: row.event.needs,
-      done: row.event.done,
-      picked: row.event.picked,
-      quests: row.event.quests,
-      prizes: row.event.prizes.map((prize) => ({
+    /** Efeitos, decorações e cartões que a pessoa tem. */
+    items: row.items.map((item) => ({
+      id: item.id,
+      type: item.type,
+      name: item.name,
+      assetRef: item.asset_ref,
+      unique: item.unique,
+      unlockedAt: item.unlocked_at,
+      keepsake: item.evidence,
+    })),
+    /** O que está no quarto do Salão (`sala-…`). */
+    decor: row.decor,
+    events: (row.events ?? (row.event ? [row.event] : [])).map((event) => ({
+      key: event.key,
+      series: event.series,
+      kind: event.kind,
+      name: event.name,
+      startsOn: event.starts_on,
+      endsOn: event.ends_on,
+      open: event.open,
+      needs: event.needs,
+      done: event.done,
+      picked: event.picked,
+      claimed: event.claimed,
+      quests: event.quests,
+      prizes: event.prizes.map((prize) => ({
         id: prize.id,
         type: prize.type,
         name: prize.name,
         assetRef: prize.asset_ref,
         owned: prize.owned,
       })),
-    },
+    })),
   }));
 export type Wardrobe = z.infer<typeof wardrobeSchema>;
 export type WardrobeSkin = Wardrobe['skins'][number];
-export type GameEvent = NonNullable<Wardrobe['event']>;
+export type WardrobeItem = Wardrobe['items'][number];
+export type GameEvent = Wardrobe['events'][number];
+export type EventPrize = GameEvent['prizes'][number];
+
+/** O presente de agora, se houver. */
+export function openGift(wardrobe: Wardrobe | undefined): GameEvent | null {
+  return wardrobe?.events.find((event) => event.kind === 'GIFT' && event.open) ?? null;
+}
 
 /** O que cada skin veste e a cor com que ela nasce (a pessoa troca depois). */
 const SKIN_COLORS = {
@@ -126,6 +192,7 @@ const SKIN_COLORS = {
   solar: '#d23b2c',
   tempo: '#4b2a86',
   cabra: '#c8231c',
+  natal: '#1f7a4c',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 

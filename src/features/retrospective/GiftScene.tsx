@@ -11,6 +11,7 @@ import {
 import { PLAYER_STYLES, type PlayerStyle } from '../../domain/stats/player-style';
 import type { Retrospective } from '../../domain/stats/retrospective';
 import { cn } from '../../shared/cn';
+import { playItem, playOpening, playShake } from '../../shared/fx/sound';
 import { motionAllowed } from '../../shared/motion';
 import { formatLocalDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
@@ -214,9 +215,11 @@ export function GiftScene({ retro, style }: { retro: Retrospective; style: Playe
       setPrizes(items);
       const wait = motionAllowed() ? Math.max(0, 1100 - (performance.now() - started)) : 0;
       timer.current = window.setTimeout(() => {
+        playOpening();
         setStep({ at: 'prize', index: 0 });
       }, wait);
     };
+    playShake();
     setStep({ at: 'opening' });
     if (!pending) {
       reveal(gift.items.filter((item) => gift.tier === null || item.owned));
@@ -325,6 +328,7 @@ export function GiftScene({ retro, style }: { retro: Retrospective; style: Playe
           />
           <Button
             onClick={() => {
+              playItem(step.index);
               setStep(last ? { at: 'done' } : { at: 'prize', index: step.index + 1 });
             }}
           >

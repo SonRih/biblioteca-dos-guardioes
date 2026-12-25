@@ -21,6 +21,7 @@ import amizade  # noqa: E402
 from amizade import controller  # noqa: E402
 from base import *  # noqa: E402,F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad  # noqa: E402
+from luzes import passadas  # noqa: E402
 
 LAYERS, TINTS = {}, {}
 NEUTRAL = "#ededed"
@@ -578,12 +579,17 @@ def doll(pose):
     settle(root, pose)
 
 
-def shoot(path, size, samples, pose):
+def gloves_of(name):
+    """As mãos passam na frente das luzes da roupa."""
+    return LAYERS.get(name.replace("roupa-", "frente-"), []) if name.startswith("roupa-") else []
+
+
+def shoot(path, size, samples, pose, view="AgX"):
     x0, y0, x1, y1 = CROPS[pose]
     r = bpy.context.scene.render
     r.use_border = r.use_crop_to_border = pose != "pe"
     r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = x0, y0, x1, y1
-    render(str(path), *size, samples, 0.42 if pose != "pe" else 0.25)
+    render(str(path), *size, samples, 0.42 if pose != "pe" else 0.25, view=view)
 
 
 def poses(out, samples, chosen, skins=None):
@@ -628,6 +634,11 @@ def poses(out, samples, chosen, skins=None):
                 for o in objs:
                     o.is_holdout = o not in dyed
                 shoot(out / f"{pose}-{name}.m.png", size, 12, pose)
+            if any(o.get("luz") for o in objs):
+                own = [o for o in every if skins and o in objs + gloves_of(name)]
+                for o in every:
+                    o.hide_render, o.is_holdout, o.visible_camera = o not in own + head_objs, True, True
+                passadas(out / f"{pose}-luz-{name}", lambda p: shoot(p, size, 8, pose, "Standard"), objs, 0.8)
         (out / f"{pose}.json").write_text(json.dumps(TINTS, indent=1))
 
 

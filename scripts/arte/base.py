@@ -358,7 +358,7 @@ def camera(loc, target, lens):
     bpy.context.scene.camera = obj
 
 
-def render(path, width, height, samples, ambient=0.25, transparent=True, ambient_color="#8f98b8"):
+def render(path, width, height, samples, ambient=0.25, transparent=True, ambient_color="#8f98b8", view="AgX"):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -372,8 +372,8 @@ def render(path, width, height, samples, ambient=0.25, transparent=True, ambient
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.view_transform = view
+    scene.view_settings.look = "AgX - Medium High Contrast" if view == "AgX" else "None"
     world = bpy.data.worlds.new("mundo")
     world.use_nodes = True
     node = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")

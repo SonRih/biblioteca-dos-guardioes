@@ -1,16 +1,32 @@
 import type { GameEvent } from '../../domain/wardrobe/wardrobe';
-import arte from '../../shared/arte/banner-cabra.webp';
+import { formatDayMonth } from '../../shared/format';
+import cabra from '../../shared/arte/banner-cabra.webp';
 
-/** Arte de cada série de evento (ADR-094). */
-export const EVENT_ART: Record<string, string> = { ANO_DA_CABRA: arte };
+/** O que o app sabe de cada série de evento (ADR-094). Série desconhecida espera a próxima versão. */
+interface EventInfo {
+  art: string;
+  /** De onde vem a skin, no cartão dela. */
+  source: string;
+  /** Depois de escolher o prêmio. */
+  after: string;
+}
+const EVENTS: Record<string, EventInfo> = {
+  ANO_DA_CABRA: {
+    art: cabra,
+    source: 'Prêmio do baú do Ano da Cabra.',
+    after: 'Baú aberto. No ano que vem, a festa é de outro animal.',
+  },
+};
+export const eventInfo = (series: string | null): EventInfo | null => EVENTS[series ?? ''] ?? null;
 
-const DAY = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const dayMonth = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`));
+/** Os eventos de missão que esta versão sabe mostrar, do mais próximo ao mais distante. */
+export const questEvents = (events: readonly GameEvent[]): GameEvent[] =>
+  events.filter((event) => event.kind === 'QUESTS' && eventInfo(event.series) !== null);
 
-/** "Começa em 6 de fevereiro", "Até 21 de fevereiro" ou "Último dia". */
+/** "De 30 de janeiro a 30 de março", "Até 30 de março" ou "Último dia". */
 export function eventWhen(event: Pick<GameEvent, 'open' | 'startsOn' | 'endsOn'>, today: string) {
   if (!event.open) {
-    return `De ${dayMonth(event.startsOn)} a ${dayMonth(event.endsOn)}`;
+    return `De ${formatDayMonth(event.startsOn)} a ${formatDayMonth(event.endsOn)}`;
   }
-  return event.endsOn === today ? 'Último dia' : `Até ${dayMonth(event.endsOn)}`;
+  return event.endsOn === today ? 'Último dia' : `Até ${formatDayMonth(event.endsOn)}`;
 }

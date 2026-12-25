@@ -52,3 +52,9 @@ export function missingLabel(missing: number): string {
     ? 'falta 1 jogo zerado junto'
     : `faltam ${String(missing)} jogos zerados juntos`;
 }
+
+/** Posição do nível, de 1 a 5; 0 antes do primeiro. */
+export function partnershipRank(games: number): number {
+  const { tier } = partnershipLevel(games);
+  return tier ? PARTNERSHIP_TIERS.findIndex((item) => item.label === tier.label) + 1 : 0;
+}

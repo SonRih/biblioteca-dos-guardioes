@@ -20,7 +20,7 @@ export const SETTINGS_SECTIONS: SettingsSectionInfo[] = [
   {
     path: 'preferencias',
     label: 'Preferências',
-    description: 'Fuso horário e lembrete de sessão.',
+    description: 'Fuso horário, lembrete de sessão, efeitos e som.',
   },
   { path: 'feed', label: 'Feed', description: 'O que aparece e o que você publica.' },
   {
