@@ -33,6 +33,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         text: 'Minhas cartas: cada jogo zerado vira uma carta, com raridade pelo que você fez com ele, e cada ano tem a sua. Fica no menu e em Zerados.',
       },
       {
+        kind: 'novo',
+        text: 'Dá para instalar a Biblioteca como aplicativo: no menu do navegador, escolha “Instalar” ou “Adicionar à tela inicial”.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Celular: a Retrospectiva cabe na tela deitada, os links ficaram mais fáceis de tocar e o site baixa bem menos na primeira visita.',
+      },
+      {
         kind: 'melhoria',
         text: 'Página do jogo repaginada: a arte e as cores do próprio jogo, os números numa faixa só, suas capturas no topo e painéis alinhados.',
       },

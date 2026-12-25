@@ -216,10 +216,10 @@ export function LibraryPage() {
   return (
     <section aria-labelledby="titulo-biblioteca" className="flex flex-col gap-6">
       <PageHeader id="titulo-biblioteca" title="Biblioteca">
-        <Link to="/revisar" className="text-sm text-muted hover:text-text">
+        <Link to="/revisar" className="text-sm text-muted hover:text-text tap">
           Revisar importados
         </Link>
-        <Link to="/configuracoes/importar" className="text-sm text-muted hover:text-text">
+        <Link to="/configuracoes/importar" className="text-sm text-muted hover:text-text tap">
           Importar jogos
         </Link>
         <AddGameLink />
@@ -237,7 +237,7 @@ export function LibraryPage() {
               <strong>{String(importOverview.pending)}</strong>{' '}
               {importOverview.pending === 1 ? 'jogo esperando' : 'jogos esperando'} sua revisão.
             </span>
-            <Link to="/configuracoes/importar" className="text-accent hover:underline">
+            <Link to="/configuracoes/importar" className="text-accent hover:underline tap">
               Revisar agora
             </Link>
           </p>
@@ -285,7 +285,7 @@ export function LibraryPage() {
         <>
           {/* Busca, filtros, ordem e visualização numa linha: os jogos aparecem logo (24/12). */}
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               <Input
                 type="search"
                 aria-label="Buscar na biblioteca"
@@ -308,7 +308,7 @@ export function LibraryPage() {
               <Select
                 aria-label="Ordenar por"
                 value={filters.ordem}
-                className="!w-auto min-w-28 flex-1 sm:flex-none"
+                className="!w-auto min-w-16 flex-1 max-sm:px-2 sm:flex-none"
                 onChange={(event) => {
                   setFilter('ordem', event.target.value);
                 }}

@@ -70,7 +70,7 @@ export function ProfileHeader({
                   <span className="text-text/75">
                     {progress.totalXp.toLocaleString('pt-BR')} XP
                   </span>
-                  <Link to="/progresso" className="ml-auto text-accent hover:underline">
+                  <Link to="/progresso" className="ml-auto text-accent hover:underline tap">
                     Ver histórico de XP
                   </Link>
                 </p>

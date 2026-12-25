@@ -48,7 +48,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[100rem] flex-col gap-3 px-4 py-8 sm:px-[4%] text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>Biblioteca dos Guardiões — feita por quem joga, para quem joga.</p>
         <nav aria-label="Informações legais" className="flex gap-4">
-          <Link to="/termos" className="hover:text-text">
+          <Link to="/termos" className="hover:text-text tap">
             Termos de uso
           </Link>
           <Link to="/privacidade" className="hover:text-text">

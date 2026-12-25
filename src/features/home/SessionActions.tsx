@@ -37,7 +37,7 @@ export function SessionActions({
       <StartSessionButton item={item} size={size} variant="primary" />
       <button
         type="button"
-        className="text-xs text-muted underline-offset-4 hover:text-text hover:underline"
+        className="tap text-xs text-muted underline-offset-4 hover:text-text hover:underline"
         aria-label={`Registrar sessão de ${item.title}`}
         onClick={() => {
           setOpen(true);

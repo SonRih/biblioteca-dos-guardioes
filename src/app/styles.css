@@ -306,6 +306,44 @@
     zoom: 1.35;
   }
 }
+/* Celular deitado (25/12): a cena inteira encolhe e o desenho vai para o lado do texto. */
+@media (orientation: landscape) and (max-height: 31rem) {
+  .retro-stage {
+    zoom: 0.62;
+    margin-block: 5.25rem 4.75rem;
+  }
+  .retro-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .retro-split > * {
+    order: 0;
+  }
+  .retro-split > :last-child {
+    zoom: 1.5;
+  }
+  .retro-stage :is(.text-sm, .text-xs, .text-base) {
+    font-size: 1.125rem;
+  }
+  .retro-fotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .retro-nav {
+    padding-block: 0.5rem;
+  }
+}
+/* Área de toque de 44 px em links de texto, sem mudar o desenho (25/12). */
+@media (pointer: coarse) {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: '';
+    position: absolute;
+    inset: 50% -0.25rem auto;
+    height: 2.75rem;
+    translate: 0 -50%;
+  }
+}
 /* Link no meio de um texto não pode depender só da cor (WCAG 1.4.1, auditoria de 24/12). */
 :is(p, dd, li) > a.text-accent:not(:only-child),
 p > a.text-accent {

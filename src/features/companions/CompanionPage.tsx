@@ -241,7 +241,7 @@ export function CompanionPage() {
   const [editing, setEditing] = useState(false);
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/companheiros" className="text-sm text-accent hover:text-accent-hover">
+      <Link to="/companheiros" className="text-sm text-accent hover:text-accent-hover tap">
         ← Salão dos Heróis
       </Link>
       <QueryBlock query={list} label="o companheiro">
