@@ -10,7 +10,6 @@ import { accountErrorMessage } from '../account/messages';
 import { PreviewAsLinks } from './PreviewAsLinks';
 import { PublicHallSection } from '../public-profile/PublicHallSection';
 import { PublicShowcaseSection } from '../public-profile/PublicShowcaseSection';
-import { PublicStatsSection } from '../public-profile/PublicStatsSection';
 import { useMyShowcase, useXpProgress } from '../progress/use-progress';
 import { useMyLibrary } from '../library/use-library';
 import { useOverview } from '../stats/use-stats';
@@ -134,8 +133,9 @@ function Identity({ medalsVisibility }: { medalsVisibility: Visibility }) {
 
 /**
  * Perfil do dono (Fase 13A; identidade em 25/12, ADR-090): o cabeçalho único (banner, foto, nome,
- * @, título, frase, nível e XP) e, em ordem, quem o jogador é e o que ele fez. O dono vê tudo o que é dele; os selos dizem quem mais vê. Editar fica em
- * Configurações → Perfil.
+ * @, título, frase, nível e XP) e, em ordem, quem o jogador é e o que ele fez. Números e Atividade
+ * ficam no Início e em Estatísticas. O dono vê tudo o que é dele; os selos dizem quem mais vê.
+ * Editar fica em Configurações → Perfil.
  */
 export function ProfilePage() {
   const account = useAccount();
@@ -147,7 +147,7 @@ export function ProfilePage() {
       {account.isPending && (
         <div aria-busy="true">
           <p className="sr-only">Carregando seu perfil</p>
-          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-3xl" />
         </div>
       )}
       {account.isError && <FormError message={accountErrorMessage(account.error)} />}
@@ -164,7 +164,7 @@ export function ProfilePage() {
             progress={progress.data}
             bio={
               account.data.profile.bio ? (
-                <p className="line-clamp-4 whitespace-pre-line">{account.data.profile.bio}</p>
+                <p className="line-clamp-2 whitespace-pre-line">{account.data.profile.bio}</p>
               ) : (
                 <Link to="/configuracoes/perfil" className="text-accent hover:underline">
                   Escrever uma frase sobre você
@@ -186,9 +186,6 @@ export function ProfilePage() {
             viewer="session"
             heading="Zerados recentes"
           />
-          <PublicStatsSection userId={account.data.profile.id} viewer="session">
-            {() => null}
-          </PublicStatsSection>
           <VisibilityRow account={account.data} />
         </>
       )}

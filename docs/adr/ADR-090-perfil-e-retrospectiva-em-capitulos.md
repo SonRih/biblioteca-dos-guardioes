@@ -36,3 +36,8 @@ externa. Boa parte das sugestões cabia nos dados que já existem.
 
 Sem migration, variável de ambiente ou mudança de permissão. A vitrine de jogos, a ficha, os
 companheiros e os marcos aparecem só para o dono.
+
+## Emenda — cabeçalho e números (25/12/2026)
+
+- O cabeçalho do perfil ficou mais baixo: identidade e nível à esquerda, arte do banner livre à direita.
+- Os números do ano e o mapa de Atividade saíram do perfil do dono, por repetirem o Início e as Estatísticas. No perfil público continuam, porque o visitante não tem essas telas.
