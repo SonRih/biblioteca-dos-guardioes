@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 
 import type { Account, Visibility } from '../../domain/account/types';
-import { Card } from '../../shared/ui/Card';
+import type { StatsQuery } from '../../domain/stats/filters';
+import trofeu from '../../shared/arte/trofeu.webp';
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useAccount, useAvatarUrl } from '../account/account-queries';
@@ -11,7 +12,13 @@ import { PublicHallSection } from '../public-profile/PublicHallSection';
 import { PublicShowcaseSection } from '../public-profile/PublicShowcaseSection';
 import { PublicStatsSection } from '../public-profile/PublicStatsSection';
 import { useMyShowcase, useXpProgress } from '../progress/use-progress';
+import { useMyLibrary } from '../library/use-library';
+import { useOverview } from '../stats/use-stats';
+import { GameShowcase } from './GameShowcase';
+import { GuardianSheet } from './GuardianSheet';
+import { ProfileCompanions } from './ProfileCompanions';
 import { ProfileHeader } from './ProfileHeader';
+import { ProfileJourney } from './ProfileJourney';
 
 const LABELS: Record<Visibility, string> = {
   PRIVATE: 'Só eu',
@@ -55,6 +62,7 @@ function VisibilityRow({ account }: { account: Account }) {
           Mudar a privacidade
         </Link>
       </p>
+      <PreviewAsLinks username={account.profile.username} />
     </section>
   );
 }
@@ -63,37 +71,70 @@ function OwnerShowcase({ visibility }: { visibility: Visibility }) {
   const showcase = useMyShowcase();
   const medals = showcase.data ?? [];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-[radial-gradient(ellipse_70%_90%_at_80%_110%,rgb(233_196_106/0.16),transparent_70%)] p-5 sm:p-6">
       {medals.length > 0 ? (
-        <>
-          <PublicShowcaseSection medals={medals} />
-          <div>
-            <VisibilityBadge label="Vitrine" visibility={visibility} />
-          </div>
-        </>
+        <PublicShowcaseSection medals={medals} />
       ) : (
-        <Card>
-          <h2 className="font-display text-xl">Vitrine</h2>
-          <p className="mt-1 text-sm text-muted">
-            Sua vitrine está vazia. Escolha até 6 medalhas em{' '}
-            <Link to="/configuracoes/perfil" className="text-accent hover:underline">
-              Configurações → Perfil
-            </Link>
-            .
-          </p>
-        </Card>
+        <section aria-labelledby="titulo-vitrine" className="flex flex-col gap-2">
+          <h2 id="titulo-vitrine" className="font-display text-2xl">
+            Vitrine
+          </h2>
+          <p className="text-sm text-muted">Sua vitrine está vazia. Cabem até 6 medalhas.</p>
+          <img
+            src={trofeu}
+            alt=""
+            width={640}
+            height={512}
+            loading="lazy"
+            className="mx-auto w-48 xl:w-64"
+          />
+        </section>
       )}
-      <Link to="/medalhas" className="self-start text-sm text-accent hover:underline">
-        Ver todas as medalhas
-      </Link>
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+          Escolher medalhas
+        </Link>
+        <Link to="/medalhas" className="text-accent hover:underline">
+          Ver todas as medalhas
+        </Link>
+        {medals.length > 0 && <VisibilityBadge label="Vitrine" visibility={visibility} />}
+      </div>
     </div>
   );
 }
 
+const LIFETIME: StatsQuery = {
+  period: null,
+  platformId: null,
+  genreId: null,
+  status: null,
+  trackingMode: null,
+  includeImports: true,
+};
+
+/** O que o jogador é (ADR-090): vitrine de jogos, ficha, medalhas, companheiros e marcos. */
+function Identity({ medalsVisibility }: { medalsVisibility: Visibility }) {
+  const library = useMyLibrary();
+  const overview = useOverview(LIFETIME);
+  const items = library.data ?? [];
+  return (
+    <>
+      {items.length > 0 && <GameShowcase items={items} />}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <GuardianSheet items={items} completions={overview.data?.completions} />
+        <OwnerShowcase visibility={medalsVisibility} />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2 xl:[&>:only-child]:col-span-2">
+        <ProfileCompanions />
+        <ProfileJourney items={items} />
+      </div>
+    </>
+  );
+}
+
 /**
- * Perfil do dono (Fase 13A): a página do perfil como ela é, com o cabeçalho único (banner,
- * foto, nome, @, título, nível, XP), vitrine, medalhas, Zerados recentes e os números
- * principais. O dono vê tudo o que é dele; os selos dizem quem mais vê. Editar fica em
+ * Perfil do dono (Fase 13A; identidade em 25/12, ADR-090): o cabeçalho único (banner, foto, nome,
+ * @, título, frase, nível e XP) e, em ordem, quem o jogador é e o que ele fez. O dono vê tudo o que é dele; os selos dizem quem mais vê. Editar fica em
  * Configurações → Perfil.
  */
 export function ProfilePage() {
@@ -102,7 +143,7 @@ export function ProfilePage() {
   const avatar = useAvatarUrl(account.data?.profile.avatarPath ?? null);
 
   return (
-    <section aria-labelledby="titulo-perfil" className="flex flex-col gap-6">
+    <section aria-labelledby="titulo-perfil" className="flex flex-col gap-8">
       {account.isPending && (
         <div aria-busy="true">
           <p className="sr-only">Carregando seu perfil</p>
@@ -121,59 +162,34 @@ export function ProfilePage() {
             border={account.data.profile.border}
             avatarUrl={account.data.profile.avatarPath ? avatar.data : null}
             progress={progress.data}
-            actions={
-              <>
-                <Link
-                  to="/configuracoes/perfil"
-                  className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
-                >
-                  Editar perfil
+            bio={
+              account.data.profile.bio ? (
+                <p className="line-clamp-4 whitespace-pre-line">{account.data.profile.bio}</p>
+              ) : (
+                <Link to="/configuracoes/perfil" className="text-accent hover:underline">
+                  Escrever uma frase sobre você
                 </Link>
-                <PreviewAsLinks username={account.data.profile.username} />
-              </>
+              )
+            }
+            actions={
+              <Link
+                to="/configuracoes/perfil"
+                className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
+              >
+                Editar perfil
+              </Link>
             }
           />
-          {/* Duas colunas em telas largas (23/12): quem você é à esquerda, a jornada à direita. */}
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <div className="flex min-w-0 flex-col gap-6">
-              <Card className="flex flex-col gap-3">
-                <h2 className="font-display text-xl">Bio</h2>
-                {account.data.profile.bio ? (
-                  <p className="whitespace-pre-line">{account.data.profile.bio}</p>
-                ) : (
-                  <p className="text-muted">
-                    Você ainda não escreveu uma bio.{' '}
-                    <Link to="/configuracoes/perfil" className="text-accent hover:underline">
-                      Escrever agora
-                    </Link>
-                  </p>
-                )}
-                <nav
-                  aria-label="Atalhos do perfil"
-                  className="flex flex-wrap gap-4 border-t border-border pt-3 text-sm"
-                >
-                  <Link to="/progresso" className="text-accent hover:underline">
-                    Ver histórico de XP
-                  </Link>
-                  <Link to="/medalhas" className="text-accent hover:underline">
-                    Medalhas
-                  </Link>
-                </nav>
-              </Card>
-              <OwnerShowcase visibility={account.data.settings.achievementsVisibility} />
-              <VisibilityRow account={account.data} />
-            </div>
-            <div className="flex min-w-0 flex-col gap-6">
-              <PublicStatsSection userId={account.data.profile.id} viewer="session">
-                {() => null}
-              </PublicStatsSection>
-              <PublicHallSection
-                userId={account.data.profile.id}
-                viewer="session"
-                heading="Zerados recentes"
-              />
-            </div>
-          </div>
+          <Identity medalsVisibility={account.data.settings.achievementsVisibility} />
+          <PublicHallSection
+            userId={account.data.profile.id}
+            viewer="session"
+            heading="Zerados recentes"
+          />
+          <PublicStatsSection userId={account.data.profile.id} viewer="session">
+            {() => null}
+          </PublicStatsSection>
+          <VisibilityRow account={account.data} />
         </>
       )}
     </section>

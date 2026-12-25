@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react';
 
 import { isProfileBanner, type ProfileBannerArt } from '../../domain/progress/rewards';
+import amanhecer from '../../shared/arte/banner-amanhecer.webp';
+import aurora from '../../shared/arte/banner-aurora.webp';
+import brasa from '../../shared/arte/banner-brasa.webp';
+import noite from '../../shared/arte/banner-noite.webp';
+import ouro from '../../shared/arte/banner-ouro.webp';
 import { cn } from '../../shared/cn';
 
 /**
  * Banners do perfil (Fase 13A, ADR-054 emenda): arte própria em SVG/CSS na paleta do
  * projeto (preto, grafite, âmbar e os metais das medalhas). Nada de imagem de terceiros.
- * Cada arte é decorativa (`aria-hidden`); o fundo padrão vale para quem não equipou nenhum.
+ * Cada arte é decorativa (`aria-hidden`); a paisagem do amanhecer vale para quem não
+ * equipou nenhum.
  */
 const NOISE =
   'repeating-linear-gradient(135deg, rgb(255 255 255 / 0.03) 0 2px, transparent 2px 14px)';
@@ -19,21 +25,6 @@ function Graphite() {
         style={{ background: 'linear-gradient(120deg, #1b1b20 0%, #2c2c31 55%, #1b1b20 100%)' }}
       />
       <div className="absolute inset-0" style={{ background: NOISE }} />
-    </>
-  );
-}
-
-function Ember() {
-  return (
-    <>
-      <div className="absolute inset-0 bg-[#141012]" />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 120% at 85% 110%, rgb(240 166 58 / 0.55), transparent 70%), radial-gradient(ellipse 40% 80% at 15% 120%, rgb(197 138 92 / 0.35), transparent 70%)',
-        }}
-      />
     </>
   );
 }
@@ -80,71 +71,15 @@ function Library() {
   );
 }
 
-function Constellation() {
-  const stars = [
-    [30, 22],
-    [80, 60],
-    [135, 30],
-    [190, 70],
-    [240, 25],
-    [300, 58],
-    [350, 18],
-    [380, 75],
-  ] as const;
+/** Paisagens próprias em 3D (`scripts/arte/horizonte.py`), no mundo da Retrospectiva (ADR-090). */
+function Panorama({ src }: { src: string }) {
   return (
-    <svg
-      className="absolute inset-0 size-full"
-      viewBox="0 0 400 100"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <rect width="400" height="100" fill="#0e0e14" />
-      <polyline
-        points={stars.map(([x, y]) => `${String(x)},${String(y)}`).join(' ')}
-        fill="none"
-        stroke="#c9ccd3"
-        strokeOpacity="0.35"
-        strokeWidth="0.8"
-      />
-      {stars.map(([x, y], index) => (
-        <circle
-          key={`${String(x)}-${String(y)}`}
-          cx={x}
-          cy={y}
-          r={index % 3 === 0 ? 2.4 : 1.6}
-          fill={index % 3 === 0 ? '#f0a63a' : '#c9ccd3'}
-        />
-      ))}
-    </svg>
-  );
-}
-
-function Gold() {
-  return (
-    <>
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(115deg, #3b2e14 0%, #8a6a24 35%, #e9c46a 50%, #8a6a24 65%, #3b2e14 100%)',
-        }}
-      />
-      <div className="absolute inset-0" style={{ background: NOISE }} />
-    </>
-  );
-}
-
-function Aurora() {
-  return (
-    <>
-      <div className="absolute inset-0 bg-[#0b0d12]" />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 90% at 20% 0%, rgb(134 199 154 / 0.45), transparent 70%), radial-gradient(ellipse 60% 90% at 70% 10%, rgb(240 166 58 / 0.4), transparent 70%), radial-gradient(ellipse 50% 80% at 100% 0%, rgb(201 204 211 / 0.3), transparent 70%)',
-        }}
-      />
-    </>
+    <img
+      src={src}
+      alt=""
+      decoding="async"
+      className="absolute inset-0 size-full object-cover object-[66%_60%]"
+    />
   );
 }
 
@@ -214,11 +149,11 @@ function Eclipse2026() {
 
 const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-graphite': Graphite,
-  'banner-ember': Ember,
+  'banner-ember': () => <Panorama src={brasa} />,
   'banner-library': Library,
-  'banner-constellation': Constellation,
-  'banner-gold': Gold,
-  'banner-aurora': Aurora,
+  'banner-constellation': () => <Panorama src={noite} />,
+  'banner-gold': () => <Panorama src={ouro} />,
+  'banner-aurora': () => <Panorama src={aurora} />,
   'banner-retro-2026': Eclipse2026,
 };
 
@@ -237,9 +172,9 @@ export function ProfileBanner({
       data-banner={isProfileBanner(art) ? art : 'default'}
       className={cn('absolute inset-0 overflow-hidden', className)}
     >
-      {Art ? <Art /> : <div className="absolute inset-0 bg-surface-raised" />}
+      {Art ? <Art /> : <Panorama src={amanhecer} />}
       {/* Escurece a base para o texto do cabeçalho manter contraste sobre qualquer arte. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background/95 from-10% via-background/60 via-50% to-transparent to-90%" />
     </div>
   );
 }

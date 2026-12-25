@@ -115,7 +115,10 @@ describe('Seu progresso (Fase 8A)', () => {
       'href',
       '/progresso',
     );
-    expect(screen.getByRole('link', { name: 'Medalhas' })).toHaveAttribute('href', '/medalhas');
+    expect(screen.getByRole('link', { name: 'Ver todas as medalhas' })).toHaveAttribute(
+      'href',
+      '/medalhas',
+    );
   });
 
   it('avisa ao subir de nível depois de uma escrita (o XP vem do servidor)', async () => {

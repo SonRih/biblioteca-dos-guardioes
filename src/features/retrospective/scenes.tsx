@@ -1,11 +1,19 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import type { Companion } from '../../domain/companions/types';
+import { TIER_LABELS, type AchievementTier } from '../../domain/progress/achievements';
+import type { PlayerStyle } from '../../domain/stats/player-style';
 import type { Retrospective } from '../../domain/stats/retrospective';
+import amanhecer from '../../shared/arte/amanhecer.webp';
+import noite from '../../shared/arte/noite.webp';
 import { cn } from '../../shared/cn';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
 import { useAccount } from '../account/account-queries';
+import { CompanionPortrait } from '../companions/CompanionAvatar';
+import { STYLE_ART } from '../progress/style-art';
+import { TrophyBadge } from '../progress/TrophyBadge';
 import { formatCount, formatTime, plural, WEEKDAY_LABELS } from '../stats/format';
 import { posterSize, useCountUp, vars } from './motion';
 
@@ -21,34 +29,6 @@ const MONTH_LONG = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: '
 const MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const HEADING = 'font-display text-2xl leading-tight text-balance sm:text-3xl lg:text-4xl';
 const HUGE = 'font-display leading-[0.85] tracking-[-0.05em] tabular-nums';
-
-function playedSeconds(retro: Retrospective): number {
-  const { playtime } = retro.recap.overview;
-  return playtime.sessions_seconds + playtime.approx_seconds;
-}
-
-/** Capas do ano sem repetir, na ordem dos destaques. */
-function yearCovers(retro: Retrospective): SceneGame[] {
-  const all: SceneGame[] = [
-    ...retro.recap.top_games.flatMap((game) =>
-      game.user_game_id && game.title
-        ? [
-            {
-              user_game_id: game.user_game_id,
-              title: game.title,
-              cover_url: game.cover_url ?? null,
-            },
-          ]
-        : [],
-    ),
-    ...retro.best_rated,
-    ...(retro.longest_completion ? [retro.longest_completion] : []),
-    ...(retro.longest_open_ended ? [retro.longest_open_ended] : []),
-  ];
-  return all.filter(
-    (game, index) => all.findIndex((other) => other.user_game_id === game.user_game_id) === index,
-  );
-}
 
 /** Número que conta até o valor; leitor de tela recebe só o valor final. */
 function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
@@ -96,68 +76,247 @@ function GameTitle({ game, width = 44 }: { game: SceneGame; width?: number }) {
   );
 }
 
+/** Paisagem própria em 3D atrás do texto, com aproximação lenta. */
+function Landscape({ src, tint }: { src: string; tint: string }) {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+      <img
+        src={src}
+        alt=""
+        className="retro-dolly absolute inset-x-0 bottom-0 h-[74%] w-full object-cover object-[91%_50%] [mask-image:linear-gradient(transparent,black_35%)] lg:h-full lg:object-right lg:[mask-image:none]"
+      />
+      <div className={cn('absolute inset-0', tint)} />
+    </div>
+  );
+}
+
+/** Abertura (25/12, ADR-090): uma paisagem, o nome e o ano. Os números vêm depois. */
 export function OpeningScene({ retro }: { retro: Retrospective }) {
-  const seconds = playedSeconds(retro);
-  const covers = yearCovers(retro);
-  const wall = covers.length > 0 ? Array.from({ length: 12 }, (_, i) => i) : [];
-  const { overview, activity } = retro.recap;
+  const account = useAccount();
+  const name = account.data?.profile.displayName;
   return (
     <>
-      {covers.length > 0 && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-[56%] overflow-hidden lg:left-[54%] lg:h-full"
-        >
-          <div className="absolute -inset-[18%] grid rotate-[-14deg] grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-3 lg:gap-5">
-            {[0, 1, 2, 3].map((column) => (
-              <div
-                key={column}
-                className={cn(
-                  'retro-drift flex flex-col gap-3 lg:gap-5',
-                  column === 3 && 'hidden sm:flex lg:hidden',
-                )}
-                style={vars({
-                  '--from': column % 2 ? '-14%' : '2%',
-                  '--to': column % 2 ? '2%' : '-14%',
-                })}
-              >
-                {wall.slice(0, 6).map((row) => {
-                  const game = covers[(row + column * 2) % covers.length];
-                  return (
-                    game && (
-                      <CoverImage key={row} title={game.title} url={game.cover_url} eager bare />
-                    )
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#f0a63a] from-10% to-transparent to-60% lg:bg-gradient-to-r lg:from-2% lg:to-45%" />
-          {/* O progresso e o "×" ficam legíveis sobre as capas. */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#f0a63a] to-transparent" />
-        </div>
-      )}
-      <div className="mt-auto flex w-full max-w-[100rem] flex-col gap-4 lg:m-auto">
+      <Landscape
+        src={amanhecer}
+        tint="bg-gradient-to-b from-[#3a160c] via-[#3a160c]/30 via-45% to-transparent lg:bg-gradient-to-r lg:from-[#2a0f08]/90 lg:via-[#2a0f08]/45 lg:via-40%"
+      />
+      <div className="flex w-full max-w-[100rem] flex-col gap-3 lg:mx-auto lg:my-auto lg:gap-5">
+        {name && (
+          <p className="retro-rise font-display text-lg text-[#ffd27a] sm:text-2xl">{name}</p>
+        )}
         <h1 className="font-display text-2xl sm:text-4xl">
-          <span className="retro-rise block">Sua retrospectiva</span>{' '}
+          <span className="retro-rise block" style={vars({ '--d': '120ms' })}>
+            Sua retrospectiva
+          </span>{' '}
           <span
             className={cn(
               HUGE,
-              'retro-rise -ml-[0.04em] block text-[clamp(7rem,min(27vw,46vh),24rem)]',
+              'retro-rise -ml-[0.04em] block text-[clamp(6rem,min(23vw,40vh),20rem)]',
             )}
-            style={vars({ '--d': '100ms' })}
+            style={vars({ '--d': '240ms' })}
           >
             {retro.recap.year}
           </span>
         </h1>
         <p
-          className="retro-rise max-w-xl text-lg font-medium text-balance sm:text-2xl"
-          style={vars({ '--d': '260ms' })}
+          className="retro-rise max-w-md text-lg text-balance sm:text-2xl"
+          style={vars({ '--d': '520ms' })}
         >
-          {seconds > 0 && `${formatTime(seconds)} de jogo, `}
-          {plural(overview.completions.unique_games, 'jogo zerado', 'jogos zerados')} e{' '}
-          {plural(activity.active_days, 'dia', 'dias')} de jornada.
+          Você passou {plural(retro.recap.activity.active_days, 'dia', 'dias')} deste ano em outros
+          mundos. Vamos voltar a eles.
         </p>
+      </div>
+    </>
+  );
+}
+
+/** Todas as capas zeradas no ano, na maior grade que cabe na tela. */
+export function ShelfScene({ games }: { games: SceneGame[] }) {
+  const shown = games.slice(0, 40);
+  return (
+    <div className="m-auto flex w-full max-w-[100rem] flex-col items-center gap-6 lg:gap-10">
+      <h1 className={cn(HEADING, 'text-center')}>
+        {games.length === 1 ? 'O jogo que você zerou' : 'Os jogos que você zerou'}
+      </h1>
+      <ul className="flex flex-wrap justify-center gap-2 sm:gap-3 lg:gap-4">
+        {shown.map((game, index) => (
+          <li
+            key={game.user_game_id}
+            className={cn(
+              'retro-toss',
+              shown.length <= 3
+                ? 'w-[min(27vw,26vh)]'
+                : shown.length <= 8
+                  ? 'w-[min(20vw,17vh)]'
+                  : shown.length <= 18
+                    ? 'w-[min(15vw,12vh)]'
+                    : 'w-[min(14vw,8.5vh)]',
+            )}
+            style={vars({ '--tilt': '0deg', '--d': `${String(Math.min(index, 24) * 60)}ms` })}
+          >
+            <Link
+              to={`/biblioteca/jogo/${game.user_game_id}`}
+              aria-label={game.title}
+              title={game.title}
+              className="block overflow-hidden rounded-md shadow-[0_18px_30px_-12px_rgb(0_0_0/0.8)] transition-transform duration-200 hover:-translate-y-1.5 focus-visible:outline-current"
+            >
+              <CoverImage title={game.title} url={game.cover_url} eager bare />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {games.length > shown.length && (
+        <p className="text-lg">e mais {formatCount(games.length - shown.length)}</p>
+      )}
+    </div>
+  );
+}
+
+export interface YearCompanion {
+  companion: Companion;
+  /** Conclusões juntos no ano. */
+  count: number;
+}
+
+/** Quem zerou jogos com a pessoa no ano, com o boneco ou a foto do Salão dos Heróis. */
+export function CompanionsScene({ companions }: { companions: YearCompanion[] }) {
+  const [first, ...rest] = companions;
+  if (!first) {
+    return null;
+  }
+  return (
+    <Split
+      visualFirst
+      text={
+        <>
+          <h1 className={HEADING}>Quem viveu isso com você</h1>
+          <p
+            className="retro-rise font-display leading-[0.95] tracking-tight text-[#ffd27a] max-lg:!text-[clamp(2.25rem,12vw,4rem)]"
+            style={posterSize(first.companion.name, 44, 7)}
+          >
+            {first.companion.name}
+          </p>
+          <p className="retro-rise text-lg sm:text-2xl" style={vars({ '--d': '220ms' })}>
+            {first.count === 1
+              ? 'Uma jornada terminada lado a lado.'
+              : `${formatCount(first.count)} jornadas terminadas lado a lado.`}
+          </p>
+          {rest.length > 0 && (
+            <ul className="flex flex-wrap gap-x-8 gap-y-3">
+              {rest.slice(0, 4).map(({ companion, count }, index) => (
+                <li
+                  key={companion.id}
+                  className="retro-rise flex items-center gap-3"
+                  style={vars({ '--d': `${String(380 + index * 110)}ms` })}
+                >
+                  <CompanionPortrait companion={companion} className="!w-14 sm:!w-20" />
+                  <span>
+                    <span className="block font-display text-lg">{companion.name}</span>
+                    <span className="text-sm opacity-85">
+                      {plural(count, 'conclusão', 'conclusões')}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      }
+      visual={
+        <div className="retro-rise mx-auto w-[min(50vw,28vh)] lg:w-[min(34vw,52vh)]">
+          <CompanionPortrait companion={first.companion} />
+        </div>
+      }
+    />
+  );
+}
+
+export interface YearMedal {
+  key: string;
+  icon: string;
+  name: string;
+  tier: AchievementTier;
+}
+
+/** Medalhas desbloqueadas no ano, só o maior nível de cada uma. */
+export function MedalsScene({ medals, year }: { medals: YearMedal[]; year: number }) {
+  return (
+    <div className="m-auto flex w-full max-w-6xl flex-col items-center gap-8 text-center lg:gap-12">
+      <h1 className={HEADING}>
+        {medals.length === 1 ? 'A medalha' : 'As medalhas'} de {year}
+      </h1>
+      <ul className="flex flex-wrap justify-center gap-x-6 gap-y-6 sm:gap-x-12 sm:gap-y-10">
+        {medals.slice(0, 8).map((medal, index) => (
+          <li
+            key={medal.key}
+            className="retro-stamp flex w-24 flex-col [&_svg]:h-auto [&_svg]:max-w-full items-center gap-3 sm:w-44"
+            style={{ animationDelay: `${String(150 + index * 130)}ms` }}
+          >
+            <TrophyBadge icon={medal.icon} tier={medal.tier} size={176} />
+            <span className="font-display text-sm leading-tight sm:text-lg">
+              {medal.name} {TIER_LABELS[medal.tier]}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {medals.length > 8 && <p className="text-lg">e mais {formatCount(medals.length - 8)}</p>}
+    </div>
+  );
+}
+
+/** O estilo do ano, com o emblema e o dado que levou a ele. */
+export function StyleScene({ style, year }: { style: PlayerStyle; year: number }) {
+  return (
+    <div className="m-auto flex w-full max-w-5xl flex-col items-center gap-3 text-center">
+      <h1 className={HEADING}>Em {year}, você foi</h1>
+      <img
+        src={STYLE_ART[style.key]}
+        alt=""
+        width={640}
+        height={512}
+        className="retro-turn h-[min(38vh,26rem)] w-auto"
+      />
+      <p
+        className="retro-stamp font-display leading-[0.95] tracking-[-0.03em] text-[#ffd27a]"
+        style={posterSize(style.name, 62, 9)}
+      >
+        {style.name}
+      </p>
+      <p className="retro-rise text-lg sm:text-2xl" style={vars({ '--d': '500ms' })}>
+        {style.motto}
+      </p>
+      <p className="retro-rise max-w-xl text-balance opacity-85" style={vars({ '--d': '650ms' })}>
+        {style.reason}
+      </p>
+    </div>
+  );
+}
+
+/** Despedida, com a mesma paisagem à noite. */
+export function ClosingScene({ year, onReplay }: { year: number; onReplay: () => void }) {
+  return (
+    <>
+      <Landscape
+        src={noite}
+        tint="bg-gradient-to-b from-[#0d0f2b] via-[#0d0f2b]/30 via-45% to-transparent lg:bg-gradient-to-r lg:from-[#080a1f]/85 lg:via-[#080a1f]/30 lg:via-45%"
+      />
+      <div className="flex w-full max-w-[100rem] flex-col items-start gap-5 lg:mx-auto lg:my-auto lg:gap-8">
+        <h1 className="retro-rise max-w-3xl font-display text-4xl leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-7xl">
+          Até a próxima aventura
+        </h1>
+        <p
+          className="retro-rise max-w-md text-lg text-balance sm:text-2xl"
+          style={vars({ '--d': '220ms' })}
+        >
+          {year} fica guardado na sua biblioteca. {year + 1} ainda está em branco.
+        </p>
+        <button
+          type="button"
+          onClick={onReplay}
+          className="h-11 rounded-full border-2 border-current px-5 font-semibold focus-visible:outline-current"
+        >
+          Rever do começo
+        </button>
       </div>
     </>
   );
@@ -192,12 +351,14 @@ export function MilestoneScene({ retro }: { retro: Retrospective }) {
           <p className="retro-rise max-w-lg text-lg" style={vars({ '--d': '300ms' })}>
             {plural(done.first, 'primeira vez', 'primeiras vezes')},{' '}
             {plural(done.replays, 'replay', 'replays')} e {formatCount(done.coop)} em co{'\u2011'}
-            op.{' '}
-            {done.unique_games > before
-              ? `Foram ${plural(done.unique_games - before, 'jogo', 'jogos')} a mais que em ${String(recap.year - 1)}.`
-              : done.unique_games === before
-                ? `O mesmo número de jogos de ${String(recap.year - 1)}.`
-                : `Em ${String(recap.year - 1)} foram ${formatCount(before)}.`}
+            op. {/* Sem registro no ano anterior não há comparação honesta a fazer. */}
+            {before === 0
+              ? null
+              : done.unique_games > before
+                ? `Foram ${plural(done.unique_games - before, 'jogo', 'jogos')} a mais que em ${String(recap.year - 1)}.`
+                : done.unique_games === before
+                  ? `O mesmo número de jogos de ${String(recap.year - 1)}.`
+                  : `Em ${String(recap.year - 1)} foram ${formatCount(before)}.`}
           </p>
         </>
       }
@@ -698,58 +859,5 @@ export function RhythmScene({ retro }: { retro: Retrospective }) {
       }
       visual={hasClock ? <HourClock hours={playtime.by_hour} /> : week}
     />
-  );
-}
-
-/** O ano inteiro num cartão, para olhar de uma vez (ou tirar um print). */
-export function PosterScene({ retro }: { retro: Retrospective }) {
-  const account = useAccount();
-  const { recap } = retro;
-  const covers = yearCovers(retro).slice(0, 4);
-  const seconds = playedSeconds(retro);
-  const rows: [string, string][] = [
-    ['Tempo de jogo', formatTime(seconds)],
-    ['Jogos zerados', formatCount(recap.overview.completions.unique_games)],
-    ['Dias de jornada', formatCount(recap.activity.active_days)],
-  ];
-  if (recap.top_games[0]?.title) rows.push(['Mais jogado', recap.top_games[0].title]);
-  if (recap.top_genres[0]?.label) rows.push(['Gênero', recap.top_genres[0].label]);
-  return (
-    <div className="m-auto flex w-full flex-col items-center gap-6">
-      <h1 className={cn(HEADING, 'text-center')}>O ano inteiro num cartão</h1>
-      <div className="retro-deal flex w-full max-w-[25rem] flex-col gap-4 rounded-2xl bg-[#f0a63a] p-5 text-[#1a1204] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.8)] sm:p-6">
-        <div className="flex items-end justify-between gap-3">
-          <span className="font-display text-7xl leading-[0.8] tracking-[-0.06em]">
-            {recap.year}
-          </span>
-          <span className="min-w-0 truncate font-semibold">
-            {account.data?.profile.displayName}
-          </span>
-        </div>
-        {covers.length > 0 && (
-          <div aria-hidden="true" className="flex gap-1.5">
-            {covers.map((game) => (
-              <CoverImage
-                key={game.user_game_id}
-                title={game.title}
-                url={game.cover_url}
-                eager
-                bare
-                className="min-w-0 flex-1 rounded"
-              />
-            ))}
-          </div>
-        )}
-        <dl className="flex flex-col divide-y divide-[#1a1204]/25">
-          {rows.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4 py-1.5">
-              <dt className="shrink-0">{label}</dt>
-              <dd className="text-right font-display text-lg leading-tight">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <span className="text-sm font-semibold">Biblioteca dos Guardiões</span>
-      </div>
-    </div>
   );
 }
