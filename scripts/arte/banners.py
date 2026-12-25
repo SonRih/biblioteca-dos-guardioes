@@ -775,90 +775,99 @@ def companheiro():
     camera((0, -13.5, -0.1), (0, 0, -0.35), 38)
 
 
-def lanternas():
-    """Noite das Lanternas (Ano Novo Chinês, ADR-094): o dragão da festa passa pelo portal."""
-    from skins import lantern
+def goat(x, y, z, size=1.0, face=-1, golden=True):
+    """Cabra-montês em pé, de lado, olhando para `face`."""
+    from skins import goat_horn
 
+    if golden:
+        wool, skin, horn = mat("#ffd98a", 0.35, 0.55, coat=0.4), mat("#e8b04a", 0.3, 0.8), mat("#fff0c4", 0.3, 0.6)
+    else:
+        wool, skin, horn = mat("#f6efe0", 0.95), mat("#e2cdb2", 0.8), mat("#b98a52", 0.45, coat=0.4)
+    dark = mat("#2a1a18", 0.3, coat=0.6)
+    with Group("cabra") as group:
+        rnd = random.Random(7)
+        ball((0, 0, 1.0), (0.62, 0.36, 0.4), wool)
+        for _ in range(60):  # cachos
+            a, b = rnd.uniform(0, 6.28), rnd.uniform(-1, 1)
+            r = math.sqrt(1 - b * b)
+            ball((b * 0.6, math.sin(a) * r * 0.33, 1.0 + math.cos(a) * r * 0.37), rnd.uniform(0.11, 0.16), wool)
+        for lx, ly, lift in ((-0.4, -0.16, 0.34), (-0.36, 0.16, 0), (0.42, -0.16, 0), (0.44, 0.16, 0)):
+            if lift:  # uma pata erguida
+                tube([(lx, ly, 0.86), (lx - 0.26, ly, 0.66), (lx - 0.2, ly, 0.36)], [0.13, 0.09, 0.07], skin)
+                ball((lx - 0.2, ly, 0.31), (0.085, 0.085, 0.07), dark)
+            else:
+                tube([(lx, ly, 0.86), (lx + 0.03, ly, 0.45), (lx, ly, 0.1)], [0.14, 0.09, 0.07], skin)
+                ball((lx, ly, 0.06), (0.09, 0.09, 0.07), dark)
+        tube([(-0.44, 0, 1.18), (-0.66, 0, 1.5), (-0.78, 0, 1.72)], [0.27, 0.2, 0.17], wool)  # pescoço
+        ball((-0.86, 0, 1.84), (0.24, 0.19, 0.21), skin)
+        tube([(-0.9, 0, 1.8), (-1.16, 0, 1.7)], [0.16, 0.1], skin)
+        ball((-1.23, 0, 1.7), (0.06, 0.08, 0.055), dark)
+        tube([(-1.02, 0, 1.6), (-1.0, 0, 1.36)], [0.07, 0.008], wool)  # barbicha
+        for i in range(7):
+            ball((-0.8 + 0.05 * math.sin(i * 2), 0.09 * math.cos(i * 2.1), 2.02 + 0.03 * (i % 2)), 0.1, wool)
+        for ly in (-1, 1):
+            ball((-0.96, ly * 0.165, 1.9), (0.045, 0.03, 0.05), dark)
+            ball((-0.975, ly * 0.19, 1.92), 0.014, mat("#ffffff", 0.2, glow=2))
+            tube([(-0.72, ly * 0.17, 1.92), (-0.56, ly * 0.32, 1.86), (-0.48, ly * 0.36, 1.74)], [0.05, 0.075, 0.015], skin)
+            goat_horn((-0.8, ly * 0.09, 2.04), 1, 0.66, horn, ly * 0.3)
+        tube([(0.6, 0, 1.12), (0.78, 0, 1.3), (0.84, 0, 1.42)], [0.12, 0.11, 0.03], wool)
+        ring = [(-0.56 + math.cos(a) * 0.23, math.sin(a) * 0.24, 1.36 + math.cos(a) * 0.12) for a in [i * math.pi / 8 for i in range(17)]]
+        tube(ring, 0.045, mat("#c8231c", 0.4, coat=0.5), bezier=False)
+        ball((-0.8, -0.05, 1.2), 0.1, mat(GOLD, 0.2, 1))
+    group.root.location, group.root.scale = (x, y, z), (size,) * 3
+    group.root.rotation_euler = (0, 0, 0 if face < 0 else math.pi)
+    return group
+
+
+def cabra():
+    """Ano da Cabra (Ano Novo Chinês, ADR-094): a cabra dourada no alto da montanha."""
     rnd = random.Random(2027)
-    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#b8402e", "#1a0c33", -4, 13), (0, 70, 0), bevel=0)
+    plate([(-90, -40), (90, -40), (90, 50), (-90, 50)], 0.02, fade("#e0563a", "#2a0f3c", -5, 12), (0, 70, 0), bevel=0)
     stars(260, 66, 27, spread=(48, 20), size=(0.04, 0.13))
-    halo(-14, 64, 5.5, 11, "#ffd9a0", 0.6, power=2)
-    disc(-14, 63, 5.5, 2.6, flat("#ffe9c4", 1.2))
-    ridge(34, -3.2, 4.2, 1.2, 12, fade("#7a2a3e", "#3a1640", -3, 3), 34)
-    red, dark, gold = mat("#b8231c", 0.35, coat=0.6), mat("#2a1220", 0.6), mat(GOLD, 0.22, 1)
-    box((0, 2, -2.3), (40, 12, 0.4), mat("#4a2432", 0.5, coat=0.5), bevel=0)
+    halo(FOCUS * 5.6, 64, 3.4, 17, "#ffd9a0", 0.8, power=1.8)
+    disc(FOCUS * 5.6, 63, 3.4, 6.4, flat("#ffeccb", 1.25))
+    for depth, base, tall, seed, low, high in ((40, -3.0, 6.0, 12, "#9a2f48", "#4a1a4c"), (26, -3.2, 3.6, 5, "#7a2340", "#3a1440")):
+        ridge(depth, base, tall, 1.4, seed, fade(high, low, -3, 3), 34)
+    rock, snow = [mat(c, 0.9) for c in ("#5a2440", "#4a1c3a", "#6a2c48")], mat("#ffe3c4", 0.8)
 
-    def roof(x, y, z, width, tall):
-        curve = [(-1, 0.22), (-0.8, 0.02), (-0.5, 0.06), (-0.2, 0.5), (0.2, 0.5), (0.5, 0.06), (0.8, 0.02), (1, 0.22), (0.78, -0.08), (-0.78, -0.08)]
-        plate([(a * width, b * tall) for a, b in curve][::-1], 0.7, mat("#1f5a5a", 0.4, coat=0.5), (x, y, z), bevel=0.03)
-        tube([(x + a * width, y - 0.38, z + b * tall) for a, b in ((-1, 0.24), (-0.8, 0.04), (-0.5, 0.08), (-0.2, 0.52))], 0.045, gold)
-        tube([(x + a * width, y - 0.38, z + b * tall) for a, b in ((1, 0.24), (0.8, 0.04), (0.5, 0.08), (0.2, 0.52))], 0.045, gold)
+    def peak(x, y, top, width, seed):
+        r = random.Random(seed)
+        for k in range(9):
+            t = k / 8
+            w = width * (0.24 + 0.76 * t)
+            h = (top + 2.6) / 8
+            box((x + r.uniform(-0.12, 0.12) * w, y + r.uniform(-0.1, 0.1), top - h * (k + 0.5)), (w, w * 0.8, h * 1.25), rock[k % 3], (r.uniform(-5, 5), r.uniform(-7, 7), r.uniform(0, 80)), 0.08)
+        ball((x, y, top - 0.02), (width * 0.2, width * 0.17, 0.09), snow)
 
-    for side in (-1, 1):  # portal
-        for dx in (1.05, 2.15):
-            tube([(FOCUS + side * dx, 1.2, -2.2), (FOCUS + side * dx, 1.2, 0.75 if dx < 2 else 0.35)], 0.15, red)
-            lathe([(0.02, 0), (0.26, 0), (0.2, 0.22), (0.02, 0.22)], gold, (FOCUS + side * dx, 1.2, -2.15), subsurf=0)
-        roof(FOCUS + side * 1.6, 1.2, 0.42, 1.0, 0.62)
-    box((FOCUS, 1.2, 0.62), (2.5, 0.2, 0.24), red, bevel=0.03)
-    box((FOCUS, 1.05, 0.62), (0.9, 0.12, 0.34), gold, bevel=0.03)
-    d = plate([(0, 0.13), (0.13, 0), (0, -0.13), (-0.13, 0)], 0.06, mat("#5fd6a0", 0.1, coat=1, glow=1), (FOCUS, 0.96, 0.62), bevel=0.02)
-    del d
-    roof(FOCUS, 1.2, 0.86, 1.75, 0.85)
-    for x, y, h in ((-9.4, 7, 1.5), (-6.4, 9, 2.0), (-1.6, 9, 1.6), (7.6, 7, 2.0)):  # casas
-        box((x, y, -2.2 + h / 2), (1.7, 1.2, h), dark, bevel=0.03)
-        for k in (-0.4, 0.4):
-            box((x + k, y - 0.62, -2.2 + h * 0.55), (0.34, 0.05, 0.42), mat("#ffc05a", 0.4, glow=2.4), bevel=0.02)
-        roof(x, y, -2.2 + h, 1.25, 0.6)
-    # dragão da festa: corpo em onda, escamas e crina
-    scale, belly = mat("#e2401f", 0.3, coat=0.7), mat("#ffc648", 0.25, 0.7)
-    body = []
-    for i in range(90):
-        t = i / 89
-        body.append(Vector((FOCUS + 2.9 - 6.6 * t, -0.9 + 0.5 * math.sin(t * 9), -1.05 + 0.55 * math.sin(t * 13 + 0.6) * (0.5 + t / 2) + t * 0.35)))
-    deep, teal, cream = mat("#a81f18", 0.35, coat=0.6), mat("#1f8f86", 0.4, coat=0.5), mat("#fff1d0", 0.4, coat=0.4)
-    for i in range(0, 90, 2):  # corpo de pano, em gomos, como na dança
-        grow = 0.1 + 0.23 * min(1, i / 24)
-        ahead = body[min(89, i + 1)] - body[max(0, i - 1)]
-        tilt = -math.degrees(math.atan2(ahead.z, -ahead.x))
-        ball(body[i], (0.1, grow, grow), scale if i % 4 else deep, (0, -tilt, 0))
-        up = Vector((ahead.z, 0, -ahead.x)).normalized() if ahead.x < 0 else Vector((0, 0, 1))
-        lathe([(0.02, 0), (0.09, 0), (0.05, 0.12), (0.004, 0.26)], teal, body[i] + up * (grow - 0.03), (0, math.degrees(math.atan2(up.x, up.z)) + 24, 0), subsurf=0)
-        ball(body[i] - up * (grow * 0.72) + Vector((0, -grow * 0.55, 0)), (0.07, 0.05, 0.07), belly)
-        if i % 4 == 0:
-            ball(body[i] + Vector((0, -grow * 0.93, 0.03)), (0.075, 0.04, 0.075), belly)
-    head = body[-1] + Vector((-0.34, -0.12, 0.2))
-    for i in range(15):  # crina em labaredas
-        a = math.radians(-35 + i * 15)
-        tip = Vector((math.sin(a) * 0.95, -0.02 + 0.1 * (i % 3), math.cos(a) * 0.8))
-        tube([head + tip * 0.35, head + tip * 0.72 + Vector((0.1, 0, 0)), head + tip * (1.0 if i % 2 else 0.82) + Vector((0.3, 0, 0.05))], [0.15, 0.11, 0.008], belly if i % 2 else teal)
-    ball(head, (0.42, 0.4, 0.36), scale)
-    tube([head + Vector((-0.1, 0, 0.05)), head + Vector((-0.5, 0, 0.04)), head + Vector((-0.86, 0, 0.1))], [0.32, 0.25, 0.17], scale)  # focinho
-    tube([head + Vector((0.0, 0, -0.24)), head + Vector((-0.4, 0, -0.42)), head + Vector((-0.74, 0, -0.4))], [0.2, 0.15, 0.1], deep)  # queixo
-    tube([head + Vector((-0.1, -0.02, -0.17)), head + Vector((-0.5, -0.02, -0.27)), head + Vector((-0.74, -0.02, -0.25))], [0.12, 0.08, 0.03], mat("#ff8a8a", 0.4))
-    ball(head + Vector((-0.94, 0, 0.17)), (0.13, 0.17, 0.12), belly)
-    for y in (-0.22, 0.22):
-        for k in range(4):
-            lathe([(0.045, 0), (0.004, -0.14)], cream, head + Vector((-0.42 - k * 0.12, y * (0.95 - k * 0.12), -0.1 + k * 0.03)), subsurf=0)
-        ball(head + Vector((-0.24, y * 1.25, 0.24)), (0.15, 0.09, 0.14), cream)
-        ball(head + Vector((-0.29, y * 1.58, 0.24)), (0.07, 0.04, 0.085), dark)
-        ball(head + Vector((-0.31, y * 1.74, 0.28)), 0.024, mat("#ffffff", 0.2, glow=2))
-        tube([head + Vector((-0.44, y * 1.3, 0.34)), head + Vector((-0.25, y * 1.4, 0.43)), head + Vector((-0.02, y * 1.3, 0.38))], [0.03, 0.07, 0.03], belly)
-        tube([head + Vector((0.0, y * 0.7, 0.3)), head + Vector((0.16, y, 0.66)), head + Vector((0.46, y * 1.2, 0.86)), head + Vector((0.72, y * 1.2, 0.82))], [0.085, 0.07, 0.045, 0.008], cream)
-        tube([head + Vector((-0.92, y * 0.6, 0.14)), head + Vector((-1.2, y, 0.34)), head + Vector((-1.45, y, 0.2)), head + Vector((-1.62, y, 0.34))], [0.035, 0.03, 0.022, 0.006], belly)
-    for x0, x1, y, top in ((-9.5, -1.2, 2.2, 2.0), (-2.0, 3.8, -0.2, 2.15), (3.4, 9.5, 1.4, 2.05)):  # cordões
-        n = 7
-        tube([(x0 + (x1 - x0) * i / 20, y, top - 0.5 * math.sin(math.pi * i / 20)) for i in range(21)], 0.014, dark, bezier=False)
-        for i in range(n):
-            t = (i + 0.5) / n
-            lantern((x0 + (x1 - x0) * t, y, top - 0.5 * math.sin(math.pi * t) - 0.3), 0.2 if i % 2 else 0.26, rnd.choice(("#ff3a22", "#ff8a2a", "#ff3a22")), 1.5)
-    for i in range(16):  # lanternas no céu
-        x, y, z = rnd.uniform(-22, 20), rnd.uniform(24, 34), rnd.uniform(0.5, 7)
-        ball((x, y, z), (0.28, 0.28, 0.36), mat("#ffb050", 0.5, glow=2.5))
-        halo(x, y + 0.4, z, 1.0, "#ff9a3a", 0.5)
-    sparks(110, (FOCUS, -0.8, 0.2), (3.5, 2.2), "#ffc870", 8, 0.014)
-    area((-6, -6, 5), (-1, 0, -0.5), 3.5, 700, "#ffc9a0")
-    area((FOCUS + 4, -5, 4), (FOCUS, 0, 0), 3, 620, "#ff9a70")
-    area((FOCUS - 3, -6, 1), (FOCUS - 2, 0, -1), 2, 320, "#fff0dc")
+    peak(FOCUS + 0.2, 0.2, -1.15, 3.4, 3)
+    peak(FOCUS + 4.2, 1.6, -1.15, 2.6, 8)
+    peak(-1.9, 1.8, -1.35, 2.4, 5)
+    peak(-6.4, 3.2, -0.9, 3.0, 9)
+    goat(FOCUS + 0.2, 0.1, -1.16, 0.84)
+    goat(FOCUS + 4.2, 1.6, -1.14, 0.5, -1, False)
+    goat(-1.9, 1.8, -1.34, 0.46, 1, False)
+    # nuvens de festa, em espiral dourada
+    gold, red = mat(GOLD, 0.25, 0.9, glow=0.15), mat("#d8402c", 0.5, coat=0.5)
+    for x, y, z, s in ((-4.4, -0.6, -1.75, 1.0), (0.4, -1.4, -1.9, 0.85), (5.9, -1.2, -1.8, 1.0), (-8.6, 0.5, -1.5, 1.1), (9.2, 0.6, -1.5, 1.0), (-4.2, 2.5, 1.25, 0.6), (6.6, 3.5, 1.55, 0.6)):
+        for dx, dz, r in ((-0.75, -0.05, 0.36), (-0.2, 0.18, 0.5), (0.45, 0.08, 0.42), (0.95, -0.08, 0.28)):
+            ball((x + dx * s, y, z + dz * s), (r * s, 0.2, r * s), red)
+            spiral = []
+            for i in range(26):
+                t = i / 25
+                a = t * 4.2 * math.pi
+                spiral.append((x + dx * s + math.cos(a) * r * s * (1 - t * 0.85), y - 0.2 + 0.03 * t, z + dz * s + math.sin(a) * r * s * (1 - t * 0.85)))
+            tube(spiral, 0.022 * s + 0.006, gold, bezier=False)
+    for x, z, color, k in ((-7.5, 3.2, "#ffd873", 1.0), (-3.0, 4.6, "#ff8a5a", 0.8), (-13.0, 4.4, "#7fe6c8", 0.75)):  # fogos
+        halo(x, 25, z, 2.6 * k, color, 0.5)
+        for i in range(18):
+            a = i * math.pi / 9
+            for r in (0.7, 1.25, 1.75):
+                ball((x + math.cos(a) * r * k, 24, z + math.sin(a) * r * k - 0.08 * r * r), 0.075 * k * (1.25 - r * 0.4), mat(color, 0.4, glow=4))
+    sparks(120, (FOCUS, -0.8, 0.4), (3.5, 2.2), "#ffc870", 8, 0.014)
+    area((-6, -6, 5), (0, 0, 0), 3.5, 760, "#ffd0a0")
+    area((FOCUS + 5, 4, 4), (FOCUS, 0, 0.6), 2.4, 900, "#ffcf90")
+    area((FOCUS - 3, -6, 1.5), (FOCUS, 0, 0.2), 2, 420, "#fff0dc")
+    del rnd
     camera((0, -13.5, -0.1), (0, 0, -0.3), 38)
 
 
@@ -932,7 +941,7 @@ def guardiao():
 
 
 SCENES = {"grafite": grafite, "forja": brasa, "biblioteca": biblioteca, "constelacao": constelacao, "tesouro": ouro, "cristal": aurora, "eclipse": eclipse}
-YEAR = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao, "lanternas": lanternas}
+YEAR = {"explorador": explorador, "especialista": especialista, "conquistador": conquistador, "companheiro": companheiro, "guardiao": guardiao, "cabra": cabra}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

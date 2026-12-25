@@ -125,7 +125,7 @@ const SKIN_COLORS = {
   cyber: '#4b2a86',
   solar: '#d23b2c',
   tempo: '#4b2a86',
-  lanternas: '#c8231c',
+  cabra: '#c8231c',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -163,6 +163,14 @@ const GENRE_LABELS: Record<string, string> = {
 };
 const list = new Intl.ListFormat('pt-BR', { type: 'disjunction' });
 
+/** O nome de cada missão do evento, no tema do animal do ano. */
+const QUEST_TITLES: Record<string, string> = {
+  CABRA_PASSOS: 'Passo firme',
+  CABRA_VISTA: 'Vista da montanha',
+  CABRA_CUME: 'Chegar ao cume',
+};
+export const questTitle = (quest: Quest): string | null => QUEST_TITLES[quest.key] ?? null;
+
 /** A etapa em português: "Zerar 5 jogos de tiro". */
 export function questLabel({ metric, target, genres }: Quest): string {
   const n = String(target);
@@ -183,7 +191,7 @@ export function questLabel({ metric, target, genres }: Quest): string {
     case 'DECADES':
       return `Zerar jogos lançados em ${n} décadas diferentes`;
     case 'MEMORIES':
-      return `Guardar ${n} momentos ou capturas`;
+      return target === 1 ? 'Guardar 1 momento ou captura' : `Guardar ${n} momentos ou capturas`;
     case 'SESSIONS':
       return `Registrar ${n} sessões de 15 minutos ou mais`;
     case 'HOURS':

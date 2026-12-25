@@ -1,8 +1,8 @@
 import type { GameEvent } from '../../domain/wardrobe/wardrobe';
-import arte from '../../shared/arte/banner-lanternas.webp';
+import arte from '../../shared/arte/banner-cabra.webp';
 
 /** Arte de cada série de evento (ADR-094). */
-export const EVENT_ART: Record<string, string> = { ANO_NOVO_CHINES: arte };
+export const EVENT_ART: Record<string, string> = { ANO_DA_CABRA: arte };
 
 const DAY = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const dayMonth = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`));

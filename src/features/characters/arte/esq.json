@@ -59,7 +59,6 @@
   "chapeu-cyber": "parte",
   "chapeu-detetive": "parte",
   "chapeu-dragao": "parte",
-  "chapeu-lanternas": "parte",
   "chapeu-neon": "parte",
   "chapeu-solar": "parte",
   "chapeu-tempo": "parte",
@@ -76,8 +75,10 @@
   "roupa-cyber": "parte",
   "roupa-detetive": "parte",
   "roupa-dragao": "parte",
-  "roupa-lanternas": "parte",
   "roupa-neon": "parte",
   "roupa-solar": "parte",
-  "roupa-tempo": "parte"
+  "roupa-tempo": "parte",
+  "chapeu-cabra": "parte",
+  "frente-cabra": "nada",
+  "roupa-cabra": "parte"
 }

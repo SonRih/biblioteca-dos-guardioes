@@ -48,6 +48,6 @@ describe('guarda-roupa', () => {
       event: null,
     });
     expect(parsed.skins.map((skin) => skin.piece)).toEqual(['solar']);
-    expect(skinPiece('banner-lanternas')).toBeNull();
+    expect(skinPiece('banner-cabra')).toBeNull();
   });
 });

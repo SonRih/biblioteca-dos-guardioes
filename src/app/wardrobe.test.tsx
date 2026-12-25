@@ -47,10 +47,12 @@ describe('guarda-roupa (ADR-094)', () => {
 
   it('evento: com as missões feitas, escolhe um prêmio só', async () => {
     const { user, progress } = setup();
-    const event = within(await screen.findByRole('region', { name: 'Ano Novo Chinês 2027' }));
+    const event = within(
+      await screen.findByRole('region', { name: 'Ano Novo Chinês: Ano da Cabra' }),
+    );
     expect(event.getByText('Missões cumpridas. Escolha um prêmio.')).toBeInTheDocument();
-    await user.click(event.getByRole('button', { name: 'Escolher Banner Noite das Lanternas' }));
-    expect(progress.claimEventPrize).toHaveBeenCalledWith('LANTERNAS_2027', 'banner-lanternas');
+    await user.click(event.getByRole('button', { name: 'Escolher Banner Cabra Dourada' }));
+    expect(progress.claimEventPrize).toHaveBeenCalledWith('CABRA_2027', 'banner-cabra');
     await waitFor(() => {
       expect(event.queryByRole('button', { name: /Escolher/ })).not.toBeInTheDocument();
     });
