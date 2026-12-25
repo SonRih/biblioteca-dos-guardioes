@@ -195,28 +195,34 @@ def frame_guardiao():
     plate([(0, 0.16), (0.1, 0), (0, -0.18), (-0.1, 0)], 0.04, mat("#c78bff", 0.08, coat=1, glow=2.2), (0, -0.22, 1.18), bevel=0.02)
 
 
-def frame_lanternas():
-    """Prêmio do Ano Novo Chinês (ADR-094)."""
-    from skins import lantern
+def frame_cabra():
+    """Prêmio do Ano da Cabra (ADR-094)."""
+    from skins import goat_horn
 
-    red, gold = mat("#c8231c", 0.3, coat=0.8), mat(GOLD, 0.22, 1)
+    red, gold, wool = mat("#c8231c", 0.3, coat=0.8), mat(GOLD, 0.22, 1), mat("#f6efe0", 0.95)
     torus(1.1, 0.085, red)
     torus(1.0, 0.026, gold, -0.05)
     torus(1.2, 0.022, gold, -0.03)
-    for i, a, x, z in around(10, 1.1, math.pi / 10):
-        if abs(x) < 0.7 or z > 0:
+    for i, a, x, z in around(12, 1.12, math.pi / 12):
+        if z < 0.95:
             for dx, dz, r in ((-0.07, 0, 0.05), (0, 0.045, 0.065), (0.07, 0, 0.05)):
                 ball((x + dx, -0.1, z + dz), (r, 0.04, r), gold)
+    # cabeça da cabra no alto, chifres abraçando a moldura
+    y = -0.16
+    ball((0, y, 1.08), (0.17, 0.12, 0.2), wool)
+    ball((0, y - 0.07, 0.94), (0.11, 0.1, 0.12), mat("#efdcc4", 0.8))
+    ball((0, y - 0.16, 0.95), (0.035, 0.02, 0.024), mat("#3a2a24", 0.4))
+    tube([(0, y - 0.04, 0.85), (0, y - 0.04, 0.7)], [0.05, 0.008], wool)
     for side in (-1, 1):
-        lantern((side * 1.02, -0.2, -0.5), 0.17)
-        points, radii = [], []
-        for i in range(13):  # chifres da cabra, o ano de 2027
-            t = i / 12
-            a, r = math.radians(110 - 320 * t), 0.24 - 0.14 * t
-            points.append((side * (0.3 + math.cos(a) * r), -0.12, 1.2 + math.sin(a) * r))
-            radii.append(0.085 * (1 - t) + 0.01)
-        tube(points, radii, mat("#efe0bb", 0.4, coat=0.5), bezier=False)
-    ball((0, -0.16, 1.18), (0.13, 0.08, 0.13), mat("#5fd6a0", 0.12, coat=1, glow=0.8))
+        ball((side * 0.075, y - 0.115, 1.1), (0.026, 0.02, 0.034), mat("#1d1512", 0.2, coat=1))
+        tube([(side * 0.15, y, 1.12), (side * 0.3, y, 1.07), (side * 0.38, y, 0.97)], [0.05, 0.07, 0.015], wool)
+        goat_horn((side * 0.06, y - 0.02, 1.24), side, 0.36, mat("#c79a5e", 0.4, coat=0.6))
+    for i in range(7):
+        a = i * 0.9
+        ball((math.sin(a) * 0.09, y - 0.05, 1.25 + math.cos(a) * 0.05), 0.07, wool)
+    for x, z in ((0, -1.13),):
+        ball((x, -0.14, z), 0.13, gold)
+        box((x, -0.265, z - 0.03), (0.14, 0.02, 0.028), mat("#3a2a24", 0.5), bevel=0.006)
 
 
 def frame_scene(name):
@@ -228,7 +234,7 @@ def frame_scene(name):
     camera((0, -30, 0), (0, 0, 0), 338)
 
 
-FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao, "lanternas": frame_lanternas}
+FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao, "cabra": frame_cabra}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

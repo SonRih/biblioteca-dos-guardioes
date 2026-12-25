@@ -664,8 +664,8 @@ def rooms(out, samples, levels):
 
 
 def party(out, samples):
-    """Lanternas penduradas na sala durante o Ano Novo Chinês, numa camada por cima do quarto."""
-    from skins import lantern
+    """Medalhões da cabra pendurados na sala durante o Ano Novo Chinês, numa camada por cima do quarto."""
+    from skins import goat_medal
 
     reset()
     cord = mat("#2a1512", 0.6)
@@ -675,12 +675,13 @@ def party(out, samples):
         for i in range(n):
             t = (i + 0.5) / n
             x, z = x0 + (x1 - x0) * t, top - drop * math.sin(math.pi * t)
-            size = 0.3 if i % 2 else 0.23
+            size = 0.31 if i % 2 else 0.24
             tube([(x, 1.4, z), (x, 1.4, z - 0.12)], 0.01, cord, bezier=False)
-            lantern((x, 1.4, z - 0.12 - size), size, "#ff3a22" if i % 2 else "#ff9a2e", 1.2)
+            goat_medal((x, 1.4, z - 0.12 - size), size, "#c8231c" if i % 2 else "#1f7a6a")
     amizade.lights(3)
+    area((0, -6, 4), (0, 1.4, 4), 6, 260, "#ffdfae")
     camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
-    render(str(out / "sala-lanternas.png"), *SEAT_VIEW, samples, 0.42)
+    render(str(out / "sala-cabra.png"), *SEAT_VIEW, samples, 0.42)
 
 
 if __name__ == "__main__":

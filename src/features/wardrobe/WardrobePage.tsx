@@ -5,6 +5,7 @@ import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   questLabel,
+  questTitle,
   skinPiece,
   wearSkin,
   type GameEvent,
@@ -50,7 +51,12 @@ function QuestList({ quests }: { quests: Quest[] }) {
       {quests.map((quest) => (
         <li key={quest.key} className="flex flex-col gap-1.5 text-sm">
           <span className="flex items-baseline justify-between gap-3">
-            <span>{questLabel(quest)}</span>
+            <span>
+              {questTitle(quest) && (
+                <span className="block font-display text-base">{questTitle(quest)}</span>
+              )}
+              {questLabel(quest)}
+            </span>
             <span
               className={cn(
                 'shrink-0 tabular-nums',
@@ -127,7 +133,7 @@ function SkinCard({
       </div>
     );
   } else if (skin.eventSeries) {
-    action = <p className="text-sm text-muted">Prêmio do baú do Ano Novo Chinês.</p>;
+    action = <p className="text-sm text-muted">Prêmio do baú do Ano da Cabra.</p>;
   } else {
     action = <QuestList quests={skin.quests} />;
   }
@@ -209,7 +215,7 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
           <div className="flex flex-col gap-4">
             <p>
               {event.picked
-                ? 'Baú aberto. O evento volta no ano que vem, com outra escolha.'
+                ? 'Baú aberto. No ano que vem, a festa é de outro animal.'
                 : ready
                   ? 'Missões cumpridas. Escolha um prêmio.'
                   : event.open
@@ -332,7 +338,11 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
         {skins.filter((skin) => skin.legendary).map(card)}
       </Shelf>
       {fromEvents.length > 0 && (
-        <Shelf id="titulo-skins-evento" title="De eventos" text="Os eventos voltam todo ano.">
+        <Shelf
+          id="titulo-skins-evento"
+          title="De eventos"
+          text="Lembrança das festas de que você participou."
+        >
           {fromEvents.map(card)}
         </Shelf>
       )}

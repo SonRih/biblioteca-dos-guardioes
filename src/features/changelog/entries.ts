@@ -30,7 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
-        text: 'Ano Novo Chinês, de 6 a 21 de fevereiro: cumpra duas missões, abra o baú e escolha um prêmio. A sala do Salão dos Heróis fica com lanternas.',
+        text: 'Ano Novo Chinês, de 30 de janeiro a 30 de março: três missões leves no tema do Ano da Cabra. Com duas, você abre o baú e escolhe um prêmio.',
       },
       {
         kind: 'novo',

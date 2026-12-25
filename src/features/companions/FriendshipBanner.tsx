@@ -6,7 +6,7 @@ import frente2 from './arte/sala-2-frente.webp';
 import frente3 from './arte/sala-3-frente.webp';
 import frente4 from './arte/sala-4-frente.webp';
 import frente5 from './arte/sala-5-frente.webp';
-import lanternas from './arte/sala-lanternas.webp';
+import cabra from './arte/sala-cabra.webp';
 import sala1 from './arte/sala-1.webp';
 import sala2 from './arte/sala-2.webp';
 import sala3 from './arte/sala-3.webp';
@@ -36,7 +36,7 @@ export function FriendshipBanner({
   games: number;
   mine: CharacterLook;
   friend: CharacterLook;
-  /** Lanternas penduradas na sala durante o Ano Novo Chinês (ADR-094). */
+  /** Medalhões da cabra pendurados na sala durante o Ano Novo Chinês (ADR-094). */
   party?: boolean;
 }) {
   const { tier } = partnershipLevel(games);
@@ -59,7 +59,7 @@ export function FriendshipBanner({
       <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-44 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:right-0">
         <div className="absolute left-[46.75%] top-0 aspect-[2000/760] h-full -translate-x-1/2 sm:left-1/2">
           <img src={scene.room} alt="" className="absolute inset-0 size-full" />
-          {party && <img src={lanternas} alt="" className="absolute inset-0 size-full" />}
+          {party && <img src={cabra} alt="" className="absolute inset-0 size-full" />}
           <CharacterFigure
             look={mine}
             pose="esq"

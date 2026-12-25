@@ -104,7 +104,7 @@ export const SKIN_OUTFITS = [
   { value: 'cyber', label: 'Colete cromado' },
   { value: 'solar', label: 'Armadura solar' },
   { value: 'tempo', label: 'Casaco do tempo' },
-  { value: 'lanternas', label: 'Manto das lanternas' },
+  { value: 'cabra', label: 'Traje da cabra' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -117,7 +117,7 @@ export const SKIN_HATS = [
   { value: 'cyber', label: 'Visor neon' },
   { value: 'solar', label: 'Elmo solar' },
   { value: 'tempo', label: 'Cartola do tempo' },
-  { value: 'lanternas', label: 'Chifres da cabra' },
+  { value: 'cabra', label: 'Capuz da cabra' },
 ] as const;
 
 type Option = readonly { value: string; label: string }[];

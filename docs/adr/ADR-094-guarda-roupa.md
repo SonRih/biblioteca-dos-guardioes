@@ -27,6 +27,19 @@
 7. **Arte própria** (`scripts/arte/skins.py`), inspirada em tipos de jogo. Nenhum personagem conhecido
    é copiado, nem disfarçado.
 
+## Emenda (dono, 25/12/2026): o evento é do animal do ano
+
+"A missão de ano novo chinês precisa remeter só ao animal do ano, deve ser liberada 7 dias antes e
+durar por dois meses, não pode ser missões muito difíceis." Substitui as datas, missões e prêmios do
+item 5:
+
+- **Quando:** abre 7 dias antes da virada e dura dois meses. Em 2027, de 30/01 a 30/03 (a virada é
+  06/02).
+- **Tema:** só o animal do ano. Em 2027, a Cabra: skin Guardião da Cabra, Banner Cabra Dourada, Moldura
+  da Cabra e medalhões na sala do Salão. Cada ano é uma série nova, com o animal e os prêmios dele.
+- **Missões:** 3 sessões, 1 momento ou captura, 1 jogo zerado. Duas das três abrem o baú, então dá para
+  ganhar sem zerar nada.
+
 ## Consequências
 
 - Evento novo = uma migration com datas, missões e prêmios, mais a arte.

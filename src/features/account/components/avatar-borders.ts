@@ -4,7 +4,7 @@ import conquistador from '../../../shared/arte/moldura-conquistador.webp';
 import especialista from '../../../shared/arte/moldura-especialista.webp';
 import explorador from '../../../shared/arte/moldura-explorador.webp';
 import guardiao from '../../../shared/arte/moldura-guardiao.webp';
-import lanternas from '../../../shared/arte/moldura-lanternas.webp';
+import cabra from '../../../shared/arte/moldura-cabra.webp';
 
 /**
  * Bordas próprias (ADR-054): anéis em CSS na paleta preto/grafite/âmbar e nos
@@ -29,8 +29,8 @@ const FRAME_ART: Partial<Record<AvatarBorder, string>> = {
   'border-2026-conquistador': conquistador,
   'border-2026-companheiro': companheiro,
   'border-2026-guardiao': guardiao,
-  // Baú do Ano Novo Chinês (ADR-094).
-  'border-lanternas': lanternas,
+  // Baú do Ano da Cabra (ADR-094).
+  'border-cabra': cabra,
 };
 
 export function avatarBorderClass(border: string | null | undefined): string | null {

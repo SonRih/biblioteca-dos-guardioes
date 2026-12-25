@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(27);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -64,34 +64,37 @@ select is(pg_temp.valor('REPLAYS', '2026-12-26', '2027-12-31'), 1, 'rejogar é c
 
 -- Evento.
 select is(private.wardrobe_at(pg_temp.a(), '2026-10-01') -> 'event', 'null'::jsonb, 'longe demais: sem evento');
+select results_eq(
+  $$ select starts_on, ends_on, needs::int from public.events where key = 'CABRA_2027' $$,
+  $$ values ('2027-01-30'::date, '2027-03-30'::date, 2) $$, 'sete dias antes da virada, por dois meses');
 select is(private.wardrobe_at(pg_temp.a(), '2027-01-10') #>> '{event,open}', 'false', 'antes da data: aparece fechado');
 select is(private.wardrobe_at(pg_temp.a(), '2027-01-10') #>> '{event,done}', '0', 'antes da data nada conta');
 select is(private.wardrobe_at(pg_temp.a(), '2027-02-14') #>> '{event,done}', '1', 'zerou um jogo durante o evento');
 select throws_ok(
-  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'LANTERNAS_2027', pg_temp.skin('SKIN_LANTERNAS'), '2027-02-14'),
+  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_CABRA'), '2027-02-14'),
   '42501', 'ainda faltam missões do evento', 'uma missão não abre o baú');
 insert into public.game_sessions (id, user_id, user_game_id, started_at, local_date, duration_seconds, server_seq)
 select ('01920000-0000-7000-8000-00000342500' || n)::uuid, pg_temp.a(), '01920000-0000-7000-8000-00000342a004',
   '2027-02-08 12:00+00'::timestamptz + n * interval '1 hour', '2027-02-08', 1800, 0 from generate_series(1, 5) n;
 select throws_ok(
-  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'LANTERNAS_2027', pg_temp.skin('SKIN_LANTERNAS'), '2027-02-22'),
+  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_CABRA'), '2027-03-31'),
   '22023', 'o baú deste evento só abre durante o evento', 'depois do evento o baú fecha');
 select throws_ok(
-  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'LANTERNAS_2027', pg_temp.skin('SKIN_DRAGAO'), '2027-02-14'),
+  format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_DRAGAO'), '2027-02-14'),
   '22023', 'prêmio ou evento inválido', 'só os prêmios do evento');
 
 -- A escolha vale pela edição: simula o resgate feito dentro das datas.
-update public.events set starts_on = current_date - 10, ends_on = current_date + 10 where key = 'LANTERNAS_2027';
-update public.quests set target = 1 where event_series = 'ANO_NOVO_CHINES';
+update public.events set starts_on = current_date - 10, ends_on = current_date + 10 where key = 'CABRA_2027';
+update public.quests set target = 1 where event_series = 'ANO_DA_CABRA';
 insert into public.game_moments (id, user_id, user_game_id, type, title, occurred_on, date_precision, visibility, server_seq)
 values ('01920000-0000-7000-8000-00000342e001', pg_temp.a(), '01920000-0000-7000-8000-00000342a004', 'MOMENT', 'Festa', current_date, 'DAY', 'PRIVATE', 0);
 insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, visibility, server_seq)
 values ('01920000-0000-7000-8000-00000342c008', pg_temp.a(), '01920000-0000-7000-8000-00000342a003', current_date, 'DAY', 'PRIVATE', 0);
 select lives_ok(
-  format('select private.claim_event_prize_at(%L, %L, %L, current_date)', pg_temp.a(), 'LANTERNAS_2027', pg_temp.skin('SKIN_LANTERNAS')),
+  format('select private.claim_event_prize_at(%L, %L, %L, current_date)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_CABRA')),
   'duas missões: escolhe a skin');
 select throws_ok(
-  format('select private.claim_event_prize_at(%L, %L, %L, current_date)', pg_temp.a(), 'LANTERNAS_2027', pg_temp.skin('BANNER_LANTERNAS')),
+  format('select private.claim_event_prize_at(%L, %L, %L, current_date)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('BANNER_CABRA')),
   '42501', 'você já escolheu o prêmio deste evento', 'um prêmio por edição');
 
 -- O personagem só veste o que foi ganho, e só o dono pede.

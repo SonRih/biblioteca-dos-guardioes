@@ -9,7 +9,7 @@ import math
 from base import *  # noqa: F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "lanternas")
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra")
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -40,18 +40,36 @@ def disc_front(loc, radius, material, depth=0.03, rot=(90, 0, 0)):
     lathe([(0.004, 0), (radius, 0), (radius, depth), (0.004, depth)], material, loc, rot, subsurf=0)
 
 
-def lantern(loc, radius, color="#ff3a22", power=1.1):
-    """Lanterna de papel acesa, com gomos e aros dourados e a franja."""
+def goat_horn(base, side, size, material, y=0.0):
+    """Chifre de cabra em curva, com os anéis; `base` é onde ele nasce."""
+    base = Vector(base)
+    points, radii = [], []
+    for i in range(19):
+        t = i / 18
+        a, r = math.radians(168 - 262 * t), size * (0.62 - 0.26 * t)
+        points.append(base + Vector((side * (size * 0.6 + math.cos(a) * r), y * t, math.sin(a) * r)))
+        radii.append(size * (0.25 * (1 - t) ** 0.8 + 0.02))
+    tube(points, radii, material, bezier=False)
+    for i in range(2, 13, 2):
+        ahead = points[i + 1] - points[i - 1]
+        turn = (0, math.degrees(math.atan2(ahead.x, ahead.z)), 0)
+        lathe([(0.02, -size * 0.045), (radii[i] * 1.16, -size * 0.045), (radii[i] * 1.16, size * 0.045), (0.02, size * 0.045)], material, points[i], turn, subsurf=0)
+
+
+def goat_medal(loc, radius, back="#c8231c"):
+    """Medalhão com a cabeça da cabra em relevo e a franja, para pendurar."""
     x, y, z = loc
-    gold, tall = mat(GOLD, 0.25, 1), radius * 0.85
-    ball((x, y, z), (radius, radius, tall), glow(color, power))
-    for i in range(7):
-        a = -math.pi / 2 + i * math.pi / 6
-        dx, dy = math.sin(a), -math.cos(a)
-        tube([(x + dx * radius * 0.25, y + dy * radius * 0.25, z + tall), (x + dx * radius * 1.02, y + dy * radius * 1.02, z), (x + dx * radius * 0.25, y + dy * radius * 0.25, z - tall)], radius * 0.04, gold)
-    for h in (tall, -tall):
-        lathe([(0.01, -radius * 0.12), (radius * 0.5, -radius * 0.12), (radius * 0.5, radius * 0.12), (0.01, radius * 0.12)], gold, (x, y, z + h), subsurf=0)
-    tube([(x, y, z - tall), (x, y, z - tall - radius * 1.2)], [radius * 0.06, radius * 0.2], mat("#e23b2a", 0.6))
+    gold, red = mat(GOLD, 0.25, 1, glow=0.15), mat("#e23b2a", 0.6)
+    lathe([(0.004, 0), (radius, 0), (radius, radius * 0.16), (0.004, radius * 0.16)], gold, (x, y, z), (90, 0, 0), subsurf=0)
+    lathe([(0.004, 0), (radius * 0.86, 0), (radius * 0.86, radius * 0.05), (0.004, radius * 0.05)], mat(back, 0.4, coat=0.6, glow=0.25), (x, y - radius * 0.16, z), (90, 0, 0), subsurf=0)
+    front = y - radius * 0.26
+    ball((x, front, z - radius * 0.02), (radius * 0.24, radius * 0.12, radius * 0.27), gold)
+    ball((x, front - radius * 0.05, z - radius * 0.27), (radius * 0.15, radius * 0.11, radius * 0.17), gold)
+    tube([(x, front, z - radius * 0.38), (x, front, z - radius * 0.62)], [radius * 0.07, radius * 0.01], gold)
+    for side in (-1, 1):
+        ball((x + side * radius * 0.33, front, z + radius * 0.02), (radius * 0.16, radius * 0.05, radius * 0.07), gold)
+        goat_horn((x + side * radius * 0.08, front, z + radius * 0.26), side, radius * 0.4, gold)
+    tube([(x, y, z - radius), (x, y, z - radius * 2.0)], [radius * 0.06, radius * 0.17], red)
 
 
 def outfit(P, kind, pose):
@@ -205,26 +223,29 @@ def outfit(P, kind, pose):
         belt("#4a2d1a", "#d08a3e", 0.76)
         P.sleeves(c, pose, 0.155)
         gloves = mat("#4a2d1a", 0.55)
-    elif kind == "lanternas":
-        if pose == "pe":
-            lathe([(0.02, 0.0), (0.62, 0.0), (0.64, 0.06), (0.54, 0.45), (0.45, 0.85), (0.43, 1.15), (0.38, 1.36), (0.2, 1.5), (0.02, 1.5)], c, squash=0.84)
-            lathe([(0.58, 0.02), (0.66, 0.02), (0.64, 0.14), (0.58, 0.14)], gold, squash=0.84)
-        else:
-            P.torso(c, c, mat("#1d1a22", 0.5), pose, 0.02)
-            for side in (-1, 1):
-                lathe([(0.18, -0.05), (0.215, -0.05), (0.215, 0.05), (0.18, 0.05)], gold, (side * 0.28, -0.86, 0.26), subsurf=0)
-        belt("#1d1a22", "#5fd6a0", 0.86)
-        tube([(0.0, -0.37, 1.46), (0.16, -0.4, 1.3), (0.34, -0.3, 1.1), (0.36, -0.28, 0.9)], 0.035, gold)
-        for x, z in ((0.13, 1.33), (0.3, 1.14)):
-            ball((x, -0.42, z), (0.06, 0.035, 0.035), mat("#5fd6a0", 0.2, coat=1))
-        # nuvens douradas no peito
-        for x, z, s in ((-0.2, 1.12, 1), (-0.16, 0.66, 1.1), (0.2, 0.62, 0.9)):
+    elif kind == "cabra":
+        wool, hoof = mat("#f6efe0", 0.95), mat("#3a2a24", 0.35, coat=0.6)
+        P.torso(c, wool, hoof, pose, 0.02)
+        lathe([(0.3, 0.52), (0.53, 0.48), (0.47, 0.74), (0.4, 0.86)], c, squash=0.82)
+        lathe([(0.46, 0.46), (0.56, 0.46), (0.55, 0.54), (0.46, 0.54)], gold, squash=0.82, subsurf=0)
+        for i in range(26):  # gola de lã em cachos
+            a = i / 26 * 2 * math.pi
+            r = 0.14 + 0.02 * math.sin(i * 2.7)
+            ball((math.cos(a) * 0.46, math.sin(a) * 0.37, 1.37 + 0.035 * math.sin(i * 1.9)), (r, r, r * 0.9), wool)
+        belt("#7a1a16", GOLD, 0.84)
+        # guizo dourado no peito
+        ball((0, -0.52, 1.2), (0.11, 0.1, 0.11), gold)
+        box((0, -0.615, 1.17), (0.12, 0.02, 0.025), hoof, bevel=0.008)
+        for x, z, k in ((-0.25, 1.02, 1), (0.27, 0.66, 1), (-0.24, 0.62, 0.9)):  # nuvens
             for dx, dz, r in ((-0.06, 0, 0.045), (0, 0.03, 0.055), (0.06, 0, 0.045)):
-                ball((x + dx * s, -0.4 - (0.06 if z < 0.8 else 0), z + dz * s), (r * s, 0.025, r * s), gold)
-        lathe([(0.2, 1.36), (0.36, 1.38), (0.34, 1.52), (0.2, 1.52)], gold)
-        P.sleeves(c, pose, 0.17)
+                ball((x + dx * k, -0.4 - (0.05 if z < 0.8 else -0.02), z + dz * k), (r * k, 0.025, r * k), gold)
+        P.sleeves(c, pose, 0.15)
         for side, (elbow, hand) in P.hands(pose).items():
-            ball(Vector(elbow).lerp(Vector(hand), 0.7), 0.165, gold)
+            mid = Vector(elbow).lerp(Vector(hand), 0.7)
+            for i in range(6):
+                a = i * math.pi / 3
+                ball(mid + Vector((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.03 * (i % 2))), 0.095, wool)
+        gloves = hoof
     return gloves
 
 
@@ -300,10 +321,16 @@ def weapon(P, kind):
         lathe([(0.01, 0.0), (0.1, 0.0), (0.09, 0.08), (0.01, 0.18)], glow("#ffc24a", 3), (x, y - 0.075, 1.7))
         for a in (0.7, 2.3, 4.0, 5.6):
             tube([(x + math.cos(a) * 0.17, y + math.sin(a) * 0.17, 1.64), (x + math.cos(a) * 0.17, y + math.sin(a) * 0.17, 2.24)], 0.016, brass, bezier=False)
-    elif kind == "lanternas":
-        tube([(x + 0.05, y, z - 0.6), (x, y, z), (x + 0.04, y, z + 1.0), (x - 0.04, y, z + 1.34), (x - 0.2, y, z + 1.3)], 0.032, mat("#3a1d14", 0.35, coat=0.6))
-        tube([(x - 0.2, y - 0.05, z + 1.3), (x - 0.2, y - 0.05, z + 1.0)], 0.008, gold, bezier=False)
-        lantern((x - 0.2, y - 0.05, z + 0.84), 0.2)
+    elif kind == "cabra":
+        # cajado da montanha, com a curva e o guizo
+        crook = [(x + 0.04, y, 0.05), (x, y, z), (x, y, z + 0.95)]
+        crook += [(x - 0.2 + math.cos(a) * 0.2, y, z + 0.95 + math.sin(a) * 0.24) for a in [math.pi * i / 9 for i in range(1, 11)]]
+        tube(crook, 0.045, mat("#8a5a34", 0.45, coat=0.5), bezier=False)
+        for h in (0.62, 0.7):
+            lathe([(0.02, -0.025), (0.065, -0.025), (0.065, 0.025), (0.02, 0.025)], gold, (x, y, z + h), subsurf=0)
+        ball((x - 0.4, y, z + 0.68), 0.1, gold)
+        box((x - 0.4, y - 0.09, z + 0.65), (0.11, 0.02, 0.024), mat("#3a2a24", 0.5), bevel=0.006)
+        tube([(x - 0.4, y, z + 0.88), (x - 0.4, y, z + 0.76)], 0.014, mat("#e23b2a", 0.6))
 
 
 def headwear(P, kind, pose):
@@ -395,23 +422,19 @@ def headwear(P, kind, pose):
             tube([center + Vector((math.sin(i * math.pi / 8) * 0.15, 0, math.cos(i * math.pi / 8) * 0.15)) for i in range(17)], 0.035, brass, bezier=False)
             disc_front(center, 0.14, mat("#7fe0d0", 0.08, 0.2, coat=1, glow=0.8), 0.015)
         shell(HEAD, 0.8, lambda _x, _y, z: min(z - 0.36, 0.5 - z), mat("#3d2617", 0.6), 0.04, (1.02, 0.97, 0.98))
-    elif kind == "lanternas":
-        red, horn = P.tint(0.45), mat("#efe0bb", 0.4, coat=0.5)
-        shell(HEAD, 0.79, lambda _x, y, z: z - (0.36 - 0.2 * (y + 1) / 2), red, 0.055, (1.03, 0.98, 0.98))
-        shell(HEAD, 0.82, lambda _x, _y, z: min(z - 0.3, 0.44 - z), gold, 0.045, (1.03, 0.98, 0.98))
-        # chifres de cabra, em espiral
+    elif kind == "cabra":
+        wool, horn, pink = mat("#f6efe0", 0.95), mat("#c79a5e", 0.4, coat=0.5), mat("#f2b5a4", 0.7)
+        shell(HEAD + Vector((0, 0.05, 0.03)), 0.85, lambda _x, y, z: max(min(y + 0.36 + 0.22 * z, 1), min(z - 0.5, 1)), wool, 0.08, (1.03, 1, 1.03))
+        for i in range(17):  # topete de cachos
+            a = i * 2.4
+            r = 0.055 * math.sqrt(i)
+            ball((math.sin(a) * r * 2.1, -0.52 + math.cos(a) * r * 1.7, 2.86 - 0.05 * r * i / 4), 0.15, wool)
         for side in (-1, 1):
-            points, radii = [], []
-            for i in range(13):
-                t = i / 12
-                a = math.radians(100 - 330 * t)
-                r = 0.36 - 0.2 * t
-                points.append((side * (0.78 + math.cos(a) * r), 0.05 - 0.22 * t, 2.62 + math.sin(a) * r))
-                radii.append(0.15 * (1 - t) + 0.015)
-            tube(points, radii, horn, bezier=False)
-            tube([(side * 0.74, -0.35, 2.34), (side * 0.78, -0.4, 2.05), (side * 0.78, -0.4, 1.82)], [0.02, 0.03, 0.05], red)
-            ball((side * 0.77, -0.39, 2.1), 0.06, gold)
-        disc_front((0, -0.8, 2.52), 0.15, mat("#5fd6a0", 0.15, coat=1, glow=0.4), 0.05, (80, 0, 0))
-        for i in range(5):
-            a = math.radians(-60 + i * 30)
-            shard((math.sin(a) * 0.17, -0.82, 2.55 + math.cos(a) * 0.17), (math.sin(a) * 0.3, -0.8, 2.55 + math.cos(a) * 0.34), 0.05, gold)
+            goat_horn((side * 0.3, -0.08, 2.92), side, 0.6, horn, -0.25)
+            # orelhas caídas
+            tube([(side * 0.76, -0.1, 2.52), (side * 1.02, -0.18, 2.44), (side * 1.18, -0.24, 2.2)], [0.1, 0.15, 0.04], wool)
+            tube([(side * 0.86, -0.22, 2.48), (side * 1.02, -0.3, 2.41), (side * 1.13, -0.31, 2.25)], [0.04, 0.085, 0.02], pink)
+        # faixa da festa, na cor escolhida, com a joia
+        shell(HEAD, 0.93, lambda _x, y, z: min(z - 0.4, 0.55 - z, 0.1 - y), c, 0.04, (1.02, 0.98, 0.98))
+        disc_front((0, -0.86, 2.55), 0.12, gold, 0.04, (80, 0, 0))
+        ball((0, -0.91, 2.56), (0.075, 0.04, 0.075), mat("#5fd6a0", 0.12, coat=1, glow=0.5))

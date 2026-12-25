@@ -86,7 +86,7 @@ function Featured({ hero }: { hero: Companion }) {
         games={hero.gamesCount}
         mine={mine}
         friend={heroLook(hero, heroes.data ?? [])}
-        party={event?.open === true && event.series === 'ANO_NOVO_CHINES'}
+        party={event?.open === true && event.series === 'ANO_DA_CABRA'}
       />
       <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
         <CompanionPortrait companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />
