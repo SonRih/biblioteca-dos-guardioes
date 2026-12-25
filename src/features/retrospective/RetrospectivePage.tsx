@@ -183,7 +183,7 @@ function buildScenes(retro: Retrospective, extras: Extras, replay: () => void): 
     title: `Seu presente de ${year}`,
     background: '#0c0c0e',
     ink: '#ececee',
-    body: <GiftScene gift={retro.gift} />,
+    body: <GiftScene retro={retro} style={extras.style} />,
   });
   add('Até a próxima', true, {
     id: 'fim',

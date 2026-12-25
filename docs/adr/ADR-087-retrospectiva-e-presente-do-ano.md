@@ -39,6 +39,8 @@ destaque por vez**.
 Uma migration nova insere o kit do ano (`TITLE_RETRO_AAAA`, `BORDER_RETRO_AAAA`,
 `BANNER_RETRO_AAAA`) com arte nova em `avatar-borders.ts` e `ProfileBanner.tsx`, antes de 15/12.
 
+> **Emenda (25/12/2026):** o presente virou um baú com prêmios por estilo e por metas (ADR-091).
+
 ## Consequências
 
 - Migration `20261205090000_retrospectiva.sql`; pgTAP 337.

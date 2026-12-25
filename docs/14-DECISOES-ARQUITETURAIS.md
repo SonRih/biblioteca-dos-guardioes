@@ -94,5 +94,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [088](adr/ADR-088-franquias-do-igdb.md) | Franquias vindas do IGDB | APROVADA | dono 23/12 |
 | [089](adr/ADR-089-leitura-de-terceiros.md) | Terceiros leem só colunas públicas: wishlist por função própria e anotação da sessão em tabela só do dono | APROVADA | auditoria 24/12 |
 | [090](adr/ADR-090-perfil-e-retrospectiva-em-capitulos.md) | Perfil como identidade (vitrine de jogos, ficha, companheiros, marcos) e Retrospectiva em capítulos com cartões em imagem |
+| [091](adr/ADR-091-bau-do-ano.md) | Baú do ano: prêmios pelo estilo e pelas metas (emenda à 087) | APROVADA | dono 25/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

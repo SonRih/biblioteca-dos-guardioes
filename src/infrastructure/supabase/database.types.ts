@@ -2582,6 +2582,8 @@ export type Database = {
         Row: {
           asset_ref: string | null;
           created_at: string;
+          edition_style: string | null;
+          edition_tier: number | null;
           edition_year: number | null;
           id: string;
           key: string;
@@ -2597,6 +2599,8 @@ export type Database = {
         Insert: {
           asset_ref?: string | null;
           created_at?: string;
+          edition_style?: string | null;
+          edition_tier?: number | null;
           edition_year?: number | null;
           id?: string;
           key: string;
@@ -2611,6 +2615,8 @@ export type Database = {
         Update: {
           asset_ref?: string | null;
           created_at?: string;
+          edition_style?: string | null;
+          edition_tier?: number | null;
           edition_year?: number | null;
           id?: string;
           key?: string;

@@ -26,6 +26,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Retrospectiva: o presente agora vem num baú que você abre. O estilo do seu ano escolhe os prêmios, e quanto mais você jogou e registrou, maior o baú.',
+      },
+      {
+        kind: 'novo',
+        text: 'Cinco molduras e cinco banners novos, um conjunto para cada estilo de jogador.',
+      },
+      {
+        kind: 'novo',
         text: 'Perfil: os jogos que representam você, o seu estilo de jogador, quem joga com você e os marcos da sua jornada.',
       },
       {
