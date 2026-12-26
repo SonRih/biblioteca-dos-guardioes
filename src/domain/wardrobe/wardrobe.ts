@@ -119,6 +119,20 @@ export const wardrobeSchema = z
         }),
       )
       .default([]),
+    /** Mascotes e efeitos de missão, ganhos e por ganhar (ADR-097). */
+    pieces: z
+      .array(
+        z.object({
+          id: z.string(),
+          type: z.enum(['CHARACTER_PET', 'CHARACTER_AURA']),
+          name: z.string(),
+          asset_ref: z.string(),
+          rarity: raritySchema.nullable().catch(null),
+          unlocked_at: z.string().nullable(),
+          quests: z.array(questSchema),
+        }),
+      )
+      .default([]),
     decor: z.string().nullable().default(null),
     events: z.array(eventSchema).optional(),
     /** Servidor anterior à ADR-095: um evento só. */
@@ -158,6 +172,15 @@ export const wardrobeSchema = z
       unlockedAt: item.unlocked_at,
       keepsake: item.evidence,
     })),
+    pieces: row.pieces.map((piece) => ({
+      id: piece.id,
+      type: piece.type,
+      name: piece.name,
+      assetRef: piece.asset_ref,
+      rarity: piece.rarity,
+      unlockedAt: piece.unlocked_at,
+      quests: piece.quests,
+    })),
     /** O que está no quarto do Salão (`sala-…`). */
     decor: row.decor,
     events: (row.events ?? (row.event ? [row.event] : [])).map((event) => ({
@@ -185,6 +208,7 @@ export const wardrobeSchema = z
 export type Wardrobe = z.infer<typeof wardrobeSchema>;
 export type WardrobeSkin = Wardrobe['skins'][number];
 export type WardrobeItem = Wardrobe['items'][number];
+export type WardrobePiece = Wardrobe['pieces'][number];
 export type GameEvent = Wardrobe['events'][number];
 export type EventPrize = GameEvent['prizes'][number];
 
@@ -206,8 +230,20 @@ const SKIN_COLORS = {
   tempo: '#4b2a86',
   cabra: '#c8231c',
   natal: '#1f7a4c',
+  crepusculo: '#7a4fd0',
+  valquiria: '#2f7fb0',
+  cometa: '#5a8cff',
+  vampiro: '#8c1f28',
+  lobisomem: '#d23b2c',
+  robo: '#5a8cff',
+  ciborgue: '#4a4f66',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
+
+/** Pelo ou metal da cabeça que não segue a cor da roupa. */
+const HAT_COLORS: Partial<Record<SkinPiece, string>> = { lobisomem: '#8a5a34' };
+/** Já trazem asas ou cauda: o que estava nas costas sai. */
+const WINGED = new Set<SkinPiece>(['dragao', 'valquiria', 'cometa']);
 
 export function skinPiece(assetRef: string | null): SkinPiece | null {
   const name = assetRef?.replace(/^skin-/, '') ?? '';
@@ -221,26 +257,30 @@ export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
     outfit: piece,
     hat: piece,
     outfitColor: SKIN_COLORS[piece],
-    hatColor: null,
+    hatColor: HAT_COLORS[piece] ?? null,
     left: 'traje',
     right: 'traje',
-    back: look.back === 'capa' ? null : look.back,
+    back: look.back === 'capa' || WINGED.has(piece) ? null : look.back,
   };
 }
 
-/** Peças de skin nesta aparência que ainda não foram ganhas. */
+/** Skin, mascote ou efeito nesta aparência que ainda não foi ganho. */
 export function lockedPieces(
   look: CharacterLook,
-  skins: readonly WardrobeSkin[] | undefined,
-): WardrobeSkin[] {
-  return (skins ?? []).filter(
-    (skin) => !skin.unlockedAt && (look.outfit === skin.piece || look.hat === skin.piece),
-  );
+  wardrobe: Pick<Wardrobe, 'skins' | 'pieces'> | undefined,
+): { name: string }[] {
+  const { skins = [], pieces = [] } = wardrobe ?? {};
+  return [
+    ...skins.filter((skin) => look.outfit === skin.piece || look.hat === skin.piece),
+    ...pieces.filter(({ assetRef }) =>
+      [`mascote-${look.pet ?? ''}`, `aura-${look.aura ?? ''}`].includes(assetRef),
+    ),
+  ].filter((piece) => !piece.unlockedAt);
 }
 
 /** Todas as etapas cumpridas e ainda não resgatada. */
-export function claimable(skin: WardrobeSkin): boolean {
-  return !skin.unlockedAt && skin.quests.length > 0 && skin.quests.every((quest) => quest.done);
+export function claimable({ unlockedAt, quests }: Pick<WardrobeSkin, 'unlockedAt' | 'quests'>) {
+  return !unlockedAt && quests.length > 0 && quests.every((quest) => quest.done);
 }
 
 const GENRE_LABELS: Record<string, string> = {
@@ -249,6 +289,12 @@ const GENRE_LABELS: Record<string, string> = {
   puzzle: 'quebra-cabeça',
   'point-and-click': 'point-and-click',
   'visual-novel': 'visual novel',
+  racing: 'corrida',
+  adventure: 'aventura',
+  platform: 'plataforma',
+  simulator: 'simulação',
+  fighting: 'luta',
+  'hack-and-slash-beat-em-up': 'hack and slash',
 };
 const list = new Intl.ListFormat('pt-BR', { type: 'disjunction' });
 

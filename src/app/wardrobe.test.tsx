@@ -15,9 +15,9 @@ function setup(path = '/guarda-roupa') {
   return { ...view, progress, companions, user: userEvent.setup() };
 }
 
-const card = (container: HTMLElement, skin: string) => {
-  const element = container.querySelector<HTMLElement>(`[data-skin="${skin}"]`);
-  if (!element) throw new Error(`skin ${skin}`);
+const card = (container: HTMLElement, name: string, kind: 'skin' | 'item' = 'skin') => {
+  const element = container.querySelector<HTMLElement>(`[data-${kind}="${name}"]`);
+  if (!element) throw new Error(name);
   return within(element);
 };
 
@@ -57,5 +57,21 @@ describe('guarda-roupa (ADR-094)', () => {
       expect(event.queryByRole('button', { name: /Escolher/ })).not.toBeInTheDocument();
     });
     expect(event.getByText('É seu')).toBeInTheDocument();
+  });
+
+  it('mascote de missão: resgata, usa e tira (ADR-097)', async () => {
+    const { user, container, progress, companions } = setup();
+    await screen.findByRole('region', { name: 'Mascotes' });
+    expect(
+      card(container, 'mascote-dragao', 'item').getByText('Zerar 10 jogos de RPG'),
+    ).toBeInTheDocument();
+    await user.click(
+      card(container, 'mascote-lobo', 'item').getByRole('button', { name: 'Resgatar' }),
+    );
+    expect(progress.claimSkin).toHaveBeenCalledWith('mascote-lobo');
+    await user.click(
+      await card(container, 'mascote-lobo', 'item').findByRole('button', { name: 'Usar' }),
+    );
+    expect(companions.setLook).toHaveBeenCalledWith(null, expect.objectContaining({ pet: 'lobo' }));
   });
 });

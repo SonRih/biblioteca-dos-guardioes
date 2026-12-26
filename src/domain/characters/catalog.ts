@@ -242,6 +242,13 @@ export const SKIN_OUTFITS = [
   { value: 'tempo', label: 'Casaco do tempo' },
   { value: 'cabra', label: 'Traje da cabra' },
   { value: 'natal', label: 'Casaco de Natal' },
+  { value: 'crepusculo', label: 'Armadura do Crepúsculo' },
+  { value: 'valquiria', label: 'Couraça alada' },
+  { value: 'cometa', label: 'Armadura do cometa' },
+  { value: 'vampiro', label: 'Casaca da meia-noite' },
+  { value: 'lobisomem', label: 'Camisa rasgada' },
+  { value: 'robo', label: 'Corpo de robô' },
+  { value: 'ciborgue', label: 'Jaqueta e braço de metal' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -256,6 +263,13 @@ export const SKIN_HATS = [
   { value: 'tempo', label: 'Cartola do tempo' },
   { value: 'cabra', label: 'Capuz da cabra' },
   { value: 'natal', label: 'Gorro com galhada' },
+  { value: 'crepusculo', label: 'Elmo do Crepúsculo' },
+  { value: 'valquiria', label: 'Elmo alado' },
+  { value: 'cometa', label: 'Elmo do cometa' },
+  { value: 'vampiro', label: 'Tiara de morcego' },
+  { value: 'lobisomem', label: 'Cabeça de lobo' },
+  { value: 'robo', label: 'Cabeça de robô' },
+  { value: 'ciborgue', label: 'Olho biônico' },
 ] as const;
 
 export const GLASSES = [
@@ -333,6 +347,14 @@ export const LEFT_HANDS = [
   { value: 'guitarra', label: 'Guitarra' },
   { value: 'microfone', label: 'Microfone' },
   { value: 'lanterna', label: 'Lanterna' },
+  { value: 'foice', label: 'Foice' },
+  { value: 'tridente', label: 'Tridente' },
+  { value: 'alabarda', label: 'Alabarda' },
+  { value: 'mangual', label: 'Mangual' },
+  { value: 'besta', label: 'Besta' },
+  { value: 'canhao', label: 'Canhão de braço' },
+  { value: 'adaga', label: 'Adaga' },
+  { value: 'leque', label: 'Leque' },
 ] as const;
 
 export const RIGHT_HANDS = [
@@ -350,4 +372,26 @@ export const RIGHT_HANDS = [
 ] as const;
 
 /** Efeitos em volta do personagem (ADR-095): partículas e luz, com qualquer roupa. */
-export const AURAS = [{ value: 'neve', label: 'Primeira Neve' }] as const;
+export const AURAS = [
+  { value: 'neve', label: 'Primeira Neve' },
+  { value: 'vento', label: 'Vento Giratório' },
+  { value: 'petalas', label: 'Pétalas ao Vento' },
+  { value: 'ondas', label: 'Bolhas do Mar' },
+  { value: 'engrenagens', label: 'Engrenagens' },
+  { value: 'nevoa', label: 'Névoa Sombria' },
+  { value: 'chamas', label: 'Chamas' },
+  { value: 'raios', label: 'Raios Azuis' },
+  { value: 'dourada', label: 'Energia Dourada' },
+] as const;
+
+/** Mascotes (ADR-097): um companheiro em miniatura ao lado do personagem. Só acompanham quem os
+ * ganhou. `color` é a cor com que ele chega; a pessoa troca depois. */
+export const PETS = [
+  { value: 'gato', label: 'Gatinho Pirata', color: '#f0932b' },
+  { value: 'lobo', label: 'Lobinho das Nuvens', color: '#9aa1b3' },
+  { value: 'coruja', label: 'Coruja Mecânica', color: '#e9e6df' },
+  { value: 'robo', label: 'Robozinho Flutuante', color: '#5a8cff' },
+  { value: 'morcego', label: 'Morceguinho', color: '#7a4fd0' },
+  { value: 'dragao', label: 'Mini Dragão', color: '#3f9a52' },
+  { value: 'fenix', label: 'Pássaro de Fogo', color: '#d23b2c' },
+] as const;

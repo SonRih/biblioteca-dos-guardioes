@@ -19,6 +19,7 @@ import {
   NECKS,
   OUTFIT_COLORS,
   OUTFITS,
+  PETS,
   RIGHT_HANDS,
   SKIN_HATS,
   SKIN_OUTFITS,
@@ -66,6 +67,9 @@ export interface CharacterLook {
   leftColor: string;
   right: Value<typeof RIGHT_HANDS> | null;
   rightColor: string;
+  /** Mascote ao lado, na cor escolhida (ADR-097). */
+  pet: Value<typeof PETS> | null;
+  petColor: string;
   aura: Value<typeof AURAS> | null;
 }
 
@@ -101,6 +105,8 @@ export const DEFAULT_LOOK: CharacterLook = {
   leftColor: '#d23b2c',
   right: 'traje',
   rightColor: '#5a8cff',
+  pet: null,
+  petColor: '#f0932b',
   aura: null,
 };
 
@@ -485,6 +491,8 @@ const lookSchema = z.object({
   leftColor: color('leftColor'),
   right: one(RIGHT_HANDS).nullable().catch('traje'),
   rightColor: color('rightColor'),
+  pet: maybe(PETS),
+  petColor: color('petColor'),
   aura: maybe(AURAS),
 });
 
@@ -585,6 +593,8 @@ const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'aureola',
   'chifres',
   'gato',
+  'vampiro',
+  'ciborgue',
 ]);
 /** Mostram só as mechas da frente, por baixo da aba. */
 const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
@@ -595,7 +605,10 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'gorro',
   'viradinho',
   'capacete',
+  'valquiria',
 ]);
+/** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
+const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set(['crepusculo', 'robo']);
 /** Roupas com pele à mostra: o corpo entra por baixo. */
 const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'camiseta',
@@ -618,7 +631,7 @@ export function characterLayers(look: CharacterLook, seated: boolean): Character
       name: back === 'capa' ? 'capa' : `costas-${back}`,
       color: look.backColor,
     },
-    hair !== null && { name: `cabelo-${hair}-tras`, color: hairColor },
+    hair !== null && !CLOSED_HATS.has(hat) && { name: `cabelo-${hair}-tras`, color: hairColor },
     BARE_OUTFITS.has(outfit) && { name: 'corpo', color: look.skin },
     { name: `roupa-${outfit}`, color: outfitColor },
     back !== null && {
@@ -648,6 +661,7 @@ export function characterLayers(look: CharacterLook, seated: boolean): Character
     { name: kit ? `frente-${outfit}` : `luva-${outfit}`, color: outfitColor },
     !kit && look.left !== null && { name: `esquerda-${look.left}`, color: look.leftColor },
     !kit && look.right !== null && { name: `direita-${look.right}`, color: look.rightColor },
+    look.pet !== null && { name: `mascote-${look.pet}`, color: look.petColor },
   ];
   return layers.filter((layer): layer is CharacterLayer => layer !== false);
 }

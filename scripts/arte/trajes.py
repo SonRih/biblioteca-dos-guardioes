@@ -719,8 +719,79 @@ def left_hand(P, kind):
             tube([hand + Vector((math.cos(a) * 0.15, math.sin(a) * 0.15, -0.15)), hand + Vector((math.cos(a) * 0.15, math.sin(a) * 0.15, -0.45))], 0.016, gold)
         lathe([(0.02, 0.02), (0.18, 0.02), (0.18, -0.04), (0.02, -0.04)], c, hand + Vector((0, 0, -0.46)))
 
+    elif kind == "foice":
+        up(((0.02, -1.0), (0.0, 0.0), (-0.03, 1.25)), 0.045, mat("#2f2830", 0.5))
+        edge = [(0.12, 0.06), (-0.1, 0.24), (-0.46, 0.3), (-0.8, 0.16), (-1.02, -0.16), (-0.78, 0.02), (-0.46, 0.1), (-0.14, 0.02), (0.12, -0.08)]
+        plate([(a * 0.62, b) for a, b in edge], 0.045, steel, (x - 0.02, y, z + 1.24), bevel=0.018)
+        ball((x - 0.03, y - 0.03, z + 1.27), 0.085, c)
+        for b in (-0.7, 0.55):
+            ball((x, y, z + b), (0.07, 0.07, 0.045), gold)
+    elif kind == "tridente":
+        up(((0, -1.02), (0, 1.0)), 0.042, gold)
+        tube([(x - 0.24, y, z + 1.42), (x - 0.23, y, z + 1.12), (x, y, z + 1.0), (x + 0.23, y, z + 1.12), (x + 0.24, y, z + 1.42)], 0.042, gold)
+        for dx, h in ((-0.24, 1.38), (0, 1.36), (0.24, 1.38)):
+            plate([(0, 0.26 if dx else 0.36), (0.075, 0.05), (0.03, 0), (-0.03, 0), (-0.075, 0.05)], 0.05, gold, (x + dx, y, z + h), bevel=0.016)
+        tube([(x, y, z + 1.0), (x, y, z + 1.4)], 0.04, gold)
+        ball((x, y - 0.03, z + 1.02), 0.085, P.tint(0.05, coat=1))
+    elif kind == "alabarda":
+        up(((0, -1.0), (0, 1.3)), 0.045, wood)
+        blade_edge = [(-0.04, 0.2), (-0.3, 0.32), (-0.42, 0.06), (-0.36, -0.24), (-0.04, -0.12)]
+        plate(blade_edge, 0.045, steel, (x, y, z + 0.98), bevel=0.02)
+        plate([(0.04, 0.09), (0.26, 0.0), (0.04, -0.09)], 0.045, steel, (x, y, z + 0.98), bevel=0.016)
+        plate([(0, 0.4), (0.08, 0.06), (0.04, 0), (-0.04, 0), (-0.08, 0.06)], 0.045, steel, (x, y, z + 1.24), bevel=0.016)
+        lathe([(0.02, -0.15), (0.075, -0.15), (0.075, 0.15), (0.02, 0.15)], c, (x, y, z + 0.98), subsurf=0)
+        tube([(x, y, z + 0.78), (x + 0.13, y, z + 0.68), (x + 0.15, y, z + 0.44)], [0.05, 0.07, 0.01], c)
+    elif kind == "mangual":
+        up(((0.03, -0.32), (-0.02, 0.62)), 0.05, wood)
+        ball((x - 0.02, y, z + 0.64), 0.065, steel)
+        end = Vector((x - 0.4, y, z + 0.76))
+        for i in range(6):
+            t = i / 5
+            p = Vector((x - 0.02, y, z + 0.66)).lerp(end, t) + Vector((0, 0, 0.2 * math.sin(math.pi * t)))
+            ball(p, (0.036, 0.025, 0.036), steel)
+        ball(end + Vector((-0.06, 0, -0.18)), 0.17, c)
+        for i in range(14):
+            h = 1 - 2 * (i + 0.5) / 14
+            a = i * 2.4
+            d = Vector((math.cos(a) * math.sqrt(1 - h * h), math.sin(a) * math.sqrt(1 - h * h), h))
+            q = end + Vector((-0.06, 0, -0.18))
+            tube([q + d * 0.14, q + d * 0.25], [0.045, 0.003], steel, bezier=False)
+    elif kind == "besta":
+        body = hand + Vector((0, -0.1, 0.2))
+        tube([body + Vector((0.12, 0, -0.42)), body + Vector((-0.06, 0, 0.42))], 0.06, wood)
+        for side in (-1, 1):
+            tube([body + Vector((-0.05, -0.02, 0.36)), body + Vector((side * 0.28 - 0.04, -0.02, 0.38)), body + Vector((side * 0.46 - 0.03, -0.02, 0.14))], [0.05, 0.042, 0.022], c)
+            tube([body + Vector((side * 0.46 - 0.03, -0.02, 0.14)), body + Vector((0.02, -0.06, -0.02))], 0.008, mat("#f2ead8", 0.6), caps=False, bezier=False)
+        tube([body + Vector((0.02, -0.075, -0.04)), body + Vector((-0.09, -0.075, 0.6))], 0.018, mat("#c9a46a", 0.6))
+        plate([(0, 0.13), (0.055, 0), (-0.055, 0)], 0.03, steel, body + Vector((-0.09, -0.075, 0.58)), (0, -9, 0), 0.01)
+        ball(body + Vector((0.01, -0.08, 0.1)), 0.04, gold)
+    elif kind == "canhao":
+        # canhão de braço, com o miolo aceso
+        d = Vector((-0.42, -0.2, 0.82)).normalized()
+        turn = [math.degrees(v) for v in d.to_track_quat("Z", "Y").to_euler()]
+        lathe([(0.02, -0.24), (0.17, -0.2), (0.21, 0.06), (0.21, 0.36), (0.02, 0.36)], c, hand, turn)
+        lathe([(0.14, 0.34), (0.25, 0.34), (0.25, 0.46), (0.14, 0.46)], mat("#3a3d4a", 0.35, 0.8), hand, turn, subsurf=0)
+        lathe([(0.02, 0.36), (0.15, 0.36), (0.13, 0.45), (0.02, 0.47)], mat("#7ff3ff", 0.3, glow=1.6), hand, turn, subsurf=0)
+        for h in (0.02, 0.2):
+            lathe([(0.18, h), (0.222, h), (0.222, h + 0.035), (0.18, h + 0.035)], mat("#7ff3ff", 0.3, glow=1.1), hand, turn, subsurf=0)
+    elif kind == "adaga":
+        plate([(-0.02, 0), (-0.11, 0.2), (-0.03, 0.42), (-0.08, 0.6), (0.0, 0.82), (0.07, 0.56), (0.04, 0.4), (0.1, 0.2), (0.03, 0)], 0.035, steel, hand + Vector((0, 0, 0.16)), (0, -10, 0), 0.016)
+        box(hand + Vector((0, 0, 0.15)), (0.3, 0.09, 0.06), gold, (0, -8, 0), 0.02)
+        up(((0.03, -0.18), (0, 0.13)), 0.045, c)
+        ball(hand + Vector((0.035, 0, -0.21)), 0.055, gold)
+    elif kind == "leque":
+        ribs = [math.radians(-78 + i * 19.5) for i in range(9)]
+        for i, a in enumerate(ribs):
+            tip = Vector((math.sin(a) * 0.62, -0.02, math.cos(a) * 0.62))
+            tube([hand, hand + tip], [0.02, 0.012], mat("#2f2830", 0.5))
+        outline = [(math.sin(a) * 0.6, math.cos(a) * 0.6) for a in [math.radians(-78 + i * 6.5) for i in range(25)]]
+        outline += [(math.sin(a) * 0.24, math.cos(a) * 0.24) for a in [math.radians(78 - i * 6.5) for i in range(25)]]
+        plate(outline, 0.02, c, hand, bevel=0.008)
+        tube([hand + Vector((math.sin(a) * 0.6, -0.02, math.cos(a) * 0.6)) for a in [math.radians(-78 + i * 6.5) for i in range(25)]], 0.022, gold, bezier=False)
+        ball(hand + Vector((0, -0.03, 0)), 0.04, gold)
 
-LEFT = ("espada", "montante", "katana", "sabre", "cristal", "machado", "martelo", "lanca", "cajado", "cetro", "arco", "varinha", "guitarra", "microfone", "lanterna")
+
+LEFT = ("espada", "montante", "katana", "sabre", "cristal", "machado", "martelo", "lanca", "cajado", "cetro", "arco", "varinha", "guitarra", "microfone", "lanterna", "foice", "tridente", "alabarda", "mangual", "besta", "canhao", "adaga", "leque")
 
 
 def right_hand(P, kind):

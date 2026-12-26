@@ -10,6 +10,7 @@ const ZOOMS: Record<Zoom, string> = {
   cabeca: 'top-[-14%] w-[132%]',
   rosto: 'top-[-52%] w-[196%]',
   peito: 'top-[-104%] w-[190%]',
+  mascote: 'top-[-50%] left-[-16%] w-[200%]',
   punho: 'top-[-150%] left-[96%] w-[230%]',
 };
 

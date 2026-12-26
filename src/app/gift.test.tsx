@@ -149,7 +149,9 @@ describe('itens do presente fora dele', () => {
   it('criador: o efeito só aparece para quem tem', async () => {
     const without = setup('/personagem');
     await without.user.click(await screen.findByRole('button', { name: 'Efeito' }));
-    expect(screen.getByText(/Você ainda não tem nenhum efeito/)).toBeInTheDocument();
+    // O do presente é surpresa até abrir; o de missão aparece, com o aviso de que falta ganhar.
+    expect(await screen.findByRole('button', { name: /Chamas/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Primeira Neve' })).not.toBeInTheDocument();
     without.unmount();
 
     const { user, companions } = setup('/personagem', openedGift(closed()));

@@ -512,6 +512,7 @@ def skins_doll(pose, chosen):
 
 def pieces_doll(pose, chosen):
     """As peças do Criador (ADR-096). `chosen` filtra por começo de nome: `cabelo`, `oculos-pixel`…"""
+    import mascotes
     import pecas
     import trajes
 
@@ -557,6 +558,7 @@ def pieces_doll(pose, chosen):
             ("alca", trajes.BACK, lambda p, k: trajes.back(p, k, True)),
             ("esquerda", trajes.LEFT, trajes.left_hand),
             ("direita", trajes.RIGHT, trajes.right_hand),
+            ("mascote", mascotes.PETS, lambda p, k: mascotes.pet(p, k, pose)),
         ):
             if slot in ("esquerda", "direita") and pose != "pe":
                 continue  # sentados, os dois seguram o controle
@@ -695,11 +697,11 @@ def poses(out, samples, chosen, skins=None, pieces=None):
                 for o in objs:
                     o.is_holdout = o not in dyed
                 shoot(out / f"{pose}-{name}.m.png", size, 12, pose, only=objs)
-            if any(o.get("luz") for o in objs):
-                own = [o for o in every if skins and o in objs + gloves_of(name)]
+            if any(o.get("luz") for o in objs) and not os.environ.get("SEM_LUZ"):
+                own = objs + (gloves_of(name) if skins else [])
                 for o in every:
                     o.hide_render, o.is_holdout, o.visible_camera = o not in own + head_objs, True, True
-                passadas(out / f"{pose}-luz-{name}", lambda p: shoot(p, size, 8, pose, "Standard"), objs, 0.8)
+                passadas(out / f"{pose}-luz-{name}", lambda p: shoot(p, size, 8, pose, "Standard", only=objs), objs, 0.8)
         (out / f"{pose}.json").write_text(json.dumps(TINTS, indent=1))
 
 

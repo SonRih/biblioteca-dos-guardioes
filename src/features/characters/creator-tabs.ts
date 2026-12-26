@@ -25,7 +25,7 @@ import {
 import { withHand, type CharacterLook } from '../../domain/characters/look';
 
 /** Onde a miniatura olha: o corpo todo ou a parte que a peça muda. */
-export type Zoom = 'corpo' | 'cabeca' | 'rosto' | 'peito' | 'punho';
+export type Zoom = 'corpo' | 'cabeca' | 'rosto' | 'peito' | 'punho' | 'mascote';
 
 /** Uma parte do personagem: o que dá para escolher, em que cor, e como a escolha entra na aparência. */
 export interface Slot {
