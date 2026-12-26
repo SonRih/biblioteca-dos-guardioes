@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type TouchEvent,
 } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { yearStyle, type PlayerStyle } from '../../domain/stats/player-style';
 import { retroYearFor, type Retrospective } from '../../domain/stats/retrospective';
@@ -259,9 +259,11 @@ function useExtras(retro: Retrospective | undefined, year: number): Extras | nul
 function ChapterMenu({
   scenes,
   index,
+  year,
   onPick,
 }: {
   scenes: Scene[];
+  year: number;
   index: number;
   onPick: (index: number) => void;
 }) {
@@ -301,6 +303,12 @@ function ChapterMenu({
           </li>
         ))}
       </ol>
+      <Link
+        to={`/estatisticas/ano/${String(year)}`}
+        className="mt-4 block rounded-lg border border-white/25 px-3 py-2 text-center font-semibold hover:bg-white/10"
+      >
+        Ver só os números
+      </Link>
     </nav>
   );
 }
@@ -311,7 +319,15 @@ const NAV_BUTTON =
 function Stories({ retro, extras }: { retro: Retrospective; extras: Extras }) {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
-  const [{ index, from }, setPosition] = useState({ index: 0, from: 0 });
+  // `?cena=cartao` abre direto naquela cena; cena que este ano não tem começa do início.
+  const wanted = useSearchParams()[0].get('cena');
+  const [{ index, from }, setPosition] = useState(() => {
+    const start = Math.max(
+      0,
+      buildScenes(retro, extras, () => undefined).findIndex((scene) => scene.id === wanted),
+    );
+    return { index: start, from: start };
+  });
   const jump = useCallback((next: number) => {
     setMenu(false);
     setPosition((current) =>
@@ -453,7 +469,7 @@ function Stories({ retro, extras }: { retro: Retrospective; extras: Extras }) {
           </Link>
         </div>
       </div>
-      {menu && <ChapterMenu scenes={scenes} index={index} onPick={jump} />}
+      {menu && <ChapterMenu scenes={scenes} index={index} year={retro.recap.year} onPick={jump} />}
       <div
         className="retro-nav pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4 sm:p-6 [&>*]:pointer-events-auto"
         style={{ color: scene.ink }}

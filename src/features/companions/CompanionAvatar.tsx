@@ -51,17 +51,18 @@ export function CompanionAvatar({
  */
 export function CompanionPortrait({
   companion,
-  pedestal = false,
+  pedestal,
   className,
 }: {
   companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look'>;
-  /** Em pé sobre a pedra, com o aro aceso na cor do herói (ADR-096). */
-  pedestal?: boolean;
+  /** Nível de parceria: em pé no pedestal dele, com o aro na cor do herói (ADR-096). */
+  pedestal?: number;
   className?: string;
 }) {
   const url = useCompanionPhotoUrl(companion.photoPath);
   const list = useCompanions();
   const color = companion.color ?? '#d97706';
+  const onStand = pedestal !== undefined;
   if (!companion.look && companion.photoPath && url.data) {
     return (
       <div className={cn('relative aspect-[4/5] w-full', className)}>
@@ -76,18 +77,18 @@ export function CompanionPortrait({
     );
   }
   return (
-    <div className={cn('relative aspect-[4/5] w-full', pedestal && 'mb-6', className)}>
+    <div className={cn('relative aspect-[4/5] w-full', onStand && 'mb-6', className)}>
       <span
         aria-hidden="true"
         className={cn(
           'absolute inset-x-[4%] top-[14%] aspect-square rounded-full blur-2xl',
-          pedestal ? 'opacity-20' : 'opacity-45',
+          onStand ? 'opacity-20' : 'opacity-45',
         )}
         style={{ backgroundColor: color }}
       />
       {/* Sombra no chão: o boneco fica em pé, não solto. */}
-      {pedestal ? (
-        <Pedestal color={color} className="top-[73%] w-[112%]" />
+      {onStand ? (
+        <Pedestal level={Math.max(1, pedestal)} color={color} className="top-[73%] w-[112%]" />
       ) : (
         <span
           aria-hidden="true"

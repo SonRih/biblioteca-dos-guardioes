@@ -34,6 +34,9 @@
 2. **Catálogo livre** (`domain/characters/catalog.ts`), aberto a todos desde o primeiro dia: 17 tons de
    pele, 9 olhos, 8 sobrancelhas, 10 bocas, 8 marcas, 22 cabelos, 9 barbas, 25 roupas, 22 chapéus, 10
    óculos, 4 máscaras, 5 orelhas, 7 colares, 5 pulsos, 8 costas e 25 itens de mão.
+   - **Atualização de 26/12** (análise externa, item 1): mais 61 peças livres em `scripts/arte/variedade.py`,
+     entre traços de rosto, 6 cabelos, 5 barbas, joias, relógio, brincos, chapéus e 10 roupas, com dois
+     filtros novos (Trabalho e Esporte) e quatro modelos. Mesmas regras: sem migration, sem selo.
 3. **Peça nova = um desenho e uma linha no catálogo**, sem migration. O nome da peça é o identificador
    estável; a que o app não conhece volta ao padrão sem perder o resto.
 4. **Compatibilidade entre peças no domínio** (`characterLayers`): máscara cobre boca e barba, chapéu
@@ -49,7 +52,8 @@
 9. **Tela cheia** (`/personagem` e `/companheiros/:id/personagem`): personagem no pedestal, partes de um
    lado, opções do outro; desfazer, refazer, voltar ao salvo, sorteio e três tamanhos. No celular, o
    personagem fica no alto e as opções rolam embaixo.
-10. **Pedestal no Salão:** cada herói em pé sobre a pedra com o aro aceso na cor dele.
+10. **Pedestal no Salão:** cada herói em pé sobre a pedra com o aro aceso na cor dele. Desde 26/12 o
+    material segue o nível de parceria: pedra, bronze, aço, mármore e cristal. É derivado, não se guarda.
 11. **Inspiração, nunca cópia:** a referência traz um "Mestre Jedi" e um ninja com símbolo de franquia.
     Eles não entram. No lugar, personagens nossos (Lâmina das sombras, Lutador, Estrela do rock).
 

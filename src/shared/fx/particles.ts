@@ -391,6 +391,28 @@ function fit(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
   return { width, height };
 }
 
+/**
+ * Alivia o aparelho que não dá conta: a cada 45 quadros, se a média ficou abaixo de 40 por segundo,
+ * chama `ease` (no máximo três vezes). Voltar de outra aba dá um quadro enorme, que não conta.
+ */
+export function pacer(ease: () => void): (elapsed: number) => void {
+  let frames = 0;
+  let total = 0;
+  let eased = 0;
+  return (elapsed) => {
+    if (eased === 3 || elapsed > 400) return;
+    frames += 1;
+    total += elapsed;
+    if (frames < 45) return;
+    if (total / frames > 25) {
+      eased += 1;
+      ease();
+    }
+    frames = 0;
+    total = 0;
+  };
+}
+
 /** Liga as partículas num canvas. Devolve como desligar. */
 export function runParticles(
   canvas: HTMLCanvasElement,
@@ -412,6 +434,10 @@ export function runParticles(
   let frame = 0;
   let last = 0;
   let onScreen = true;
+  const pace = pacer(() => {
+    amount /= 2;
+    particles.length = Math.ceil(particles.length / 2);
+  });
 
   const born = (): Particle => ({
     x: Math.random() * width,
@@ -432,6 +458,7 @@ export function runParticles(
   const tick = (now: number) => {
     // Voltar para a aba não dá um salto: no máximo um passo de 50 ms.
     const seconds = Math.min(0.05, (now - last) / 1000);
+    pace(now - last);
     last = now;
     for (const particle of particles) {
       particle.age += seconds;

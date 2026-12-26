@@ -90,11 +90,24 @@ export function lightLayers(look: CharacterLook, pose: CharacterPose): [string[]
   return [turn(1), turn(2)];
 }
 
-function blank(width: number, height: number): CanvasRenderingContext2D | null {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas.getContext('2d');
+const spares = new Map<string, CanvasRenderingContext2D | null>();
+
+/**
+ * Um canvas de rascunho por tamanho e função, reaproveitado por todos os desenhos: o Criador mostra
+ * dezenas de miniaturas, e dois rascunhos para cada uma pesam na memória do celular. O desenho é
+ * feito de uma vez só, sem esperar nada no meio, então dois personagens nunca dividem o rascunho.
+ */
+function spare(role: string, width: number, height: number): CanvasRenderingContext2D | null {
+  const key = `${role} ${String(width)}x${String(height)}`;
+  let context = spares.get(key);
+  if (context === undefined) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    context = canvas.getContext('2d');
+    spares.set(key, context);
+  }
+  return context;
 }
 
 /**
@@ -111,8 +124,8 @@ export async function drawCharacter(
   const pieces = await loadPieces(look, pose);
   const context = canvas.getContext('2d');
   const { width, height } = canvas;
-  const piece = blank(width, height);
-  const paint = blank(width, height);
+  const piece = spare('peça', width, height);
+  const paint = spare('cor', width, height);
   if (!isCurrent() || !context || !piece || !paint) {
     return false;
   }

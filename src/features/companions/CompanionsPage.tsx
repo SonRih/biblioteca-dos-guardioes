@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { partnershipRank } from '../../domain/companions/partnership';
 import {
   companionKey,
   companionLabel,
@@ -25,6 +26,7 @@ import { friendshipUnlock } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
 import {
   useCompanionActions,
+  useCompanionCompletions,
   useCompanionOverview,
   useCompanions,
   useMyLook,
@@ -53,6 +55,32 @@ function sortHeroes(items: Companion[], order: Order): Companion[] {
   });
 }
 
+/** As capas dos últimos jogos que vocês zeraram, cada jogo uma vez. */
+function GamesTogether({ hero }: { hero: Companion }) {
+  const items = useCompanionCompletions(hero.id).data ?? [];
+  const games = [...new Map(items.map((item) => [item.userGameId, item])).values()].slice(0, 5);
+  if (games.length === 0) return null;
+  return (
+    <ul
+      aria-label={`Jogos zerados com ${hero.name}`}
+      className="flex flex-wrap justify-center gap-2 sm:justify-start"
+    >
+      {games.map((game) => (
+        <li key={game.userGameId}>
+          <Link
+            to={`/biblioteca/jogo/${game.userGameId}?aba=conclusoes`}
+            aria-label={game.title}
+            title={game.title}
+            className="block rounded-lg transition-transform hover:-translate-y-1"
+          >
+            <CoverImage title={game.title} url={game.coverUrl} className="w-11 sm:w-12" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Featured({ hero }: { hero: Companion }) {
   const { pin } = useCompanionActions();
   const heroes = useCompanions();
@@ -75,7 +103,11 @@ function Featured({ hero }: { hero: Companion }) {
         decor={wardrobe?.decor ?? null}
       />
       <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
-        <CompanionPortrait pedestal companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />
+        <CompanionPortrait
+          pedestal={partnershipRank(hero.gamesCount)}
+          companion={hero}
+          className="max-w-44 shrink-0 sm:max-w-56 2xl:max-w-60"
+        />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
             <span aria-hidden="true">★</span>{' '}
@@ -104,6 +136,7 @@ function Featured({ hero }: { hero: Companion }) {
               </div>
             )}
           </dl>
+          <GamesTogether hero={hero} />
           <div className="flex flex-wrap gap-2">
             <Link
               to={`/companheiros/${hero.id}`}
@@ -280,7 +313,11 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
         {shown.map((item) => (
           <li key={item.id} className="group relative flex flex-col items-center gap-3 text-center">
             {/* Sem bloco em volta (24/12): só o herói, em pé, e os dados embaixo. */}
-            <CompanionPortrait pedestal companion={item} className="max-w-60" />
+            <CompanionPortrait
+              pedestal={partnershipRank(item.gamesCount)}
+              companion={item}
+              className="max-w-60"
+            />
             {item.pinned && (
               <span className="absolute right-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
                 ★ Destaque

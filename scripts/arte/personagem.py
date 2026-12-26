@@ -515,6 +515,7 @@ def pieces_doll(pose, chosen):
     import mascotes
     import pecas
     import trajes
+    import variedade
 
     here = sys.modules[__name__]
     wanted = lambda name: not chosen or any(name.startswith(item) for item in chosen)  # noqa: E731
@@ -522,24 +523,26 @@ def pieces_doll(pose, chosen):
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
-        for slot, (names, build) in pecas.FACE_PIECES.items():
+        for slot, (names, build) in (*pecas.FACE_PIECES.items(), *variedade.FACE_PIECES.items()):
             for kind in names:
                 if wanted(f"{slot}-{kind}"):
                     with layer(f"{slot}-{kind}"):
                         build(here, kind)
-        for kind in pecas.HAIRS:
-            if wanted(f"cabelo-{kind}"):
-                pecas.hair(here, kind)
+        for source in (pecas, variedade):
+            for kind in source.HAIRS:
+                if wanted(f"cabelo-{kind}"):
+                    source.hair(here, kind)
         if wanted("corpo"):
             with layer("corpo"):
                 trajes.body(here, pose)
-        for kind in trajes.OUTFITS:
-            if wanted(f"roupa-{kind}"):
-                with layer(f"roupa-{kind}"):
-                    gloves = trajes.outfit(here, kind, pose)
-                if gloves:
-                    with layer(f"luva-{kind}"):
-                        fists(gloves, pose, 1.12)
+        for source in (trajes, variedade):
+            for kind in source.OUTFITS:
+                if wanted(f"roupa-{kind}"):
+                    with layer(f"roupa-{kind}"):
+                        gloves = source.outfit(here, kind, pose)
+                    if gloves:
+                        with layer(f"luva-{kind}"):
+                            fists(gloves, pose, 1.12)
         if pose == "pe":  # luvas à parte, para quando a pessoa escolhe outra coisa para as mãos
             import skins
 
@@ -552,8 +555,11 @@ def pieces_doll(pose, chosen):
                             fists(gloves, pose, 1.12)
         for slot, names, build in (
             ("chapeu", trajes.HATS, trajes.headwear),
+            ("chapeu", variedade.HATS, variedade.headwear),
             ("colar", trajes.NECK, trajes.neckwear),
+            ("colar", variedade.NECK, variedade.neckwear),
             ("pulso", trajes.WRIST, lambda p, k: trajes.wristwear(p, k, pose)),
+            ("pulso", variedade.WRIST, lambda p, k: variedade.wristwear(p, k, pose)),
             ("costas", trajes.BACK, lambda p, k: trajes.back(p, k, False)),
             ("alca", trajes.BACK, lambda p, k: trajes.back(p, k, True)),
             ("esquerda", trajes.LEFT, trajes.left_hand),

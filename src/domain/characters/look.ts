@@ -285,7 +285,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     glasses: 'escuro',
     wrist: 'inteligente',
   }),
-  preset('executivo', 'execut', 'Executivo', 'Reunião às nove, chefão às dez', 'casual', {
+  preset('executivo', 'execut', 'Executivo', 'Reunião às nove, chefão às dez', 'executivo', {
     skin: '#8a5232',
     eyes: 'gota',
     mouth: 'sorriso',
@@ -316,7 +316,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: 'portatil',
     rightColor: '#1fa39a',
   }),
-  preset('atleta', 'atlet', 'Atleta', 'Mais uma partida', 'casual', {
+  preset('atleta', 'atlet', 'Atleta', 'Mais uma partida', 'esporte', {
     skin: '#5c3421',
     mouth: 'dentes',
     hair: 'dread',
@@ -445,6 +445,64 @@ export const PRESETS: readonly CharacterPreset[] = [
     back: 'mochila',
     backColor: '#3f9a52',
     left: 'lanterna',
+    right: null,
+  }),
+  preset('diretora', 'diretor', 'Diretora', 'Decide rápido e joga melhor', 'executivo', {
+    skin: '#a1643f',
+    eyes: 'cilios',
+    mouth: 'batom',
+    hair: 'cortina',
+    hairColor: '#231510',
+    ear: 'perola',
+    outfit: 'tailleur',
+    outfitColor: '#8c1f28',
+    hat: null,
+    neck: 'perolas',
+    wrist: 'cronografo',
+    wristColor: '#2b3350',
+    left: null,
+    right: 'caneca',
+    rightColor: '#e9e6df',
+  }),
+  preset('piloto', 'pilot', 'Piloto', 'Freia só na linha de chegada', 'esporte', {
+    skin: '#f6c7a4',
+    eyes: 'serio',
+    eyeColor: '#2f7fd0',
+    mouth: 'torta',
+    hair: 'jogado',
+    hairColor: '#f0b040',
+    outfit: 'piloto',
+    outfitColor: '#d23b2c',
+    hat: null,
+    left: null,
+    right: 'trofeu',
+  }),
+  preset('druida', 'druid', 'Druida', 'Conversa com a floresta', 'fantasia', {
+    skin: '#724228',
+    eyes: 'anime',
+    eyeColor: '#3f8f52',
+    mouth: 'sorriso',
+    hair: 'trancinhas',
+    hairColor: '#5a1f1a',
+    outfit: 'druida',
+    outfitColor: '#3f9a52',
+    hat: 'flores',
+    hatColor: '#ff7fa8',
+    left: 'cajado',
+    leftColor: '#3f9a52',
+    right: null,
+  }),
+  preset('patrulheiro', 'patrulh', 'Patrulheiro estelar', 'Ronda até a última estrela', 'futuro', {
+    skin: '#ecb58c',
+    eyes: 'anime',
+    eyeColor: '#1fb0a4',
+    hair: 'quadrado',
+    hairColor: '#22408f',
+    outfit: 'exo',
+    outfitColor: '#e9e6df',
+    hat: 'antenas',
+    left: 'canhao',
+    leftColor: '#5a8cff',
     right: null,
   }),
 ];
@@ -595,6 +653,10 @@ const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'gato',
   'vampiro',
   'ciborgue',
+  'testeira',
+  'laco',
+  'flores',
+  'antenas',
 ]);
 /** Mostram só as mechas da frente, por baixo da aba. */
 const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
@@ -606,6 +668,9 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'viradinho',
   'capacete',
   'valquiria',
+  'boina',
+  'pescador',
+  'panama',
 ]);
 /** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
 const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set(['crepusculo', 'robo']);
@@ -616,6 +681,15 @@ const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'futebol',
   'vestido',
   'barbaro',
+  'tailleur',
+  'regata',
+]);
+/** Roupas com luva própria e nada nas mãos: a luva vale também com "do traje". */
+const GLOVED_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
+  'paladino',
+  'sombra',
+  'piloto',
+  'exo',
 ]);
 
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
@@ -658,7 +732,10 @@ export function characterLayers(look: CharacterLook, seated: boolean): Character
     glasses !== null && { name: `oculos-${glasses}`, color: look.glassesColor },
     hat !== null && { name: `chapeu-${hat}`, color: look.hatColor ?? outfitColor },
     seated && { name: 'controle', color: null },
-    { name: kit ? `frente-${outfit}` : `luva-${outfit}`, color: outfitColor },
+    {
+      name: kit && !GLOVED_OUTFITS.has(outfit) ? `frente-${outfit}` : `luva-${outfit}`,
+      color: outfitColor,
+    },
     !kit && look.left !== null && { name: `esquerda-${look.left}`, color: look.leftColor },
     !kit && look.right !== null && { name: `direita-${look.right}`, color: look.rightColor },
     look.pet !== null && { name: `mascote-${look.pet}`, color: look.petColor },

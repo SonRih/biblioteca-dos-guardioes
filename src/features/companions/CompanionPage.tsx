@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
+import { partnershipRank } from '../../domain/companions/partnership';
 import { companionLabel, isCompanionFailure, type Companion } from '../../domain/companions/types';
 import { formatDuration, formatLocalDate, formatPartialDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
@@ -15,6 +16,7 @@ import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { PartnershipMeter } from './PartnershipMeter';
 import { HeroCharacterButton } from './CharacterButtons';
+import { FriendshipPath } from './FriendshipPath';
 import { HeroDialog } from './HeroDialog';
 import {
   companionErrorMessage,
@@ -259,13 +261,17 @@ export function CompanionPage() {
             <>
               <header className="group flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
                 <div className="flex shrink-0 flex-col items-center gap-3">
-                  <CompanionPortrait pedestal companion={companion} className="w-40 sm:w-48" />
+                  <CompanionPortrait
+                    pedestal={partnershipRank(companion.gamesCount)}
+                    companion={companion}
+                    className="w-40 sm:w-48"
+                  />
                   <HeroCharacterButton hero={companion} />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
                   <h1 className="font-display text-3xl">{companion.name}</h1>
-                  <PartnershipMeter games={companion.gamesCount} />
                   {companion.nickname && <p className="text-muted">“{companion.nickname}”</p>}
+                  <PartnershipMeter games={companion.gamesCount} />
                   {companion.completionsCount === 0 ? (
                     <p className="text-sm text-muted">Ainda sem conclusões juntos</p>
                   ) : (
@@ -317,6 +323,7 @@ export function CompanionPage() {
                   setEditing(false);
                 }}
               />
+              <FriendshipPath games={companion.gamesCount} color={companion.color} />
               <Games companion={companion} />
               <LinkSection companion={companion} />
               <MergeSection

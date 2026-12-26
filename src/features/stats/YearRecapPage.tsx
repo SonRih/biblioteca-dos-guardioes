@@ -120,6 +120,12 @@ function Recap({ recap }: { recap: YearRecap }) {
           >
             Ver a retrospectiva de {year}
           </Link>
+          <Link
+            to={`/retrospectiva/${String(year)}?cena=cartao`}
+            className="self-start text-sm text-accent hover:underline"
+          >
+            Baixar o cartão de {year}
+          </Link>
         </section>
         {recap.top_games.length > 0 && <TopGames games={recap.top_games} />}
       </div>
