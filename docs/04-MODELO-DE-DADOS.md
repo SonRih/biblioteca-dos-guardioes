@@ -345,7 +345,7 @@ Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por 
 | `icon` | text NULL | 1–8 caracteres |
 | `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
 | `photo_path` | text NULL | foto no bucket privado `companion-photos`, `{user_id}/companions/{uuid}.{jpg\|png\|webp}`, sempre na pasta do dono (Fase 14.4B, ADR-079) |
-| `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 600 bytes; nulo = modelo padrão |
+| `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 1.500 bytes (ADR-096); nulo = modelo padrão |
 
 `UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`, `set_character`.
 
@@ -587,6 +587,7 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs`, `kind` (`QUESTS` ou `GIFT`) | catálogo global; leitura de autenticados (ADR-094); presente não tem missão (`needs = 0`, ADR-095) |
 | `quests` | `key` PK, `reward_id` NULL, `event_series` NULL, `metric`, `genres` NULL, `target`, `sort_order` | `reward_id` → `rewards` **CASCADE**; CHECK um dono só; leitura de autenticados (ADR-094) |
 | `user_rewards` [E] | `reward_id`, `unlocked_at`, `evidence jsonb` NULL (retrato da jornada nas lembranças, ADR-095) | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
+| `character_versions` [E] | `name` (1 a 24), `look`, `created_at`, `updated_at` | visuais salvos do próprio personagem (ADR-096), até 8; → `profiles` **CASCADE**; só o dono lê; escrita por `save_character_version` e `delete_character_version` |
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 
 `profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`. `user_settings.room_decor_reward_id` → `rewards` **SET NULL**; alterado só por `set_room_decor` (ADR-095).

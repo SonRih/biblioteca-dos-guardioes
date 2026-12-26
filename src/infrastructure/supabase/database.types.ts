@@ -258,6 +258,42 @@ export type Database = {
           },
         ];
       };
+      character_versions: {
+        Row: {
+          created_at: string;
+          id: string;
+          look: Json;
+          name: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          look: Json;
+          name: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          look?: Json;
+          name?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_versions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       collection_games: {
         Row: {
           client_created_at: string | null;
@@ -2670,6 +2706,7 @@ export type Database = {
           key: string;
           name: string;
           quest_from: string | null;
+          rarity: string | null;
           sort_order: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id: string | null;
@@ -2690,6 +2727,7 @@ export type Database = {
           key: string;
           name: string;
           quest_from?: string | null;
+          rarity?: string | null;
           sort_order?: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -2709,6 +2747,7 @@ export type Database = {
           key?: string;
           name?: string;
           quest_from?: string | null;
+          rarity?: string | null;
           sort_order?: number;
           type?: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -3962,6 +4001,7 @@ export type Database = {
         };
       };
       current_session: { Args: Record<PropertyKey, never>; Returns: Json };
+      delete_character_version: { Args: { p_id: string }; Returns: undefined };
       delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
       delete_companion: { Args: { p_companion_id: string }; Returns: undefined };
       disconnect_integration: {
@@ -4550,6 +4590,10 @@ export type Database = {
         Returns: Json;
       };
       review_undo: { Args: { p_added_participants?: string[]; p_previous: Json }; Returns: number };
+      save_character_version: {
+        Args: { p_id?: string; p_look: Json; p_name: string };
+        Returns: string;
+      };
       save_companion: {
         Args: {
           p_color?: string;
