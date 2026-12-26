@@ -12,7 +12,7 @@ import { useGiftOwner } from './use-gift';
 export function GiftInvite({ always = false }: { always?: boolean }) {
   const gift = openGift(useWardrobe().data);
   const { displayName } = useGiftOwner();
-  const art = giftArt(gift?.series);
+  const art = giftArt(gift?.key);
   if (!gift || !art || (gift.claimed && !always)) {
     return null;
   }

@@ -1,7 +1,9 @@
-import { LEGENDS, SKIN_HATS, SKIN_OUTFITS } from '../../domain/characters/catalog';
+import { FESTIVE_SKINS, LEGENDS, SKIN_HATS, SKIN_OUTFITS } from '../../domain/characters/catalog';
 import { DEFAULT_LOOK, characterLayers } from '../../domain/characters/look';
 import { describe, expect, it } from 'vitest';
 
+import { entrancePiece } from './entrance-pieces';
+import { standOf } from './stands';
 import { CREATOR_TABS } from './creator-tabs';
 import esq from './arte/esq.json';
 import dir from './arte/dir.json';
@@ -36,6 +38,17 @@ describe('Catálogo e desenhos', () => {
     );
     // Lisas é o rosto sem nada por cima.
     expect(missing.filter((name) => !name.endsWith('marca-limpo'))).toEqual([]);
+  });
+
+  it('toda skin de festa inteira flutua, tem entrada e pedestal; sem o chapéu dela, não', () => {
+    for (const value of FESTIVE_SKINS) {
+      const look = { ...DEFAULT_LOOK, outfit: value, hat: value };
+      expect(characterLayers(look, false)[0]?.name).toBe(`solto-${value}`);
+      expect(pe).toHaveProperty(`solto-${value}`);
+      expect(standOf(look)).toBe(value);
+      expect(entrancePiece(value)).not.toBeNull();
+      expect(standOf({ ...look, hat: null })).toBeNull();
+    }
   });
 
   it('toda skin tem roupa e cabeça nas três poses, e toda lendária tem os estágios', () => {

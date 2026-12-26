@@ -94,7 +94,7 @@ select results_eq(
   $$ values ('2027-02-02'::date, '2027-02-16'::date) $$, 'Carnaval de 2027: uma semana em volta da terça, dia 9'
 );
 select is((select count(*)::int from public.events where series = 'PASCOA'), 10, 'dez anos de cada festa');
-select is(private.unique_edition('CARNAVAL'), false, 'a festa volta: não é edição única');
+select is((select event_edition from public.rewards where key = 'BANNER_CARNAVAL'), null, 'a festa volta: o banner não é de edição única');
 
 create temp table ev as select private.wardrobe_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '2027-02-05') as w;
 select ok(
@@ -127,7 +127,7 @@ select is(
 );
 select is(
   (select bool_or((x ->> 'ready')::boolean) from jsonb_array_elements(public.festival_calendar()) x
-    where x ->> 'series' in ('FOLCLORE', 'HALLOWEEN')), false, 'sem prêmios, em preparação'
+    where x ->> 'series' in ('FOLCLORE', 'HALLOWEEN')), true, 'Folclore e Halloween também'
 );
 select throws_ok($$ insert into public.events (key, series, name, starts_on, ends_on, needs)
   values ('FALSA_2027', 'CARNAVAL', 'Falsa', '2027-01-01', '2027-01-02', 1) $$, '42501', null, 'cliente não cria festa');

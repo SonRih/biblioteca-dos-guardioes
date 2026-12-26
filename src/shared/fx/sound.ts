@@ -170,6 +170,33 @@ export function scoreCarol(audio: BaseAudioContext, out: AudioNode, start: numbe
   return at - start;
 }
 
+/**
+ * "Ah! vous dirai-je, maman" (melodia francesa, 1761, domínio público), a da estrelinha, na mesma
+ * caixinha de música. Cada meio compasso tem o seu acorde.
+ */
+const STAR_A = [72, 72, 79, 79, 81, 81, 79, 0, 77, 77, 76, 76, 74, 74, 72, 0] as const;
+const STAR_B = [79, 79, 77, 77, 76, 76, 74, 0] as const;
+const STAR = [...STAR_A, ...STAR_B, ...STAR_B, ...STAR_A];
+const STAR_A_CHORDS = [C, C, F, C, F, C, G, C] as const;
+const STAR_B_CHORDS = [C, F, C, G] as const;
+const STAR_CHORDS = [...STAR_A_CHORDS, ...STAR_B_CHORDS, ...STAR_B_CHORDS, ...STAR_A_CHORDS];
+
+export function scoreStar(audio: BaseAudioContext, out: AudioNode, start: number, beat = 0.42) {
+  STAR.forEach((midi, step) => {
+    if (midi > 0) bell(audio, out, midi, start + step * beat, 0.6);
+  });
+  STAR_CHORDS.forEach(([root, third, fifth], half) => {
+    const at = start + half * 2 * beat;
+    [root, fifth, third, fifth].forEach((midi, step) => {
+      bell(audio, out, midi + 12, at + step * beat * 0.5, 0.17);
+    });
+  });
+  return STAR.length * beat;
+}
+
+const MUSIC = { natal: scoreCarol, estrelinha: scoreStar } as const;
+export type MusicName = keyof typeof MUSIC;
+
 export function scoreOpening(audio: BaseAudioContext, out: AudioNode, start: number) {
   air(audio, out, start, 0.9, 300, 5200, 0.5);
   [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((midi, step) => {
@@ -204,9 +231,9 @@ export function stopMusic(): void {
 }
 
 /** A caixinha de música do presente. */
-export const playCarol = () => {
+export const playMusic = (name: MusicName) => {
   stopMusic();
-  music = play(scoreCarol);
+  music = play(MUSIC[name]);
 };
 
 /** A caixa sacudindo: papel e fita. */

@@ -13,6 +13,7 @@ import {
   HAIRS,
   HATS,
   LEFT_HANDS,
+  FESTIVE_SKINS,
   LEGENDS,
   MARKS,
   MASKS,
@@ -29,7 +30,9 @@ import {
   SKINS,
   STAGES,
   WRISTS,
+  type FestiveSkin,
   type Legend,
+  type Showpiece,
   type Style,
   type Value,
 } from './catalog';
@@ -755,6 +758,14 @@ export function fullLegend({ outfit, hat }: Pick<CharacterLook, 'outfit' | 'hat'
   return outfit === hat && LEGEND_NAMES.has(outfit) ? (outfit as Legend) : null;
 }
 
+const FESTIVE_NAMES: ReadonlySet<string> = new Set(FESTIVE_SKINS);
+
+/** Lendária ou skin de festa vestida por inteiro: tem entrada, algo que flutua, efeito e pedestal. */
+export function showpiece(look: Pick<CharacterLook, 'outfit' | 'hat'>): Showpiece | null {
+  const festive = look.outfit === look.hat && FESTIVE_NAMES.has(look.outfit);
+  return festive ? (look.outfit as FestiveSkin) : fullLegend(look);
+}
+
 /** O que muda sozinho em duas lendárias: a hora do dia e a cor da nuvem. */
 export interface LayerScene {
   night?: boolean;
@@ -774,10 +785,11 @@ export function characterLayers(
   // Sentado, os dois seguram o controle; em pé, o conjunto do traje ou o que a pessoa escolheu.
   const kit = seated || look.left === 'traje' || look.right === 'traje';
   const legend = seated ? null : fullLegend(look);
+  const show = seated ? null : showpiece(look);
   const mist = legend === 'tempestade' && cloud ? cloud : outfitColor;
   const layers: (CharacterLayer | false)[] = [
     legend !== null && look.stage === 'tres' && { name: `fase3-${legend}`, color: outfitColor },
-    legend !== null && { name: `solto-${legend}`, color: mist, floating: true },
+    show !== null && { name: `solto-${show}`, color: mist, floating: true },
     back !== null && {
       name: back === 'capa' ? 'capa' : `costas-${back}`,
       color: look.backColor,

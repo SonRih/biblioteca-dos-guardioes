@@ -185,5 +185,12 @@
   "luva-monge": "nada",
   "luva-plasma": "nada",
   "luva-ronin": "nada",
-  "luva-trovao": "nada"
+  "luva-trovao": "nada",
+  "frente-lanterna": "nada",
+  "frente-papelao": "parte",
+  "frente-ventos": "parte",
+  "roupa-lanterna": "parte",
+  "roupa-papelao": "parte",
+  "roupa-ventos": "parte",
+  "luva-lanterna": "nada"
 }

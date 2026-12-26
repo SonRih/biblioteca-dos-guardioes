@@ -15,10 +15,10 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import type { Legend } from '../../domain/characters/catalog';
+import type { Showpiece } from '../../domain/characters/catalog';
 import {
   characterLayers,
-  fullLegend,
+  showpiece,
   showsFringe,
   type CharacterLook,
 } from '../../domain/characters/look';
@@ -101,6 +101,50 @@ function dress(model: GLTF, color: string | null, shine: Texture | null): Group 
   return piece;
 }
 
+/** Roda de frente para quem olha. */
+const wheel =
+  (speed: number) =>
+  ({ rotation }: Group, seconds: number) => {
+    rotation.z = -seconds * speed;
+  };
+/** Em volta do corpo. */
+const orbit =
+  (speed: number) =>
+  ({ rotation }: Group, seconds: number) => {
+    rotation.y = seconds * speed;
+  };
+/** Vai e volta, para o que tem lado de cima: lanterna, ovo, fantasma. */
+const swing =
+  (reach: number) =>
+  ({ rotation }: Group, seconds: number) => {
+    rotation.z = Math.sin(seconds * 0.7) * reach;
+  };
+
+/** Como se move o que flutua em volta de cada uma. */
+const DRIFTS: Record<Showpiece, (loose: Group, seconds: number) => void> = {
+  corsario: orbit(0.6),
+  ceifador: swing(0.16),
+  monge: wheel(0.12),
+  estelar: orbit(0.35),
+  tempestade: ({ position }, seconds) => {
+    position.x = Math.sin(seconds * 0.8) * 0.07;
+  },
+  trovao: (loose, seconds) => {
+    loose.visible = Math.sin(seconds * 9) + Math.sin(seconds * 2.3) > -0.9;
+  },
+  cabra: swing(0.1),
+  natal: wheel(0.1),
+  frevo: wheel(0.3),
+  toca: swing(0.12),
+  arraial: swing(0.12),
+  ventos: ({ rotation, position }, seconds) => {
+    rotation.y = Math.sin(seconds * 0.6) * 0.3;
+    position.y = 1.7 + Math.sin(seconds * 1.1) * 0.05;
+  },
+  papelao: wheel(0.14),
+  lanterna: swing(0.14),
+};
+
 export interface Stage3D {
   /** Troca a aparência; a anterior fica na tela até a nova estar pronta. */
   wear(look: CharacterLook): Promise<void>;
@@ -143,7 +187,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   const loose = new Group();
   loose.position.y = 1.7;
   scene.add(body);
-  let legend: Legend | null = null;
+  let show: Showpiece | null = null;
   let current = 0;
   let gone = false;
   const draw = () => {
@@ -172,9 +216,10 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       strip();
       loose.clear();
       loose.rotation.set(0, 0, 0);
-      loose.position.x = 0;
+      loose.position.set(0, 1.7, 0);
+      loose.visible = true;
       body.add(loose);
-      legend = fullLegend(look);
+      show = showpiece(look);
       for (const { color, model, floating } of pieces) {
         if (!model) continue;
         const piece = dress(model, color, scene.environment);
@@ -188,13 +233,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       draw();
     },
     drift(seconds) {
-      if (!legend) return false;
-      if (legend === 'monge') loose.rotation.z = -seconds * 0.12;
-      else if (legend === 'ceifador') loose.rotation.z = Math.sin(seconds * 0.7) * 0.16;
-      else if (legend === 'tempestade') loose.position.x = Math.sin(seconds * 0.8) * 0.07;
-      else if (legend === 'trovao')
-        loose.visible = Math.sin(seconds * 9) + Math.sin(seconds * 2.3) > -0.9;
-      else loose.rotation.y = seconds * (legend === 'estelar' ? 0.35 : 0.6);
+      if (!show) return false;
+      DRIFTS[show](loose, seconds);
       draw();
       return true;
     },

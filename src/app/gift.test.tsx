@@ -125,6 +125,56 @@ describe('presente de Natal (ADR-095)', () => {
   });
 });
 
+describe('presente do Dia das Crianças (ADR-107)', () => {
+  const box = giftEvent({
+    key: 'DIA_DAS_CRIANCAS_2027',
+    series: 'DIA_DAS_CRIANCAS',
+    name: 'Dia das Crianças',
+    startsOn: '2027-10-10',
+    endsOn: '2027-10-18',
+    prizes: (
+      [
+        ['CHARACTER_SKIN', 'Herói de Papelão', 'skin-papelao'],
+        ['CHARACTER_AURA', 'Aviões de Papel', 'aura-avioes'],
+        ['KEEPSAKE', 'Cartão do Dia das Crianças de 2027', 'cartao-criancas'],
+      ] as const
+    ).map(([type, name, assetRef]) => ({
+      id: assetRef,
+      type,
+      name,
+      assetRef,
+      owned: false,
+      unique: true,
+    })),
+  });
+
+  it('tem texto e itens próprios, sem nada do Natal', async () => {
+    const { user, progress, companions } = setup('/presente', wardrobeFixture({ events: [box] }));
+    progress.claimGift.mockResolvedValue(undefined);
+    expect(
+      await screen.findByRole('heading', { name: /^Feliz Dia das Crianças, / }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Dá para abrir até 18 de outubro\.$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Abrir o presente' }));
+    expect(progress.claimGift).toHaveBeenCalledExactlyOnceWith('DIA_DAS_CRIANCAS_2027');
+    expect(
+      await screen.findByRole('article', { name: 'Cartão do Dia das Crianças de 2027' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'ver tudo de uma vez' }));
+    expect(screen.queryByText(/Natal|Reis/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Usar tudo agora' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'papelao', hat: 'papelao', aura: 'avioes' }),
+    );
+  });
+
+  it('a edição seguinte espera a versão que a conhece', async () => {
+    setup('/presente', wardrobeFixture({ events: [{ ...box, key: 'DIA_DAS_CRIANCAS_2028' }] }));
+    expect(await screen.findByText('Nenhum presente agora')).toBeInTheDocument();
+  });
+});
+
 describe('itens do presente fora dele', () => {
   it('guarda-roupa: edição única, com efeito e decoração para pôr e tirar', async () => {
     const { user, progress, companions, container } = setup('/guarda-roupa', openedGift(closed()));

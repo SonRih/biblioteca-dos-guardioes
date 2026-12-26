@@ -502,6 +502,7 @@ CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe":
 
 def skins_doll(pose, chosen):
     """Só o que as skins acrescentam; a cabeça entra para esconder e fazer sombra."""
+    import celebracoes
     import colecoes
     import skins
 
@@ -513,6 +514,8 @@ def skins_doll(pose, chosen):
         for kind in chosen:
             with layer(f"roupa-{kind}"):
                 gloves = skins.outfit(here, kind, pose)
+                if kind in celebracoes.ANTIGAS:
+                    celebracoes.refine(here, kind, pose)
             with layer(f"frente-{kind}"):
                 if gloves:
                     fists(gloves, pose, 1.12)
@@ -522,6 +525,9 @@ def skins_doll(pose, chosen):
                 skins.headwear(here, kind, pose)
             if kind in colecoes.KINDS and pose == "pe":
                 collection_layers(kind)
+            if kind in celebracoes.KINDS and pose == "pe":
+                with layer(f"solto-{kind}"):
+                    celebracoes.floating(here, kind)
     settle(root, pose)
 
 

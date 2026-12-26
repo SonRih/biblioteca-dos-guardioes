@@ -324,6 +324,9 @@ export const SKIN_OUTFITS = [
   { value: 'estelar', label: 'Traje emendado com ouro' },
   { value: 'tempestade', label: 'Manto de nuvem' },
   { value: 'trovao', label: 'Couro e bronze' },
+  { value: 'ventos', label: 'Manto de folhas' },
+  { value: 'papelao', label: 'Armadura de papelão' },
+  { value: 'lanterna', label: 'Casaca da noite' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -366,6 +369,9 @@ export const SKIN_HATS = [
   { value: 'estelar', label: 'Capacete rachado' },
   { value: 'tempestade', label: 'Capuz e aro de cobre' },
   { value: 'trovao', label: 'Coroa de galhos' },
+  { value: 'ventos', label: 'Gorro do redemoinho' },
+  { value: 'papelao', label: 'Elmo de caixa' },
+  { value: 'lanterna', label: 'Capuz de abóbora' },
 ] as const;
 
 export const GLASSES = [
@@ -495,6 +501,7 @@ export const AURAS = [
   { value: 'chamas', label: 'Chamas' },
   { value: 'raios', label: 'Raios Azuis' },
   { value: 'dourada', label: 'Energia Dourada' },
+  { value: 'avioes', label: 'Aviões de Papel' },
 ] as const;
 
 /** O que cada skin das coleções traz em cada mão (ADR-106): solto, só para quem ganhou a skin. */
@@ -541,6 +548,24 @@ export const LEGENDS = [
   { value: 'trovao', label: 'Pedra rachada' },
 ] as const;
 export type Legend = Value<typeof LEGENDS>;
+
+/**
+ * Skins de festa (ADR-107): vestidas por inteiro, têm entrada, algo que flutua, efeito e pedestal, como as
+ * lendárias. Não têm estágios, e o pedestal é só delas.
+ */
+export const FESTIVE_SKINS = [
+  'cabra',
+  'natal',
+  'frevo',
+  'toca',
+  'arraial',
+  'ventos',
+  'papelao',
+  'lanterna',
+] as const;
+export type FestiveSkin = (typeof FESTIVE_SKINS)[number];
+/** Quem se apresenta: lendária ou skin de festa. */
+export type Showpiece = Legend | FestiveSkin;
 
 /** Estágio 1 é a skin como ela chega; os outros abrem com os jogos zerados depois. */
 export const STAGES = [

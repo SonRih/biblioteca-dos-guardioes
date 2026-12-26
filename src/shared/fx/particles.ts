@@ -168,6 +168,56 @@ const cog = sprite(72, (context, size) => {
   context.fill();
 });
 
+/** Folha com a nervura, em três tons de mata. */
+const leaves = ['#8cc152', '#3f8a4d', '#e8a23a'].map((color) =>
+  sprite(48, (context, size) => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(size / 2, size * 0.04);
+    context.quadraticCurveTo(size * 0.98, size * 0.4, size / 2, size * 0.92);
+    context.quadraticCurveTo(size * 0.02, size * 0.4, size / 2, size * 0.04);
+    context.fill();
+    context.strokeStyle = 'rgba(20,40,20,0.35)';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(size / 2, size * 0.12);
+    context.lineTo(size / 2, size * 0.98);
+    context.stroke();
+  }),
+);
+
+/** Avião de papel visto de lado, com a dobra na sombra. O bico aponta para a direita. */
+const planes = ['#ffffff', '#ffe07a', '#8fd3ff', '#ffa6c6'].map((color) =>
+  sprite(72, (context, size) => {
+    const shape = (fill: string, points: readonly (readonly [number, number])[]) => {
+      context.fillStyle = fill;
+      context.beginPath();
+      for (const [x, y] of points) context.lineTo(x * size, y * size);
+      context.closePath();
+      context.fill();
+    };
+    shape(color, [
+      [0.98, 0.42],
+      [0.04, 0.16],
+      [0.26, 0.46],
+    ]);
+    shape('rgba(40,60,90,0.45)', [
+      [0.98, 0.42],
+      [0.26, 0.46],
+      [0.3, 0.78],
+      [0.4, 0.54],
+    ]);
+    shape(color, [
+      [0.98, 0.42],
+      [0.4, 0.54],
+      [0.3, 0.78],
+      [0.62, 0.62],
+    ]);
+  }),
+);
+
+const CONFETTI = ['#ffcf24', '#e8283c', '#2f8fe8', '#23b05f', '#b45cff', '#fff8ea'] as const;
+
 const mist = glowDot('rgba(150,120,205,0.55)', 'rgba(74,52,120,0.4)');
 const flameDot = glowDot('rgba(255,240,180,1)', 'rgba(255,128,36,0.75)');
 const ember = glowDot('rgba(255,250,224,1)', 'rgba(255,190,70,0.8)');
@@ -310,6 +360,106 @@ const KINDS = {
     draw(context, particle, unit) {
       const turn = particle.age * (0.6 + particle.seed) + particle.seed * TAU;
       stamp(context, petal(), particle, (6 + particle.depth * 10) * unit, 0.95, turn);
+    },
+  },
+  /** Folhas soltas, que caem girando. */
+  folha: {
+    density: 11,
+    most: 80,
+    step(particle, seconds, width, height) {
+      particle.y += (16 + particle.depth * 30) * seconds;
+      particle.x += (16 + Math.sin(particle.age * 1.8 + particle.seed * TAU) * 34) * seconds;
+      recycle(particle, width, height, 14);
+    },
+    draw(context, particle, unit) {
+      const turn = particle.age * (particle.seed - 0.5) * 3 + particle.seed * TAU;
+      const leaf = leaves[Math.floor(particle.seed * 97) % leaves.length] ?? petal;
+      stamp(context, leaf(), particle, (8 + particle.depth * 11) * unit, 0.95, turn);
+    },
+  },
+  /** Aviões de papel que cruzam a cena, subindo e descendo. */
+  aviao: {
+    density: 5,
+    most: 22,
+    step(particle, seconds, width, height) {
+      const { depth, seed, age } = particle;
+      particle.x += (34 + depth * 60) * seconds;
+      particle.y -= Math.cos(age * 1.6 + seed * TAU) * (12 + depth * 20) * seconds;
+      if (particle.x > width + 30) {
+        particle.x = -30;
+        particle.y = height * (0.1 + Math.random() * 0.75);
+      }
+    },
+    draw(context, particle, unit) {
+      const { depth, seed, age } = particle;
+      const plane = planes[Math.floor(seed * 97) % planes.length] ?? petal;
+      const turn = -0.12 - Math.cos(age * 1.6 + seed * TAU) * 0.3;
+      stamp(context, plane(), particle, (15 + depth * 20) * unit, 0.95, turn);
+    },
+  },
+  /** Confete que vira no ar. */
+  confete: {
+    density: 18,
+    most: 130,
+    step(particle, seconds, width, height) {
+      particle.y += (26 + particle.depth * 46) * seconds;
+      particle.x += Math.sin(particle.age * 2.2 + particle.seed * TAU) * 22 * seconds;
+      recycle(particle, width, height, 10);
+    },
+    draw(context, { x, y, depth, seed, age }, unit) {
+      const size = (4 + depth * 5) * unit;
+      context.save();
+      context.globalAlpha = 0.95;
+      context.translate(x, y);
+      context.rotate(seed * TAU + age * (seed - 0.5) * 4);
+      context.scale(Math.cos(age * (3 + seed * 3)), 1);
+      context.fillStyle = CONFETTI[Math.floor(seed * 97) % CONFETTI.length] ?? '#fff';
+      context.fillRect(-size * 0.4, -size * 0.8, size * 0.8, size * 1.6);
+      context.restore();
+    },
+  },
+  /** Morcegos que atravessam batendo as asas. */
+  morcego: {
+    density: 5,
+    most: 18,
+    step(particle, seconds, width, height) {
+      const { depth, seed, age } = particle;
+      const way = seed > 0.5 ? 1 : -1;
+      particle.x += way * (26 + depth * 44) * seconds;
+      particle.y += Math.sin(age * 2.4 + seed * TAU) * 22 * seconds;
+      if (particle.x > width + 24 || particle.x < -24) {
+        particle.x = way > 0 ? -24 : width + 24;
+        particle.y = height * (0.06 + Math.random() * 0.6);
+      }
+    },
+    draw(context, { x, y, depth, seed, age }, unit) {
+      const size = (9 + depth * 9) * unit;
+      const flap = Math.sin(age * 13 + seed * TAU);
+      context.globalAlpha = 0.95;
+      context.fillStyle = '#1c1230';
+      context.strokeStyle = 'rgba(190,150,255,0.55)';
+      context.lineWidth = 0.8;
+      context.beginPath();
+      context.moveTo(x, y - size * 0.3);
+      for (const side of [1, -1]) {
+        const tip = y - size * 0.55 * flap;
+        if (side === -1) context.moveTo(x, y - size * 0.3);
+        context.quadraticCurveTo(
+          x + side * size * 0.6,
+          tip - size * 0.5,
+          x + side * size * 1.3,
+          tip,
+        );
+        context.quadraticCurveTo(
+          x + side * size * 0.9,
+          tip + size * 0.12,
+          x + side * size * 0.8,
+          tip + size * 0.42,
+        );
+        context.quadraticCurveTo(x + side * size * 0.45, y, x, y + size * 0.42);
+      }
+      context.fill();
+      context.stroke();
     },
   },
   /** Arcos de vento que giram em volta do meio. */

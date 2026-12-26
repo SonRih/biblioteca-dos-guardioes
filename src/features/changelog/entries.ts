@@ -26,6 +26,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Skins de festa agora se apresentam como lendárias: cada uma tem entrada própria, algo que flutua em volta, efeito e pedestal. O Guardião do Natal sai de dentro de um enfeite gigante.',
+      },
+      {
+        kind: 'novo',
+        text: 'Folclore, Dia das Crianças e Halloween de 2027 estão prontos, com skin nova, banner e sala enfeitada. No Dia das Crianças tem presente.',
+      },
+      {
+        kind: 'novo',
         text: 'Seis coleções no guarda-roupa, com 18 skins novas: Capitã das Marés, Ninja Fantasma, Mestre do Tambor, Ronin Neon, Guardiã de Jade e outras.',
       },
       {

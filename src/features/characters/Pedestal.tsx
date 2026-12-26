@@ -4,9 +4,9 @@ import bronze from './arte/pedestal-2.webp';
 import aco from './arte/pedestal-3.webp';
 import marmore from './arte/pedestal-4.webp';
 import cristal from './arte/pedestal-5.webp';
-import { LEGEND_STANDS } from './stands';
+import { standArt } from './stands';
 import pedra from './arte/pedestal.webp';
-import type { Legend } from '../../domain/characters/catalog';
+import type { Showpiece } from '../../domain/characters/catalog';
 
 /** Um por nível de parceria (26/12). */
 const STONES = [pedra, bronze, aco, marmore, cristal] as const;
@@ -27,8 +27,8 @@ export function Pedestal({
   glow?: boolean;
   /** De 1 (pedra) a 5 (cristal). */
   level?: number;
-  /** Pedestal de lendária, no lugar da pedra do nível. */
-  stand?: Legend | null;
+  /** Pedestal de lendária ou de festa, no lugar da pedra do nível. */
+  stand?: Showpiece | null;
   className?: string;
 }) {
   return (
@@ -50,7 +50,7 @@ export function Pedestal({
         style={{ background: `radial-gradient(closest-side, ${color} 30%, transparent)` }}
       />
       <img
-        src={stand ? LEGEND_STANDS[stand] : (STONES[level - 1] ?? pedra)}
+        src={stand ? standArt(stand) : (STONES[level - 1] ?? pedra)}
         alt=""
         className="absolute inset-0 size-full"
       />

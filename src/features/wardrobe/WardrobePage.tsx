@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { AURAS } from '../../domain/characters/catalog';
-import type { CharacterLook } from '../../domain/characters/look';
+import { showpiece, type CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   COLLECTIONS,
@@ -64,6 +64,9 @@ function SkinCard({
   const owned = skin.unlockedAt !== null;
   const worn = look.outfit === skin.piece && look.hat === skin.piece;
   const legend = skin.collection !== null && skin.legendary;
+  // Skin de festa também se apresenta (ADR-107): cartão largo e entrada própria.
+  const show = showpiece(wearSkin(look, skin.piece)) !== null;
+  const wide = skin.legendary || show;
   const [stage, setStage] = useState(worn ? look.stage : null);
   const [play, setPlay] = useState(0);
   const wearing = worn && look.stage === stage;
@@ -126,8 +129,10 @@ function SkinCard({
       data-skin={skin.piece}
       className={cn(
         'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
+        wide && 'sm:flex-row sm:items-center',
+        show && !legend && 'col-span-2 4xl:col-span-1',
         skin.legendary
-          ? 'border-gold/60 bg-[radial-gradient(circle_at_50%_28%,rgb(233_196_106/0.28),transparent_62%)] sm:flex-row sm:items-center'
+          ? 'border-gold/60 bg-[radial-gradient(circle_at_50%_28%,rgb(233_196_106/0.28),transparent_62%)]'
           : skin.unique && owned
             ? UNIQUE
             : owned
@@ -140,7 +145,7 @@ function SkinCard({
         play={play}
         className={cn(
           'mx-auto w-full',
-          skin.legendary ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
+          wide ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
           !owned && !claimable(skin) && 'opacity-80 saturate-[0.65]',
         )}
       />
@@ -148,7 +153,8 @@ function SkinCard({
         <h3
           className={cn(
             'font-display text-lg leading-tight sm:text-xl',
-            skin.legendary && 'text-gold sm:text-2xl',
+            skin.legendary && 'text-gold',
+            wide && 'sm:text-2xl',
           )}
         >
           {skin.name}
@@ -162,7 +168,7 @@ function SkinCard({
         )}
         {action}
         <div className="mt-auto flex flex-wrap gap-2">
-          {legend && live && (
+          {show && live && (
             <Button
               variant="secondary"
               size="sm"

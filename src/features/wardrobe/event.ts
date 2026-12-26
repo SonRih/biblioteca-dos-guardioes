@@ -4,6 +4,8 @@ import cabra from '../../shared/arte/banner-cabra.webp';
 import arraial from '../../shared/arte/banner-arraial.webp';
 import pascoa from '../../shared/arte/banner-pascoa.webp';
 import carnaval from '../../shared/arte/banner-carnaval.webp';
+import folclore from '../../shared/arte/banner-folclore.webp';
+import halloween from '../../shared/arte/banner-halloween.webp';
 
 /** O que o app sabe de cada série de evento (ADR-094). Série desconhecida espera a próxima versão. */
 interface EventInfo {
@@ -33,6 +35,16 @@ const EVENTS: Record<string, EventInfo> = {
     art: arraial,
     source: 'Prêmio do baú da Festa Junina.',
     after: 'Baú aberto. No próximo arraial, a skin é outra.',
+  },
+  FOLCLORE: {
+    art: folclore,
+    source: 'Prêmio do baú do Folclore.',
+    after: 'Baú aberto. No próximo agosto, a lenda é outra.',
+  },
+  HALLOWEEN: {
+    art: halloween,
+    source: 'Prêmio do baú do Halloween.',
+    after: 'Baú aberto. No próximo Halloween, a skin é outra.',
   },
 };
 export const eventInfo = (series: string | null): EventInfo | null => EVENTS[series ?? ''] ?? null;
