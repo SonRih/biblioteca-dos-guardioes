@@ -104,5 +104,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [098](adr/ADR-098-conta-de-testes.md) | Conta de testes: papel `TESTER`, laboratório com dados de exemplo e data simulada | APROVADA | dono 26/12 |
 | [099](adr/ADR-099-vitrine-do-heroi.md) | Vitrine do herói: título conquistado juntos, sala à escolha e pose de vitória | APROVADA | dono 26/12 |
 | [100](adr/ADR-100-calendario-de-festas.md) | Calendário de festas com datas calculadas no banco; Carnaval é a primeira | APROVADA | dono 26/12 |
+| [101](adr/ADR-101-anuncio-no-inicio-e-ano-jogado.md) | Festas no Início uma semana antes, Páscoa e Festa Junina, tempo do ano e trilha própria | APROVADA | dono 26/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

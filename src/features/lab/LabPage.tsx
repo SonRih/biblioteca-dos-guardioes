@@ -8,7 +8,9 @@ import { PageHeader } from '../../shared/ui/PageHeader';
 import { Spinner } from '../../shared/ui/Spinner';
 import { useToast } from '../../shared/ui/toast-context';
 import { useAccount } from '../account/account-queries';
+import { formatDayMonth } from '../../shared/format';
 import { useDependencies } from '../core/dependencies-context';
+import { useFestivals } from '../progress/use-progress';
 import { SettingsSection } from '../settings/SettingsSection';
 import { useLab } from './use-lab';
 
@@ -147,10 +149,18 @@ function Prizes() {
   );
 }
 
+const weekBefore = (day: string) =>
+  new Date(Date.parse(day) - 7 * 86_400_000).toISOString().slice(0, 10);
+
 function Today({ today }: { today: string | null }) {
   const { lab } = useDependencies();
   const [value, setValue] = useState(today ?? '');
   const save = useLabAction((day: string | null) => lab.setToday(day), 'Data dos eventos trocada.');
+  const festivals = useFestivals().data ?? [];
+  const go = (day: string) => {
+    setValue(day);
+    save.mutate(day);
+  };
   return (
     <SettingsSection
       title="Ver eventos de outra data"
@@ -191,6 +201,47 @@ function Today({ today }: { today: string | null }) {
           </Button>
         )}
       </form>
+      {festivals.length > 0 && (
+        <ul aria-label="Festas dos próximos doze meses" className="mt-6 flex flex-col gap-3">
+          {festivals.map((festival) => (
+            <li key={festival.key} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="min-w-40 flex-1">
+                {festival.name}
+                <span className="block text-sm text-muted">
+                  {formatDayMonth(festival.startsOn)} a {formatDayMonth(festival.endsOn)}
+                  {!festival.ready && ', ainda sem prêmios'}
+                </span>
+              </span>
+              {festival.ready && (
+                <span className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={save.isPending}
+                    aria-label={`${festival.name}: ir para o anúncio`}
+                    onClick={() => {
+                      go(weekBefore(festival.startsOn));
+                    }}
+                  >
+                    Anúncio
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={save.isPending}
+                    aria-label={`${festival.name}: ir para o primeiro dia`}
+                    onClick={() => {
+                      go(festival.startsOn);
+                    }}
+                  >
+                    Primeiro dia
+                  </Button>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </SettingsSection>
   );
 }

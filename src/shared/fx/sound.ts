@@ -7,7 +7,7 @@ import { effectsPrefs } from './prefs';
 let context: AudioContext | null = null;
 let output: GainNode | null = null;
 
-function speaker(): { audio: BaseAudioContext; out: GainNode } | null {
+export function speaker(): { audio: BaseAudioContext; out: GainNode } | null {
   if (!effectsPrefs().sound || typeof AudioContext === 'undefined') {
     return null;
   }
@@ -42,10 +42,10 @@ export function room(audio: BaseAudioContext): GainNode {
   return input;
 }
 
-const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+export const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /** Uma nota de caixinha de música: ataque seco e três parciais que somem cada uma no seu tempo. */
-function bell(audio: BaseAudioContext, out: AudioNode, midi: number, at: number, loud = 1) {
+export function bell(audio: BaseAudioContext, out: AudioNode, midi: number, at: number, loud = 1) {
   const partials = [
     [1, 0.5, 1.9],
     [2.01, 0.2, 0.9],
@@ -66,7 +66,7 @@ function bell(audio: BaseAudioContext, out: AudioNode, midi: number, at: number,
 }
 
 /** Sopro filtrado: papel mexendo, vento, tampa voando. */
-function air(
+export function air(
   audio: BaseAudioContext,
   out: AudioNode,
   at: number,

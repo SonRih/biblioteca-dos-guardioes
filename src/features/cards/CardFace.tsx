@@ -7,6 +7,7 @@ import type { PartialDate } from '../../domain/library/types';
 import { cn } from '../../shared/cn';
 import { motionAllowed } from '../../shared/motion';
 import { CharacterFigure } from '../characters/CharacterFigure';
+import { keepsakeArt } from '../gifts/gift-art';
 
 /** A carta se inclina para o ponteiro, e o brilho das mais raras corre junto. */
 function follow(event: PointerEvent<HTMLElement>) {
@@ -35,7 +36,7 @@ export function CardShell({
   className,
   children,
 }: {
-  rarity: Rarity | 'ANO';
+  rarity: Rarity | 'ANO' | 'UNICA';
   art: ReactNode;
   className?: string;
   children: ReactNode;
@@ -105,6 +106,37 @@ export function GameCardFace({ card, className }: { card: GameCard; className?: 
         <span className="flex items-baseline justify-between gap-2 text-[max(0.6875rem,5.8cqw)] leading-tight">
           <span className="game-card-ink font-semibold">{RARITY_LABELS[card.rarity].one}</span>
           <span className="truncate text-white/80">{shortDate(hall.first)}</span>
+        </span>
+      </span>
+    </CardShell>
+  );
+}
+
+/** Cartão de festa no álbum (ADR-101): a frente é a cena dele; o texto se lê ao abrir. */
+export function KeepsakeFace({ assetRef, className }: { assetRef: string; className?: string }) {
+  const art = keepsakeArt(assetRef);
+  if (!art) return null;
+  return (
+    <CardShell
+      rarity="UNICA"
+      className={className ?? ''}
+      art={
+        <img
+          src={art.scene}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-[50%_38%]"
+        />
+      }
+    >
+      <span className="absolute inset-x-[6cqw] bottom-[5cqw] flex flex-col gap-[1cqw] text-left text-white">
+        <span className="font-display text-[8.5cqw] leading-[1.1] text-balance">
+          Cartão de Natal
+        </span>
+        <span className="flex items-baseline justify-between gap-2 text-[max(0.6875rem,5.8cqw)] leading-tight">
+          <span className="game-card-ink font-semibold">Edição única</span>
+          <span className="text-white/80">{art.year}</span>
         </span>
       </span>
     </CardShell>

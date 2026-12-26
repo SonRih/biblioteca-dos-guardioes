@@ -67,8 +67,8 @@ select is(private.wardrobe_at(pg_temp.a(), '2026-10-01') -> 'event', 'null'::jso
 select results_eq(
   $$ select starts_on, ends_on, needs::int from public.events where key = 'CABRA_2027' $$,
   $$ values ('2027-01-30'::date, '2027-03-30'::date, 2) $$, 'sete dias antes da virada, por dois meses');
-select is(private.wardrobe_at(pg_temp.a(), '2027-01-10') #>> '{event,open}', 'false', 'antes da data: aparece fechado');
-select is(private.wardrobe_at(pg_temp.a(), '2027-01-10') #>> '{event,done}', '0', 'antes da data nada conta');
+select is(private.wardrobe_at(pg_temp.a(), '2027-01-25') #>> '{event,open}', 'false', 'antes da data: aparece fechado');
+select is(private.wardrobe_at(pg_temp.a(), '2027-01-25') #>> '{event,done}', '0', 'antes da data nada conta');
 select is(private.wardrobe_at(pg_temp.a(), '2027-02-14') #>> '{event,done}', '1', 'zerou um jogo durante o evento');
 select throws_ok(
   format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_CABRA'), '2027-02-14'),

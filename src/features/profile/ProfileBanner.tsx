@@ -9,6 +9,8 @@ import explorador from '../../shared/arte/banner-explorador.webp';
 import guardiao from '../../shared/arte/banner-guardiao.webp';
 import cabra from '../../shared/arte/banner-cabra.webp';
 import carnaval from '../../shared/arte/banner-carnaval.webp';
+import arraial from '../../shared/arte/banner-arraial.webp';
+import pascoa from '../../shared/arte/banner-pascoa.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
 import constelacao from '../../shared/arte/nivel-constelacao.webp';
 import cristal from '../../shared/arte/nivel-cristal.webp';
@@ -79,6 +81,8 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-2026-guardiao': () => <Place src={guardiao} />,
   'banner-cabra': () => <Place src={cabra} />,
   'banner-carnaval': () => <Place src={carnaval} />,
+  'banner-pascoa': () => <Place src={pascoa} />,
+  'banner-arraial': () => <Place src={arraial} />,
   'banner-natal': () => <SnowyPlace src={natal} lights={[natalLuz1, natalLuz2]} />,
 };
 

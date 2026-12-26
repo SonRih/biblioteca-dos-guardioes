@@ -51,7 +51,7 @@ select lives_ok($$ select public.delete_character_version((select id from alvo))
 
 reset role;
 select results_eq(
-  $$ select s ->> 'asset_ref', s ->> 'rarity' from jsonb_array_elements(private.wardrobe_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '2026-12-26') -> 'skins') s
+  $$ select s ->> 'asset_ref', s ->> 'rarity' from jsonb_array_elements(private.wardrobe_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '2027-02-01') -> 'skins') s
      where s ->> 'asset_ref' in ('skin-arcade', 'skin-neon', 'skin-cristal', 'skin-dragao', 'skin-solar', 'skin-cabra') order by 1 $$,
   $$ values ('skin-arcade', 'UNCOMMON'), ('skin-cabra', 'UNIQUE'), ('skin-cristal', 'EPIC'),
             ('skin-dragao', 'LEGENDARY'), ('skin-neon', 'RARE'), ('skin-solar', 'LEGENDARY') $$,

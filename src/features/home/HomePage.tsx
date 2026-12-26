@@ -16,7 +16,8 @@ import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
 import { GiftInvite } from '../gifts/GiftInvite';
-import { EventInvite } from '../wardrobe/EventInvite';
+import { HomeEvents } from '../wardrobe/HomeEvents';
+import { HomeGoals } from '../wardrobe/HomeGoals';
 import { RetrospectiveInvite } from '../retrospective/RetrospectiveInvite';
 import { useHallOfFame } from '../journey/use-journey';
 import { statusText } from '../library/labels';
@@ -218,7 +219,7 @@ export function HomePage() {
       </header>
       <GiftInvite />
       <RetrospectiveInvite />
-      <EventInvite />
+      <HomeEvents />
       <FeedNotice />
       <CurrentSessionCard />
       <HomeStats />
@@ -247,6 +248,7 @@ export function HomePage() {
         </div>
         <ContinuePlaying />
       </div>
+      <HomeGoals />
       <section aria-labelledby="titulo-zerados" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="titulo-zerados" className="font-display text-xl">

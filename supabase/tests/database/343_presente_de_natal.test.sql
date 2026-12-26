@@ -86,8 +86,8 @@ select is(
   0, 'evento que passou e não volta some para quem não ganhou');
 select is(
   (select array_agg(e ->> 'key') from jsonb_array_elements(pg_temp.armario(pg_temp.a(), '2026-12-30') -> 'events') e),
-  array['NATAL_2026', 'CABRA_2027', 'CARNAVAL_2027'], 'presente e próximo evento juntos');
-select is(pg_temp.armario(pg_temp.a(), '2026-12-30') #>> '{event,key}', 'CABRA_2027', 'app antigo segue vendo o evento de missões');
+  array['NATAL_2026'], 'só o presente: a próxima festa ainda não foi anunciada');
+select is(pg_temp.armario(pg_temp.a(), '2027-01-25') #>> '{event,key}', 'CABRA_2027', 'app antigo segue vendo o evento de missões');
 
 -- Usar: só o que é da pessoa.
 set local role authenticated;

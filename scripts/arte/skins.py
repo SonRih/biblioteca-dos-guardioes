@@ -10,9 +10,10 @@ from base import *  # noqa: F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 from luzes import FESTA, estrela, fio, lampada
 import carnaval
+import festas
 import lendas
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *lendas.LENDAS)
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS)
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -80,6 +81,8 @@ def outfit(P, kind, pose):
         return lendas.outfit(P, kind, pose)
     if kind == "frevo":
         return carnaval.outfit(P, pose)
+    if kind in festas.KINDS:
+        return festas.outfit(P, kind, pose)
     c, gold, steel = P.tint(0.6), mat(GOLD, 0.25, 1), mat(STEEL, 0.28, 1)
     dark = mat("#17171f", 0.5, coat=0.3)
     gloves = None
@@ -296,6 +299,8 @@ def weapon(P, kind):
         return lendas.weapon(P, kind)
     if kind == "frevo":
         return carnaval.weapon(P)
+    if kind in festas.KINDS:
+        return festas.weapon(P, kind)
     gold, steel = mat(GOLD, 0.25, 1), mat(STEEL, 0.25, 1)
     left, right = Vector(P.hands("pe")[-1][1]), Vector(P.hands("pe")[1][1])
     x, y, z = left
@@ -406,6 +411,8 @@ def headwear(P, kind, pose):
         return lendas.headwear(P, kind, pose)
     if kind == "frevo":
         return carnaval.headwear(P)
+    if kind in festas.KINDS:
+        return festas.headwear(P, kind)
     HEAD = P.HEAD
     c, gold, dark = P.tint(0.5), mat(GOLD, 0.22, 1), mat("#17171f", 0.4, coat=0.5)
     outer = 1 if pose == "dir" else -1

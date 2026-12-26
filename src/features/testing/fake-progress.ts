@@ -173,8 +173,8 @@ const festival = (
 });
 const FESTIVALS = [
   festival('CARNAVAL', 'Carnaval', '2027-02-02', '2027-02-16', true),
-  festival('PASCOA', 'Páscoa', '2027-03-21', '2027-04-04'),
-  festival('FESTA_JUNINA', 'Festa Junina', '2027-06-01', '2027-06-30'),
+  festival('PASCOA', 'Páscoa', '2027-03-21', '2027-04-04', true),
+  festival('FESTA_JUNINA', 'Festa Junina', '2027-06-01', '2027-06-30', true),
   festival('FOLCLORE', 'Folclore', '2027-08-15', '2027-08-29'),
   festival('DIA_DAS_CRIANCAS', 'Dia das Crianças', '2027-10-10', '2027-10-18'),
   festival('HALLOWEEN', 'Halloween', '2027-10-24', '2027-11-02'),

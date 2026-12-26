@@ -12,6 +12,7 @@ import {
   type GameCard,
   type Rarity,
 } from '../../domain/cards/cards';
+import type { WardrobeItem } from '../../domain/wardrobe/wardrobe';
 import { formatGameRating, formatRating } from '../../domain/library/rating';
 import trofeu from '../../shared/arte/trofeu.webp';
 import { formatDuration, formatPartialDate } from '../../shared/format';
@@ -31,7 +32,7 @@ import { useHallOfFame, useJourney } from '../journey/use-journey';
 import { useMyLibrary } from '../library/use-library';
 import { useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
-import { CardShell, GameCardFace, YearCardFace } from './CardFace';
+import { CardShell, GameCardFace, KeepsakeFace, YearCardFace } from './CardFace';
 
 const ORDERS: Record<CardOrder, string> = {
   raridade: 'Raridade',
@@ -136,10 +137,22 @@ function CardDetail({ card }: { card: GameCard }) {
   );
 }
 
-function Album({ cards }: { cards: GameCard[] }) {
+/** Valor do filtro dos cartões ganhos em festas, ao lado das raridades. */
+const UNIQUE = 'UNICA';
+
+function Album({
+  cards,
+  keepsakes,
+  name,
+}: {
+  cards: GameCard[];
+  keepsakes: WardrobeItem[];
+  name: string;
+}) {
   const [params, setParams] = useSearchParams();
-  const [open, setOpen] = useState<GameCard | null>(null);
+  const [open, setOpen] = useState<GameCard | WardrobeItem | null>(null);
   const rarity = RARITIES.find((item) => item === params.get('raridade')) ?? null;
+  const onlyUnique = params.get('raridade') === UNIQUE;
   const orderParam = params.get('ordem');
   const order: CardOrder =
     orderParam && orderParam in ORDERS ? (orderParam as CardOrder) : 'raridade';
@@ -150,25 +163,39 @@ function Album({ cards }: { cards: GameCard[] }) {
     setParams(next, { replace: true });
   };
   const count = (item: Rarity) => cards.filter((card) => card.rarity === item).length;
-  const shown = sortCards(rarity ? cards.filter((card) => card.rarity === rarity) : cards, order);
+  const shown = onlyUnique
+    ? []
+    : sortCards(rarity ? cards.filter((card) => card.rarity === rarity) : cards, order);
   return (
     <section aria-labelledby="titulo-album" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-3">
           <h2 id="titulo-album" className="font-display text-2xl">
-            Jogos zerados
+            Seu álbum
           </h2>
           <div role="group" aria-label="Raridade" className="flex flex-wrap gap-2">
             <Button
               size="sm"
-              variant={rarity === null ? 'primary' : 'secondary'}
-              aria-pressed={rarity === null}
+              variant={rarity === null && !onlyUnique ? 'primary' : 'secondary'}
+              aria-pressed={rarity === null && !onlyUnique}
               onClick={() => {
                 set('raridade', null);
               }}
             >
-              Todas ({cards.length})
+              Todas ({cards.length + keepsakes.length})
             </Button>
+            {keepsakes.length > 0 && (
+              <Button
+                size="sm"
+                variant={onlyUnique ? 'primary' : 'secondary'}
+                aria-pressed={onlyUnique}
+                onClick={() => {
+                  set('raridade', UNIQUE);
+                }}
+              >
+                Edição única ({keepsakes.length})
+              </Button>
+            )}
             {[...RARITIES].reverse().map((item) => (
               <Button
                 key={item}
@@ -202,6 +229,20 @@ function Album({ cards }: { cards: GameCard[] }) {
         </label>
       </div>
       <ul aria-label="Cartas" className={GRID}>
+        {rarity === null &&
+          keepsakes.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(item);
+                }}
+                className="block w-full rounded-2xl p-1"
+              >
+                <KeepsakeFace assetRef={item.assetRef} />
+              </button>
+            </li>
+          ))}
         {shown.map((card) => (
           <li key={card.hall.userGameId}>
             <button
@@ -221,43 +262,16 @@ function Album({ cards }: { cards: GameCard[] }) {
         onClose={() => {
           setOpen(null);
         }}
-        title={open?.hall.title ?? ''}
+        title={open === null ? '' : 'hall' in open ? open.hall.title : open.name}
         className="max-w-3xl"
       >
-        {open && <CardDetail card={open} />}
+        {open &&
+          ('hall' in open ? (
+            <CardDetail card={open} />
+          ) : (
+            <KeepsakeCard assetRef={open.assetRef} keepsake={open.keepsake} name={name} />
+          ))}
       </Dialog>
-    </section>
-  );
-}
-
-/** Cartões ganhos em presentes (ADR-095). Ficam para sempre, com o texto do dia em que foram abertos. */
-function Keepsakes({ name }: { name: string }) {
-  const cards = (useWardrobe().data?.items ?? []).filter(
-    (item) => item.type === 'KEEPSAKE' && keepsakeArt(item.assetRef),
-  );
-  if (cards.length === 0) {
-    return null;
-  }
-  return (
-    <section aria-labelledby="titulo-cartoes" className="flex flex-col gap-4">
-      <div>
-        <h2 id="titulo-cartoes" className="font-display text-2xl">
-          Cartões
-        </h2>
-        <p className="text-muted">Edição única: um retrato da sua biblioteca naquele dia.</p>
-      </div>
-      <ul className="flex flex-col gap-6">
-        {cards.map((item) => (
-          <li key={item.id}>
-            <KeepsakeCard
-              assetRef={item.assetRef}
-              keepsake={item.keepsake}
-              name={name}
-              className="max-w-3xl"
-            />
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -316,6 +330,9 @@ export function CardsPage() {
   const hall = useHallOfFame();
   const look = useMyLook();
   const name = useAccount().data?.profile.displayName ?? '';
+  const keepsakes = (useWardrobe().data?.items ?? []).filter(
+    (item) => item.type === 'KEEPSAKE' && keepsakeArt(item.assetRef),
+  );
   return (
     <section aria-labelledby="titulo-cartas" className="flex flex-col gap-10">
       <PageHeader
@@ -333,7 +350,9 @@ export function CardsPage() {
       <QueryBlock query={hall} label="as cartas">
         {(games) => {
           if (games.length === 0) {
-            return (
+            return keepsakes.length > 0 ? (
+              <Album cards={[]} keepsakes={keepsakes} name={name} />
+            ) : (
               <EmptyState
                 art={trofeu}
                 title="Seu álbum começa no primeiro jogo zerado"
@@ -343,7 +362,7 @@ export function CardsPage() {
           }
           return (
             <>
-              <Album cards={buildGameCards(games)} />
+              <Album cards={buildGameCards(games)} keepsakes={keepsakes} name={name} />
               <section aria-labelledby="titulo-anos" className="flex flex-col gap-4">
                 <h2 id="titulo-anos" className="font-display text-2xl">
                   Cartas do ano
@@ -360,7 +379,6 @@ export function CardsPage() {
           );
         }}
       </QueryBlock>
-      <Keepsakes name={name} />
       <Next />
     </section>
   );

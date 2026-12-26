@@ -402,5 +402,11 @@
   "sobrancelha-unida": "tudo",
   "chapeu-frevo": "parte",
   "frente-frevo": "nada",
-  "roupa-frevo": "parte"
+  "roupa-frevo": "parte",
+  "chapeu-arraial": "parte",
+  "chapeu-toca": "parte",
+  "frente-arraial": "nada",
+  "frente-toca": "nada",
+  "roupa-arraial": "parte",
+  "roupa-toca": "parte"
 }

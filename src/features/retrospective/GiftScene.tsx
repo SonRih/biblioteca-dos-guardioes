@@ -68,12 +68,10 @@ function useMyFace() {
 function YearCard({ retro, style }: { retro: Retrospective; style: YearGift['style'] }) {
   const me = useMyFace();
   const { recap } = retro;
-  const top = recap.top_games[0];
+  const top = recap.year_games[0];
   const cover = top?.cover_url ?? retro.longest_completion?.cover_url ?? null;
   const game = top?.title ?? retro.longest_completion?.title ?? null;
-  const hours = Math.floor(
-    (recap.overview.playtime.sessions_seconds + recap.overview.playtime.approx_seconds) / 3600,
-  );
+  const hours = Math.floor(recap.year_seconds / 3600);
   const key = style ?? 'GUARDIAO';
   const facts = [
     [recap.overview.completions.unique_games, 'zerados'],

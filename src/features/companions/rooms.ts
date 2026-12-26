@@ -1,5 +1,7 @@
+import arraial from './arte/sala-arraial.webp';
 import cabra from './arte/sala-cabra.webp';
 import carnaval from './arte/sala-carnaval.webp';
+import pascoa from './arte/sala-pascoa.webp';
 import pinheiro from './arte/sala-pinheiro.webp';
 import pinheiroLuz1 from './arte/sala-pinheiro-luz-1.webp';
 import pinheiroLuz2 from './arte/sala-pinheiro-luz-2.webp';
@@ -36,6 +38,8 @@ export interface RoomDecor {
 
 /** Decorações da sala (ADR-095), no enquadramento dela (`scripts/arte/natal.py`). */
 const DECORS: Record<string, RoomDecor> = {
+  'sala-arraial': { art: arraial, lights: [] },
+  'sala-pascoa': { art: pascoa, lights: [] },
   'sala-carnaval': { art: carnaval, lights: [] },
   'sala-pinheiro': { art: pinheiro, lights: [pinheiroLuz1, pinheiroLuz2] },
 };
@@ -43,6 +47,8 @@ const DECORS: Record<string, RoomDecor> = {
 /** Durante a festa, a sala de todo mundo se enfeita. A festa mais curta vence. */
 const PARTIES: readonly (readonly [series: string, art: string])[] = [
   ['CARNAVAL', carnaval],
+  ['PASCOA', pascoa],
+  ['FESTA_JUNINA', arraial],
   ['ANO_DA_CABRA', cabra],
 ];
 export const partyArt = (

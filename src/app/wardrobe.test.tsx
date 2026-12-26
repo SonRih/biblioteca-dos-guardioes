@@ -59,13 +59,26 @@ describe('guarda-roupa (ADR-094)', () => {
     expect(event.getByText('É seu')).toBeInTheDocument();
   });
 
-  it('calendário: datas das festas, e as que ainda não têm prêmio em preparação (ADR-100)', async () => {
+  it('festa que ainda não foi anunciada não aparece em lugar nenhum (ADR-101)', async () => {
     setup();
-    const calendar = await screen.findByRole('region', { name: 'Calendário de festas' });
-    const [carnival, easter] = within(calendar).getAllByRole('listitem');
-    expect(carnival).toHaveTextContent('Carnaval2 de fevereiro a 16 de fevereiro de 2027');
-    expect(carnival).toHaveTextContent('Prêmios prontos');
-    expect(easter).toHaveTextContent('Em preparação');
+    await screen.findByRole('heading', { name: 'Por nível' });
+    expect(screen.queryByText(/Carnaval|Páscoa|Festa Junina/)).not.toBeInTheDocument();
+  });
+
+  it('Início: festa com missões à vista e as skins mais perto, cada uma com o seu cartão', async () => {
+    const { user, router } = setup('/');
+    const party = within(await screen.findByRole('region', { name: 'Festas' })).getByRole('link');
+    expect(party).toHaveTextContent('Ano Novo Chinês: Ano da Cabra');
+    expect(party).toHaveTextContent('Abrir o baú');
+    const goals = within(screen.getByRole('region', { name: 'Skins para conquistar' }));
+    expect(goals.getAllByRole('listitem')).toHaveLength(3);
+    const [first] = goals.getAllByText('Missões cumpridas. É só resgatar.');
+    expect(first).toBeInTheDocument();
+    await user.click(party);
+    expect(router.state.location).toMatchObject({ pathname: '/guarda-roupa', hash: '#CABRA_2027' });
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Ano Novo Chinês: Ano da Cabra' })).toHaveFocus();
+    });
   });
 
   it('mascote de missão: resgata, usa e tira (ADR-097)', async () => {

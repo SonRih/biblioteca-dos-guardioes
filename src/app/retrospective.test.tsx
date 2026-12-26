@@ -39,6 +39,20 @@ describe('Retrospectiva (ADR-087)', () => {
     expect(retroWindowOpen(2026, '2027-02-01')).toBe(false);
   });
 
+  it('o jogo do ano conta o tempo até zerar, e a trilha dele abre fora daqui (ADR-101)', async () => {
+    const retro = retrospectiveFixture(2026);
+    retro.recap.year_games = [
+      { user_game_id: 'ug-jc3', title: 'Just Cause 3', cover_url: null, value: 30 * 3600 },
+      { user_game_id: 'ug-b2', title: 'Borderlands 2', cover_url: null, value: 3600 },
+    ];
+    setup('/retrospectiva/2026?cena=mais-jogado', retro);
+    expect(await screen.findByRole('link', { name: 'Just Cause 3' })).toBeVisible();
+    const music = screen.getByRole('link', { name: 'Ouvir a trilha do jogo' });
+    expect(music).toHaveAttribute('href', expect.stringContaining('Just%20Cause%203%20soundtrack'));
+    expect(music).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('button', { name: 'Música' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('cartões em ordem, com setas, e o presente aberto no final pelo servidor', async () => {
     const user = userEvent.setup();
     const { stats, progress } = setup('/retrospectiva/2026');

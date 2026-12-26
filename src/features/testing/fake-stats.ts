@@ -352,6 +352,10 @@ export function createFakeStats() {
         playtime: playtimeFixture(),
         top_games: rankingFixture('top_games_by_time').items,
         top_genres: rankingFixture('top_genres_by_time').items,
+        year_games: rankingFixture('top_games_by_time').items,
+        year_genres: rankingFixture('top_genres_by_time').items,
+        year_seconds:
+          overviewFixture().playtime.sessions_seconds + overviewFixture().playtime.approx_seconds,
         activity: {
           year,
           active_days: 40,
@@ -392,6 +396,10 @@ export function retrospectiveFixture(
       playtime: playtimeFixture(),
       top_games: rankingFixture('top_games_by_time').items,
       top_genres: rankingFixture('top_genres_by_time').items,
+      year_games: rankingFixture('top_games_by_time').items,
+      year_genres: rankingFixture('top_genres_by_time').items,
+      year_seconds:
+        overviewFixture().playtime.sessions_seconds + overviewFixture().playtime.approx_seconds,
       activity: {
         year,
         active_days: 40,

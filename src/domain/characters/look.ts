@@ -672,6 +672,7 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'boina',
   'pescador',
   'panama',
+  'arraial',
 ]);
 /** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
 const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set(['crepusculo', 'robo']);

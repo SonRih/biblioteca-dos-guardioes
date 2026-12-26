@@ -152,7 +152,7 @@ Todas são `SECURITY INVOKER`, recebem `p_user_id` (default `auth.uid()`), devol
 | `stats_backlog` | período | série do tamanho do backlog, idade, pausas por motivo, DROPPED |
 | `activity_heatmap` | ano, `include_imports` | dias com contagem de eventos, minutos e jogos zerados (conclusão de dia exato conta de qualquer origem, regra 29) |
 | `journey_milestones` | — | marcos derivados |
-| `year_recap` | ano | composição do resumo anual + comparação com o ano anterior |
+| `year_recap` | ano | composição do resumo anual + comparação com o ano anterior; `year_games`, `year_genres` e `year_seconds` usam, em cada jogo, o maior entre o tempo medido e o tempo até zerar no ano (ADR-101) |
 
 Comparativos entre períodos são feitos com duas chamadas da mesma RPC. Semanas seguem ISO-8601 (início na segunda-feira).
 
