@@ -145,7 +145,7 @@ test('jogo manual: vincular pelo IGDB traz a capa e mantém a conclusão', async
   await test.step('capa aparece e a conclusão continua', async () => {
     await page.goto('/biblioteca');
     const card = page.getByRole('article', { name: title });
-    await expect(card.getByText('Concluído')).toBeVisible();
+    await expect(card.getByText('Zerado em 2026')).toBeVisible();
     await expect(card.locator(`img[alt="Capa de ${title}"]`)).toHaveAttribute(
       'src',
       /^https:\/\/images\.igdb\.com\//,

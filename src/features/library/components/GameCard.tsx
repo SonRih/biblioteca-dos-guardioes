@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { itemRating, type LibraryItem } from '../../../domain/library/library';
 import { cn } from '../../../shared/cn';
-import { formatDuration, formatLocalDate } from '../../../shared/format';
+import { formatDuration } from '../../../shared/format';
 import { useLongPress } from '../../../shared/use-long-press';
 import { CoverImage } from '../../../shared/ui/CoverImage';
 import { MASTERPIECE_FRAME, MasterpieceBadge } from '../../../shared/ui/MasterpieceBadge';
@@ -130,7 +130,8 @@ export function GameCard({
 }) {
   const hold = useLongPress(onHold);
   const rating = itemRating(item);
-  const finished = item.status === 'COMPLETED' && item.lastCompletedOn;
+  // Só o ano: a data pode ter sido declarada sem dia ou mês, e a Biblioteca não recebe a precisão.
+  const finished = item.status === 'COMPLETED' ? item.lastCompletedOn?.slice(0, 4) : undefined;
   return (
     <article
       {...hold}
@@ -210,8 +211,8 @@ export function GameCard({
           </Link>
         </h3>
         <p className={cn('truncate text-xs', STATUS_TONES[item.status], compact && 'sr-only')}>
-          {/* Zerado mostra quando e a nota; o tempo jogado continua na página e na lista. */}
-          {finished ? `Zerado em ${formatLocalDate(finished)}` : statusText(item)}
+          {/* Zerado mostra o ano e a nota; o tempo jogado continua na página e na lista. */}
+          {finished ? `Zerado em ${finished}` : statusText(item)}
           {finished
             ? rating !== null && (
                 <span className="font-semibold text-gold"> nota {formatRatingOutOf(rating)}</span>

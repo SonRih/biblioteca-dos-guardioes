@@ -46,7 +46,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'melhoria',
-        text: 'Biblioteca: "Jogando agora" no alto, capas pequenas para ver mais jogos, data e nota nos zerados, e mudança de status e favoritos de vários jogos de uma vez. No celular, segure uma capa para começar a seleção.',
+        text: 'Biblioteca: "Jogando agora" no alto, capas pequenas para ver mais jogos, ano e nota nos zerados, e mudança de status e favoritos de vários jogos de uma vez. No celular, segure uma capa para começar a seleção.',
       },
     ],
   },

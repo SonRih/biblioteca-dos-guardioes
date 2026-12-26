@@ -36,7 +36,7 @@ describe('Biblioteca: em andamento e lote (26/12)', () => {
     expect(playing.getByRole('link', { name: 'Hades' })).toBeInTheDocument();
     expect(playing.queryByRole('link', { name: 'Celeste' })).not.toBeInTheDocument();
     const done = within(screen.getByRole('article', { name: 'Inside' }));
-    expect(done.getByText(/^Zerado em/)).toHaveTextContent('nota 9');
+    expect(done.getByText(/^Zerado em 2026/)).toHaveTextContent('nota 9');
     await user.click(screen.getByRole('button', { name: /^Na fila/ }));
     expect(screen.queryByRole('region', { name: 'Jogando agora' })).not.toBeInTheDocument();
   });
