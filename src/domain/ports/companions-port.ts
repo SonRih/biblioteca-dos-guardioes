@@ -5,6 +5,13 @@ import type {
   CompanionInput,
   CompanionOverview,
 } from '../companions/types';
+import type { HeroPose, HeroTitle } from '../companions/display';
+
+export interface HeroDisplay {
+  titleKey: string | null;
+  roomLevel: number | null;
+  pose: HeroPose | null;
+}
 
 /**
  * Companheiros de jornada (Fase 14.2A, ADR-071). Só online: o servidor guarda, junta e conta.
@@ -32,6 +39,10 @@ export interface CompanionsPort {
   photoUrl(path: string): Promise<string>;
   /** Fixa (ou tira) o herói em destaque; fixar um tira o anterior. */
   setPinned(companionId: string, pinned: boolean): Promise<void>;
+  /** Títulos da dupla, com o caminho de cada um (ADR-099). */
+  titles(companionId: string): Promise<HeroTitle[]>;
+  /** Título, sala e pose em exibição. O servidor recusa o que ainda não foi conquistado. */
+  setDisplay(companionId: string, display: HeroDisplay): Promise<void>;
   /**
    * Guarda o personagem do companheiro, ou o do próprio usuário (`null` no id). Aparência `null`
    * volta ao padrão (ADR-092).

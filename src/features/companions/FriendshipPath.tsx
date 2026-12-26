@@ -1,20 +1,27 @@
+import { heroRoom } from '../../domain/companions/display';
 import {
   missingLabel,
   PARTNERSHIP_TIERS,
   partnershipLevel,
 } from '../../domain/companions/partnership';
+import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { Pedestal } from '../characters/Pedestal';
+import { Button } from '../../shared/ui/Button';
 import { roomArt } from './rooms';
+import { useCompanionActions } from './use-companions';
 
 /** O pedestal de cada nível, na ordem das faixas. */
 const PEDESTALS = ['de pedra', 'de bronze', 'de aço', 'de mármore', 'de cristal'] as const;
 
 /**
  * A amizade inteira de uma vez (26/12): as cinco salas, o que já foi alcançado e o que falta. Vem só da
- * contagem de jogos zerados juntos; nada aqui é escolhido ou guardado.
+ * contagem de jogos zerados juntos. A sala que aparece no Salão pode ser qualquer uma já alcançada.
  */
-export function FriendshipPath({ games, color }: { games: number; color: string | null }) {
+export function FriendshipPath({ companion }: { companion: Companion }) {
+  const { gamesCount: games, color } = companion;
+  const { setDisplay } = useCompanionActions();
+  const shown = Math.max(1, heroRoom(companion));
   const { next, missing } = partnershipLevel(games);
   return (
     <section aria-labelledby="titulo-amizade" className="flex flex-col gap-3">
@@ -70,6 +77,25 @@ export function FriendshipPath({ games, color }: { games: number; color: string 
                 <span className="text-muted">
                   {current ? 'Vocês estão aqui' : reached ? 'Conquistado' : 'Ainda não'}
                 </span>
+                {reached && games >= 3 && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="mt-1.5"
+                    aria-pressed={shown === index + 1}
+                    disabled={setDisplay.isPending}
+                    onClick={() => {
+                      setDisplay.mutate({
+                        companionId: companion.id,
+                        // A sala do nível atual é a padrão: volta a crescer junto com a amizade.
+                        display: { ...companion, roomLevel: current ? null : index + 1 },
+                      });
+                    }}
+                  >
+                    {shown === index + 1 ? 'Sala em uso' : 'Usar esta sala'}
+                    <span className="sr-only">: {tier.label}</span>
+                  </Button>
+                )}
               </span>
             </li>
           );

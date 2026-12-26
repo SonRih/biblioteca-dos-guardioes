@@ -1,5 +1,4 @@
 import type { CharacterLook } from '../../domain/characters/look';
-import { partnershipRank } from '../../domain/companions/partnership';
 import { cn } from '../../shared/cn';
 import { RoomScene } from './RoomScene';
 import { roomArt } from './rooms';
@@ -9,18 +8,18 @@ import { roomArt } from './rooms';
  * de parceria, e no sofá estão o personagem do jogador e o do amigo em destaque (ADR-092).
  */
 export function FriendshipBanner({
-  games,
+  level: index,
   ...scene
 }: {
-  games: number;
+  /** A sala em exibição (`heroRoom`). */
+  level: number;
   mine: CharacterLook;
   friend: CharacterLook;
-  /** Medalhões da cabra pendurados na sala durante o Ano Novo Chinês (ADR-094). */
-  party?: boolean;
+  /** O enfeite da festa de agora (`partyArt`). */
+  party?: string | null;
   /** O que a pessoa pôs no quarto (`sala-…`, ADR-095). */
   decor?: string | null;
 }) {
-  const index = partnershipRank(games);
   return (
     <div
       aria-hidden="true"

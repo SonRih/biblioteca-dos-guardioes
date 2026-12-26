@@ -657,6 +657,7 @@ const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'laco',
   'flores',
   'antenas',
+  'frevo',
 ]);
 /** Mostram só as mechas da frente, por baixo da aba. */
 const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
@@ -683,6 +684,7 @@ const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'barbaro',
   'tailleur',
   'regata',
+  'frevo',
 ]);
 /** Roupas com luva própria e nada nas mãos: a luva vale também com "do traje". */
 const GLOVED_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([

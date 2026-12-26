@@ -59,6 +59,15 @@ describe('guarda-roupa (ADR-094)', () => {
     expect(event.getByText('É seu')).toBeInTheDocument();
   });
 
+  it('calendário: datas das festas, e as que ainda não têm prêmio em preparação (ADR-100)', async () => {
+    setup();
+    const calendar = await screen.findByRole('region', { name: 'Calendário de festas' });
+    const [carnival, easter] = within(calendar).getAllByRole('listitem');
+    expect(carnival).toHaveTextContent('Carnaval2 de fevereiro a 16 de fevereiro de 2027');
+    expect(carnival).toHaveTextContent('Prêmios prontos');
+    expect(easter).toHaveTextContent('Em preparação');
+  });
+
   it('mascote de missão: resgata, usa e tira (ADR-097)', async () => {
     const { user, container, progress, companions } = setup();
     await screen.findByRole('region', { name: 'Mascotes' });

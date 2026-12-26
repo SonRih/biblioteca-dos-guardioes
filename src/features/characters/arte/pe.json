@@ -399,5 +399,8 @@
   "roupa-trespassado": "parte",
   "roupa-xadrez": "parte",
   "sobrancelha-arqueada": "tudo",
-  "sobrancelha-unida": "tudo"
+  "sobrancelha-unida": "tudo",
+  "chapeu-frevo": "parte",
+  "frente-frevo": "nada",
+  "roupa-frevo": "parte"
 }

@@ -1,6 +1,7 @@
 import type { Achievement } from '../progress/achievements';
 import type { Reward, RewardType } from '../progress/rewards';
 import type { YearGift } from '../stats/gift';
+import type { Festival } from '../wardrobe/festivals';
 import type { Wardrobe } from '../wardrobe/wardrobe';
 import type { XpHistoryEntry, XpProgress } from '../progress/xp';
 
@@ -25,6 +26,8 @@ export interface ProgressPort {
   claimYearGift(year: number): Promise<YearGift>;
   /** Skins, missões e o evento de agora ou o próximo (ADR-094); tudo calculado no servidor. */
   getWardrobe(): Promise<Wardrobe>;
+  /** As festas dos próximos doze meses (ADR-100). */
+  listFestivals(): Promise<Festival[]>;
   /** Resgata a skin de uma missão completa. O banco confere cada etapa. */
   claimSkin(rewardId: string): Promise<void>;
   /** Escolhe o prêmio do baú do evento: um por edição. */

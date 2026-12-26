@@ -1,6 +1,7 @@
 import type { GameEvent } from '../../domain/wardrobe/wardrobe';
 import { formatDayMonth } from '../../shared/format';
 import cabra from '../../shared/arte/banner-cabra.webp';
+import carnaval from '../../shared/arte/banner-carnaval.webp';
 
 /** O que o app sabe de cada série de evento (ADR-094). Série desconhecida espera a próxima versão. */
 interface EventInfo {
@@ -15,6 +16,11 @@ const EVENTS: Record<string, EventInfo> = {
     art: cabra,
     source: 'Prêmio do baú do Ano da Cabra.',
     after: 'Baú aberto. No ano que vem, a festa é de outro animal.',
+  },
+  CARNAVAL: {
+    art: carnaval,
+    source: 'Prêmio do baú do Carnaval.',
+    after: 'Baú aberto. No próximo Carnaval, você escolhe outro prêmio.',
   },
 };
 export const eventInfo = (series: string | null): EventInfo | null => EVENTS[series ?? ''] ?? null;

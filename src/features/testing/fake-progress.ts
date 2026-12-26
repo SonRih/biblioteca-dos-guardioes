@@ -156,6 +156,30 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
     ...overrides,
   };
 }
+const festival = (
+  series: string,
+  name: string,
+  startsOn: string,
+  endsOn: string,
+  ready = false,
+) => ({
+  key: `${series}_2027`,
+  series,
+  name,
+  startsOn,
+  endsOn,
+  open: false,
+  ready,
+});
+const FESTIVALS = [
+  festival('CARNAVAL', 'Carnaval', '2027-02-02', '2027-02-16', true),
+  festival('PASCOA', 'Páscoa', '2027-03-21', '2027-04-04'),
+  festival('FESTA_JUNINA', 'Festa Junina', '2027-06-01', '2027-06-30'),
+  festival('FOLCLORE', 'Folclore', '2027-08-15', '2027-08-29'),
+  festival('DIA_DAS_CRIANCAS', 'Dia das Crianças', '2027-10-10', '2027-10-18'),
+  festival('HALLOWEEN', 'Halloween', '2027-10-24', '2027-11-02'),
+];
+
 /** O Ano da Cabra aberto, com as missões prontas. */
 function cabraEvent(): GameEvent {
   return {
@@ -335,6 +359,7 @@ export function createFakeProgress(
       return Promise.resolve();
     }),
     setShowcase: vi.fn<ProgressPort['setShowcase']>(() => Promise.resolve()),
+    listFestivals: vi.fn(() => Promise.resolve(FESTIVALS)),
     getWardrobe: vi.fn(() => Promise.resolve(structuredClone(closet))),
     claimSkin: vi.fn<ProgressPort['claimSkin']>((id) => {
       own(id);

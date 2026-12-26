@@ -95,6 +95,16 @@ export function useWardrobe() {
   });
 }
 
+/** As festas do ano (ADR-100). Sem elas a página segue igual. */
+export function useFestivals() {
+  const { progress } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...PROGRESS_KEY, userId, 'festivals'],
+    queryFn: () => progress.listFestivals(),
+  });
+}
+
 /** Resgatar: o banco confere tudo; depois, guarda-roupa e prêmios são lidos de novo. */
 export function useClaimSkin() {
   const { progress } = useDependencies();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
+import { titleName } from '../../domain/companions/display';
 import { partnershipRank } from '../../domain/companions/partnership';
 import { companionLabel, isCompanionFailure, type Companion } from '../../domain/companions/types';
 import { formatDuration, formatLocalDate, formatPartialDate } from '../../shared/format';
@@ -17,6 +18,7 @@ import { CompanionPortrait } from './CompanionAvatar';
 import { PartnershipMeter } from './PartnershipMeter';
 import { HeroCharacterButton } from './CharacterButtons';
 import { FriendshipPath } from './FriendshipPath';
+import { HeroShowcase } from './HeroShowcase';
 import { HeroDialog } from './HeroDialog';
 import {
   companionErrorMessage,
@@ -271,6 +273,9 @@ export function CompanionPage() {
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
                   <h1 className="font-display text-3xl">{companion.name}</h1>
                   {companion.nickname && <p className="text-muted">“{companion.nickname}”</p>}
+                  {titleName(companion.titleKey) && (
+                    <p className="font-medium text-gold">{titleName(companion.titleKey)}</p>
+                  )}
                   <PartnershipMeter games={companion.gamesCount} />
                   {companion.completionsCount === 0 ? (
                     <p className="text-sm text-muted">Ainda sem conclusões juntos</p>
@@ -323,7 +328,8 @@ export function CompanionPage() {
                   setEditing(false);
                 }}
               />
-              <FriendshipPath games={companion.gamesCount} color={companion.color} />
+              <FriendshipPath companion={companion} />
+              <HeroShowcase companion={companion} />
               <Games companion={companion} />
               <LinkSection companion={companion} />
               <MergeSection

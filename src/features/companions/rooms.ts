@@ -1,3 +1,5 @@
+import cabra from './arte/sala-cabra.webp';
+import carnaval from './arte/sala-carnaval.webp';
 import pinheiro from './arte/sala-pinheiro.webp';
 import pinheiroLuz1 from './arte/sala-pinheiro-luz-1.webp';
 import pinheiroLuz2 from './arte/sala-pinheiro-luz-2.webp';
@@ -34,8 +36,20 @@ export interface RoomDecor {
 
 /** Decorações da sala (ADR-095), no enquadramento dela (`scripts/arte/natal.py`). */
 const DECORS: Record<string, RoomDecor> = {
+  'sala-carnaval': { art: carnaval, lights: [] },
   'sala-pinheiro': { art: pinheiro, lights: [pinheiroLuz1, pinheiroLuz2] },
 };
+
+/** Durante a festa, a sala de todo mundo se enfeita. A festa mais curta vence. */
+const PARTIES: readonly (readonly [series: string, art: string])[] = [
+  ['CARNAVAL', carnaval],
+  ['ANO_DA_CABRA', cabra],
+];
+export const partyArt = (
+  events: readonly { series: string; open: boolean }[] = [],
+): string | null =>
+  PARTIES.find(([series]) => events.some((event) => event.open && event.series === series))?.[1] ??
+  null;
 
 /** Nulo também para a decoração que esta versão do app ainda não conhece. */
 export const roomDecor = (assetRef: string | null | undefined): RoomDecor | null =>

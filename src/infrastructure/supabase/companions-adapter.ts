@@ -2,6 +2,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
 import { DEFAULT_LOOK, parseLook } from '../../domain/characters/look';
+import { heroTitles } from '../../domain/companions/display';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
 import { isNetworkFailure } from '../offline/network';
@@ -28,7 +29,15 @@ const listSchema = z.array(
     together_seconds: z.coerce.number(),
     with_duration: z.number(),
     character_look: z.unknown().optional(),
+    // Servidor anterior à ADR-099: sem vitrine.
+    title_key: z.string().nullable().default(null),
+    room_level: z.number().nullable().default(null),
+    pose: z.enum(['vitoria']).nullable().catch(null).default(null),
   }),
+);
+
+const titlesSchema = z.array(
+  z.object({ key: z.string(), value: z.number(), target: z.number(), done: z.boolean() }),
 );
 
 const overviewSchema = z.object({
@@ -129,6 +138,9 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         icon: row.icon,
         photoPath: row.photo_path,
         look: parseLook(row.character_look),
+        titleKey: row.title_key,
+        roomLevel: row.room_level,
+        pose: row.pose,
         pinned: row.pinned,
         linkedUserId: row.linked_user_id,
         linkedUsername: row.linked_username,
@@ -238,6 +250,24 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
     async setPinned(companionId, pinned) {
       await call(() =>
         client.rpc('set_companion_pinned', { p_companion_id: companionId, p_pinned: pinned }),
+      );
+    },
+
+    async titles(companionId) {
+      const { data } = await call(() =>
+        client.rpc('companion_titles', { p_companion_id: companionId }),
+      );
+      return heroTitles(titlesSchema.parse(data));
+    },
+
+    async setDisplay(companionId, { titleKey, roomLevel, pose }) {
+      await call(() =>
+        client.rpc('set_companion_display', {
+          p_companion_id: companionId,
+          p_title: titleKey ?? undefined,
+          p_room: roomLevel ?? undefined,
+          p_pose: pose ?? undefined,
+        }),
       );
     },
 
