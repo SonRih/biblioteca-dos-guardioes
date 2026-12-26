@@ -34,7 +34,7 @@ describe('guarda-roupa (ADR-094)', () => {
 
     const neon = card(container, 'neon');
     expect(neon.getByText('você está no 12')).toBeInTheDocument();
-    expect(neon.queryByRole('button')).not.toBeInTheDocument();
+    expect(neon.queryByRole('button', { name: /Vestir|Resgatar/ })).not.toBeInTheDocument();
     expect(card(container, 'cyber').getByText('Zerar 5 jogos de tiro')).toBeInTheDocument();
     expect(card(container, 'solar').getAllByText('Feito')).toHaveLength(2);
 
@@ -45,12 +45,24 @@ describe('guarda-roupa (ADR-094)', () => {
     ).toBeInTheDocument();
   });
 
+  it('qualquer skin abre para girar; sem 3D no aparelho, fica o desenho e um aviso', async () => {
+    const { container, user } = setup();
+    await screen.findByRole('heading', { name: 'Por nível' });
+    await user.click(
+      card(container, 'neon').getByRole('button', { name: 'Girar Piloto Neon em 3D' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Piloto Neon' }));
+    expect(await dialog.findByText('Não deu para abrir o 3D neste aparelho.')).toBeInTheDocument();
+    expect(document.querySelector('[role="dialog"] [data-boneco="neon"]')).toBeInTheDocument();
+  });
+
   it('evento: com as missões feitas, escolhe um prêmio só', async () => {
     const { user, progress } = setup();
     const event = within(
       await screen.findByRole('region', { name: 'Ano Novo Chinês: Ano da Cabra' }),
     );
     expect(event.getByText('Missões cumpridas. Escolha um prêmio.')).toBeInTheDocument();
+    expect(event.getAllByText('Só nesta edição, não volta')).toHaveLength(1);
     await user.click(event.getByRole('button', { name: 'Escolher Banner Cabra Dourada' }));
     expect(progress.claimEventPrize).toHaveBeenCalledWith('CABRA_2027', 'banner-cabra');
     await waitFor(() => {

@@ -55,6 +55,7 @@ Um lint de fronteiras no CI proíbe `@supabase/supabase-js` fora de `infrastruct
 - **Sessão:** `features/auth/AuthSessionProvider` ouve a porta e limpa o cache do TanStack Query quando o usuário muda (dados de uma conta nunca aparecem para outra).
 - **Rotas:** React Router v7, data router (ADR-023), em `app/routes.tsx`. Os guards (`RequireAuth`, `RedirectIfAuthenticated`) são só UX. O destino pós-login passa por `shared/navigation.safeRedirectPath` (sem redirecionamento aberto).
 - **Design system:** componentes base em `shared/ui` (sem regra de negócio); tokens em `app/styles.css` (doc 12).
+- **3D do personagem** (ADR-104): `features/characters/scene3d.ts` (three) e os modelos em `modelos/` só são baixados por `import()` quando alguém pede para girar.
 - **Supabase client:** fluxo PKCE com `detectSessionInUrl`. Links de e-mail e retorno do OAuth trazem um `code` trocado pela sessão no próprio navegador.
 - **Ambiente local:** o Vite serve em `http://127.0.0.1:3000`, a mesma origem de `auth.site_url`.
 

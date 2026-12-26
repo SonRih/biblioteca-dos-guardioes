@@ -58,6 +58,7 @@ Nenhuma integração externa pode ser requisito para o funcionamento básico.
 - React Router
 - TanStack Query; estado de UI com React (Zustand só se um dia fizer falta)
 - Zod
+- three, só no personagem em 3D, sob demanda (ADR-104)
 - Supabase: PostgreSQL, RLS, funções (RPC), Auth, Storage, Edge Functions
 - IndexedDB/Dexie (offline)
 - Vitest, Testing Library, pgTAP e Playwright (E2E no CI)

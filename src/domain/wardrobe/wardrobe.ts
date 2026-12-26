@@ -62,6 +62,8 @@ const eventSchema = z.object({
       name: z.string(),
       asset_ref: z.string().nullable(),
       owned: z.boolean(),
+      /** Só nesta edição da festa (ADR-105). */
+      unique: z.boolean().default(false),
     }),
   ),
 });
@@ -202,6 +204,7 @@ export const wardrobeSchema = z
         name: prize.name,
         assetRef: prize.asset_ref,
         owned: prize.owned,
+        unique: prize.unique,
       })),
     })),
   }));

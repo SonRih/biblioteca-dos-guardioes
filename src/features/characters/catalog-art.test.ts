@@ -36,6 +36,12 @@ describe('Catálogo e desenhos', () => {
     expect(missing.filter((name) => !name.endsWith('marca-limpo'))).toEqual([]);
   });
 
+  it('toda peça de corpo inteiro tem o modelo em 3D (ADR-104)', () => {
+    const models = import.meta.glob('./modelos/*.bin', { query: '?url&no-inline' });
+    const names = Object.keys(models).map((path) => path.slice('./modelos/'.length, -4));
+    expect(names.sort()).toEqual(Object.keys(pe).sort());
+  });
+
   it('na pose de vitória, tudo o que passa pelos braços tem desenho próprio', () => {
     const arms = /^(pele$|corpo$|(roupa|frente|luva|pulso|direita)-)/;
     const missing = Object.keys(pe).filter((name) => arms.test(name) && !(name in vitoria));

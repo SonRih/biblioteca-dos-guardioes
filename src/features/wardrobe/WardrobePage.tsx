@@ -19,6 +19,7 @@ import { PageHeader } from '../../shared/ui/PageHeader';
 import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
 import { CharacterFigure } from '../characters/CharacterFigure';
+import { TurnButton } from '../characters/TurnButton';
 import { MyCharacterButton } from '../companions/CharacterButtons';
 import { useCompanionActions, useMyLook } from '../companions/use-companions';
 import { useUserClock } from '../journey/use-journey';
@@ -135,6 +136,7 @@ function SkinCard({
           <RarityLabel rarity={skin.rarity} className="mt-1" />
         </h3>
         {action}
+        <TurnButton look={wearSkin(look, skin.piece)} name={skin.name} className="mt-auto" />
       </div>
     </li>
   );
@@ -163,6 +165,12 @@ function RoomPreview({
       />
     </span>
   );
+}
+
+/** Só a skin gira; moldura, banner e sala não têm costas. */
+function TurnPrize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
+  const piece = skinPiece(prize.assetRef);
+  return piece ? <TurnButton look={wearSkin(look, piece)} name={prize.name} /> : null;
 }
 
 function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
@@ -400,7 +408,15 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
                 <span aria-hidden="true" className="grid h-44 w-full place-items-center">
                   <Prize prize={prize} look={look} />
                 </span>
-                <span className="font-display leading-tight">{prize.name}</span>
+                <span className="font-display leading-tight">
+                  {prize.name}
+                  {prize.unique && (
+                    <span className="mt-1 block font-sans text-sm text-[#a9e0ff]">
+                      Só nesta edição, não volta
+                    </span>
+                  )}
+                </span>
+                <TurnPrize prize={prize} look={look} />
                 {prize.owned ? (
                   <span className="mt-auto text-sm text-accent">É seu</span>
                 ) : (

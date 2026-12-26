@@ -107,5 +107,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [101](adr/ADR-101-anuncio-no-inicio-e-ano-jogado.md) | Festas no Início uma semana antes, Páscoa e Festa Junina, tempo do ano e trilha própria | APROVADA | dono 26/12 |
 | [102](adr/ADR-102-cartas-vivas.md) | Cartas com verso, moldura que evolui, conjuntos, envelope e três no perfil | APROVADA | dono 26/12 |
 | [103](adr/ADR-103-enfeites-de-festa.md) | Enfeites de festa nas telas: Natal elaborado, demais discretas | APROVADA | dono 26/12 |
+| [104](adr/ADR-104-personagem-em-3d.md) | Personagem em 3D para girar, com as mesmas peças exportadas do Blender; `three` na stack | APROVADA | dono 26/12 |
+| [105](adr/ADR-105-skin-de-cada-edicao.md) | Skin de evento não volta: cada edição traz a sua (emenda às 094, 100 e 101) | APROVADA | dono 26/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
