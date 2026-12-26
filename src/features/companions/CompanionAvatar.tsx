@@ -54,7 +54,7 @@ export function CompanionPortrait({
   pedestal,
   className,
 }: {
-  companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look'>;
+  companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look' | 'pose'>;
   /** Nível de parceria: em pé no pedestal dele, com o aro na cor do herói (ADR-096). */
   pedestal?: number;
   className?: string;
@@ -97,6 +97,7 @@ export function CompanionPortrait({
       )}
       <CharacterFigure
         look={heroLook(companion, list.data ?? [])}
+        pose={companion.pose ?? 'pe'}
         className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
       />
     </div>

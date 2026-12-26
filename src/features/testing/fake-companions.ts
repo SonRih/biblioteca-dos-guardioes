@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 
 import type { CharacterVersion } from '../../domain/characters/look';
+import { heroTitles } from '../../domain/companions/display';
 import {
   CompanionFailure,
   companionKey,
@@ -20,6 +21,9 @@ export function companion(overrides: Partial<Companion> = {}): Companion {
     icon: null,
     photoPath: null,
     look: null,
+    titleKey: null,
+    roomLevel: null,
+    pose: null,
     pinned: false,
     linkedUserId: null,
     linkedUsername: null,
@@ -132,6 +136,21 @@ export function createFakeCompanions(
         return Promise.reject(new CompanionFailure('in_use'));
       }
       items = items.filter((item) => item.id !== id);
+      return Promise.resolve();
+    }),
+    titles: vi.fn<CompanionsPort['titles']>(() =>
+      Promise.resolve(
+        heroTitles([
+          { key: 'PRIMEIRA_FASE', value: 1, target: 1, done: true },
+          { key: 'REVANCHE', value: 0, target: 1, done: false },
+          { key: 'ANO_DE_OURO', value: 3, target: 5, done: false },
+          { key: 'VELHA_GUARDA', value: 4, target: 3, done: true },
+          { key: 'MARATONA', value: 62, target: 100, done: false },
+        ]),
+      ),
+    ),
+    setDisplay: vi.fn<CompanionsPort['setDisplay']>((id, display) => {
+      items = items.map((item) => (item.id === id ? { ...item, ...display } : item));
       return Promise.resolve();
     }),
     setLook: vi.fn<CompanionsPort['setLook']>((id, look) => {

@@ -55,7 +55,12 @@ test('companheiros: criar no formulário, ver no Salão e nas estatísticas', as
     const list = page.getByRole('list', { name: 'Companheiros' });
     await expect(list.getByRole('listitem')).toHaveCount(1);
     await expect(list).toContainText('2 jogos · 2 conclusões');
-    await expect(page.getByRole('region', { name: 'Herói em destaque' })).toContainText('Sônia');
+    const featured = page.getByRole('region', { name: 'Herói em destaque' });
+    await expect(featured).toContainText('Sônia');
+    if (testInfo.project.name !== 'mobile') {
+      // O texto já ficou espremido numa coluna estreita, com o bloco no dobro da altura (26/12).
+      expect((await featured.boundingBox())?.height).toBeLessThan(620);
+    }
     await capture(page, testInfo, 'f142-salao');
     await capture(page, testInfo, 'f144-salao');
     await list.getByRole('link', { name: 'Sônia' }).click();

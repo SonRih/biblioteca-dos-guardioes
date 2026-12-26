@@ -34,6 +34,8 @@ Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 - **Meus visuais** (ADR-096): aba do criador só no personagem do próprio jogador. Até oito, com nome; tocar troca, "Atualizar" grava o visual atual por cima e "Apagar" confirma.
 - **Pedestal** (ADR-096): no Salão e na página do companheiro, o herói fica em pé sobre a pedra, com o aro aceso na cor dele. Quem usa foto continua sem pedestal.
 - **Amizade no Salão** (26/12): o pedestal muda com o nível de parceria (pedra, bronze, aço, mármore, cristal). A página do companheiro mostra o **Caminho da amizade**, com as cinco salas, o que já foi alcançado e o que falta. O herói em destaque leva as capas dos últimos cinco jogos zerados juntos.
+- **Pose e título** (ADR-099): na página do companheiro, a pose no pedestal (de pé ou comemorando, a partir de 8 jogos juntos) e o título conquistado que aparece embaixo do nome. No Caminho da amizade, cada sala já alcançada tem "Usar esta sala".
+- **Calendário de festas** (ADR-100): no fim do Guarda-roupa, as festas dos próximos doze meses. A que já tem prêmios mostra a arte; as outras aparecem como "Em preparação".
 - **Retrospectiva** (26/12): `?cena=<id>` abre direto numa cena (o resumo do ano usa `cartao`); no índice de capítulos, "Ver só os números" leva a `/estatisticas/ano/:ano`.
 - **Mascotes e efeitos** (ADR-097): prateleiras próprias no guarda-roupa (usar, resgatar ou o que falta) e abas no criador, onde dá para experimentar os que faltam. Trocar de modelo ou sortear não os tira.
 - **Laboratório** (ADR-098): rota `/laboratorio`, só para a conta de testes, com faixa fixa no topo de todas as telas. Encher com dados de exemplo, escolher nível, liberar prêmios, ver eventos de outra data e recomeçar do zero. Para as outras contas, a página não existe.

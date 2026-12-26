@@ -2,7 +2,6 @@ import type { CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { CharacterFigure } from '../characters/CharacterFigure';
-import cabra from './arte/sala-cabra.webp';
 import { roomArt, roomDecor } from './rooms';
 
 /** A sala de jogos com quem está no sofá. A altura vem de quem usa. */
@@ -10,15 +9,15 @@ export function RoomScene({
   level,
   mine,
   friend = null,
-  party = false,
+  party = null,
   decor = null,
   className,
 }: {
   level: number;
   mine: CharacterLook;
   friend?: CharacterLook | null;
-  /** Medalhões da cabra pendurados na sala durante o Ano Novo Chinês (ADR-094). */
-  party?: boolean;
+  /** O enfeite da festa de agora (`partyArt`). */
+  party?: string | null;
   /** O que a pessoa pôs no quarto (`sala-…`). */
   decor?: string | null;
   className?: string;
@@ -30,7 +29,9 @@ export function RoomScene({
   return (
     <div className={cn('aspect-[2000/760]', className)}>
       <img src={room} alt="" className="absolute inset-0 size-full" />
-      {party && <img src={cabra} alt="" className="absolute inset-0 size-full" />}
+      {party && party !== decoration?.art && (
+        <img src={party} alt="" className="absolute inset-0 size-full" />
+      )}
       {decoration && (
         <>
           <img src={decoration.art} alt="" className="absolute inset-0 size-full" />

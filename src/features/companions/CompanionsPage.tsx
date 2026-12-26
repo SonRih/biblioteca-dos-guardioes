@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { heroRoom, titleName } from '../../domain/companions/display';
 import { partnershipRank } from '../../domain/companions/partnership';
 import {
   companionKey,
@@ -21,6 +22,7 @@ import { useWardrobe } from '../progress/use-progress';
 import { heroLook } from './figures';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
+import { partyArt } from './rooms';
 import { featuredHero } from './featured';
 import { friendshipUnlock } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
@@ -94,15 +96,13 @@ function Featured({ hero }: { hero: Companion }) {
     >
       {/* Banner da amizade: a sala dos dois cresce com o nível de parceria (24/12). */}
       <FriendshipBanner
-        games={hero.gamesCount}
+        level={heroRoom(hero)}
         mine={mine}
         friend={heroLook(hero, heroes.data ?? [])}
-        party={
-          wardrobe?.events.some((event) => event.open && event.series === 'ANO_DA_CABRA') ?? false
-        }
+        party={partyArt(wardrobe?.events)}
         decor={wardrobe?.decor ?? null}
       />
-      <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
+      <div className="group relative flex w-full flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
         <CompanionPortrait
           pedestal={partnershipRank(hero.gamesCount)}
           companion={hero}
@@ -116,6 +116,9 @@ function Featured({ hero }: { hero: Companion }) {
           <div>
             <h2 className="font-display text-3xl leading-tight">{hero.name}</h2>
             {hero.nickname && <p className="text-muted">“{hero.nickname}”</p>}
+            {titleName(hero.titleKey) && (
+              <p className="font-medium text-gold">{titleName(hero.titleKey)}</p>
+            )}
             {hero.note && <p className="mt-1">{hero.note}</p>}
           </div>
           <PartnershipMeter games={hero.gamesCount} />
@@ -333,6 +336,9 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
                   {companionLabel(item)}
                 </Link>
               </p>
+              {titleName(item.titleKey) && (
+                <p className="text-sm font-medium text-gold">{titleName(item.titleKey)}</p>
+              )}
               <PartnershipMeter games={item.gamesCount} compact />
               <p className="text-sm">
                 {item.gamesCount === 0

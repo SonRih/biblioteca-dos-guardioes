@@ -493,8 +493,11 @@ export type Database = {
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
           pinned_at: string | null;
+          pose: string | null;
+          room_level: number | null;
           row_version: number;
           server_seq: number;
+          title_key: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -516,8 +519,11 @@ export type Database = {
           origin?: Database['public']['Enums']['data_origin'];
           photo_path?: string | null;
           pinned_at?: string | null;
+          pose?: string | null;
+          room_level?: number | null;
           row_version?: number;
           server_seq?: number;
+          title_key?: string | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -538,8 +544,11 @@ export type Database = {
           origin?: Database['public']['Enums']['data_origin'];
           photo_path?: string | null;
           pinned_at?: string | null;
+          pose?: string | null;
+          room_level?: number | null;
           row_version?: number;
           server_seq?: number;
+          title_key?: string | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -3873,6 +3882,7 @@ export type Database = {
         }[];
       };
       companion_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      companion_titles: { Args: { p_companion_id: string }; Returns: Json };
       complete_game: {
         Args: {
           p_completed_on?: string;
@@ -4088,6 +4098,7 @@ export type Database = {
           username: string;
         }[];
       };
+      festival_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
       game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };
       import_accept: {
@@ -4290,6 +4301,9 @@ export type Database = {
           note: string;
           photo_path: string;
           pinned: boolean;
+          pose: string;
+          room_level: number;
+          title_key: string;
           together_seconds: number;
           with_duration: number;
         }[];
@@ -4735,6 +4749,15 @@ export type Database = {
         }[];
       };
       set_character: { Args: { p_companion_id?: string; p_look?: Json }; Returns: undefined };
+      set_companion_display: {
+        Args: {
+          p_companion_id: string;
+          p_pose?: string;
+          p_room?: number;
+          p_title?: string;
+        };
+        Returns: undefined;
+      };
       set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
       set_companion_pinned: {
         Args: { p_companion_id: string; p_pinned: boolean };

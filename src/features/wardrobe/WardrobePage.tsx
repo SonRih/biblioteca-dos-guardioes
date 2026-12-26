@@ -33,6 +33,7 @@ import { keepsakeArt } from '../gifts/gift-art';
 import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
+import { FestivalCalendar } from './FestivalCalendar';
 import { eventInfo, eventWhen, questEvents } from './event';
 import { RarityLabel } from './Rarity';
 
@@ -188,10 +189,38 @@ function SkinCard({
   );
 }
 
+/** Um pedaço da sala, com a decoração posta. */
+function RoomPreview({
+  look,
+  decor,
+  className,
+}: {
+  look: CharacterLook;
+  decor: string | null;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('relative block aspect-[4/5] overflow-hidden rounded-xl', className)}
+    >
+      <RoomScene
+        level={1}
+        mine={look}
+        decor={decor}
+        className="absolute left-[-32%] top-0 h-full"
+      />
+    </span>
+  );
+}
+
 function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
   const piece = skinPiece(prize.assetRef);
   if (piece) {
     return <CharacterFigure look={wearSkin(look, piece)} className="h-44 w-auto" />;
+  }
+  if (roomDecor(prize.assetRef)) {
+    return <RoomPreview look={look} decor={prize.assetRef} className="h-44" />;
   }
   const frame = avatarFrameArt(prize.assetRef);
   if (frame) {
@@ -245,19 +274,7 @@ function ItemCard({
   } else if (item.type === 'ROOM_DECOR') {
     if (!roomDecor(item.assetRef)) return null;
     const on = decor === item.assetRef;
-    preview = (
-      <span
-        aria-hidden="true"
-        className="relative mx-auto block aspect-[4/5] w-full max-w-52 overflow-hidden rounded-xl"
-      >
-        <RoomScene
-          level={1}
-          mine={look}
-          decor={item.assetRef}
-          className="absolute left-[-32%] top-0 h-full"
-        />
-      </span>
-    );
+    preview = <RoomPreview look={look} decor={item.assetRef} className="mx-auto w-full max-w-52" />;
     action = (
       <Button
         variant={on ? 'secondary' : 'primary'}
@@ -603,6 +620,7 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
           {fromEvents.map(card)}
         </Shelf>
       )}
+      <FestivalCalendar />
     </>
   );
 }

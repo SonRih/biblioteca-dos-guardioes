@@ -321,6 +321,31 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(steps[4]).toHaveTextContent('Pedestal de cristal');
   });
 
+  it('vitrine: exibe um título conquistado, comemora no pedestal e volta a uma sala anterior', async () => {
+    const { fake, user } = setupSalao('/companheiros/c-gih', [{ ...GIH, gamesCount: 9 }]);
+    const titles = await screen.findByRole('list', { name: 'Títulos' });
+    expect(within(titles).getByRole('button', { name: /Maratonistas.*62 de 100/ })).toBeDisabled();
+    await user.click(within(titles).getByRole('button', { name: /Velha guarda/ }));
+    expect(fake.companions.setDisplay).toHaveBeenLastCalledWith(
+      'c-gih',
+      expect.objectContaining({ titleKey: 'VELHA_GUARDA', roomLevel: null, pose: null }),
+    );
+    expect(await within(titles).findByText('Em exibição')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Comemorando' }));
+    await user.click(screen.getByRole('button', { name: 'Usar esta sala: Companheiro' }));
+    expect(fake.companions.setDisplay).toHaveBeenLastCalledWith(
+      'c-gih',
+      expect.objectContaining({ titleKey: 'VELHA_GUARDA', roomLevel: 2, pose: 'vitoria' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Sala em uso: Companheiro', pressed: true }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /sala.*: Aliado lendário/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it('junta dois companheiros com confirmação e vai para o que continua', async () => {
     const { user, fake, router } = setupSalao('/companheiros/c-samurai');
     await user.selectOptions(await screen.findByLabelText('Juntar em'), 'c-gih');

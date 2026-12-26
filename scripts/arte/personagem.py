@@ -180,10 +180,17 @@ def torso(cloth, legs, boots, pose, wide=0.0, squash=0.8):
             ball((side * 0.29, -0.98, 0.05), (0.18, 0.28, 0.15), boots)
 
 
+# A pose de vitória (ADR-099) é a de pé com o braço direito erguido: só estas peças mudam, e o resto do
+# personagem o app busca em `pe`.
+RAISED = False
+ARM_SLOTS = ("pele", "corpo", "roupa", "frente", "luva", "pulso", "direita")
+
+
 def hands(pose):
     """Onde ficam as mãos: (cotovelo, mão) de cada lado; no sofá, a de dentro dá o soquinho."""
     if pose == "pe":
-        return {-1: ((-0.76, -0.06, 1.1), (-0.86, -0.35, 1.06)), 1: ((0.8, 0.0, 1.06), (0.56, -0.3, 0.88))}
+        right = ((0.86, -0.04, 1.36), (1.0, -0.3, 1.8)) if RAISED else ((0.8, 0.0, 1.06), (0.56, -0.3, 0.88))
+        return {-1: ((-0.76, -0.06, 1.1), (-0.86, -0.35, 1.06)), 1: right}
     inner = 1 if pose == "esq" else -1
     return {-inner: ((-inner * 0.66, -0.3, 1.0), (-inner * 0.3, -0.62, 0.98)), inner: ((inner * 0.64, -0.24, 1.12), (inner * 0.86, -0.4, 1.42))}
 
@@ -485,7 +492,7 @@ HATS = ("fone", "bone", "coroa", "elmo", "kabuto", "mago", "capuz", "astronauta"
 
 # Recorte de cada pose na imagem inteira: (x0, y0, x1, y1), em fração, de baixo para cima.
 SEAT_VIEW = (2000, 760)
-CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe": (0, 0, 1, 1)}
+CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe": (0, 0, 1, 1), "vitoria": (0, 0, 1, 1)}
 
 
 def skins_doll(pose, chosen):
@@ -660,7 +667,10 @@ FACE_SLOTS = ("barba", "cabelo", "chapeu", "olhos", "sobrancelha", "boca", "marc
 
 
 def poses(out, samples, chosen, skins=None, pieces=None):
-    for pose in chosen:
+    global RAISED
+    for shown in chosen:
+        RAISED = shown == "vitoria"
+        pose = "pe" if RAISED else shown
         reset()
         LAYERS.clear()
         TINTS.clear()
@@ -683,7 +693,7 @@ def poses(out, samples, chosen, skins=None, pieces=None):
             camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
         head_objs, every = LAYERS["pele"], [o for objs in LAYERS.values() for o in objs]
         for name, objs in list(LAYERS.items()):
-            if not objs or name == "descarte" or ((skins or pieces is not None) and name == "pele"):
+            if not objs or name == "descarte" or ((skins or pieces is not None) and name == "pele") or (RAISED and name.split("-")[0] not in ARM_SLOTS):
                 continue
             for o in every:
                 o.hide_render, o.is_holdout, o.visible_camera = True, False, True
@@ -696,19 +706,19 @@ def poses(out, samples, chosen, skins=None, pieces=None):
             elif kind in ("roupa", "capa", "fecho", "corpo", "colar", "pulso", "costas", "alca"):
                 for o in head_objs:  # só a sombra do queixo
                     o.hide_render, o.visible_camera = False, False
-            shoot(out / f"{pose}-{name}.png", size, samples, pose, only=objs)
+            shoot(out / f"{shown}-{name}.png", size, samples, pose, only=objs)
             dyed = [o for o in objs if any(m and m.get("tinge") for m in o.data.materials)]
             TINTS[name] = "tudo" if len(dyed) == len(objs) else "parte" if dyed else "nada"
             if TINTS[name] == "parte":
                 for o in objs:
                     o.is_holdout = o not in dyed
-                shoot(out / f"{pose}-{name}.m.png", size, 12, pose, only=objs)
+                shoot(out / f"{shown}-{name}.m.png", size, 12, pose, only=objs)
             if any(o.get("luz") for o in objs) and not os.environ.get("SEM_LUZ"):
                 own = objs + (gloves_of(name) if skins else [])
                 for o in every:
                     o.hide_render, o.is_holdout, o.visible_camera = o not in own + head_objs, True, True
-                passadas(out / f"{pose}-luz-{name}", lambda p: shoot(p, size, 8, pose, "Standard", only=objs), objs, 0.8)
-        (out / f"{pose}.json").write_text(json.dumps(TINTS, indent=1))
+                passadas(out / f"{shown}-luz-{name}", lambda p: shoot(p, size, 8, pose, "Standard", only=objs), objs, 0.8)
+        (out / f"{shown}.json").write_text(json.dumps(TINTS, indent=1))
 
 
 def rooms(out, samples, levels):

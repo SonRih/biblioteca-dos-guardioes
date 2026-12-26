@@ -1,6 +1,7 @@
 import type { CharacterLook } from '../characters/look';
 import type { PlayMode } from '../journey/types';
 import type { DatePrecision } from '../library/types';
+import type { HeroPose } from './display';
 
 /**
  * Companheiro de jornada (Fase 14.2A, ADR-071): quem joga com o usuário, cadastrado uma vez.
@@ -17,6 +18,12 @@ export interface Companion {
   photoPath: string | null;
   /** Personagem que o dono montou (ADR-092); nulo = o boneco padrão dele. */
   look: CharacterLook | null;
+  /** Título em exibição (ADR-099), conquistado pelo que zeraram juntos. */
+  titleKey: string | null;
+  /** Sala escolhida, de 1 a 5; nulo acompanha o nível de parceria. */
+  roomLevel: number | null;
+  /** Pose no pedestal; nulo = de pé. */
+  pose: HeroPose | null;
   /** Fixado em destaque no Salão (no máximo um). */
   pinned: boolean;
   linkedUserId: string | null;

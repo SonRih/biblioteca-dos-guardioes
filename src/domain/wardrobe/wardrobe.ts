@@ -230,6 +230,7 @@ const SKIN_COLORS = {
   tempo: '#4b2a86',
   cabra: '#c8231c',
   natal: '#1f7a4c',
+  frevo: '#e2322a',
   crepusculo: '#7a4fd0',
   valquiria: '#2f7fb0',
   cometa: '#5a8cff',
@@ -298,11 +299,14 @@ const GENRE_LABELS: Record<string, string> = {
 };
 const list = new Intl.ListFormat('pt-BR', { type: 'disjunction' });
 
-/** O nome de cada missão do evento, no tema do animal do ano. */
+/** O nome de cada missão do evento, no tema da festa. */
 const QUEST_TITLES: Record<string, string> = {
   CABRA_PASSOS: 'Passo firme',
   CABRA_VISTA: 'Vista da montanha',
   CABRA_CUME: 'Chegar ao cume',
+  CARNAVAL_BLOCO: 'Esquenta do bloco',
+  CARNAVAL_FOTO: 'Foto da folia',
+  CARNAVAL_APOTEOSE: 'Apoteose',
 };
 export const questTitle = (quest: Quest): string | null => QUEST_TITLES[quest.key] ?? null;
 

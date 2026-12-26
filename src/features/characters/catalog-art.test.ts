@@ -4,6 +4,7 @@ import { CREATOR_TABS } from './creator-tabs';
 import esq from './arte/esq.json';
 import dir from './arte/dir.json';
 import pe from './arte/pe.json';
+import vitoria from './arte/vitoria.json';
 
 const POSES: Record<string, Record<string, string>> = { pe, esq, dir };
 const PREFIX: Record<string, string> = {
@@ -33,5 +34,11 @@ describe('Catálogo e desenhos', () => {
     );
     // Lisas é o rosto sem nada por cima.
     expect(missing.filter((name) => !name.endsWith('marca-limpo'))).toEqual([]);
+  });
+
+  it('na pose de vitória, tudo o que passa pelos braços tem desenho próprio', () => {
+    const arms = /^(pele$|corpo$|(roupa|frente|luva|pulso|direita)-)/;
+    const missing = Object.keys(pe).filter((name) => arms.test(name) && !(name in vitoria));
+    expect(missing).toEqual([]);
   });
 });

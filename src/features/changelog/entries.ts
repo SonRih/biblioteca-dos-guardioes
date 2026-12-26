@@ -26,6 +26,22 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Salão completo: cada herói pode exibir um título conquistado pelo que vocês zeraram juntos, usar qualquer sala já alcançada e, a partir de 8 jogos, comemorar no pedestal com o braço erguido.',
+      },
+      {
+        kind: 'novo',
+        text: 'Calendário de festas, no Guarda-roupa: Carnaval, Páscoa, Festa Junina, Folclore, Dia das Crianças e Halloween, com as datas certas de cada ano.',
+      },
+      {
+        kind: 'novo',
+        text: 'Carnaval, de 2 a 16 de fevereiro: três missões curtas e um baú com a skin Passista de Frevo, o Banner Ladeira do Carnaval ou a decoração Salão em Festa.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Salão: no computador, o texto do herói em destaque voltou a ter o espaço dele.',
+      },
+      {
+        kind: 'novo',
         text: 'Sete skins novas no guarda-roupa: Lobisomem da Alcateia, Robô de Fliperama, Ciborgue Rebelde, Conde da Meia-Noite e as lendárias Cavaleiro do Crepúsculo, Valquíria Celeste e Sentinela do Cometa.',
       },
       {

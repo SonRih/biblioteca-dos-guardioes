@@ -345,9 +345,10 @@ Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por 
 | `icon` | text NULL | 1–8 caracteres |
 | `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
 | `photo_path` | text NULL | foto no bucket privado `companion-photos`, `{user_id}/companions/{uuid}.{jpg\|png\|webp}`, sempre na pasta do dono (Fase 14.4B, ADR-079) |
+| `title_key`, `room_level`, `pose` | text, smallint 1–5, text NULL | vitrine no Salão (ADR-099); nulo = padrão; escrita por `set_companion_display`, que confere o que foi conquistado |
 | `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 1.500 bytes (ADR-096); nulo = modelo padrão |
 
-`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`, `set_character`.
+`UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`, `set_character`, `companion_titles`, `set_companion_display`.
 
 ### `completion_participants` [S]
 

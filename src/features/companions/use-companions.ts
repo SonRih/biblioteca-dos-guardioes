@@ -6,7 +6,8 @@ import {
   type CompanionInput,
 } from '../../domain/companions/types';
 import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
-import { partnershipRank } from '../../domain/companions/partnership';
+import { heroRoom } from '../../domain/companions/display';
+import type { HeroDisplay } from '../../domain/ports/companions-port';
 import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
 import { featuredHero } from './featured';
@@ -63,7 +64,7 @@ export function useMyRoom() {
   const heroes = useCompanions().data ?? [];
   const hero = featuredHero(heroes);
   return {
-    level: partnershipRank(hero?.gamesCount ?? 0),
+    level: hero ? heroRoom(hero) : 0,
     friend: hero ? heroLook(hero, heroes) : null,
   };
 }
@@ -86,6 +87,16 @@ export function useCompanionCompletions(companionId: string | null) {
     queryKey: [...companionsRoot(userId), 'completions', companionId],
     queryFn: () => companions.completions(companionId ?? ''),
     enabled: companionId !== null,
+  });
+}
+
+/** Os títulos da dupla (ADR-099). */
+export function useHeroTitles(companionId: string) {
+  const { companions } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...companionsRoot(userId), 'titles', companionId],
+    queryFn: () => companions.titles(companionId),
   });
 }
 
@@ -139,6 +150,12 @@ export function useCompanionActions() {
       mutationFn: (args: { companionId: string; pinned: boolean }) =>
         companions.setPinned(args.companionId, args.pinned),
       onSettled: refresh,
+    }),
+    setDisplay: useMutation({
+      mutationFn: (args: { companionId: string; display: HeroDisplay }) =>
+        companions.setDisplay(args.companionId, args.display),
+      onSettled: () =>
+        queryClient.invalidateQueries({ queryKey: [...companionsRoot(userId), 'list'] }),
     }),
     setLook: useMutation({
       mutationFn: (args: { companionId: string | null; look: CharacterLook | null }) =>
