@@ -101,6 +101,22 @@ const SKIN_RULES = [
       ],
     },
   ],
+  [
+    'capita',
+    'Capitã das Marés',
+    { collection: 'MAR', quests: [quest('GAMES', 2, 5, ['adventure'])] },
+  ],
+  ['navegador', 'Navegador do Mapa Vivo', { collection: 'MAR', quests: [quest('GENRES', 3, 4)] }],
+  [
+    'corsario',
+    'Corsário do Abismo',
+    {
+      collection: 'MAR',
+      legendary: true,
+      rarity: 'LEGENDARY',
+      quests: [quest('GAMES', 1, 8, ['adventure']), quest('HOURS', 12, 40)],
+    },
+  ],
   ['cabra', 'Guardião da Cabra', { eventSeries: 'ANO_DA_CABRA', unique: true, rarity: 'UNIQUE' }],
 ] as const;
 
@@ -132,6 +148,8 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       rarity: 'RARE',
       eventSeries: null,
       unique: false,
+      collection: null,
+      finished: 0,
       quests: [],
       unlockedAt: piece === 'arcade' ? '2026-12-26T12:00:00Z' : null,
       ...(rule as Partial<WardrobeSkin>),
@@ -153,6 +171,7 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       pieceFixture('CHARACTER_AURA', 'aura-chamas', 'Chamas', quest('HIGH_RATED', 1, 5)),
     ],
     decor: null,
+    lastGenre: null,
     events: [cabraEvent()],
     ...overrides,
   };
@@ -283,6 +302,8 @@ export function openedGift(closet: Wardrobe): Wardrobe {
         rarity: 'UNIQUE',
         eventSeries: 'NATAL_2026',
         unique: true,
+        collection: null,
+        finished: 0,
         quests: [],
         unlockedAt: at,
       },

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { CharacterLook } from '../../domain/characters/look';
+import { fullLegend, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
+import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
 import { Aura } from './Aura';
 import { CharacterFigure } from './CharacterFigure';
@@ -152,7 +153,7 @@ export default function Turntable({
   }, []);
 
   // Trocar só o efeito em volta não mexe no boneco.
-  const key = JSON.stringify({ ...look, aura: null });
+  const key = JSON.stringify({ ...look, aura: null, stand: null });
   useEffect(() => {
     let current = true;
     const dressed =
@@ -175,6 +176,25 @@ export default function Turntable({
       current = false;
     };
   }, [key]);
+
+  // O que flutua em volta da lendária se move sozinho, em meio passo para poupar bateria.
+  const live = useLiveEffects();
+  const floats = state === 'pronto' && live && fullLegend(look) !== null;
+  useEffect(() => {
+    if (!floats) return undefined;
+    let frame = 0;
+    let last = 0;
+    const step = (now: number) => {
+      frame = requestAnimationFrame(step);
+      if (now - last < 32) return;
+      last = now;
+      stage.current?.drift(now / 1000);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [floats]);
 
   const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
   const ready = state === 'pronto';
@@ -217,7 +237,9 @@ export default function Turntable({
         onPointerUp={letGo}
         onPointerCancel={letGo}
       />
-      {ready && look.aura && <Aura kind={look.aura} />}
+      {ready && (look.aura ?? fullLegend(look)) && (
+        <Aura kind={look.aura ?? fullLegend(look) ?? 'dourada'} />
+      )}
       <div
         className={cn(
           'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-2',

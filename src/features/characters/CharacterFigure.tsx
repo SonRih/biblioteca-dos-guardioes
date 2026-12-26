@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { CharacterLook } from '../../domain/characters/look';
+import { fullLegend, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
-import { drawCharacter, lightLayers, POSE_SIZES, type CharacterPose } from './draw';
+import { useCloudColor } from './cloud';
+import { drawCharacter, lightLayers, POSE_SIZES, type CharacterPose, type Part } from './draw';
 
 /** Uma vez perto da tela, continua valendo: rolar de volta não redesenha. */
 function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): boolean {
@@ -29,6 +30,52 @@ function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): b
   return near;
 }
 
+/** Uma tela do desenho: inteiro ou só uma parte dele. */
+function Sheet({
+  look,
+  pose,
+  scale,
+  near,
+  part,
+  className,
+}: {
+  look: CharacterLook;
+  pose: CharacterPose;
+  scale: number;
+  near: boolean;
+  part: Part;
+  className?: string;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const size = POSE_SIZES[pose];
+  const cloud = useCloudColor();
+  // A aparência é um objeto pequeno: comparar pelo conteúdo evita redesenhar à toa. O efeito e o
+  // pedestal ficam fora do desenho, então trocá-los não redesenha.
+  const key = JSON.stringify({ ...look, aura: null, stand: null });
+  useEffect(() => {
+    let current = true;
+    const element = canvas.current;
+    if (element && near) {
+      drawCharacter(element, JSON.parse(key) as CharacterLook, pose, () => current, part).catch(
+        () => {
+          // Sem rede para as peças: fica o desenho anterior (ou nada); o nome continua ao lado.
+        },
+      );
+    }
+    return () => {
+      current = false;
+    };
+  }, [key, pose, scale, near, part, cloud]);
+  return (
+    <canvas
+      ref={canvas}
+      width={Math.round(size.width * scale)}
+      height={Math.round(size.height * scale)}
+      className={cn('absolute inset-0 size-full', className)}
+    />
+  );
+}
+
 /**
  * O personagem desenhado (ADR-092). É decoração: o nome da pessoa está sempre ao lado. Enquanto as
  * peças novas carregam, o desenho anterior continua na tela, sem piscar. Roupa com lâmpadas pisca, e
@@ -49,45 +96,31 @@ export function CharacterFigure({
   effects?: boolean;
   className?: string;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const near = useNear(canvas, scale < 1);
+  const frame = useRef<HTMLSpanElement>(null);
+  const near = useNear(frame, scale < 1);
   const size = POSE_SIZES[pose];
-  // A aparência é um objeto pequeno: comparar pelo conteúdo evita redesenhar à toa. O efeito fica
-  // fora do desenho, então trocá-lo não redesenha.
-  const key = JSON.stringify({ ...look, aura: null });
-  useEffect(() => {
-    let current = true;
-    const element = canvas.current;
-    if (element && near) {
-      drawCharacter(element, JSON.parse(key) as CharacterLook, pose, () => current).catch(() => {
-        // Sem rede para as peças: fica o desenho anterior (ou nada); o nome continua ao lado.
-      });
-    }
-    return () => {
-      current = false;
-    };
-  }, [key, pose, scale, near]);
+  // A lendária em destaque se mexe: o que flutua e o fundo ficam em telas próprias.
+  const legend = effects && (pose === 'pe' || pose === 'vitoria') ? fullLegend(look) : null;
+  const layer = { look, pose, scale, near };
   const [first, second] = lightLayers(look, pose);
   const lights = [...first, ...second];
   return (
     // `contain` faz da moldura a referência das camadas, sem disputar o `position` de quem usa.
     <span
+      ref={frame}
       aria-hidden="true"
       data-boneco={look.outfit}
       data-aura={look.aura ?? undefined}
       className={cn('block isolate [contain:layout]', className)}
       style={{ aspectRatio: `${String(size.width)} / ${String(size.height)}` }}
     >
-      <canvas
-        ref={canvas}
-        width={Math.round(size.width * scale)}
-        height={Math.round(size.height * scale)}
-        className="absolute inset-0 size-full"
-      />
+      {legend && look.stage === 'tres' && <Sheet {...layer} part="fundo" className="lenda-fundo" />}
+      {legend && <Sheet {...layer} part="solto" className={`lenda-solta lenda-${legend}`} />}
+      <Sheet {...layer} part={legend ? 'corpo' : 'tudo'} />
       {near && lights.length > 0 && (
         <Lights layers={lights} still={!effects} pairs={first.length} />
       )}
-      {effects && look.aura && <Aura kind={look.aura} />}
+      {effects && (look.aura ?? legend) && <Aura kind={look.aura ?? legend ?? 'dourada'} />}
     </span>
   );
 }

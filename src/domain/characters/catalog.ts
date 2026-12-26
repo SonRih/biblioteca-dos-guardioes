@@ -306,6 +306,24 @@ export const SKIN_OUTFITS = [
   { value: 'lobisomem', label: 'Camisa rasgada' },
   { value: 'robo', label: 'Corpo de robô' },
   { value: 'ciborgue', label: 'Jaqueta e braço de metal' },
+  { value: 'capita', label: 'Casaca das marés' },
+  { value: 'navegador', label: 'Colete de navegador' },
+  { value: 'cacadora', label: 'Casaco da caçadora' },
+  { value: 'fantasma', label: 'Traje que some' },
+  { value: 'brasa', label: 'Quimono em brasa' },
+  { value: 'tambor', label: 'Colete do tambor' },
+  { value: 'plasma', label: 'Poncho e armadura leve' },
+  { value: 'ronin', label: 'Quimono técnico' },
+  { value: 'runas', label: 'Manto de pedras' },
+  { value: 'cartografo', label: 'Túnica do céu' },
+  { value: 'jade', label: 'Armadura de jade' },
+  { value: 'aurora', label: 'Armadura de vitral' },
+  { value: 'corsario', label: 'Armadura de coral' },
+  { value: 'ceifador', label: 'Manto do eclipse' },
+  { value: 'monge', label: 'Túnica solar' },
+  { value: 'estelar', label: 'Traje emendado com ouro' },
+  { value: 'tempestade', label: 'Manto de nuvem' },
+  { value: 'trovao', label: 'Couro e bronze' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -330,6 +348,24 @@ export const SKIN_HATS = [
   { value: 'lobisomem', label: 'Cabeça de lobo' },
   { value: 'robo', label: 'Cabeça de robô' },
   { value: 'ciborgue', label: 'Olho biônico' },
+  { value: 'capita', label: 'Chapéu da concha' },
+  { value: 'navegador', label: 'Gorro com bússola' },
+  { value: 'cacadora', label: 'Chapéu de aba curta' },
+  { value: 'fantasma', label: 'Máscara de porcelana' },
+  { value: 'brasa', label: 'Faixa em chamas' },
+  { value: 'tambor', label: 'Faixa torcida' },
+  { value: 'plasma', label: 'Visor de um olho' },
+  { value: 'ronin', label: 'Chapéu de vidro' },
+  { value: 'runas', label: 'Tiara de runas' },
+  { value: 'cartografo', label: 'Barrete de estrelas' },
+  { value: 'jade', label: 'Máscara erguida' },
+  { value: 'aurora', label: 'Elmo do nascer do sol' },
+  { value: 'corsario', label: 'Coroa de coral' },
+  { value: 'ceifador', label: 'Capuz sem rosto' },
+  { value: 'monge', label: 'Aro solar' },
+  { value: 'estelar', label: 'Capacete rachado' },
+  { value: 'tempestade', label: 'Capuz e aro de cobre' },
+  { value: 'trovao', label: 'Coroa de galhos' },
 ] as const;
 
 export const GLASSES = [
@@ -461,6 +497,57 @@ export const AURAS = [
   { value: 'dourada', label: 'Energia Dourada' },
 ] as const;
 
+/** O que cada skin das coleções traz em cada mão (ADR-106): solto, só para quem ganhou a skin. */
+export const SKIN_LEFT_HANDS = [
+  { value: 'capita', label: 'Sabre da âncora' },
+  { value: 'navegador', label: 'Luneta' },
+  { value: 'cacadora', label: 'Lanterna da caçadora' },
+  { value: 'fantasma', label: 'Corrente de lâminas' },
+  { value: 'brasa', label: 'Katana em brasa' },
+  { value: 'tambor', label: 'Baqueta' },
+  { value: 'plasma', label: 'Pistola de plasma' },
+  { value: 'ronin', label: 'Lâmina de duas luzes' },
+  { value: 'runas', label: 'Cinzel de cristal' },
+  { value: 'cartografo', label: 'Astrolábio' },
+  { value: 'aurora', label: 'Espada de vitral' },
+  { value: 'corsario', label: 'Âncora do abismo' },
+  { value: 'monge', label: 'Disco solar' },
+  { value: 'estelar', label: 'Lança do casco' },
+  { value: 'tempestade', label: 'Cajado do raio' },
+  { value: 'trovao', label: 'Machado cerimonial' },
+] as const;
+
+export const SKIN_RIGHT_HANDS = [
+  { value: 'navegador', label: 'Mapa vivo' },
+  { value: 'cacadora', label: 'Besta dobrável' },
+  { value: 'fantasma', label: 'Lâmina fantasma' },
+  { value: 'tambor', label: 'Baqueta' },
+  { value: 'runas', label: 'Tábua de runas' },
+  { value: 'cartografo', label: 'Pena de luz' },
+  { value: 'jade', label: 'Escudo de jade' },
+  { value: 'monge', label: 'Disco solar' },
+  { value: 'estelar', label: 'Pedaço de estrela' },
+  { value: 'tempestade', label: 'Nuvem de bolso' },
+  { value: 'trovao', label: 'Trompa do trovão' },
+] as const;
+
+/** Lendárias que crescem com a jornada (ADR-106): têm estágios, algo que flutua e pedestal próprio. */
+export const LEGENDS = [
+  { value: 'corsario', label: 'Rocha e espuma' },
+  { value: 'ceifador', label: 'Disco do eclipse' },
+  { value: 'monge', label: 'Pedra solar' },
+  { value: 'estelar', label: 'Metal de nave' },
+  { value: 'tempestade', label: 'Nuvem baixa' },
+  { value: 'trovao', label: 'Pedra rachada' },
+] as const;
+export type Legend = Value<typeof LEGENDS>;
+
+/** Estágio 1 é a skin como ela chega; os outros abrem com os jogos zerados depois. */
+export const STAGES = [
+  { value: 'dois', label: 'Estágio 2' },
+  { value: 'tres', label: 'Estágio 3' },
+] as const;
+
 /** Mascotes (ADR-097): um companheiro em miniatura ao lado do personagem. Só acompanham quem os
  * ganhou. `color` é a cor com que ele chega; a pessoa troca depois. */
 export const PETS = [
@@ -471,4 +558,7 @@ export const PETS = [
   { value: 'morcego', label: 'Morceguinho', color: '#7a4fd0' },
   { value: 'dragao', label: 'Mini Dragão', color: '#3f9a52' },
   { value: 'fenix', label: 'Pássaro de Fogo', color: '#d23b2c' },
+  { value: 'caranguejo', label: 'Caranguejo-lanterna', color: '#e0662a' },
+  { value: 'raposa', label: 'Raposa de Brasa', color: '#e0662a' },
+  { value: 'corvo', label: 'Corvo do Eclipse', color: '#3a2f52' },
 ] as const;

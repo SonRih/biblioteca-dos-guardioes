@@ -169,6 +169,10 @@ def hair(kind):
 
 def torso(cloth, legs, boots, pose, wide=0.0, squash=0.8):
     lathe([(0.02, 0.5), (0.36 + wide, 0.5), (0.43 + wide, 0.66), (0.43 + wide, 0.95), (0.43 + wide, 1.2), (0.38 + wide / 2, 1.38), (0.24, 1.48), (0.02, 1.5)], cloth, squash=squash)
+    trousers(legs, boots, pose)
+
+
+def trousers(legs, boots, pose):
     if pose == "pe":
         for side in (-1, 1):
             tube([(side * 0.19, 0, 0.68), (side * 0.24, 0, 0.42), (side * 0.25, 0, 0.22)], [0.2, 0.17, 0.16], legs)
@@ -498,6 +502,7 @@ CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe":
 
 def skins_doll(pose, chosen):
     """Só o que as skins acrescentam; a cabeça entra para esconder e fazer sombra."""
+    import colecoes
     import skins
 
     here = sys.modules[__name__]
@@ -515,7 +520,26 @@ def skins_doll(pose, chosen):
                     skins.weapon(here, kind)
             with layer(f"chapeu-{kind}"):
                 skins.headwear(here, kind, pose)
+            if kind in colecoes.KINDS and pose == "pe":
+                collection_layers(kind)
     settle(root, pose)
+
+
+def collection_layers(kind):
+    """Coleções (ADR-106): cada mão solta e, nas lendárias, o que flutua e os estágios."""
+    import colecoes
+
+    here = sys.modules[__name__]
+    for side, build in (("esquerda", colecoes.left), ("direita", colecoes.right)):
+        with layer(f"{side}-{kind}"):
+            build(here, kind)
+    if kind in colecoes.LENDARIAS:
+        for name, build in (("solto", colecoes.floating), ("fase2", colecoes.stage2), ("fase3", colecoes.stage3)):
+            with layer(f"{name}-{kind}"):
+                build(here, kind)
+    if kind == "ceifador":
+        with layer("noite-ceifador"):
+            colecoes.night_eyes()
 
 
 def pieces_doll(pose, chosen):
@@ -703,6 +727,10 @@ def poses(out, samples, chosen, skins=None, pieces=None):
             kind = name.split("-")[0]
             if kind in FACE_SLOTS and not name.endswith("-tras"):
                 for o in head_objs:  # a cabeça esconde o que passa por trás dela
+                    o.hide_render, o.is_holdout = False, True
+            elif kind == "fase2":  # vai por cima de tudo: o próprio corpo esconde o que passa por trás
+                own = name.removeprefix("fase2-")
+                for o in head_objs + [o for part in ("roupa", "frente", "chapeu") for o in LAYERS.get(f"{part}-{own}", [])]:
                     o.hide_render, o.is_holdout = False, True
             elif kind in ("roupa", "capa", "fecho", "corpo", "colar", "pulso", "costas", "alca"):
                 for o in head_objs:  # só a sombra do queixo

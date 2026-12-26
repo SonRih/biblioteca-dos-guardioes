@@ -1,3 +1,4 @@
+import type { Legend } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import { Particles } from '../../shared/fx/Effects';
 import type { ParticleName } from '../../shared/fx/particles';
@@ -10,7 +11,53 @@ interface AuraStyle {
   particles: readonly { kind: ParticleName; amount: number; size: number; behind?: boolean }[];
 }
 
-const AURA_STYLES: Record<NonNullable<CharacterLook['aura']>, AuraStyle> = {
+/** Efeito escolhido ou, sem um, o da lendária vestida por inteiro (ADR-106). */
+export type AuraKind = NonNullable<CharacterLook['aura']> | Legend;
+
+const AURA_STYLES: Record<AuraKind, AuraStyle> = {
+  corsario: {
+    glow: '44 190 190',
+    floor: '140 245 232',
+    particles: [
+      { kind: 'bolha', amount: 1.1, size: 1.1 },
+      { kind: 'brilho', amount: 0.7, size: 0.6, behind: true },
+    ],
+  },
+  ceifador: {
+    glow: '120 84 40',
+    floor: '255 206 128',
+    strength: 0.8,
+    particles: [{ kind: 'fagulha', amount: 1.6, size: 0.8 }],
+  },
+  monge: {
+    glow: '255 188 70',
+    floor: '255 226 150',
+    particles: [
+      { kind: 'fagulha', amount: 1.2, size: 1.1 },
+      { kind: 'brilho', amount: 0.6, size: 0.8 },
+    ],
+  },
+  estelar: {
+    glow: '96 132 220',
+    floor: '255 222 140',
+    particles: [{ kind: 'brilho', amount: 1.6, size: 0.8 }],
+  },
+  tempestade: {
+    glow: '104 130 176',
+    floor: '176 208 244',
+    particles: [
+      { kind: 'vento', amount: 0.7, size: 1.1, behind: true },
+      { kind: 'raio', amount: 0.4, size: 1.1, behind: true },
+    ],
+  },
+  trovao: {
+    glow: '92 146 220',
+    floor: '190 224 255',
+    particles: [
+      { kind: 'raio', amount: 0.8, size: 1.5, behind: true },
+      { kind: 'raio', amount: 0.25, size: 1.1 },
+    ],
+  },
   neve: {
     glow: '140 212 255',
     floor: '236 249 255',
@@ -84,7 +131,7 @@ const AURA_STYLES: Record<NonNullable<CharacterLook['aura']>, AuraStyle> = {
  * O efeito em volta do personagem (ADR-095 e ADR-097): um clarão atrás, luz no chão e as partículas,
  * atrás ou na frente, sumindo nas bordas.
  */
-export function Aura({ kind }: { kind: NonNullable<CharacterLook['aura']> }) {
+export function Aura({ kind }: { kind: AuraKind }) {
   const { glow, floor, strength = 1, particles } = AURA_STYLES[kind];
   const layer = (behind: boolean) => {
     const shown = particles.filter((item) => (item.behind ?? false) === behind);

@@ -5,9 +5,29 @@ import aco from './arte/pedestal-3.webp';
 import marmore from './arte/pedestal-4.webp';
 import cristal from './arte/pedestal-5.webp';
 import pedra from './arte/pedestal.webp';
+import corsario from './arte/pedestal-corsario.webp';
+import ceifador from './arte/pedestal-ceifador.webp';
+import monge from './arte/pedestal-monge.webp';
+import estelar from './arte/pedestal-estelar.webp';
+import tempestade from './arte/pedestal-tempestade.webp';
+import trovao from './arte/pedestal-trovao.webp';
+import type { Legend } from '../../domain/characters/catalog';
+import { fullLegend, type CharacterLook } from '../../domain/characters/look';
 
 /** Um por nível de parceria (26/12). */
 const STONES = [pedra, bronze, aco, marmore, cristal] as const;
+
+/** O de cada lendária (ADR-106). */
+export const LEGEND_STANDS: Record<Legend, string> = {
+  corsario,
+  ceifador,
+  monge,
+  estelar,
+  tempestade,
+  trovao,
+};
+/** O pedestal escolhido ou, com a lendária vestida por inteiro, o dela. */
+export const standOf = (look: CharacterLook): Legend | null => look.stand ?? fullLegend(look);
 
 /**
  * O pedestal (ADR-096), no mesmo enquadramento do personagem em pé: fica atrás dele, dentro da mesma
@@ -17,6 +37,7 @@ export function Pedestal({
   color = '#f0a63a',
   glow = false,
   level = 1,
+  stand = null,
   className,
 }: {
   color?: string;
@@ -24,6 +45,8 @@ export function Pedestal({
   glow?: boolean;
   /** De 1 (pedra) a 5 (cristal). */
   level?: number;
+  /** Pedestal de lendária, no lugar da pedra do nível. */
+  stand?: Legend | null;
   className?: string;
 }) {
   return (
@@ -44,7 +67,11 @@ export function Pedestal({
         )}
         style={{ background: `radial-gradient(closest-side, ${color} 30%, transparent)` }}
       />
-      <img src={STONES[level - 1] ?? pedra} alt="" className="absolute inset-0 size-full" />
+      <img
+        src={stand ? LEGEND_STANDS[stand] : (STONES[level - 1] ?? pedra)}
+        alt=""
+        className="absolute inset-0 size-full"
+      />
       <span
         className="absolute inset-0"
         style={{

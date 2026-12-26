@@ -13,6 +13,7 @@ import {
   HAIRS,
   HATS,
   LEFT_HANDS,
+  LEGENDS,
   MARKS,
   MASKS,
   MOUTHS,
@@ -22,9 +23,13 @@ import {
   PETS,
   RIGHT_HANDS,
   SKIN_HATS,
+  SKIN_LEFT_HANDS,
   SKIN_OUTFITS,
+  SKIN_RIGHT_HANDS,
   SKINS,
+  STAGES,
   WRISTS,
+  type Legend,
   type Style,
   type Value,
 } from './catalog';
@@ -63,14 +68,18 @@ export interface CharacterLook {
   wristColor: string;
   back: Value<typeof BACKS> | null;
   backColor: string;
-  left: Value<typeof LEFT_HANDS> | null;
+  left: Value<typeof LEFT_HANDS> | Value<typeof SKIN_LEFT_HANDS> | null;
   leftColor: string;
-  right: Value<typeof RIGHT_HANDS> | null;
+  right: Value<typeof RIGHT_HANDS> | Value<typeof SKIN_RIGHT_HANDS> | null;
   rightColor: string;
   /** Mascote ao lado, na cor escolhida (ADR-097). */
   pet: Value<typeof PETS> | null;
   petColor: string;
   aura: Value<typeof AURAS> | null;
+  /** Estágio da lendária que a pessoa quer vestir; nulo = o primeiro (ADR-106). */
+  stage: Value<typeof STAGES> | null;
+  /** Pedestal de lendária; nulo = o de sempre. */
+  stand: Legend | null;
 }
 
 /** O personagem de quem ainda não mexeu em nada: o do sofá, com moletom âmbar e headset. */
@@ -108,6 +117,8 @@ export const DEFAULT_LOOK: CharacterLook = {
   pet: null,
   petColor: '#f0932b',
   aura: null,
+  stage: null,
+  stand: null,
 };
 
 /** Um visual guardado para trocar com um toque (ADR-096). */
@@ -545,13 +556,21 @@ const lookSchema = z.object({
   wristColor: color('wristColor'),
   back: maybe(BACKS),
   backColor: color('backColor'),
-  left: one(LEFT_HANDS).nullable().catch('traje'),
+  left: z
+    .union([one(LEFT_HANDS), one(SKIN_LEFT_HANDS)])
+    .nullable()
+    .catch('traje'),
   leftColor: color('leftColor'),
-  right: one(RIGHT_HANDS).nullable().catch('traje'),
+  right: z
+    .union([one(RIGHT_HANDS), one(SKIN_RIGHT_HANDS)])
+    .nullable()
+    .catch('traje'),
   rightColor: color('rightColor'),
   pet: maybe(PETS),
   petColor: color('petColor'),
   aura: maybe(AURAS),
+  stage: maybe(STAGES),
+  stand: maybe(LEGENDS),
 });
 
 /** Os rostos inteiros de antes da ADR-096, agora em partes. */
@@ -638,6 +657,8 @@ export function withHand<S extends 'left' | 'right'>(
 export interface CharacterLayer {
   name: string;
   color: string | null;
+  /** Flutua em volta da lendária: nos desenhos grandes, o app move esta camada à parte. */
+  floating?: boolean;
 }
 
 /** Deixam o cabelo todo à mostra. */
@@ -658,6 +679,12 @@ const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'flores',
   'antenas',
   'frevo',
+  'brasa',
+  'tambor',
+  'plasma',
+  'monge',
+  'runas',
+  'trovao',
 ]);
 /** Mostram só as mechas da frente, por baixo da aba. */
 const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
@@ -673,9 +700,18 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'pescador',
   'panama',
   'arraial',
+  'cacadora',
+  'jade',
+  'corsario',
+  'tempestade',
 ]);
 /** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
-const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set(['crepusculo', 'robo']);
+const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
+  'crepusculo',
+  'robo',
+  'fantasma',
+  'ceifador',
+]);
 /** Roupas com pele à mostra: o corpo entra por baixo. */
 const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'camiseta',
@@ -686,6 +722,7 @@ const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'tailleur',
   'regata',
   'frevo',
+  'tambor',
 ]);
 /** Roupas com luva própria e nada nas mãos: a luva vale também com "do traje". */
 const GLOVED_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
@@ -695,15 +732,40 @@ const GLOVED_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
   'exo',
 ]);
 
+/** O chapéu deixa as mechas à vista de qualquer lado. */
+export const showsFringe = (hat: CharacterLook['hat']) =>
+  OPEN_HATS.has(hat) || hat === 'capuz' || hat === 'tempestade';
+
+const LEGEND_NAMES: ReadonlySet<string> = new Set(LEGENDS.map(({ value }) => value));
+
+/** A lendária vestida por inteiro: só assim ela flutua, evolui e tem entrada (ADR-106). */
+export function fullLegend({ outfit, hat }: Pick<CharacterLook, 'outfit' | 'hat'>): Legend | null {
+  return outfit === hat && LEGEND_NAMES.has(outfit) ? (outfit as Legend) : null;
+}
+
+/** O que muda sozinho em duas lendárias: a hora do dia e a cor da nuvem. */
+export interface LayerScene {
+  night?: boolean;
+  cloud?: string | null;
+}
+
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
-export function characterLayers(look: CharacterLook, seated: boolean): CharacterLayer[] {
+export function characterLayers(
+  look: CharacterLook,
+  seated: boolean,
+  { night = false, cloud = null }: LayerScene = {},
+): CharacterLayer[] {
   const { hair, hat, hairColor, outfit, outfitColor, back, mask } = look;
   const open = OPEN_HATS.has(hat);
   // Óculos de aviação ficam na testa: não cabem debaixo de um chapéu fechado.
   const glasses = look.glasses === 'aventureiro' && !open ? null : look.glasses;
   // Sentado, os dois seguram o controle; em pé, o conjunto do traje ou o que a pessoa escolheu.
   const kit = seated || look.left === 'traje' || look.right === 'traje';
+  const legend = seated ? null : fullLegend(look);
+  const mist = legend === 'tempestade' && cloud ? cloud : outfitColor;
   const layers: (CharacterLayer | false)[] = [
+    legend !== null && look.stage === 'tres' && { name: `fase3-${legend}`, color: outfitColor },
+    legend !== null && { name: `solto-${legend}`, color: mist, floating: true },
     back !== null && {
       name: back === 'capa' ? 'capa' : `costas-${back}`,
       color: look.backColor,
@@ -741,6 +803,8 @@ export function characterLayers(look: CharacterLook, seated: boolean): Character
     },
     !kit && look.left !== null && { name: `esquerda-${look.left}`, color: look.leftColor },
     !kit && look.right !== null && { name: `direita-${look.right}`, color: look.rightColor },
+    legend !== null && look.stage !== null && { name: `fase2-${legend}`, color: mist },
+    hat === 'ceifador' && night && { name: 'noite-ceifador', color: null },
     look.pet !== null && { name: `mascote-${look.pet}`, color: look.petColor },
   ];
   return layers.filter((layer): layer is CharacterLayer => layer !== false);

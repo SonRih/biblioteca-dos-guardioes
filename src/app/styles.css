@@ -737,6 +737,321 @@ p > a.text-accent {
   animation-delay: -1.3s;
 }
 
+/* Lendárias (ADR-106): o que flutua se move em volta do meio do boneco. */
+@keyframes lenda-volta {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes lenda-balanco {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+@keyframes lenda-mare {
+  from {
+    transform: translateY(1.6%) scaleX(0.97);
+  }
+  to {
+    transform: translateY(-1.6%) scaleX(1.03);
+  }
+}
+@keyframes lenda-vento {
+  from {
+    transform: translateX(-2.4%);
+  }
+  to {
+    transform: translateX(2.4%);
+  }
+}
+@keyframes lenda-faisca {
+  0%,
+  40%,
+  46%,
+  78%,
+  100% {
+    opacity: 1;
+  }
+  43%,
+  82% {
+    opacity: 0.15;
+  }
+  60% {
+    opacity: 0.55;
+  }
+}
+.lenda-solta {
+  transform-origin: 50% 49%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lenda-corsario {
+    animation: lenda-mare 2.6s ease-in-out infinite alternate;
+  }
+  .lenda-ceifador {
+    animation: lenda-balanco 3s ease-in-out infinite alternate;
+  }
+  .lenda-monge {
+    animation: lenda-volta 48s linear infinite;
+  }
+  .lenda-estelar {
+    animation: lenda-volta 40s linear infinite reverse;
+  }
+  .lenda-tempestade {
+    animation: lenda-vento 3s ease-in-out infinite alternate;
+  }
+  .lenda-trovao {
+    animation: lenda-faisca 4.2s linear infinite;
+  }
+}
+
+/* Entradas: até dois segundos, uma vez. As três faixas de `.entrada` mudam de papel em cada uma. */
+.entrada i {
+  position: absolute;
+  opacity: 0;
+}
+@keyframes entra-surge {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes entra-pousa {
+  from {
+    opacity: 0;
+    transform: translateY(-16%);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1.5%) scale(1.03, 0.97);
+  }
+}
+@keyframes entra-cai {
+  from {
+    transform: translate(40%, -140%) rotate(24deg) scale(0.6);
+  }
+  70% {
+    transform: translateY(2%) scale(1.06, 0.94);
+  }
+}
+@keyframes entrada-pulso {
+  from {
+    opacity: 0.95;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes entrada-agua {
+  0% {
+    opacity: 0.95;
+    transform: translateY(100%);
+  }
+  45%,
+  55% {
+    opacity: 0.95;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0.6;
+    transform: translateY(102%);
+  }
+}
+@keyframes entrada-noite {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes entrada-sol {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes entrada-clarao {
+  0%,
+  30%,
+  44% {
+    opacity: 0;
+  }
+  34%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes entrada-anel {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes entrada-racha {
+  0%,
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--lado)) rotate(var(--giro));
+  }
+}
+
+.entra-pouso {
+  animation: entra-pousa 0.6s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+[data-entrada='pouso'] i:first-child,
+[data-entrada='estelar'] i:first-child {
+  inset: 76% 6% -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 55%, var(--cor) 78%, transparent);
+  animation: entrada-pulso 0.9s 0.32s ease-out;
+}
+
+.entra-corsario {
+  animation: entra-surge 0.1s 0.9s both;
+}
+[data-entrada='corsario'] i:first-child {
+  inset: 0;
+  background:
+    radial-gradient(60% 9% at 24% 3%, #e9fffb 60%, transparent 62%),
+    radial-gradient(56% 8% at 76% 4%, #c9f7f2 60%, transparent 62%),
+    linear-gradient(transparent 4%, #59d8d4 5%, #14737d 70%, #0b3f4a);
+  animation: entrada-agua 1.9s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.entra-monge {
+  animation: entra-surge 0.5s 0.8s both;
+}
+[data-entrada='monge'] i:first-child {
+  inset: 0;
+  background: radial-gradient(closest-side, #0a0910 62%, transparent);
+  animation: entrada-noite 1.3s ease-in;
+}
+[data-entrada='monge'] i:nth-child(2) {
+  inset: 14% 8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff6d2 24%,
+    #ffc24a 46%,
+    rgb(255 140 40 / 0.4) 66%,
+    transparent
+  );
+  animation: entrada-sol 1.8s 0.1s ease-out;
+}
+
+.entra-estelar {
+  animation: entra-cai 0.62s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+[data-entrada='estelar'] i:first-child {
+  --cor: #ffd25a;
+  animation-delay: 0.5s;
+}
+[data-entrada='estelar'] i:nth-child(2) {
+  inset: 0;
+  background: radial-gradient(70% 50% at 50% 78%, rgb(255 226 140 / 0.9), transparent);
+  animation: entrada-clarao 1.5s ease-out;
+}
+
+.entra-tempestade {
+  animation: entra-surge 0.1s 0.72s both;
+}
+[data-entrada='tempestade'] i:first-child {
+  inset: 0 34%;
+  clip-path: polygon(58% 0, 22% 44%, 46% 44%, 18% 100%, 84% 34%, 56% 34%, 82% 0);
+  background: linear-gradient(#fff, #bfe6ff);
+  animation: entrada-clarao 1.4s linear;
+}
+[data-entrada='tempestade'] i:nth-child(2) {
+  inset: 8% 0 0;
+  background:
+    radial-gradient(34% 26% at 30% 62%, #aab6ca 50%, transparent),
+    radial-gradient(38% 30% at 66% 54%, #8794ab 50%, transparent),
+    radial-gradient(44% 24% at 50% 82%, #c3ccda 50%, transparent);
+  animation: entrada-pulso 1.7s 0.3s ease-out;
+}
+
+.entra-trovao {
+  animation: entra-surge 0.3s 0.6s both;
+}
+[data-entrada='trovao'] i:first-child,
+[data-entrada='trovao'] i:nth-child(2) {
+  inset: 0;
+  background: linear-gradient(#121a2a, #26344e);
+  animation: entrada-racha 1.5s cubic-bezier(0.6, 0, 0.3, 1);
+}
+[data-entrada='trovao'] i:first-child {
+  --lado: -70%;
+  --giro: -8deg;
+  clip-path: polygon(0 0, 52% 0, 44% 28%, 55% 44%, 42% 68%, 50% 100%, 0 100%);
+}
+[data-entrada='trovao'] i:nth-child(2) {
+  --lado: 70%;
+  --giro: 8deg;
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 50% 100%, 42% 68%, 55% 44%, 44% 28%);
+}
+[data-entrada='trovao'] i:last-child {
+  inset: 0;
+  clip-path: polygon(
+    50% 0,
+    54% 0,
+    46% 28%,
+    57% 44%,
+    44% 68%,
+    52% 100%,
+    49% 100%,
+    40% 68%,
+    53% 44%,
+    42% 28%
+  );
+  background: #e4f4ff;
+  animation: entrada-clarao 1.2s linear;
+}
+
+.entra-ceifador {
+  animation: entra-surge 0.5s 0.9s both;
+}
+[data-entrada='ceifador'] i:first-child {
+  inset: 0;
+  background: radial-gradient(closest-side, #040307 70%, transparent);
+  animation: entrada-noite 1.6s ease-in;
+}
+[data-entrada='ceifador'] i:nth-child(2) {
+  inset: 12% 6% 16%;
+  border: 6px solid #ffd58a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 30px #ffb85a,
+    inset 0 0 24px #ffb85a;
+  animation: entrada-anel 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Presente (ADR-095): a caixa espera, sacode, a tampa voa e cada item sai de dentro dela. */
 @keyframes gift-idle {
   0%,

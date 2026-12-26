@@ -9,7 +9,7 @@ from herois import GOLD
 from lendas import disc, feathers, glow, spike  # noqa: F401
 from luzes import lampada
 
-PETS = ("dragao", "coruja", "fenix", "robo", "gato", "lobo", "morcego")
+PETS = ("dragao", "coruja", "fenix", "robo", "gato", "lobo", "morcego", "caranguejo", "raposa", "corvo")
 INK = "#17100c"
 
 
@@ -170,3 +170,68 @@ def pet(P, kind, pose):
             spike(o + Vector((side * 0.035, -0.205, -0.02)), o + Vector((side * 0.035, -0.215, -0.075)), 0.016, mat("#fffdf6", 0.2))
             ball(o + Vector((side * 0.07, -0.06, -0.2)), (0.04, 0.05, 0.03), fur)
         tube([o + Vector((a, -0.2, b)) for a, b in ((-0.05, -0.01), (0, -0.025), (0.05, -0.01))], 0.009, mat("#3c0f2d", 0.5))
+    elif kind == "caranguejo":  # carrega uma lanterna do fundo do mar no casco
+        pale, brass = mat("#ffe9d2", 0.5), mat("#d9a14a", 0.25, 0.9)
+        ball(o + Vector((0, 0, -0.08)), (0.27, 0.2, 0.16), c)
+        ball(o + Vector((0, -0.08, -0.13)), (0.2, 0.13, 0.1), pale)
+        for side in (-1, 1):
+            tube([o + Vector((side * 0.08, -0.06, 0.04)), o + Vector((side * 0.1, -0.1, 0.15))], 0.022, c)
+            ball(o + Vector((side * 0.1, -0.12, 0.17)), (0.052, 0.045, 0.055), mat(INK, 0.08, coat=1))
+            ball(o + Vector((side * 0.1 + 0.015, -0.16, 0.19)), 0.015, mat("#ffffff", 0.3, glow=0.8))
+            for i in range(3):
+                a = o + Vector((side * 0.2, -0.02 + i * 0.05, -0.16))
+                tube([a, a + Vector((side * 0.15, 0, 0.0)), a + Vector((side * 0.2, 0, -0.13))], [0.035, 0.03, 0.01], c)
+            claw = o + Vector((side * 0.36, -0.14, 0.03))
+            tube([o + Vector((side * 0.22, -0.08, -0.06)), claw], [0.05, 0.05], c)
+            for turn in (24, -26):
+                spike(claw, claw + Vector((side * 0.07 + 0.09 * math.sin(math.radians(turn)), -0.03, 0.18)), 0.062, c)
+        tube([o + Vector((-0.045, -0.2, -0.08)), o + Vector((0, -0.21, -0.1)), o + Vector((0.045, -0.2, -0.08))], 0.01, mat("#5c1a17", 0.5))
+        top = o + Vector((0, 0.06, 0.24))
+        for dz, r in ((-0.13, 0.13), (0.13, 0.1)):
+            lathe([(0.02, -0.02), (r, -0.02), (r * 0.8, 0.03), (0.02, 0.035)], brass, top + Vector((0, 0, dz)), subsurf=0)
+        lathe([(0.02, -0.11), (0.085, -0.11), (0.1, 0), (0.08, 0.11), (0.02, 0.11)], glow("#4fe6d8", 5), top)
+        for a in (0.6, 2.1, 3.7, 5.2):
+            tube([top + Vector((math.cos(a) * 0.11, math.sin(a) * 0.11, -0.12)), top + Vector((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.13))], 0.011, brass, bezier=False)
+        lampada(top + Vector((0, -0.11, 0)), 0.03, "#8ff5ea", 1)
+    elif kind == "raposa":  # a ponta da cauda é uma brasa
+        cream, dark = mat("#ffeedb", 0.85), mat("#3a221c", 0.8)
+        ball(o + Vector((0, 0.02, -0.08)), (0.16, 0.16, 0.19), c)
+        ball(o + Vector((0, -0.09, -0.06)), (0.1, 0.08, 0.13), cream)
+        head = o + Vector((0, -0.05, 0.18))
+        ball(head, (0.21, 0.17, 0.16), c)
+        for side in (-1, 1):
+            ball(head + Vector((side * 0.11, -0.1, -0.05)), (0.09, 0.08, 0.075), cream)
+            spike(head + Vector((side * 0.12, 0, 0.08)), head + Vector((side * 0.2, 0, 0.32)), 0.085, c)
+            spike(head + Vector((side * 0.185, 0, 0.26)), head + Vector((side * 0.203, 0, 0.335)), 0.03, dark)
+            spike(head + Vector((side * 0.12, -0.05, 0.1)), head + Vector((side * 0.18, -0.04, 0.26)), 0.045, cream)
+            ball(o + Vector((side * 0.075, -0.13, -0.24)), (0.05, 0.07, 0.045), dark)
+        ball(head + Vector((0, -0.17, -0.055)), (0.065, 0.1, 0.05), cream)
+        ball(head + Vector((0, -0.26, -0.04)), 0.026, mat(INK, 0.1, coat=1))
+        eyes(head + Vector((0, 0, 0.03)), 0.09, 0.036, y=-0.15)
+        tail = [o + Vector(p) for p in ((0.1, 0.12, -0.2), (0.34, 0.14, -0.22), (0.42, 0.12, 0.04), (0.33, 0.1, 0.24))]
+        tube(tail, [0.05, 0.11, 0.13, 0.05], c)
+        for dx, h, k in ((0, 0.24, "#ff7a2a"), (-0.06, 0.16, "#ffb03a"), (0.06, 0.17, "#ffd25a")):
+            tube([tail[3] + Vector((dx * 0.4, 0, -0.04)), tail[3] + Vector((dx * 1.3, -0.01, h * 0.45)), tail[3] + Vector((dx * 0.7, 0, h))], [0.075, 0.06, 0.004], glow(k, 5))
+        lampada(tail[3] + Vector((0, -0.07, 0.06)), 0.028, "#ffb35a", 1)
+    elif kind == "corvo":  # penas da noite e o anel do eclipse no peito
+        ball(o, (0.18, 0.17, 0.22), c)
+        head = o + Vector((0, -0.05, 0.25))
+        ball(head, (0.17, 0.155, 0.155), c)
+        tube([head + Vector((0, -0.12, 0.0)), head + Vector((0, -0.25, -0.02)), head + Vector((0, -0.31, -0.08))], [0.06, 0.045, 0.006], mat("#3a3440", 0.3, coat=0.8))
+        for side in (-1, 1):
+            ball(head + Vector((side * 0.085, -0.125, 0.035)), (0.042, 0.03, 0.046), glow("#ffb02e", 5))
+            ball(head + Vector((side * 0.085, -0.155, 0.035)), (0.014, 0.01, 0.03), mat(INK, 0.2))
+            for i in range(5):
+                a = math.radians(50 - i * 27)
+                root = o + Vector((side * 0.13, 0.06, 0.07))
+                tip = root + Vector((side * math.cos(a) * 0.38, 0.05, math.sin(a) * 0.38))
+                tube([root, root.lerp(tip, 0.6), tip], [0.05, 0.06, 0.006], c)
+            tube([o + Vector((side * 0.06, -0.05, -0.2)), o + Vector((side * 0.07, -0.1, -0.3))], 0.018, mat("#3a3440", 0.4))
+        for i in range(3):
+            spike(head + Vector((0, 0.02 + i * 0.05, 0.12 - i * 0.02)), head + Vector(((i - 1) * 0.06, 0.14 + i * 0.05, 0.27 - i * 0.05)), 0.04, c)
+        for i in range(3):
+            u = i - 1
+            tube([o + Vector((u * 0.05, 0.1, -0.16)), o + Vector((u * 0.12, 0.13, -0.4))], [0.05, 0.02], c)
+        ring = [o + Vector((math.sin(i * math.pi / 12) * 0.085, -0.175 + abs(math.cos(i * math.pi / 12)) * 0.012, 0.0 + math.cos(i * math.pi / 12) * 0.085)) for i in range(25)]
+        tube(ring, 0.014, glow("#ffd58a", 5), bezier=False)
+        lampada(o + Vector((0, -0.19, 0.0)), 0.02, "#ffd58a", 1)
