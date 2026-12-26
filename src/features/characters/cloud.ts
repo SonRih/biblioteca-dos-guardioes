@@ -5,18 +5,18 @@ import { useSyncExternalStore } from 'react';
  * carrega o guarda-roupa avisa o gênero; os desenhos leem daqui, sem buscar nada.
  */
 const COLORS: Record<string, string> = {
-  'role-playing-rpg': '#8a5fd0',
-  adventure: '#3f9a6a',
-  shooter: '#d2553f',
-  racing: '#e0862c',
-  platform: '#3fa8d8',
-  puzzle: '#d06fb0',
-  strategy: '#5a74c8',
-  simulator: '#6fa04a',
-  fighting: '#c8403a',
-  sport: '#3fae8a',
-  indie: '#c79ad8',
-  'hack-and-slash-beat-em-up': '#a8344a',
+  'role-playing-rpg': '#baace1',
+  adventure: '#9ac4b7',
+  shooter: '#d8a7a4',
+  racing: '#debc9d',
+  platform: '#9acae5',
+  puzzle: '#d7b2d4',
+  strategy: '#a5b4de',
+  simulator: '#aec7a9',
+  fighting: '#d49fa2',
+  sport: '#9acdc4',
+  indie: '#d3c4e5',
+  'hack-and-slash-beat-em-up': '#c69aa9',
 };
 
 let color: string | null = null;

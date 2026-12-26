@@ -6,6 +6,7 @@ import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   COLLECTIONS,
+  SKIN_MOTTOS,
   skinPiece,
   stageOpen,
   wearSkin,
@@ -23,7 +24,7 @@ import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { EnteringFigure } from '../characters/Entrance';
-import { LEGEND_STANDS } from '../characters/Pedestal';
+import { LEGEND_STANDS } from '../characters/stands';
 import { StagePicker } from '../characters/StagePicker';
 import { TurnButton } from '../characters/TurnButton';
 import { MyCharacterButton } from '../companions/CharacterButtons';
@@ -153,6 +154,9 @@ function SkinCard({
           {skin.name}
           <RarityLabel rarity={skin.rarity} className="mt-1" />
         </h3>
+        {SKIN_MOTTOS[skin.piece] && (
+          <p className="text-sm text-muted">{SKIN_MOTTOS[skin.piece]}.</p>
+        )}
         {legend && owned && (
           <StagePicker value={stage} finished={skin.finished} onChange={setStage} />
         )}
@@ -496,7 +500,7 @@ function CollectionShelf({
   const id = `titulo-colecao-${collection.stand}`;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <div className="flex items-center justify-between gap-4 sm:gap-8">
         <div>
           <h2 id={id} className="font-display text-2xl">
             {collection.label}
@@ -510,7 +514,7 @@ function CollectionShelf({
         <img
           src={LEGEND_STANDS[collection.stand]}
           alt=""
-          className={cn('w-44 sm:w-56', !complete && 'opacity-60 saturate-50')}
+          className={cn('w-28 shrink-0 sm:w-56', !complete && 'opacity-60 saturate-50')}
         />
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4 [&>:last-child]:col-span-2">

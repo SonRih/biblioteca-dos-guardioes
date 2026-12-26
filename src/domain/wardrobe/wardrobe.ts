@@ -318,6 +318,28 @@ export const COLLECTIONS = [
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
 ] as const satisfies readonly { key: string; label: string; stand: Legend }[];
 
+/** Uma linha sobre cada skin das coleções. */
+export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
+  capita: 'A maré obedece a ela',
+  navegador: 'Nenhum porto fica longe',
+  corsario: 'Voltou do fundo e trouxe a luz',
+  brasa: 'Um corte, uma fagulha',
+  tambor: 'O ritmo decide a luta',
+  monge: 'O amanhecer cabe na mão',
+  plasma: 'Contrato aceito, alvo aceso',
+  ronin: 'Sem mestre, sem sinal',
+  estelar: 'Pousou com um pedaço do céu',
+  runas: 'Escreve e acontece',
+  cartografo: 'Mapeia o que ninguém viu',
+  tempestade: 'O céu inteiro numa lanterna',
+  jade: 'A montanha acordou',
+  aurora: 'A primeira luz do dia',
+  trovao: 'Anuncia e o céu responde',
+  cacadora: 'Ela viu você primeiro',
+  fantasma: 'Esteve aqui, não está mais',
+  ceifador: 'Só aparece quando o sol se cobre',
+};
+
 /** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */
 export const STAGE_GOALS = { dois: 3, tres: 8 } as const;
 export const stageOpen = (stage: CharacterLook['stage'], finished: number) =>

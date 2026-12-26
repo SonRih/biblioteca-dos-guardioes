@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { SKIN_OUTFITS } from '../characters/catalog';
 import { DEFAULT_LOOK, parseLook, randomLook } from '../characters/look';
-import { nearestGoals, questLabel, skinPiece, wardrobeSchema, wearSkin } from './wardrobe';
+import {
+  lockedPieces,
+  nearestGoals,
+  questLabel,
+  skinPiece,
+  standOpen,
+  wardrobeSchema,
+  wearSkin,
+} from './wardrobe';
 
 const quest = { key: 'X', genres: null, value: 0, target: 1, done: false };
 
@@ -25,6 +33,40 @@ describe('guarda-roupa', () => {
       back: null,
     });
     expect(parseLook(look)).toEqual(look);
+  });
+
+  it('coleção: estágio, mão avulsa e pedestal só para quem alcançou', () => {
+    const closet = (owned: string[], finished = 0) =>
+      wardrobeSchema.parse({
+        level: 1,
+        skins: ['capita', 'navegador', 'corsario'].map((piece) => ({
+          id: piece,
+          key: piece,
+          name: piece,
+          asset_ref: `skin-${piece}`,
+          unlock_level: null,
+          legendary: piece === 'corsario',
+          event_series: null,
+          collection: 'MAR',
+          finished: piece === 'corsario' ? finished : null,
+          unlocked_at: owned.includes(piece) ? '2026-12-27' : null,
+          quests: [],
+        })),
+        events: [],
+      });
+    const all = ['capita', 'navegador', 'corsario'];
+    const second = { ...wearSkin(DEFAULT_LOOK, 'corsario'), stage: 'dois' as const };
+    expect(lockedPieces(second, closet(all, 2))).toHaveLength(1);
+    expect(lockedPieces(second, closet(all, 3))).toEqual([]);
+    const loose = { ...DEFAULT_LOOK, left: 'corsario' as const, right: null };
+    expect(lockedPieces(loose, closet([])).map(({ name }) => name)).toEqual(['corsario']);
+    // Lâmina de cristal é peça livre, mesmo com uma skin de mesmo nome.
+    expect(lockedPieces({ ...loose, left: 'cristal' }, closet([]))).toEqual([]);
+    expect(standOpen(closet(all), 'corsario')).toBe(true);
+    expect(standOpen(closet(['corsario']), 'corsario')).toBe(false);
+    expect(lockedPieces({ ...DEFAULT_LOOK, stand: 'corsario' }, closet(['corsario']))).toHaveLength(
+      1,
+    );
   });
 
   it('o sorteio nunca usa peça de skin', () => {

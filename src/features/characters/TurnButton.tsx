@@ -5,7 +5,8 @@ import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { CharacterFigure } from './CharacterFigure';
 import { EntranceFx } from './Entrance';
-import { Pedestal, standOf } from './Pedestal';
+import { Pedestal } from './Pedestal';
+import { standOf } from './stands';
 
 /** O 3D pesa: só é baixado quando alguém pede para girar (ADR-104). */
 const Turntable = lazy(() => import('./Turntable').catch(() => ({ default: Unreachable })));

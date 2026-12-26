@@ -2,7 +2,8 @@ import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
 import { CharacterFigure } from '../characters/CharacterFigure';
-import { Pedestal, standOf } from '../characters/Pedestal';
+import { Pedestal } from '../characters/Pedestal';
+import { standOf } from '../characters/stands';
 import { heroLook } from './figures';
 import { useCompanionPhotoUrl, useCompanions } from './use-companions';
 

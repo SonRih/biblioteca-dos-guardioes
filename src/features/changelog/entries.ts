@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Seis coleções no guarda-roupa, com 18 skins novas: Capitã das Marés, Ninja Fantasma, Mestre do Tambor, Ronin Neon, Guardiã de Jade e outras.',
+      },
+      {
+        kind: 'novo',
+        text: 'As seis lendárias novas têm entrada animada, algo que flutua em volta, pedestal próprio e três estágios, que abrem com os jogos que você zerar depois de ganhar a skin.',
+      },
+      {
+        kind: 'novo',
+        text: 'A peça de cada mão das skins novas pode ser usada com qualquer roupa. E chegaram três mascotes: Caranguejo-lanterna, Raposa de Brasa e Corvo do Eclipse.',
+      },
+      {
+        kind: 'novo',
         text: 'Gire seu personagem em 3D e veja as costas de cada skin: "Girar em 3D" no guarda-roupa e "3D" no criador. Arraste para os lados ou use os botões.',
       },
       {

@@ -31,7 +31,8 @@ import { Choice, GRID } from './Choice';
 import { choose, CREATOR_TABS, wearing, type Slot } from './creator-tabs';
 import { paints } from './draw';
 import { EntranceFx } from './Entrance';
-import { LEGEND_STANDS, Pedestal, standOf } from './Pedestal';
+import { Pedestal } from './Pedestal';
+import { LEGEND_STANDS, standOf } from './stands';
 import { StagePicker } from './StagePicker';
 import { SavedLooks, type Saved } from './SavedLooks';
 import { TurnStage } from './TurnButton';
@@ -687,7 +688,7 @@ export function Creator({
             <div
               role="group"
               aria-label="Como ver"
-              className="flex rounded-lg border border-white/20 bg-black/40 p-0.5 backdrop-blur-sm"
+              className="flex rounded-lg border border-white/20 bg-black/75 p-0.5 backdrop-blur-sm"
             >
               {(Object.entries(VIEWS) as [View, string][]).map(([key, label]) => (
                 <button

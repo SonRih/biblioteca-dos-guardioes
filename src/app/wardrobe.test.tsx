@@ -7,10 +7,10 @@ import { createFakeCompanions } from '../features/testing/fake-companions';
 import { createFakeProgress, wardrobeFixture } from '../features/testing/fake-progress';
 import { renderApp } from './test-utils';
 
-function setup(path = '/guarda-roupa') {
+function setup(path = '/guarda-roupa', closet = wardrobeFixture()) {
   const { auth } = createFakeAuth(SESSION_A);
   const { companions } = createFakeCompanions([]);
-  const { progress } = createFakeProgress(undefined, [], [], [], wardrobeFixture());
+  const { progress } = createFakeProgress(undefined, [], [], [], closet);
   const view = renderApp(path, createFakeDependencies(auth, {}, { progress, companions }));
   return { ...view, progress, companions, user: userEvent.setup() };
 }
@@ -54,6 +54,32 @@ describe('guarda-roupa (ADR-094)', () => {
     const dialog = within(await screen.findByRole('dialog', { name: 'Piloto Neon' }));
     expect(await dialog.findByText('Não deu para abrir o 3D neste aparelho.')).toBeInTheDocument();
     expect(document.querySelector('[role="dialog"] [data-boneco="neon"]')).toBeInTheDocument();
+  });
+
+  it('coleção: as três skins, quanto falta e os estágios da lendária', async () => {
+    const closet = wardrobeFixture();
+    const { container, user, companions } = setup('/guarda-roupa', {
+      ...closet,
+      skins: closet.skins.map((skin) =>
+        skin.piece === 'corsario'
+          ? { ...skin, unlockedAt: '2026-12-27T12:00:00Z', finished: 3, quests: [] }
+          : skin,
+      ),
+    });
+    const shelf = within(await screen.findByRole('region', { name: 'Mar de Lendas' }));
+    expect(shelf.getAllByRole('listitem', { name: '' }).length).toBeGreaterThanOrEqual(3);
+    expect(shelf.getByText(/^1 de 3\./)).toBeInTheDocument();
+    const legend = card(container, 'corsario');
+    expect(legend.getByText('Zere mais 5 jogos para abrir o estágio 3.')).toBeInTheDocument();
+
+    await user.click(legend.getByRole('button', { name: 'Estágio 3' }));
+    expect(legend.queryByRole('button', { name: 'Vestir' })).not.toBeInTheDocument();
+    await user.click(legend.getByRole('button', { name: 'Estágio 2' }));
+    await user.click(legend.getByRole('button', { name: 'Vestir' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'corsario', hat: 'corsario', stage: 'dois' }),
+    );
   });
 
   it('evento: com as missões feitas, escolhe um prêmio só', async () => {

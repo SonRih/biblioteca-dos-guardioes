@@ -808,6 +808,12 @@ p > a.text-accent {
 }
 
 /* Entradas: até dois segundos, uma vez. As três faixas de `.entrada` mudam de papel em cada uma. */
+.entrada {
+  mask:
+    linear-gradient(transparent, #000 12%, #000 92%, transparent),
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+}
 .entrada i {
   position: absolute;
   opacity: 0;
@@ -1043,7 +1049,8 @@ p > a.text-accent {
   animation: entrada-noite 1.6s ease-in;
 }
 [data-entrada='ceifador'] i:nth-child(2) {
-  inset: 12% 6% 16%;
+  inset: 14% 10% auto;
+  aspect-ratio: 1;
   border: 6px solid #ffd58a;
   border-radius: 50%;
   box-shadow:
