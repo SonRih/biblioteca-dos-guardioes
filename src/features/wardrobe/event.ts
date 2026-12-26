@@ -22,17 +22,17 @@ const EVENTS: Record<string, EventInfo> = {
   CARNAVAL: {
     art: carnaval,
     source: 'Prêmio do baú do Carnaval.',
-    after: 'Baú aberto. No próximo Carnaval, você escolhe outro prêmio.',
+    after: 'Baú aberto. No próximo Carnaval, a skin é outra.',
   },
   PASCOA: {
     art: pascoa,
     source: 'Prêmio do baú da Páscoa.',
-    after: 'Baú aberto. Na próxima Páscoa, você escolhe outro prêmio.',
+    after: 'Baú aberto. Na próxima Páscoa, a skin é outra.',
   },
   FESTA_JUNINA: {
     art: arraial,
     source: 'Prêmio do baú da Festa Junina.',
-    after: 'Baú aberto. No próximo arraial, você escolhe outro prêmio.',
+    after: 'Baú aberto. No próximo arraial, a skin é outra.',
   },
 };
 export const eventInfo = (series: string | null): EventInfo | null => EVENTS[series ?? ''] ?? null;

@@ -12,6 +12,7 @@ configure({ asyncUtilTimeout: 5000 });
 // São centenas de imagens, e cada uma vira um módulo a carregar. O jsdom não desenha: nos testes de tela a
 // lista fica vazia, e quem confere se todo desenho existe é `catalog-art.test.ts`, pelos manifestos.
 vi.mock('../../features/characters/art-files', () => ({ FILES: {} }));
+vi.mock('../../features/characters/model-files', () => ({ MODELS: {} }));
 
 // O jsdom não rola a página.
 Element.prototype.scrollIntoView = () => undefined;

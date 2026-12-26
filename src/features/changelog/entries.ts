@@ -26,6 +26,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Gire seu personagem em 3D e veja as costas de cada skin: "Girar em 3D" no guarda-roupa e "3D" no criador. Arraste para os lados ou use os botões.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Skin de festa agora é de uma edição só: não volta, e cada festa traz uma nova. Banner, moldura e sala continuam voltando.',
+      },
+      {
+        kind: 'novo',
         text: 'O app se enfeita para o Natal, de 1º de dezembro ao Dia de Reis: neve nos cartões, festão com luzes, pinheiro e Papai Noel na chaminé. Nas outras festas, um varal no alto das telas. Dá para desligar em Preferências.',
       },
       {

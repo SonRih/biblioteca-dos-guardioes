@@ -289,6 +289,7 @@ def outfit(kind, pose):
                 a = i * math.pi / 3
                 tube([(side * 0.48, 0, 1.3), (side * 0.48 + math.cos(a) * 0.23, math.sin(a) * 0.23, 1.25)], 0.035, gold)
         belt("#8c2f22", GOLD, 0.82)
+        box((0, 0.24, 0.98), (0.98, 0.36, 1.02), c, bevel=0.16)  # as costas do casaco
         sleeves(c, pose, 0.15)
     elif kind == "ninja":
         torso(c, c, mat("#1a1d2c", 0.6), pose)

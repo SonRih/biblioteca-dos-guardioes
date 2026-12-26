@@ -207,6 +207,7 @@ function cabraEvent(): GameEvent {
         name: 'Guardião da Cabra',
         assetRef: 'skin-cabra',
         owned: false,
+        unique: true,
       },
       {
         id: 'banner-cabra',
@@ -214,6 +215,7 @@ function cabraEvent(): GameEvent {
         name: 'Banner Cabra Dourada',
         assetRef: 'banner-cabra',
         owned: false,
+        unique: false,
       },
       {
         id: 'border-cabra',
@@ -221,6 +223,7 @@ function cabraEvent(): GameEvent {
         name: 'Moldura da Cabra',
         assetRef: 'border-cabra',
         owned: false,
+        unique: false,
       },
     ],
   };
@@ -257,6 +260,7 @@ export function giftEvent(overrides: Partial<GameEvent> = {}): GameEvent {
       name,
       assetRef,
       owned: false,
+      unique: type === 'CHARACTER_SKIN',
     })),
     ...overrides,
   };

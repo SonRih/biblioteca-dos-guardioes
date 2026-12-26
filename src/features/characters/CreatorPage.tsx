@@ -28,6 +28,7 @@ import { choose, CREATOR_TABS, wearing, type Slot } from './creator-tabs';
 import { paints } from './draw';
 import { Pedestal } from './Pedestal';
 import { SavedLooks, type Saved } from './SavedLooks';
+import { TurnStage } from './TurnButton';
 
 /** Desfazer e refazer: cada escolha é um passo, e nada é salvo até a pessoa mandar. */
 function useHistory(initial: CharacterLook) {
@@ -217,8 +218,13 @@ const NO_EXTRAS = extras(DEFAULT_LOOK);
 
 const SKIN_NAMES = new Set<string>(SKIN_OUTFITS.map(({ value }) => value));
 
-type View = 'corpo' | 'rosto' | 'miniatura';
-const VIEWS: Record<View, string> = { corpo: 'Corpo', rosto: 'Rosto', miniatura: 'Miniaturas' };
+type View = 'corpo' | 'girar' | 'rosto' | 'miniatura';
+const VIEWS: Record<View, string> = {
+  corpo: 'Corpo',
+  girar: '3D',
+  rosto: 'Rosto',
+  miniatura: 'Miniaturas',
+};
 
 /** O personagem no pedestal, de corpo inteiro, de perto ou nos tamanhos em que aparece no app. */
 function Stage({ look, view, name }: { look: CharacterLook; view: View; name: string }) {
@@ -245,6 +251,16 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
             <figcaption>{label}</figcaption>
           </figure>
         ))}
+      </div>
+    );
+  }
+  if (view === 'girar') {
+    return (
+      <div className="flex size-full items-start justify-center overflow-hidden pt-[3%]">
+        <div className="aspect-[4/5] h-[78%]">
+          <TurnStage look={look} aside />
+          <span className="sr-only">{name}</span>
+        </div>
       </div>
     );
   }
@@ -594,7 +610,7 @@ export function Creator({
           <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-6 lg:bottom-5">
             <div
               role="group"
-              aria-label="Tamanho"
+              aria-label="Como ver"
               className="flex rounded-lg border border-white/20 bg-black/40 p-0.5 backdrop-blur-sm"
             >
               {(Object.entries(VIEWS) as [View, string][]).map(([key, label]) => (

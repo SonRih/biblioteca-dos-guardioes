@@ -1,12 +1,15 @@
 """Leva os PNG do Blender para o app em WebP (Python com Pillow, fora do Blender).
 
   python3 scripts/arte/exportar.py personagem <pasta dos PNG> <pose...>
+  python3 scripts/arte/exportar.py modelos <pasta dos GLB de modelo.py>
   python3 scripts/arte/exportar.py imagem <arquivo.png> <destino.webp> [largura] [qualidade]
 
 `personagem` junta as peças novas às que já existem em `src/features/characters/arte` e atualiza o
-manifesto de cores. As camadas `luz-*` (ADR-095) vão só como imagem: não entram no desenho.
+manifesto de cores. As camadas `luz-*` (ADR-095) vão só como imagem: não entram no desenho. `modelos` compacta as peças
+em 3D (ADR-104), que o app abre com o descompressor do próprio navegador.
 """
 
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -14,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 ARTE = Path(__file__).parents[2] / "src/features/characters/arte"
+MODELOS = ARTE.parent / "modelos"
 
 
 def visivel(image):
@@ -44,6 +48,11 @@ def personagem(source, poses):
         manifest_file.write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+def modelos(source):
+    for file in sorted(source.glob("*.glb")):
+        (MODELOS / f"{file.stem}.bin").write_bytes(gzip.compress(file.read_bytes(), 9, mtime=0))
+
+
 def imagem(source, target, width=None, quality=84):
     image = Image.open(source)
     if width and width < image.width:
@@ -55,5 +64,7 @@ if __name__ == "__main__":
     mode, *args = sys.argv[1:]
     if mode == "personagem":
         personagem(Path(args[0]), args[1:])
+    elif mode == "modelos":
+        modelos(Path(args[0]))
     else:
         imagem(args[0], args[1], *(int(value) for value in args[2:]))

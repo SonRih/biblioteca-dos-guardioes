@@ -1,0 +1,292 @@
+import { useEffect, useRef, useState } from 'react';
+
+import type { CharacterLook } from '../../domain/characters/look';
+import { cn } from '../../shared/cn';
+import { motionAllowed } from '../../shared/motion';
+import { Aura } from './Aura';
+import { CharacterFigure } from './CharacterFigure';
+import { createStage, type Stage3D } from './scene3d';
+
+/** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
+const FRONT = 0.16;
+const HALF = Math.PI;
+const FULL = Math.PI * 2;
+/** Voltas por ponto arrastado: a largura do palco dá pouco mais de meia volta. */
+const DRAG = 0.011;
+
+const BUTTON =
+  'pointer-events-auto inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-white/25 bg-black/60 px-3 text-sm font-medium backdrop-blur-sm hover:border-white/70 disabled:opacity-40';
+
+/** Está de costas quando a volta passou de um quarto para qualquer lado. */
+const isBack = (angle: number) => Math.cos(angle) < 0;
+
+/** Leva o ângulo até o alvo e deixa a inércia do arrasto morrer sozinha. */
+function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
+  let angle = FRONT;
+  let speed = 0;
+  let target: number | null = null;
+  let frame = 0;
+  let last = 0;
+  const show = () => {
+    stage.turn(angle);
+    onSide(isBack(angle));
+  };
+  const step = (now: number) => {
+    const time = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (target !== null) {
+      angle += (target - angle) * (1 - Math.exp(-time * 5));
+      if (Math.abs(target - angle) < 0.004) {
+        angle = target;
+        target = null;
+      }
+    } else {
+      angle += speed * time;
+      speed *= Math.exp(-time * 3);
+      if (Math.abs(speed) < 0.05) speed = 0;
+    }
+    show();
+    frame = target !== null || speed !== 0 ? requestAnimationFrame(step) : 0;
+  };
+  const run = () => {
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  };
+  return {
+    show,
+    grab() {
+      target = null;
+      speed = 0;
+    },
+    drag(by: number) {
+      angle += by;
+      show();
+    },
+    release(velocity: number) {
+      if (!motionAllowed()) return;
+      speed = Math.max(-9, Math.min(9, velocity));
+      if (speed !== 0) run();
+    },
+    go(to: number) {
+      speed = 0;
+      if (motionAllowed()) {
+        target = to;
+        run();
+      } else {
+        target = null;
+        angle = to;
+        show();
+      }
+    },
+    /** Um passo de um oitavo de volta, contado de onde o último passo ia parar. */
+    nudge(way: 1 | -1) {
+      this.go((target ?? angle) + (way * Math.PI) / 4);
+    },
+    /** Para a frente ou para as costas, sempre pelo caminho mais curto. */
+    face(back: boolean) {
+      const goal = back ? FRONT + HALF : FRONT;
+      this.go(goal + Math.round((angle - goal) / FULL) * FULL);
+    },
+    stop() {
+      cancelAnimationFrame(frame);
+    },
+  };
+}
+
+/**
+ * O personagem em 3D (ADR-104): arrastar gira, e os botões levam às costas ou um passo para cada
+ * lado. Até as peças chegarem, ou num aparelho sem 3D, fica o desenho de sempre.
+ */
+export default function Turntable({
+  look,
+  greet = false,
+  aside = false,
+  className,
+}: {
+  look: CharacterLook;
+  /** Dá uma volta inteira ao aparecer, para mostrar que gira. */
+  greet?: boolean;
+  /** No celular, os botões vão para o lado: o palco é baixo e eles cobririam os pés. */
+  aside?: boolean;
+  className?: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<Stage3D | null>(null);
+  const spin = useRef<ReturnType<typeof createSpin> | null>(null);
+  const greeted = useRef(!greet);
+  const [state, setState] = useState<'abrindo' | 'pronto' | 'sem-3d'>('abrindo');
+  const [back, setBack] = useState(false);
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return undefined;
+    // Uma tela nova a cada montagem: a anterior é devolvida inteira ao aparelho.
+    const canvas = document.createElement('canvas');
+    canvas.className = 'absolute inset-0 size-full';
+    let created: Stage3D;
+    try {
+      created = createStage(canvas);
+    } catch {
+      return undefined; // quem veste, logo abaixo, avisa que não há 3D
+    }
+    element.append(canvas);
+    const motor = createSpin(created, setBack);
+    stage.current = created;
+    spin.current = motor;
+    const fit = () => {
+      if (element.clientWidth) created.resize(element.clientWidth, element.clientHeight);
+    };
+    fit();
+    motor.show();
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(element);
+    return () => {
+      watcher.disconnect();
+      motor.stop();
+      created.dispose();
+      canvas.remove();
+      stage.current = null;
+      spin.current = null;
+    };
+  }, []);
+
+  // Trocar só o efeito em volta não mexe no boneco.
+  const key = JSON.stringify({ ...look, aura: null });
+  useEffect(() => {
+    let current = true;
+    const dressed =
+      stage.current?.wear(JSON.parse(key) as CharacterLook) ??
+      Promise.reject(new Error('aparelho sem 3D'));
+    dressed.then(
+      () => {
+        if (!current) return;
+        setState('pronto');
+        if (!greeted.current) {
+          greeted.current = true;
+          if (motionAllowed()) spin.current?.go(FRONT + FULL);
+        }
+      },
+      () => {
+        if (current) setState((now) => (now === 'pronto' ? now : 'sem-3d'));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [key]);
+
+  const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
+  const ready = state === 'pronto';
+  const letGo = () => {
+    const held = hold.current;
+    hold.current = null;
+    // Parou o dedo antes de soltar: não sai girando.
+    if (held && performance.now() - held.at < 80) spin.current?.release(held.velocity);
+  };
+  return (
+    <div className={cn('relative isolate', className)}>
+      {!ready && <CharacterFigure look={look} effects={false} className="absolute inset-0" />}
+      <div
+        ref={host}
+        aria-hidden="true"
+        data-3d={state}
+        className={cn(
+          // Mais larga que o boneco: asa e lança passam da caixa quando ele vira.
+          'absolute inset-y-0 -inset-x-[30%] touch-pan-y select-none',
+          ready ? 'cursor-grab active:cursor-grabbing' : 'opacity-0',
+        )}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          hold.current = { x: event.clientX, at: performance.now(), velocity: 0 };
+          spin.current?.grab();
+        }}
+        onPointerMove={(event) => {
+          const held = hold.current;
+          if (!held) return;
+          const now = performance.now();
+          const by = (event.clientX - held.x) * DRAG;
+          const velocity = (by / Math.max(now - held.at, 1)) * 1000;
+          hold.current = {
+            x: event.clientX,
+            at: now,
+            velocity: held.velocity * 0.4 + velocity * 0.6,
+          };
+          spin.current?.drag(by);
+        }}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+      />
+      {ready && look.aura && <Aura kind={look.aura} />}
+      <div
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-2',
+          aside && 'max-sm:inset-x-auto max-sm:left-full max-sm:flex-col',
+        )}
+      >
+        {state === 'sem-3d' ? (
+          <p className="rounded-lg bg-black/70 px-3 py-2 text-center text-sm">
+            Não deu para abrir o 3D neste aparelho.
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-label="Girar para a esquerda"
+              className={BUTTON}
+              disabled={!ready}
+              onClick={() => spin.current?.nudge(-1)}
+            >
+              <Arrow />
+            </button>
+            <button
+              type="button"
+              className={cn(BUTTON, aside ? 'sm:min-w-36' : 'min-w-36')}
+              aria-label={back ? 'Ver a frente' : 'Ver as costas'}
+              disabled={!ready}
+              onClick={() => spin.current?.face(!back)}
+            >
+              {ready ? (
+                <>
+                  <span className={cn(aside && 'max-sm:hidden')}>
+                    {back ? 'Ver a frente' : 'Ver as costas'}
+                  </span>
+                  {aside && <span className="sm:hidden">{back ? 'Frente' : 'Costas'}</span>}
+                </>
+              ) : (
+                'Abrindo…'
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label="Girar para a direita"
+              className={BUTTON}
+              disabled={!ready}
+              onClick={() => spin.current?.nudge(1)}
+            >
+              <Arrow flip />
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Arrow({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={cn('size-5', flip && '-scale-x-100')}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5" />
+      <path d="m15 13-3.5 4 3.5 4" />
+    </svg>
+  );
+}

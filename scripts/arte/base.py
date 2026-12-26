@@ -10,6 +10,14 @@ import bpy  # antes do bmesh e do mathutils, que vêm com ele
 import bmesh
 from mathutils import Euler, Matrix, Vector
 
+# Ligado por `modelo.py`: menos divisões nas malhas, para o 3D que roda no app.
+LIGHT = False
+
+
+def fine(full, light):
+    return light if LIGHT else full
+
+
 SKINS = {"clara": "#f0b898", "media": "#d59a6c", "escura": "#8a5636", "rosada": "#eeb09a"}
 
 
@@ -99,7 +107,9 @@ def ball(loc, size, material, rot=(0, 0, 0)):
     size = (size,) * 3 if isinstance(size, (int, float)) else size
     mesh = bpy.data.meshes.new("bola")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1)
+    big = max(size)
+    u, v = fine((40, 24), (8, 5) if big < 0.05 else (12, 8) if big < 0.16 else (18, 12) if big < 0.4 else (32, 20))
+    bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1)
     bm.to_mesh(mesh)
     bm.free()
     _smooth(mesh)
@@ -120,7 +130,7 @@ def box(loc, size, material, rot=(0, 0, 0), bevel=0.04):
     obj = _add(mesh, material)
     obj.location, obj.rotation_euler = loc, _euler(rot)
     mod = obj.modifiers.new("b", "BEVEL")
-    mod.width, mod.segments = min(bevel, min(size) * 0.49), 5
+    mod.width, mod.segments = min(bevel, min(size) * 0.49), fine(5, 2)
     mod.harden_normals = True
     return obj
 
@@ -130,8 +140,8 @@ def tube(points, radius, material, caps=True, bezier=True):
     radii = radius if isinstance(radius, (list, tuple)) else [radius] * len(points)
     curve = bpy.data.curves.new("tubo", "CURVE")
     curve.dimensions = "3D"
-    curve.bevel_depth, curve.bevel_resolution = 1, 8
-    curve.resolution_u = 14
+    curve.bevel_depth, curve.bevel_resolution = 1, fine(8, 1 if max(radii) < 0.03 else 2 if max(radii) < 0.1 else 3)
+    curve.resolution_u = fine(14, 4 if len(points) > 5 else 6)
     curve.use_fill_caps = True
     spline = curve.splines.new("BEZIER" if bezier else "POLY")
     target = spline.bezier_points if bezier else spline.points
@@ -153,6 +163,9 @@ def tube(points, radius, material, caps=True, bezier=True):
 
 def lathe(profile, material, loc=(0, 0, 0), rot=(0, 0, 0), squash=1.0, segments=56, subsurf=1, ring=False):
     """Gira um perfil [(raio, z)…] em volta do eixo z. Com `ring`, o perfil fecha em anel, sem tampas."""
+    if LIGHT:
+        wide = max(r for r, _ in profile)
+        segments = min(segments, 12 if wide < 0.08 else 18 if wide < 0.25 else 32)
     mesh = bpy.data.meshes.new("torno")
     verts, faces = [], []
     for r, z in profile:
@@ -182,7 +195,7 @@ def shell(center, radius, keep, material, thick=0.05, scale=(1, 1, 1)):
     """Casca de esfera (cabelo, capuz, elmo): fica só onde `keep(x, y, z)` for maior que zero."""
     mesh = bpy.data.meshes.new("casca")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=64, radius=1)
+    bmesh.ops.create_uvsphere(bm, u_segments=fine(96, 48), v_segments=fine(64, 32), radius=1)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if keep(*v.co) <= 0], context="VERTS")
     # Alisa a borda recortada.
     for _ in range(6):
@@ -203,7 +216,7 @@ def shell(center, radius, keep, material, thick=0.05, scale=(1, 1, 1)):
     mod = obj.modifiers.new("e", "SOLIDIFY")
     mod.thickness, mod.offset = thick / radius, 1
     bevel = obj.modifiers.new("b", "BEVEL")
-    bevel.width, bevel.segments, bevel.limit_method = thick / radius * 0.45, 3, "ANGLE"
+    bevel.width, bevel.segments, bevel.limit_method = thick / radius * 0.45, fine(3, 1), "ANGLE"
     return obj
 
 
@@ -212,7 +225,7 @@ def plate(outline, depth, material, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.02):
     curve = bpy.data.curves.new("placa", "CURVE")
     curve.dimensions = "2D"
     curve.fill_mode = "BOTH"
-    curve.extrude, curve.bevel_depth, curve.bevel_resolution = depth / 2, bevel, 3
+    curve.extrude, curve.bevel_depth, curve.bevel_resolution = depth / 2, bevel, fine(3, 1)
     spline = curve.splines.new("POLY")
     spline.points.add(len(outline) - 1)
     for item, (x, z) in zip(spline.points, outline):
