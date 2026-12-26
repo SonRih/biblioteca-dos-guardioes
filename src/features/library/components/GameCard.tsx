@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { consolidatedRating, formatRatingOutOf } from '../../../domain/library/rating';
 import { Link } from 'react-router';
 
-import type { LibraryItem } from '../../../domain/library/library';
+import { itemRating, type LibraryItem } from '../../../domain/library/library';
 import { cn } from '../../../shared/cn';
 import { formatDuration } from '../../../shared/format';
+import { useLongPress } from '../../../shared/use-long-press';
 import { CoverImage } from '../../../shared/ui/CoverImage';
 import { MASTERPIECE_FRAME, MasterpieceBadge } from '../../../shared/ui/MasterpieceBadge';
 import { statusText } from '../labels';
@@ -116,15 +117,28 @@ export function GameCard({
   item,
   stores = [],
   selection,
+  compact = false,
+  onHold,
 }: {
   item: LibraryItem;
   stores?: string[];
   selection?: Selection;
+  /** Capas pequenas: só o título; o resto fica na página do jogo. */
+  compact?: boolean;
+  /** Tocar e segurar no celular começa a seleção por este jogo. */
+  onHold?: (() => void) | undefined;
 }) {
+  const hold = useLongPress(onHold);
+  const rating = itemRating(item);
+  // Só o ano: a data pode ter sido declarada sem dia ou mês, e a Biblioteca não recebe a precisão.
+  const finished = item.status === 'COMPLETED' ? item.lastCompletedOn?.slice(0, 4) : undefined;
   return (
     <article
+      {...hold}
       aria-label={item.title}
       className={cn(
+        onHold && 'touch-manipulation select-none [-webkit-touch-callout:none]',
+        selection?.checked && 'outline-3 -outline-offset-3 outline-accent',
         'group relative isolate overflow-hidden bg-surface-raised transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgb(240_166_58/0.55)]',
         CARD_SHAPE,
         item.masterpiece && MASTERPIECE_FRAME,
@@ -139,9 +153,19 @@ export function GameCard({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-b from-transparent via-background/80 to-background"
       />
 
+      {/* Selecionando, o cartão inteiro marca: no celular ninguém precisa acertar a caixinha. */}
+      {selection && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-0 z-[5] cursor-pointer"
+          onClick={selection.onToggle}
+        />
+      )}
       <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="flex flex-col items-start gap-1.5">
-          {item.featuredSlot !== null && (
+          {item.featuredSlot !== null && !compact && (
             <span className="rounded-tl-[2px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[2px] whitespace-nowrap bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent shadow">
               {item.featuredSlot === 1 ? 'Missão atual' : 'Destaque'}
             </span>
@@ -160,29 +184,50 @@ export function GameCard({
           )}
           {item.masterpiece && <MasterpieceBadge />}
           {/* Ações discretas: aparecem ao passar o mouse; no toque e no teclado ficam sempre à mão. */}
-          <div className="flex gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+          <div
+            className={cn(
+              compact && 'hidden',
+              'flex gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100',
+            )}
+          >
             <ListsButton item={item} className="px-1.5 py-0.5 text-xs" />
             <ActionsButton item={item} className="px-1.5 py-0.5 text-xs" />
           </div>
         </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3">
+      <div
+        className={cn('absolute inset-x-0 bottom-0 flex flex-col gap-1', compact ? 'p-2' : 'p-3')}
+      >
         <h3
-          className="line-clamp-2 font-display text-sm leading-tight sm:text-base"
+          className={cn(
+            'line-clamp-2 leading-tight',
+            compact ? 'text-xs' : 'font-display text-sm sm:text-base',
+          )}
           title={item.title}
         >
           <Link to={gamePath(item)} className="hover:text-accent">
             {item.title}
           </Link>
         </h3>
-        <p className={cn('truncate text-xs', STATUS_TONES[item.status])}>
-          {statusText(item)}
-          {item.playtimeSeconds > 0 && (
-            <span className="text-muted"> · {formatDuration(item.playtimeSeconds)}</span>
-          )}
+        <p className={cn('truncate text-xs', STATUS_TONES[item.status], compact && 'sr-only')}>
+          {/* Zerado mostra o ano e a nota; o tempo jogado continua na página e na lista. */}
+          {finished ? `Zerado em ${finished}` : statusText(item)}
+          {finished
+            ? rating !== null && (
+                <span className="font-semibold text-gold"> nota {formatRatingOutOf(rating)}</span>
+              )
+            : item.playtimeSeconds > 0 && (
+                <span className="text-muted"> · {formatDuration(item.playtimeSeconds)}</span>
+              )}
         </p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+        <div
+          className={cn(
+            'mt-1 flex',
+            compact && 'hidden',
+            'flex-wrap items-center justify-between gap-1.5',
+          )}
+        >
           <StoreBadges stores={stores} />
           {/* Só o que você está jogando mostra o botão sempre; nos outros ele aparece ao passar o
               mouse ou no foco (24/12). No toque, fica na página do jogo. */}

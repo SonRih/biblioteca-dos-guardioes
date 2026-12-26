@@ -289,10 +289,13 @@ export function ActivityCard() {
         side={<ActivityInsightsPanel data={heatmap.data} today={today} />}
         action={
           <>
-            <Link to="/estatisticas" className="text-accent hover:underline">
+            <Link to="/estatisticas" className="text-accent hover:underline tap">
               Ver estatísticas
             </Link>
-            <Link to={`/estatisticas/ano/${String(year)}`} className="text-accent hover:underline">
+            <Link
+              to={`/estatisticas/ano/${String(year)}`}
+              className="text-accent hover:underline tap"
+            >
               Resumo de {year}
             </Link>
           </>

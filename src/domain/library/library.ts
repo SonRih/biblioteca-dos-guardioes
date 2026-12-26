@@ -84,7 +84,7 @@ export const libraryFiltersSchema = z.object({
   preco: z.literal('sem').optional().catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
   ordem: z.enum(LIBRARY_SORTS).default('titulo').catch('titulo'),
-  ver: z.enum(['grade', 'lista']).default('grade').catch('grade'),
+  ver: z.enum(['grade', 'compacta', 'lista']).default('grade').catch('grade'),
 });
 
 export type LibraryFilters = z.output<typeof libraryFiltersSchema>;

@@ -27,9 +27,11 @@ import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import estante from '../../shared/arte/estante.webp';
 import { useWindow } from '../../shared/use-window';
+import { BatchChange } from './components/BatchChange';
 import { BatchList } from './components/BatchList';
 import { BatchVisibilityDialog } from './components/BatchVisibility';
 import { GameCard, GameRow, type Selection } from './components/GameCard';
+import { PlayingNow } from './components/PlayingNow';
 import { ImportVisibilityNotice } from './components/ImportVisibilityNotice';
 import { SavedFilters } from './components/SavedFilters';
 import { STATUS_LABELS, TRACKING_LABELS } from './labels';
@@ -52,6 +54,11 @@ const SORT_LABELS: Record<LibrarySort, string> = {
 
 const VIEW_OPTIONS = [
   { value: 'grade', label: 'Grade', icon: 'M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z' },
+  {
+    value: 'compacta',
+    label: 'Capas pequenas',
+    icon: 'M2 2h4.500v4.500H2zM7.750 2h4.500v4.500h-4.500zM13.500 2H18v4.500h-4.500zM2 7.750h4.500v4.500H2zM7.750 7.750h4.500v4.500h-4.500zM13.500 7.750H18v4.500h-4.500zM2 13.500h4.500V18H2zM7.750 13.500h4.500V18h-4.500zM13.500 13.500H18V18h-4.500z',
+  },
   { value: 'lista', label: 'Lista', icon: 'M3 4h14v2.5H3zM3 8.75h14v2.5H3zM3 13.5h14V16H3z' },
 ] as const;
 
@@ -156,7 +163,10 @@ export function LibraryPage() {
           },
         }
       : undefined;
-  const hasFilters = [...params.keys()].some((key) => key !== 'ordem' && key !== 'ver');
+  // Só o que a Biblioteca entende como filtro: parâmetro de fora na URL não conta.
+  const hasFilters = Object.entries(filters).some(
+    ([key, value]) => key !== 'ordem' && key !== 'ver' && Boolean(value),
+  );
 
   // A busca responde também "tenho esse jogo?" (11C): se ele existe fora dos filtros, avisa.
   const hidden = useMemo(
@@ -283,6 +293,7 @@ export function LibraryPage() {
         />
       ) : (
         <>
+          {!hasFilters && !selecting && <PlayingNow items={items} />}
           {/* Busca, filtros, ordem e visualização numa linha: os jogos aparecem logo (24/12). */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
@@ -540,6 +551,7 @@ export function LibraryPage() {
               </Button>
               <Button
                 size="sm"
+                variant="secondary"
                 disabled={selected.size === 0}
                 onClick={() => {
                   setBatchOpen(true);
@@ -547,6 +559,10 @@ export function LibraryPage() {
               >
                 Mudar visibilidade
               </Button>
+              <BatchChange
+                items={items.filter((item) => selected.has(item.userGameId))}
+                onDone={finishBatch}
+              />
               <BatchList ids={[...selected]} onDone={finishBatch} />
             </div>
           )}
@@ -568,13 +584,29 @@ export function LibraryPage() {
                 setParams({ q: filters.q ?? '' }, { replace: true });
               }}
             />
-          ) : filters.ver === 'grade' ? (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4">
+          ) : filters.ver !== 'lista' ? (
+            <ul
+              className={cn(
+                'grid',
+                filters.ver === 'compacta'
+                  ? 'grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(6.500rem,1fr))] sm:gap-2.5'
+                  : 'grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4',
+              )}
+            >
               {shown.map((item) => (
                 <li key={item.userGameId}>
                   <GameHoverPreview userGameId={item.userGameId}>
                     <GameCard
                       item={item}
+                      compact={filters.ver === 'compacta'}
+                      onHold={
+                        selecting
+                          ? undefined
+                          : () => {
+                              setSelecting(true);
+                              setSelected(new Set([item.userGameId]));
+                            }
+                      }
                       selection={selectionFor(item.userGameId)}
                       stores={item.platformIds
                         .map((id) => platformNames.get(id))

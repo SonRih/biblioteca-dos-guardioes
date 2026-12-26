@@ -332,6 +332,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/registrar',
+                lazy: page(
+                  () => import('../features/journey/QuickRegisterPage'),
+                  (module) => module.QuickRegisterPage,
+                ),
+              },
+              {
                 path: '/laboratorio',
                 lazy: page(
                   () => import('../features/lab/LabPage'),

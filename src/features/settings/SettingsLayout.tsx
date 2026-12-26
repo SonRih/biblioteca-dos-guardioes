@@ -72,7 +72,7 @@ export function SettingsLayout() {
       <aside className="md:sticky md:top-6 md:w-56 md:shrink-0">
         <Link
           to={SETTINGS_BASE_PATH}
-          className="inline-block text-sm text-muted hover:text-text md:hidden"
+          className="inline-block text-sm text-muted hover:text-text md:hidden tap"
         >
           ← Configurações
         </Link>
