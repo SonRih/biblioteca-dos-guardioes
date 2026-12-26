@@ -1,8 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { AURAS, SKIN_OUTFITS, SKINS, STYLES, type Style } from '../../domain/characters/catalog';
-import { PRESETS, randomLook, type CharacterLook } from '../../domain/characters/look';
+import {
+  AURAS,
+  OUTFIT_COLORS,
+  PETS,
+  SKIN_OUTFITS,
+  SKINS,
+  STYLES,
+  type Style,
+} from '../../domain/characters/catalog';
+import {
+  DEFAULT_LOOK,
+  PRESETS,
+  randomLook,
+  type CharacterLook,
+} from '../../domain/characters/look';
 import { lockedPieces, wearSkin } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
@@ -198,6 +211,10 @@ function SlotPanel({
   );
 }
 
+/** Mascote e efeito acompanham a pessoa: trocar de modelo não os tira. */
+const extras = ({ pet, petColor, aura }: CharacterLook) => ({ pet, petColor, aura });
+const NO_EXTRAS = extras(DEFAULT_LOOK);
+
 const SKIN_NAMES = new Set<string>(SKIN_OUTFITS.map(({ value }) => value));
 
 type View = 'corpo' | 'rosto' | 'miniatura';
@@ -247,11 +264,15 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
   );
 }
 
+const NAMES = new Intl.ListFormat('pt-BR');
+const NOTHING = { value: null, label: 'Nenhum', rarity: null, locked: false };
+
 const TABS = [
   { id: 'modelos', label: 'Modelos' },
   { id: 'visuais', label: 'Meus visuais' },
   { id: 'pele', label: 'Pele' },
   ...CREATOR_TABS.map(({ id, label }) => ({ id, label })),
+  { id: 'mascote', label: 'Mascote' },
   { id: 'efeito', label: 'Efeito' },
   { id: 'skins', label: 'Skins' },
 ];
@@ -278,9 +299,9 @@ function Models({
             label={preset.label}
             look={preset.look}
             zoom="corpo"
-            selected={JSON.stringify(preset.look) === JSON.stringify({ ...look, aura: null })}
+            selected={JSON.stringify(preset.look) === JSON.stringify({ ...look, ...NO_EXTRAS })}
             onSelect={() => {
-              set((current) => ({ ...preset.look, aura: current.aura }));
+              set((current) => ({ ...preset.look, ...extras(current) }));
             }}
           />
         ))}
@@ -322,12 +343,21 @@ export function Creator({
   const navigate = useNavigate();
   const wardrobe = useWardrobe().data;
   const skins = wardrobe?.skins ?? [];
-  const locked = lockedPieces(look, skins);
+  const locked = lockedPieces(look, wardrobe);
   const owned = new Set<string>(skins.filter((skin) => skin.unlockedAt).map((skin) => skin.piece));
-  // Só os que a pessoa tem: o efeito de um presente que ela ainda não abriu é surpresa.
-  const auras = AURAS.filter(({ value }) =>
-    wardrobe?.items.some((item) => item.assetRef === `aura-${value}`),
-  );
+  // O efeito de um presente que a pessoa ainda não abriu é surpresa: só aparece depois de ganho.
+  const auras = AURAS.flatMap(({ value, label }) => {
+    const piece = wardrobe?.pieces.find((item) => item.assetRef === `aura-${value}`);
+    return (piece ?? wardrobe?.items.find((item) => item.assetRef === `aura-${value}`))
+      ? [{ value, label, rarity: piece?.rarity ?? null, locked: piece?.unlockedAt === null }]
+      : [];
+  });
+  const pets = PETS.flatMap(({ value, label, color }) => {
+    const piece = wardrobe?.pieces.find((item) => item.assetRef === `mascote-${value}`);
+    return piece
+      ? [{ value, label, color, rarity: piece.rarity, locked: piece.unlockedAt === null }]
+      : [];
+  });
   const changed = JSON.stringify(look) !== JSON.stringify(initial);
 
   useEffect(() => {
@@ -363,31 +393,74 @@ export function Creator({
         />
       </fieldset>
     );
+  } else if (tab === 'mascote') {
+    panel = (
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 font-display text-lg">Mascote</legend>
+        <p className="mb-3 text-sm text-muted">
+          Um companheiro em miniatura. Dá para experimentar todos; para salvar, ganhe o seu no{' '}
+          <Link to="/guarda-roupa" className="text-accent">
+            guarda-roupa
+          </Link>
+          .
+        </p>
+        {look.pet && (
+          <Swatches
+            title="Cor do mascote"
+            palette={OUTFIT_COLORS}
+            value={look.petColor}
+            onChange={(petColor) => {
+              if (petColor) set((current) => ({ ...current, petColor }));
+            }}
+          />
+        )}
+        <div className={GRID}>
+          {[{ ...NOTHING, color: look.petColor }, ...pets].map(
+            ({ value, label, color, rarity, locked: missing }) => (
+              <Choice
+                key={value ?? 'nenhum'}
+                label={label}
+                rarity={rarity}
+                locked={missing}
+                look={{
+                  ...look,
+                  pet: value,
+                  petColor: look.pet === value ? look.petColor : color,
+                }}
+                zoom={value ? 'mascote' : 'corpo'}
+                selected={look.pet === value}
+                onSelect={() => {
+                  set((current) =>
+                    current.pet === value ? current : { ...current, pet: value, petColor: color },
+                  );
+                }}
+              />
+            ),
+          )}
+        </div>
+      </fieldset>
+    );
   } else if (tab === 'efeito') {
     panel = (
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-display text-lg">Em volta do personagem</legend>
-        {auras.length === 0 ? (
-          <p className="text-muted">
-            Você ainda não tem nenhum efeito. Eles vêm em presentes e eventos.
-          </p>
-        ) : (
-          <div className={GRID}>
-            {[{ value: null, label: 'Nenhum' }, ...auras].map(({ value, label }) => (
-              <Choice
-                key={value ?? 'nenhum'}
-                label={label}
-                look={{ ...look, aura: value }}
-                zoom="corpo"
-                effects
-                selected={look.aura === value}
-                onSelect={() => {
-                  set((current) => ({ ...current, aura: value }));
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div className={GRID}>
+          {[NOTHING, ...auras].map(({ value, label, rarity, locked: missing }) => (
+            <Choice
+              key={value ?? 'nenhum'}
+              label={label}
+              rarity={rarity}
+              locked={missing}
+              look={{ ...look, aura: value }}
+              zoom="corpo"
+              effects
+              selected={look.aura === value}
+              onSelect={() => {
+                set((current) => ({ ...current, aura: value }));
+              }}
+            />
+          ))}
+        </div>
       </fieldset>
     );
   } else if (tab === 'skins') {
@@ -512,7 +585,7 @@ export function Creator({
               type="button"
               className={TOOL}
               onClick={() => {
-                set((current) => ({ ...randomLook(), aura: current.aura }));
+                set((current) => ({ ...randomLook(), ...extras(current) }));
               }}
             >
               Me surpreenda
@@ -559,8 +632,8 @@ export function Creator({
               role="status"
               className="rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm"
             >
-              Você está experimentando {locked.map((skin) => skin.name).join(' e ')}. Para salvar,
-              ganhe a skin ou troque a roupa e o chapéu.
+              Você está experimentando {NAMES.format(locked.map((piece) => piece.name))}. Para
+              salvar, ganhe no guarda-roupa ou escolha outra peça.
             </p>
           )}
           <FormError message={error} />

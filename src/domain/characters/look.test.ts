@@ -67,6 +67,13 @@ describe('personagem (ADR-092 e ADR-096)', () => {
     expect(names({ hair: 'franja', hat: 'palha' })).toContain('cabelo-franja-mechas');
   });
 
+  it('cabeça de robô e elmo fechado escondem todo o cabelo de trás; o mascote vai na frente', () => {
+    expect(names({ hair: 'longo', hat: 'robo' })).not.toContain('cabelo-longo-tras');
+    expect(names({ hair: 'longo', hat: 'vampiro' })).toContain('cabelo-longo-volume');
+    expect(names({ pet: 'coruja' }).at(-1)).toBe('mascote-coruja');
+    expect(names({ pet: 'coruja' }, true)).toContain('mascote-coruja');
+  });
+
   it('peças que brigam: máscara cobre boca e barba; óculos de aviação não vão sob chapéu', () => {
     const masked = names({ mask: 'ninja', beard: 'longa' });
     expect(masked).toContain('mascara-ninja');

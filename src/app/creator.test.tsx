@@ -131,4 +131,23 @@ describe('Criador de Guardiões (ADR-096)', () => {
       expect(screen.queryByRole('list', { name: 'Visuais guardados' })).not.toBeInTheDocument();
     });
   });
+
+  it('mascote e efeito: dá para experimentar, mas só quem ganhou salva; trocar de modelo não os tira', async () => {
+    const { user, container } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Efeito' }));
+    const flames = await screen.findByRole('button', { name: /Chamas/ });
+    expect(flames).toHaveTextContent('Falta ganhar');
+    await user.click(flames);
+    expect(screen.getByText(/Você está experimentando Chamas/)).toBeInTheDocument();
+    expect(button('Salvar')).toBeDisabled();
+    await user.click(button('Desfazer'));
+
+    await user.click(button('Mascote'));
+    await user.click(await screen.findByRole('button', { name: /Mini Dragão/ }));
+    expect(screen.getByRole('group', { name: 'Cor do mascote' })).toBeInTheDocument();
+    await user.click(button('Modelos'));
+    await user.click(button('Pirata'));
+    expect(worn(container)).toBe('pirata');
+    expect(screen.getByText(/Você está experimentando Mini Dragão/)).toBeInTheDocument();
+  });
 });

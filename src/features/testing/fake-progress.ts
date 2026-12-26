@@ -3,6 +3,7 @@ import type {
   Quest,
   Wardrobe,
   WardrobeItem,
+  WardrobePiece,
   WardrobeSkin,
 } from '../../domain/wardrobe/wardrobe';
 import { vi } from 'vitest';
@@ -107,6 +108,15 @@ function quest(metric: Quest['metric'], value: number, target: number, genres?: 
   return { key, metric, genres: genres ?? null, value, target, done: value >= target };
 }
 
+function pieceFixture(
+  type: WardrobePiece['type'],
+  assetRef: string,
+  name: string,
+  only: Quest,
+): WardrobePiece {
+  return { id: assetRef, type, name, assetRef, rarity: 'RARE', unlockedAt: null, quests: [only] };
+}
+
 /** Guarda-roupa de exemplo: nível 12, uma missão pronta para resgatar e o evento aberto. */
 export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
   return {
@@ -126,6 +136,21 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       ...(rule as Partial<WardrobeSkin>),
     })),
     items: [],
+    pieces: [
+      pieceFixture(
+        'CHARACTER_PET',
+        'mascote-lobo',
+        'Lobinho das Nuvens',
+        quest('COOP_GAMES', 2, 2),
+      ),
+      pieceFixture(
+        'CHARACTER_PET',
+        'mascote-dragao',
+        'Mini Dragão',
+        quest('GAMES', 4, 10, ['role-playing-rpg']),
+      ),
+      pieceFixture('CHARACTER_AURA', 'aura-chamas', 'Chamas', quest('HIGH_RATED', 1, 5)),
+    ],
     decor: null,
     events: [cabraEvent()],
     ...overrides,
@@ -283,6 +308,9 @@ export function createFakeProgress(
       ...closet,
       skins: closet.skins.map((skin) =>
         skin.id === id ? { ...skin, unlockedAt: '2027-02-10T12:00:00Z' } : skin,
+      ),
+      pieces: closet.pieces.map((piece) =>
+        piece.id === id ? { ...piece, unlockedAt: '2027-02-10T12:00:00Z' } : piece,
       ),
     };
   };

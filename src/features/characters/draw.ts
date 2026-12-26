@@ -80,15 +80,14 @@ export function paints(look: CharacterLook, key: keyof CharacterLook): boolean {
 }
 
 /**
- * Luzes da roupa e do chapéu (ADR-095): imagens só de luz, que piscam por cima do desenho. Vêm em
- * pares: as de índice par acendem quando as outras apagam.
+ * Luzes da roupa, do chapéu e do mascote (ADR-095): imagens só de luz, que piscam por cima do desenho.
+ * São dois turnos: as do segundo acendem quando as do primeiro apagam.
  */
-export function lightLayers(look: CharacterLook, pose: CharacterPose): string[] {
-  return [1, 2].flatMap((turn) =>
-    [`roupa-${look.outfit}`, `chapeu-${look.hat ?? ''}`, `frente-${look.outfit}`].flatMap(
-      (piece) => FILES[`./arte/${pose}/luz-${piece}-${String(turn)}.webp`] ?? [],
-    ),
-  );
+export function lightLayers(look: CharacterLook, pose: CharacterPose): [string[], string[]] {
+  const names = characterLayers(look, pose !== 'pe').map(({ name }) => name);
+  const turn = (index: number) =>
+    names.flatMap((name) => FILES[`./arte/${pose}/luz-${name}-${String(index)}.webp`] ?? []);
+  return [turn(1), turn(2)];
 }
 
 function blank(width: number, height: number): CanvasRenderingContext2D | null {

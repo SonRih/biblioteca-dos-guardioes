@@ -21,6 +21,28 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-26',
+    title: 'Criaturas, lendas e mascotes',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Sete skins novas no guarda-roupa: Lobisomem da Alcateia, Robô de Fliperama, Ciborgue Rebelde, Conde da Meia-Noite e as lendárias Cavaleiro do Crepúsculo, Valquíria Celeste e Sentinela do Cometa.',
+      },
+      {
+        kind: 'novo',
+        text: 'Mascotes: gatinho pirata, lobinho, coruja mecânica, robozinho, morcego, mini dragão e pássaro de fogo acompanham o seu personagem. Cada um tem a sua missão.',
+      },
+      {
+        kind: 'novo',
+        text: 'Oito efeitos por missão: vento, pétalas, bolhas, engrenagens, névoa, chamas, raios e energia dourada.',
+      },
+      {
+        kind: 'novo',
+        text: 'Oito armas livres no criador: foice, tridente, alabarda, mangual, besta, canhão de braço, adaga e leque.',
+      },
+    ],
+  },
+  {
     date: '2026-12-25',
     title: 'Perfil com a sua cara e Retrospectiva em capítulos',
     changes: [

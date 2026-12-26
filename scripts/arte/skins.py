@@ -9,8 +9,9 @@ import math
 from base import *  # noqa: F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 from luzes import FESTA, estrela, fio, lampada
+import lendas
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal")
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", *lendas.LENDAS)
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -74,6 +75,8 @@ def goat_medal(loc, radius, back="#c8231c"):
 
 
 def outfit(P, kind, pose):
+    if kind in lendas.LENDAS:
+        return lendas.outfit(P, kind, pose)
     c, gold, steel = P.tint(0.6), mat(GOLD, 0.25, 1), mat(STEEL, 0.28, 1)
     dark = mat("#17171f", 0.5, coat=0.3)
     gloves = None
@@ -286,6 +289,8 @@ def outfit(P, kind, pose):
 
 
 def weapon(P, kind):
+    if kind in lendas.LENDAS:
+        return lendas.weapon(P, kind)
     gold, steel = mat(GOLD, 0.25, 1), mat(STEEL, 0.25, 1)
     left, right = Vector(P.hands("pe")[-1][1]), Vector(P.hands("pe")[1][1])
     x, y, z = left
@@ -392,6 +397,8 @@ def weapon(P, kind):
 
 
 def headwear(P, kind, pose):
+    if kind in lendas.LENDAS:
+        return lendas.headwear(P, kind, pose)
     HEAD = P.HEAD
     c, gold, dark = P.tint(0.5), mat(GOLD, 0.22, 1), mat("#17171f", 0.4, coat=0.5)
     outer = 1 if pose == "dir" else -1

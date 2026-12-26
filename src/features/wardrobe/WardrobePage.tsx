@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { AURAS } from '../../domain/characters/catalog';
+import { AURAS, PETS } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
@@ -13,6 +13,7 @@ import {
   type Quest,
   type Wardrobe,
   type WardrobeItem,
+  type WardrobePiece,
   type WardrobeSkin,
 } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
@@ -305,6 +306,88 @@ function ItemCard({
   );
 }
 
+/** A aparência com o mascote ou o efeito desta peça; `null` se esta versão não a desenha. */
+function withPiece(look: CharacterLook, { assetRef }: WardrobePiece, on: boolean) {
+  const pet = PETS.find(({ value }) => `mascote-${value}` === assetRef);
+  if (pet) {
+    const color = look.pet === pet.value ? look.petColor : pet.color;
+    return { ...look, pet: on ? pet.value : null, petColor: color };
+  }
+  const aura = AURAS.find(({ value }) => `aura-${value}` === assetRef)?.value;
+  return aura ? { ...look, aura: on ? aura : null } : null;
+}
+
+/** Mascote ou efeito de missão (ADR-097): usar, resgatar ou o que falta. */
+function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook }) {
+  const claim = useClaimSkin();
+  const { setLook } = useCompanionActions();
+  const toast = useToast();
+  const worn = withPiece(look, piece, true);
+  if (!worn) return null;
+  const on = piece.type === 'CHARACTER_PET' ? worn.pet === look.pet : worn.aura === look.aura;
+  const owned = piece.unlockedAt !== null;
+  let action: ReactNode;
+  if (owned) {
+    action = (
+      <Button
+        variant={on ? 'secondary' : 'primary'}
+        loading={setLook.isPending}
+        onClick={() => {
+          setLook.mutate(
+            { companionId: null, look: withPiece(look, piece, !on) },
+            {
+              onError: () => {
+                toast.show({ tone: 'error', title: 'Não foi possível trocar. Nada mudou.' });
+              },
+            },
+          );
+        }}
+      >
+        {on ? 'Tirar' : 'Usar'}
+      </Button>
+    );
+  } else if (claimable(piece)) {
+    action = (
+      <Button
+        loading={claim.isPending}
+        onClick={() => {
+          claim.mutate({ id: piece.id, name: piece.name });
+        }}
+      >
+        Resgatar
+      </Button>
+    );
+  } else {
+    action = <QuestList quests={piece.quests} />;
+  }
+  return (
+    <li
+      data-item={piece.assetRef}
+      className={cn(
+        'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
+        owned
+          ? 'border-accent/60 bg-[radial-gradient(circle_at_50%_30%,rgb(240_166_58/0.2),transparent_60%)]'
+          : 'border-border bg-surface',
+      )}
+    >
+      <CharacterFigure
+        look={worn}
+        className={cn(
+          'mx-auto w-full max-w-52',
+          !owned && !claimable(piece) && 'opacity-80 saturate-[0.65]',
+        )}
+      />
+      <div className="mt-auto flex flex-col gap-3">
+        <h3 className="font-display text-lg leading-tight sm:text-xl">
+          {piece.name}
+          <RarityLabel rarity={piece.rarity} className="mt-1" />
+        </h3>
+        {action}
+      </div>
+    </li>
+  );
+}
+
 /** O evento de agora ou o próximo: missões e o baú com um prêmio para escolher. */
 function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) {
   const { today } = useUserClock();
@@ -489,6 +572,28 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
       >
         {skins.filter((skin) => skin.legendary).map(card)}
       </Shelf>
+      {(
+        [
+          ['CHARACTER_PET', 'mascotes', 'Mascotes', 'Um companheiro em miniatura ao seu lado.'],
+          [
+            'CHARACTER_AURA',
+            'efeitos',
+            'Efeitos',
+            'Ficam em volta do personagem, com qualquer roupa.',
+          ],
+        ] as const
+      ).map(([type, id, title, text]) => {
+        const shelf = wardrobe.pieces.filter((piece) => piece.type === type);
+        return (
+          shelf.length > 0 && (
+            <Shelf key={id} id={`titulo-${id}`} title={title} text={text}>
+              {shelf.map((piece) => (
+                <PieceCard key={piece.id} piece={piece} look={look} />
+              ))}
+            </Shelf>
+          )
+        );
+      })}
       {fromEvents.length > 0 && (
         <Shelf
           id="titulo-skins-evento"
