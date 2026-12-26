@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { DEFAULT_LOOK, parseLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, parseLook, storedLook } from '../../domain/characters/look';
 import { heroTitles } from '../../domain/companions/display';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
