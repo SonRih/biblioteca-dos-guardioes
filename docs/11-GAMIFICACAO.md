@@ -68,6 +68,7 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível, por tier de medalha, por missão, em evento ou em presente. **Edição única** é o que veio de uma festa que não se repete (ADR-095).
+- **Raridade** das skins (ADR-096, `rewards.rarity`): Incomum (nível 10), Rara (nível 20 e missões de gênero), Épica (nível 30), Lendária (nível 50 e missões lendárias) e Edição única (evento). Peça livre não tem selo.
 - Equipar (título, moldura, banner, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
 - O **banner** equipado mora em `profile_banners` e é visível conforme `achievements_visibility` (como a vitrine), e não pelo cartão do perfil.
 - Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.
