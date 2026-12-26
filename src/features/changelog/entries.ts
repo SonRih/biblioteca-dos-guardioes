@@ -26,6 +26,22 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Quatro skins para ganhar jogando: Ferreiro do Vulcão, Aprendiz de Poções, Relojoeira de Latão e Gatuno de Gala. Valem os jogos que você já zerou.',
+      },
+      {
+        kind: 'novo',
+        text: 'No criador, para todo mundo: cinco cicatrizes e marcas novas, bandana com nó, lenços, capuz de raposa, de andarilho e de inverno, tiara da lua, louros e diadema de cristais.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'O Viajante do Tempo ganhou um relógio gigante nas costas, engrenagens e areia do tempo em volta das pernas.',
+      },
+      {
+        kind: 'novo',
+        text: 'Em outubro e novembro, sua foto ganha o laço da campanha do mês. Em setembro, o Início lembra com quem conversar.',
+      },
+      {
+        kind: 'novo',
         text: 'Skins de festa agora se apresentam como lendárias: cada uma tem entrada própria, algo que flutua em volta, efeito e pedestal. O Guardião do Natal sai de dentro de um enfeite gigante.',
       },
       {

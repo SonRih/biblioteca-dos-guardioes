@@ -1,4 +1,5 @@
 import { cn } from '../../../shared/cn';
+import { CampaignRibbon } from '../../festive/CampaignRibbon';
 import { initialsOf } from '../initials';
 import { Lights } from '../../../shared/fx/Effects';
 import { avatarBorderClass, avatarFrameArt, avatarFrameLights } from './avatar-borders';
@@ -42,8 +43,17 @@ function Picture({ displayName, url, size = 'md' }: AvatarImageProps) {
   );
 }
 
-/** Parte visual do avatar: foto ou iniciais (avatar padrão gerado), com a borda equipada. */
+/** Parte visual do avatar: foto ou iniciais, com a borda equipada e, em outubro e novembro, o laço. */
 export function AvatarImage(props: AvatarImageProps) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <Framed {...props} />
+      <CampaignRibbon small={!props.size || props.size === 'md'} />
+    </span>
+  );
+}
+
+function Framed(props: AvatarImageProps) {
   const frame = avatarFrameArt(props.border);
   if (frame) {
     // A foto encolhe um pouco para a moldura caber quase no mesmo espaço.

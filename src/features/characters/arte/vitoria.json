@@ -192,5 +192,17 @@
   "roupa-lanterna": "parte",
   "roupa-papelao": "parte",
   "roupa-ventos": "parte",
-  "luva-lanterna": "nada"
+  "luva-lanterna": "nada",
+  "frente-alquimia": "nada",
+  "frente-ferreiro": "nada",
+  "frente-relojoeira": "parte",
+  "roupa-alquimia": "parte",
+  "roupa-ferreiro": "parte",
+  "roupa-relojoeira": "parte",
+  "frente-gatuno": "nada",
+  "roupa-gatuno": "parte",
+  "luva-alquimia": "nada",
+  "luva-ferreiro": "nada",
+  "luva-gatuno": "nada",
+  "luva-relojoeira": "nada"
 }

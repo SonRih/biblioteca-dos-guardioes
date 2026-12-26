@@ -163,6 +163,11 @@ export const MARKS = [
   { value: 'olheiras', label: 'Olheiras' },
   { value: 'tatuagem', label: 'Tatuagem' },
   { value: 'estrelinhas', label: 'Estrelinhas' },
+  { value: 'garras', label: 'Marca de garras' },
+  { value: 'olho', label: 'Cicatriz no olho' },
+  { value: 'queixo', label: 'Cicatriz no queixo' },
+  { value: 'raio', label: 'Marca de raio' },
+  { value: 'remendo', label: 'Costurinha' },
 ] as const;
 
 export const HAIRS = [
@@ -281,6 +286,15 @@ export const HATS = [
   { value: 'laco', label: 'Laço' },
   { value: 'flores', label: 'Coroa de flores' },
   { value: 'antenas', label: 'Antenas' },
+  { value: 'amarrada', label: 'Bandana com nó' },
+  { value: 'pirataria', label: 'Lenço de marujo' },
+  { value: 'lenco', label: 'Lenço na cabeça' },
+  { value: 'raposa', label: 'Capuz de raposa' },
+  { value: 'farrapo', label: 'Capuz de andarilho' },
+  { value: 'felpudo', label: 'Capuz de inverno' },
+  { value: 'lua', label: 'Tiara da lua' },
+  { value: 'louros', label: 'Coroa de louros' },
+  { value: 'gemas', label: 'Diadema de cristais' },
 ] as const;
 
 /** Peças das skins do guarda-roupa (ADR-094): só vestem quem as ganhou. */
@@ -327,6 +341,10 @@ export const SKIN_OUTFITS = [
   { value: 'ventos', label: 'Manto de folhas' },
   { value: 'papelao', label: 'Armadura de papelão' },
   { value: 'lanterna', label: 'Casaca da noite' },
+  { value: 'ferreiro', label: 'Avental da forja' },
+  { value: 'alquimia', label: 'Casaco de poções' },
+  { value: 'relojoeira', label: 'Vestido de corda' },
+  { value: 'gatuno', label: 'Fraque de gala' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -372,6 +390,10 @@ export const SKIN_HATS = [
   { value: 'ventos', label: 'Gorro do redemoinho' },
   { value: 'papelao', label: 'Elmo de caixa' },
   { value: 'lanterna', label: 'Capuz de abóbora' },
+  { value: 'ferreiro', label: 'Elmo de vulcão' },
+  { value: 'alquimia', label: 'Chapéu de cogumelos' },
+  { value: 'relojoeira', label: 'Mostrador de latão' },
+  { value: 'gatuno', label: 'Chapéu de gato' },
 ] as const;
 
 export const GLASSES = [
