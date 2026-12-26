@@ -6,8 +6,11 @@ import {
   type CompanionInput,
 } from '../../domain/companions/types';
 import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
+import { partnershipRank } from '../../domain/companions/partnership';
 import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
+import { featuredHero } from './featured';
+import { heroLook } from './figures';
 
 const companionsRoot = (userId: string) => ['companions', userId] as const;
 
@@ -24,6 +27,16 @@ export function useCompanions() {
 /** O personagem do próprio jogador (ADR-092). */
 export function useMyLook(): CharacterLook {
   return useAccount().data?.settings.look ?? DEFAULT_LOOK;
+}
+
+/** A sala de jogos como está hoje: o tamanho dela e quem está no sofá vêm do herói em destaque. */
+export function useMyRoom() {
+  const heroes = useCompanions().data ?? [];
+  const hero = featuredHero(heroes);
+  return {
+    level: partnershipRank(hero?.gamesCount ?? 0),
+    friend: hero ? heroLook(hero, heroes) : null,
+  };
 }
 
 /** Números da parceria e últimos zeramentos juntos (Fase 14.4C). */

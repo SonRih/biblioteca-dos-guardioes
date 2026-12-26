@@ -15,6 +15,7 @@ import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { FeedNotice } from '../feed/FeedNotice';
+import { GiftInvite } from '../gifts/GiftInvite';
 import { EventInvite } from '../wardrobe/EventInvite';
 import { RetrospectiveInvite } from '../retrospective/RetrospectiveInvite';
 import { useHallOfFame } from '../journey/use-journey';
@@ -215,6 +216,7 @@ export function HomePage() {
             abaixo, então o botão principal aparece também aqui (abre a mesma janela). */}
         <AddGameButton className="lg:hidden" />
       </header>
+      <GiftInvite />
       <RetrospectiveInvite />
       <EventInvite />
       <FeedNotice />

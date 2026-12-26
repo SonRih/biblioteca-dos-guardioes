@@ -117,6 +117,34 @@ export function useClaimSkin() {
   });
 }
 
+/** Abre o presente (ADR-095). Quem chama mostra a abertura; aqui só o pedido e o erro. */
+export function useClaimGift() {
+  const { progress } = useDependencies();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (eventKey: string) => progress.claimGift(eventKey),
+    onError: () => {
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível abrir o presente.',
+        description: 'Ele continua aqui. Tente de novo.',
+      });
+    },
+  });
+}
+
+/** Põe ou tira a decoração da sala do Salão. */
+export function useSetRoomDecor() {
+  const { progress } = useDependencies();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (rewardId: string | null) => progress.setRoomDecor(rewardId),
+    onError: () => {
+      toast.show({ tone: 'error', title: 'Não foi possível mudar a sala.' });
+    },
+  });
+}
+
 /** Vitrine atual do próprio usuário (a mesma leitura do perfil público). */
 export function useMyShowcase() {
   const { publicProfile } = useDependencies();

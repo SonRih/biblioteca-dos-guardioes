@@ -20,6 +20,7 @@ import { useWardrobe } from '../progress/use-progress';
 import { heroLook } from './figures';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
+import { featuredHero } from './featured';
 import { friendshipUnlock } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
 import {
@@ -52,29 +53,11 @@ function sortHeroes(items: Companion[], order: Order): Companion[] {
   });
 }
 
-/**
- * O destaque é automático (pedido do dono, 23/12): quem tem mais jogos zerados juntos, no total;
- * empate decide por conclusões e pelos últimos 12 meses. Fixar outro continua possível.
- */
-function featuredHero(items: Companion[]): Companion | null {
-  const pinned = items.find((item) => item.pinned);
-  if (pinned) return pinned;
-  const candidates = items.filter((item) => item.gamesCount > 0);
-  return (
-    [...candidates].sort(
-      (a, b) =>
-        b.gamesCount - a.gamesCount ||
-        b.completionsCount - a.completionsCount ||
-        b.gamesLast12m - a.gamesLast12m,
-    )[0] ?? null
-  );
-}
-
 function Featured({ hero }: { hero: Companion }) {
   const { pin } = useCompanionActions();
   const heroes = useCompanions();
   const mine = useMyLook();
-  const event = useWardrobe().data?.event;
+  const wardrobe = useWardrobe().data;
   const unlock = friendshipUnlock(hero.gamesCount);
   return (
     <section
@@ -86,7 +69,10 @@ function Featured({ hero }: { hero: Companion }) {
         games={hero.gamesCount}
         mine={mine}
         friend={heroLook(hero, heroes.data ?? [])}
-        party={event?.open === true && event.series === 'ANO_DA_CABRA'}
+        party={
+          wardrobe?.events.some((event) => event.open && event.series === 'ANO_DA_CABRA') ?? false
+        }
+        decor={wardrobe?.decor ?? null}
       />
       <div className="group relative flex flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
         <CompanionPortrait companion={hero} className="w-44 shrink-0 sm:w-56 2xl:w-60" />

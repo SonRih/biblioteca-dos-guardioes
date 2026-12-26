@@ -1,4 +1,7 @@
 import { isAvatarBorder, type AvatarBorder } from '../../../domain/progress/rewards';
+import natal from '../../../shared/arte/moldura-natal.webp';
+import natalLuz1 from '../../../shared/arte/moldura-natal-luz-1.webp';
+import natalLuz2 from '../../../shared/arte/moldura-natal-luz-2.webp';
 import companheiro from '../../../shared/arte/moldura-companheiro.webp';
 import conquistador from '../../../shared/arte/moldura-conquistador.webp';
 import especialista from '../../../shared/arte/moldura-especialista.webp';
@@ -31,7 +34,18 @@ const FRAME_ART: Partial<Record<AvatarBorder, string>> = {
   'border-2026-guardiao': guardiao,
   // Baú do Ano da Cabra (ADR-094).
   'border-cabra': cabra,
+  // Presente de Natal de 2026 (ADR-095).
+  'border-natal': natal,
 };
+
+/** Molduras com lâmpadas: camadas de luz que piscam por cima da arte. */
+const FRAME_LIGHTS: Partial<Record<AvatarBorder, readonly string[]>> = {
+  'border-natal': [natalLuz1, natalLuz2],
+};
+
+export function avatarFrameLights(border: string | null | undefined): readonly string[] {
+  return isAvatarBorder(border) ? (FRAME_LIGHTS[border] ?? []) : [];
+}
 
 export function avatarBorderClass(border: string | null | undefined): string | null {
   return isAvatarBorder(border) ? (BORDER_CLASSES[border] ?? null) : null;

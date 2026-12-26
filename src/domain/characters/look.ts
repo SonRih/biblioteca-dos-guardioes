@@ -105,6 +105,7 @@ export const SKIN_OUTFITS = [
   { value: 'solar', label: 'Armadura solar' },
   { value: 'tempo', label: 'Casaco do tempo' },
   { value: 'cabra', label: 'Traje da cabra' },
+  { value: 'natal', label: 'Casaco de Natal' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -118,7 +119,11 @@ export const SKIN_HATS = [
   { value: 'solar', label: 'Elmo solar' },
   { value: 'tempo', label: 'Cartola do tempo' },
   { value: 'cabra', label: 'Capuz da cabra' },
+  { value: 'natal', label: 'Gorro com galhada' },
 ] as const;
+
+/** Efeitos em volta do personagem (ADR-095): partículas e luz, com qualquer roupa. */
+export const AURAS = [{ value: 'neve', label: 'Primeira Neve' }] as const;
 
 type Option = readonly { value: string; label: string }[];
 type Value<T extends Option> = T[number]['value'];
@@ -135,6 +140,8 @@ export interface CharacterLook {
   hat: Value<typeof HATS> | Value<typeof SKIN_HATS> | null;
   /** Cor da capa; nulo = sem capa. */
   cape: string | null;
+  /** Efeito em volta; nulo = nenhum. */
+  aura: Value<typeof AURAS> | null;
 }
 
 /** O personagem de quem ainda não mexeu em nada: o do sofá, com moletom âmbar e headset. */
@@ -148,6 +155,7 @@ export const DEFAULT_LOOK: CharacterLook = {
   outfitColor: '#f0932b',
   hat: 'fone',
   cape: null,
+  aura: null,
 };
 
 /**
@@ -295,6 +303,7 @@ const lookSchema = z.object({
     .nullable()
     .catch(null),
   cape: color.nullable().catch(null),
+  aura: one(AURAS).nullable().catch(null),
 });
 
 /** O que veio do servidor; `null` quando a pessoa ainda não montou (ou o servidor é antigo). */
@@ -316,6 +325,7 @@ export function randomLook(random: () => number = Math.random): CharacterLook {
     outfitColor: pick(OUTFIT_COLORS).value,
     hat: random() < 0.7 ? pick(HATS).value : null,
     cape: random() < 0.35 ? pick(OUTFIT_COLORS).value : null,
+    aura: null,
   };
 }
 

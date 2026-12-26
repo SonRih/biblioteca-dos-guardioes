@@ -1,0 +1,238 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { Wardrobe } from '../domain/wardrobe/wardrobe';
+import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { createFakeCompanions } from '../features/testing/fake-companions';
+import {
+  createFakeProgress,
+  giftEvent,
+  openedGift,
+  wardrobeFixture,
+} from '../features/testing/fake-progress';
+import { effectsPrefs, setEffectsPrefs } from '../shared/fx/prefs';
+import { renderApp } from './test-utils';
+
+const closed = () => wardrobeFixture({ events: [giftEvent()] });
+
+function setup(path: string, wardrobe: Wardrobe = closed()) {
+  const { auth } = createFakeAuth(SESSION_A);
+  const { companions } = createFakeCompanions([]);
+  const { progress } = createFakeProgress(undefined, [], [], [], wardrobe);
+  // Os prêmios do presente não estão no catálogo falso; aqui importa só o pedido.
+  progress.equipReward.mockResolvedValue(undefined);
+  const view = renderApp(path, createFakeDependencies(auth, {}, { progress, companions }));
+  return { ...view, progress, companions, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  setEffectsPrefs({ motion: true, sound: false });
+  localStorage.clear();
+});
+
+describe('presente de Natal (ADR-095)', () => {
+  it('abre, mostra os itens um a um e usa tudo de uma vez', async () => {
+    const { user, progress, companions, container } = setup('/presente');
+    expect(await screen.findByRole('heading', { name: /^Feliz Natal, / })).toBeInTheDocument();
+    expect(screen.getByText(/Dá para abrir até 6 de janeiro, Dia de Reis/)).toBeInTheDocument();
+    // Surpresa é surpresa: nada do que tem dentro aparece antes de abrir.
+    expect(screen.queryByText('Primeira Neve')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Abrir o presente' }));
+    expect(progress.claimGift).toHaveBeenCalledExactlyOnceWith('NATAL_2026');
+
+    const card = within(await screen.findByRole('article', { name: 'Cartão de Natal de 2026' }));
+    expect(card.getByText('A sua biblioteca guarda 148 jogos.')).toBeInTheDocument();
+    expect(card.getByText('Diego esteve do seu lado em 12 finais.')).toBeInTheDocument();
+
+    const names = [
+      'Guardião do Natal de 2026',
+      'Guirlanda Encantada',
+      'Banner Vila de Natal',
+      'Pinheiro dos Guardiões',
+      'Primeira Neve',
+      'Guardião do Natal',
+    ];
+    for (const [index, name] of names.entries()) {
+      await user.click(screen.getByRole('button', { name: 'Tirar mais um' }));
+      expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+      expect(screen.getByText(new RegExp(`^${String(index + 2)} de 7`))).toBeInTheDocument();
+    }
+    expect(container.querySelector('[data-boneco="natal"]')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Ver tudo junto' }));
+    expect(screen.getByRole('heading', { name: 'Tudo isto é seu' })).toHaveFocus();
+    expect(
+      within(screen.getByRole('list', { name: 'O que veio no presente' })).getAllByRole('listitem'),
+    ).toHaveLength(7);
+
+    await user.click(screen.getByRole('button', { name: 'Usar tudo agora' }));
+    expect(await screen.findByRole('heading', { name: 'Tudo no lugar' })).toBeInTheDocument();
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'natal', hat: 'natal', aura: 'neve' }),
+    );
+    expect(progress.equipReward.mock.calls).toEqual(
+      expect.arrayContaining([
+        ['TITLE', 'title-natal'],
+        ['AVATAR_BORDER', 'border-natal'],
+        ['PROFILE_BANNER', 'banner-natal'],
+      ]),
+    );
+    expect(progress.setRoomDecor).toHaveBeenCalledWith('decor-natal');
+  });
+
+  it('se o banco recusar, o presente continua fechado e nada é mostrado', async () => {
+    const { user, progress } = setup('/presente');
+    progress.claimGift.mockRejectedValueOnce(new Error('sem rede'));
+    await user.click(await screen.findByRole('button', { name: 'Abrir o presente' }));
+    expect(await screen.findByText('Não foi possível abrir o presente.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Abrir o presente' })).toBeEnabled();
+    expect(screen.queryByText('Primeira Neve')).not.toBeInTheDocument();
+  });
+
+  it('quem já abriu revê a abertura sem pedir de novo ao banco', async () => {
+    const { user, progress } = setup('/presente', openedGift(closed()));
+    await user.click(await screen.findByRole('button', { name: 'Abrir de novo' }));
+    expect(
+      await screen.findByRole('article', { name: 'Cartão de Natal de 2026' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'ver tudo de uma vez' }));
+    expect(screen.getByRole('heading', { name: 'Tudo isto é seu' })).toBeInTheDocument();
+    expect(progress.claimGift).not.toHaveBeenCalled();
+  });
+
+  it('fora das datas, a página avisa e volta ao Início', async () => {
+    setup('/presente', wardrobeFixture({ events: [] }));
+    expect(await screen.findByText('Nenhum presente agora')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voltar ao Início' })).toHaveAttribute('href', '/');
+  });
+
+  it('o Início convida até a pessoa abrir', async () => {
+    const waiting = setup('/');
+    expect(await screen.findByRole('link', { name: /Tem um presente seu aqui/ })).toHaveAttribute(
+      'href',
+      '/presente',
+    );
+    waiting.unmount();
+    const { progress } = setup('/', openedGift(closed()));
+    await waitFor(() => {
+      expect(progress.getWardrobe).toHaveBeenCalled();
+    });
+    expect(await screen.findByRole('heading', { name: 'Início' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /presente seu aqui/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('itens do presente fora dele', () => {
+  it('guarda-roupa: edição única, com efeito e decoração para pôr e tirar', async () => {
+    const { user, progress, companions, container } = setup('/guarda-roupa', openedGift(closed()));
+    const shelf = within(await screen.findByRole('region', { name: 'Edição única' }));
+    expect(shelf.getAllByText('Edição única', { selector: 'span' })).toHaveLength(4);
+
+    await user.click(shelf.getByRole('button', { name: 'Usar o efeito' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ aura: 'neve' }),
+    );
+
+    await user.click(shelf.getByRole('button', { name: 'Pôr na sala' }));
+    expect(progress.setRoomDecor).toHaveBeenCalledWith('decor-natal');
+    await user.click(await shelf.findByRole('button', { name: 'Tirar da sala' }));
+    expect(progress.setRoomDecor).toHaveBeenLastCalledWith(null);
+
+    expect(shelf.getByRole('link', { name: 'Ler o cartão' })).toHaveAttribute('href', '/cartas');
+    expect(container.querySelector('[data-item="aura-neve"] [data-aura="neve"]')).not.toBeNull();
+  });
+
+  it('criador: o efeito só aparece para quem tem', async () => {
+    const without = setup('/guarda-roupa');
+    await without.user.click(await screen.findByRole('button', { name: /Meu personagem/ }));
+    await without.user.click(screen.getByRole('button', { name: 'Efeito' }));
+    expect(screen.getByText(/Você ainda não tem nenhum efeito/)).toBeInTheDocument();
+    without.unmount();
+
+    const { user, companions } = setup('/guarda-roupa', openedGift(closed()));
+    await user.click(await screen.findByRole('button', { name: /Meu personagem/ }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Meu personagem' }));
+    await user.click(dialog.getByRole('button', { name: 'Efeito' }));
+    await user.click(await dialog.findByRole('button', { name: 'Primeira Neve' }));
+    await user.click(dialog.getByRole('button', { name: 'Salvar personagem' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ aura: 'neve' }),
+    );
+  });
+
+  it('o cartão fica em Minhas cartas, mesmo sem nenhum jogo zerado', async () => {
+    setup('/cartas', openedGift(wardrobeFixture({ events: [] })));
+    expect(
+      await screen.findByRole('article', { name: 'Cartão de Natal de 2026' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('efeitos e som (ADR-095)', () => {
+  it('som começa desligado, e as duas escolhas ficam neste aparelho', async () => {
+    const { user } = setup('/configuracoes/preferencias');
+    const motion = await screen.findByRole('checkbox', { name: 'Efeitos animados' });
+    const sound = screen.getByRole('checkbox', { name: 'Som nas aberturas' });
+    expect(motion).toBeChecked();
+    expect(sound).not.toBeChecked();
+    await user.click(motion);
+    await user.click(sound);
+    expect(JSON.parse(localStorage.getItem('bdg.efeitos') ?? '{}')).toEqual({
+      motion: false,
+      sound: true,
+    });
+  });
+
+  it('nada toca com o som desligado; com ele ligado, a música para ao sair', async () => {
+    const created = vi.fn();
+    const param = () => ({
+      value: 0,
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+      setTargetAtTime: vi.fn(),
+    });
+    const node = () => ({
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+      gain: param(),
+      frequency: param(),
+      threshold: param(),
+      delayTime: param(),
+      Q: param(),
+      context: { currentTime: 0 },
+    });
+    class FakeAudio {
+      currentTime = 0;
+      sampleRate = 100;
+      destination = {};
+      constructor() {
+        created();
+      }
+      resume = () => Promise.resolve();
+      createGain = node;
+      createOscillator = node;
+      createDelay = node;
+      createBiquadFilter = node;
+      createDynamicsCompressor = node;
+      createBufferSource = node;
+      createBuffer = () => ({ getChannelData: () => new Float32Array(100) });
+    }
+    vi.stubGlobal('AudioContext', FakeAudio);
+    const { user, unmount } = setup('/presente');
+    await screen.findByRole('button', { name: 'Abrir o presente' });
+    expect(created).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Som' }));
+    expect(screen.getByRole('button', { name: 'Som' })).toHaveAttribute('aria-pressed', 'true');
+    expect(effectsPrefs().sound).toBe(true);
+    expect(created).toHaveBeenCalledOnce();
+    unmount();
+    vi.unstubAllGlobals();
+  });
+});

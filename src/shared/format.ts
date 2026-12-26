@@ -28,6 +28,17 @@ export function formatLocalDate(date: string, style: 'short' | 'long' = 'short')
   return (style === 'short' ? shortDate : longDate).format(value);
 }
 
+const dayMonth = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+/** Dia e mês por extenso, sem o ano: "6 de janeiro". */
+export function formatDayMonth(date: string): string {
+  return dayMonth.format(new Date(`${date}T00:00:00Z`));
+}
+
 const instantDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
 
 /** Data de um instante (timestamptz) no fuso de quem está vendo. */

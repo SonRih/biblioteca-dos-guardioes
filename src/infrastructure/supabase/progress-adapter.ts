@@ -129,6 +129,16 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
       );
     },
 
+    async claimGift(eventKey) {
+      await run(() => client.rpc('claim_gift', { p_event_key: eventKey }));
+    },
+
+    async setRoomDecor(rewardId) {
+      await run(() =>
+        client.rpc('set_room_decor', { ...(rewardId !== null && { p_reward_id: rewardId }) }),
+      );
+    },
+
     async setShowcase(unlockIds) {
       await run(() => client.rpc('set_showcase', { p_unlock_ids: unlockIds }));
     },

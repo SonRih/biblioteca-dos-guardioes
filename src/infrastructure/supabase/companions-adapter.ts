@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { parseLook } from '../../domain/characters/look';
+import { parseLook, type CharacterLook } from '../../domain/characters/look';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
 import { isNetworkFailure } from '../offline/network';
@@ -114,6 +114,11 @@ async function call<R extends { error: unknown }>(operation: () => PromiseLike<R
     throw toFailure(result.error);
   }
   return result;
+}
+
+/** Sem efeito, a chave nem vai: o banco de antes da ADR-095 não a conhece. */
+function stored({ aura, ...look }: CharacterLook): Record<string, string | null> {
+  return aura ? { ...look, aura } : look;
 }
 
 /** Companheiros (ADR-071): leitura e escrita só por RPC; a RLS deixa só o dono ver. */
@@ -246,7 +251,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
       await call(() =>
         client.rpc('set_character', {
           p_companion_id: companionId ?? undefined,
-          p_look: look ? { ...look } : undefined,
+          p_look: look ? stored(look) : undefined,
         }),
       );
     },

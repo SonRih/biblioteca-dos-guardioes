@@ -85,7 +85,7 @@ Possuem `id`, `user_id`, `created_at`, `server_seq`, `origin`. O cliente não te
 | `data_request_type` | `EXPORT`, `DELETE_ACCOUNT` | 019 |
 | `data_request_status` | `PENDING`, `PROCESSING`, `DONE`, `FAILED` | 019 |
 | `achievement_tier` | `BRONZE`, `SILVER`, `GOLD` | 028 |
-| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE`, `PROFILE_BANNER` | 028, 13A |
+| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE`, `PROFILE_BANNER`, `CHARACTER_SKIN`, `CHARACTER_AURA`, `ROOM_DECOR`, `KEEPSAKE` | 028, 13A, 094, 095 |
 | `friendship_status` | `PENDING`, `ACCEPTED`, `DECLINED`, `BLOCKED` | 035 |
 | `activity_type` | `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY`, `GAME_STARTED`, `GAME_ADDED`, `MOMENT`, `CAPTURE` | 035 |
 | `reaction_kind` | `LIKE` | 035 |
@@ -584,12 +584,12 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
 | `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |
 | `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL, `edition_year` NULL, `edition_style` NULL, `edition_tier` NULL (presente do ano, ADR-087 e ADR-091), `by_quests`, `quest_from` NULL e `event_series` NULL (guarda-roupa, ADR-094) | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; CHECK uma regra de desbloqueio |
-| `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs` | catálogo global; leitura de autenticados (ADR-094) |
+| `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs`, `kind` (`QUESTS` ou `GIFT`) | catálogo global; leitura de autenticados (ADR-094); presente não tem missão (`needs = 0`, ADR-095) |
 | `quests` | `key` PK, `reward_id` NULL, `event_series` NULL, `metric`, `genres` NULL, `target`, `sort_order` | `reward_id` → `rewards` **CASCADE**; CHECK um dono só; leitura de autenticados (ADR-094) |
-| `user_rewards` [E] | `reward_id`, `unlocked_at` | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
+| `user_rewards` [E] | `reward_id`, `unlocked_at`, `evidence jsonb` NULL (retrato da jornada nas lembranças, ADR-095) | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 
-`profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`.
+`profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`. `user_settings.room_decor_reward_id` → `rewards` **SET NULL**; alterado só por `set_room_decor` (ADR-095).
 
 **Fase 13A — banner do perfil (ADR-054, emenda):** `profile_banners` (`user_id` PK → `profiles` **CASCADE**; `reward_id` → `rewards` **CASCADE**). Fica fora de `profiles` porque quem vê o banner é `achievements_visibility` (RLS `can_view`), não o cartão. Escrita só por `equip_reward('PROFILE_BANNER', id)`. Seis recompensas `PROFILE_BANNER` (`asset_ref` `banner-*`) desbloqueadas por nível.
 

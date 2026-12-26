@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import {
+  AURAS,
   BEARDS,
   FACES,
   HAIR_COLORS,
@@ -31,6 +32,7 @@ const TABS = [
   { id: 'cabelo', label: 'Cabelo' },
   { id: 'roupa', label: 'Roupa' },
   { id: 'cabeca', label: 'Cabeça' },
+  { id: 'efeito', label: 'Efeito' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
@@ -43,6 +45,7 @@ function PieceButton({
   selected,
   zoom,
   locked = false,
+  effects = false,
   onSelect,
 }: {
   look: CharacterLook;
@@ -51,6 +54,8 @@ function PieceButton({
   zoom: Zoom;
   /** Skin que ainda não foi ganha: dá para experimentar, não para salvar. */
   locked?: boolean;
+  /** Miniatura com o efeito em volta. */
+  effects?: boolean;
   onSelect: () => void;
 }) {
   return (
@@ -67,6 +72,7 @@ function PieceButton({
         <CharacterFigure
           look={look}
           scale={0.5}
+          effects={effects}
           className={cn(
             'absolute left-1/2 -translate-x-1/2',
             zoom === 'cabeca' ? 'top-[-24%] w-[155%] max-w-none' : 'top-[1%] w-[80%]',
@@ -195,7 +201,12 @@ function Editor({
 }) {
   const [look, setLook] = useState(initial);
   const [tab, setTab] = useState<Tab>('modelos');
-  const skins = useWardrobe().data?.skins ?? [];
+  const wardrobe = useWardrobe().data;
+  const skins = wardrobe?.skins ?? [];
+  // Só os que a pessoa tem: o efeito de um presente que ela ainda não abriu é surpresa.
+  const auras = AURAS.filter(({ value }) =>
+    wardrobe?.items.some((item) => item.assetRef === `aura-${value}`),
+  );
   const locked = lockedPieces(look, skins);
   const owned = new Set<string>(skins.filter((skin) => skin.unlockedAt).map((skin) => skin.piece));
   const change = (update: Partial<CharacterLook>) => {
@@ -212,9 +223,9 @@ function Editor({
               label={preset.label}
               look={preset.look}
               zoom="corpo"
-              selected={JSON.stringify(preset.look) === JSON.stringify(look)}
+              selected={JSON.stringify(preset.look) === JSON.stringify({ ...look, aura: null })}
               onSelect={() => {
-                setLook(preset.look);
+                setLook({ ...preset.look, aura: look.aura });
               }}
             />
           ))}
@@ -340,6 +351,35 @@ function Editor({
         onChange={change}
       />
     ),
+    efeito: (
+      <fieldset>
+        <legend className="mb-2 font-semibold">Em volta do personagem</legend>
+        {auras.length === 0 ? (
+          <p className="text-muted">
+            Você ainda não tem nenhum efeito. Eles vêm em presentes e eventos.
+          </p>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-muted">Partículas e luz, com qualquer roupa.</p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {[{ value: null, label: 'Nenhum' }, ...auras].map(({ value, label }) => (
+                <PieceButton
+                  key={value ?? 'nenhum'}
+                  label={label}
+                  look={{ ...look, aura: value }}
+                  zoom="corpo"
+                  effects
+                  selected={look.aura === value}
+                  onSelect={() => {
+                    change({ aura: value });
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </fieldset>
+    ),
   };
   return (
     <div className="flex flex-col gap-5">
@@ -351,7 +391,7 @@ function Editor({
             size="sm"
             variant="secondary"
             onClick={() => {
-              setLook(randomLook());
+              setLook({ ...randomLook(), aura: look.aura });
             }}
           >
             Me surpreenda
@@ -372,7 +412,7 @@ function Editor({
                   setTab(item.id);
                 }}
                 className={cn(
-                  'rounded-lg px-1.5 py-2 text-sm sm:px-3',
+                  'rounded-lg px-1.5 py-2 text-sm sm:px-2',
                   tab === item.id
                     ? 'bg-accent font-semibold text-on-accent'
                     : 'text-muted hover:bg-surface-raised hover:text-text',

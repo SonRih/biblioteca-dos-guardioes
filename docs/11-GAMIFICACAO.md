@@ -61,10 +61,13 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 | `TITLE` | título exibido no perfil |
 | `AVATAR_BORDER` | borda/moldura da foto de perfil |
 | `PROFILE_BANNER` | banner de fundo do cabeçalho do perfil (Fase 13A): seis cenas próprias em 3D (`scripts/arte/banners.py`), desbloqueadas por nível (4, 8, 15, 25, 40 e 60) |
-| `CHARACTER_SKIN` | skin completa do personagem (ADR-094): nível 10, 20, 30 e 50, missão de gênero, lendária ou evento |
+| `CHARACTER_SKIN` | skin completa do personagem (ADR-094): nível 10, 20, 30 e 50, missão de gênero, lendária, evento ou presente |
+| `CHARACTER_AURA` | efeito em volta do personagem, com qualquer roupa (ADR-095) |
+| `ROOM_DECOR` | decoração da sala do Salão, uma por vez, via `set_room_decor` (ADR-095) |
+| `KEEPSAKE` | cartão com um retrato da jornada no dia em que foi ganho (ADR-095) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
-- Desbloqueadas por nível ou por tier de medalha.
+- Desbloqueadas por nível, por tier de medalha, por missão, em evento ou em presente. **Edição única** é o que veio de uma festa que não se repete (ADR-095).
 - Equipar (título, moldura, banner, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
 - O **banner** equipado mora em `profile_banners` e é visível conforme `achievements_visibility` (como a vitrine), e não pelo cartão do perfil.
 - Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.

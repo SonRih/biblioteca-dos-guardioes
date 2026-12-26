@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import type { CharacterLook } from '../../domain/characters/look';
+import { AURAS, type CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   questLabel,
@@ -11,6 +11,7 @@ import {
   type GameEvent,
   type Quest,
   type Wardrobe,
+  type WardrobeItem,
   type WardrobeSkin,
 } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
@@ -23,9 +24,14 @@ import { MyCharacterButton } from '../companions/CharacterButtons';
 import { useCompanionActions, useMyLook } from '../companions/use-companions';
 import { useUserClock } from '../journey/use-journey';
 import { ProfileBanner } from '../profile/ProfileBanner';
-import { useClaimSkin, useWardrobe } from '../progress/use-progress';
+import { RoomScene } from '../companions/RoomScene';
+import { roomDecor } from '../companions/rooms';
+import { GiftInvite } from '../gifts/GiftInvite';
+import { keepsakeArt } from '../gifts/gift-art';
+import { KeepsakeCover } from '../gifts/KeepsakeCard';
+import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
-import { EVENT_ART, eventWhen } from './event';
+import { eventInfo, eventWhen, questEvents } from './event';
 
 function Bar({ value, target, label }: { value: number; target: number; label: string }) {
   return (
@@ -72,6 +78,16 @@ function QuestList({ quests }: { quests: Quest[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Edição única (ADR-095): a festa dela aconteceu uma vez só. Azul de gelo com fio dourado. */
+const UNIQUE =
+  'border-[#9fdcff]/70 bg-[radial-gradient(circle_at_50%_26%,rgb(120_200_255/0.3),transparent_60%),linear-gradient(160deg,#10263c,#141a2c_60%,#2a2413)]';
+
+function UniqueLabel() {
+  return (
+    <span className="mt-0.5 block font-sans text-sm font-medium text-[#a9e0ff]">Edição única</span>
   );
 }
 
@@ -133,7 +149,7 @@ function SkinCard({
       </div>
     );
   } else if (skin.eventSeries) {
-    action = <p className="text-sm text-muted">Prêmio do baú do Ano da Cabra.</p>;
+    action = <p className="text-sm text-muted">{eventInfo(skin.eventSeries)?.source}</p>;
   } else {
     action = <QuestList quests={skin.quests} />;
   }
@@ -144,9 +160,11 @@ function SkinCard({
         'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
         skin.legendary
           ? 'border-gold/60 bg-[radial-gradient(circle_at_50%_28%,rgb(233_196_106/0.28),transparent_62%)] sm:flex-row sm:items-center'
-          : owned
-            ? 'border-accent/60 bg-[radial-gradient(circle_at_50%_30%,rgb(240_166_58/0.2),transparent_60%)]'
-            : 'border-border bg-surface',
+          : skin.unique && owned
+            ? UNIQUE
+            : owned
+              ? 'border-accent/60 bg-[radial-gradient(circle_at_50%_30%,rgb(240_166_58/0.2),transparent_60%)]'
+              : 'border-border bg-surface',
       )}
     >
       <CharacterFigure
@@ -165,6 +183,7 @@ function SkinCard({
           )}
         >
           {skin.name}
+          {skin.unique && owned && <UniqueLabel />}
         </h3>
         {action}
       </div>
@@ -188,25 +207,129 @@ function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: Char
   );
 }
 
+/** Efeito, decoração ou lembrança que a pessoa já tem. */
+function ItemCard({
+  item,
+  look,
+  decor,
+}: {
+  item: WardrobeItem;
+  look: CharacterLook;
+  decor: string | null;
+}) {
+  const { setLook } = useCompanionActions();
+  const setDecor = useSetRoomDecor();
+  const toast = useToast();
+  let preview: ReactNode;
+  let action: ReactNode;
+  if (item.type === 'CHARACTER_AURA') {
+    const aura = AURAS.find(({ value }) => `aura-${value}` === item.assetRef)?.value;
+    if (!aura) return null;
+    const on = look.aura === aura;
+    preview = <CharacterFigure look={{ ...look, aura }} className="mx-auto w-full max-w-52" />;
+    action = (
+      <Button
+        variant={on ? 'secondary' : 'primary'}
+        loading={setLook.isPending}
+        onClick={() => {
+          setLook.mutate(
+            { companionId: null, look: { ...look, aura: on ? null : aura } },
+            {
+              onError: () => {
+                toast.show({ tone: 'error', title: 'Não foi possível trocar o efeito.' });
+              },
+            },
+          );
+        }}
+      >
+        {on ? 'Tirar o efeito' : 'Usar o efeito'}
+      </Button>
+    );
+  } else if (item.type === 'ROOM_DECOR') {
+    if (!roomDecor(item.assetRef)) return null;
+    const on = decor === item.assetRef;
+    preview = (
+      <span
+        aria-hidden="true"
+        className="relative mx-auto block aspect-[4/5] w-full max-w-52 overflow-hidden rounded-xl"
+      >
+        <RoomScene
+          level={1}
+          mine={look}
+          decor={item.assetRef}
+          className="absolute left-[-32%] top-0 h-full"
+        />
+      </span>
+    );
+    action = (
+      <Button
+        variant={on ? 'secondary' : 'primary'}
+        loading={setDecor.isPending}
+        onClick={() => {
+          setDecor.mutate(on ? null : item.id);
+        }}
+      >
+        {on ? 'Tirar da sala' : 'Pôr na sala'}
+      </Button>
+    );
+  } else {
+    if (!keepsakeArt(item.assetRef)) return null;
+    preview = (
+      <KeepsakeCover
+        assetRef={item.assetRef}
+        className="mx-auto aspect-[4/5] w-full max-w-52 -rotate-2"
+      />
+    );
+    action = (
+      <Link
+        to="/cartas"
+        className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong bg-surface-raised px-4 font-medium hover:border-accent/60"
+      >
+        Ler o cartão
+      </Link>
+    );
+  }
+  return (
+    <li
+      data-item={item.assetRef}
+      className={cn(
+        'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
+        item.unique ? UNIQUE : 'border-accent/60 bg-surface',
+      )}
+    >
+      {preview}
+      <div className="mt-auto flex flex-col gap-3">
+        <h3 className="font-display text-lg leading-tight sm:text-xl">
+          {item.name}
+          {item.unique && <UniqueLabel />}
+        </h3>
+        {action}
+      </div>
+    </li>
+  );
+}
+
 /** O evento de agora ou o próximo: missões e o baú com um prêmio para escolher. */
 function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) {
   const { today } = useUserClock();
   const claim = useClaimSkin();
   const ready = event.open && event.done >= event.needs && event.picked === null;
   const missing = event.needs - event.done;
+  const info = eventInfo(event.series);
+  const titleId = `titulo-evento-${event.key}`;
   return (
     <section
-      aria-labelledby="titulo-evento"
+      aria-labelledby={titleId}
       className="relative isolate overflow-hidden rounded-3xl border border-[#c8231c]/60 bg-[#1b0b1f]"
     >
       <img
-        src={EVENT_ART[event.series]}
+        src={info?.art}
         alt=""
         className="h-40 w-full object-cover object-[72%_50%] [mask-image:linear-gradient(black_55%,transparent)] sm:h-64 2xl:h-80"
       />
       <div className="flex flex-col gap-6 p-5 pt-0 sm:p-8 sm:pt-0">
         <div className="-mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="titulo-evento" className="font-display text-3xl sm:text-4xl">
+          <h2 id={titleId} className="font-display text-3xl sm:text-4xl">
             {event.name}
           </h2>
           <p className="text-[#ffc98a]">{eventWhen(event, today)}</p>
@@ -215,7 +338,7 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
           <div className="flex flex-col gap-4">
             <p>
               {event.picked
-                ? 'Baú aberto. No ano que vem, a festa é de outro animal.'
+                ? info?.after
                 : ready
                   ? 'Missões cumpridas. Escolha um prêmio.'
                   : event.open
@@ -302,17 +425,50 @@ function Shelf({
 
 function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   const look = useMyLook();
-  const { skins, level, event } = wardrobe;
+  const { skins, items, level, decor } = wardrobe;
+  const events = questEvents(wardrobe.events);
   // Com o evento na tela, o prêmio que falta já aparece no baú.
+  const shown = new Set(events.map((event) => event.series));
   const fromEvents = skins.filter(
-    (skin) => skin.eventSeries && (skin.unlockedAt !== null || skin.eventSeries !== event?.series),
+    (skin) => eventInfo(skin.eventSeries) && !skin.unlockedAt && !shown.has(skin.eventSeries ?? ''),
   );
+  const mine = skins.filter((skin) => skin.eventSeries && skin.unlockedAt);
   const card = (skin: WardrobeSkin) => (
     <SkinCard key={skin.id} skin={skin} level={level} look={look} />
   );
+  /** O que veio das festas: primeiro o que não volta, depois o que se repete todo ano. */
+  const won = (unique: boolean) => [
+    ...mine.filter((skin) => skin.unique === unique).map(card),
+    ...items
+      .filter((item) => item.unique === unique)
+      .map((item) => <ItemCard key={item.id} item={item} look={look} decor={decor} />),
+  ];
+  const unique = won(true);
+  const yearly = won(false);
   return (
     <>
-      {event && <EventPanel event={event} look={look} />}
+      <GiftInvite always />
+      {unique.length > 0 && (
+        <Shelf
+          id="titulo-edicao-unica"
+          title="Edição única"
+          text="Apareceram uma vez só e não voltam. São seus para sempre."
+        >
+          {unique}
+        </Shelf>
+      )}
+      {yearly.length > 0 && (
+        <Shelf
+          id="titulo-das-festas"
+          title="De eventos"
+          text="O que você ganhou nas festas do ano."
+        >
+          {yearly}
+        </Shelf>
+      )}
+      {events.map((event) => (
+        <EventPanel key={event.key} event={event} look={look} />
+      ))}
       <Shelf
         id="titulo-skins-nivel"
         title="Por nível"
@@ -340,8 +496,8 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
       {fromEvents.length > 0 && (
         <Shelf
           id="titulo-skins-evento"
-          title="De eventos"
-          text="Lembrança das festas de que você participou."
+          title="Nas próximas festas"
+          text="Cada festa abre sozinha na data dela, com missões curtas."
         >
           {fromEvents.map(card)}
         </Shelf>

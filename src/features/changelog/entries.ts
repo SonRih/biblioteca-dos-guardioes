@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Presente de Natal: tem uma caixa para você no Início, com sete itens de edição única. É só abrir, até 6 de janeiro.',
+      },
+      {
+        kind: 'novo',
+        text: 'Itens com vida: luzes que piscam na roupa, na moldura e no banner, neve em volta do personagem e decoração para a sala do Salão.',
+      },
+      {
+        kind: 'novo',
+        text: 'Efeitos e som, em Configurações → Preferências: ligue o som das aberturas ou desligue as animações neste aparelho.',
+      },
+      {
+        kind: 'novo',
         text: 'Guarda-roupa: dez skins completas para o seu personagem e os dos amigos, por nível marcante, pelos gêneros que você joga, por missões lendárias e por evento.',
       },
       {

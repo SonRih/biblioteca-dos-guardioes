@@ -705,6 +705,7 @@ export type Database = {
           created_at: string;
           ends_on: string;
           key: string;
+          kind: string;
           name: string;
           needs: number;
           series: string;
@@ -715,6 +716,7 @@ export type Database = {
           created_at?: string;
           ends_on: string;
           key: string;
+          kind?: string;
           name: string;
           needs: number;
           series: string;
@@ -724,6 +726,7 @@ export type Database = {
           created_at?: string;
           ends_on?: string;
           key?: string;
+          kind?: string;
           name?: string;
           needs?: number;
           series?: string;
@@ -3257,6 +3260,7 @@ export type Database = {
       user_rewards: {
         Row: {
           created_at: string;
+          evidence: Json | null;
           id: string;
           origin: Database['public']['Enums']['data_origin'];
           reward_id: string;
@@ -3267,6 +3271,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          evidence?: Json | null;
           id?: string;
           origin?: Database['public']['Enums']['data_origin'];
           reward_id: string;
@@ -3276,6 +3281,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          evidence?: Json | null;
           id?: string;
           origin?: Database['public']['Enums']['data_origin'];
           reward_id?: string;
@@ -3351,6 +3357,7 @@ export type Database = {
           locale: string;
           onboarding_completed_at: string | null;
           profile_visibility: Database['public']['Enums']['visibility'];
+          room_decor_reward_id: string | null;
           row_version: number;
           server_seq: number;
           stats_visibility: Database['public']['Enums']['visibility'];
@@ -3373,6 +3380,7 @@ export type Database = {
           locale?: string;
           onboarding_completed_at?: string | null;
           profile_visibility?: Database['public']['Enums']['visibility'];
+          room_decor_reward_id?: string | null;
           row_version?: number;
           server_seq?: number;
           stats_visibility?: Database['public']['Enums']['visibility'];
@@ -3394,6 +3402,7 @@ export type Database = {
           locale?: string;
           onboarding_completed_at?: string | null;
           profile_visibility?: Database['public']['Enums']['visibility'];
+          room_decor_reward_id?: string | null;
           row_version?: number;
           server_seq?: number;
           stats_visibility?: Database['public']['Enums']['visibility'];
@@ -3403,6 +3412,13 @@ export type Database = {
           wishlist_visibility?: Database['public']['Enums']['visibility'];
         };
         Relationships: [
+          {
+            foreignKeyName: 'user_settings_room_decor_reward_id_fkey';
+            columns: ['room_decor_reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'user_settings_user_id_fkey';
             columns: ['user_id'];
@@ -3774,6 +3790,7 @@ export type Database = {
       };
       catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
       claim_event_prize: { Args: { p_event_key: string; p_reward_id: string }; Returns: undefined };
+      claim_gift: { Args: { p_event_key: string }; Returns: undefined };
       claim_skin: { Args: { p_reward_id: string }; Returns: undefined };
       claim_year_gift: { Args: { p_year: number }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
@@ -3867,6 +3884,7 @@ export type Database = {
           locale: string;
           onboarding_completed_at: string | null;
           profile_visibility: Database['public']['Enums']['visibility'];
+          room_decor_reward_id: string | null;
           row_version: number;
           server_seq: number;
           stats_visibility: Database['public']['Enums']['visibility'];
@@ -4679,6 +4697,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_room_decor: { Args: { p_reward_id?: string }; Returns: undefined };
       set_showcase: { Args: { p_unlock_ids: string[] }; Returns: undefined };
       set_status: {
         Args: {
@@ -5002,7 +5021,15 @@ export type Database = {
       platform_kind: 'PC_STORE' | 'CONSOLE' | 'MOBILE' | 'OTHER';
       play_mode: 'SOLO' | 'COOP_LOCAL' | 'COOP_ONLINE';
       playtime_source: 'MANUAL' | 'STEAM' | 'GOG' | 'EPIC' | 'PLAYNITE' | 'OTHER';
-      reward_type: 'TITLE' | 'AVATAR_BORDER' | 'BADGE' | 'PROFILE_BANNER' | 'CHARACTER_SKIN';
+      reward_type:
+        | 'TITLE'
+        | 'AVATAR_BORDER'
+        | 'BADGE'
+        | 'PROFILE_BANNER'
+        | 'CHARACTER_SKIN'
+        | 'CHARACTER_AURA'
+        | 'ROOM_DECOR'
+        | 'KEEPSAKE';
       session_source: 'MANUAL' | 'IMPORT';
       suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
       suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
@@ -5150,7 +5177,16 @@ export const Constants = {
       platform_kind: ['PC_STORE', 'CONSOLE', 'MOBILE', 'OTHER'],
       play_mode: ['SOLO', 'COOP_LOCAL', 'COOP_ONLINE'],
       playtime_source: ['MANUAL', 'STEAM', 'GOG', 'EPIC', 'PLAYNITE', 'OTHER'],
-      reward_type: ['TITLE', 'AVATAR_BORDER', 'BADGE', 'PROFILE_BANNER', 'CHARACTER_SKIN'],
+      reward_type: [
+        'TITLE',
+        'AVATAR_BORDER',
+        'BADGE',
+        'PROFILE_BANNER',
+        'CHARACTER_SKIN',
+        'CHARACTER_AURA',
+        'ROOM_DECOR',
+        'KEEPSAKE',
+      ],
       session_source: ['MANUAL', 'IMPORT'],
       suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],
       suggestion_status: ['PENDING', 'ACCEPTED', 'DISMISSED'],

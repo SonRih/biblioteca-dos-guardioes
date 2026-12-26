@@ -1,6 +1,7 @@
 import { cn } from '../../../shared/cn';
 import { initialsOf } from '../initials';
-import { avatarBorderClass, avatarFrameArt } from './avatar-borders';
+import { Lights } from '../../../shared/fx/Effects';
+import { avatarBorderClass, avatarFrameArt, avatarFrameLights } from './avatar-borders';
 
 const SIZES = {
   md: 'size-10 text-sm',
@@ -57,6 +58,13 @@ export function AvatarImage(props: AvatarImageProps) {
           decoding="async"
           className="pointer-events-none absolute -inset-[15.5%] size-[131%] max-w-none"
         />
+        {/* Na foto pequena do cabeçalho as luzes ficam acesas, sem piscar o tempo todo. */}
+        <span className="pointer-events-none absolute -inset-[15.5%] size-[131%]">
+          <Lights
+            layers={avatarFrameLights(props.border)}
+            still={!props.size || props.size === 'md'}
+          />
+        </span>
       </span>
     );
   }

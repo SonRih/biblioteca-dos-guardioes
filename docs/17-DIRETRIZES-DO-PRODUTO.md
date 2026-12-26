@@ -34,6 +34,16 @@ O nome "Biblioteca" confunde. Nenhuma arte, texto ou ilustração pode parecer b
 - na primeira tela de quem chega, "games" ou "jogos" aparece escrito e na imagem;
 - "estante" e "prateleira" valem quando está claro que são de jogos.
 
+## 0.3 Decisões de 25/12/2026 — festas do ano
+
+- **Presente é presente:** no Natal, todo mundo ganha, sem missão. Os outros eventos pedem registro e atividade, com missões curtas.
+- **Edição única:** o que é de uma festa daquele ano não volta. No ano seguinte, o item é outro. A categoria se chama "Edição única", não "lendária".
+- **Festas brasileiras:** Carnaval, Páscoa, Festa Junina, Folclore e as outras entram com skin, banner e decoração para a sala.
+- **Sozinho, sem manutenção por mês:** as datas ficam programadas. Cada festa abre uns 7 dias antes e dura de 15 dias a dois meses, conforme a importância.
+- **Campanhas de conscientização** têm lugar, com cuidado: apoio e informação, nunca missão ou prêmio sobre saúde mental.
+- **Itens especiais têm vida:** luz, partículas e som, com o som só para quem ligar.
+- **Inspiração, não cópia:** personagens e naves famosas servem de referência de clima, nunca de desenho.
+
 ## 1. Foco do produto
 
 Ordem de importância:
