@@ -1,3 +1,5 @@
+import { LEGENDS, SKIN_HATS, SKIN_OUTFITS } from '../../domain/characters/catalog';
+import { DEFAULT_LOOK, characterLayers } from '../../domain/characters/look';
 import { describe, expect, it } from 'vitest';
 
 import { CREATOR_TABS } from './creator-tabs';
@@ -34,6 +36,27 @@ describe('Catálogo e desenhos', () => {
     );
     // Lisas é o rosto sem nada por cima.
     expect(missing.filter((name) => !name.endsWith('marca-limpo'))).toEqual([]);
+  });
+
+  it('toda skin tem roupa e cabeça nas três poses, e toda lendária tem os estágios', () => {
+    const names = [
+      ...SKIN_OUTFITS.map(({ value }) => `roupa-${value}`),
+      ...SKIN_HATS.map(({ value }) => `chapeu-${value}`),
+    ];
+    const missing = Object.entries(POSES).flatMap(([pose, art]) =>
+      names.filter((name) => !(name in art)).map((name) => `${pose}/${name}`),
+    );
+    expect(missing).toEqual([]);
+    for (const { value } of LEGENDS) {
+      const look = { ...DEFAULT_LOOK, outfit: value, hat: value, stage: 'tres' as const };
+      const layers = characterLayers(look, false, { night: true }).map(({ name }) => name);
+      expect(layers.slice(0, 2)).toEqual([`fase3-${value}`, `solto-${value}`]);
+      expect(layers).toContain(`fase2-${value}`);
+      expect(layers.includes('noite-ceifador')).toBe(value === 'ceifador');
+      expect(layers.filter((name) => /^(fase|solto|noite)/.test(name) && !(name in pe))).toEqual(
+        [],
+      );
+    }
   });
 
   it('toda peça de corpo inteiro tem o modelo em 3D (ADR-104)', () => {

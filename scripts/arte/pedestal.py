@@ -2,7 +2,7 @@
 
 Uso: python scripts/arte/pedestal.py <pasta> [amostras]
 Saem `pedestal.png` (a pedra), `pedestal-2.png` a `pedestal-5.png` (bronze, aço, mármore e cristal,
-que chegam com o nível de parceria) e `pedestal-aro.png` (só a luz do aro, em branco: o app colore).
+que chegam com o nível de parceria), um por lendária (ADR-106: `pedestal-corsario.png`…) e `pedestal-aro.png` (só a luz do aro, em branco: o app colore).
 """
 
 import random
@@ -55,8 +55,74 @@ def ornaments(level, edge):
     return parts
 
 
+LEGENDS = {
+    "corsario": (("#2c3a40", 0.35, 0, 0.8), ("#1b2a30", 0.2, 0, 1), ("#dfeaf0", 0.15, 0.3)),
+    "ceifador": (("#0b0a10", 0.5), ("#08070c", 0.25, 0, 0.8), ("#ffd58a", 0.2, 1)),
+    "monge": (("#e6d3ae", 0.6), ("#f3e6cb", 0.5), ("#e9a72e", 0.25, 1)),
+    "estelar": (("#5b6274", 0.35, 0.85), ("#3a4152", 0.4, 0.7), ("#d9a23a", 0.2, 1)),
+    "tempestade": (("#3b4252", 0.7), ("#4a5468", 0.8), ("#c8733c", 0.25, 1)),
+    "trovao": (("#4a3f38", 0.85), ("#5a4d44", 0.8), ("#b5803c", 0.3, 1)),
+}
+
+
+def legend_ornaments(kind):
+    from colecoes import crack, puff, star, zigzag
+    from lendas import glow, spike
+
+    rnd = random.Random(7)
+    parts = []
+    before = set(bpy.data.objects)
+    around = lambda a, r: Vector((math.sin(a) * r, -math.cos(a) * r, 0))  # noqa: E731
+    if kind == "corsario":  # rocha molhada com espuma
+        for i in range(30):
+            a = i / 30 * 2 * math.pi
+            size = rnd.uniform(0.14, 0.24)
+            ball(around(a, 1.66) + Vector((0, 0, -0.24)), (size, size, size * 0.7), mat("#33444b" if i % 2 else "#25343a", 0.25, coat=1))
+        for i in range(70):
+            a = i / 70 * 2 * math.pi
+            ball(around(a, 1.86 + 0.05 * math.sin(i * 2.1)) + Vector((0, 0, -0.33)), rnd.uniform(0.05, 0.1), mat("#eafffc", 0.7))
+        for i in range(9):
+            ball(around(i * 0.7, 1.72) + Vector((0, 0, -0.1)), 0.04, glow("#4fe6d8", 4))
+    elif kind == "ceifador":  # disco negro com anel de luz na borda
+        lathe([(1.7, -0.27), (1.78, -0.24), (1.7, -0.21), (1.66, -0.24)], glow("#ffd58a", 5), segments=128, ring=True)
+        for i in range(48):
+            a = i * math.pi / 24
+            spike(around(a, 1.78) + Vector((0, 0, -0.24)), around(a, 1.9 + 0.07 * abs(math.sin(i * 1.9))) + Vector((0, 0, -0.24)), 0.03, glow("#ffb85a", 4))
+    elif kind == "monge":  # raios entalhados na pedra clara
+        for i in range(24):
+            a = i * math.pi / 12
+            tone = glow("#ffc24a", 3) if i % 2 else mat("#e9a72e", 0.25, 1)
+            box(around(a, 1.69) + Vector((0, 0, -0.245)), (0.09, 0.06, 0.13), tone, (0, 0, math.degrees(a)), 0.02)
+        for i in range(12):
+            a = i * math.pi / 6
+            tube([around(a, 1.02) + Vector((0, 0, 0.004)), around(a, 1.33) + Vector((0, 0, 0.004))], 0.018, mat("#e9a72e", 0.25, 1), bezier=False)
+    elif kind == "estelar":  # metal de nave amassado, com luz por baixo
+        lathe([(1.5, -0.38), (1.72, -0.375), (1.72, -0.35), (1.5, -0.35)], glow("#6fb8ff", 5), segments=128, ring=True)
+        for i in range(20):
+            a = i / 20 * 2 * math.pi + rnd.uniform(-0.05, 0.05)
+            box(around(a, 1.68 + rnd.uniform(-0.02, 0.04)) + Vector((0, 0, -0.24)), (0.42, 0.07, 0.15), mat(("#7a8398", "#5b6274", "#e6e9f0")[i % 3], 0.35, 0.7), (rnd.uniform(-8, 8), rnd.uniform(-5, 5), math.degrees(a)), 0.03)
+        for a in (-0.5, 0.25, 0.8, 2.4, 3.6):
+            crack([around(a, 1.79) + Vector((0, 0, -0.16)), around(a + 0.05, 1.8) + Vector((0, 0, -0.23)), around(a - 0.02, 1.8) + Vector((0, 0, -0.27)), around(a + 0.06, 1.79) + Vector((0, 0, -0.33))], mat("#d9a23a", 0.2, 1), 0.016)
+    elif kind == "tempestade":  # nuvem baixa com raios por dentro
+        for i in range(26):
+            a = i / 26 * 2 * math.pi
+            puff(around(a, 1.72) + Vector((0, 0, -0.27 + 0.03 * math.sin(i * 2.3))), 0.15 + 0.03 * math.sin(i * 1.7), mat("#aeb9cc" if i % 3 else "#cfd8e6", 0.95), i)
+        for a in (-0.7, -0.15, 0.45, 0.95):
+            p = around(a, 1.97)
+            tube(zigzag(p + Vector((0, 0, -0.12)), p + Vector((0.06, 0, -0.4)), 0.05, 4), 0.02, glow("#9fd8ff", 5), bezier=False)
+    elif kind == "trovao":  # pedra rachada com galhos de luz
+        for i in range(22):
+            a = i / 22 * 2 * math.pi + rnd.uniform(-0.06, 0.06)
+            box(around(a, 1.66) + Vector((0, 0, -0.245)), (rnd.uniform(0.32, 0.46), 0.18, rnd.uniform(0.16, 0.24)), mat("#5a4d44" if i % 2 else "#463b34", 0.9), (rnd.uniform(-6, 6), rnd.uniform(-6, 6), math.degrees(a)), 0.04)
+        for a in (-0.9, -0.4, 0.05, 0.5, 1.0, 2.2, 3.1, 4.2):
+            line = [around(a + 0.045 * (-1) ** k, 1.785 if k > 1 else 1.4 + k * 0.2) + Vector((0, 0, (0.0, -0.1, -0.2, -0.27, -0.33)[k])) for k in range(5)]
+            tube(line, [0.024, 0.022, 0.02, 0.015, 0.005], glow("#9fd8ff", 5), bezier=False)
+    parts += [o for o in bpy.data.objects if o not in before]
+    return parts
+
+
 def stand(lit, level=1):
-    body, top, rim = LOOKS[level]
+    body, top, rim = LEGENDS[level] if level in LEGENDS else LOOKS[level]
     stone, slab, edge = mat(*body), mat(*top), mat(*rim)
     aro = mat("#ffffff", 0.3, glow=7) if lit else mat("#ffcf7a", 0.3, glow=2.4)
     parts = [
@@ -68,12 +134,15 @@ def stand(lit, level=1):
         a = math.radians(22.5 + i * 45)
         parts.append(box((math.sin(a) * 1.69, -math.cos(a) * 1.69, -0.245), (0.3, 0.05, 0.075), edge, (0, 0, math.degrees(a)), 0.02))
     ring = lathe([(1.44, -0.135), (1.5, -0.11), (1.44, -0.085), (1.4, -0.11)], aro, segments=128, ring=True)
-    return parts + ornaments(level, edge), ring
+    return parts + (legend_ornaments(level) if level in LEGENDS else ornaments(level, edge)), ring
 
 
 if __name__ == "__main__":
     out, samples = Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 96
-    for lit, level in ((False, 1), (False, 2), (False, 3), (False, 4), (False, 5), (True, 1)):
+    chosen = sys.argv[3:]
+    for lit, level in (*((False, k) for k in (1, 2, 3, 4, 5, *LEGENDS)), (True, 1)):
+        if chosen and str(level) not in chosen:
+            continue
         reset()
         parts, ring = stand(lit, level)
         if lit:

@@ -1,5 +1,10 @@
 import { FILES } from './art-files';
-import { characterLayers, type CharacterLook } from '../../domain/characters/look';
+import {
+  characterLayers,
+  type CharacterLayer,
+  type CharacterLook,
+} from '../../domain/characters/look';
+import { cloudColor } from './cloud';
 import tintsEsq from './arte/esq.json';
 import tintsDir from './arte/dir.json';
 import tintsPe from './arte/pe.json';
@@ -60,8 +65,21 @@ interface Piece {
   mask: HTMLImageElement | null;
 }
 
-async function loadPieces(look: CharacterLook, pose: CharacterPose): Promise<Piece[]> {
-  const pieces = characterLayers(look, seated(pose)).map(async ({ name, color }) => {
+/**
+ * Que parte desenhar: a lendária em destaque sai em três telas, para o app mover só o que flutua.
+ * `fundo` é o estágio 3, atrás de tudo; `solto`, o que flutua; `corpo`, o resto.
+ */
+export type Part = 'tudo' | 'fundo' | 'solto' | 'corpo';
+const partOf = ({ name, floating }: CharacterLayer): Part =>
+  floating ? 'solto' : name.startsWith('fase3-') ? 'fundo' : 'corpo';
+
+/** Das 18h às 6h, no relógio do aparelho. */
+export const isNight = (now = new Date()) => now.getHours() >= 18 || now.getHours() < 6;
+
+async function loadPieces(look: CharacterLook, pose: CharacterPose, part: Part): Promise<Piece[]> {
+  const layers = characterLayers(look, seated(pose), { night: isNight(), cloud: cloudColor() });
+  const shown = layers.filter((layer) => part === 'tudo' || partOf(layer) === part);
+  const pieces = shown.map(async ({ name, color }) => {
     const from = folder(pose, name);
     const file = FILES[`./arte/${from}/${name}.webp`];
     if (!file) {
@@ -129,8 +147,9 @@ export async function drawCharacter(
   look: CharacterLook,
   pose: CharacterPose,
   isCurrent: () => boolean,
+  part: Part = 'tudo',
 ): Promise<boolean> {
-  const pieces = await loadPieces(look, pose);
+  const pieces = await loadPieces(look, pose, part);
   const context = canvas.getContext('2d');
   const { width, height } = canvas;
   const piece = spare('peça', width, height);

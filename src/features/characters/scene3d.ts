@@ -15,7 +15,15 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import { characterLayers, type CharacterLook } from '../../domain/characters/look';
+import type { Legend } from '../../domain/characters/catalog';
+import {
+  characterLayers,
+  fullLegend,
+  showsFringe,
+  type CharacterLook,
+} from '../../domain/characters/look';
+import { cloudColor } from './cloud';
+import { isNight } from './draw';
 import { MODELS } from './model-files';
 
 /** O cinza em que a peça tingível foi modelada: a cor escolhida entra no lugar dele. */
@@ -98,6 +106,8 @@ export interface Stage3D {
   wear(look: CharacterLook): Promise<void>;
   /** Volta em torno do próprio eixo, em radianos: 0 é de frente. */
   turn(angle: number): void;
+  /** Move o que flutua em volta da lendária; devolve se há algo para mover. */
+  drift(seconds: number): boolean;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -129,7 +139,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   camera.lookAt(new Vector3(0, MIDDLE, 0));
 
   const body = new Group();
+  // O que flutua gira em volta do meio do boneco.
+  const loose = new Group();
+  loose.position.y = 1.7;
   scene.add(body);
+  let legend: Legend | null = null;
   let current = 0;
   let gone = false;
   const draw = () => {
@@ -146,20 +160,43 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     async wear(look) {
       current += 1;
       const mine = current;
-      const layers = characterLayers(look, false);
+      // Debaixo da aba, a mecha que no desenho fica escondida furaria o chapéu; só o capuz a mostra.
+      const layers = characterLayers(look, false, {
+        night: isNight(),
+        cloud: cloudColor(),
+      }).filter(({ name }) => !name.endsWith('-mechas') || showsFringe(look.hat));
       const pieces = await Promise.all(
-        layers.map(async ({ name, color }) => ({ name, color, model: await load(name) })),
+        layers.map(async (layer) => ({ ...layer, model: await load(layer.name) })),
       );
       if (mine !== current || gone) return;
       strip();
-      for (const { color, model } of pieces) {
-        if (model) body.add(dress(model, color, scene.environment));
+      loose.clear();
+      loose.rotation.set(0, 0, 0);
+      loose.position.x = 0;
+      body.add(loose);
+      legend = fullLegend(look);
+      for (const { color, model, floating } of pieces) {
+        if (!model) continue;
+        const piece = dress(model, color, scene.environment);
+        if (floating) piece.position.y -= loose.position.y;
+        (floating ? loose : body).add(piece);
       }
       draw();
     },
     turn(angle) {
       body.rotation.y = angle;
       draw();
+    },
+    drift(seconds) {
+      if (!legend) return false;
+      if (legend === 'monge') loose.rotation.z = -seconds * 0.12;
+      else if (legend === 'ceifador') loose.rotation.z = Math.sin(seconds * 0.7) * 0.16;
+      else if (legend === 'tempestade') loose.position.x = Math.sin(seconds * 0.8) * 0.07;
+      else if (legend === 'trovao')
+        loose.visible = Math.sin(seconds * 9) + Math.sin(seconds * 2.3) > -0.9;
+      else loose.rotation.y = seconds * (legend === 'estelar' ? 0.35 : 0.6);
+      draw();
+      return true;
     },
     resize(width, height) {
       renderer.setSize(width, height, false);

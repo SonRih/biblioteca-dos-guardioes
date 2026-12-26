@@ -4,19 +4,23 @@ import { Link, useNavigate } from 'react-router';
 import {
   AURAS,
   OUTFIT_COLORS,
+  LEGENDS,
   PETS,
+  SKIN_LEFT_HANDS,
   SKIN_OUTFITS,
+  SKIN_RIGHT_HANDS,
   SKINS,
   STYLES,
   type Style,
 } from '../../domain/characters/catalog';
 import {
   DEFAULT_LOOK,
+  fullLegend,
   PRESETS,
   randomLook,
   type CharacterLook,
 } from '../../domain/characters/look';
-import { lockedPieces, wearSkin } from '../../domain/wardrobe/wardrobe';
+import { lockedPieces, standOpen, wearSkin, type Wardrobe } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -26,7 +30,10 @@ import { CharacterFigure } from './CharacterFigure';
 import { Choice, GRID } from './Choice';
 import { choose, CREATOR_TABS, wearing, type Slot } from './creator-tabs';
 import { paints } from './draw';
+import { EntranceFx } from './Entrance';
 import { Pedestal } from './Pedestal';
+import { LEGEND_STANDS, standOf } from './stands';
+import { StagePicker } from './StagePicker';
 import { SavedLooks, type Saved } from './SavedLooks';
 import { TurnStage } from './TurnButton';
 
@@ -169,10 +176,7 @@ function SlotPanel({
   const [style, setStyle] = useState<Style | null>(null);
   const styled = slot.options.some((option) => option.style);
   const free = slot.options.filter(
-    (option) =>
-      !(slot.key === 'outfit' || slot.key === 'hat') ||
-      !SKIN_NAMES.has(option.value) ||
-      owned.has(option.value),
+    (option) => !(SKIN_PARTS[slot.key]?.has(option.value) ?? false) || owned.has(option.value),
   );
   const options = [
     ...(slot.none && !style ? [{ value: null, label: slot.none }] : []),
@@ -216,7 +220,15 @@ function SlotPanel({
 const extras = ({ pet, petColor, aura }: CharacterLook) => ({ pet, petColor, aura });
 const NO_EXTRAS = extras(DEFAULT_LOOK);
 
-const SKIN_NAMES = new Set<string>(SKIN_OUTFITS.map(({ value }) => value));
+const named = (options: readonly { value: string }[]) =>
+  new Set<string>(options.map(({ value }) => value));
+/** O que, em cada parte, vem de uma skin: só aparece para quem a ganhou. */
+const SKIN_PARTS: Partial<Record<keyof CharacterLook, ReadonlySet<string>>> = {
+  outfit: named(SKIN_OUTFITS),
+  hat: named(SKIN_OUTFITS),
+  left: named(SKIN_LEFT_HANDS),
+  right: named(SKIN_RIGHT_HANDS),
+};
 
 type View = 'corpo' | 'girar' | 'rosto' | 'miniatura';
 const VIEWS: Record<View, string> = {
@@ -272,8 +284,9 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
           view === 'rosto' ? 'translate-y-[18%] scale-[2.05]' : '-translate-y-[3%]',
         )}
       >
-        <Pedestal glow />
+        <Pedestal glow stand={standOf(look)} />
         <CharacterFigure look={look} className="relative size-full" />
+        {fullLegend(look) && <EntranceFx key={look.outfit} look={look} />}
         <span className="sr-only">{name}</span>
       </div>
     </div>
@@ -290,6 +303,7 @@ const TABS = [
   ...CREATOR_TABS.map(({ id, label }) => ({ id, label })),
   { id: 'mascote', label: 'Mascote' },
   { id: 'efeito', label: 'Efeito' },
+  { id: 'pedestal', label: 'Pedestal' },
   { id: 'skins', label: 'Skins' },
 ];
 
@@ -321,6 +335,58 @@ function Models({
             }}
           />
         ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Os pedestais das lendárias: experimentar é livre; salvar pede a coleção inteira. */
+function Stands({
+  look,
+  wardrobe,
+  set,
+}: {
+  look: CharacterLook;
+  wardrobe: Wardrobe | undefined;
+  set: (update: (look: CharacterLook) => CharacterLook) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 font-display text-lg">Pedestal</legend>
+      <p className="mb-3 text-sm text-muted">
+        A lendária completa traz o dela. Com as três skins de uma coleção, o pedestal vale para
+        qualquer roupa.
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[{ value: null, label: 'Automático' }, ...LEGENDS].map(({ value, label }) => {
+          const open = value === null || standOpen(wardrobe, value);
+          return (
+            <button
+              key={value ?? 'automatico'}
+              type="button"
+              aria-pressed={look.stand === value}
+              onClick={() => {
+                set((current) => ({ ...current, stand: value }));
+              }}
+              className={cn(
+                'flex flex-col items-center justify-end gap-2 rounded-xl border p-3 text-center text-sm',
+                look.stand === value
+                  ? 'border-accent bg-accent/10'
+                  : 'border-white/15 hover:border-white/40',
+              )}
+            >
+              {value && (
+                <img
+                  src={LEGEND_STANDS[value]}
+                  alt=""
+                  className={cn('w-full', !open && 'opacity-60 saturate-50')}
+                />
+              )}
+              {label}
+              {!open && <span className="text-muted">Falta completar a coleção</span>}
+            </button>
+          );
+        })}
       </div>
     </fieldset>
   );
@@ -479,10 +545,21 @@ export function Creator({
         </div>
       </fieldset>
     );
+  } else if (tab === 'pedestal') {
+    panel = <Stands look={look} wardrobe={wardrobe} set={set} />;
   } else if (tab === 'skins') {
     panel = (
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 font-display text-lg">Skins completas</legend>
+        {fullLegend(look) && (
+          <StagePicker
+            value={look.stage}
+            finished={skins.find((skin) => skin.piece === look.outfit)?.finished ?? 0}
+            onChange={(stage) => {
+              set((current) => ({ ...current, stage }));
+            }}
+          />
+        )}
         <p className="mb-3 text-sm text-muted">
           Dá para experimentar todas; salvar, só as suas. Veja como ganhar cada uma no{' '}
           <Link to="/guarda-roupa" className="text-accent">
@@ -611,7 +688,7 @@ export function Creator({
             <div
               role="group"
               aria-label="Como ver"
-              className="flex rounded-lg border border-white/20 bg-black/40 p-0.5 backdrop-blur-sm"
+              className="flex rounded-lg border border-white/20 bg-black/75 p-0.5 backdrop-blur-sm"
             >
               {(Object.entries(VIEWS) as [View, string][]).map(([key, label]) => (
                 <button

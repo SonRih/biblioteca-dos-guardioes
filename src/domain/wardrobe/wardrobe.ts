@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import type { CharacterLook } from '../characters/look';
+import type { Legend } from '../characters/catalog';
+import { fullLegend, type CharacterLook } from '../characters/look';
 
 /**
  * Guarda-roupa (ADR-094): skins completas por nível marcante, por missão e por evento. O servidor
@@ -104,6 +105,8 @@ export const wardrobeSchema = z
         rarity: raritySchema.nullable().catch(null).default(null),
         event_series: z.string().nullable(),
         unique: z.boolean().default(false),
+        collection: z.string().nullable().default(null),
+        finished: z.number().nullable().default(null),
         unlocked_at: z.string().nullable(),
         quests: z.array(questSchema),
       }),
@@ -136,6 +139,8 @@ export const wardrobeSchema = z
       )
       .default([]),
     decor: z.string().nullable().default(null),
+    /** Gênero do último jogo zerado (ADR-106). */
+    last_genre: z.string().nullable().default(null),
     events: z.array(eventSchema).optional(),
     /** Servidor anterior à ADR-095: um evento só. */
     event: eventSchema.nullable().optional(),
@@ -158,6 +163,10 @@ export const wardrobeSchema = z
               eventSeries: skin.event_series,
               /** Edição única: a festa dela não volta. */
               unique: skin.unique,
+              /** Coleção (ADR-106); as três skins juntas liberam o pedestal. */
+              collection: skin.collection,
+              /** Jogos zerados depois de ganhar a lendária: abrem os estágios. */
+              finished: skin.finished ?? 0,
               unlockedAt: skin.unlocked_at,
               quests: skin.quests,
             },
@@ -185,6 +194,7 @@ export const wardrobeSchema = z
     })),
     /** O que está no quarto do Salão (`sala-…`). */
     decor: row.decor,
+    lastGenre: row.last_genre,
     events: (row.events ?? (row.event ? [row.event] : [])).map((event) => ({
       key: event.key,
       series: event.series,
@@ -243,13 +253,40 @@ const SKIN_COLORS = {
   lobisomem: '#d23b2c',
   robo: '#5a8cff',
   ciborgue: '#4a4f66',
+  capita: '#12606b',
+  navegador: '#a8763e',
+  cacadora: '#7a1f33',
+  fantasma: '#a7b0c0',
+  brasa: '#c8321c',
+  tambor: '#c8281f',
+  plasma: '#8a6a48',
+  ronin: '#4a3f9a',
+  runas: '#5f7a3c',
+  cartografo: '#26346e',
+  jade: '#e08a3a',
+  aurora: '#ff9a7a',
+  corsario: '#1f9aa0',
+  ceifador: '#4b3a7a',
+  monge: '#d9761c',
+  estelar: '#2f6fd0',
+  tempestade: '#4f7fc0',
+  trovao: '#2f7fb0',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
 /** Pelo ou metal da cabeça que não segue a cor da roupa. */
 const HAT_COLORS: Partial<Record<SkinPiece, string>> = { lobisomem: '#8a5a34' };
 /** Já trazem asas ou cauda: o que estava nas costas sai. */
-const WINGED = new Set<SkinPiece>(['dragao', 'valquiria', 'cometa']);
+const WINGED = new Set<SkinPiece>([
+  'dragao',
+  'valquiria',
+  'cometa',
+  'tambor',
+  'estelar',
+  'aurora',
+  'corsario',
+  'ceifador',
+]);
 
 export function skinPiece(assetRef: string | null): SkinPiece | null {
   const name = assetRef?.replace(/^skin-/, '') ?? '';
@@ -266,8 +303,53 @@ export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
     hatColor: HAT_COLORS[piece] ?? null,
     left: 'traje',
     right: 'traje',
+    stage: null,
     back: look.back === 'capa' || WINGED.has(piece) ? null : look.back,
   };
+}
+
+/** As seis coleções (ADR-106), na ordem em que aparecem. */
+export const COLLECTIONS = [
+  { key: 'MAR', label: 'Mar de Lendas', stand: 'corsario' },
+  { key: 'SOMBRAS', label: 'Submundo e Sombras', stand: 'ceifador' },
+  { key: 'ORIENTE', label: 'Chamas do Oriente', stand: 'monge' },
+  { key: 'CYBER', label: 'Guerra Estelar e Cyber', stand: 'estelar' },
+  { key: 'RUNAS', label: 'Misticismo e Runas', stand: 'tempestade' },
+  { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
+] as const satisfies readonly { key: string; label: string; stand: Legend }[];
+
+/** Uma linha sobre cada skin das coleções. */
+export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
+  capita: 'A maré obedece a ela',
+  navegador: 'Nenhum porto fica longe',
+  corsario: 'Voltou do fundo e trouxe a luz',
+  brasa: 'Um corte, uma fagulha',
+  tambor: 'O ritmo decide a luta',
+  monge: 'O amanhecer cabe na mão',
+  plasma: 'Contrato aceito, alvo aceso',
+  ronin: 'Sem mestre, sem sinal',
+  estelar: 'Pousou com um pedaço do céu',
+  runas: 'Escreve e acontece',
+  cartografo: 'Mapeia o que ninguém viu',
+  tempestade: 'O céu inteiro numa lanterna',
+  jade: 'A montanha acordou',
+  aurora: 'A primeira luz do dia',
+  trovao: 'Anuncia e o céu responde',
+  cacadora: 'Ela viu você primeiro',
+  fantasma: 'Esteve aqui, não está mais',
+  ceifador: 'Só aparece quando o sol se cobre',
+};
+
+/** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */
+export const STAGE_GOALS = { dois: 3, tres: 8 } as const;
+export const stageOpen = (stage: CharacterLook['stage'], finished: number) =>
+  stage === null || finished >= STAGE_GOALS[stage];
+
+/** O pedestal da lendária vale para qualquer roupa com as três skins da coleção ganhas. */
+export function standOpen(wardrobe: Pick<Wardrobe, 'skins'> | undefined, stand: Legend): boolean {
+  const key = COLLECTIONS.find((collection) => collection.stand === stand)?.key;
+  const mine = wardrobe?.skins.filter((skin) => skin.collection === key) ?? [];
+  return mine.length > 0 && mine.every((skin) => skin.unlockedAt);
 }
 
 /** Skin, mascote ou efeito nesta aparência que ainda não foi ganho. */
@@ -276,8 +358,24 @@ export function lockedPieces(
   wardrobe: Pick<Wardrobe, 'skins' | 'pieces'> | undefined,
 ): { name: string }[] {
   const { skins = [], pieces = [] } = wardrobe ?? {};
+  const legend = fullLegend(look);
+  const worn = skins.find((skin) => skin.piece === legend);
+  const extra: { name: string; unlockedAt: null }[] = [];
+  if (worn?.unlockedAt && !stageOpen(look.stage, worn.finished)) {
+    extra.push({ name: `o próximo estágio de ${worn.name}`, unlockedAt: null });
+  }
+  if (look.stand && !standOpen({ skins }, look.stand)) {
+    extra.push({ name: 'um pedestal de coleção', unlockedAt: null });
+  }
   return [
-    ...skins.filter((skin) => look.outfit === skin.piece || look.hat === skin.piece),
+    ...extra,
+    ...skins.filter(
+      ({ piece, collection }) =>
+        look.outfit === piece ||
+        look.hat === piece ||
+        // Peça livre pode ter o nome de uma skin antiga; as das coleções não se repetem.
+        (collection !== null && (look.left === piece || look.right === piece)),
+    ),
     ...pieces.filter(({ assetRef }) =>
       [`mascote-${look.pet ?? ''}`, `aura-${look.aura ?? ''}`].includes(assetRef),
     ),
@@ -353,6 +451,9 @@ export function nearestGoals({ level, skins, pieces }: Wardrobe, count: number):
 }
 
 const GENRE_LABELS: Record<string, string> = {
+  strategy: 'estratégia',
+  'real-time-strategy-rts': 'estratégia em tempo real',
+  'turn-based-strategy-tbs': 'estratégia por turnos',
   'role-playing-rpg': 'RPG',
   shooter: 'tiro',
   puzzle: 'quebra-cabeça',

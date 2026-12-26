@@ -3,6 +3,7 @@ import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { Pedestal } from '../characters/Pedestal';
+import { standOf } from '../characters/stands';
 import { heroLook } from './figures';
 import { useCompanionPhotoUrl, useCompanions } from './use-companions';
 
@@ -88,7 +89,12 @@ export function CompanionPortrait({
       />
       {/* Sombra no chão: o boneco fica em pé, não solto. */}
       {onStand ? (
-        <Pedestal level={Math.max(1, pedestal)} color={color} className="top-[73%] w-[112%]" />
+        <Pedestal
+          level={Math.max(1, pedestal)}
+          color={color}
+          stand={standOf(heroLook(companion, list.data ?? []))}
+          className="top-[73%] w-[112%]"
+        />
       ) : (
         <span
           aria-hidden="true"

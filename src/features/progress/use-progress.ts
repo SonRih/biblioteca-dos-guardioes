@@ -6,6 +6,7 @@ import type { RewardType } from '../../domain/progress/rewards';
 import { XP_HISTORY_PAGE } from '../../domain/progress/xp';
 import { useToast } from '../../shared/ui/toast-context';
 import { accountKeys, useCurrentUserId } from '../account/account-queries';
+import { publishLastGenre } from '../characters/cloud';
 import { useDependencies } from '../core/dependencies-context';
 
 /**
@@ -89,10 +90,15 @@ export function useRewards() {
 export function useWardrobe() {
   const { progress } = useDependencies();
   const userId = useCurrentUserId();
-  return useQuery({
+  const query = useQuery({
     queryKey: [...PROGRESS_KEY, userId, 'wardrobe'],
     queryFn: () => progress.getWardrobe(),
   });
+  const genre = query.data?.lastGenre;
+  useEffect(() => {
+    if (genre !== undefined) publishLastGenre(genre);
+  }, [genre]);
+  return query;
 }
 
 /** As festas do ano (ADR-100). Sem elas a página segue igual. */

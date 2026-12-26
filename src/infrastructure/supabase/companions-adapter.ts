@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { DEFAULT_LOOK, parseLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, parseLook, storedLook } from '../../domain/characters/look';
 import { heroTitles } from '../../domain/companions/display';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
@@ -275,7 +275,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
       await call(() =>
         client.rpc('set_character', {
           p_companion_id: companionId ?? undefined,
-          p_look: look ? { ...look } : undefined,
+          p_look: look ? storedLook(look) : undefined,
         }),
       );
     },
@@ -296,7 +296,7 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
         client.rpc('save_character_version', {
           p_id: id ?? undefined,
           p_name: name,
-          p_look: { ...look },
+          p_look: storedLook(look),
         }),
       );
     },

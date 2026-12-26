@@ -18,7 +18,9 @@ import {
   OUTFITS,
   RIGHT_HANDS,
   SKIN_HATS,
+  SKIN_LEFT_HANDS,
   SKIN_OUTFITS,
+  SKIN_RIGHT_HANDS,
   WRISTS,
   type Style,
 } from '../../domain/characters/catalog';
@@ -189,7 +191,7 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
       {
         key: 'left',
         title: 'Uma mão',
-        options: LEFT_HANDS,
+        options: [...LEFT_HANDS, ...SKIN_LEFT_HANDS],
         zoom: 'corpo',
         none: 'Nada',
         color: paint('leftColor', 'Cor'),
@@ -198,7 +200,7 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
       {
         key: 'right',
         title: 'Outra mão',
-        options: RIGHT_HANDS,
+        options: [...RIGHT_HANDS, ...SKIN_RIGHT_HANDS],
         zoom: 'corpo',
         none: 'Nada',
         color: paint('rightColor', 'Cor'),

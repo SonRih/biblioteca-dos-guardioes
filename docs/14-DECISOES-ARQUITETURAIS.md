@@ -109,5 +109,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [103](adr/ADR-103-enfeites-de-festa.md) | Enfeites de festa nas telas: Natal elaborado, demais discretas | APROVADA | dono 26/12 |
 | [104](adr/ADR-104-personagem-em-3d.md) | Personagem em 3D para girar, com as mesmas peças exportadas do Blender; `three` na stack | APROVADA | dono 26/12 |
 | [105](adr/ADR-105-skin-de-cada-edicao.md) | Skin de evento não volta: cada edição traz a sua (emenda às 094, 100 e 101) | APROVADA | dono 26/12 |
+| [106](adr/ADR-106-colecoes-de-skins.md) | Seis coleções com 18 skins: lendárias com estágios, entrada, algo que flutua e pedestal; mãos avulsas | APROVADA | dono 26/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

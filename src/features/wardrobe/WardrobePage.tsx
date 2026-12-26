@@ -1,11 +1,14 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { AURAS } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
+  COLLECTIONS,
+  SKIN_MOTTOS,
   skinPiece,
+  stageOpen,
   wearSkin,
   type GameEvent,
   type Wardrobe,
@@ -14,11 +17,15 @@ import {
   type WardrobeSkin,
 } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
+import { useLiveEffects } from '../../shared/fx/prefs';
 import { Button } from '../../shared/ui/Button';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
 import { CharacterFigure } from '../characters/CharacterFigure';
+import { EnteringFigure } from '../characters/Entrance';
+import { LEGEND_STANDS } from '../characters/stands';
+import { StagePicker } from '../characters/StagePicker';
 import { TurnButton } from '../characters/TurnButton';
 import { MyCharacterButton } from '../companions/CharacterButtons';
 import { useCompanionActions, useMyLook } from '../companions/use-companions';
@@ -53,10 +60,18 @@ function SkinCard({
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
+  const live = useLiveEffects();
   const owned = skin.unlockedAt !== null;
-  const wearing = look.outfit === skin.piece && look.hat === skin.piece;
+  const worn = look.outfit === skin.piece && look.hat === skin.piece;
+  const legend = skin.collection !== null && skin.legendary;
+  const [stage, setStage] = useState(worn ? look.stage : null);
+  const [play, setPlay] = useState(0);
+  const wearing = worn && look.stage === stage;
+  const shown = { ...wearSkin(look, skin.piece), stage };
   let action: ReactNode;
-  if (owned) {
+  if (owned && !stageOpen(stage, skin.finished)) {
+    action = <p className="text-sm text-muted">Você está vendo como ela vai ficar.</p>;
+  } else if (owned) {
     action = (
       <Button
         variant={wearing ? 'secondary' : 'primary'}
@@ -64,8 +79,11 @@ function SkinCard({
         loading={setLook.isPending}
         onClick={() => {
           setLook.mutate(
-            { companionId: null, look: wearSkin(look, skin.piece) },
+            { companionId: null, look: shown },
             {
+              onSuccess: () => {
+                setPlay((times) => times + 1);
+              },
               onError: () => {
                 toast.show({ tone: 'error', title: 'Não foi possível vestir a skin.' });
               },
@@ -117,8 +135,9 @@ function SkinCard({
               : 'border-border bg-surface',
       )}
     >
-      <CharacterFigure
-        look={wearSkin(look, skin.piece)}
+      <EnteringFigure
+        look={shown}
+        play={play}
         className={cn(
           'mx-auto w-full',
           skin.legendary ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
@@ -135,8 +154,28 @@ function SkinCard({
           {skin.name}
           <RarityLabel rarity={skin.rarity} className="mt-1" />
         </h3>
+        {SKIN_MOTTOS[skin.piece] && (
+          <p className="text-sm text-muted">{SKIN_MOTTOS[skin.piece]}.</p>
+        )}
+        {legend && owned && (
+          <StagePicker value={stage} finished={skin.finished} onChange={setStage} />
+        )}
         {action}
-        <TurnButton look={wearSkin(look, skin.piece)} name={skin.name} className="mt-auto" />
+        <div className="mt-auto flex flex-wrap gap-2">
+          {legend && live && (
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Ver a entrada de ${skin.name}`}
+              onClick={() => {
+                setPlay((times) => times + 1);
+              }}
+            >
+              Ver a entrada
+            </Button>
+          )}
+          <TurnButton look={shown} name={skin.name} className="flex-1" />
+        </div>
       </div>
     </li>
   );
@@ -444,6 +483,47 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
   );
 }
 
+/** Uma coleção (ADR-106): duas skins de missão, a lendária e o pedestal que as três liberam. */
+function CollectionShelf({
+  collection,
+  skins,
+  card,
+}: {
+  collection: (typeof COLLECTIONS)[number];
+  skins: readonly WardrobeSkin[];
+  card: (skin: WardrobeSkin) => ReactNode;
+}) {
+  const mine = skins.filter((skin) => skin.collection === collection.key);
+  if (mine.length === 0) return null;
+  const owned = mine.filter((skin) => skin.unlockedAt).length;
+  const complete = owned === mine.length;
+  const id = `titulo-colecao-${collection.stand}`;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4 sm:gap-8">
+        <div>
+          <h2 id={id} className="font-display text-2xl">
+            {collection.label}
+          </h2>
+          <p className="text-muted">
+            {complete
+              ? 'Coleção completa: o pedestal vale para qualquer roupa.'
+              : `${String(owned)} de ${String(mine.length)}. Com as três, o pedestal vale para qualquer roupa.`}
+          </p>
+        </div>
+        <img
+          src={LEGEND_STANDS[collection.stand]}
+          alt=""
+          className={cn('w-28 shrink-0 sm:w-56', !complete && 'opacity-60 saturate-50')}
+        />
+      </div>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4 [&>:last-child]:col-span-2">
+        {mine.map(card)}
+      </ul>
+    </section>
+  );
+}
+
 function Shelf({
   id,
   title,
@@ -541,16 +621,22 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
         text="Contam todos os jogos que você já zerou."
       >
         {skins
-          .filter((skin) => skin.unlockLevel === null && !skin.legendary && !skin.eventSeries)
+          .filter(
+            (skin) =>
+              skin.unlockLevel === null && !skin.legendary && !skin.eventSeries && !skin.collection,
+          )
           .map(card)}
       </Shelf>
+      {COLLECTIONS.map((collection) => (
+        <CollectionShelf key={collection.key} collection={collection} skins={skins} card={card} />
+      ))}
       <Shelf
         id="titulo-skins-lendarias"
         title="Lendárias"
         text="Contam de 26 de dezembro de 2026 em diante, só com o que você registrar aqui. Sem prazo."
         wide
       >
-        {skins.filter((skin) => skin.legendary).map(card)}
+        {skins.filter((skin) => skin.legendary && !skin.collection).map(card)}
       </Shelf>
       {(
         [

@@ -1,10 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
 
-import type { CharacterLook } from '../../domain/characters/look';
+import { fullLegend, type CharacterLook } from '../../domain/characters/look';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { CharacterFigure } from './CharacterFigure';
+import { EntranceFx } from './Entrance';
 import { Pedestal } from './Pedestal';
+import { standOf } from './stands';
 
 /** O 3D pesa: só é baixado quando alguém pede para girar (ADR-104). */
 const Turntable = lazy(() => import('./Turntable').catch(() => ({ default: Unreachable })));
@@ -25,12 +27,13 @@ function Unreachable({ look }: { look: CharacterLook }) {
 export function TurnStage({ look, aside = false }: { look: CharacterLook; aside?: boolean }) {
   return (
     <div className="relative size-full">
-      <Pedestal glow />
+      <Pedestal glow stand={standOf(look)} />
       <Suspense
         fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}
       >
         <Turntable look={look} greet aside={aside} className="size-full" />
       </Suspense>
+      {fullLegend(look) && <EntranceFx key={look.outfit} look={look} />}
     </div>
   );
 }
