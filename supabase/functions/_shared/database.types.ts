@@ -2801,6 +2801,7 @@ export type Database = {
         Row: {
           asset_ref: string | null;
           by_quests: boolean;
+          collection: string | null;
           created_at: string;
           edition_style: string | null;
           edition_tier: number | null;
@@ -2823,6 +2824,7 @@ export type Database = {
         Insert: {
           asset_ref?: string | null;
           by_quests?: boolean;
+          collection?: string | null;
           created_at?: string;
           edition_style?: string | null;
           edition_tier?: number | null;
@@ -2844,6 +2846,7 @@ export type Database = {
         Update: {
           asset_ref?: string | null;
           by_quests?: boolean;
+          collection?: string | null;
           created_at?: string;
           edition_style?: string | null;
           edition_tier?: number | null;
