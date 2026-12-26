@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -11,26 +10,15 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { useCurrentUserId } from '../account/account-queries';
-import { useDependencies } from '../core/dependencies-context';
 import { STATUS_LABELS } from '../library/labels';
 import { usePriceRefresh } from '../prices/use-prices';
+import { useFranchises } from './use-franchises';
 
 const normalize = (value: string) =>
   value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
-
-function useFranchises() {
-  const { stats } = useDependencies();
-  const userId = useCurrentUserId();
-  return useQuery({
-    queryKey: ['franchises', userId],
-    queryFn: () => stats.franchises(),
-    staleTime: 5 * 60_000,
-  });
-}
 
 function MemberStatus({ member }: { member: Franchise['members'][number] }) {
   if (member.completed) {

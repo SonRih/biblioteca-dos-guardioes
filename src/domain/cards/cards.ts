@@ -17,12 +17,17 @@ export const RARITY_LABELS: Record<Rarity, { one: string; many: string }> = {
   LENDARIA: { one: 'Lendária', many: 'Lendárias' },
 };
 
+/** Do papel simples (1) à moldura com luz correndo (4). */
+export type CardLevel = 1 | 2 | 3 | 4;
+
 export interface GameCard {
   /** Posição na ordem em que a pessoa zerou (1 = o primeiro jogo). */
   number: number;
   rarity: Rarity;
   /** Por que esta raridade, do motivo mais forte para o mais fraco. */
   reasons: string[];
+  /** Nível da moldura: sobe ao zerar de novo e ao zerar em co-op (ADR-102). */
+  level: CardLevel;
   hall: HallCard;
 }
 
@@ -63,6 +68,23 @@ export function cardRarity(card: HallCard): { rarity: Rarity; reasons: string[] 
   return { rarity, reasons: met.map((rule) => rule.reason) };
 }
 
+const inCoop = (card: HallCard) => card.modes.some((mode) => mode !== 'SOLO');
+
+export function cardLevel(card: HallCard): CardLevel {
+  return (1 +
+    Number(card.count >= 2) +
+    Number(card.count >= 3) +
+    Number(inCoop(card))) as CardLevel;
+}
+
+/** O que ainda faz a moldura subir de nível; vazio no nível máximo. */
+export function levelSteps(card: HallCard): string[] {
+  return [
+    ...(card.count < 3 ? [card.count === 1 ? 'Zerar de novo' : 'Zerar pela terceira vez'] : []),
+    ...(inCoop(card) ? [] : ['Zerar em co-op']),
+  ];
+}
+
 /** Uma carta por jogo zerado, numerada na ordem dos zeramentos; sem data, no fim da numeração. */
 export function buildGameCards(hall: readonly HallCard[]): GameCard[] {
   return [...hall]
@@ -72,7 +94,12 @@ export function buildGameCards(hall: readonly HallCard[]): GameCard[] {
         comparePartialDates(a.first, b.first) ||
         a.title.localeCompare(b.title, 'pt-BR'),
     )
-    .map((card, index) => ({ number: index + 1, hall: card, ...cardRarity(card) }));
+    .map((card, index) => ({
+      number: index + 1,
+      hall: card,
+      level: cardLevel(card),
+      ...cardRarity(card),
+    }));
 }
 
 export type CardOrder = 'raridade' | 'recentes' | 'numero' | 'titulo';

@@ -227,6 +227,14 @@ const routes: RouteObject[] = [
               (module) => module.GiftPage,
             ),
           },
+          // Envelopes das cartas novas em tela cheia (ADR-102).
+          {
+            path: '/cartas/abrir',
+            lazy: page(
+              () => import('../features/cards/CardOpeningPage'),
+              (module) => module.CardOpeningPage,
+            ),
+          },
           // Criador de Guardiões em tela cheia (ADR-096).
           {
             path: '/personagem',

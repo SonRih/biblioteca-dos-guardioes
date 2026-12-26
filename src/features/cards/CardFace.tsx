@@ -1,6 +1,12 @@
 import type { PointerEvent, ReactNode } from 'react';
 
-import { RARITY_LABELS, type GameCard, type Rarity, type YearCard } from '../../domain/cards/cards';
+import {
+  RARITY_LABELS,
+  type CardLevel,
+  type GameCard,
+  type Rarity,
+  type YearCard,
+} from '../../domain/cards/cards';
 import type { CharacterLook } from '../../domain/characters/look';
 import { formatGameRating, formatRating } from '../../domain/library/rating';
 import type { PartialDate } from '../../domain/library/types';
@@ -32,11 +38,14 @@ function release(event: PointerEvent<HTMLElement>) {
 /** O corpo da carta: moldura da raridade, arte inteira e a faixa de baixo. */
 export function CardShell({
   rarity,
+  level = 1,
   art,
   className,
   children,
 }: {
-  rarity: Rarity | 'ANO' | 'UNICA';
+  rarity: Rarity | 'ANO' | 'UNICA' | 'PRATA' | 'ABERTA';
+  /** Nível da moldura (ADR-102): enfeites nos cantos, fio de ouro e, no 4, luz correndo. */
+  level?: CardLevel;
   art: ReactNode;
   className?: string;
   children: ReactNode;
@@ -44,6 +53,7 @@ export function CardShell({
   return (
     <span
       data-raridade={rarity}
+      data-nivel={level}
       onPointerMove={follow}
       onPointerLeave={release}
       className={cn('game-card', className)}
@@ -54,6 +64,7 @@ export function CardShell({
         <span className="absolute inset-0 bg-gradient-to-t from-black via-black/55 via-35% to-transparent to-65%" />
         {children}
       </span>
+      {level > 1 && <span className="game-card-frame" />}
     </span>
   );
 }
@@ -82,17 +93,29 @@ function shortDate({ date, precision }: PartialDate): string {
 }
 
 /** Frente da carta de um jogo. Os textos crescem com a carta (`cqw`). */
-export function GameCardFace({ card, className }: { card: GameCard; className?: string }) {
+export function GameCardFace({
+  card,
+  numbered = true,
+  className,
+}: {
+  card: GameCard;
+  /** Número e data do álbum; no perfil, a carta é menor e vai sem os dois. */
+  numbered?: boolean;
+  className?: string;
+}) {
   const { hall } = card;
   return (
     <CardShell
       rarity={card.rarity}
+      level={card.level}
       className={className ?? ''}
       art={<Cover title={hall.title} url={hall.coverUrl} />}
     >
-      <span className="absolute top-[4cqw] left-[4cqw] rounded-full bg-black/70 px-[3cqw] py-[1cqw] text-[max(0.6875rem,5.5cqw)] leading-tight text-white tabular-nums">
-        Nº {card.number}
-      </span>
+      {numbered && (
+        <span className="absolute top-[4cqw] left-[4cqw] rounded-full bg-black/70 px-[3cqw] py-[1cqw] text-[max(0.6875rem,5.5cqw)] leading-tight text-white tabular-nums">
+          Nº {card.number}
+        </span>
+      )}
       {hall.rating !== null && (
         <span className="game-card-gem absolute top-[3cqw] right-[3cqw] grid size-[19cqw] place-items-center font-display text-[8cqw]">
           <span className="sr-only">nota </span>
@@ -104,8 +127,11 @@ export function GameCardFace({ card, className }: { card: GameCard; className?: 
           {hall.title}
         </span>
         <span className="flex items-baseline justify-between gap-2 text-[max(0.6875rem,5.8cqw)] leading-tight">
-          <span className="game-card-ink font-semibold">{RARITY_LABELS[card.rarity].one}</span>
-          <span className="truncate text-white/80">{shortDate(hall.first)}</span>
+          <span className="game-card-ink font-semibold">
+            {RARITY_LABELS[card.rarity].one}
+            {card.level > 1 && <> nível {card.level}</>}
+          </span>
+          {numbered && <span className="truncate text-white/80">{shortDate(hall.first)}</span>}
         </span>
       </span>
     </CardShell>

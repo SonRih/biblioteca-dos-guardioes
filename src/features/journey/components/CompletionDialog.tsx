@@ -283,6 +283,7 @@ export function CompletionDialog({
               : current.participants;
           save.mutate({
             completionId: completion?.id ?? uuidv7(),
+            isNew: !completion,
             input: {
               completedOn: date.value,
               kind: current.kind,

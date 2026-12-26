@@ -62,6 +62,7 @@ export function createFakePublicProfiles(
     getShowcase: vi.fn((userId: string, viewer: ProfileViewer) =>
       Promise.resolve(showcases[viewer]?.[userId] ?? []),
     ),
+    getCards: vi.fn<PublicProfilePort['getCards']>(() => Promise.resolve([])),
     getStats: vi.fn((userId: string, _year: number, viewer: ProfileViewer) =>
       Promise.resolve(stats[viewer]?.[userId] ?? null),
     ),

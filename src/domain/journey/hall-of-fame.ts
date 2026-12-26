@@ -31,7 +31,7 @@ export interface HallGame {
   rating: number | null;
   /** Selo 10+ do jogo (ADR-085). */
   masterpiece?: boolean;
-  completions: Pick<
+  completions: (Pick<
     Completion,
     | 'id'
     | 'completedOn'
@@ -41,7 +41,10 @@ export interface HallGame {
     | 'durationSeconds'
     | 'rating'
     | 'createdAt'
-  >[];
+  > & {
+    /** Veio de uma importação: entra na carta, mas não chega em envelope (ADR-102). */
+    imported?: boolean;
+  })[];
   highlight: HallHighlight | null;
 }
 

@@ -258,6 +258,77 @@ export type Database = {
           },
         ];
       };
+      card_showcase: {
+        Row: {
+          created_at: string;
+          slot: number;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          slot: number;
+          user_game_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          slot?: number;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_showcase_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_showcase_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      card_views: {
+        Row: {
+          seen_at: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          seen_at?: string;
+          user_game_id: string;
+          user_id: string;
+        };
+        Update: {
+          seen_at?: string;
+          user_game_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_views_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_views_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       character_versions: {
         Row: {
           created_at: string;
@@ -4336,6 +4407,7 @@ export type Database = {
           item_count: number;
         }[];
       };
+      mark_cards_seen: { Args: { p_user_game_ids: string[] }; Returns: undefined };
       mark_feed_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
       merge_companions: {
         Args: { p_from: string; p_into: string };
@@ -4409,6 +4481,7 @@ export type Database = {
           username: string;
         }[];
       };
+      my_card_state: { Args: Record<PropertyKey, never>; Returns: Json };
       my_feed_preferences: { Args: Record<PropertyKey, never>; Returns: Json };
       my_franchises: { Args: Record<PropertyKey, never>; Returns: Json };
       my_friend_requests: {
@@ -4530,6 +4603,7 @@ export type Database = {
         Returns: Json;
       };
       profile_preview_data: { Args: { p_as: string }; Returns: Json };
+      public_card_showcase: { Args: { p_as?: string; p_user_id: string }; Returns: Json };
       public_profile_state: { Args: { p_as?: string; p_user_id: string }; Returns: Json };
       public_wishlist: {
         Args: { p_user_id: string };
@@ -4757,6 +4831,7 @@ export type Database = {
           user_game_id: string;
         }[];
       };
+      set_card_showcase: { Args: { p_user_game_ids: string[] }; Returns: undefined };
       set_character: { Args: { p_companion_id?: string; p_look?: Json }; Returns: undefined };
       set_companion_display: {
         Args: { p_companion_id: string; p_pose?: string; p_room?: number; p_title?: string };

@@ -1,3 +1,4 @@
+import type { CardState } from '../cards/news';
 import type { Achievement } from '../progress/achievements';
 import type { Reward, RewardType } from '../progress/rewards';
 import type { YearGift } from '../stats/gift';
@@ -38,4 +39,10 @@ export interface ProgressPort {
   setRoomDecor(rewardId: string | null): Promise<void>;
   /** Vitrine inteira, na ordem (até 6 desbloqueios de medalha do próprio usuário). */
   setShowcase(unlockIds: string[]): Promise<void>;
+  /** Quais cartas já foram abertas e quais estão no perfil (ADR-102). */
+  getCardState(): Promise<CardState>;
+  /** Marca as cartas destes jogos como abertas agora. */
+  markCardsSeen(userGameIds: string[]): Promise<void>;
+  /** As cartas do perfil, inteiras e na ordem (até 3 jogos zerados da própria pessoa). */
+  setCardShowcase(userGameIds: string[]): Promise<void>;
 }

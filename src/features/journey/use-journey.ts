@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 
 import { todayIn } from '../../domain/journey/dates';
-import { buildHallCards } from '../../domain/journey/hall-of-fame';
+import { buildHallCards, type HallGame } from '../../domain/journey/hall-of-fame';
 import type {
   Achievement,
   AchievementInput,
@@ -209,10 +210,13 @@ export function useTrashSession(userGameId: string) {
 
 export interface CompletionVariables {
   completionId: string;
+  /** Conclusão nova: a carta do jogo chega ou evolui (ADR-102). */
+  isNew?: boolean;
   input: CompletionInput;
 }
 
 export function useSaveCompletion(userGameId: string) {
+  const navigate = useNavigate();
   const { journey } = useDependencies();
   const friends = useFriends();
   const friendNames = new Map(
@@ -250,7 +254,16 @@ export function useSaveCompletion(userGameId: string) {
             : [...current.completions, next],
         };
       },
-      success: () => ({ tone: 'success', title: 'Conclusão salva.' }),
+      success: ({ isNew }) => ({
+        tone: 'success',
+        title: 'Conclusão salva.',
+        ...(isNew && {
+          action: {
+            label: 'Abrir a carta',
+            onAction: () => navigate(`/cartas/abrir?jogo=${userGameId}`),
+          },
+        }),
+      }),
     },
   );
 }
@@ -457,13 +470,20 @@ export function useTrashAchievement(userGameId: string) {
 export const hallKey = (userId: string) => ['hall', userId] as const;
 
 /** Jogos com conclusões (Zerados e "Últimos zerados" do Início). */
-export function useHallOfFame() {
+function useHall<T>(select: (games: HallGame[]) => T) {
   const { journey } = useDependencies();
   const userId = useCurrentUserId();
   return useQuery({
     queryKey: hallKey(userId),
-    queryFn: async () => buildHallCards(await journey.listHallOfFame()),
+    queryFn: () => journey.listHallOfFame(),
+    select,
     // URLs assinadas valem 1 h; renova antes.
     staleTime: 10 * 60 * 1000,
   });
 }
+
+export const useHallOfFame = () => useHall(buildHallCards);
+
+const asIs = (games: HallGame[]) => games;
+/** Os jogos zerados com cada conclusão, para comparar a carta de antes com a de agora (ADR-102). */
+export const useHallGames = () => useHall(asIs);
