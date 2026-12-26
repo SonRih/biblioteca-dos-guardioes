@@ -65,6 +65,7 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 | `CHARACTER_AURA` | efeito em volta do personagem, com qualquer roupa (ADR-095) |
 | `ROOM_DECOR` | decoração da sala do Salão, uma por vez, via `set_room_decor` (ADR-095) |
 | `KEEPSAKE` | cartão com um retrato da jornada no dia em que foi ganho (ADR-095) |
+| `CHARACTER_PET` | mascote ao lado do personagem, por missão, via `claim_skin` (ADR-097) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível, por tier de medalha, por missão, em evento ou em presente. **Edição única** é o que veio de uma festa que não se repete (ADR-095).
