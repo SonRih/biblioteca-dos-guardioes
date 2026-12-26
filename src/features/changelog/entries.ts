@@ -42,6 +42,22 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
+        text: 'Criador de Guardiões com mais 61 opções: tranças, franja cortina, flat top, barbas de âncora e lenhador, vitiligo, tatuagem, pérolas, correntes, cronógrafo, tailleur, terno trespassado, agasalho, macacão de piloto, exoesqueleto e mais. Há filtros de Trabalho e Esporte.',
+      },
+      {
+        kind: 'novo',
+        text: 'Salão: o pedestal evolui com a amizade, de pedra a cristal; a página do companheiro mostra o caminho até o último nível; e o destaque traz as capas do que vocês zeraram juntos.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Retrospectiva: do resumo do ano dá para ir direto ao cartão, e do índice, direto aos números.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Mais leve no celular: o Criador só baixa as peças que aparecem na tela, e os efeitos diminuem sozinhos em aparelho mais lento.',
+      },
+      {
+        kind: 'novo',
         text: 'Meu cartão, em Minhas cartas: junte personagem, números e até quatro jogos numa imagem para post, stories ou quadrado, e baixe ou compartilhe.',
       },
       {

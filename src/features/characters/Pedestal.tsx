@@ -1,6 +1,13 @@
 import { cn } from '../../shared/cn';
 import aro from './arte/pedestal-aro.webp';
+import bronze from './arte/pedestal-2.webp';
+import aco from './arte/pedestal-3.webp';
+import marmore from './arte/pedestal-4.webp';
+import cristal from './arte/pedestal-5.webp';
 import pedra from './arte/pedestal.webp';
+
+/** Um por nível de parceria (26/12). */
+const STONES = [pedra, bronze, aco, marmore, cristal] as const;
 
 /**
  * O pedestal (ADR-096), no mesmo enquadramento do personagem em pé: fica atrás dele, dentro da mesma
@@ -9,11 +16,14 @@ import pedra from './arte/pedestal.webp';
 export function Pedestal({
   color = '#f0a63a',
   glow = false,
+  level = 1,
   className,
 }: {
   color?: string;
   /** Luz larga no chão, para quando o personagem está sozinho em cena. */
   glow?: boolean;
+  /** De 1 (pedra) a 5 (cristal). */
+  level?: number;
   className?: string;
 }) {
   return (
@@ -34,7 +44,7 @@ export function Pedestal({
         )}
         style={{ background: `radial-gradient(closest-side, ${color} 30%, transparent)` }}
       />
-      <img src={pedra} alt="" className="absolute inset-0 size-full" />
+      <img src={STONES[level - 1] ?? pedra} alt="" className="absolute inset-0 size-full" />
       <span
         className="absolute inset-0"
         style={{

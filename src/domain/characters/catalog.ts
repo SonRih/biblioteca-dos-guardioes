@@ -3,10 +3,12 @@
  * nome em `value` é estável: é o que fica guardado e o nome do desenho em `features/characters/arte`.
  * Peça nova = um desenho e uma linha aqui.
  */
-export type Style = 'fantasia' | 'casual' | 'futuro' | 'anime';
+export type Style = 'fantasia' | 'casual' | 'executivo' | 'esporte' | 'futuro' | 'anime';
 export const STYLES: Record<Style, string> = {
   fantasia: 'Fantasia e RPG',
   casual: 'Dia a dia',
+  executivo: 'Trabalho',
+  esporte: 'Esporte',
   futuro: 'Futurista',
   anime: 'Anime e aventura',
 };
@@ -57,6 +59,12 @@ export const HAIR_COLORS = [
   { value: '#4f7dff', label: 'Azul' },
   { value: '#9fd8ef', label: 'Azul-gelo' },
   { value: '#2fb07a', label: 'Verde' },
+  { value: '#dfe3ee', label: 'Platinado' },
+  { value: '#f4a6c6', label: 'Rosa-claro' },
+  { value: '#c3a4f2', label: 'Lavanda' },
+  { value: '#22408f', label: 'Azul-marinho' },
+  { value: '#1fb0a4', label: 'Turquesa' },
+  { value: '#ff8a5c', label: 'Coral' },
 ] as const;
 
 /** Roupas, chapéus e acessórios. */
@@ -90,6 +98,8 @@ export const EYE_COLORS = [
   { value: '#c8231c', label: 'Vermelho' },
   { value: '#e8a92c', label: 'Dourado' },
   { value: '#1fb0a4', label: 'Turquesa' },
+  { value: '#e0457b', label: 'Rosa' },
+  { value: '#dfe3ee', label: 'Prateado' },
 ] as const;
 
 export const EYES = [
@@ -102,6 +112,10 @@ export const EYES = [
   { value: 'sono', label: 'Com sono' },
   { value: 'felino', label: 'Felinos' },
   { value: 'coracao', label: 'Apaixonados' },
+  { value: 'puxados', label: 'Puxados' },
+  { value: 'bravos', label: 'Bravos' },
+  { value: 'estrela', label: 'Estrelados' },
+  { value: 'duplo', label: 'Um de cada cor' },
 ] as const;
 
 export const BROWS = [
@@ -113,6 +127,8 @@ export const BROWS = [
   { value: 'triste', label: 'Doces' },
   { value: 'torta', label: 'Desconfiadas' },
   { value: 'cortada', label: 'Com corte' },
+  { value: 'arqueada', label: 'Arqueadas' },
+  { value: 'unida', label: 'Unidas' },
 ] as const;
 
 export const MOUTHS = [
@@ -126,6 +142,11 @@ export const MOUTHS = [
   { value: 'lingua', label: 'Com língua' },
   { value: 'presas', label: 'Com presas' },
   { value: 'batom', label: 'Batom' },
+  { value: 'gatinho', label: 'De gatinho' },
+  { value: 'beijo', label: 'Beijo' },
+  { value: 'chiclete', label: 'Bola de chiclete' },
+  { value: 'janelinha', label: 'Janelinha' },
+  { value: 'ouro', label: 'Dente de ouro' },
 ] as const;
 
 export const MARKS = [
@@ -137,6 +158,11 @@ export const MARKS = [
   { value: 'pinta', label: 'Pinta' },
   { value: 'pintura', label: 'Pintura de guerra' },
   { value: 'circuito', label: 'Circuitos' },
+  { value: 'covinhas', label: 'Covinhas' },
+  { value: 'vitiligo', label: 'Vitiligo' },
+  { value: 'olheiras', label: 'Olheiras' },
+  { value: 'tatuagem', label: 'Tatuagem' },
+  { value: 'estrelinhas', label: 'Estrelinhas' },
 ] as const;
 
 export const HAIRS = [
@@ -162,6 +188,12 @@ export const HAIRS = [
   { value: 'black', label: 'Black power' },
   { value: 'dread', label: 'Dreads' },
   { value: 'nago', label: 'Trança nagô' },
+  { value: 'cortina', label: 'Franja cortina' },
+  { value: 'pixie', label: 'Pixie' },
+  { value: 'jogado', label: 'Longo de lado' },
+  { value: 'quadrado', label: 'Flat top' },
+  { value: 'boxeadora', label: 'Tranças boxeadora' },
+  { value: 'trancinhas', label: 'Box braids' },
 ] as const;
 
 export const BEARDS = [
@@ -174,6 +206,11 @@ export const BEARDS = [
   { value: 'cerrada', label: 'Barba cheia' },
   { value: 'longa', label: 'Barba longa' },
   { value: 'trancada', label: 'Barba trançada' },
+  { value: 'fino', label: 'Bigode fino' },
+  { value: 'mosca', label: 'Mosca' },
+  { value: 'ancora', label: 'Âncora' },
+  { value: 'suicas', label: 'Suíças' },
+  { value: 'lenhador', label: 'Lenhador' },
 ] as const;
 
 export const OUTFITS = [
@@ -181,11 +218,11 @@ export const OUTFITS = [
   { value: 'camiseta', label: 'Camiseta', style: 'casual' },
   { value: 'jaqueta', label: 'Jaqueta de couro', style: 'casual' },
   { value: 'colegial', label: 'Jaqueta de time', style: 'casual' },
-  { value: 'social', label: 'Camisa social', style: 'casual' },
-  { value: 'terno', label: 'Terno', style: 'casual' },
+  { value: 'social', label: 'Camisa social', style: 'executivo' },
+  { value: 'terno', label: 'Terno', style: 'executivo' },
   { value: 'vestido', label: 'Vestido', style: 'casual' },
-  { value: 'basquete', label: 'Uniforme de basquete', style: 'casual' },
-  { value: 'futebol', label: 'Uniforme de futebol', style: 'casual' },
+  { value: 'basquete', label: 'Uniforme de basquete', style: 'esporte' },
+  { value: 'futebol', label: 'Uniforme de futebol', style: 'esporte' },
   { value: 'jaleco', label: 'Jaleco', style: 'casual' },
   { value: 'cavaleiro', label: 'Armadura', style: 'fantasia' },
   { value: 'paladino', label: 'Armadura de paladino', style: 'fantasia' },
@@ -202,6 +239,16 @@ export const OUTFITS = [
   { value: 'sombra', label: 'Couro das sombras', style: 'anime' },
   { value: 'kimono', label: 'Quimono', style: 'anime' },
   { value: 'explorador', label: 'Explorador', style: 'anime' },
+  { value: 'trespassado', label: 'Terno trespassado', style: 'executivo' },
+  { value: 'colete', label: 'Colete social', style: 'executivo' },
+  { value: 'tailleur', label: 'Tailleur', style: 'executivo' },
+  { value: 'agasalho', label: 'Agasalho', style: 'esporte' },
+  { value: 'regata', label: 'Regata esportiva', style: 'esporte' },
+  { value: 'macacao', label: 'Jardineira', style: 'casual' },
+  { value: 'xadrez', label: 'Camisa xadrez', style: 'casual' },
+  { value: 'piloto', label: 'Macacão de piloto', style: 'esporte' },
+  { value: 'druida', label: 'Manto de druida', style: 'fantasia' },
+  { value: 'exo', label: 'Exoesqueleto', style: 'futuro' },
 ] as const;
 
 export const HATS = [
@@ -227,6 +274,13 @@ export const HATS = [
   { value: 'pirata', label: 'Chapéu de pirata' },
   { value: 'capacete', label: 'Capacete' },
   { value: 'astronauta', label: 'Capacete espacial' },
+  { value: 'boina', label: 'Boina' },
+  { value: 'pescador', label: 'Chapéu bucket' },
+  { value: 'panama', label: 'Panamá' },
+  { value: 'testeira', label: 'Testeira' },
+  { value: 'laco', label: 'Laço' },
+  { value: 'flores', label: 'Coroa de flores' },
+  { value: 'antenas', label: 'Antenas' },
 ] as const;
 
 /** Peças das skins do guarda-roupa (ADR-094): só vestem quem as ganhou. */
@@ -283,6 +337,9 @@ export const GLASSES = [
   { value: 'monoculo', label: 'Monóculo' },
   { value: 'tapaolho', label: 'Tapa-olho' },
   { value: 'aventureiro', label: 'De aviação' },
+  { value: 'leitura', label: 'De leitura' },
+  { value: 'esportivo', label: 'Esportivos' },
+  { value: 'coracao', label: 'De coração' },
 ] as const;
 
 export const MASKS = [
@@ -290,6 +347,7 @@ export const MASKS = [
   { value: 'bandoleiro', label: 'Lenço' },
   { value: 'oni', label: 'Oni' },
   { value: 'respirador', label: 'Respirador' },
+  { value: 'tecido', label: 'De tecido' },
 ] as const;
 
 export const EARS = [
@@ -298,6 +356,10 @@ export const EARS = [
   { value: 'pena', label: 'Penas' },
   { value: 'piercing', label: 'Piercings' },
   { value: 'elfo', label: 'Orelhas de elfo' },
+  { value: 'perola', label: 'Pérolas' },
+  { value: 'gota', label: 'Gotas' },
+  { value: 'alargador', label: 'Alargadores' },
+  { value: 'correntinha', label: 'Correntinha' },
 ] as const;
 
 export const NECKS = [
@@ -308,6 +370,12 @@ export const NECKS = [
   { value: 'gravata', label: 'Gravata' },
   { value: 'borboleta', label: 'Gravata-borboleta' },
   { value: 'cachecol', label: 'Cachecol' },
+  { value: 'elos', label: 'Corrente grossa' },
+  { value: 'dupla', label: 'Corrente dupla' },
+  { value: 'perolas', label: 'Colar de pérolas' },
+  { value: 'gargantilha', label: 'Gargantilha' },
+  { value: 'lenco', label: 'Lenço' },
+  { value: 'cracha', label: 'Crachá' },
 ] as const;
 
 export const WRISTS = [
@@ -316,6 +384,9 @@ export const WRISTS = [
   { value: 'pulseiras', label: 'Pulseiras' },
   { value: 'munhequeira', label: 'Munhequeira' },
   { value: 'bracelete', label: 'Bracelete' },
+  { value: 'cronografo', label: 'Cronógrafo' },
+  { value: 'couro', label: 'Pulseira de couro' },
+  { value: 'elos', label: 'Corrente' },
 ] as const;
 
 export const BACKS = [

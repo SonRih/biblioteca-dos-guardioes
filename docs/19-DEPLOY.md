@@ -76,6 +76,19 @@ Para cada ambiente, com o Supabase CLI do projeto (`pnpm exec supabase …`):
    - **Google:** Authentication → Providers → Google com o Client ID/Secret rotacionados. No Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback` e tela de consentimento com o nome "Biblioteca dos Guardiões".
 7. **Backups:** confirmar o plano de backup/PITR do projeto. Backups retêm dados até expirarem (ADR-019, política de privacidade).
 
+### Recuperação: o que fazer se algo se perder
+
+| O que se perdeu | De onde volta | Como |
+|---|---|---|
+| Site com defeito | Vercel | Deployments → o último bom → Instant Rollback |
+| Estrutura do banco | `supabase/migrations` | projeto novo + `deploy-supabase.yml`: recria tabelas, RLS e funções |
+| Dados do banco | backup do Supabase | Painel → Database → Backups. Só volta o que o plano guarda: confirme ali a frequência e o prazo |
+| Fotos e capturas | **não entram no backup do banco** | cópia dos buckets `captures`, `avatars` e `companion-photos` |
+| Dados de uma pessoa | exportação dela | Configurações → Seus dados: zip com JSON e CSV |
+
+- **Migration errada não se desfaz editando:** suba uma nova que corrija. Antes de uma que apague ou reescreva dados, confira se há backup do dia.
+- **Ensaio:** uma vez por semestre, restaurar o backup em outro projeto e abrir o app com ele. Backup nunca testado não conta.
+
 ## 2. Vercel
 
 1. Importar o repositório GitHub. Framework: **Vite**. O `vercel.json` define build (`pnpm build`), saída (`dist`), rewrites da SPA e cabeçalhos de segurança.

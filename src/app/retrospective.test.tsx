@@ -83,6 +83,17 @@ describe('Retrospectiva (ADR-087)', () => {
     expect(screen.getByRole('heading', { name: 'Sua retrospectiva 2026' })).toBeVisible();
   });
 
+  it('abre direto na cena pedida e leva aos números sem passar pela história', async () => {
+    const user = userEvent.setup();
+    setup('/retrospectiva/2026?cena=cartao');
+    expect(await screen.findByRole('heading', { name: 'Leve o seu ano com você' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^Capítulos/ }));
+    expect(screen.getByRole('link', { name: 'Ver só os números' })).toHaveAttribute(
+      'href',
+      '/estatisticas/ano/2026',
+    );
+  });
+
   it('tela cheia: toque nas laterais e arraste trocam de cena; links não', async () => {
     setup('/retrospectiva/2026');
     const opening = await screen.findByRole('heading', { name: 'Sua retrospectiva 2026' });

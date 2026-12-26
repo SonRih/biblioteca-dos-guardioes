@@ -304,6 +304,23 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(within(games).getAllByText(/Co-op online/)).toHaveLength(2);
   });
 
+  it('mostra o caminho da amizade e as capas do que zeraram juntos no destaque', async () => {
+    const { user } = setupSalao();
+    const covers = await screen.findByRole('list', { name: 'Jogos zerados com Gih' });
+    expect(within(covers).getByRole('link', { name: 'Brick by Brick' })).toHaveAttribute(
+      'href',
+      '/biblioteca/jogo/ug-bb?aba=conclusoes',
+    );
+    await user.click(screen.getByRole('link', { name: 'Ver história' }));
+    const path = await screen.findByRole('region', { name: 'Caminho da amizade' });
+    expect(within(path).getByText(/Para Companheiro, falta 1 jogo zerado junto/)).toBeVisible();
+    const steps = within(path).getAllByRole('listitem');
+    expect(steps).toHaveLength(5);
+    expect(steps[0]).toHaveAttribute('aria-current', 'step');
+    expect(steps[0]).toHaveTextContent('Vocês estão aqui');
+    expect(steps[4]).toHaveTextContent('Pedestal de cristal');
+  });
+
   it('junta dois companheiros com confirmação e vai para o que continua', async () => {
     const { user, fake, router } = setupSalao('/companheiros/c-samurai');
     await user.selectOptions(await screen.findByLabelText('Juntar em'), 'c-gih');
