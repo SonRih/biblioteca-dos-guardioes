@@ -700,6 +700,11 @@ const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   'monge',
   'runas',
   'trovao',
+  'relojoeira',
+  'amarrada',
+  'lua',
+  'louros',
+  'gemas',
 ]);
 /** Mostram só as mechas da frente, por baixo da aba. */
 const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([

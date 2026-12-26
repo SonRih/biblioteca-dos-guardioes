@@ -111,5 +111,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [105](adr/ADR-105-skin-de-cada-edicao.md) | Skin de evento não volta: cada edição traz a sua (emenda às 094, 100 e 101) | APROVADA | dono 26/12 |
 | [106](adr/ADR-106-colecoes-de-skins.md) | Seis coleções com 18 skins: lendárias com estágios, entrada, algo que flutua e pedestal; mãos avulsas | APROVADA | dono 26/12 |
 | [107](adr/ADR-107-skins-de-festa-lendarias.md) | Skins de festa no nível das lendárias; prêmios do Folclore, Dia das Crianças e Halloween; `event_edition` marca qualquer prêmio de edição única | APROVADA | dono 26/12 |
+| [108](adr/ADR-108-oficios-pecas-livres-e-campanhas.md) | Quatro skins de ofício, peças livres no criador, laços de outubro e novembro e acolhimento em setembro | APROVADA | dono 26/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

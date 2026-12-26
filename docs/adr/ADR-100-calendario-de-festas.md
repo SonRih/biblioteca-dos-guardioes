@@ -35,4 +35,4 @@
 
 - Folclore, Dia das Crianças e Halloween: arte e prêmios de cada uma. **Feito na ADR-107.**
 - Outubro Rosa e Novembro Azul: só a fita na moldura. Setembro Amarelo: só mensagem de acolhimento e o
-  contato do CVV, sem missão nem prêmio.
+  contato do CVV, sem missão nem prêmio. **Feito na ADR-108.**

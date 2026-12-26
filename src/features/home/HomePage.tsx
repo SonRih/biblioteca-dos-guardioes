@@ -15,6 +15,7 @@ import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { CardsWaiting } from '../cards/CardsWaiting';
+import { CareNote } from '../festive/CareNote';
 import { FestiveSanta } from '../festive/FestiveDecor';
 import { FeedNotice } from '../feed/FeedNotice';
 import { GiftInvite } from '../gifts/GiftInvite';
@@ -220,6 +221,7 @@ export function HomePage() {
         <AddGameButton className="lg:hidden" />
         <FestiveSanta />
       </header>
+      <CareNote />
       <div className="festa-neve empty:hidden">
         <GiftInvite />
       </div>

@@ -551,6 +551,7 @@ def collection_layers(kind):
 def pieces_doll(pose, chosen):
     """As peças do Criador (ADR-096). `chosen` filtra por começo de nome: `cabelo`, `oculos-pixel`…"""
     import mascotes
+    import oficios
     import pecas
     import trajes
     import variedade
@@ -561,7 +562,7 @@ def pieces_doll(pose, chosen):
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
-        for slot, (names, build) in (*pecas.FACE_PIECES.items(), *variedade.FACE_PIECES.items()):
+        for slot, (names, build) in (*pecas.FACE_PIECES.items(), *variedade.FACE_PIECES.items(), ("marca", (oficios.MARKS, oficios.mark))):
             for kind in names:
                 if wanted(f"{slot}-{kind}"):
                     with layer(f"{slot}-{kind}"):
@@ -594,6 +595,7 @@ def pieces_doll(pose, chosen):
         for slot, names, build in (
             ("chapeu", trajes.HATS, trajes.headwear),
             ("chapeu", variedade.HATS, variedade.headwear),
+            ("chapeu", oficios.HATS, oficios.headpiece),
             ("colar", trajes.NECK, trajes.neckwear),
             ("colar", variedade.NECK, variedade.neckwear),
             ("pulso", trajes.WRIST, lambda p, k: trajes.wristwear(p, k, pose)),

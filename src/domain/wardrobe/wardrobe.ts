@@ -274,6 +274,10 @@ const SKIN_COLORS = {
   ventos: '#c4372c',
   papelao: '#2f6fd8',
   lanterna: '#5b2a86',
+  ferreiro: '#8a4f2c',
+  alquimia: '#7a56c0',
+  relojoeira: '#1f8f86',
+  gatuno: '#1d7a62',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -321,7 +325,7 @@ export const COLLECTIONS = [
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
 ] as const satisfies readonly { key: string; label: string; stand: Legend }[];
 
-/** Uma linha sobre cada skin das coleções e das festas. */
+/** Uma linha sobre cada skin das coleções, das festas e dos ofícios. */
 export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   capita: 'A maré obedece a ela',
   navegador: 'Nenhum porto fica longe',
@@ -349,6 +353,11 @@ export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   ventos: 'A mata avisa quando ela vem',
   papelao: 'Com uma caixa e giz, vence qualquer dragão',
   lanterna: 'Leva a luz onde o susto começa',
+  ferreiro: 'O fogo dele não apaga nem dormindo',
+  alquimia: 'Quase sempre explode no lugar certo',
+  relojoeira: 'Dá corda até no tempo dos outros',
+  gatuno: 'Devolve tudo, menos os aplausos',
+  tempo: 'Já esteve aqui amanhã',
 };
 
 /** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */
@@ -473,6 +482,7 @@ const GENRE_LABELS: Record<string, string> = {
   racing: 'corrida',
   adventure: 'aventura',
   platform: 'plataforma',
+  indie: 'produção independente',
   simulator: 'simulação',
   fighting: 'luta',
   'hack-and-slash-beat-em-up': 'hack and slash',

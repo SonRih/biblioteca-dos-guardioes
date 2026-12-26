@@ -14,8 +14,9 @@ import celebracoes
 import colecoes
 import festas
 import lendas
+import oficios
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS, *celebracoes.NOVAS)
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS, *celebracoes.NOVAS, *oficios.SKINS)
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -85,6 +86,8 @@ def outfit(P, kind, pose):
         return colecoes.outfit(P, kind, pose)
     if kind in celebracoes.NOVAS:
         return celebracoes.outfit(P, kind, pose)
+    if kind in oficios.SKINS:
+        return oficios.outfit(P, kind, pose)
     if kind == "frevo":
         return carnaval.outfit(P, pose)
     if kind in festas.KINDS:
@@ -238,6 +241,7 @@ def outfit(P, kind, pose):
         tube([(0.16, -0.42, 1.0), (0.26, -0.46, 0.86), (0.36, -0.4, 0.92)], 0.014, brass)
         belt("#4a2d1a", "#d08a3e", 0.76)
         P.sleeves(c, pose, 0.155)
+        oficios.refine_tempo(P, pose)
         gloves = mat("#4a2d1a", 0.55)
     elif kind == "cabra":
         wool, hoof = mat("#f6efe0", 0.95), mat("#3a2a24", 0.35, coat=0.6)
@@ -309,6 +313,8 @@ def weapon(P, kind):
         return None
     if kind in celebracoes.NOVAS:
         return celebracoes.weapon(P, kind)
+    if kind in oficios.SKINS:
+        return oficios.weapon(P, kind)
     if kind == "frevo":
         return carnaval.weapon(P)
     if kind in festas.KINDS:
@@ -425,6 +431,8 @@ def headwear(P, kind, pose):
         return colecoes.headwear(P, kind, pose)
     if kind in celebracoes.NOVAS:
         return celebracoes.headwear(P, kind)
+    if kind in oficios.SKINS:
+        return oficios.headwear(P, kind, pose)
     if kind == "frevo":
         return carnaval.headwear(P)
     if kind in festas.KINDS:
