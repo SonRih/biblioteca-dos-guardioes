@@ -4,7 +4,7 @@ import { SettingsSection } from './SettingsSection';
 
 /** Efeitos animados e som das aberturas (ADR-095). Preferência deste aparelho. */
 export function EffectsSection() {
-  const { motion, sound } = useEffectsPrefs();
+  const { motion, sound, decor } = useEffectsPrefs();
   return (
     <SettingsSection
       title="Efeitos e som"
@@ -34,6 +34,17 @@ export function EffectsSection() {
             className="size-5 accent-accent"
           />
           Som nas aberturas
+        </label>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={decor}
+            onChange={(event) => {
+              setEffectsPrefs({ decor: event.target.checked });
+            }}
+            className="size-5 accent-accent"
+          />
+          Enfeites de festa nas telas
         </label>
       </div>
       <p className="mt-2 text-xs text-muted">Vale só neste navegador.</p>

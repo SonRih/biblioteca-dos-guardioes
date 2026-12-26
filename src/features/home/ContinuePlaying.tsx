@@ -37,7 +37,7 @@ export function ContinuePlaying() {
           {playing.map((item) => (
             <li
               key={item.userGameId}
-              className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-4 lg:rounded-2xl lg:border lg:border-border lg:bg-surface/70 lg:p-3 3xl:p-4"
+              className="festa-neve festa-neve-fina festa-neve-lg flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-4 lg:rounded-2xl lg:border lg:border-border lg:bg-surface/70 lg:p-3 3xl:p-4"
             >
               <Link
                 to={`/biblioteca/jogo/${item.userGameId}`}

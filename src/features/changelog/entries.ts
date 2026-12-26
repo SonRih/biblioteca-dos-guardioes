@@ -26,6 +26,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'O app se enfeita para o Natal, de 1º de dezembro ao Dia de Reis: neve nos cartões, festão com luzes, pinheiro e Papai Noel na chaminé. Nas outras festas, um varal no alto das telas. Dá para desligar em Preferências.',
+      },
+      {
+        kind: 'novo',
         text: 'Zerou um jogo? A carta dele chega num envelope para você abrir. Se você já tinha a carta, ela evolui na sua frente.',
       },
       {

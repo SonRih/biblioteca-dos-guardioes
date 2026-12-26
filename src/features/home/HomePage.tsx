@@ -15,6 +15,7 @@ import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
 import { CardsWaiting } from '../cards/CardsWaiting';
+import { FestiveSanta } from '../festive/FestiveDecor';
 import { FeedNotice } from '../feed/FeedNotice';
 import { GiftInvite } from '../gifts/GiftInvite';
 import { HomeEvents } from '../wardrobe/HomeEvents';
@@ -208,7 +209,7 @@ export function HomePage() {
   return (
     <div className="relative isolate flex flex-col gap-8">
       <AmbientBackdrop />
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted first-letter:uppercase">{weekday.format(new Date())}</p>
           <h1 className="font-display text-3xl sm:text-4xl">Início</h1>
@@ -217,9 +218,14 @@ export function HomePage() {
         {/* No computador, adicionar e importar ficam nas Ações rápidas; no celular elas estão mais
             abaixo, então o botão principal aparece também aqui (abre a mesma janela). */}
         <AddGameButton className="lg:hidden" />
+        <FestiveSanta />
       </header>
-      <GiftInvite />
-      <RetrospectiveInvite />
+      <div className="festa-neve empty:hidden">
+        <GiftInvite />
+      </div>
+      <div className="festa-neve empty:hidden">
+        <RetrospectiveInvite />
+      </div>
       <CardsWaiting />
       <HomeEvents />
       <FeedNotice />
@@ -240,7 +246,7 @@ export function HomePage() {
               Ver biblioteca
             </Link>
           </div>
-          <div className="flex-1">
+          <div className="festa-neve flex-1">
             <MissionBlock />
           </div>
         </section>

@@ -46,35 +46,37 @@ function StatCard({
   backdrop?: string | null;
 }) {
   return (
-    <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-3 transition-colors hover:border-accent/50 sm:p-4">
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-25 [mask-image:linear-gradient(90deg,transparent,black_60%)]"
-        />
-      )}
-      {to && (
-        <Link
-          to={to}
-          aria-label={`${label}: ver detalhes`}
-          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-accent"
-        />
-      )}
-      <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-xs text-muted">{label}</p>
-        <div className="whitespace-nowrap font-display text-xl tabular-nums sm:text-2xl">
-          {value}
+    <div className="festa-neve festa-neve-fina">
+      <div className="group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-raised/60 to-surface p-3 transition-colors hover:border-accent/50 sm:p-4">
+        {backdrop && (
+          <img
+            src={backdrop}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-25 [mask-image:linear-gradient(90deg,transparent,black_60%)]"
+          />
+        )}
+        {to && (
+          <Link
+            to={to}
+            aria-label={`${label}: ver detalhes`}
+            className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-accent"
+          />
+        )}
+        <div className="relative flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="truncate text-xs text-muted">{label}</p>
+          <div className="whitespace-nowrap font-display text-xl tabular-nums sm:text-2xl">
+            {value}
+          </div>
+          <div className="truncate text-xs text-muted">{children}</div>
         </div>
-        <div className="truncate text-xs text-muted">{children}</div>
+        {visual && (
+          <div aria-hidden="true" className="relative flex shrink-0 items-end max-sm:hidden">
+            {visual}
+          </div>
+        )}
       </div>
-      {visual && (
-        <div aria-hidden="true" className="relative flex shrink-0 items-end max-sm:hidden">
-          {visual}
-        </div>
-      )}
     </div>
   );
 }

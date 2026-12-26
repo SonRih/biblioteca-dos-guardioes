@@ -7,6 +7,7 @@ import { LabBadge } from '../lab/LabBadge';
 import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
 import { useSocialCounters } from '../friends/use-social';
+import { FestiveDecor, FestiveHat } from '../festive/FestiveDecor';
 import { SteamAutoSync } from '../integrations/SteamAutoSync';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
@@ -555,9 +556,10 @@ export function AppLayout() {
           no celular e no tablet as áreas ficam na barra de baixo (24/12). */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className={cn(APP_CONTAINER, 'flex items-center gap-x-5 py-2.5 lg:py-3')}>
-          <Link to="/" aria-label="Biblioteca dos Guardiões: Início" className="shrink-0">
+          <Link to="/" aria-label="Biblioteca dos Guardiões: Início" className="relative shrink-0">
             {/* No celular só o emblema: marca e conta cabem numa linha (23/12). */}
             <Logo compact />
+            <FestiveHat />
           </Link>
           {desktop && <AreasNav />}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
@@ -592,7 +594,11 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="conteudo" className={cn(APP_CONTAINER, 'pt-6 pb-[calc(2rem+var(--dock))] lg:pt-8')}>
+      <FestiveDecor />
+      <main
+        id="conteudo"
+        className={cn(APP_CONTAINER, 'relative pt-6 pb-[calc(2rem+var(--dock))] lg:pt-8')}
+      >
         <Outlet />
       </main>
       {!desktop && (
