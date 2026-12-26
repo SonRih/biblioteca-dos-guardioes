@@ -4269,8 +4269,11 @@ export type Database = {
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
           pinned_at: string | null;
+          pose: string | null;
+          room_level: number | null;
           row_version: number;
           server_seq: number;
+          title_key: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -4353,8 +4356,11 @@ export type Database = {
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
           pinned_at: string | null;
+          pose: string | null;
+          room_level: number | null;
           row_version: number;
           server_seq: number;
+          title_key: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -4664,8 +4670,11 @@ export type Database = {
           origin: Database['public']['Enums']['data_origin'];
           photo_path: string | null;
           pinned_at: string | null;
+          pose: string | null;
+          room_level: number | null;
           row_version: number;
           server_seq: number;
+          title_key: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -4750,12 +4759,7 @@ export type Database = {
       };
       set_character: { Args: { p_companion_id?: string; p_look?: Json }; Returns: undefined };
       set_companion_display: {
-        Args: {
-          p_companion_id: string;
-          p_pose?: string;
-          p_room?: number;
-          p_title?: string;
-        };
+        Args: { p_companion_id: string; p_pose?: string; p_room?: number; p_title?: string };
         Returns: undefined;
       };
       set_companion_photo: { Args: { p_companion_id: string; p_path?: string }; Returns: string };
