@@ -1,3 +1,4 @@
+import { FILES } from './art-files';
 import { characterLayers, type CharacterLook } from '../../domain/characters/look';
 import tintsEsq from './arte/esq.json';
 import tintsDir from './arte/dir.json';
@@ -18,12 +19,6 @@ export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }
   dir: { width: 720, height: 730 },
 };
 
-// Arquivos à parte (nunca embutidos no código): cada personagem baixa só as próprias peças.
-const FILES = import.meta.glob<string>('./arte/*/*.webp', {
-  eager: true,
-  query: '?no-inline',
-  import: 'default',
-});
 const TINTS: Record<CharacterPose, Record<string, string>> = {
   pe: tintsPe,
   vitoria: tintsVitoria,
