@@ -10,10 +10,12 @@ export interface EffectsPrefs {
   /** Partículas, luzes piscando e brilhos. */
   motion: boolean;
   sound: boolean;
+  /** Enfeites de festa nas telas (ADR-103). */
+  decor: boolean;
 }
 
 const KEY = 'bdg.efeitos';
-const DEFAULTS: EffectsPrefs = { motion: true, sound: false };
+const DEFAULTS: EffectsPrefs = { motion: true, sound: false, decor: true };
 const listeners = new Set<() => void>();
 let current: EffectsPrefs | null = null;
 
@@ -21,8 +23,8 @@ function read(): EffectsPrefs {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (typeof stored === 'object' && stored !== null) {
-      const { motion, sound } = stored as Partial<Record<keyof EffectsPrefs, unknown>>;
-      return { motion: motion !== false, sound: sound === true };
+      const { motion, sound, decor } = stored as Partial<Record<keyof EffectsPrefs, unknown>>;
+      return { motion: motion !== false, sound: sound === true, decor: decor !== false };
     }
   } catch {
     // Sem armazenamento ou valor estranho: vale o padrão.

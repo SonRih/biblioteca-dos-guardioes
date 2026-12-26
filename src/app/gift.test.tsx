@@ -185,6 +185,7 @@ describe('efeitos e som (ADR-095)', () => {
     await user.click(motion);
     await user.click(sound);
     expect(JSON.parse(localStorage.getItem('bdg.efeitos') ?? '{}')).toEqual({
+      decor: true,
       motion: false,
       sound: true,
     });

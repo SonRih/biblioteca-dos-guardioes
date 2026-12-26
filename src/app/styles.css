@@ -678,6 +678,46 @@ p > a.text-accent {
   animation: card-new 620ms cubic-bezier(0.2, 1.4, 0.4, 1) 1300ms backwards;
 }
 
+/* Neve na borda de cima dos cartões, só no Natal (ADR-103). O elemento não pode cortar o que passa dele. */
+[data-festa='natal'] .festa-neve {
+  position: relative;
+}
+[data-festa='natal'] .festa-neve::before,
+[data-festa='natal'] .festa-neve::after {
+  content: '';
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: -0.5rem;
+  width: min(46%, 16rem);
+  aspect-ratio: 900 / 170;
+  translate: 0 -45%;
+  pointer-events: none;
+  background: url('../features/festive/arte/neve.webp') 0 0 / 100% auto no-repeat;
+}
+[data-festa='natal'] .festa-neve::after {
+  left: auto;
+  right: -0.5rem;
+  width: min(34%, 12rem);
+  scale: -1 1;
+}
+/* Nos cartões pequenos, sem pingentes, que cairiam em cima do texto; e de um lado só, alternando. */
+[data-festa='natal'] .festa-neve-fina::before,
+[data-festa='natal'] .festa-neve-fina::after {
+  width: min(44%, 8.5rem);
+  clip-path: inset(0 0 36% 0);
+}
+[data-festa='natal'] .festa-neve-fina:nth-child(odd)::after,
+[data-festa='natal'] .festa-neve-fina:nth-child(even)::before {
+  content: none;
+}
+@media (width < 64rem) {
+  [data-festa='natal'] .festa-neve-lg::before,
+  [data-festa='natal'] .festa-neve-lg::after {
+    content: none;
+  }
+}
+
 /* Efeitos dos itens (ADR-095): luzes que acendem em turnos. Desligados em Preferências, ficam acesas. */
 @keyframes fx-blink {
   0%,

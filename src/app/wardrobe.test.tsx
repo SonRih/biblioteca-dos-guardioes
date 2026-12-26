@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeCompanions } from '../features/testing/fake-companions';
@@ -95,5 +95,24 @@ describe('guarda-roupa (ADR-094)', () => {
       await card(container, 'mascote-lobo', 'item').findByRole('button', { name: 'Usar' }),
     );
     expect(companions.setLook).toHaveBeenCalledWith(null, expect.objectContaining({ pet: 'lobo' }));
+  });
+
+  it('enfeites (ADR-103): seguem a festa aberta e somem quando a pessoa desliga', async () => {
+    vi.useFakeTimers({ now: new Date('2027-02-10T15:00:00Z'), toFake: ['Date'] });
+    try {
+      const { user, router } = setup('/');
+      await screen.findByRole('region', { name: 'Festas' });
+      await waitFor(() => {
+        expect(document.documentElement.dataset.festa).toBe('cabra');
+      });
+      await router.navigate('/configuracoes/preferencias');
+      await user.click(
+        await screen.findByRole('checkbox', { name: 'Enfeites de festa nas telas' }),
+      );
+      expect(document.documentElement.dataset.festa).toBeUndefined();
+      await user.click(screen.getByRole('checkbox', { name: 'Enfeites de festa nas telas' }));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
