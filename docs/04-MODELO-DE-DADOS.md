@@ -588,6 +588,7 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `quests` | `key` PK, `reward_id` NULL, `event_series` NULL, `metric`, `genres` NULL, `target`, `sort_order` | `reward_id` → `rewards` **CASCADE**; CHECK um dono só; leitura de autenticados (ADR-094) |
 | `user_rewards` [E] | `reward_id`, `unlocked_at`, `evidence jsonb` NULL (retrato da jornada nas lembranças, ADR-095) | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
 | `character_versions` [E] | `name` (1 a 24), `look`, `created_at`, `updated_at` | visuais salvos do próprio personagem (ADR-096), até 8; → `profiles` **CASCADE**; só o dono lê; escrita por `save_character_version` e `delete_character_version` |
+| `lab_dates` | `today` | data simulada da conta de testes (ADR-098); → `profiles` **CASCADE**; escrita por `lab_set_today` |
 | `profile_showcase` | `user_id`, `slot` (1–6), `user_platform_achievement_id` | → `profiles` **CASCADE**; → `user_platform_achievements` **CASCADE**; PK `(user_id, slot)` |
 
 `profiles.equipped_title_reward_id` / `equipped_border_reward_id` → `rewards` **SET NULL**; alterados só por `equip_reward`. `user_settings.room_decor_reward_id` → `rewards` **SET NULL**; alterado só por `set_room_decor` (ADR-095).

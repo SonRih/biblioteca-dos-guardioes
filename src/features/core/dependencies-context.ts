@@ -11,6 +11,7 @@ import type { DataPort } from '../../domain/ports/data-port';
 import type { GamePort } from '../../domain/ports/game-port';
 import type { IntegrationsPort } from '../../domain/ports/integrations-port';
 import type { JourneyPort } from '../../domain/ports/journey-port';
+import type { LabPort } from '../../domain/ports/lab-port';
 import type { LibraryPort } from '../../domain/ports/library-port';
 import type { ProgressPort } from '../../domain/ports/progress-port';
 import type { PublicProfilePort } from '../../domain/ports/public-profile-port';
@@ -54,6 +55,8 @@ export interface AppDependencies {
   purchases: PurchasesPort;
   /** Companheiros de jornada, o Salão dos Heróis (Fase 14.2A, ADR-071). */
   companions: CompanionsPort;
+  /** Laboratório da conta de testes (ADR-098). */
+  lab: LabPort;
   review: ReviewPort;
   /** Preços de catálogo e valor da biblioteca (Fase 14, ADR-069). */
   prices: PricesPort;

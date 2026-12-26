@@ -39,6 +39,7 @@ Respostas sem enumeração: login inválido mostra "E-mail ou senha incorretos";
 | Proprietário | `user_id = auth.uid()` | tudo sobre os próprios dados (exclusão lógica), visibilidade, export, exclusão de conta | conceder XP/medalha/recompensa a si; alterar colunas de sistema |
 | Curador | `user_roles.role = CURATOR` (dono do produto, no início) | catálogo, regras de XP e medalhas, via RPC auditada | ler dados privados de usuários |
 | Admin | `user_roles.role = ADMIN` | moderação, auditada | ler dados privados por padrão |
+| Conta de testes | `user_roles.role = TESTER`, dado pelo dono no deploy (ADR-098) | encher, simular e apagar **só a própria conta**, pelas RPCs `lab_*` | ler ou mudar dado de outra pessoa; escrever no catálogo |
 | Service role | Edge Functions, jobs, CI | integrações, catálogo sob demanda, export, exclusão de conta | existir no cliente |
 
 Papéis vivem em `user_roles` (escrita só por service role), **nunca** em `user_metadata`.

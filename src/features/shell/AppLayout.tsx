@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
+import { LabBadge } from '../lab/LabBadge';
 import { useAccount } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
 import { useSocialCounters } from '../friends/use-social';
@@ -493,6 +494,7 @@ const EXTRA_TITLES: [string, string][] = [
   ['/wishlist/adicionar', 'Adicionar à wishlist'],
   ['/medalhas', 'Medalhas'],
   ['/progresso', 'Histórico de XP'],
+  ['/laboratorio', 'Laboratório'],
   ['/revisar', 'Revisar o que entrou'],
   ['/ajuda/importar', 'Como importar'],
   ['/estatisticas/ano', 'Resumo do ano'],
@@ -536,6 +538,7 @@ export function AppLayout() {
         Ir para o conteúdo
       </a>
       <UpdateBanner />
+      <LabBadge />
       {signOut.dialog}
       {/* Fase 15: uma linha só no computador (marca, cinco áreas com ícone, "Mais", conta);
           no celular e no tablet as áreas ficam na barra de baixo (24/12). */}
