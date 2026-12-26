@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '../../shared/cn';
+import { useShareImage } from '../../shared/share/use-share-image';
 import { useToast } from '../../shared/ui/toast-context';
 import {
   availableCards,
@@ -14,18 +15,6 @@ import {
   type CardKind,
 } from './share-card';
 
-const toBlob = (canvas: HTMLCanvasElement) =>
-  new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, 'image/png');
-  });
-
-function canShareFiles(): boolean {
-  return (
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [new File([''], 'cartao.png', { type: 'image/png' })] })
-  );
-}
-
 /** Os cartões do ano, prontos para guardar ou mandar. A imagem é feita aqui e não sai sozinha. */
 export function ShareScene({ data }: { data: CardData }) {
   const toast = useToast();
@@ -33,7 +22,6 @@ export function ShareScene({ data }: { data: CardData }) {
   const [kind, setKind] = useState<CardKind>('resumo');
   const view = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState<CardKind | null>(null);
-  const [shareable] = useState(canShareFiles);
 
   useEffect(() => {
     let current = true;
@@ -52,38 +40,7 @@ export function ShareScene({ data }: { data: CardData }) {
     };
   }, [kind, data, toast]);
 
-  const save = async (share: boolean) => {
-    const failed = () => {
-      toast.show({
-        tone: 'error',
-        title: 'Não foi possível gerar a imagem.',
-        description: 'Tente de novo ou tire um print do cartão.',
-      });
-    };
-    try {
-      const blob = view.current ? await toBlob(view.current) : null;
-      if (!blob) {
-        failed();
-        return;
-      }
-      const name = `retrospectiva-${String(data.retro.recap.year)}-${kind}.png`;
-      if (share) {
-        await navigator.share({ files: [new File([blob], name, { type: 'image/png' })] });
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = name;
-      link.click();
-      window.setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 10_000);
-    } catch (error) {
-      // Fechar a janela de compartilhar não é erro.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) failed();
-    }
-  };
+  const name = `retrospectiva-${String(data.retro.recap.year)}-${kind}.png`;
 
   return (
     <div className="m-auto grid w-full max-w-5xl items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
@@ -116,7 +73,7 @@ export function ShareScene({ data }: { data: CardData }) {
           ))}
         </div>
         <div className="flex flex-wrap justify-center gap-3 max-lg:hidden">
-          <Actions ready={ready === kind} shareable={shareable} onSave={save} />
+          <Actions view={view} name={name} ready={ready === kind} />
         </div>
         <p className="max-w-sm text-sm opacity-80 max-lg:hidden">
           A imagem é feita no seu aparelho. Ela só sai daqui se você baixar ou compartilhar.
@@ -138,7 +95,7 @@ export function ShareScene({ data }: { data: CardData }) {
           )}
         />
         <div className="flex flex-wrap justify-center gap-3 lg:hidden">
-          <Actions ready={ready === kind} shareable={shareable} onSave={save} />
+          <Actions view={view} name={name} ready={ready === kind} />
         </div>
       </div>
     </div>
@@ -146,14 +103,15 @@ export function ShareScene({ data }: { data: CardData }) {
 }
 
 function Actions({
+  view,
+  name,
   ready,
-  shareable,
-  onSave,
 }: {
+  view: RefObject<HTMLCanvasElement | null>;
+  name: string;
   ready: boolean;
-  shareable: boolean;
-  onSave: (share: boolean) => Promise<void>;
 }) {
+  const { shareable, save } = useShareImage(view, name);
   const style =
     'h-11 rounded-full px-5 font-semibold focus-visible:outline-current disabled:opacity-50';
   return (
@@ -161,7 +119,7 @@ function Actions({
       <button
         type="button"
         disabled={!ready}
-        onClick={() => void onSave(false)}
+        onClick={() => void save(false)}
         className={cn(style, 'bg-white text-[#2b1145]')}
       >
         Baixar imagem
@@ -170,7 +128,7 @@ function Actions({
         <button
           type="button"
           disabled={!ready}
-          onClick={() => void onSave(true)}
+          onClick={() => void save(true)}
           className={cn(style, 'border-2 border-current')}
         >
           Compartilhar

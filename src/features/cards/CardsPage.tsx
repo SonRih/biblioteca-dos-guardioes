@@ -322,7 +322,14 @@ export function CardsPage() {
         id="titulo-cartas"
         title="Minhas cartas"
         description="Cada jogo zerado vira uma carta, e a raridade vem do que você fez com ele. Só você vê."
-      />
+      >
+        <Link
+          to="/cartao"
+          className="inline-flex h-10 items-center rounded-md bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover"
+        >
+          Fazer meu cartão
+        </Link>
+      </PageHeader>
       <QueryBlock query={hall} label="as cartas">
         {(games) => {
           if (games.length === 0) {

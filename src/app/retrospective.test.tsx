@@ -8,7 +8,7 @@ import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/t
 import { createFakeLibrary } from '../features/testing/fake-library';
 import { createFakeProgress } from '../features/testing/fake-progress';
 import { createFakeStats, retrospectiveFixture } from '../features/testing/fake-stats';
-import { wrapText } from '../features/retrospective/share-card';
+import { wrapText } from '../shared/share/canvas';
 import { renderApp } from './test-utils';
 
 function setup(path: string, retro = retrospectiveFixture(2026)) {

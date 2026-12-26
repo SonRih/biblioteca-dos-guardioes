@@ -42,6 +42,10 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
+        text: 'Meu cartão, em Minhas cartas: junte personagem, números e até quatro jogos numa imagem para post, stories ou quadrado, e baixe ou compartilhe.',
+      },
+      {
+        kind: 'novo',
         text: 'Registrar pelo celular: em Mais → Registrar, escolha o jogo e anote sessão, momento, foto ou zerado sem abrir a página dele. Também vira atalho do app instalado.',
       },
       {

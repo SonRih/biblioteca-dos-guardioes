@@ -11,29 +11,26 @@ function renderLanding() {
 }
 
 describe('landing e logo (Fase 11.1B)', () => {
-  it('o texto "O que já funciona" reflete o estado real, sem Hall da Fama', async () => {
+  it('responde o que é, por que é diferente e o que a pessoa ganha, com convite para criar conta', async () => {
     renderLanding();
-    const note = (await screen.findByText(/O que já funciona:/)).closest('p');
-    expect(note).toHaveTextContent('Tenho esse jogo?');
-    expect(note).toHaveTextContent('sessões com pausa');
-    expect(note).toHaveTextContent('Zerados');
-    expect(note).toHaveTextContent('uso sem internet');
-    expect(note).toHaveTextContent(
-      'importação do Playnite (GOG, Epic e outras lojas), sincronização com a Steam e planilha de zerados',
-    );
-    expect(note).not.toHaveTextContent('Hall da Fama');
-    expect(note).not.toHaveTextContent('Ainda não há uso sem internet');
+    for (const name of ['O que é', 'Por que é diferente', 'O que você ganha']) {
+      expect(await screen.findByRole('heading', { name })).toBeVisible();
+    }
+    expect(screen.getByText(/Steam, Playnite \(com GOG, Epic e outras lojas\)/)).toBeVisible();
+    expect(screen.getByText('Sem moeda, sem loja, sem ranking')).toBeVisible();
+    const signUp = screen.getAllByRole('link', { name: 'Criar minha conta' });
+    expect(signUp).toHaveLength(2);
+    expect(signUp[0]).toHaveAttribute('href', '/cadastrar');
   });
 
-  it('as artes são decorativas e os banners dizem o nível que os desbloqueia', async () => {
+  it('mostra os Guardiões com o nome de cada um, e as artes são decorativas', async () => {
     const { container } = renderLanding();
-    await screen.findByText(/O que já funciona:/);
+    expect(await screen.findByRole('heading', { name: 'Monte o seu Guardião' })).toBeVisible();
+    expect(container.querySelectorAll('[data-boneco]')).toHaveLength(5);
+    expect(screen.getByText('Valquíria Celeste')).toBeVisible();
     const images = [...container.querySelectorAll('img')];
     expect(images.length).toBeGreaterThan(0);
     expect(images.every((image) => image.alt === '')).toBe(true);
-    for (const level of [4, 8, 15, 25, 40, 60]) {
-      expect(screen.getByText(`Nível ${String(level)}`)).toBeVisible();
-    }
   });
 
   it('o logo é um SVG decorativo com escudo, controle e teclas', () => {
