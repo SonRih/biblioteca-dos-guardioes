@@ -7,6 +7,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useAccount, useAvatarUrl } from '../account/account-queries';
 import { accountErrorMessage } from '../account/messages';
+import { ProfileCards } from '../cards/ProfileCards';
 import { PreviewAsLinks } from './PreviewAsLinks';
 import { PublicHallSection } from '../public-profile/PublicHallSection';
 import { PublicShowcaseSection } from '../public-profile/PublicShowcaseSection';
@@ -112,13 +113,14 @@ const LIFETIME: StatsQuery = {
 };
 
 /** O que o jogador é (ADR-090): vitrine de jogos, ficha, medalhas, companheiros e marcos. */
-function Identity({ medalsVisibility }: { medalsVisibility: Visibility }) {
+function Identity({ userId, medalsVisibility }: { userId: string; medalsVisibility: Visibility }) {
   const library = useMyLibrary();
   const overview = useOverview(LIFETIME);
   const items = library.data ?? [];
   return (
     <>
       {items.length > 0 && <GameShowcase items={items} />}
+      <ProfileCards userId={userId} viewer="session" owner />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <GuardianSheet items={items} completions={overview.data?.completions} />
         <OwnerShowcase visibility={medalsVisibility} />
@@ -180,7 +182,10 @@ export function ProfilePage() {
               </Link>
             }
           />
-          <Identity medalsVisibility={account.data.settings.achievementsVisibility} />
+          <Identity
+            userId={account.data.profile.id}
+            medalsVisibility={account.data.settings.achievementsVisibility}
+          />
           <PublicHallSection
             userId={account.data.profile.id}
             viewer="session"

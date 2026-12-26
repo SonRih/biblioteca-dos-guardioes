@@ -40,6 +40,25 @@ const toSection = (s: z.infer<typeof sectionSchema>) => ({
 });
 
 const gameDate = z.string().nullable();
+const cardsSchema = z.array(
+  z.object({
+    user_game_id: z.string(),
+    title: z.string(),
+    cover_url: z.string().nullable(),
+    rating: z.number().nullable(),
+    masterpiece: z.boolean(),
+    completions: z.array(
+      z.object({
+        id: z.string(),
+        completed_on: gameDate,
+        date_precision: z.enum(['DAY', 'MONTH', 'YEAR', 'UNKNOWN']),
+        kind: z.enum(['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER']),
+        mode: z.enum(['SOLO', 'COOP_LOCAL', 'COOP_ONLINE']),
+        created_at: z.string(),
+      }),
+    ),
+  }),
+);
 const previewSchema = z.object({
   library: z.array(
     z.object({
@@ -359,6 +378,34 @@ export function createSupabasePublicProfileAdapter(
           unlockedAt: medal.unlocked_at,
         };
       });
+    },
+
+    async getCards(userId, viewer) {
+      const { data, error } = await clientFor(viewer).rpc('public_card_showcase', {
+        p_user_id: userId,
+        ...(viewer === 'friend' ? { p_as: 'FRIENDS' } : {}),
+      });
+      if (error) {
+        throw new Error('profile_lookup_failed');
+      }
+      return cardsSchema.parse(data).map((row): HallGame => ({
+        userGameId: row.user_game_id,
+        title: row.title,
+        coverUrl: row.cover_url,
+        rating: row.rating,
+        masterpiece: row.masterpiece,
+        completions: row.completions.map((item) => ({
+          id: item.id,
+          completedOn: { date: item.completed_on, precision: item.date_precision },
+          kind: item.kind,
+          mode: item.mode,
+          platformId: null,
+          durationSeconds: null,
+          rating: null,
+          createdAt: item.created_at,
+        })),
+        highlight: null,
+      }));
     },
 
     async getStats(userId, year, viewer) {

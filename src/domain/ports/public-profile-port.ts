@@ -76,4 +76,9 @@ export interface PublicProfilePort {
   ): Promise<ConfirmedParticipant[]>;
   /** Vitrine pela seção Medalhas (`achievements_visibility`, ADR-054). Vazia se não for visível. */
   getShowcase(userId: string, viewer: ProfileViewer): Promise<ShowcaseMedal[]>;
+  /**
+   * As cartas que a pessoa pôs no perfil (ADR-102), só com as conclusões que quem olha pode ver. Trazem a
+   * nota do jogo, porque ela faz parte da carta escolhida.
+   */
+  getCards(userId: string, viewer: ProfileViewer): Promise<HallGame[]>;
 }

@@ -1,3 +1,4 @@
+import { cardStateSchema } from '../../domain/cards/news';
 import { yearGiftSchema } from '../../domain/stats/gift';
 import { z } from 'zod';
 
@@ -147,6 +148,19 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
 
     async setShowcase(unlockIds) {
       await run(() => client.rpc('set_showcase', { p_unlock_ids: unlockIds }));
+    },
+
+    async getCardState() {
+      const { data } = await run(() => client.rpc('my_card_state'));
+      return cardStateSchema.parse(data);
+    },
+
+    async markCardsSeen(userGameIds) {
+      await run(() => client.rpc('mark_cards_seen', { p_user_game_ids: userGameIds }));
+    },
+
+    async setCardShowcase(userGameIds) {
+      await run(() => client.rpc('set_card_showcase', { p_user_game_ids: userGameIds }));
     },
 
     async listHistory(before) {

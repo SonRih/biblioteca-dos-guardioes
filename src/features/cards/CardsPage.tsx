@@ -13,26 +13,24 @@ import {
   type Rarity,
 } from '../../domain/cards/cards';
 import type { WardrobeItem } from '../../domain/wardrobe/wardrobe';
-import { formatGameRating, formatRating } from '../../domain/library/rating';
 import trofeu from '../../shared/arte/trofeu.webp';
-import { formatDuration, formatPartialDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { Select } from '../../shared/ui/Select';
 import { useAccount } from '../account/account-queries';
-import { CharacterFigure } from '../characters/CharacterFigure';
-import { heroLook } from '../companions/figures';
-import { useCompanions, useMyLook } from '../companions/use-companions';
+import { useMyLook } from '../companions/use-companions';
 import { keepsakeArt } from '../gifts/gift-art';
 import { KeepsakeCard } from '../gifts/KeepsakeCard';
-import { participantLabel, PLAY_MODE_LABELS } from '../journey/labels';
-import { useHallOfFame, useJourney } from '../journey/use-journey';
+import { useHallOfFame } from '../journey/use-journey';
 import { useMyLibrary } from '../library/use-library';
 import { useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
+import { CardDetail } from './CardDetail';
 import { CardShell, GameCardFace, KeepsakeFace, YearCardFace } from './CardFace';
+import { CardSets } from './CardSets';
+import { CardsWaiting } from './CardsWaiting';
 
 const ORDERS: Record<CardOrder, string> = {
   raridade: 'Raridade',
@@ -43,99 +41,6 @@ const ORDERS: Record<CardOrder, string> = {
 
 const GRID =
   'grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] sm:gap-6';
-
-/** Quem estava junto, com o personagem de cada um quando a pessoa é do Salão. */
-function Party({ userGameId }: { userGameId: string }) {
-  const journey = useJourney(userGameId);
-  const companions = useCompanions();
-  const heroes = companions.data ?? [];
-  const names = [
-    ...new Set(
-      (journey.data?.completions ?? []).flatMap((item) => item.participants.map(participantLabel)),
-    ),
-  ];
-  if (names.length === 0) {
-    return null;
-  }
-  return (
-    <div>
-      <h3 className="mb-2 font-semibold">Quem zerou com você</h3>
-      <ul className="flex flex-wrap gap-4">
-        {names.map((name) => {
-          const hero = heroes.find((item) => item.name === name || item.nickname === name);
-          return (
-            <li key={name} className="flex w-20 flex-col items-center text-center text-sm">
-              {hero && (
-                <CharacterFigure look={heroLook(hero, heroes)} scale={0.5} className="w-20" />
-              )}
-              {name}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-/** A carta de perto: grande, inclinável, com a história dela ao lado. */
-function CardDetail({ card }: { card: GameCard }) {
-  const { hall } = card;
-  const facts: [string, string][] = [
-    ['Zerado', hall.count === 1 ? '1 vez' : `${String(hall.count)} vezes`],
-    [hall.count === 1 ? 'Quando' : 'Primeira vez', formatPartialDate(hall.first)],
-    ...(hall.count > 1 ? [['Última vez', formatPartialDate(hall.last)] as [string, string]] : []),
-    ['Modo', hall.modes.map((mode) => PLAY_MODE_LABELS[mode]).join(', ')],
-    ...(hall.rating !== null
-      ? [
-          [
-            'Sua nota',
-            hall.masterpiece ? formatGameRating(10, true) : formatRating(hall.rating),
-          ] as [string, string],
-        ]
-      : []),
-    ...(hall.lastDurationSeconds
-      ? [['Tempo para zerar', formatDuration(hall.lastDurationSeconds)] as [string, string]]
-      : []),
-  ];
-  return (
-    <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
-      <GameCardFace card={card} className="mx-auto w-full max-w-76" />
-      <div className="flex flex-col gap-5">
-        <div>
-          <h3 className="font-semibold">
-            Por que é {RARITY_LABELS[card.rarity].one.toLowerCase()}
-          </h3>
-          {card.reasons.length > 0 ? (
-            <ul className="mt-1 list-disc pl-5">
-              {card.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1 text-muted">
-              Zerar de novo, zerar em co-op ou dar uma nota alta deixa esta carta mais rara.
-            </p>
-          )}
-        </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="font-display text-lg">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <Party userGameId={hall.userGameId} />
-        <Link
-          to={`/biblioteca/jogo/${hall.userGameId}`}
-          className="self-start text-accent hover:underline"
-        >
-          Abrir a página do jogo
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 /** Valor do filtro dos cartões ganhos em festas, ao lado das raridades. */
 const UNIQUE = 'UNICA';
@@ -338,7 +243,7 @@ export function CardsPage() {
       <PageHeader
         id="titulo-cartas"
         title="Minhas cartas"
-        description="Cada jogo zerado vira uma carta, e a raridade vem do que você fez com ele. Só você vê."
+        description="Cada jogo zerado vira uma carta, e a raridade vem do que você fez com ele. Só você vê, menos as que puser no perfil."
       >
         <Link
           to="/cartao"
@@ -347,6 +252,7 @@ export function CardsPage() {
           Fazer meu cartão
         </Link>
       </PageHeader>
+      <CardsWaiting />
       <QueryBlock query={hall} label="as cartas">
         {(games) => {
           if (games.length === 0) {
@@ -363,6 +269,7 @@ export function CardsPage() {
           return (
             <>
               <Album cards={buildGameCards(games)} keepsakes={keepsakes} name={name} />
+              <CardSets grid={GRID} />
               <section aria-labelledby="titulo-anos" className="flex flex-col gap-4">
                 <h2 id="titulo-anos" className="font-display text-2xl">
                   Cartas do ano

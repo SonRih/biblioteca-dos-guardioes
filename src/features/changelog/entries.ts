@@ -26,6 +26,26 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Zerou um jogo? A carta dele chega num envelope para você abrir. Se você já tinha a carta, ela evolui na sua frente.',
+      },
+      {
+        kind: 'novo',
+        text: 'Cartas com verso: toque para virar e ver sua nota, o tempo, as datas, uma captura sua e quem zerou com você.',
+      },
+      {
+        kind: 'novo',
+        text: 'Molduras que sobem até o nível 4 quando você zera de novo ou em co-op.',
+      },
+      {
+        kind: 'novo',
+        text: 'Conjuntos: feche a página de uma franquia ou de um gênero e ganhe a carta dela, de prata ou de ouro.',
+      },
+      {
+        kind: 'novo',
+        text: 'Escolha até três cartas para mostrar no seu perfil.',
+      },
+      {
+        kind: 'novo',
         text: 'Salão completo: cada herói pode exibir um título conquistado pelo que vocês zeraram juntos, usar qualquer sala já alcançada e, a partir de 8 jogos, comemorar no pedestal com o braço erguido.',
       },
       {

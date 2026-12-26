@@ -8,6 +8,7 @@ import { Card } from '../../shared/ui/Card';
 import { FormError } from '../../shared/ui/FormError';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useSessionState } from '../auth/session-context';
+import { ProfileCards } from '../cards/ProfileCards';
 import { useDependencies } from '../core/dependencies-context';
 import { ProfileHeader } from '../profile/ProfileHeader';
 import { FriendshipButton } from '../friends/FriendshipButton';
@@ -288,6 +289,7 @@ export function PublicProfilePage() {
                 )
               }
             </PublicStatsSection>
+            <ProfileCards userId={profile.data.id} viewer={viewer} />
             <PublicShowcaseSection medals={medals} />
             <PublicLibrarySection
               userId={profile.data.id}

@@ -2,6 +2,7 @@
 
 - **Status:** APROVADA (dono, 25/12/2026: "as ideias das cartas vou deixar você fazer da forma que
   julgar melhor, pelo menos a princípio, e pode fazer uma carta para cada jogo")
+- **Emendada por:** ADR-102 (verso, evolução, conjuntos, envelope e cartas no perfil)
 - **Relacionadas:** ADR-013 (Hall derivado), ADR-028 (sem moeda, loja ou sorteio), ADR-085 (10+)
 
 ## Decisão

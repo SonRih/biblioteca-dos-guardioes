@@ -34,6 +34,7 @@ prepare funcoes_executaveis_por_public as
 -- playtime_breakdown, SECURITY INVOKER sob a RLS. Fase 13.1B (ADR-068): public_profile_state,
 -- estado das seções do perfil para quem olha (nunca devolve o total do dono nem de seção fechada).
 -- ADR-089: public_wishlist, só título, capa e data do que a visibilidade libera (sem preços).
+-- ADR-102: public_card_showcase, só as cartas escolhidas e o que a visibilidade libera de cada uma.
 -- Fase 14B: stats_game_totals (total por jogo no perfil), invoker como stats_overview.
 prepare funcoes_public_para_anon as
   select format('%I.%I', n.nspname, p.proname)
@@ -41,7 +42,7 @@ prepare funcoes_public_para_anon as
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and has_function_privilege('anon', p.oid, 'EXECUTE')
-    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown', 'public_profile_state', 'stats_game_totals', 'public_wishlist');
+    and p.proname not in ('stats_overview', 'activity_heatmap', 'playtime_breakdown', 'public_profile_state', 'stats_game_totals', 'public_wishlist', 'public_card_showcase');
 
 prepare sequencias_para_clientes as
   select format('%I.%I', n.nspname, c.relname)

@@ -577,6 +577,107 @@ p > a.text-accent {
   opacity: 0.45;
 }
 
+/* Páginas do álbum (ADR-102): prata fechada e página ainda aberta. */
+.game-card[data-raridade='PRATA'] {
+  --rim: #e4eaf5;
+  --rim-2: #66718a;
+}
+.game-card[data-raridade='ABERTA'] {
+  --rim: #6a6d78;
+  --rim-2: #2a2c34;
+}
+
+/* Nível da moldura (ADR-102): 2 ganha cantoneiras, 3 o fio duplo, 4 a luz que corre em volta. */
+.game-card-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--rim), var(--rim)) 0 0,
+    linear-gradient(var(--rim), var(--rim)) 100% 0,
+    linear-gradient(var(--rim), var(--rim)) 0 100%,
+    linear-gradient(var(--rim), var(--rim)) 100% 100%;
+  background-size: 17cqw 17cqw;
+  background-repeat: no-repeat;
+  mask:
+    radial-gradient(circle at 100% 100%, transparent 13cqw, #000 13.4cqw) 0 0 / 17cqw 17cqw,
+    radial-gradient(circle at 0 100%, transparent 13cqw, #000 13.4cqw) 100% 0 / 17cqw 17cqw,
+    radial-gradient(circle at 100% 0, transparent 13cqw, #000 13.4cqw) 0 100% / 17cqw 17cqw,
+    radial-gradient(circle at 0 0, transparent 13cqw, #000 13.4cqw) 100% 100% / 17cqw 17cqw;
+  mask-repeat: no-repeat;
+}
+.game-card:is([data-nivel='3'], [data-nivel='4']) .game-card-inner::after {
+  content: '';
+  position: absolute;
+  inset: 2.4%;
+  border: max(1px, 0.7cqw) solid var(--rim);
+  border-radius: 4.5%/3.3%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+@property --spin {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 40deg;
+}
+@keyframes card-spin {
+  to {
+    --spin: 400deg;
+  }
+}
+.game-card[data-nivel='4'] {
+  background: conic-gradient(
+    from var(--spin),
+    var(--rim-2),
+    var(--rim) 18%,
+    #fff 25%,
+    var(--rim) 32%,
+    var(--rim-2) 52%,
+    var(--rim) 68%,
+    #fff 75%,
+    var(--rim) 82%,
+    var(--rim-2)
+  );
+  animation: card-spin 5s linear infinite;
+}
+
+/* Envelope: a carta sobe de dentro; quando evolui, a antiga gira e a nova termina o giro. */
+@keyframes card-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-72%) scale(1.08);
+  }
+}
+.card-out {
+  animation: card-out 760ms cubic-bezier(0.3, 0.9, 0.35, 1) 240ms both;
+}
+@keyframes card-old {
+  0%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(90deg);
+  }
+}
+@keyframes card-new {
+  from {
+    transform: perspective(1200px) rotateY(-90deg);
+  }
+}
+.card-old {
+  opacity: 0;
+  animation: card-old 1300ms ease-in;
+}
+.card-new {
+  animation: card-new 620ms cubic-bezier(0.2, 1.4, 0.4, 1) 1300ms backwards;
+}
+
 /* Efeitos dos itens (ADR-095): luzes que acendem em turnos. Desligados em Preferências, ficam acesas. */
 @keyframes fx-blink {
   0%,

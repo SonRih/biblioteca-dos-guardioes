@@ -14,6 +14,7 @@ import { ContinuePlaying } from './ContinuePlaying';
 import { AddGameButton, QuickActions } from './QuickActions';
 import { SessionActions } from './SessionActions';
 import { CurrentSessionCard } from '../timer/components';
+import { CardsWaiting } from '../cards/CardsWaiting';
 import { FeedNotice } from '../feed/FeedNotice';
 import { GiftInvite } from '../gifts/GiftInvite';
 import { HomeEvents } from '../wardrobe/HomeEvents';
@@ -219,6 +220,7 @@ export function HomePage() {
       </header>
       <GiftInvite />
       <RetrospectiveInvite />
+      <CardsWaiting />
       <HomeEvents />
       <FeedNotice />
       <CurrentSessionCard />

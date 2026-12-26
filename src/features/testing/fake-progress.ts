@@ -1,3 +1,4 @@
+import type { CardState } from '../../domain/cards/news';
 import type {
   GameEvent,
   Quest,
@@ -325,6 +326,8 @@ export function createFakeProgress(
   achievements: Achievement[] = [],
   rewards: Reward[] = [],
   wardrobe: Wardrobe = wardrobeFixture({ events: [] }),
+  /** Por padrão, nenhum envelope: tudo o que existe conta como visto. */
+  cards: CardState = { since: '2999-01-01T00:00:00Z', seen: {}, showcase: [] },
 ) {
   let closet = structuredClone(wardrobe);
   const own = (id: string) => {
@@ -359,6 +362,19 @@ export function createFakeProgress(
       return Promise.resolve();
     }),
     setShowcase: vi.fn<ProgressPort['setShowcase']>(() => Promise.resolve()),
+    getCardState: vi.fn<ProgressPort['getCardState']>(() => Promise.resolve({ ...cards })),
+    markCardsSeen: vi.fn<ProgressPort['markCardsSeen']>((ids) => {
+      const now = new Date().toISOString();
+      cards = {
+        ...cards,
+        seen: { ...cards.seen, ...Object.fromEntries(ids.map((id) => [id, now])) },
+      };
+      return Promise.resolve();
+    }),
+    setCardShowcase: vi.fn<ProgressPort['setCardShowcase']>((showcase) => {
+      cards = { ...cards, showcase };
+      return Promise.resolve();
+    }),
     listFestivals: vi.fn(() => Promise.resolve(FESTIVALS)),
     getWardrobe: vi.fn(() => Promise.resolve(structuredClone(closet))),
     claimSkin: vi.fn<ProgressPort['claimSkin']>((id) => {
