@@ -4,8 +4,11 @@ import type { FestiveTheme } from '../../domain/festive/theme';
 import { cn } from '../../shared/cn';
 import { Lights, Particles } from '../../shared/fx/Effects';
 import arraial from '../companions/arte/sala-arraial.webp';
+import brinquedos from '../companions/arte/sala-brinquedos.webp';
 import cabra from '../companions/arte/sala-cabra.webp';
 import carnaval from '../companions/arte/sala-carnaval.webp';
+import folclore from '../companions/arte/sala-folclore.webp';
+import halloween from '../companions/arte/sala-halloween.webp';
 import pascoa from '../companions/arte/sala-pascoa.webp';
 import arvore from './arte/arvore.webp';
 import arvoreLuz1 from './arte/arvore-luz-1.webp';
@@ -21,8 +24,11 @@ import { useFestiveTheme } from './use-festive';
 /** Festas discretas: só o varal do alto, o mesmo que enfeita a sala do Salão naquela festa. */
 const GARLANDS: Record<Exclude<FestiveTheme, 'natal'>, string> = {
   arraial,
+  brinquedos,
   cabra,
   carnaval,
+  folclore,
+  halloween,
   pascoa,
 };
 

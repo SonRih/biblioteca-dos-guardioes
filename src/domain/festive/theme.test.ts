@@ -18,6 +18,13 @@ describe('enfeites por festa (ADR-103)', () => {
       'carnaval',
     );
     expect(festiveTheme('2027-03-15', [{ series: 'PASCOA', open: false }])).toBeNull();
+    for (const [series, theme] of [
+      ['FOLCLORE', 'folclore'],
+      ['DIA_DAS_CRIANCAS', 'brinquedos'],
+      ['HALLOWEEN', 'halloween'],
+    ] as const) {
+      expect(festiveTheme('2027-10-12', [{ series, open: true }])).toBe(theme);
+    }
     expect(festiveTheme('2027-06-10', [{ series: 'OUTRA', open: true }])).toBeNull();
   });
 });

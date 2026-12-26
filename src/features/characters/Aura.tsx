@@ -1,4 +1,4 @@
-import type { Legend } from '../../domain/characters/catalog';
+import type { Showpiece } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import { Particles } from '../../shared/fx/Effects';
 import type { ParticleName } from '../../shared/fx/particles';
@@ -11,10 +11,81 @@ interface AuraStyle {
   particles: readonly { kind: ParticleName; amount: number; size: number; behind?: boolean }[];
 }
 
-/** Efeito escolhido ou, sem um, o da lendária vestida por inteiro (ADR-106). */
-export type AuraKind = NonNullable<CharacterLook['aura']> | Legend;
+/** Efeito escolhido ou, sem um, o da lendária ou skin de festa vestida por inteiro (ADR-106 e 107). */
+export type AuraKind = NonNullable<CharacterLook['aura']> | Showpiece;
 
 const AURA_STYLES: Record<AuraKind, AuraStyle> = {
+  cabra: {
+    glow: '232 74 40',
+    floor: '255 206 110',
+    particles: [
+      { kind: 'fagulha', amount: 1.4, size: 1.1 },
+      { kind: 'brilho', amount: 0.8, size: 0.8, behind: true },
+    ],
+  },
+  natal: {
+    glow: '120 200 245',
+    floor: '236 249 255',
+    particles: [
+      { kind: 'neve', amount: 1.4, size: 1.4 },
+      { kind: 'brilho', amount: 1.1, size: 0.9, behind: true },
+    ],
+  },
+  frevo: {
+    glow: '255 190 60',
+    floor: '255 236 150',
+    particles: [{ kind: 'confete', amount: 1.5, size: 1.2 }],
+  },
+  toca: {
+    glow: '255 172 206',
+    floor: '214 250 214',
+    particles: [
+      { kind: 'petala', amount: 1.1, size: 1.2 },
+      { kind: 'brilho', amount: 0.7, size: 0.8, behind: true },
+    ],
+  },
+  arraial: {
+    glow: '255 138 48',
+    floor: '255 200 100',
+    particles: [
+      { kind: 'fagulha', amount: 2.4, size: 1.3 },
+      { kind: 'chama', amount: 0.6, size: 1.1, behind: true },
+    ],
+  },
+  ventos: {
+    glow: '56 190 150',
+    floor: '180 246 200',
+    particles: [
+      { kind: 'vento', amount: 0.6, size: 1.1, behind: true },
+      { kind: 'folha', amount: 1.5, size: 1.3 },
+    ],
+  },
+  papelao: {
+    glow: '110 190 255',
+    floor: '255 232 150',
+    particles: [
+      { kind: 'aviao', amount: 0.7, size: 1.1 },
+      { kind: 'confete', amount: 0.6, size: 1, behind: true },
+    ],
+  },
+  lanterna: {
+    glow: '150 84 214',
+    floor: '255 160 60',
+    particles: [
+      { kind: 'nevoa', amount: 0.9, size: 1.7, behind: true },
+      { kind: 'morcego', amount: 1, size: 1.2, behind: true },
+      { kind: 'fagulha', amount: 0.8, size: 1 },
+    ],
+  },
+  avioes: {
+    glow: '126 200 255',
+    floor: '255 240 178',
+    strength: 0.8,
+    particles: [
+      { kind: 'aviao', amount: 0.9, size: 1.5, behind: true },
+      { kind: 'aviao', amount: 0.5, size: 1.3 },
+    ],
+  },
   corsario: {
     glow: '44 190 190',
     floor: '140 245 232',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { fullLegend, type CharacterLook } from '../../domain/characters/look';
+import { showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
@@ -179,7 +179,7 @@ export default function Turntable({
 
   // O que flutua em volta da lendária se move sozinho, em meio passo para poupar bateria.
   const live = useLiveEffects();
-  const floats = state === 'pronto' && live && fullLegend(look) !== null;
+  const floats = state === 'pronto' && live && showpiece(look) !== null;
   useEffect(() => {
     if (!floats) return undefined;
     let frame = 0;
@@ -237,8 +237,8 @@ export default function Turntable({
         onPointerUp={letGo}
         onPointerCancel={letGo}
       />
-      {ready && (look.aura ?? fullLegend(look)) && (
-        <Aura kind={look.aura ?? fullLegend(look) ?? 'dourada'} />
+      {ready && (look.aura ?? showpiece(look)) && (
+        <Aura kind={look.aura ?? showpiece(look) ?? 'dourada'} />
       )}
       <div
         className={cn(

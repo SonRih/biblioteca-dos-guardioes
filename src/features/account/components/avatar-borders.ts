@@ -7,6 +7,7 @@ import conquistador from '../../../shared/arte/moldura-conquistador.webp';
 import especialista from '../../../shared/arte/moldura-especialista.webp';
 import explorador from '../../../shared/arte/moldura-explorador.webp';
 import guardiao from '../../../shared/arte/moldura-guardiao.webp';
+import brinquedos from '../../../shared/arte/moldura-brinquedos.webp';
 import cabra from '../../../shared/arte/moldura-cabra.webp';
 
 /**
@@ -36,6 +37,8 @@ const FRAME_ART: Partial<Record<AvatarBorder, string>> = {
   'border-cabra': cabra,
   // Presente de Natal de 2026 (ADR-095).
   'border-natal': natal,
+  // Presente do Dia das Crianças de 2027 (ADR-107).
+  'border-brinquedos': brinquedos,
 };
 
 /** Molduras com lâmpadas: camadas de luz que piscam por cima da arte. */

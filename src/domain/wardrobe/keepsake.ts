@@ -36,7 +36,9 @@ export function keepsakeLines({
     );
   }
   // Aberto em dezembro, o voto é para o ano que vem; em janeiro, para o que acabou de começar.
-  const year = Number(on.slice(0, 4)) + (on.slice(5, 7) === '12' ? 1 : 0);
-  lines.push(`Que ${String(year)} traga boas histórias, e tempo para jogar todas.`);
+  const month = on.slice(5, 7);
+  const year = Number(on.slice(0, 4)) + (month === '12' ? 1 : 0);
+  const wish = month === '12' || month === '01' ? `Que ${String(year)} traga` : 'Que nunca faltem';
+  lines.push(`${wish} boas histórias, e tempo para jogar todas.`);
   return lines;
 }

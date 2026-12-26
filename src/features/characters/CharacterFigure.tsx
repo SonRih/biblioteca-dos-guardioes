@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { fullLegend, type CharacterLook } from '../../domain/characters/look';
+import { showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
@@ -99,8 +99,8 @@ export function CharacterFigure({
   const frame = useRef<HTMLSpanElement>(null);
   const near = useNear(frame, scale < 1);
   const size = POSE_SIZES[pose];
-  // A lendária em destaque se mexe: o que flutua e o fundo ficam em telas próprias.
-  const legend = effects && (pose === 'pe' || pose === 'vitoria') ? fullLegend(look) : null;
+  // Lendária e skin de festa em destaque se mexem: o que flutua e o fundo ficam em telas próprias.
+  const show = effects && (pose === 'pe' || pose === 'vitoria') ? showpiece(look) : null;
   const layer = { look, pose, scale, near };
   const [first, second] = lightLayers(look, pose);
   const lights = [...first, ...second];
@@ -114,13 +114,13 @@ export function CharacterFigure({
       className={cn('block isolate [contain:layout]', className)}
       style={{ aspectRatio: `${String(size.width)} / ${String(size.height)}` }}
     >
-      {legend && look.stage === 'tres' && <Sheet {...layer} part="fundo" className="lenda-fundo" />}
-      {legend && <Sheet {...layer} part="solto" className={`lenda-solta lenda-${legend}`} />}
-      <Sheet {...layer} part={legend ? 'corpo' : 'tudo'} />
+      {show && look.stage === 'tres' && <Sheet {...layer} part="fundo" className="lenda-fundo" />}
+      {show && <Sheet {...layer} part="solto" className={`lenda-solta lenda-${show}`} />}
+      <Sheet {...layer} part={show ? 'corpo' : 'tudo'} />
       {near && lights.length > 0 && (
         <Lights layers={lights} still={!effects} pairs={first.length} />
       )}
-      {effects && (look.aura ?? legend) && <Aura kind={look.aura ?? legend ?? 'dourada'} />}
+      {effects && (look.aura ?? show) && <Aura kind={look.aura ?? show ?? 'dourada'} />}
     </span>
   );
 }

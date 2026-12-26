@@ -20,6 +20,12 @@ describe('texto do cartão', () => {
     ]);
   });
 
+  it('fora da virada do ano, o voto não cita ano', () => {
+    expect(keepsakeLines({ ...base, on: '2027-10-12' }).at(-1)).toBe(
+      'Que nunca faltem boas histórias, e tempo para jogar todas.',
+    );
+  });
+
   it('um jogo só não vira plural nem comparação', () => {
     const only = { title: 'Hades', year: 2026 };
     expect(keepsakeLines({ ...base, games: 1, completed: 1, first: only, last: only })).toEqual([

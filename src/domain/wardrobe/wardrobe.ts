@@ -271,6 +271,9 @@ const SKIN_COLORS = {
   estelar: '#2f6fd0',
   tempestade: '#4f7fc0',
   trovao: '#2f7fb0',
+  ventos: '#c4372c',
+  papelao: '#2f6fd8',
+  lanterna: '#5b2a86',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -318,7 +321,7 @@ export const COLLECTIONS = [
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
 ] as const satisfies readonly { key: string; label: string; stand: Legend }[];
 
-/** Uma linha sobre cada skin das coleções. */
+/** Uma linha sobre cada skin das coleções e das festas. */
 export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   capita: 'A maré obedece a ela',
   navegador: 'Nenhum porto fica longe',
@@ -338,6 +341,14 @@ export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   cacadora: 'Ela viu você primeiro',
   fantasma: 'Esteve aqui, não está mais',
   ceifador: 'Só aparece quando o sol se cobre',
+  cabra: 'Abre o portão do ano com os chifres',
+  natal: 'Onde chega, começa a nevar',
+  frevo: 'A sombrinha gira e a rua vai atrás',
+  toca: 'Guarda a primavera numa casca de ovo',
+  arraial: 'Já pulou a fogueira três vezes',
+  ventos: 'A mata avisa quando ela vem',
+  papelao: 'Com uma caixa e giz, vence qualquer dragão',
+  lanterna: 'Leva a luz onde o susto começa',
 };
 
 /** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */
@@ -482,6 +493,12 @@ const QUEST_TITLES: Record<string, string> = {
   ARRAIAL_QUADRILHA: 'Balancê da quadrilha',
   ARRAIAL_RETRATO: 'Retrato do arraial',
   ARRAIAL_FOGUEIRA: 'Pular a fogueira',
+  FOLCLORE_RASTRO: 'Seguir o rastro na mata',
+  FOLCLORE_CAUSO: 'Contar um causo',
+  FOLCLORE_VENTO: 'Prender o vento na garrafa',
+  HALLOWEEN_RONDA: 'Ronda das abóboras',
+  HALLOWEEN_RETRATO: 'Retrato assombrado',
+  HALLOWEEN_VELA: 'Última vela acesa',
 };
 export const questTitle = (quest: Quest): string | null => QUEST_TITLES[quest.key] ?? null;
 

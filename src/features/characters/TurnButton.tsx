@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 
-import { fullLegend, type CharacterLook } from '../../domain/characters/look';
+import { showpiece, type CharacterLook } from '../../domain/characters/look';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { CharacterFigure } from './CharacterFigure';
@@ -33,7 +33,7 @@ export function TurnStage({ look, aside = false }: { look: CharacterLook; aside?
       >
         <Turntable look={look} greet aside={aside} className="size-full" />
       </Suspense>
-      {fullLegend(look) && <EntranceFx key={look.outfit} look={look} />}
+      {showpiece(look) && <EntranceFx key={look.outfit} look={look} />}
     </div>
   );
 }

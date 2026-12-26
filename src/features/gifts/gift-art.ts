@@ -1,6 +1,12 @@
+import type { PrizeType } from '../../domain/wardrobe/wardrobe';
+import type { ParticleName } from '../../shared/fx/particles';
+import type { MusicName } from '../../shared/fx/sound';
 import cena from './arte/cena-natal.webp';
 import cenaLuz1 from './arte/cena-natal-luz-1.webp';
 import cenaLuz2 from './arte/cena-natal-luz-2.webp';
+import cenaBrinquedos from './arte/cena-brinquedos.webp';
+import corpoBrinquedos from './arte/caixa-brinquedos-corpo.webp';
+import tampaBrinquedos from './arte/caixa-brinquedos-tampa.webp';
 import corpo from './arte/caixa-natal-corpo.webp';
 import tampa from './arte/caixa-natal-tampa.webp';
 
@@ -20,6 +26,22 @@ export interface GiftArt {
   intro: string;
   /** No fim. */
   farewell: string;
+  /** "Dia de Reis", quando o último dia tem nome. */
+  lastDay: string | null;
+  /** O nome do presente para o leitor de tela. */
+  title: string;
+  particles: ParticleName;
+  music: MusicName;
+  /** O que cada item faz, dito quando ele sai da caixa. Sem texto aqui, vale o geral. */
+  uses: Partial<Record<PrizeType, string>>;
+  card: {
+    title: string;
+    /** Quando não há retrato guardado (para quem só espia). */
+    blank: string;
+    ink: string;
+    faint: string;
+    stamp: string;
+  };
 }
 
 const GIFTS: Record<string, GiftArt> = {
@@ -33,13 +55,64 @@ const GIFTS: Record<string, GiftArt> = {
     greeting: 'Feliz Natal',
     intro: 'Este presente é seu. Sem missão e sem condição: é só abrir.',
     farewell: 'Edição única de 2026. No Natal que vem, o presente é outro.',
+    lastDay: 'Dia de Reis',
+    title: 'Seu presente de Natal',
+    particles: 'neve',
+    music: 'natal',
+    uses: {
+      AVATAR_BORDER: 'As lâmpadas piscam em volta da sua foto.',
+      PROFILE_BANNER: 'A vila acende e a neve cai no topo do seu perfil.',
+      ROOM_DECOR: 'Vai para a sala de jogos do Salão, com as luzes acesas.',
+      CHARACTER_AURA: 'Neva em volta do seu personagem, com qualquer roupa.',
+      CHARACTER_SKIN: 'Casaco de pisca-pisca e gorro com galhada dourada.',
+    },
+    card: {
+      title: 'Cartão de Natal de 2026',
+      blank: 'Boas festas, e tempo para jogar tudo.',
+      ink: '#17352b',
+      faint: '#4c6459',
+      stamp: '#b3261b',
+    },
+  },
+  DIA_DAS_CRIANCAS_2027: {
+    year: '2027',
+    scene: cenaBrinquedos,
+    lights: [],
+    box: { body: corpoBrinquedos, lid: tampaBrinquedos },
+    colors: ['#ef4a3c', '#ffc02e', '#37b36a', '#2f8fe8', '#a86be0'],
+    banner: 'banner-brinquedos',
+    greeting: 'Feliz Dia das Crianças',
+    intro: 'Um presente para quem você era quando ligou o primeiro jogo. É só abrir.',
+    farewell: 'Edição única de 2027. No ano que vem, a brincadeira é outra.',
+    lastDay: null,
+    title: 'Seu presente de Dia das Crianças',
+    particles: 'aviao',
+    music: 'estrelinha',
+    uses: {
+      AVATAR_BORDER: 'Papelão, blocos e uma coroa em volta da sua foto.',
+      PROFILE_BANNER: 'Um castelo de blocos no topo do seu perfil.',
+      ROOM_DECOR: 'Varal de brinquedos e blocos na sala de jogos do Salão.',
+      CHARACTER_AURA: 'Aviões de papel voam em volta do seu personagem, com qualquer roupa.',
+      CHARACTER_SKIN: 'Armadura de papelão, capa de lençol e espada de lápis.',
+    },
+    card: {
+      title: 'Cartão do Dia das Crianças de 2027',
+      blank: 'Que nunca falte tempo para brincar.',
+      ink: '#1d2f52',
+      faint: '#566582',
+      stamp: '#2f6fd8',
+    },
   },
 };
 
-/** Presente que esta versão do app não conhece ainda não aparece: espera a próxima atualização. */
-export const giftArt = (series: string | undefined): GiftArt | null => GIFTS[series ?? ''] ?? null;
+/** Pela edição (`event.key`). Presente que esta versão do app não conhece espera a próxima atualização. */
+export const giftArt = (edition: string | undefined): GiftArt | null =>
+  GIFTS[edition ?? ''] ?? null;
 
 /** Cada cartão usa a cena do presente de onde veio, mesmo depois que ele fecha. */
-const KEEPSAKES: Record<string, string> = { 'cartao-natal': 'NATAL_2026' };
+const KEEPSAKES: Record<string, string> = {
+  'cartao-natal': 'NATAL_2026',
+  'cartao-criancas': 'DIA_DAS_CRIANCAS_2027',
+};
 
 export const keepsakeArt = (assetRef: string): GiftArt | null => giftArt(KEEPSAKES[assetRef]);

@@ -9,6 +9,9 @@ import explorador from '../../shared/arte/banner-explorador.webp';
 import guardiao from '../../shared/arte/banner-guardiao.webp';
 import cabra from '../../shared/arte/banner-cabra.webp';
 import carnaval from '../../shared/arte/banner-carnaval.webp';
+import brinquedos from '../../shared/arte/banner-brinquedos.webp';
+import folclore from '../../shared/arte/banner-folclore.webp';
+import halloween from '../../shared/arte/banner-halloween.webp';
 import arraial from '../../shared/arte/banner-arraial.webp';
 import pascoa from '../../shared/arte/banner-pascoa.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
@@ -23,6 +26,7 @@ import natalLuz1 from '../../shared/arte/banner-natal-luz-1.webp';
 import natalLuz2 from '../../shared/arte/banner-natal-luz-2.webp';
 import { cn } from '../../shared/cn';
 import { Lights, Particles } from '../../shared/fx/Effects';
+import type { ParticleName } from '../../shared/fx/particles';
 
 /**
  * Banners do perfil (ADR-054 e emendas): arte própria em 3D, nada de imagem de terceiros. Os de
@@ -50,6 +54,16 @@ function Place({ src, position = 'object-[72%_50%]' }: { src: string; position?:
       decoding="async"
       className={cn('absolute inset-0 size-full object-cover', position)}
     />
+  );
+}
+
+/** Cena com algo se movendo na frente (ADR-107): vaga-lumes, aviões de papel, morcegos. */
+function LivePlace({ src, kind, amount }: { src: string; kind: ParticleName; amount: number }) {
+  return (
+    <>
+      <Place src={src} position="object-[68%_50%]" />
+      <Particles kind={kind} amount={amount} />
+    </>
   );
 }
 
@@ -83,6 +97,9 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-carnaval': () => <Place src={carnaval} />,
   'banner-pascoa': () => <Place src={pascoa} />,
   'banner-arraial': () => <Place src={arraial} />,
+  'banner-folclore': () => <LivePlace src={folclore} kind="fagulha" amount={0.35} />,
+  'banner-brinquedos': () => <LivePlace src={brinquedos} kind="aviao" amount={0.5} />,
+  'banner-halloween': () => <LivePlace src={halloween} kind="morcego" amount={0.8} />,
   'banner-natal': () => <SnowyPlace src={natal} lights={[natalLuz1, natalLuz2]} />,
 };
 

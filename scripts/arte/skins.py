@@ -10,11 +10,12 @@ from base import *  # noqa: F403
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 from luzes import FESTA, estrela, fio, lampada
 import carnaval
+import celebracoes
 import colecoes
 import festas
 import lendas
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS)
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS, *celebracoes.NOVAS)
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -82,6 +83,8 @@ def outfit(P, kind, pose):
         return lendas.outfit(P, kind, pose)
     if kind in colecoes.KINDS:
         return colecoes.outfit(P, kind, pose)
+    if kind in celebracoes.NOVAS:
+        return celebracoes.outfit(P, kind, pose)
     if kind == "frevo":
         return carnaval.outfit(P, pose)
     if kind in festas.KINDS:
@@ -304,6 +307,8 @@ def weapon(P, kind):
         colecoes.left(P, kind)
         colecoes.right(P, kind)
         return None
+    if kind in celebracoes.NOVAS:
+        return celebracoes.weapon(P, kind)
     if kind == "frevo":
         return carnaval.weapon(P)
     if kind in festas.KINDS:
@@ -418,6 +423,8 @@ def headwear(P, kind, pose):
         return lendas.headwear(P, kind, pose)
     if kind in colecoes.KINDS:
         return colecoes.headwear(P, kind, pose)
+    if kind in celebracoes.NOVAS:
+        return celebracoes.headwear(P, kind)
     if kind == "frevo":
         return carnaval.headwear(P)
     if kind in festas.KINDS:

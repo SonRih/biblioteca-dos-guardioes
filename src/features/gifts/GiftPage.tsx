@@ -13,7 +13,7 @@ import { formatDayMonth } from '../../shared/format';
 import { Burst, Lights, Particles } from '../../shared/fx/Effects';
 import { EffectsControls } from '../../shared/fx/EffectsControls';
 import { useLiveEffects } from '../../shared/fx/prefs';
-import { playCarol, playItem, playOpening, playShake, stopMusic } from '../../shared/fx/sound';
+import { playItem, playMusic, playOpening, playShake, stopMusic } from '../../shared/fx/sound';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Spinner } from '../../shared/ui/Spinner';
@@ -51,7 +51,7 @@ const LINK =
   'inline-flex h-11 items-center justify-center rounded-lg border border-white/40 bg-black/40 px-5 font-semibold text-white hover:border-white/80';
 const FOCUS_SCENE = 'absolute inset-0 size-full object-cover object-[50%_42%]';
 
-/** A vila atrás de tudo. É a mesma do começo ao fim: na abertura a câmera chega perto e a luz baixa. */
+/** A cena atrás de tudo. É a mesma do começo ao fim: na abertura a câmera chega perto e a luz baixa. */
 function Backdrop({ art, at }: { art: GiftArt; at: Step['at'] }) {
   const live = useLiveEffects();
   const dark = at === 'item' || at === 'done';
@@ -75,12 +75,12 @@ function Backdrop({ art, at }: { art: GiftArt; at: Step['at'] }) {
           dark ? 'opacity-75' : 'opacity-0',
         )}
       />
-      <Particles kind="neve" />
+      <Particles kind={art.particles} />
     </div>
   );
 }
 
-/** A chegada: a pessoa ao lado da caixa, na neve em frente ao pinheiro. */
+/** A chegada: a pessoa ao lado da caixa, em frente à cena. */
 function Arrival({
   art,
   gift,
@@ -113,7 +113,8 @@ function Arrival({
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-balance text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.9)] sm:mt-3 sm:text-xl wide:mx-0 wide:text-[clamp(0.875rem,2.4vh,1.25rem)]">
           {gift.claimed ? 'Você já abriu o seu presente. Tudo o que saiu dele é seu.' : art.intro}{' '}
-          Dá para abrir até {formatDayMonth(gift.endsOn)}, Dia de Reis.
+          Dá para abrir até {formatDayMonth(gift.endsOn)}
+          {art.lastDay && `, ${art.lastDay}`}.
         </p>
       </div>
       <div className="mt-auto flex items-end justify-center pt-4">
@@ -174,13 +175,14 @@ function Unboxing({
   }
   const last = index === prizes.length - 1;
   const { label, use } = ITEM_TEXT[prize.type];
+  const about = art.uses[prize.type] ?? use;
   return (
     <div className="relative m-auto flex w-full max-w-6xl flex-col items-center gap-3 text-center sm:gap-4 short:flex-row short:justify-center short:gap-6">
       <div
         aria-hidden="true"
         className="gift-rays pointer-events-none absolute left-1/2 top-[34%] -z-10 size-[150vmax] -translate-x-1/2 -translate-y-1/2 rounded-full [--ray:rgb(255_214_140/0.13)]"
       />
-      <h1 className="sr-only">Seu presente de Natal</h1>
+      <h1 className="sr-only">{art.title}</h1>
       <div className="flex min-h-[min(54vh,38rem)] items-center justify-center short:min-h-0 short:[zoom:0.6]">
         <div
           key={prize.id}
@@ -198,7 +200,7 @@ function Unboxing({
         <div aria-live="polite" className={cn('relative z-10', index === 0 && 'gift-late')}>
           <p className="text-gold">{label}</p>
           <p className="font-display text-2xl text-white sm:text-4xl">{prize.name}</p>
-          <p className="mt-1 text-white/85">{use}</p>
+          <p className="mt-1 text-white/85">{about}</p>
         </div>
         <div
           className={cn('relative flex flex-col items-center gap-2', index === 0 && 'gift-late')}
@@ -356,12 +358,12 @@ function GiftShow({
 
   // A caixinha de música toca ao chegar, se o som já estiver ligado, e para ao sair.
   useEffect(() => {
-    playCarol();
+    playMusic(art.music);
     return () => {
       window.clearTimeout(timer.current);
       stopMusic();
     };
-  }, []);
+  }, [art.music]);
 
   /** De onde saem as fitas: da boca da caixa, onde quer que ela esteja nesta tela. */
   function mouth(): readonly [number, number] {
@@ -410,7 +412,7 @@ function GiftShow({
     setBurst(null);
     if (index === null) {
       setStep({ at: 'done' });
-      playCarol();
+      playMusic(art.music);
       return;
     }
     playItem(index);
@@ -466,7 +468,7 @@ function GiftShow({
       <div className="absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-3 sm:inset-x-8">
         <EffectsControls
           onSound={(on) => {
-            if (on) playCarol();
+            if (on) playMusic(art.music);
             else stopMusic();
           }}
         />
@@ -503,7 +505,7 @@ function GiftShow({
 export function GiftPage() {
   const wardrobe = useWardrobe();
   const gift = openGift(wardrobe.data);
-  const art = giftArt(gift?.series);
+  const art = giftArt(gift?.key);
 
   // Fora do shell (tela cheia), a página cuida do próprio título na aba.
   useEffect(() => {
