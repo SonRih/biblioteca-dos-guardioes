@@ -505,6 +505,7 @@ const EXTRA_TITLES: [string, string][] = [
   ['/progresso', 'Histórico de XP'],
   ['/laboratorio', 'Laboratório'],
   ['/registrar', 'Registrar'],
+  ['/cartao', 'Meu cartão'],
   ['/revisar', 'Revisar o que entrou'],
   ['/ajuda/importar', 'Como importar'],
   ['/estatisticas/ano', 'Resumo do ano'],

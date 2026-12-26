@@ -3,12 +3,12 @@ import { Link } from 'react-router';
 
 import estante from '../../shared/arte/estante.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
-import constelacao from '../../shared/arte/nivel-constelacao.webp';
-import cristal from '../../shared/arte/nivel-cristal.webp';
 import forja from '../../shared/arte/nivel-forja.webp';
-import grafite from '../../shared/arte/nivel-grafite.webp';
-import tesouro from '../../shared/arte/nivel-tesouro.webp';
+import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../domain/characters/look';
+import { wearSkin, type SkinPiece } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
+import { CharacterFigure } from '../characters/CharacterFigure';
+import { Pedestal } from '../characters/Pedestal';
 import parceria from './arte/parceria.webp';
 import { Chest } from '../retrospective/Chest';
 import { SiteLayout } from './SiteLayout';
@@ -29,14 +29,51 @@ const STEPS = [
   },
 ];
 
-/** Os banners de nível (ADR-054), na ordem em que são desbloqueados. */
-const LEVEL_BANNERS = [
-  { level: 4, name: 'Grafite', art: grafite },
-  { level: 8, name: 'Brasa', art: forja },
-  { level: 15, name: 'Biblioteca', art: biblioteca },
-  { level: 25, name: 'Constelação', art: constelacao },
-  { level: 40, name: 'Ouro Antigo', art: tesouro },
-  { level: 60, name: 'Aurora', art: cristal },
+/** O que a pessoa precisa entender primeiro: o que é, por que é diferente e o que ganha. */
+const REASONS = [
+  {
+    title: 'O que é',
+    text: 'O diário da sua vida nos games: tudo o que você jogou, zerou e rejogou, com data, nota e quem estava junto.',
+  },
+  {
+    title: 'Por que é diferente',
+    text: 'Quem conta a história é você. Nada é adivinhado por horas ou conquistas, e tudo começa privado.',
+  },
+  {
+    title: 'O que você ganha',
+    text: 'Seus números sempre à mão, um personagem que evolui com você e uma retrospectiva no fim do ano.',
+  },
+];
+
+const skin = (piece: SkinPiece, look: Partial<CharacterLook>) =>
+  wearSkin({ ...DEFAULT_LOOK, ...look }, piece);
+/** Guardiões da casa: três de missão e dois livres, para mostrar a variedade. */
+const GUARDIANS: { name: string; color: string; look: CharacterLook; wide?: boolean }[] = [
+  {
+    name: 'Lobisomem da Alcateia',
+    color: '#d2773b',
+    look: skin('lobisomem', { skin: '#cc8a5f' }),
+    wide: true,
+  },
+  { name: 'Conde da Meia-Noite', color: '#c4142f', look: skin('vampiro', { skin: '#c9c3d6' }) },
+  {
+    name: 'Valquíria Celeste',
+    color: '#5fc8ff',
+    look: skin('valquiria', {
+      skin: '#8a5232',
+      eyes: 'cilios',
+      mouth: 'sorriso',
+      hair: 'tranca',
+      hairColor: '#f0b040',
+    }),
+  },
+  { name: 'Robô de Fliperama', color: '#29f0d0', look: skin('robo', {}) },
+  {
+    name: 'Guardião moderno',
+    color: '#f0a63a',
+    look: PRESETS.find((preset) => preset.key === 'moderno')?.look ?? DEFAULT_LOOK,
+    wide: true,
+  },
 ];
 
 const PROMISES = [
@@ -126,6 +163,15 @@ export function LandingPage() {
         </div>
       </section>
 
+      <ul className={cn(WRAP, 'grid gap-x-12 gap-y-7 py-8 md:grid-cols-3 md:py-14')}>
+        {REASONS.map((reason) => (
+          <li key={reason.title} className="border-t-2 border-accent/60 pt-4">
+            <h2 className="font-display text-xl">{reason.title}</h2>
+            <p className="mt-2 text-muted">{reason.text}</p>
+          </li>
+        ))}
+      </ul>
+
       <Feature
         id="titulo-estante"
         title="Todos os seus games num lugar só"
@@ -145,12 +191,41 @@ export function LandingPage() {
           que você lembrar, o modo e quem estava junto.
         </p>
         <p className="text-base">
-          <strong className="text-text">O que já funciona:</strong> sua biblioteca, com a busca
-          “Tenho esse jogo?”; sessões com pausa; Zerados; estatísticas; wishlist e coleções; uso sem
-          internet; medalhas e amigos; importação do Playnite (GOG, Epic e outras lojas),
-          sincronização com a Steam e planilha de zerados.
+          Comece à mão ou traga tudo de uma vez: Steam, Playnite (com GOG, Epic e outras lojas) ou a
+          sua planilha de zerados.
         </p>
       </Feature>
+
+      <section aria-labelledby="titulo-guardioes" className="overflow-hidden py-8 md:py-16">
+        <div className={cn(WRAP, 'text-center')}>
+          <h2 id="titulo-guardioes" className="font-display text-3xl text-balance sm:text-4xl">
+            Monte o seu Guardião
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
+            Rosto, cabelo, roupa, armas e mascote, na cor que quiser. As skins especiais vêm do que
+            você joga, nunca de uma loja.
+          </p>
+        </div>
+        <ul className="mx-auto mt-4 flex w-full max-w-[84rem] justify-center gap-6 px-6 sm:gap-10 lg:gap-14">
+          {GUARDIANS.map((guardian) => (
+            <li
+              key={guardian.name}
+              className={cn(
+                'w-1/3 min-w-0 max-w-52 text-center lg:w-1/5',
+                guardian.wide && 'max-lg:hidden',
+              )}
+            >
+              <span className="relative block aspect-[4/5]">
+                <Pedestal color={guardian.color} className="top-[73%] w-[112%]" />
+                <CharacterFigure look={guardian.look} scale={0.6} className="relative size-full" />
+              </span>
+              <span className="mt-7 block text-sm leading-tight text-text/90 sm:text-base">
+                {guardian.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <Feature
         id="titulo-parceria"
@@ -187,31 +262,6 @@ export function LandingPage() {
           escolhe os prêmios; quanto mais você jogou e registrou, maior ele fica.
         </p>
       </Feature>
-
-      <section aria-labelledby="titulo-niveis" className={cn(WRAP, 'py-8 md:py-16')}>
-        <h2 id="titulo-niveis" className="font-display text-3xl text-balance sm:text-4xl">
-          Suba de nível e mude o cenário do seu perfil
-        </h2>
-        {/* No celular, uma fileira que desliza; no computador, a grade inteira. */}
-        <ul className="-mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:mt-8 xl:grid-cols-3">
-          {LEVEL_BANNERS.map((banner) => (
-            <li key={banner.level} className="w-[78vw] shrink-0 snap-start sm:w-auto">
-              <img
-                src={banner.art}
-                alt=""
-                width={2400}
-                height={600}
-                loading="lazy"
-                className="aspect-[5/2] w-full rounded-2xl object-cover object-[78%_50%]"
-              />
-              <p className="mt-2 flex items-baseline justify-between gap-3">
-                <span className="font-display text-lg">{banner.name}</span>
-                <span className="text-gold">Nível {banner.level}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section aria-labelledby="titulo-como-funciona" className={cn(WRAP, 'py-8 md:py-16')}>
         <h2 id="titulo-como-funciona" className="font-display text-3xl sm:text-4xl">

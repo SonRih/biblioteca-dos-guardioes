@@ -332,6 +332,13 @@ const routes: RouteObject[] = [
                 ),
               },
               {
+                path: '/cartao',
+                lazy: page(
+                  () => import('../features/cards/MyCardPage'),
+                  (module) => module.MyCardPage,
+                ),
+              },
+              {
                 path: '/registrar',
                 lazy: page(
                   () => import('../features/journey/QuickRegisterPage'),
