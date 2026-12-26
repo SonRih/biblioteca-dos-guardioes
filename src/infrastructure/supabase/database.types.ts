@@ -2130,6 +2130,30 @@ export type Database = {
           },
         ];
       };
+      lab_dates: {
+        Row: {
+          today: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          today: string;
+          user_id: string;
+        };
+        Update: {
+          today?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lab_dates_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       levels: {
         Row: {
           level: number;
@@ -4206,6 +4230,11 @@ export type Database = {
       };
       is_username_available: { Args: { p_username: string }; Returns: string };
       journey_milestones: { Args: { p_user_id?: string }; Returns: Json };
+      lab_reset: { Args: { p_username: string }; Returns: undefined };
+      lab_seed: { Args: { p_count: number }; Returns: number };
+      lab_set_level: { Args: { p_level: number }; Returns: undefined };
+      lab_set_today: { Args: { p_today?: string }; Returns: undefined };
+      lab_unlock_all: { Args: Record<PropertyKey, never>; Returns: number };
       library_missing_prices: {
         Args: { p_limit?: number; p_offset?: number; p_platform_id?: string };
         Returns: Json;
@@ -4384,6 +4413,7 @@ export type Database = {
           username: string;
         }[];
       };
+      my_lab: { Args: Record<PropertyKey, never>; Returns: Json };
       my_library: {
         Args: { p_after_created_at?: string; p_after_id?: string; p_limit?: number };
         Returns: {
@@ -5047,7 +5077,7 @@ export type Database = {
         | 'GAME_ADDED'
         | 'MOMENT'
         | 'CAPTURE';
-      app_role: 'CURATOR' | 'ADMIN';
+      app_role: 'CURATOR' | 'ADMIN' | 'TESTER';
       completion_kind: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
       data_origin: 'MANUAL' | 'IMPORT' | 'SUGGESTION_ACCEPTED' | 'SYSTEM';
       data_request_status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED';
@@ -5204,7 +5234,7 @@ export const Constants = {
         'MOMENT',
         'CAPTURE',
       ],
-      app_role: ['CURATOR', 'ADMIN'],
+      app_role: ['CURATOR', 'ADMIN', 'TESTER'],
       completion_kind: ['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER'],
       data_origin: ['MANUAL', 'IMPORT', 'SUGGESTION_ACCEPTED', 'SYSTEM'],
       data_request_status: ['PENDING', 'PROCESSING', 'DONE', 'FAILED'],

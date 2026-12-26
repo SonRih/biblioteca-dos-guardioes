@@ -101,5 +101,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [095](adr/ADR-095-presente-edicao-unica-e-efeitos.md) | Presente de Natal, edição única, efeitos do personagem, decoração da sala, partículas e som | APROVADA | dono 25/12 |
 | [096](adr/ADR-096-criador-de-guardioes.md) | Criador de Guardiões: personagem por partes, até oito visuais salvos, raridade das skins e pedestal | APROVADA | dono 25/12 |
 | [097](adr/ADR-097-skins-lendarias-e-mascotes.md) | Skins lendárias e criaturas, mascotes e efeitos por missão, armas novas | APROVADA | dono 25/12 |
+| [098](adr/ADR-098-conta-de-testes.md) | Conta de testes: papel `TESTER`, laboratório com dados de exemplo e data simulada | APROVADA | dono 26/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

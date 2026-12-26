@@ -96,6 +96,8 @@ select set_eq(
     'companions|authenticated|SELECT',
     -- visuais salvos do personagem (ADR-096): só o dono lê; escrita só por RPC
     'character_versions|authenticated|SELECT',
+    -- data simulada da conta de testes (ADR-098)
+    'lab_dates|authenticated|SELECT',
     -- integrações (Fase 12, ADR-061): só leitura do dono; credenciais sem acesso
     'integration_accounts|authenticated|SELECT', 'external_library_entries|authenticated|SELECT',
     'import_runs|authenticated|SELECT', 'import_suggestions|authenticated|SELECT',

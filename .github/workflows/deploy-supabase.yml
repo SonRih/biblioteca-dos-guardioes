@@ -10,6 +10,10 @@ on:
         description: 'Reimplantar também as Edge Functions'
         type: boolean
         default: true
+      conta_de_testes:
+        description: 'Nome de usuário que vira conta de testes (vazio = nenhum; ADR-098)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -75,6 +79,15 @@ jobs:
 
       - name: Aplicar migrations
         run: pnpm exec supabase db push --include-all --yes --db-url "$SUPABASE_DB_URL"
+
+      # O nome vai por variável, nunca colado no comando; o banco recusa nome que não existe.
+      - name: Ligar a conta de testes
+        if: ${{ inputs.conta_de_testes != '' }}
+        env:
+          CONTA: ${{ inputs.conta_de_testes }}
+        run: |
+          printf '%s' "$CONTA" | grep -Eq '^[a-z0-9_]{3,30}$' || { echo "Nome de usuário inválido."; exit 1; }
+          echo "select private.set_tester(:'conta');" | psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v conta="$CONTA" -qAt
 
       - name: Reimplantar Edge Functions
         if: ${{ inputs.functions }}
