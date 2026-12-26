@@ -5073,7 +5073,8 @@ export type Database = {
         | 'CHARACTER_SKIN'
         | 'CHARACTER_AURA'
         | 'ROOM_DECOR'
-        | 'KEEPSAKE';
+        | 'KEEPSAKE'
+        | 'CHARACTER_PET';
       session_source: 'MANUAL' | 'IMPORT';
       suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
       suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
@@ -5230,6 +5231,7 @@ export const Constants = {
         'CHARACTER_AURA',
         'ROOM_DECOR',
         'KEEPSAKE',
+        'CHARACTER_PET',
       ],
       session_source: ['MANUAL', 'IMPORT'],
       suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],
