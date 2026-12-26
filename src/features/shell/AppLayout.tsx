@@ -387,6 +387,15 @@ function MobileDock({ onSignOut }: { onSignOut: () => void }) {
           id="menu-mais"
           className="pop-in absolute inset-x-3 bottom-full mb-3 max-h-[70dvh] origin-bottom overflow-y-auto rounded-2xl border border-border-strong bg-surface-raised p-3 shadow-2xl shadow-black/60 sm:left-auto sm:w-96"
         >
+          <Link
+            to="/registrar"
+            onClick={() => {
+              setOpen(false);
+            }}
+            className="mb-2 flex h-12 items-center justify-center rounded-xl bg-accent font-semibold text-on-accent"
+          >
+            Registrar sessão, momento ou zerado
+          </Link>
           <ul
             className="grid grid-cols-3 gap-1.5"
             onClick={() => {
@@ -495,6 +504,7 @@ const EXTRA_TITLES: [string, string][] = [
   ['/medalhas', 'Medalhas'],
   ['/progresso', 'Histórico de XP'],
   ['/laboratorio', 'Laboratório'],
+  ['/registrar', 'Registrar'],
   ['/revisar', 'Revisar o que entrou'],
   ['/ajuda/importar', 'Como importar'],
   ['/estatisticas/ano', 'Resumo do ano'],

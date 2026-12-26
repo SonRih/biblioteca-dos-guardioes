@@ -33,6 +33,11 @@
   ],
   "shortcuts": [
     {
+      "name": "Registrar sessão ou momento",
+      "short_name": "Registrar",
+      "url": "/registrar"
+    },
+    {
       "name": "Adicionar jogo",
       "url": "/biblioteca/adicionar"
     },

@@ -40,6 +40,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'novo',
         text: 'Oito armas livres no criador: foice, tridente, alabarda, mangual, besta, canhão de braço, adaga e leque.',
       },
+      {
+        kind: 'novo',
+        text: 'Registrar pelo celular: em Mais → Registrar, escolha o jogo e anote sessão, momento, foto ou zerado sem abrir a página dele. Também vira atalho do app instalado.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Biblioteca: "Jogando agora" no alto, capas pequenas para ver mais jogos, data e nota nos zerados, e mudança de status e favoritos de vários jogos de uma vez. No celular, segure uma capa para começar a seleção.',
+      },
     ],
   },
   {

@@ -27,7 +27,7 @@ export function ProfileCompanions() {
         <h2 id="titulo-companheiros-perfil" className="font-display text-2xl">
           Quem joga comigo
         </h2>
-        <Link to="/companheiros" className="text-sm text-accent hover:underline">
+        <Link to="/companheiros" className="text-sm text-accent hover:underline tap">
           Ir ao Salão dos Heróis
         </Link>
       </div>

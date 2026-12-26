@@ -146,7 +146,7 @@ export function WishlistPage() {
           title="Qual é o próximo da lista?"
           description="Diga até quanto aceita pagar. O app acompanha o preço na Steam e em outras lojas e avisa aqui quando chegar na sua faixa."
           action={
-            <Link to="/wishlist/adicionar" className="text-accent hover:underline">
+            <Link to="/wishlist/adicionar" className="text-accent hover:underline tap">
               Escolher um jogo
             </Link>
           }

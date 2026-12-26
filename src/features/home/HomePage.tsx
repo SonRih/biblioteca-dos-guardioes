@@ -252,7 +252,7 @@ export function HomePage() {
           <h2 id="titulo-zerados" className="font-display text-xl">
             Últimos zerados
           </h2>
-          <Link to="/zerados" className="text-sm text-accent hover:underline">
+          <Link to="/zerados" className="text-sm text-accent hover:underline tap">
             Ver Zerados
           </Link>
         </div>

@@ -61,7 +61,7 @@ export function ProgressPage() {
         {progress.isError && <p className="text-muted">Não foi possível carregar o seu nível.</p>}
         {progress.data && (
           <LevelSummary progress={progress.data}>
-            <Link to="/medalhas" className="text-sm text-accent hover:underline">
+            <Link to="/medalhas" className="text-sm text-accent hover:underline tap">
               Ver suas medalhas
             </Link>
           </LevelSummary>
