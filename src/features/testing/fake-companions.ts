@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import type { CharacterVersion } from '../../domain/characters/look';
 import {
   CompanionFailure,
   companionKey,
@@ -59,6 +60,7 @@ export function createFakeCompanions(
   overview: Partial<CompanionOverview> = {},
 ) {
   let items = [...initial];
+  let versions: CharacterVersion[] = [];
   const companions = {
     list: vi.fn<CompanionsPort['list']>(() => Promise.resolve([...items])),
     completions: vi.fn<CompanionsPort['completions']>((id) =>
@@ -134,6 +136,17 @@ export function createFakeCompanions(
     }),
     setLook: vi.fn<CompanionsPort['setLook']>((id, look) => {
       items = items.map((item) => (item.id === id ? { ...item, look } : item));
+      return Promise.resolve();
+    }),
+    versions: vi.fn<CompanionsPort['versions']>(() => Promise.resolve([...versions])),
+    saveVersion: vi.fn<CompanionsPort['saveVersion']>((id, name, look) => {
+      versions = id
+        ? versions.map((item) => (item.id === id ? { id, name, look } : item))
+        : [...versions, { id: `visual-${String(versions.length + 1)}`, name, look }];
+      return Promise.resolve();
+    }),
+    removeVersion: vi.fn<CompanionsPort['removeVersion']>((id) => {
+      versions = versions.filter((item) => item.id !== id);
       return Promise.resolve();
     }),
     setPhoto: vi.fn<CompanionsPort['setPhoto']>((id, image) => {

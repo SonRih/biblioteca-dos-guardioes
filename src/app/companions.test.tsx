@@ -86,42 +86,23 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(screen.getByText(/sala de vocês ganha o sofá, a pipoca e as luzinhas/)).toBeVisible();
   });
 
-  it('o sofá junta o personagem do jogador e o do amigo em destaque, e cada um se personaliza', async () => {
-    const { container, user, fake } = setupSalao();
+  it('o sofá junta o personagem do jogador e o do amigo em destaque', async () => {
+    const { container } = setupSalao();
     await screen.findByRole('region', { name: 'Herói em destaque' });
-    const sofa = () =>
-      [...container.querySelectorAll('[data-amizade] [data-boneco]')].map((figure) =>
-        figure.getAttribute('data-boneco'),
-      );
+    const sofa = [...container.querySelectorAll('[data-amizade] [data-boneco]')].map((figure) =>
+      figure.getAttribute('data-boneco'),
+    );
     // O padrão do jogador é o moletom; o amigo começa com um dos modelos.
-    expect(sofa()).toHaveLength(2);
-    expect(sofa()[0]).toBe('moletom');
-
-    await user.click(screen.getByRole('button', { name: 'Personalizar Gih' }));
-    const dialog = screen.getByRole('dialog', { name: 'Personagem de Gih' });
-    await user.click(within(dialog).getByRole('button', { name: 'Roupa' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Pirata' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Salvar personagem' }));
-    await waitFor(() => {
-      expect(fake.companions.setLook).toHaveBeenCalledWith(
-        'c-gih',
-        expect.objectContaining({ outfit: 'pirata' }),
-      );
-    });
-    await waitFor(() => {
-      expect(sofa()[1]).toBe('pirata');
-    });
-
-    await user.click(screen.getByRole('button', { name: /Meu personagem/ }));
-    const mine = screen.getByRole('dialog', { name: 'Meu personagem' });
-    await user.click(within(mine).getByRole('button', { name: 'Ninja' }));
-    await user.click(within(mine).getByRole('button', { name: 'Salvar personagem' }));
-    await waitFor(() => {
-      expect(fake.companions.setLook).toHaveBeenLastCalledWith(
-        null,
-        expect.objectContaining({ outfit: 'ninja' }),
-      );
-    });
+    expect(sofa).toHaveLength(2);
+    expect(sofa[0]).toBe('moletom');
+    expect(screen.getByRole('link', { name: 'Personalizar Gih' })).toHaveAttribute(
+      'href',
+      '/companheiros/c-gih/personagem',
+    );
+    expect(screen.getByRole('link', { name: /Meu personagem/ })).toHaveAttribute(
+      'href',
+      '/personagem',
+    );
   });
 
   it('a aba do navegador mostra o nome da página e a busca fica na URL', async () => {

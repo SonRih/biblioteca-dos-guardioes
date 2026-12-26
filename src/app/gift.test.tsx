@@ -147,18 +147,15 @@ describe('itens do presente fora dele', () => {
   });
 
   it('criador: o efeito só aparece para quem tem', async () => {
-    const without = setup('/guarda-roupa');
-    await without.user.click(await screen.findByRole('button', { name: /Meu personagem/ }));
-    await without.user.click(screen.getByRole('button', { name: 'Efeito' }));
+    const without = setup('/personagem');
+    await without.user.click(await screen.findByRole('button', { name: 'Efeito' }));
     expect(screen.getByText(/Você ainda não tem nenhum efeito/)).toBeInTheDocument();
     without.unmount();
 
-    const { user, companions } = setup('/guarda-roupa', openedGift(closed()));
-    await user.click(await screen.findByRole('button', { name: /Meu personagem/ }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Meu personagem' }));
-    await user.click(dialog.getByRole('button', { name: 'Efeito' }));
-    await user.click(await dialog.findByRole('button', { name: 'Primeira Neve' }));
-    await user.click(dialog.getByRole('button', { name: 'Salvar personagem' }));
+    const { user, companions } = setup('/personagem', openedGift(closed()));
+    await user.click(await screen.findByRole('button', { name: 'Efeito' }));
+    await user.click(await screen.findByRole('button', { name: 'Primeira Neve' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(companions.setLook).toHaveBeenCalledWith(
       null,
       expect.objectContaining({ aura: 'neve' }),

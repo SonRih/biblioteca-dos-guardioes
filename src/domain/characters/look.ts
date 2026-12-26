@@ -1,332 +1,571 @@
 import { z } from 'zod';
 
+import {
+  AURAS,
+  BACKS,
+  BEARDS,
+  BROWS,
+  EARS,
+  EYE_COLORS,
+  EYES,
+  GLASSES,
+  HAIR_COLORS,
+  HAIRS,
+  HATS,
+  LEFT_HANDS,
+  MARKS,
+  MASKS,
+  MOUTHS,
+  NECKS,
+  OUTFIT_COLORS,
+  OUTFITS,
+  RIGHT_HANDS,
+  SKIN_HATS,
+  SKIN_OUTFITS,
+  SKINS,
+  WRISTS,
+  type Style,
+  type Value,
+} from './catalog';
+
 /**
- * Personagem montável (ADR-092): um punhado de escolhas visuais. O app desenha com peças próprias;
- * o servidor guarda, confere o formato e só aceita peça de skin que a pessoa ganhou (ADR-094).
+ * Personagem montável (ADR-092 e ADR-096): um punhado de escolhas visuais. O app desenha com peças
+ * próprias; o servidor guarda, confere o formato e só aceita peça de skin que a pessoa ganhou.
  */
-export const SKINS = [
-  { value: '#ffe0cc', label: 'Tom 1' },
-  { value: '#f6c7a4', label: 'Tom 2' },
-  { value: '#e0a077', label: 'Tom 3' },
-  { value: '#b9774d', label: 'Tom 4' },
-  { value: '#8a5232', label: 'Tom 5' },
-  { value: '#5c3421', label: 'Tom 6' },
-] as const;
-
-export const HAIR_COLORS = [
-  { value: '#231510', label: 'Preto' },
-  { value: '#3a2216', label: 'Castanho-escuro' },
-  { value: '#7a4526', label: 'Castanho' },
-  { value: '#e0662a', label: 'Ruivo' },
-  { value: '#f0b040', label: 'Loiro' },
-  { value: '#f7dc8a', label: 'Loiro-claro' },
-  { value: '#f2f2f6', label: 'Branco' },
-  { value: '#8f96a8', label: 'Grisalho' },
-  { value: '#e0457b', label: 'Rosa' },
-  { value: '#4f7dff', label: 'Azul' },
-  { value: '#2fb07a', label: 'Verde' },
-  { value: '#8a5af0', label: 'Roxo' },
-] as const;
-
-export const OUTFIT_COLORS = [
-  { value: '#f0932b', label: 'Âmbar' },
-  { value: '#ffd23a', label: 'Amarelo' },
-  { value: '#d23b2c', label: 'Vermelho' },
-  { value: '#ff7fa8', label: 'Rosa' },
-  { value: '#7a4fd0', label: 'Roxo' },
-  { value: '#5a8cff', label: 'Azul' },
-  { value: '#2f7fb0', label: 'Azul-petróleo' },
-  { value: '#1fa39a', label: 'Turquesa' },
-  { value: '#3f9a52', label: 'Verde' },
-  { value: '#8a5a34', label: 'Marrom' },
-  { value: '#e9e6df', label: 'Branco' },
-  { value: '#4a4f66', label: 'Grafite' },
-] as const;
-
-export const FACES = [
-  { value: 'feliz', label: 'Animado' },
-  { value: 'sorriso', label: 'Sorriso' },
-  { value: 'cilios', label: 'Com cílios' },
-  { value: 'confiante', label: 'Confiante' },
-  { value: 'piscada', label: 'Piscando' },
-] as const;
-
-export const HAIRS = [
-  { value: 'curto', label: 'Curto' },
-  { value: 'franja', label: 'Franja' },
-  { value: 'coque', label: 'Coques' },
-  { value: 'longo', label: 'Longo' },
-  { value: 'tranca', label: 'Trança' },
-  { value: 'cacheado', label: 'Cacheado' },
-  { value: 'moicano', label: 'Moicano' },
-] as const;
-
-export const BEARDS = [
-  { value: 'bigode', label: 'Bigode' },
-  { value: 'curta', label: 'Barba curta' },
-  { value: 'longa', label: 'Barba longa' },
-] as const;
-
-export const OUTFITS = [
-  { value: 'moletom', label: 'Moletom' },
-  { value: 'cavaleiro', label: 'Armadura' },
-  { value: 'samurai', label: 'Samurai' },
-  { value: 'mago', label: 'Manto de mago' },
-  { value: 'arqueiro', label: 'Arqueiro' },
-  { value: 'astronauta', label: 'Traje espacial' },
-  { value: 'pirata', label: 'Pirata' },
-  { value: 'ninja', label: 'Ninja' },
-  { value: 'viking', label: 'Viking' },
-] as const;
-
-export const HATS = [
-  { value: 'fone', label: 'Headset' },
-  { value: 'bone', label: 'Boné' },
-  { value: 'coroa', label: 'Coroa' },
-  { value: 'elmo', label: 'Elmo' },
-  { value: 'kabuto', label: 'Kabuto' },
-  { value: 'mago', label: 'Chapéu de mago' },
-  { value: 'capuz', label: 'Capuz' },
-  { value: 'astronauta', label: 'Capacete espacial' },
-  { value: 'pirata', label: 'Chapéu de pirata' },
-  { value: 'faixa', label: 'Faixa ninja' },
-  { value: 'viking', label: 'Elmo viking' },
-] as const;
-
-/** Peças das skins do guarda-roupa (ADR-094): só vestem quem as ganhou. */
-export const SKIN_OUTFITS = [
-  { value: 'arcade', label: 'Jaqueta do fliperama' },
-  { value: 'neon', label: 'Macacão neon' },
-  { value: 'cristal', label: 'Armadura de cristal' },
-  { value: 'dragao', label: 'Armadura de dragão' },
-  { value: 'cacador', label: 'Couro de caçador' },
-  { value: 'detetive', label: 'Sobretudo' },
-  { value: 'cyber', label: 'Colete cromado' },
-  { value: 'solar', label: 'Armadura solar' },
-  { value: 'tempo', label: 'Casaco do tempo' },
-  { value: 'cabra', label: 'Traje da cabra' },
-  { value: 'natal', label: 'Casaco de Natal' },
-] as const;
-
-export const SKIN_HATS = [
-  { value: 'arcade', label: 'Boné-manete' },
-  { value: 'neon', label: 'Capacete neon' },
-  { value: 'cristal', label: 'Coroa de cristal' },
-  { value: 'dragao', label: 'Elmo de dragão' },
-  { value: 'cacador', label: 'Capuz de lobo' },
-  { value: 'detetive', label: 'Chapéu de detetive' },
-  { value: 'cyber', label: 'Visor neon' },
-  { value: 'solar', label: 'Elmo solar' },
-  { value: 'tempo', label: 'Cartola do tempo' },
-  { value: 'cabra', label: 'Capuz da cabra' },
-  { value: 'natal', label: 'Gorro com galhada' },
-] as const;
-
-/** Efeitos em volta do personagem (ADR-095): partículas e luz, com qualquer roupa. */
-export const AURAS = [{ value: 'neve', label: 'Primeira Neve' }] as const;
-
-type Option = readonly { value: string; label: string }[];
-type Value<T extends Option> = T[number]['value'];
-
 export interface CharacterLook {
   skin: string;
-  face: Value<typeof FACES>;
+  eyes: Value<typeof EYES>;
+  eyeColor: string;
+  brows: Value<typeof BROWS>;
+  mouth: Value<typeof MOUTHS>;
+  /** Bochechas, sardas, cicatriz e pinturas. */
+  mark: Value<typeof MARKS>;
+  markColor: string;
   hair: Value<typeof HAIRS> | null;
+  /** Vale também para a barba e as sobrancelhas. */
   hairColor: string;
   beard: Value<typeof BEARDS> | null;
   outfit: Value<typeof OUTFITS> | Value<typeof SKIN_OUTFITS>;
-  /** Cor da roupa e do chapéu. */
   outfitColor: string;
   hat: Value<typeof HATS> | Value<typeof SKIN_HATS> | null;
-  /** Cor da capa; nulo = sem capa. */
-  cape: string | null;
-  /** Efeito em volta; nulo = nenhum. */
+  /** Nulo = a mesma cor da roupa. */
+  hatColor: string | null;
+  glasses: Value<typeof GLASSES> | null;
+  glassesColor: string;
+  mask: Value<typeof MASKS> | null;
+  maskColor: string;
+  ear: Value<typeof EARS> | null;
+  earColor: string;
+  neck: Value<typeof NECKS> | null;
+  neckColor: string;
+  wrist: Value<typeof WRISTS> | null;
+  wristColor: string;
+  back: Value<typeof BACKS> | null;
+  backColor: string;
+  left: Value<typeof LEFT_HANDS> | null;
+  leftColor: string;
+  right: Value<typeof RIGHT_HANDS> | null;
+  rightColor: string;
   aura: Value<typeof AURAS> | null;
 }
 
 /** O personagem de quem ainda não mexeu em nada: o do sofá, com moletom âmbar e headset. */
 export const DEFAULT_LOOK: CharacterLook = {
   skin: '#e0a077',
-  face: 'feliz',
+  eyes: 'gota',
+  eyeColor: '#17100c',
+  brows: 'arco',
+  mouth: 'aberta',
+  mark: 'rubor',
+  markColor: '#d23b2c',
   hair: 'curto',
   hairColor: '#3a2216',
   beard: null,
   outfit: 'moletom',
   outfitColor: '#f0932b',
   hat: 'fone',
-  cape: null,
+  hatColor: null,
+  glasses: null,
+  glassesColor: '#1d1d24',
+  mask: null,
+  maskColor: '#1d1d24',
+  ear: null,
+  earColor: '#d23b2c',
+  neck: null,
+  neckColor: '#d23b2c',
+  wrist: null,
+  wristColor: '#1d1d24',
+  back: null,
+  backColor: '#d23b2c',
+  left: 'traje',
+  leftColor: '#d23b2c',
+  right: 'traje',
+  rightColor: '#5a8cff',
   aura: null,
 };
 
-/**
- * Modelos prontos. São também o boneco de cada herói sem personagem montado; `hint` é o pedaço de
- * nome que puxa um modelo ("samuraik").
- */
-export const PRESETS: readonly { key: string; hint: string; label: string; look: CharacterLook }[] =
-  [
-    {
-      key: 'cavaleiro',
-      hint: 'cavaleir',
-      label: 'Cavaleiro',
-      look: {
-        ...DEFAULT_LOOK,
-        face: 'sorriso',
-        outfit: 'cavaleiro',
-        outfitColor: '#d23b2c',
-        hat: 'elmo',
-        cape: '#d23b2c',
-      },
-    },
-    {
-      key: 'arqueira',
-      hint: 'arqueir',
-      label: 'Arqueira',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#f6c7a4',
-        face: 'cilios',
-        hair: 'tranca',
-        hairColor: '#e0662a',
-        outfit: 'arqueiro',
-        outfitColor: '#3f9a52',
-        hat: 'capuz',
-      },
-    },
-    {
-      key: 'samurai',
-      hint: 'samurai',
-      label: 'Samurai',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#f6c7a4',
-        face: 'confiante',
-        hairColor: '#231510',
-        outfit: 'samurai',
-        outfitColor: '#d23b2c',
-        hat: 'kabuto',
-      },
-    },
-    {
-      key: 'astronauta',
-      hint: 'astronaut',
-      label: 'Astronauta',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#8a5232',
-        face: 'cilios',
-        hair: 'coque',
-        hairColor: '#231510',
-        outfit: 'astronauta',
-        outfitColor: '#f0932b',
-        hat: 'astronauta',
-      },
-    },
-    {
-      key: 'mago',
-      hint: 'mago',
-      label: 'Mago',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#f6c7a4',
-        face: 'sorriso',
-        hair: 'longo',
-        hairColor: '#f2f2f6',
-        beard: 'longa',
-        outfit: 'mago',
-        outfitColor: '#7a4fd0',
-        hat: 'mago',
-      },
-    },
-    {
-      key: 'ninja',
-      hint: 'ninja',
-      label: 'Ninja',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#ffe0cc',
-        face: 'cilios',
-        hair: 'franja',
-        hairColor: '#231510',
-        outfit: 'ninja',
-        outfitColor: '#4a4f66',
-        hat: 'faixa',
-      },
-    },
-    {
-      key: 'viking',
-      hint: 'viking',
-      label: 'Viking',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#f6c7a4',
-        hair: 'longo',
-        hairColor: '#f0b040',
-        beard: 'longa',
-        outfit: 'viking',
-        outfitColor: '#2f7fb0',
-        hat: 'viking',
-      },
-    },
-    {
-      key: 'pirata',
-      hint: 'pirata',
-      label: 'Pirata',
-      look: {
-        ...DEFAULT_LOOK,
-        skin: '#b9774d',
-        face: 'piscada',
-        hair: 'longo',
-        hairColor: '#231510',
-        beard: 'curta',
-        outfit: 'pirata',
-        outfitColor: '#2f7fb0',
-        hat: 'pirata',
-      },
-    },
-  ];
+/** Um visual guardado para trocar com um toque (ADR-096). */
+export interface CharacterVersion {
+  id: string;
+  name: string;
+  look: CharacterLook;
+}
+export const MAX_VERSIONS = 8;
 
-const one = <T extends Option>(options: T) =>
-  z.enum(options.map((option) => option.value) as [Value<T>, ...Value<T>[]]);
-const color = z.string().regex(/^#[0-9a-f]{6}$/);
+export interface CharacterPreset {
+  key: string;
+  /** O pedaço de nome que puxa um modelo ("samuraik"). */
+  hint: string;
+  label: string;
+  /** Uma linha sobre o jeito dele. */
+  motto: string;
+  style: Style;
+  look: CharacterLook;
+}
+
+const preset = (
+  key: string,
+  hint: string,
+  label: string,
+  motto: string,
+  style: Style,
+  look: Partial<CharacterLook>,
+): CharacterPreset => ({ key, hint, label, motto, style, look: { ...DEFAULT_LOOK, ...look } });
+
+/**
+ * Modelos prontos: um ponto de partida, para trocar à vontade. São também o boneco de cada herói sem
+ * personagem montado, na ordem do cadastro; por isso os novos entram sempre no fim.
+ */
+export const PRESETS: readonly CharacterPreset[] = [
+  preset('cavaleiro', 'cavaleir', 'Cavaleiro', 'Força e honra', 'fantasia', {
+    mouth: 'sorriso',
+    outfit: 'cavaleiro',
+    outfitColor: '#d23b2c',
+    hat: 'elmo',
+    back: 'capa',
+  }),
+  preset('arqueira', 'arqueir', 'Arqueira', 'Mira e paciência', 'fantasia', {
+    skin: '#f6c7a4',
+    eyes: 'cilios',
+    hair: 'tranca',
+    hairColor: '#e0662a',
+    outfit: 'arqueiro',
+    outfitColor: '#3f9a52',
+    hat: 'capuz',
+  }),
+  preset('samurai', 'samurai', 'Samurai', 'Disciplina e tradição', 'anime', {
+    skin: '#f6c7a4',
+    brows: 'torta',
+    mouth: 'torta',
+    hairColor: '#231510',
+    outfit: 'samurai',
+    outfitColor: '#d23b2c',
+    hat: 'kabuto',
+  }),
+  preset('astronauta', 'astronaut', 'Astronauta', 'Sempre um pouco mais longe', 'futuro', {
+    skin: '#8a5232',
+    eyes: 'cilios',
+    hair: 'coque',
+    hairColor: '#231510',
+    outfit: 'astronauta',
+    hat: 'astronauta',
+  }),
+  preset('mago', 'mago', 'Mago', 'Conhecimento e poder', 'fantasia', {
+    skin: '#f6c7a4',
+    mouth: 'sorriso',
+    hair: 'longo',
+    hairColor: '#f2f2f6',
+    beard: 'longa',
+    outfit: 'mago',
+    outfitColor: '#7a4fd0',
+    hat: 'mago',
+  }),
+  preset('ninja', 'ninja', 'Ninja', 'Velocidade e silêncio', 'anime', {
+    skin: '#ffe0cc',
+    eyes: 'cilios',
+    hair: 'franja',
+    hairColor: '#231510',
+    outfit: 'ninja',
+    outfitColor: '#4a4f66',
+    hat: 'faixa',
+  }),
+  preset('viking', 'viking', 'Viking', 'Coragem e resistência', 'fantasia', {
+    skin: '#f6c7a4',
+    hair: 'longo',
+    hairColor: '#f0b040',
+    beard: 'longa',
+    outfit: 'viking',
+    outfitColor: '#2f7fb0',
+    hat: 'viking',
+  }),
+  preset('pirata', 'pirata', 'Pirata', 'Aventura sem limites', 'fantasia', {
+    skin: '#b9774d',
+    eyes: 'piscada',
+    mouth: 'sorriso',
+    hair: 'longo',
+    hairColor: '#231510',
+    beard: 'curta',
+    outfit: 'pirata',
+    outfitColor: '#2f7fb0',
+    hat: 'pirata',
+  }),
+  preset('elfa', 'elf', 'Guardiã élfica', 'Natureza e liberdade', 'fantasia', {
+    skin: '#ffe0cc',
+    eyes: 'anime',
+    eyeColor: '#3f8f52',
+    mouth: 'sorriso',
+    hair: 'longo',
+    hairColor: '#231510',
+    ear: 'elfo',
+    outfit: 'arqueiro',
+    outfitColor: '#3f9a52',
+    hat: 'tiara',
+    back: 'aljava',
+    backColor: '#e9e6df',
+  }),
+  preset('rei', 'rei', 'Rei', 'Liderança e sabedoria', 'fantasia', {
+    skin: '#ecb58c',
+    eyes: 'serio',
+    eyeColor: '#5a3218',
+    brows: 'grossa',
+    mouth: 'seria',
+    beard: 'cerrada',
+    outfit: 'rei',
+    outfitColor: '#8c1f28',
+    hat: 'coroa',
+    left: 'cetro',
+    right: null,
+  }),
+  preset('paladina', 'paladin', 'Paladina', 'Luz e proteção', 'fantasia', {
+    skin: '#a1643f',
+    eyes: 'anime',
+    eyeColor: '#e8a92c',
+    mouth: 'sorriso',
+    hair: 'nago',
+    hairColor: '#231510',
+    outfit: 'paladino',
+    outfitColor: '#2f7fb0',
+    hat: null,
+    back: 'capa',
+    backColor: '#e9e6df',
+    left: 'martelo',
+    leftColor: '#f0932b',
+    right: 'escudo',
+    rightColor: '#2f7fb0',
+  }),
+  preset('barbaro', 'barbar', 'Bárbaro', 'Só avança', 'fantasia', {
+    skin: '#e0a077',
+    eyes: 'serio',
+    brows: 'brava',
+    mouth: 'dentes',
+    mark: 'pintura',
+    hair: 'samurai',
+    hairColor: '#b5462a',
+    beard: 'trancada',
+    outfit: 'barbaro',
+    hat: null,
+    left: 'machado',
+    right: 'broquel',
+    rightColor: '#d23b2c',
+  }),
+  preset('moderno', 'gamer', 'Guardião moderno', 'Estilo e atitude', 'casual', {
+    skin: '#f6c7a4',
+    eyes: 'anime',
+    eyeColor: '#5a3218',
+    hair: 'topete',
+    hairColor: '#3a2216',
+    outfitColor: '#5a8cff',
+    hatColor: '#1d1d24',
+    glasses: 'escuro',
+    wrist: 'inteligente',
+  }),
+  preset('executivo', 'execut', 'Executivo', 'Reunião às nove, chefão às dez', 'casual', {
+    skin: '#8a5232',
+    eyes: 'gota',
+    mouth: 'sorriso',
+    hair: 'raspado',
+    hairColor: '#231510',
+    beard: 'rala',
+    outfit: 'terno',
+    outfitColor: '#2b3350',
+    hat: null,
+    glasses: 'quadrado',
+    wrist: 'relogio',
+    left: null,
+    right: 'celular',
+    rightColor: '#1d1d24',
+  }),
+  preset('estudante', 'estud', 'Estudante', 'Mochila cheia de jogos', 'casual', {
+    skin: '#cc8a5f',
+    eyes: 'cilios',
+    hair: 'cacheado',
+    hairColor: '#3a2216',
+    outfit: 'colegial',
+    outfitColor: '#d23b2c',
+    hat: null,
+    glasses: 'redondo',
+    back: 'mochila',
+    backColor: '#ffd23a',
+    left: null,
+    right: 'portatil',
+    rightColor: '#1fa39a',
+  }),
+  preset('atleta', 'atlet', 'Atleta', 'Mais uma partida', 'casual', {
+    skin: '#5c3421',
+    mouth: 'dentes',
+    hair: 'dread',
+    hairColor: '#231510',
+    outfit: 'basquete',
+    outfitColor: '#7a4fd0',
+    hat: null,
+    neck: 'medalha',
+    neckColor: '#ffd23a',
+    wrist: 'munhequeira',
+    wristColor: '#e9e6df',
+    left: null,
+    right: 'trofeu',
+  }),
+  preset('rockeira', 'rock', 'Estrela do rock', 'No volume máximo', 'casual', {
+    skin: '#ffe0cc',
+    eyes: 'serio',
+    eyeColor: '#7a4fd0',
+    mouth: 'batom',
+    hair: 'undercut',
+    hairColor: '#e0457b',
+    ear: 'argola',
+    outfit: 'jaqueta',
+    outfitColor: '#1d1d24',
+    hat: null,
+    neck: 'corrente',
+    left: 'guitarra',
+    leftColor: '#d23b2c',
+    right: null,
+  }),
+  preset('cyber', 'cyber', 'Cyberpunk', 'Tecnologia e atitude', 'futuro', {
+    skin: '#724228',
+    mark: 'circuito',
+    mouth: 'torta',
+    hair: 'rabo',
+    hairColor: '#8a5af0',
+    outfit: 'techwear',
+    outfitColor: '#1fa39a',
+    hat: null,
+    glasses: 'viseira',
+    glassesColor: '#1fa39a',
+    left: 'cristal',
+    leftColor: '#1fa39a',
+    right: null,
+  }),
+  preset('inventora', 'invent', 'Inventora', 'Se quebrou, melhora', 'futuro', {
+    skin: '#f9d3b4',
+    eyes: 'anime',
+    eyeColor: '#1fb0a4',
+    mark: 'sardas',
+    hair: 'maria',
+    hairColor: '#e0662a',
+    outfit: 'jaleco',
+    outfitColor: '#1fa39a',
+    hat: null,
+    glasses: 'aventureiro',
+    glassesColor: '#8a5a34',
+    left: null,
+    right: 'pocao',
+    rightColor: '#3f9a52',
+  }),
+  preset('sombra', 'sombr', 'Lâmina das sombras', 'Silêncio e precisão', 'anime', {
+    skin: '#ecb58c',
+    eyes: 'serio',
+    eyeColor: '#e8a92c',
+    brows: 'brava',
+    hair: 'bagunca',
+    hairColor: '#5a1f1a',
+    mask: 'ninja',
+    maskColor: '#2b3350',
+    outfit: 'sombra',
+    outfitColor: '#1fa39a',
+    hat: null,
+    neck: 'cachecol',
+    neckColor: '#1fa39a',
+    left: 'katana',
+    leftColor: '#1fa39a',
+    right: null,
+  }),
+  preset('cacadora', 'cacad', 'Caçadora da noite', 'Não perde o rastro', 'anime', {
+    skin: '#ffe6d9',
+    eyes: 'felino',
+    eyeColor: '#c8231c',
+    brows: 'fina',
+    mouth: 'presas',
+    mark: 'cicatriz',
+    hair: 'chanel',
+    hairColor: '#231510',
+    outfit: 'jaqueta',
+    outfitColor: '#8c1f28',
+    hat: null,
+    back: 'morcego',
+    backColor: '#8c1f28',
+    left: 'montante',
+    leftColor: '#d23b2c',
+    right: null,
+  }),
+  preset('lutador', 'lutad', 'Lutador', 'Treino, treino e mais treino', 'anime', {
+    skin: '#724228',
+    eyes: 'serio',
+    eyeColor: '#5a3218',
+    brows: 'grossa',
+    mouth: 'dentes',
+    hair: 'dread',
+    hairColor: '#231510',
+    beard: 'cavanhaque',
+    outfit: 'kimono',
+    outfitColor: '#8c1f28',
+    hat: null,
+    wrist: 'munhequeira',
+    wristColor: '#ffd23a',
+    left: null,
+    right: 'trofeu',
+  }),
+  preset('exploradora', 'explor', 'Exploradora', 'Todo mapa tem um canto vazio', 'anime', {
+    skin: '#b9774d',
+    eyes: 'anime',
+    eyeColor: '#a8682c',
+    hair: 'ondulado',
+    hairColor: '#7a4526',
+    outfit: 'explorador',
+    outfitColor: '#8a5a34',
+    hat: 'cowboy',
+    neck: 'pingente',
+    neckColor: '#1fa39a',
+    back: 'mochila',
+    backColor: '#3f9a52',
+    left: 'lanterna',
+    right: null,
+  }),
+];
+
+const one = <T extends readonly { value: string }[]>(options: T) =>
+  z.enum(options.map((option) => option.value) as [T[number]['value'], ...T[number]['value'][]]);
+const hex = z.string().regex(/^#[0-9a-f]{6}$/);
+const color = (key: keyof CharacterLook) => hex.catch(DEFAULT_LOOK[key] ?? '#d23b2c');
+const maybe = <T extends readonly { value: string }[]>(options: T) =>
+  one(options).nullable().catch(null);
 
 /** Peça que esta versão não conhece volta ao padrão, sem perder o resto. */
 const lookSchema = z.object({
-  skin: color.catch(DEFAULT_LOOK.skin),
-  face: one(FACES).catch(DEFAULT_LOOK.face),
+  skin: color('skin'),
+  eyes: one(EYES).catch('gota'),
+  eyeColor: color('eyeColor'),
+  brows: one(BROWS).catch('arco'),
+  mouth: one(MOUTHS).catch('aberta'),
+  mark: one(MARKS).catch('rubor'),
+  markColor: color('markColor'),
   hair: one(HAIRS).nullable().catch(DEFAULT_LOOK.hair),
-  hairColor: color.catch(DEFAULT_LOOK.hairColor),
-  beard: one(BEARDS).nullable().catch(null),
+  hairColor: color('hairColor'),
+  beard: maybe(BEARDS),
   outfit: z.union([one(OUTFITS), one(SKIN_OUTFITS)]).catch(DEFAULT_LOOK.outfit),
-  outfitColor: color.catch(DEFAULT_LOOK.outfitColor),
+  outfitColor: color('outfitColor'),
   hat: z
     .union([one(HATS), one(SKIN_HATS)])
     .nullable()
     .catch(null),
-  cape: color.nullable().catch(null),
-  aura: one(AURAS).nullable().catch(null),
+  hatColor: hex.nullable().catch(null),
+  glasses: maybe(GLASSES),
+  glassesColor: color('glassesColor'),
+  mask: maybe(MASKS),
+  maskColor: color('maskColor'),
+  ear: maybe(EARS),
+  earColor: color('earColor'),
+  neck: maybe(NECKS),
+  neckColor: color('neckColor'),
+  wrist: maybe(WRISTS),
+  wristColor: color('wristColor'),
+  back: maybe(BACKS),
+  backColor: color('backColor'),
+  left: one(LEFT_HANDS).nullable().catch('traje'),
+  leftColor: color('leftColor'),
+  right: one(RIGHT_HANDS).nullable().catch('traje'),
+  rightColor: color('rightColor'),
+  aura: maybe(AURAS),
 });
+
+/** Os rostos inteiros de antes da ADR-096, agora em partes. */
+const OLD_FACES: Record<string, Partial<CharacterLook>> = {
+  feliz: {},
+  sorriso: { mouth: 'sorriso' },
+  cilios: { eyes: 'cilios' },
+  confiante: { brows: 'torta', mouth: 'torta' },
+  piscada: { eyes: 'piscada', mouth: 'sorriso' },
+};
+
+/** Aparência gravada antes da ADR-096: rosto numa peça só e capa numa chave própria. */
+function upgrade(stored: Record<string, unknown>): Record<string, unknown> {
+  const { face, cape, ...rest } = stored;
+  return {
+    ...(typeof face === 'string' ? OLD_FACES[face] : undefined),
+    ...(typeof cape === 'string' && { back: 'capa', backColor: cape }),
+    ...rest,
+  };
+}
 
 /** O que veio do servidor; `null` quando a pessoa ainda não montou (ou o servidor é antigo). */
 export function parseLook(value: unknown): CharacterLook | null {
-  const parsed = lookSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  const stored = z.record(z.string(), z.unknown()).safeParse(value);
+  return stored.success ? lookSchema.parse(upgrade(stored.data)) : null;
 }
 
-/** Um personagem ao acaso, para quem não sabe por onde começar. */
+/** Um personagem ao acaso, para quem não sabe por onde começar. Só com peças livres. */
 export function randomLook(random: () => number = Math.random): CharacterLook {
   const pick = <T>(items: readonly T[]) => items[Math.floor(random() * items.length)] as T;
+  const some = <T>(chance: number, items: readonly { value: T }[]) =>
+    random() < chance ? pick(items).value : null;
+  const paint = () => pick(OUTFIT_COLORS).value;
+  const outfit = pick(OUTFITS).value;
+  const armed = random() < 0.45;
   return {
-    skin: pick(SKINS).value,
-    face: pick(FACES).value,
-    hair: random() < 0.95 ? pick(HAIRS).value : null,
+    ...DEFAULT_LOOK,
+    // Os tons de fantasia aparecem de vez em quando.
+    skin: pick(random() < 0.9 ? SKINS.slice(0, 13) : SKINS).value,
+    eyes: pick(EYES).value,
+    eyeColor: pick(EYE_COLORS).value,
+    brows: pick(BROWS).value,
+    mouth: pick(MOUTHS).value,
+    mark: random() < 0.6 ? 'rubor' : pick(MARKS).value,
+    markColor: paint(),
+    hair: some(0.95, HAIRS),
     hairColor: pick(HAIR_COLORS).value,
-    beard: random() < 0.25 ? pick(BEARDS).value : null,
-    outfit: pick(OUTFITS).value,
-    outfitColor: pick(OUTFIT_COLORS).value,
-    hat: random() < 0.7 ? pick(HATS).value : null,
-    cape: random() < 0.35 ? pick(OUTFIT_COLORS).value : null,
-    aura: null,
+    beard: some(0.25, BEARDS),
+    outfit,
+    outfitColor: paint(),
+    hat: some(0.5, HATS),
+    hatColor: random() < 0.5 ? paint() : null,
+    glasses: some(0.25, GLASSES),
+    glassesColor: paint(),
+    mask: some(0.08, MASKS),
+    maskColor: paint(),
+    ear: some(0.2, EARS),
+    earColor: paint(),
+    neck: some(0.25, NECKS),
+    neckColor: paint(),
+    wrist: some(0.25, WRISTS),
+    wristColor: paint(),
+    back: some(0.3, BACKS),
+    backColor: paint(),
+    left: armed ? pick(LEFT_HANDS.slice(1)).value : 'traje',
+    leftColor: paint(),
+    right: armed ? null : 'traje',
+    rightColor: paint(),
   };
+}
+
+/** Trocar o que está numa mão. O conjunto do traje é um só: sai inteiro quando uma das mãos muda. */
+export function withHand<S extends 'left' | 'right'>(
+  look: CharacterLook,
+  side: S,
+  value: CharacterLook[S],
+): CharacterLook {
+  if (value === 'traje') return { ...look, left: 'traje', right: 'traje' };
+  const other = side === 'left' ? 'right' : 'left';
+  return { ...look, [other]: look[other] === 'traje' ? null : look[other], [side]: value };
 }
 
 /** Uma peça do desenho, de trás para a frente. */
@@ -335,34 +574,80 @@ export interface CharacterLayer {
   color: string | null;
 }
 
-/** Chapéus que deixam o cabelo todo à mostra; o capuz mostra só as mechas da frente. */
-const OPEN_HATS: readonly (CharacterLook['hat'] | null)[] = [
+/** Deixam o cabelo todo à mostra. */
+const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   null,
   'fone',
   'coroa',
   'faixa',
   'cyber',
-];
+  'tiara',
+  'aureola',
+  'chifres',
+  'gato',
+]);
+/** Mostram só as mechas da frente, por baixo da aba. */
+const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
+  'capuz',
+  'palha',
+  'cowboy',
+  'cartola',
+  'gorro',
+  'viradinho',
+  'capacete',
+]);
+/** Roupas com pele à mostra: o corpo entra por baixo. */
+const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
+  'camiseta',
+  'basquete',
+  'futebol',
+  'vestido',
+  'barbaro',
+]);
 
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
 export function characterLayers(look: CharacterLook, seated: boolean): CharacterLayer[] {
-  const { hair, hat, hairColor, outfitColor } = look;
-  const open = OPEN_HATS.includes(hat);
+  const { hair, hat, hairColor, outfit, outfitColor, back, mask } = look;
+  const open = OPEN_HATS.has(hat);
+  // Óculos de aviação ficam na testa: não cabem debaixo de um chapéu fechado.
+  const glasses = look.glasses === 'aventureiro' && !open ? null : look.glasses;
+  // Sentado, os dois seguram o controle; em pé, o conjunto do traje ou o que a pessoa escolheu.
+  const kit = seated || look.left === 'traje' || look.right === 'traje';
   const layers: (CharacterLayer | false)[] = [
-    look.cape !== null && { name: 'capa', color: look.cape },
+    back !== null && {
+      name: back === 'capa' ? 'capa' : `costas-${back}`,
+      color: look.backColor,
+    },
     hair !== null && { name: `cabelo-${hair}-tras`, color: hairColor },
-    { name: `roupa-${look.outfit}`, color: outfitColor },
-    look.cape !== null && { name: 'fecho', color: null },
+    BARE_OUTFITS.has(outfit) && { name: 'corpo', color: look.skin },
+    { name: `roupa-${outfit}`, color: outfitColor },
+    back !== null && {
+      name: back === 'capa' ? 'fecho' : `alca-${back}`,
+      color: look.backColor,
+    },
+    look.neck !== null && { name: `colar-${look.neck}`, color: look.neckColor },
+    look.wrist !== null && { name: `pulso-${look.wrist}`, color: look.wristColor },
     { name: 'pele', color: look.skin },
-    { name: `rosto-${look.face}`, color: null },
+    { name: `marca-${look.mark}`, color: look.markColor },
+    { name: `olhos-${look.eyes}`, color: look.eyeColor },
+    { name: `sobrancelha-${look.brows}`, color: hairColor },
+    mask === null && { name: `boca-${look.mouth}`, color: null },
+    look.ear !== null && {
+      name: `brinco-${look.ear}`,
+      color: look.ear === 'elfo' ? look.skin : look.earColor,
+    },
+    look.beard !== null && mask === null && { name: `barba-${look.beard}`, color: hairColor },
+    mask !== null && { name: `mascara-${mask}`, color: look.maskColor },
     hair !== null && { name: `cabelo-${hair}-base`, color: hairColor },
     hair !== null &&
-      (open || hat === 'capuz') && { name: `cabelo-${hair}-mechas`, color: hairColor },
+      (open || FRINGE_HATS.has(hat)) && { name: `cabelo-${hair}-mechas`, color: hairColor },
     hair !== null && open && { name: `cabelo-${hair}-volume`, color: hairColor },
-    look.beard !== null && { name: `barba-${look.beard}`, color: hairColor },
-    hat !== null && { name: `chapeu-${hat}`, color: outfitColor },
+    glasses !== null && { name: `oculos-${glasses}`, color: look.glassesColor },
+    hat !== null && { name: `chapeu-${hat}`, color: look.hatColor ?? outfitColor },
     seated && { name: 'controle', color: null },
-    { name: `frente-${look.outfit}`, color: outfitColor },
+    { name: kit ? `frente-${outfit}` : `luva-${outfit}`, color: outfitColor },
+    !kit && look.left !== null && { name: `esquerda-${look.left}`, color: look.leftColor },
+    !kit && look.right !== null && { name: `direita-${look.right}`, color: look.rightColor },
   ];
   return layers.filter((layer): layer is CharacterLayer => layer !== false);
 }

@@ -1,0 +1,353 @@
+/**
+ * Catálogo do Criador de Guardiões (ADR-096): o que existe para vestir, por parte do personagem. O
+ * nome em `value` é estável: é o que fica guardado e o nome do desenho em `features/characters/arte`.
+ * Peça nova = um desenho e uma linha aqui.
+ */
+export type Style = 'fantasia' | 'casual' | 'futuro' | 'anime';
+export const STYLES: Record<Style, string> = {
+  fantasia: 'Fantasia e RPG',
+  casual: 'Dia a dia',
+  futuro: 'Futurista',
+  anime: 'Anime e aventura',
+};
+
+interface Option {
+  value: string;
+  label: string;
+  style?: Style;
+}
+type Options = readonly Option[];
+export type Value<T extends Options> = T[number]['value'];
+
+export const SKINS = [
+  { value: '#ffe6d9', label: 'Tom 1' },
+  { value: '#ffe0cc', label: 'Tom 2' },
+  { value: '#f9d3b4', label: 'Tom 3' },
+  { value: '#f6c7a4', label: 'Tom 4' },
+  { value: '#ecb58c', label: 'Tom 5' },
+  { value: '#e0a077', label: 'Tom 6' },
+  { value: '#cc8a5f', label: 'Tom 7' },
+  { value: '#b9774d', label: 'Tom 8' },
+  { value: '#a1643f', label: 'Tom 9' },
+  { value: '#8a5232', label: 'Tom 10' },
+  { value: '#724228', label: 'Tom 11' },
+  { value: '#5c3421', label: 'Tom 12' },
+  { value: '#43241a', label: 'Tom 13' },
+  { value: '#9fc6a0', label: 'Verde de orc' },
+  { value: '#9db7e8', label: 'Azul de gelo' },
+  { value: '#c9c3d6', label: 'Cinza lunar' },
+  { value: '#e58a7a', label: 'Vermelho de fogo' },
+] as const;
+
+export const HAIR_COLORS = [
+  { value: '#231510', label: 'Preto' },
+  { value: '#3a2216', label: 'Castanho-escuro' },
+  { value: '#7a4526', label: 'Castanho' },
+  { value: '#5a1f1a', label: 'Acaju' },
+  { value: '#b5462a', label: 'Cobre' },
+  { value: '#e0662a', label: 'Ruivo' },
+  { value: '#c9a26a', label: 'Mel' },
+  { value: '#f0b040', label: 'Loiro' },
+  { value: '#f7dc8a', label: 'Loiro-claro' },
+  { value: '#f2f2f6', label: 'Branco' },
+  { value: '#8f96a8', label: 'Grisalho' },
+  { value: '#d23b2c', label: 'Vermelho' },
+  { value: '#e0457b', label: 'Rosa' },
+  { value: '#8a5af0', label: 'Roxo' },
+  { value: '#4f7dff', label: 'Azul' },
+  { value: '#9fd8ef', label: 'Azul-gelo' },
+  { value: '#2fb07a', label: 'Verde' },
+] as const;
+
+/** Roupas, chapéus e acessórios. */
+export const OUTFIT_COLORS = [
+  { value: '#f0932b', label: 'Âmbar' },
+  { value: '#ffd23a', label: 'Amarelo' },
+  { value: '#d23b2c', label: 'Vermelho' },
+  { value: '#8c1f28', label: 'Vinho' },
+  { value: '#ff7fa8', label: 'Rosa' },
+  { value: '#7a4fd0', label: 'Roxo' },
+  { value: '#5a8cff', label: 'Azul' },
+  { value: '#2b3350', label: 'Marinho' },
+  { value: '#2f7fb0', label: 'Azul-petróleo' },
+  { value: '#1fa39a', label: 'Turquesa' },
+  { value: '#3f9a52', label: 'Verde' },
+  { value: '#8a5a34', label: 'Marrom' },
+  { value: '#e9e6df', label: 'Branco' },
+  { value: '#9aa1b0', label: 'Cinza' },
+  { value: '#4a4f66', label: 'Grafite' },
+  { value: '#1d1d24', label: 'Preto' },
+] as const;
+
+export const EYE_COLORS = [
+  { value: '#17100c', label: 'Preto' },
+  { value: '#5a3218', label: 'Castanho' },
+  { value: '#a8682c', label: 'Mel' },
+  { value: '#3f8f52', label: 'Verde' },
+  { value: '#2f7fd0', label: 'Azul' },
+  { value: '#8f96a8', label: 'Cinza' },
+  { value: '#7a4fd0', label: 'Violeta' },
+  { value: '#c8231c', label: 'Vermelho' },
+  { value: '#e8a92c', label: 'Dourado' },
+  { value: '#1fb0a4', label: 'Turquesa' },
+] as const;
+
+export const EYES = [
+  { value: 'gota', label: 'Redondos' },
+  { value: 'anime', label: 'Grandes' },
+  { value: 'serio', label: 'Determinados' },
+  { value: 'cilios', label: 'Com cílios' },
+  { value: 'piscada', label: 'Piscando' },
+  { value: 'fechados', label: 'Sorridentes' },
+  { value: 'sono', label: 'Com sono' },
+  { value: 'felino', label: 'Felinos' },
+  { value: 'coracao', label: 'Apaixonados' },
+] as const;
+
+export const BROWS = [
+  { value: 'arco', label: 'Naturais' },
+  { value: 'reta', label: 'Retas' },
+  { value: 'brava', label: 'Bravas' },
+  { value: 'grossa', label: 'Grossas' },
+  { value: 'fina', label: 'Finas' },
+  { value: 'triste', label: 'Doces' },
+  { value: 'torta', label: 'Desconfiadas' },
+  { value: 'cortada', label: 'Com corte' },
+] as const;
+
+export const MOUTHS = [
+  { value: 'aberta', label: 'Animada' },
+  { value: 'sorriso', label: 'Sorriso' },
+  { value: 'torta', label: 'De canto' },
+  { value: 'dentes', label: 'Gargalhada' },
+  { value: 'seria', label: 'Séria' },
+  { value: 'surpresa', label: 'Surpresa' },
+  { value: 'triste', label: 'Triste' },
+  { value: 'lingua', label: 'Com língua' },
+  { value: 'presas', label: 'Com presas' },
+  { value: 'batom', label: 'Batom' },
+] as const;
+
+export const MARKS = [
+  { value: 'rubor', label: 'Coradas' },
+  { value: 'limpo', label: 'Lisas' },
+  { value: 'sardas', label: 'Sardas' },
+  { value: 'cicatriz', label: 'Cicatriz' },
+  { value: 'curativo', label: 'Curativo' },
+  { value: 'pinta', label: 'Pinta' },
+  { value: 'pintura', label: 'Pintura de guerra' },
+  { value: 'circuito', label: 'Circuitos' },
+] as const;
+
+export const HAIRS = [
+  { value: 'curto', label: 'Curto' },
+  { value: 'social', label: 'Social' },
+  { value: 'topete', label: 'Topete' },
+  { value: 'undercut', label: 'Undercut' },
+  { value: 'raspado', label: 'Raspado' },
+  { value: 'franja', label: 'Franja' },
+  { value: 'bagunca', label: 'Bagunçado' },
+  { value: 'espetado', label: 'Espetado' },
+  { value: 'moicano', label: 'Moicano' },
+  { value: 'mullet', label: 'Mullet' },
+  { value: 'samurai', label: 'Coque samurai' },
+  { value: 'rabo', label: 'Rabo de cavalo' },
+  { value: 'chanel', label: 'Chanel' },
+  { value: 'ondulado', label: 'Ondulado' },
+  { value: 'longo', label: 'Longo' },
+  { value: 'tranca', label: 'Trança' },
+  { value: 'maria', label: 'Maria-chiquinha' },
+  { value: 'coque', label: 'Coques' },
+  { value: 'cacheado', label: 'Cacheado' },
+  { value: 'black', label: 'Black power' },
+  { value: 'dread', label: 'Dreads' },
+  { value: 'nago', label: 'Trança nagô' },
+] as const;
+
+export const BEARDS = [
+  { value: 'rala', label: 'Por fazer' },
+  { value: 'bigode', label: 'Bigode' },
+  { value: 'bigodao', label: 'Bigode curvado' },
+  { value: 'cavanhaque', label: 'Cavanhaque' },
+  { value: 'costeleta', label: 'Costeletas' },
+  { value: 'curta', label: 'Barba curta' },
+  { value: 'cerrada', label: 'Barba cheia' },
+  { value: 'longa', label: 'Barba longa' },
+  { value: 'trancada', label: 'Barba trançada' },
+] as const;
+
+export const OUTFITS = [
+  { value: 'moletom', label: 'Moletom', style: 'casual' },
+  { value: 'camiseta', label: 'Camiseta', style: 'casual' },
+  { value: 'jaqueta', label: 'Jaqueta de couro', style: 'casual' },
+  { value: 'colegial', label: 'Jaqueta de time', style: 'casual' },
+  { value: 'social', label: 'Camisa social', style: 'casual' },
+  { value: 'terno', label: 'Terno', style: 'casual' },
+  { value: 'vestido', label: 'Vestido', style: 'casual' },
+  { value: 'basquete', label: 'Uniforme de basquete', style: 'casual' },
+  { value: 'futebol', label: 'Uniforme de futebol', style: 'casual' },
+  { value: 'jaleco', label: 'Jaleco', style: 'casual' },
+  { value: 'cavaleiro', label: 'Armadura', style: 'fantasia' },
+  { value: 'paladino', label: 'Armadura de paladino', style: 'fantasia' },
+  { value: 'mago', label: 'Manto de mago', style: 'fantasia' },
+  { value: 'arqueiro', label: 'Arqueiro', style: 'fantasia' },
+  { value: 'viking', label: 'Viking', style: 'fantasia' },
+  { value: 'barbaro', label: 'Bárbaro', style: 'fantasia' },
+  { value: 'rei', label: 'Manto real', style: 'fantasia' },
+  { value: 'pirata', label: 'Pirata', style: 'fantasia' },
+  { value: 'astronauta', label: 'Traje espacial', style: 'futuro' },
+  { value: 'techwear', label: 'Jaqueta de neon', style: 'futuro' },
+  { value: 'samurai', label: 'Samurai', style: 'anime' },
+  { value: 'ninja', label: 'Ninja', style: 'anime' },
+  { value: 'sombra', label: 'Couro das sombras', style: 'anime' },
+  { value: 'kimono', label: 'Quimono', style: 'anime' },
+  { value: 'explorador', label: 'Explorador', style: 'anime' },
+] as const;
+
+export const HATS = [
+  { value: 'fone', label: 'Headset' },
+  { value: 'bone', label: 'Boné' },
+  { value: 'viradinho', label: 'Boné para trás' },
+  { value: 'gorro', label: 'Gorro' },
+  { value: 'bandana', label: 'Bandana' },
+  { value: 'palha', label: 'Chapéu de palha' },
+  { value: 'cowboy', label: 'Chapéu de vaqueiro' },
+  { value: 'cartola', label: 'Cartola' },
+  { value: 'gato', label: 'Orelhas de gato' },
+  { value: 'tiara', label: 'Tiara' },
+  { value: 'coroa', label: 'Coroa' },
+  { value: 'aureola', label: 'Auréola' },
+  { value: 'chifres', label: 'Chifres' },
+  { value: 'mago', label: 'Chapéu de mago' },
+  { value: 'capuz', label: 'Capuz' },
+  { value: 'elmo', label: 'Elmo' },
+  { value: 'viking', label: 'Elmo viking' },
+  { value: 'kabuto', label: 'Kabuto' },
+  { value: 'faixa', label: 'Faixa ninja' },
+  { value: 'pirata', label: 'Chapéu de pirata' },
+  { value: 'capacete', label: 'Capacete' },
+  { value: 'astronauta', label: 'Capacete espacial' },
+] as const;
+
+/** Peças das skins do guarda-roupa (ADR-094): só vestem quem as ganhou. */
+export const SKIN_OUTFITS = [
+  { value: 'arcade', label: 'Jaqueta do fliperama' },
+  { value: 'neon', label: 'Macacão neon' },
+  { value: 'cristal', label: 'Armadura de cristal' },
+  { value: 'dragao', label: 'Armadura de dragão' },
+  { value: 'cacador', label: 'Couro de caçador' },
+  { value: 'detetive', label: 'Sobretudo' },
+  { value: 'cyber', label: 'Colete cromado' },
+  { value: 'solar', label: 'Armadura solar' },
+  { value: 'tempo', label: 'Casaco do tempo' },
+  { value: 'cabra', label: 'Traje da cabra' },
+  { value: 'natal', label: 'Casaco de Natal' },
+] as const;
+
+export const SKIN_HATS = [
+  { value: 'arcade', label: 'Boné-manete' },
+  { value: 'neon', label: 'Capacete neon' },
+  { value: 'cristal', label: 'Coroa de cristal' },
+  { value: 'dragao', label: 'Elmo de dragão' },
+  { value: 'cacador', label: 'Capuz de lobo' },
+  { value: 'detetive', label: 'Chapéu de detetive' },
+  { value: 'cyber', label: 'Visor neon' },
+  { value: 'solar', label: 'Elmo solar' },
+  { value: 'tempo', label: 'Cartola do tempo' },
+  { value: 'cabra', label: 'Capuz da cabra' },
+  { value: 'natal', label: 'Gorro com galhada' },
+] as const;
+
+export const GLASSES = [
+  { value: 'redondo', label: 'Redondos' },
+  { value: 'quadrado', label: 'De grau' },
+  { value: 'gatinho', label: 'Gatinho' },
+  { value: 'escuro', label: 'Escuros' },
+  { value: 'aviador', label: 'Aviador' },
+  { value: 'pixel', label: 'De pixel' },
+  { value: 'viseira', label: 'Visor' },
+  { value: 'monoculo', label: 'Monóculo' },
+  { value: 'tapaolho', label: 'Tapa-olho' },
+  { value: 'aventureiro', label: 'De aviação' },
+] as const;
+
+export const MASKS = [
+  { value: 'ninja', label: 'De ninja' },
+  { value: 'bandoleiro', label: 'Lenço' },
+  { value: 'oni', label: 'Oni' },
+  { value: 'respirador', label: 'Respirador' },
+] as const;
+
+export const EARS = [
+  { value: 'argola', label: 'Argolas' },
+  { value: 'brilhante', label: 'Brilhantes' },
+  { value: 'pena', label: 'Penas' },
+  { value: 'piercing', label: 'Piercings' },
+  { value: 'elfo', label: 'Orelhas de elfo' },
+] as const;
+
+export const NECKS = [
+  { value: 'corrente', label: 'Corrente' },
+  { value: 'pingente', label: 'Pingente' },
+  { value: 'plaquetas', label: 'Plaquetas' },
+  { value: 'medalha', label: 'Medalha' },
+  { value: 'gravata', label: 'Gravata' },
+  { value: 'borboleta', label: 'Gravata-borboleta' },
+  { value: 'cachecol', label: 'Cachecol' },
+] as const;
+
+export const WRISTS = [
+  { value: 'relogio', label: 'Relógio' },
+  { value: 'inteligente', label: 'Relógio digital' },
+  { value: 'pulseiras', label: 'Pulseiras' },
+  { value: 'munhequeira', label: 'Munhequeira' },
+  { value: 'bracelete', label: 'Bracelete' },
+] as const;
+
+export const BACKS = [
+  { value: 'capa', label: 'Capa' },
+  { value: 'mochila', label: 'Mochila' },
+  { value: 'violao', label: 'Violão' },
+  { value: 'aljava', label: 'Aljava' },
+  { value: 'laminas', label: 'Duas lâminas' },
+  { value: 'asas', label: 'Asas de pena' },
+  { value: 'morcego', label: 'Asas de dragão' },
+  { value: 'jato', label: 'Mochila a jato' },
+] as const;
+
+/** `traje` = o que já vem com a roupa (a espada do cavaleiro, o controle do moletom). */
+export const LEFT_HANDS = [
+  { value: 'traje', label: 'Do traje' },
+  { value: 'espada', label: 'Espada' },
+  { value: 'montante', label: 'Montante' },
+  { value: 'katana', label: 'Katana' },
+  { value: 'sabre', label: 'Sabre' },
+  { value: 'cristal', label: 'Lâmina de cristal' },
+  { value: 'machado', label: 'Machado' },
+  { value: 'martelo', label: 'Martelo' },
+  { value: 'lanca', label: 'Lança' },
+  { value: 'arco', label: 'Arco' },
+  { value: 'cajado', label: 'Cajado' },
+  { value: 'cetro', label: 'Cetro' },
+  { value: 'varinha', label: 'Varinha' },
+  { value: 'guitarra', label: 'Guitarra' },
+  { value: 'microfone', label: 'Microfone' },
+  { value: 'lanterna', label: 'Lanterna' },
+] as const;
+
+export const RIGHT_HANDS = [
+  { value: 'traje', label: 'Do traje' },
+  { value: 'controle', label: 'Controle' },
+  { value: 'portatil', label: 'Portátil' },
+  { value: 'escudo', label: 'Escudo' },
+  { value: 'broquel', label: 'Broquel' },
+  { value: 'orbe', label: 'Orbe' },
+  { value: 'pocao', label: 'Poção' },
+  { value: 'estrela', label: 'Estrela ninja' },
+  { value: 'trofeu', label: 'Troféu' },
+  { value: 'caneca', label: 'Café' },
+  { value: 'celular', label: 'Celular' },
+] as const;
+
+/** Efeitos em volta do personagem (ADR-095): partículas e luz, com qualquer roupa. */
+export const AURAS = [{ value: 'neve', label: 'Primeira Neve' }] as const;

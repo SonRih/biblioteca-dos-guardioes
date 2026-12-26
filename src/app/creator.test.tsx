@@ -1,0 +1,134 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
+import { companion, createFakeCompanions } from '../features/testing/fake-companions';
+import { createFakeProgress } from '../features/testing/fake-progress';
+import { renderApp } from './test-utils';
+
+function setup(path = '/personagem') {
+  const { auth } = createFakeAuth(SESSION_A);
+  const { companions } = createFakeCompanions([companion({ id: 'c-gih', name: 'Gih' })]);
+  const { progress } = createFakeProgress();
+  const view = renderApp(path, createFakeDependencies(auth, {}, { companions, progress }));
+  return { ...view, companions, user: userEvent.setup() };
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const worn = (container: HTMLElement) =>
+  container.querySelector('[data-boneco]')?.getAttribute('data-boneco');
+
+describe('Criador de Guardiões (ADR-096)', () => {
+  it('troca as partes, desfaz, refaz e salva só quando a pessoa manda', async () => {
+    const { user, container, companions, router } = setup();
+    expect(await screen.findByRole('heading', { name: 'Meu personagem' })).toBeVisible();
+    expect(button('Salvar')).toBeDisabled();
+
+    await user.click(button(/^Roupa/));
+    await user.click(button('Pirata'));
+    expect(worn(container)).toBe('pirata');
+    await user.click(button('Desfazer'));
+    expect(worn(container)).toBe('moletom');
+    await user.click(button('Refazer'));
+    expect(worn(container)).toBe('pirata');
+    expect(companions.setLook).not.toHaveBeenCalled();
+
+    await user.click(button('Salvar'));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'pirata' }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/companheiros');
+    });
+  });
+
+  it('sair com mudanças pergunta antes; sem mudanças, volta direto', async () => {
+    const { user, router } = setup('/companheiros/c-gih/personagem');
+    await screen.findByRole('heading', { name: 'Personagem de Gih' });
+    await user.click(button('Me surpreenda'));
+    await user.click(button('Voltar'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Sair sem salvar?' }));
+    await user.click(dialog.getByRole('button', { name: 'Continuar montando' }));
+    expect(router.state.location.pathname).toBe('/companheiros/c-gih/personagem');
+
+    await user.click(button('Voltar ao que estava salvo'));
+    await user.click(button('Voltar'));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/companheiros/c-gih');
+    });
+  });
+
+  it('o do herói salva no herói, e não tem visuais guardados', async () => {
+    const { user, companions } = setup('/companheiros/c-gih/personagem');
+    await screen.findByRole('heading', { name: 'Personagem de Gih' });
+    expect(screen.queryByRole('button', { name: 'Meus visuais' })).not.toBeInTheDocument();
+    await user.click(button('Executivo'));
+    await user.click(button('Salvar'));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      'c-gih',
+      expect.objectContaining({ outfit: 'terno' }),
+    );
+  });
+
+  it('dá para experimentar a skin que falta, mas não para salvar', async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Skins' }));
+    const dragon = await screen.findByRole('button', { name: /Cavaleiro Dragão/ });
+    expect(dragon).toHaveTextContent('Lendária');
+    await user.click(dragon);
+    expect(screen.getByText(/Você está experimentando Cavaleiro Dragão/)).toBeInTheDocument();
+    expect(button('Salvar')).toBeDisabled();
+    await user.click(button('Meus visuais'));
+    await user.type(screen.getByLabelText('Nome do visual'), 'Dragão');
+    expect(button('Guardar este')).toBeDisabled();
+
+    await user.click(button('Skins'));
+    await user.click(button(/Rei do Fliperama/));
+    expect(button('Salvar')).toBeEnabled();
+  });
+
+  it('guarda um visual, volta para ele com um toque, atualiza e apaga', async () => {
+    const { user, container, companions } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Meus visuais' }));
+    await user.type(screen.getByLabelText('Nome do visual'), ' Casual ');
+    await user.click(button('Guardar este'));
+    await screen.findByRole('list', { name: 'Visuais guardados' });
+    expect(companions.saveVersion).toHaveBeenCalledWith(
+      null,
+      'Casual',
+      expect.objectContaining({ outfit: 'moletom' }),
+    );
+    expect(screen.getByLabelText('Nome do visual')).toHaveValue('');
+
+    await user.click(button('Modelos'));
+    await user.click(button('Executivo'));
+    await user.click(button('Meus visuais'));
+    await user.click(button('Casual'));
+    expect(worn(container)).toBe('moletom');
+
+    await user.click(button('Desfazer'));
+    await user.click(button('Atualizar Casual com o visual atual'));
+    await waitFor(() => {
+      expect(companions.saveVersion).toHaveBeenLastCalledWith(
+        'visual-1',
+        'Casual',
+        expect.objectContaining({ outfit: 'terno' }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(button('Apagar Casual')).toBeEnabled();
+    });
+    await user.click(button('Apagar Casual'));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Apagar Casual?' })).getByRole('button', {
+        name: 'Apagar',
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('list', { name: 'Visuais guardados' })).not.toBeInTheDocument();
+    });
+  });
+});

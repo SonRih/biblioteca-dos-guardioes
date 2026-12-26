@@ -3,6 +3,7 @@
 Uso: python scripts/arte/personagem.py <pasta> [amostras] [poses…]
      python scripts/arte/personagem.py <pasta> [amostras] sala [níveis…]
      python scripts/arte/personagem.py <pasta> [amostras] skins [poses…] [nomes…]  (skins.py)
+     python scripts/arte/personagem.py <pasta> [amostras] pecas [poses…] [nomes…]  (pecas.py e trajes.py)
      python scripts/arte/personagem.py <pasta> [amostras] festa
 Poses: `esq` e `dir` (sentados no sofá, na câmera do quarto) e `pe` (em pé, retrato).
 Saem `<pose>-<camada>.png` (a peça em cor neutra) e, quando só parte dela muda de cor,
@@ -13,13 +14,17 @@ Arte própria.
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import amizade  # noqa: E402
 from amizade import controller  # noqa: E402
 from base import *  # noqa: E402,F403
+from bpy_extras.object_utils import world_to_camera_view  # noqa: E402  (só existe depois do bpy)
 from herois import GOLD, STEEL, WOOD, blade, d_pad  # noqa: E402
 from luzes import passadas  # noqa: E402
 
@@ -38,6 +43,13 @@ class layer:
 
     def __exit__(self, *_):
         LAYERS.setdefault(self.name, []).extend(o for o in bpy.data.objects if o not in self.before and o.type != "EMPTY")
+
+
+def dye(color):
+    """Marca como tingível o que já foi feito nesta cor."""
+    for material in bpy.data.materials:
+        if material.name.startswith(f"('{color}'"):
+            material["tinge"] = 1
 
 
 def tint(rough=0.6, metal=0.0, coat=0.0):
@@ -59,42 +71,6 @@ def head():
         ball(HEAD + Vector((side * 0.735, 0.02, -0.06)), (0.09, 0.12, 0.15), tone)
     spot, _ = on_face(0, -0.13, 0.015)
     ball(spot, (0.052, 0.05, 0.042), tone)
-
-
-def features(kind):
-    """Olhos, sobrancelhas, bochechas e boca: quatro jeitos de estar."""
-    dark = "#17100c"
-    lashes, wink = kind == "cilios", kind == "piscada"
-    for side in (-1, 1):
-        if wink and side == 1:
-            points = [on_face(0.255 + dx, -0.03 + dz, 0.012)[0] for dx, dz in ((-0.1, -0.03), (0, 0.035), (0.1, -0.03))]
-            tube(points, [0.018, 0.026, 0.018], mat(dark, 0.4))
-        else:
-            spot, turn = on_face(side * 0.255, -0.03, -0.012)
-            ball(spot, (0.092, 0.045, 0.128), mat(dark, 0.08, coat=1), turn)
-            for dx, dz, out, size in ((0.032, 0.055, 0.03, (0.03, 0.012, 0.036)), (-0.03, -0.055, 0.028, (0.014, 0.008, 0.016))):
-                light, turn = on_face(side * 0.255 + dx, -0.03 + dz, out)
-                ball(light, size, mat("#ffffff", 0.3, glow=1.1), turn)
-        if lashes:
-            for dx, dz in ((0.0, 0.0), (0.035, -0.05)):
-                a, _ = on_face(side * (0.33 + dx), 0.04 + dz, 0.02)
-                b, _ = on_face(side * (0.41 + dx), 0.1 + dz, 0.03)
-                tube([a, b], [0.018, 0.006], mat(dark, 0.4))
-        lift = 0.03 if kind == "confiante" and side == 1 else 0
-        tip = -0.035 if kind == "confiante" else 0
-        points = [on_face(side * x, z + lift, 0.018)[0] for x, z in ((0.14, 0.185 + tip), (0.26, 0.225), (0.38, 0.185))]
-        tube(points, [0.022, 0.032, 0.018], mat("#2a1a12", 0.6))
-        spot, turn = on_face(side * 0.42, -0.2, -0.012)
-        ball(spot, (0.1, 0.022, 0.06), mat("#e8765e", 0.6), turn)
-    if kind in ("feliz", "cilios"):
-        spot, turn = on_face(0, -0.3, -0.02)
-        ball(spot, (0.12, 0.035, 0.085), mat("#5c1a17", 0.5), turn)
-        spot, turn = on_face(0, -0.255, 0.004)
-        ball(spot, (0.085, 0.02, 0.026), mat("#ffffff", 0.3), turn)
-    else:
-        skew = 0.05 if kind == "confiante" else 0
-        points = [on_face(x, -0.27 - 0.055 * (1 - (x / 0.13) ** 2) + skew * x / 0.13, 0.004)[0] for x in (-0.13, -0.065, 0, 0.065, 0.13)]
-        tube(points, [0.012, 0.018, 0.019, 0.018, 0.012], mat("#6b2a20", 0.5))
 
 
 def whiskers(hair):
@@ -502,7 +478,6 @@ def headwear(kind, pose):
             tube([(side * 0.72, 0, 2.52), (side * 1.0, -0.02, 2.62), (side * 1.14, -0.04, 2.9), (side * 1.06, -0.06, 3.2)], [0.14, 0.12, 0.08, 0.012], mat("#f0e4c8", 0.4, coat=0.4))
 
 
-FACES = ("feliz", "sorriso", "cilios", "confiante", "piscada")
 BEARDS = ("bigode", "curta", "longa")
 HAIRS = ("curto", "franja", "coque", "longo", "tranca", "cacheado", "moicano")
 OUTFITS = ("moletom", "cavaleiro", "samurai", "mago", "arqueiro", "astronauta", "pirata", "ninja", "viking")
@@ -535,6 +510,63 @@ def skins_doll(pose, chosen):
     settle(root, pose)
 
 
+def pieces_doll(pose, chosen):
+    """As peças do Criador (ADR-096). `chosen` filtra por começo de nome: `cabelo`, `oculos-pixel`…"""
+    import pecas
+    import trajes
+
+    here = sys.modules[__name__]
+    wanted = lambda name: not chosen or any(name.startswith(item) for item in chosen)  # noqa: E731
+    with Group("boneco") as root:
+        with layer("pele"):
+            head()
+            fists(tint(0.5), pose)
+        for slot, (names, build) in pecas.FACE_PIECES.items():
+            for kind in names:
+                if wanted(f"{slot}-{kind}"):
+                    with layer(f"{slot}-{kind}"):
+                        build(here, kind)
+        for kind in pecas.HAIRS:
+            if wanted(f"cabelo-{kind}"):
+                pecas.hair(here, kind)
+        if wanted("corpo"):
+            with layer("corpo"):
+                trajes.body(here, pose)
+        for kind in trajes.OUTFITS:
+            if wanted(f"roupa-{kind}"):
+                with layer(f"roupa-{kind}"):
+                    gloves = trajes.outfit(here, kind, pose)
+                if gloves:
+                    with layer(f"luva-{kind}"):
+                        fists(gloves, pose, 1.12)
+        if pose == "pe":  # luvas à parte, para quando a pessoa escolhe outra coisa para as mãos
+            import skins
+
+            for kind in (*OUTFITS, *skins.SKINS):
+                if wanted(f"luva-{kind}"):
+                    with layer("descarte"):
+                        gloves = outfit(kind, pose) if kind in OUTFITS else skins.outfit(here, kind, pose)
+                    if gloves:
+                        with layer(f"luva-{kind}"):
+                            fists(gloves, pose, 1.12)
+        for slot, names, build in (
+            ("chapeu", trajes.HATS, trajes.headwear),
+            ("colar", trajes.NECK, trajes.neckwear),
+            ("pulso", trajes.WRIST, lambda p, k: trajes.wristwear(p, k, pose)),
+            ("costas", trajes.BACK, lambda p, k: trajes.back(p, k, False)),
+            ("alca", trajes.BACK, lambda p, k: trajes.back(p, k, True)),
+            ("esquerda", trajes.LEFT, trajes.left_hand),
+            ("direita", trajes.RIGHT, trajes.right_hand),
+        ):
+            if slot in ("esquerda", "direita") and pose != "pe":
+                continue  # sentados, os dois seguram o controle
+            for kind in names:
+                if wanted(f"{slot}-{kind}"):
+                    with layer(f"{slot}-{kind}"):
+                        build(here, kind)
+    settle(root, pose)
+
+
 def settle(root, pose):
     if pose == "esq":
         root.place((-0.99, -0.12, 0.28), 0, 1.0, 3)
@@ -549,9 +581,6 @@ def doll(pose):
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
-        for kind in FACES:
-            with layer(f"rosto-{kind}"):
-                features(kind)
         for kind in BEARDS:
             with layer(f"barba-{kind}"):
                 beard(kind)
@@ -584,25 +613,57 @@ def gloves_of(name):
     return LAYERS.get(name.replace("roupa-", "frente-"), []) if name.startswith("roupa-") else []
 
 
-def shoot(path, size, samples, pose, view="AgX"):
+def framed(objs):
+    """O retângulo da câmera, de 0 a 1, em que estes objetos aparecem, com folga."""
+    scene, graph = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    spots = []
+    for obj in objs:
+        ready = obj.evaluated_get(graph)
+        spots += [world_to_camera_view(scene, scene.camera, ready.matrix_world @ Vector(corner)) for corner in ready.bound_box]
+    x, y = [spot.x for spot in spots], [spot.y for spot in spots]
+    return min(x) - 0.02, min(y) - 0.02, max(x) + 0.02, max(y) + 0.02
+
+
+def shoot(path, size, samples, pose, view="AgX", only=None):
+    """Fotografa o recorte da pose. Com `only`, calcula só a área daqueles objetos (o resto é vazio)."""
+    if os.environ.get("CONTINUA") and Path(f"{path}".removesuffix(".png") + ".png").exists():
+        return
     x0, y0, x1, y1 = CROPS[pose]
+    a0, b0, a1, b1 = (x0, y0, x1, y1)
+    w, h = size
     r = bpy.context.scene.render
-    r.use_border = r.use_crop_to_border = pose != "pe"
-    r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = x0, y0, x1, y1
+    r.resolution_x, r.resolution_y = size  # a conta da área usa a proporção da foto
+    bpy.context.view_layer.update()
+    if only:
+        fx0, fy0, fx1, fy1 = framed(only)
+        a0, b0, a1, b1 = max(x0, fx0), max(y0, fy0), min(x1, fx1), min(y1, fy1)
+    # Em pixels inteiros, para o pedaço voltar exatamente ao lugar dele.
+    left, right, low, high = round(a0 * w), round(a1 * w), round(b0 * h), round(b1 * h)
+    r.use_border = r.use_crop_to_border = True
+    r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = left / w, low / h, right / w, high / h
     render(str(path), *size, samples, 0.42 if pose != "pe" else 0.25, view=view)
+    if only:
+        whole = Image.new("RGBA", (round(x1 * w) - round(x0 * w), round(y1 * h) - round(y0 * h)))
+        whole.paste(Image.open(path).convert("RGBA"), (left - round(x0 * w), round(y1 * h) - high))
+        whole.save(path)
 
 
-def poses(out, samples, chosen, skins=None):
+FACE_SLOTS = ("barba", "cabelo", "chapeu", "olhos", "sobrancelha", "boca", "marca", "oculos", "mascara", "brinco")
+
+
+def poses(out, samples, chosen, skins=None, pieces=None):
     for pose in chosen:
         reset()
         LAYERS.clear()
         TINTS.clear()
-        if skins:
+        if pieces is not None:
+            pieces_doll(pose, pieces)
+        elif skins:
             skins_doll(pose, skins)
         else:
             doll(pose)
         if pose == "pe":
-            size = (480, 600)
+            size = (720, 900)
             area((-3.4, -4.6, 5.2), (0, 0, 1.6), 3.2, 520, "#fff1dc")
             area((4.2, -3.2, 2.4), (0, 0, 1.4), 3.5, 260, "#c9d6ff")
             area((2.6, 3.4, 4.2), (0, 0, 2.0), 1.6, 760, "#ffb04a")
@@ -614,26 +675,26 @@ def poses(out, samples, chosen, skins=None):
             camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
         head_objs, every = LAYERS["pele"], [o for objs in LAYERS.values() for o in objs]
         for name, objs in list(LAYERS.items()):
-            if not objs or (skins and name == "pele"):
+            if not objs or name == "descarte" or ((skins or pieces is not None) and name == "pele"):
                 continue
             for o in every:
                 o.hide_render, o.is_holdout, o.visible_camera = True, False, True
             for o in objs:
                 o.hide_render = False
             kind = name.split("-")[0]
-            if kind in ("rosto", "barba", "cabelo", "chapeu") and not name.endswith("-tras"):
+            if kind in FACE_SLOTS and not name.endswith("-tras"):
                 for o in head_objs:  # a cabeça esconde o que passa por trás dela
                     o.hide_render, o.is_holdout = False, True
-            elif kind in ("roupa", "capa", "fecho"):
+            elif kind in ("roupa", "capa", "fecho", "corpo", "colar", "pulso", "costas", "alca"):
                 for o in head_objs:  # só a sombra do queixo
                     o.hide_render, o.visible_camera = False, False
-            shoot(out / f"{pose}-{name}.png", size, samples, pose)
+            shoot(out / f"{pose}-{name}.png", size, samples, pose, only=objs)
             dyed = [o for o in objs if any(m and m.get("tinge") for m in o.data.materials)]
             TINTS[name] = "tudo" if len(dyed) == len(objs) else "parte" if dyed else "nada"
             if TINTS[name] == "parte":
                 for o in objs:
                     o.is_holdout = o not in dyed
-                shoot(out / f"{pose}-{name}.m.png", size, 12, pose)
+                shoot(out / f"{pose}-{name}.m.png", size, 12, pose, only=objs)
             if any(o.get("luz") for o in objs):
                 own = [o for o in every if skins and o in objs + gloves_of(name)]
                 for o in every:
@@ -708,5 +769,8 @@ if __name__ == "__main__":
 
         where = [v for v in rest[1:] if v in CROPS] or list(CROPS)
         poses(out, samples, where, [v for v in rest[1:] if v not in CROPS] or list(SKINS))
+    elif rest[:1] == ["pecas"]:
+        where = [v for v in rest[1:] if v in CROPS] or list(CROPS)
+        poses(out, samples, where, pieces=[v for v in rest[1:] if v not in CROPS])
     else:
         poses(out, samples, rest or ["esq", "dir", "pe"])

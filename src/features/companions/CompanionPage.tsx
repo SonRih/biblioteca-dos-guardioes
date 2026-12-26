@@ -259,7 +259,7 @@ export function CompanionPage() {
             <>
               <header className="group flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
                 <div className="flex shrink-0 flex-col items-center gap-3">
-                  <CompanionPortrait companion={companion} className="w-40 sm:w-48" />
+                  <CompanionPortrait pedestal companion={companion} className="w-40 sm:w-48" />
                   <HeroCharacterButton hero={companion} />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">

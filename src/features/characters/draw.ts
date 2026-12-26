@@ -7,7 +7,7 @@ import tintsPe from './arte/pe.json';
 export type CharacterPose = 'pe' | 'esq' | 'dir';
 
 export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }> = {
-  pe: { width: 480, height: 600 },
+  pe: { width: 720, height: 900 },
   esq: { width: 720, height: 730 },
   dir: { width: 720, height: 730 },
 };
@@ -69,6 +69,14 @@ async function loadPieces(look: CharacterLook, pose: CharacterPose): Promise<Pie
     return { art, mask, color: tint === 'tudo' || mask ? color : null };
   });
   return (await Promise.all(pieces)).filter((piece): piece is Piece => piece !== null);
+}
+
+/** A cor desta escolha aparece em alguma peça do que está vestido? (Óculos dourados não têm cor.) */
+export function paints(look: CharacterLook, key: keyof CharacterLook): boolean {
+  const probe = '#010203';
+  return characterLayers({ ...look, [key]: probe }, false).some(
+    ({ name, color }) => color === probe && (TINTS.pe[name] ?? 'nada') !== 'nada',
+  );
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { parseLook, type CharacterLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, parseLook } from '../../domain/characters/look';
 import { CompanionFailure, type CompanionErrorCode } from '../../domain/companions/types';
 import type { CompanionsPort } from '../../domain/ports/companions-port';
 import { isNetworkFailure } from '../offline/network';
@@ -27,8 +27,6 @@ const listSchema = z.array(
     last_completed_on: z.string().nullable(),
     together_seconds: z.coerce.number(),
     with_duration: z.number(),
-    // Ausente enquanto a migration da ADR-092 não está no servidor.
-    // Ausente enquanto o banco não recebe a migration dos personagens.
     character_look: z.unknown().optional(),
   }),
 );
@@ -98,6 +96,7 @@ function toFailure(error: unknown): CompanionFailure {
     return new CompanionFailure(byHint);
   }
   if (code === 'P0002') return new CompanionFailure('not_found');
+  if (code === '42501') return new CompanionFailure('not_owned');
   if (code === '23505') return new CompanionFailure('name_taken');
   if (code === '23514' || code === '22023') return new CompanionFailure('invalid_input');
   return new CompanionFailure('unknown');
@@ -114,11 +113,6 @@ async function call<R extends { error: unknown }>(operation: () => PromiseLike<R
     throw toFailure(result.error);
   }
   return result;
-}
-
-/** Sem efeito, a chave nem vai: o banco de antes da ADR-095 não a conhece. */
-function stored({ aura, ...look }: CharacterLook): Record<string, string | null> {
-  return aura ? { ...look, aura } : look;
 }
 
 /** Companheiros (ADR-071): leitura e escrita só por RPC; a RLS deixa só o dono ver. */
@@ -251,9 +245,34 @@ export function createSupabaseCompanionsAdapter(client: AppSupabaseClient): Comp
       await call(() =>
         client.rpc('set_character', {
           p_companion_id: companionId ?? undefined,
-          p_look: look ? stored(look) : undefined,
+          p_look: look ? { ...look } : undefined,
         }),
       );
+    },
+
+    async versions() {
+      const { data } = await call(() =>
+        client.from('character_versions').select('id, name, look').order('created_at'),
+      );
+      return (data ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        look: parseLook(row.look) ?? DEFAULT_LOOK,
+      }));
+    },
+
+    async saveVersion(id, name, look) {
+      await call(() =>
+        client.rpc('save_character_version', {
+          p_id: id ?? undefined,
+          p_name: name,
+          p_look: { ...look },
+        }),
+      );
+    },
+
+    async removeVersion(id) {
+      await call(() => client.rpc('delete_character_version', { p_id: id }));
     },
 
     async overview() {

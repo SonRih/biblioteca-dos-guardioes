@@ -29,6 +29,35 @@ export function useMyLook(): CharacterLook {
   return useAccount().data?.settings.look ?? DEFAULT_LOOK;
 }
 
+/** Os visuais guardados do próprio jogador (ADR-096). */
+export function useVersions() {
+  const { companions } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: ['character-versions', userId],
+    queryFn: () => companions.versions(),
+  });
+}
+
+export function useVersionActions() {
+  const { companions } = useDependencies();
+  const userId = useCurrentUserId();
+  const queryClient = useQueryClient();
+  const onSettled = () =>
+    queryClient.invalidateQueries({ queryKey: ['character-versions', userId] });
+  return {
+    save: useMutation({
+      mutationFn: (args: { id: string | null; name: string; look: CharacterLook }) =>
+        companions.saveVersion(args.id, args.name, args.look),
+      onSettled,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => companions.removeVersion(id),
+      onSettled,
+    }),
+  };
+}
+
 /** A sala de jogos como está hoje: o tamanho dela e quem está no sofá vêm do herói em destaque. */
 export function useMyRoom() {
   const heroes = useCompanions().data ?? [];

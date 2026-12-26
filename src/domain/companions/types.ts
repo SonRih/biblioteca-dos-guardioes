@@ -89,6 +89,7 @@ export type CompanionErrorCode =
   | 'different_friends'
   | 'not_found'
   | 'photo_invalid'
+  | 'not_owned'
   | 'invalid_input'
   | 'network'
   | 'unknown';
@@ -115,6 +116,7 @@ export const COMPANION_ERROR_MESSAGES: Record<CompanionErrorCode, string> = {
   different_friends: 'Os dois estão ligados a amigos diferentes; desligue um antes de juntar.',
   not_found: 'Esse companheiro não existe mais.',
   photo_invalid: 'Não foi possível usar essa foto. Use JPEG, PNG ou WebP de até 10 MB.',
+  not_owned: 'Essa peça ainda não é sua. Troque a roupa ou o chapéu para salvar.',
   invalid_input: 'Confira o nome e os campos preenchidos.',
   network: 'Sem conexão agora. Nada mudou; tente de novo.',
   unknown: 'Não foi possível concluir agora. Nada mudou; tente de novo.',

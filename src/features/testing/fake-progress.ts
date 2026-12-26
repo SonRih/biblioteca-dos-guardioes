@@ -64,10 +64,10 @@ export function reward(overrides: Partial<Reward> = {}): Reward {
 
 /** Progresso em memória; `set` simula o servidor creditando XP. */
 const SKIN_RULES = [
-  ['arcade', 'Rei do Fliperama', { unlockLevel: 10 }],
-  ['neon', 'Piloto Neon', { unlockLevel: 20 }],
-  ['cristal', 'Guardião de Cristal', { unlockLevel: 30 }],
-  ['dragao', 'Cavaleiro Dragão', { unlockLevel: 50 }],
+  ['arcade', 'Rei do Fliperama', { unlockLevel: 10, rarity: 'UNCOMMON' }],
+  ['neon', 'Piloto Neon', { unlockLevel: 20, rarity: 'RARE' }],
+  ['cristal', 'Guardião de Cristal', { unlockLevel: 30, rarity: 'EPIC' }],
+  ['dragao', 'Cavaleiro Dragão', { unlockLevel: 50, rarity: 'LEGENDARY' }],
   ['cacador', 'Caçador de Feras', { quests: [quest('GAMES', 5, 5, ['role-playing-rpg'])] }],
   ['detetive', 'Detetive da Névoa', { quests: [quest('GAMES', 2, 5, ['puzzle'])] }],
   ['cyber', 'Mercenário Cromado', { quests: [quest('GAMES', 3, 5, ['shooter'])] }],
@@ -76,6 +76,7 @@ const SKIN_RULES = [
     'Guardião Solar',
     {
       legendary: true,
+      rarity: 'LEGENDARY',
       quests: [
         quest('GAMES', 4, 12),
         quest('COOP_GAMES', 1, 3),
@@ -89,6 +90,7 @@ const SKIN_RULES = [
     'Viajante do Tempo',
     {
       legendary: true,
+      rarity: 'LEGENDARY',
       quests: [
         quest('REPLAYS', 0, 2),
         quest('DECADES', 2, 3),
@@ -97,7 +99,7 @@ const SKIN_RULES = [
       ],
     },
   ],
-  ['cabra', 'Guardião da Cabra', { eventSeries: 'ANO_DA_CABRA', unique: true }],
+  ['cabra', 'Guardião da Cabra', { eventSeries: 'ANO_DA_CABRA', unique: true, rarity: 'UNIQUE' }],
 ] as const;
 
 function quest(metric: Quest['metric'], value: number, target: number, genres?: string[]): Quest {
@@ -116,6 +118,7 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       piece,
       unlockLevel: null,
       legendary: false,
+      rarity: 'RARE',
       eventSeries: null,
       unique: false,
       quests: [],
@@ -223,6 +226,7 @@ export function openedGift(closet: Wardrobe): Wardrobe {
         piece: 'natal',
         unlockLevel: null,
         legendary: false,
+        rarity: 'UNIQUE',
         eventSeries: 'NATAL_2026',
         unique: true,
         quests: [],
