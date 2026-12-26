@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SKIN_OUTFITS } from '../characters/catalog';
-import { DEFAULT_LOOK, parseLook, randomLook } from '../characters/look';
+import { DEFAULT_LOOK, parseLook, randomLook, storedLook } from '../characters/look';
 import {
   lockedPieces,
   nearestGoals,
@@ -33,6 +33,8 @@ describe('guarda-roupa', () => {
       back: null,
     });
     expect(parseLook(look)).toEqual(look);
+    expect(storedLook(look)).not.toHaveProperty('stand');
+    expect(parseLook(storedLook({ ...look, stage: 'dois' }))).toEqual({ ...look, stage: 'dois' });
   });
 
   it('coleção: estágio, mão avulsa e pedestal só para quem alcançou', () => {

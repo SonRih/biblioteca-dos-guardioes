@@ -598,6 +598,18 @@ export function parseLook(value: unknown): CharacterLook | null {
   return stored.success ? lookSchema.parse(upgrade(stored.data)) : null;
 }
 
+/**
+ * O que vai para o servidor. Estágio e pedestal só quando escolhidos: um servidor anterior à ADR-106
+ * recusa chaves que não conhece, e o personagem comum precisa continuar salvando.
+ */
+export function storedLook({
+  stage,
+  stand,
+  ...look
+}: CharacterLook): Record<string, string | null> {
+  return { ...look, ...(stage && { stage }), ...(stand && { stand }) };
+}
+
 /** Um personagem ao acaso, para quem não sabe por onde começar. Só com peças livres. */
 export function randomLook(random: () => number = Math.random): CharacterLook {
   const pick = <T>(items: readonly T[]) => items[Math.floor(random() * items.length)] as T;
