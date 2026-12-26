@@ -2,6 +2,7 @@ import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
 import { CharacterFigure } from '../characters/CharacterFigure';
+import { Pedestal } from '../characters/Pedestal';
 import { heroLook } from './figures';
 import { useCompanionPhotoUrl, useCompanions } from './use-companions';
 
@@ -50,9 +51,12 @@ export function CompanionAvatar({
  */
 export function CompanionPortrait({
   companion,
+  pedestal = false,
   className,
 }: {
   companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look'>;
+  /** Em pé sobre a pedra, com o aro aceso na cor do herói (ADR-096). */
+  pedestal?: boolean;
   className?: string;
 }) {
   const url = useCompanionPhotoUrl(companion.photoPath);
@@ -72,17 +76,24 @@ export function CompanionPortrait({
     );
   }
   return (
-    <div className={cn('relative aspect-[4/5] w-full', className)}>
+    <div className={cn('relative aspect-[4/5] w-full', pedestal && 'mb-6', className)}>
       <span
         aria-hidden="true"
-        className="absolute inset-x-[4%] top-[14%] aspect-square rounded-full opacity-45 blur-2xl"
+        className={cn(
+          'absolute inset-x-[4%] top-[14%] aspect-square rounded-full blur-2xl',
+          pedestal ? 'opacity-20' : 'opacity-45',
+        )}
         style={{ backgroundColor: color }}
       />
       {/* Sombra no chão: o boneco fica em pé, não solto. */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] bg-black/70 blur-md"
-      />
+      {pedestal ? (
+        <Pedestal color={color} className="top-[73%] w-[112%]" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] bg-black/70 blur-md"
+        />
+      )}
       <CharacterFigure
         look={heroLook(companion, list.data ?? [])}
         className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"

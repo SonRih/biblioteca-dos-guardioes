@@ -1,4 +1,4 @@
-import type { CharacterLook } from '../characters/look';
+import type { CharacterLook, CharacterVersion } from '../characters/look';
 import type {
   Companion,
   CompanionCompletion,
@@ -37,6 +37,11 @@ export interface CompanionsPort {
    * volta ao padrão (ADR-092).
    */
   setLook(companionId: string | null, look: CharacterLook | null): Promise<void>;
+  /** Visuais guardados do próprio jogador, do mais antigo para o mais novo (ADR-096). */
+  versions(): Promise<CharacterVersion[]>;
+  /** Guarda um visual novo (`null` no id) ou troca nome e aparência de um que já existe. */
+  saveVersion(id: string | null, name: string, look: CharacterLook): Promise<void>;
+  removeVersion(id: string): Promise<void>;
   /** Números da parceria e os últimos zeramentos juntos. */
   overview(): Promise<CompanionOverview>;
 }

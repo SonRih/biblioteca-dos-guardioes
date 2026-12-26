@@ -11,6 +11,16 @@
  * pouco neon. Contraste AA conferido para texto sobre background/surface:
  * text ≈ 16:1, muted ≈ 7:1, accent ≈ 9:1, danger ≈ 6:1; texto escuro sobre âmbar ≈ 10:1.
  */
+/* Lado a lado: tela larga ou celular deitado, em que não cabe um embaixo do outro. */
+@custom-variant side {
+  @media (width >= 64rem) {
+    @slot;
+  }
+  @media (width < 64rem) and (height < 32rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 @theme {
   --color-background: #0c0c0e;
   --color-surface: #16161a;

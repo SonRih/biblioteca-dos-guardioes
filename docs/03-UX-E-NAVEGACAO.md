@@ -30,7 +30,9 @@ Outras telas: **Jogo** (página do jogo), **Resumo do ano**.
 
 ## Personagens e cartas (25/12/2026)
 
-- **Personagem** (ADR-092): botão "Meu personagem" no topo do Salão dos Heróis; "Personalizar <nome>" no destaque e na página do companheiro. O editor mostra o personagem grande e as peças em miniatura, já no corpo da pessoa. No banner do destaque, sentam o jogador (à esquerda) e o amigo (à direita).
+- **Criador de Guardiões** (ADR-096): rotas `/personagem` (link "Meu personagem", no topo do Salão) e `/companheiros/:id/personagem` ("Personalizar <nome>"). Tela cheia: personagem no pedestal, partes à esquerda e opções à direita, já no corpo da pessoa; no celular, o personagem fica no alto e as opções rolam embaixo. Desfazer, refazer, sorteio, rosto de perto e miniaturas. Nada é salvo antes de "Salvar"; sair com mudanças pergunta antes.
+- **Meus visuais** (ADR-096): aba do criador só no personagem do próprio jogador. Até oito, com nome; tocar troca, "Atualizar" grava o visual atual por cima e "Apagar" confirma.
+- **Pedestal** (ADR-096): no Salão e na página do companheiro, o herói fica em pé sobre a pedra, com o aro aceso na cor dele. Quem usa foto continua sem pedestal.
 - **Minhas cartas** (ADR-093): rota `/cartas`, no menu "Mais", em Zerados e no fim da Retrospectiva. Tocar numa carta abre a carta grande, o motivo da raridade e quem zerou junto.
 - **Guarda-roupa** (ADR-094): rota `/guarda-roupa`, no menu "Mais" e no Salão. O evento vem primeiro; depois, skins por nível, pelo que a pessoa joga e lendárias, sempre no corpo do personagem dela. No criador, a aba Skins deixa experimentar todas e salvar só as ganhas.
 - **Presente** (ADR-095): rota `/presente`, em tela cheia. O Início convida enquanto ele está aberto e a pessoa não abriu; o guarda-roupa, até o fim das datas. Título no céu, o personagem da pessoa ao lado da caixa, os itens um a um já nela (foto, perfil, sala e personagem) e, no fim, "Usar tudo agora". Antes de abrir, nada do que tem dentro aparece.

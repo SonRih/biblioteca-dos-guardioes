@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_LOOK, parseLook, randomLook, SKIN_OUTFITS } from '../characters/look';
+import { SKIN_OUTFITS } from '../characters/catalog';
+import { DEFAULT_LOOK, parseLook, randomLook } from '../characters/look';
 import { questLabel, skinPiece, wardrobeSchema, wearSkin } from './wardrobe';
 
 const quest = { key: 'X', genres: null, value: 0, target: 1, done: false };
@@ -15,8 +16,14 @@ describe('guarda-roupa', () => {
   });
 
   it('a skin veste roupa e chapéu, mantém o rosto e sobrevive ao salvar', () => {
-    const look = wearSkin(DEFAULT_LOOK, 'dragao');
-    expect(look).toMatchObject({ outfit: 'dragao', hat: 'dragao', face: DEFAULT_LOOK.face });
+    const look = wearSkin({ ...DEFAULT_LOOK, back: 'capa', left: 'katana', right: null }, 'dragao');
+    expect(look).toMatchObject({
+      outfit: 'dragao',
+      hat: 'dragao',
+      eyes: DEFAULT_LOOK.eyes,
+      left: 'traje',
+      back: null,
+    });
     expect(parseLook(look)).toEqual(look);
   });
 

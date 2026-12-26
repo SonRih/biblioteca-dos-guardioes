@@ -77,6 +77,17 @@ const keepsakeSchema = z.object({
 /** O retrato da jornada guardado num cartão, no dia em que ele foi aberto. */
 export type Keepsake = z.infer<typeof keepsakeSchema>;
 
+/** Selos das peças conquistadas (ADR-096). Edição única é a da festa que não se repete. */
+export const RARITIES = {
+  UNCOMMON: 'Incomum',
+  RARE: 'Rara',
+  EPIC: 'Épica',
+  LEGENDARY: 'Lendária',
+  UNIQUE: 'Edição única',
+} as const;
+export type Rarity = keyof typeof RARITIES;
+const raritySchema = z.enum(Object.keys(RARITIES) as [Rarity, ...Rarity[]]);
+
 export const wardrobeSchema = z
   .object({
     level: z.number(),
@@ -88,6 +99,7 @@ export const wardrobeSchema = z
         asset_ref: z.string(),
         unlock_level: z.number().nullable(),
         legendary: z.boolean(),
+        rarity: raritySchema.nullable().catch(null).default(null),
         event_series: z.string().nullable(),
         unique: z.boolean().default(false),
         unlocked_at: z.string().nullable(),
@@ -126,6 +138,7 @@ export const wardrobeSchema = z
               piece,
               unlockLevel: skin.unlock_level,
               legendary: skin.legendary,
+              rarity: skin.rarity,
               eventSeries: skin.event_series,
               /** Edição única: a festa dela não volta. */
               unique: skin.unique,
@@ -201,9 +214,18 @@ export function skinPiece(assetRef: string | null): SkinPiece | null {
   return name in SKIN_COLORS ? (name as SkinPiece) : null;
 }
 
-/** O mesmo rosto e cabelo, vestindo a skin inteira. */
+/** O mesmo rosto e cabelo, vestindo a skin inteira, com o que ela traz nas mãos. */
 export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
-  return { ...look, outfit: piece, hat: piece, outfitColor: SKIN_COLORS[piece], cape: null };
+  return {
+    ...look,
+    outfit: piece,
+    hat: piece,
+    outfitColor: SKIN_COLORS[piece],
+    hatColor: null,
+    left: 'traje',
+    right: 'traje',
+    back: look.back === 'capa' ? null : look.back,
+  };
 }
 
 /** Peças de skin nesta aparência que ainda não foram ganhas. */

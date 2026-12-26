@@ -118,7 +118,7 @@ function Arrival({
       </div>
       <div className="mt-auto flex items-end justify-center pt-4">
         <CharacterFigure
-          look={waiting ? owner.look : { ...owner.look, face: 'feliz' }}
+          look={waiting ? owner.look : { ...owner.look, mouth: 'dentes' }}
           className="z-10 -mr-[6vh] h-[min(38vh,36rem)] shrink-0 drop-shadow-[0_14px_14px_rgb(10_24_44/0.45)] lg:-mr-[1vh]"
         />
         <div ref={box} className="-mb-[4vh] shrink-0">

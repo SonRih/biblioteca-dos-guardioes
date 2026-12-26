@@ -26,6 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       {
         kind: 'novo',
+        text: 'Criador de Guardiões: monte o personagem em tela cheia, com olhos, sobrancelhas, bocas, cabelos, roupas, óculos, colares, mochilas, armas e muito mais, cada parte com a sua cor. Dá para desfazer, sortear e ver de perto.',
+      },
+      {
+        kind: 'novo',
+        text: 'Meus visuais: guarde até oito versões do seu personagem e troque com um toque.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'No Salão dos Heróis, cada herói fica em pé sobre um pedestal com o aro aceso na cor dele. As skins ganharam selo de raridade.',
+      },
+      {
+        kind: 'novo',
         text: 'Presente de Natal: tem uma caixa para você no Início, com sete itens de edição única. É só abrir, até 6 de janeiro.',
       },
       {

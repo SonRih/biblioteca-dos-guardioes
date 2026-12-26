@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { AURAS, type CharacterLook } from '../../domain/characters/look';
+import { AURAS } from '../../domain/characters/catalog';
+import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   questLabel,
@@ -32,6 +33,7 @@ import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
 import { eventInfo, eventWhen, questEvents } from './event';
+import { RarityLabel } from './Rarity';
 
 function Bar({ value, target, label }: { value: number; target: number; label: string }) {
   return (
@@ -84,12 +86,6 @@ function QuestList({ quests }: { quests: Quest[] }) {
 /** Edição única (ADR-095): a festa dela aconteceu uma vez só. Azul de gelo com fio dourado. */
 const UNIQUE =
   'border-[#9fdcff]/70 bg-[radial-gradient(circle_at_50%_26%,rgb(120_200_255/0.3),transparent_60%),linear-gradient(160deg,#10263c,#141a2c_60%,#2a2413)]';
-
-function UniqueLabel() {
-  return (
-    <span className="mt-0.5 block font-sans text-sm font-medium text-[#a9e0ff]">Edição única</span>
-  );
-}
 
 /** Uma skin no corpo da própria pessoa: vestir, resgatar ou o que falta. */
 function SkinCard({
@@ -183,7 +179,7 @@ function SkinCard({
           )}
         >
           {skin.name}
-          {skin.unique && owned && <UniqueLabel />}
+          <RarityLabel rarity={skin.rarity} className="mt-1" />
         </h3>
         {action}
       </div>
@@ -301,7 +297,7 @@ function ItemCard({
       <div className="mt-auto flex flex-col gap-3">
         <h3 className="font-display text-lg leading-tight sm:text-xl">
           {item.name}
-          {item.unique && <UniqueLabel />}
+          {item.unique && <RarityLabel rarity="UNIQUE" className="mt-0.5" />}
         </h3>
         {action}
       </div>

@@ -58,16 +58,4 @@ describe('guarda-roupa (ADR-094)', () => {
     });
     expect(event.getByText('É seu')).toBeInTheDocument();
   });
-
-  it('no criador, dá para experimentar a skin que falta, mas não para salvar', async () => {
-    const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: /Meu personagem/ }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Meu personagem' }));
-    await user.click(dialog.getByRole('button', { name: 'Skins' }));
-    await user.click(await dialog.findByRole('button', { name: /Cavaleiro Dragão/ }));
-    expect(dialog.getByText(/Você está experimentando Cavaleiro Dragão/)).toBeInTheDocument();
-    expect(dialog.getByRole('button', { name: 'Salvar personagem' })).toBeDisabled();
-    await user.click(dialog.getByRole('button', { name: /Rei do Fliperama/ }));
-    expect(dialog.getByRole('button', { name: 'Salvar personagem' })).toBeEnabled();
-  });
 });

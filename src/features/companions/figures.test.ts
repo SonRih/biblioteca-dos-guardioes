@@ -25,9 +25,13 @@ describe('heroPreset', () => {
     for (const { id } of heroes) expect(heroPreset(id, more)).toBe(heroPreset(id, heroes));
   });
 
-  it('depois do oitavo, recomeça', () => {
-    const many = Array.from({ length: 9 }, (_, index) => hero(`id-${String(index)}`));
-    expect(heroPreset('id-8', many)).toBe(PRESETS[0]?.key);
+  it('um modelo para cada um; quando todos já saíram, recomeça', () => {
+    const many = Array.from({ length: PRESETS.length + 1 }, (_, index) =>
+      hero(`id-${String(index).padStart(2, '0')}`),
+    );
+    const chosen = many.map(({ id }) => heroPreset(id, many));
+    expect(chosen.slice(0, PRESETS.length)).toEqual(PRESETS.map(({ key }) => key));
+    expect(chosen.at(-1)).toBe(PRESETS[0]?.key);
   });
 
   it('o personagem montado vale mais que o modelo', () => {

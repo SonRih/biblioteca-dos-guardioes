@@ -227,6 +227,21 @@ const routes: RouteObject[] = [
               (module) => module.GiftPage,
             ),
           },
+          // Criador de Guardiões em tela cheia (ADR-096).
+          {
+            path: '/personagem',
+            lazy: page(
+              () => import('../features/companions/CreatorPages'),
+              (module) => module.MyCreatorPage,
+            ),
+          },
+          {
+            path: '/companheiros/:companionId/personagem',
+            lazy: page(
+              () => import('../features/companions/CreatorPages'),
+              (module) => module.HeroCreatorPage,
+            ),
+          },
           // Retrospectiva em tela cheia: sem menu nem cabeçalho (ADR-087, emenda).
           {
             path: '/retrospectiva/:ano?',
