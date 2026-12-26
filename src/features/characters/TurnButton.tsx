@@ -7,7 +7,19 @@ import { CharacterFigure } from './CharacterFigure';
 import { Pedestal } from './Pedestal';
 
 /** O 3D pesa: só é baixado quando alguém pede para girar (ADR-104). */
-const Turntable = lazy(() => import('./Turntable'));
+const Turntable = lazy(() => import('./Turntable').catch(() => ({ default: Unreachable })));
+
+/** Sem internet na primeira vez, a parte 3D não chega: fica o desenho, e o resto da tela segue. */
+function Unreachable({ look }: { look: CharacterLook }) {
+  return (
+    <div className="relative size-full">
+      <CharacterFigure look={look} effects={false} className="absolute inset-0" />
+      <p className="absolute inset-x-0 bottom-0 rounded-lg bg-black/70 px-3 py-2 text-center text-sm">
+        O 3D não chegou. Confira a internet e recarregue a página.
+      </p>
+    </div>
+  );
+}
 
 /** O personagem em 3D no pedestal, com o desenho de sempre enquanto a parte 3D chega. */
 export function TurnStage({ look, aside = false }: { look: CharacterLook; aside?: boolean }) {

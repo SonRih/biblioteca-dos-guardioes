@@ -62,6 +62,15 @@ describe('service worker do app shell (ADR-059)', () => {
     expect(source).not.toContain('__VERSION__');
   });
 
+  it('pré-cache: artes e 3D ficam de fora, só entram quando usados', () => {
+    const heavy = ['assets/roupa-abc.bin', 'assets/Turntable-abc.js', 'assets/arte-abc.webp'];
+    const source = buildServiceWorker(TEMPLATE, [
+      ...FILES,
+      ...heavy.map((path) => ({ path, content: Buffer.from('x') })),
+    ]);
+    for (const path of heavy) expect(source).not.toContain(path);
+  });
+
   it('a versão muda quando o conteúdo muda', () => {
     const one = buildServiceWorker(TEMPLATE, FILES);
     const two = buildServiceWorker(TEMPLATE, [

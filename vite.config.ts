@@ -62,11 +62,11 @@ export function buildServiceWorker(template: string, files: { path: string; cont
   for (const file of sorted) {
     hash.update(file.path).update(file.content);
   }
-  // As artes ficam de fora: são 3 MB que o celular baixaria de uma vez, sem a pessoa abrir as telas.
-  // Cada uma entra no cache quando aparece pela primeira vez.
+  // As artes e o 3D (biblioteca e modelos, ADR-104) ficam de fora: o celular baixaria tudo de uma vez,
+  // sem a pessoa abrir as telas. Cada arquivo entra no cache quando é usado pela primeira vez.
   const precache = sorted
     .map((file) => `/${file.path}`)
-    .filter((path) => path !== '/sw.js' && !/\.(webp|png)$/.test(path));
+    .filter((path) => path !== '/sw.js' && !/\.(webp|png|bin)$|\/Turntable-/.test(path));
   return template
     .replace('__VERSION__', hash.digest('hex').slice(0, 12))
     .replace('__PRECACHE__', JSON.stringify(precache));
