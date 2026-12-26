@@ -2805,6 +2805,7 @@ export type Database = {
           edition_style: string | null;
           edition_tier: number | null;
           edition_year: number | null;
+          event_edition: string | null;
           event_series: string | null;
           id: string;
           key: string;
@@ -2826,6 +2827,7 @@ export type Database = {
           edition_style?: string | null;
           edition_tier?: number | null;
           edition_year?: number | null;
+          event_edition?: string | null;
           event_series?: string | null;
           id?: string;
           key: string;
@@ -2846,6 +2848,7 @@ export type Database = {
           edition_style?: string | null;
           edition_tier?: number | null;
           edition_year?: number | null;
+          event_edition?: string | null;
           event_series?: string | null;
           id?: string;
           key?: string;
@@ -2860,6 +2863,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'rewards_event_edition_fkey';
+            columns: ['event_series', 'event_edition'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['series', 'key'];
+          },
           {
             foreignKeyName: 'rewards_unlock_achievement_id_fkey';
             columns: ['unlock_achievement_id'];
