@@ -67,7 +67,7 @@ test('jogo manual: biblioteca, missão atual, pausa e conclusão', async ({ page
     await page.getByRole('button', { name: 'Registrar conclusão' }).click();
     await expect(page.getByText(`${title} concluído. Parabéns!`)).toBeVisible();
     const card = page.getByRole('article', { name: title });
-    await expect(card.getByText('Concluído')).toBeVisible();
+    await expect(card.getByText('Zerado em 2026')).toBeVisible();
     await page.getByRole('button', { name: 'Concluído 1' }).click();
     await expect(page).toHaveURL(/status=COMPLETED/);
     await capture(page, testInfo, '20-biblioteca-fluxo');
