@@ -8,6 +8,7 @@ import type { Retrospective } from '../../domain/stats/retrospective';
 import amanhecer from '../../shared/arte/amanhecer.webp';
 import noite from '../../shared/arte/noite.webp';
 import { cn } from '../../shared/cn';
+import { setEffectsPrefs, useEffectsPrefs } from '../../shared/fx/prefs';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { MasterpieceBadge } from '../../shared/ui/MasterpieceBadge';
 import { useAccount } from '../account/account-queries';
@@ -90,6 +91,24 @@ function Landscape({ src, tint }: { src: string; tint: string }) {
   );
 }
 
+/** Some quando a música já está ligada; dali em diante, o botão do alto liga e desliga. */
+function MusicInvite() {
+  const { sound } = useEffectsPrefs();
+  if (sound) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setEffectsPrefs({ sound: true });
+      }}
+      className="retro-rise inline-flex h-12 items-center gap-2 self-start rounded-full bg-[#ffd27a] px-6 font-semibold text-[#2a0f08] focus-visible:outline-current"
+      style={vars({ '--d': '760ms' })}
+    >
+      Ligar a música
+    </button>
+  );
+}
+
 /** Abertura (25/12, ADR-090): uma paisagem, o nome e o ano. Os números vêm depois. */
 export function OpeningScene({ retro }: { retro: Retrospective }) {
   const account = useAccount();
@@ -125,6 +144,7 @@ export function OpeningScene({ retro }: { retro: Retrospective }) {
           Você passou {plural(retro.recap.activity.active_days, 'dia', 'dias')} deste ano em outros
           mundos. Vamos voltar a eles.
         </p>
+        <MusicInvite />
       </div>
     </>
   );
@@ -422,7 +442,7 @@ export function MilestoneScene({ retro }: { retro: Retrospective }) {
 }
 
 export function GenreScene({ retro }: { retro: Retrospective }) {
-  const genres = retro.recap.top_genres;
+  const genres = retro.recap.year_genres;
   const top = genres[0];
   if (!top) {
     return null;
@@ -472,7 +492,14 @@ export function GenreScene({ retro }: { retro: Retrospective }) {
 }
 
 /** A capa do jogo desfocada preenche a tela inteira. */
-export function CoverBackdrop({ url }: { url: string | null }) {
+export function CoverBackdrop({
+  url,
+  banner = null,
+}: {
+  url: string | null;
+  /** Arte larga do jogo: quando existe, aparece nítida, encostada à direita (ADR-101). */
+  banner?: string | null;
+}) {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
       {url && (
@@ -483,17 +510,61 @@ export function CoverBackdrop({ url }: { url: string | null }) {
           className="retro-breathe absolute inset-0 size-full object-cover blur-3xl saturate-150"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/55 to-black/25" />
+      {banner && (
+        <img
+          src={banner}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="retro-dolly absolute right-0 top-0 h-[58%] w-full object-cover [mask-image:linear-gradient(black_45%,transparent)] lg:h-full lg:w-[82%] lg:[mask-image:linear-gradient(90deg,transparent,black_45%)]"
+        />
+      )}
+      <div
+        className={cn(
+          'absolute inset-0',
+          banner
+            ? 'bg-gradient-to-t from-black/90 via-black/60 via-50% to-black/15 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/50'
+            : 'bg-gradient-to-tr from-black/85 via-black/55 to-black/25',
+        )}
+      />
     </div>
   );
 }
 
-export function MostPlayedScene({ retro, game }: { retro: Retrospective; game: SceneGame }) {
-  const [top, ...rest] = retro.recap.top_games;
+/**
+ * A trilha do próprio jogo tem dono e não pode tocar daqui: o botão leva à busca dela no YouTube, em
+ * outra aba.
+ */
+function GameSoundtrack({ title }: { title: string }) {
+  return (
+    <a
+      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} soundtrack`)}`}
+      target="_blank"
+      rel="noreferrer"
+      className="retro-rise inline-flex h-11 items-center gap-2 self-start rounded-full border-2 border-current px-5 font-semibold focus-visible:outline-current"
+      style={vars({ '--d': '520ms' })}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 fill-current">
+        <path d="M5 3.2v13.6L16.5 10z" />
+      </svg>
+      Ouvir a trilha do jogo
+    </a>
+  );
+}
+
+export function MostPlayedScene({
+  retro,
+  game,
+  banner,
+}: {
+  retro: Retrospective;
+  game: SceneGame;
+  banner: string | null;
+}) {
+  const [top, ...rest] = retro.recap.year_games;
   const seconds = top?.value ?? 0;
   return (
     <>
-      <CoverBackdrop url={game.cover_url} />
+      <CoverBackdrop url={game.cover_url} banner={banner} />
       <Split
         text={
           <>
@@ -503,7 +574,7 @@ export function MostPlayedScene({ retro, game }: { retro: Retrospective; game: S
               <span className="font-display text-6xl tracking-tight sm:text-8xl">
                 <CountUp value={seconds} format={hoursOf(seconds)} />
               </span>{' '}
-              jogados no ano
+              no ano
             </p>
             {rest.length > 0 && (
               <ol className="retro-rise flex flex-col gap-2" style={vars({ '--d': '420ms' })}>
@@ -522,6 +593,7 @@ export function MostPlayedScene({ retro, game }: { retro: Retrospective; game: S
                 ))}
               </ol>
             )}
+            <GameSoundtrack title={game.title} />
           </>
         }
         visualFirst
@@ -545,7 +617,13 @@ function HeroCover({ game }: { game: SceneGame }) {
 }
 
 /** Créditos finais: quem jogou, o quê e quanto tempo levou. */
-export function CreditsScene({ game }: { game: NonNullable<Retrospective['longest_completion']> }) {
+export function CreditsScene({
+  game,
+  banner,
+}: {
+  game: NonNullable<Retrospective['longest_completion']>;
+  banner: string | null;
+}) {
   const account = useAccount();
   const days = game.seconds / 86_400;
   const lines: [string, ReactNode][] = [
@@ -560,6 +638,17 @@ export function CreditsScene({ game }: { game: NonNullable<Retrospective['longes
   }
   return (
     <div className="m-auto flex w-full max-w-4xl flex-col items-center gap-8 text-center">
+      {banner && (
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+          <img
+            src={banner}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="retro-dolly absolute inset-0 size-full object-cover opacity-45"
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(0_0_0/0.62),rgb(0_0_0/0.9))]" />
+        </div>
+      )}
       <h1 className={HEADING}>A maior jornada com final</h1>
       <div className="retro-credits flex w-full flex-col items-center gap-8 sm:gap-10">
         <CoverImage
@@ -590,47 +679,66 @@ export function CreditsScene({ game }: { game: NonNullable<Retrospective['longes
 const INFINITY =
   'M300 150C240 60 180 20 120 20C50 20 10 80 10 150S50 280 120 280C180 280 240 240 300 150S420 20 480 20C550 20 590 80 590 150S550 280 480 280C420 280 360 240 300 150Z';
 
-export function EndlessScene({ game }: { game: SceneGame & { value: number } }) {
+export function EndlessScene({
+  game,
+  banner,
+}: {
+  game: SceneGame & { value: number };
+  banner: string | null;
+}) {
   return (
-    <Split
-      text={
-        <>
-          <h1 className={HEADING}>O jogo sem fim do ano</h1>
-          <GameTitle game={game} />
-          <p className="retro-rise text-lg" style={vars({ '--d': '240ms' })}>
-            <span className="font-display text-6xl tracking-tight text-[#8ff0d2] sm:text-8xl">
-              <CountUp value={game.value} format={hoursOf(game.value)} />
-            </span>{' '}
-            num jogo que não termina
-          </p>
-        </>
-      }
-      visual={
-        <div className="relative mx-auto flex w-full max-w-3xl items-center justify-center max-lg:max-w-md">
-          <svg viewBox="-10 0 620 300" aria-hidden="true" className="w-full overflow-visible">
-            <path d={INFINITY} fill="none" stroke="#0f6b65" strokeWidth="34" />
-            <path
-              d={INFINITY}
-              pathLength={100}
-              fill="none"
-              stroke="#8ff0d2"
-              strokeWidth="34"
-              strokeLinecap="round"
-              strokeDasharray="22 78"
-              className="retro-loop"
-            />
-          </svg>
-          <div className="absolute w-[26%]">
-            <CoverImage
-              title={game.title}
-              url={game.cover_url}
-              eager
-              className="w-full border-0 shadow-[0_24px_60px_-8px_rgb(0_0_0/0.7)]"
-            />
-          </div>
+    <>
+      {banner && (
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+          <img
+            src={banner}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="retro-dolly absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0b4a47] via-[#0b4a47]/85 to-[#0b4a47]/60" />
         </div>
-      }
-    />
+      )}
+      <Split
+        text={
+          <>
+            <h1 className={HEADING}>O jogo sem fim do ano</h1>
+            <GameTitle game={game} />
+            <p className="retro-rise text-lg" style={vars({ '--d': '240ms' })}>
+              <span className="font-display text-6xl tracking-tight text-[#8ff0d2] sm:text-8xl">
+                <CountUp value={game.value} format={hoursOf(game.value)} />
+              </span>{' '}
+              num jogo que não termina
+            </p>
+          </>
+        }
+        visual={
+          <div className="relative mx-auto flex w-full max-w-3xl items-center justify-center max-lg:max-w-md">
+            <svg viewBox="-10 0 620 300" aria-hidden="true" className="w-full overflow-visible">
+              <path d={INFINITY} fill="none" stroke="#0f6b65" strokeWidth="34" />
+              <path
+                d={INFINITY}
+                pathLength={100}
+                fill="none"
+                stroke="#8ff0d2"
+                strokeWidth="34"
+                strokeLinecap="round"
+                strokeDasharray="22 78"
+                className="retro-loop"
+              />
+            </svg>
+            <div className="absolute w-[26%]">
+              <CoverImage
+                title={game.title}
+                url={game.cover_url}
+                eager
+                className="w-full border-0 shadow-[0_24px_60px_-8px_rgb(0_0_0/0.7)]"
+              />
+            </div>
+          </div>
+        }
+      />
+    </>
   );
 }
 

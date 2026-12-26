@@ -37,7 +37,7 @@ export function recapSentences(recap: YearRecap): string[] {
   if (best && best.seconds > 0) {
     sentences.push(`Seu mês mais jogado foi ${bucketLabels(best.start, 'month').label}.`);
   }
-  const top = recap.top_games[0];
+  const top = recap.year_games[0];
   if (top?.title && top.value) {
     sentences.push(`O jogo do ano, em horas: ${top.title}, com ${formatTime(top.value)}.`);
   }

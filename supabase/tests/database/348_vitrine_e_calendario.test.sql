@@ -123,7 +123,7 @@ set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 select ok(jsonb_array_length(public.festival_calendar()) >= 6, 'o calendário traz as festas do ano');
 select is(
   (select bool_and((x ->> 'ready')::boolean) from jsonb_array_elements(public.festival_calendar()) x
-    where x ->> 'series' in ('CARNAVAL')), true, 'Carnaval pronto'
+    where x ->> 'series' in ('CARNAVAL', 'PASCOA', 'FESTA_JUNINA')), true, 'Carnaval, Páscoa e Festa Junina prontos'
 );
 select is(
   (select bool_or((x ->> 'ready')::boolean) from jsonb_array_elements(public.festival_calendar()) x

@@ -276,14 +276,31 @@ export const milestonesSchema = z.object({
 });
 export type Milestones = z.infer<typeof milestonesSchema>;
 
-export const yearRecapSchema = z.object({
-  year: z.number().int(),
-  overview: overviewSchema,
-  previous: overviewSchema,
-  completions: completionsSchema,
-  playtime: playtimeSchema,
-  top_games: rankingSchema.shape.items,
-  top_genres: rankingSchema.shape.items,
-  activity: heatmapSchema.omit({ days: true }),
-});
+/**
+ * `top_*` só conta tempo medido (sessões e integrações) e alimenta o estilo do ano. `year_*` é o que as
+ * telas mostram (ADR-101): em cada jogo, o maior entre o tempo medido e o tempo até zerar no ano.
+ */
+export const yearRecapSchema = z
+  .object({
+    year: z.number().int(),
+    overview: overviewSchema,
+    previous: overviewSchema,
+    completions: completionsSchema,
+    playtime: playtimeSchema,
+    top_games: rankingSchema.shape.items,
+    top_genres: rankingSchema.shape.items,
+    activity: heatmapSchema.omit({ days: true }),
+    // Resposta guardada no aparelho antes da ADR-101 não traz estes três.
+    year_games: rankingSchema.shape.items.optional(),
+    year_genres: rankingSchema.shape.items.optional(),
+    year_seconds: seconds.optional(),
+  })
+  .transform((recap) => ({
+    ...recap,
+    year_games: recap.year_games ?? recap.top_games,
+    year_genres: recap.year_genres ?? recap.top_genres,
+    year_seconds:
+      recap.year_seconds ??
+      recap.overview.playtime.sessions_seconds + recap.overview.playtime.approx_seconds,
+  }));
 export type YearRecap = z.infer<typeof yearRecapSchema>;

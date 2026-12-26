@@ -3,6 +3,7 @@
 - **Status:** APROVADA (dono, 25/12/2026: festas, folclore, conscientização e "datas automáticas"; 26/12/2026:
   "pode […] iniciar o calendário")
 - **Emenda:** ADR-094 (evento novo deixa de exigir data escrita à mão)
+- **Emendada por:** ADR-101 (a festa só aparece uma semana antes; o calendário foi para o Laboratório)
 - **Relacionadas:** ADR-028, ADR-095 (presente), doc 17 (festas brasileiras)
 
 ## Decisão
@@ -32,6 +33,6 @@
 
 ## Para depois
 
-- Páscoa, Festa Junina, Folclore, Dia das Crianças e Halloween: arte e prêmios de cada uma.
+- Folclore, Dia das Crianças e Halloween: arte e prêmios de cada uma.
 - Outubro Rosa e Novembro Azul: só a fita na moldura. Setembro Amarelo: só mensagem de acolhimento e o
   contato do CVV, sem missão nem prêmio.

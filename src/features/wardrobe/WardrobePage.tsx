@@ -1,16 +1,13 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 
-import { AURAS, PETS } from '../../domain/characters/catalog';
+import { AURAS } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
-  questLabel,
-  questTitle,
   skinPiece,
   wearSkin,
   type GameEvent,
-  type Quest,
   type Wardrobe,
   type WardrobeItem,
   type WardrobePiece,
@@ -33,57 +30,10 @@ import { keepsakeArt } from '../gifts/gift-art';
 import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
-import { FestivalCalendar } from './FestivalCalendar';
 import { eventInfo, eventWhen, questEvents } from './event';
+import { Bar, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
-
-function Bar({ value, target, label }: { value: number; target: number; label: string }) {
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={target}
-      aria-valuenow={Math.min(value, target)}
-      className="h-1.5 overflow-hidden rounded-full bg-white/10"
-    >
-      <div
-        className={cn('h-full rounded-full', value >= target ? 'bg-emerald-400' : 'bg-accent')}
-        style={{ width: `${String(Math.min(100, (value / target) * 100))}%` }}
-      />
-    </div>
-  );
-}
-
-function QuestList({ quests }: { quests: Quest[] }) {
-  return (
-    <ul className="flex flex-col gap-3">
-      {quests.map((quest) => (
-        <li key={quest.key} className="flex flex-col gap-1.5 text-sm">
-          <span className="flex items-baseline justify-between gap-3">
-            <span>
-              {questTitle(quest) && (
-                <span className="block font-display text-base">{questTitle(quest)}</span>
-              )}
-              {questLabel(quest)}
-            </span>
-            <span
-              className={cn(
-                'shrink-0 tabular-nums',
-                quest.done ? 'text-emerald-300' : 'text-muted',
-              )}
-            >
-              {quest.done
-                ? 'Feito'
-                : `${String(Math.min(quest.value, quest.target))} de ${String(quest.target)}`}
-            </span>
-          </span>
-          <Bar value={quest.value} target={quest.target} label={questLabel(quest)} />
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { withPiece } from './wear';
 
 /** Edição única (ADR-095): a festa dela aconteceu uma vez só. Azul de gelo com fio dourado. */
 const UNIQUE =
@@ -153,6 +103,7 @@ function SkinCard({
   }
   return (
     <li
+      id={skin.id}
       data-skin={skin.piece}
       className={cn(
         'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
@@ -323,23 +274,12 @@ function ItemCard({
   );
 }
 
-/** A aparência com o mascote ou o efeito desta peça; `null` se esta versão não a desenha. */
-function withPiece(look: CharacterLook, { assetRef }: WardrobePiece, on: boolean) {
-  const pet = PETS.find(({ value }) => `mascote-${value}` === assetRef);
-  if (pet) {
-    const color = look.pet === pet.value ? look.petColor : pet.color;
-    return { ...look, pet: on ? pet.value : null, petColor: color };
-  }
-  const aura = AURAS.find(({ value }) => `aura-${value}` === assetRef)?.value;
-  return aura ? { ...look, aura: on ? aura : null } : null;
-}
-
 /** Mascote ou efeito de missão (ADR-097): usar, resgatar ou o que falta. */
 function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook }) {
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
-  const worn = withPiece(look, piece, true);
+  const worn = withPiece(look, piece.assetRef, true);
   if (!worn) return null;
   const on = piece.type === 'CHARACTER_PET' ? worn.pet === look.pet : worn.aura === look.aura;
   const owned = piece.unlockedAt !== null;
@@ -351,7 +291,7 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
         loading={setLook.isPending}
         onClick={() => {
           setLook.mutate(
-            { companionId: null, look: withPiece(look, piece, !on) },
+            { companionId: null, look: withPiece(look, piece.assetRef, !on) },
             {
               onError: () => {
                 toast.show({ tone: 'error', title: 'Não foi possível trocar. Nada mudou.' });
@@ -379,6 +319,7 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
   }
   return (
     <li
+      id={piece.id}
       data-item={piece.assetRef}
       className={cn(
         'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
@@ -415,8 +356,9 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
   const titleId = `titulo-evento-${event.key}`;
   return (
     <section
+      id={event.key}
       aria-labelledby={titleId}
-      className="relative isolate overflow-hidden rounded-3xl border border-[#c8231c]/60 bg-[#1b0b1f]"
+      className="relative isolate scroll-mt-24 overflow-hidden rounded-3xl border border-[#c8231c]/60 bg-[#1b0b1f]"
     >
       <img
         src={info?.art}
@@ -523,11 +465,6 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   const look = useMyLook();
   const { skins, items, level, decor } = wardrobe;
   const events = questEvents(wardrobe.events);
-  // Com o evento na tela, o prêmio que falta já aparece no baú.
-  const shown = new Set(events.map((event) => event.series));
-  const fromEvents = skins.filter(
-    (skin) => eventInfo(skin.eventSeries) && !skin.unlockedAt && !shown.has(skin.eventSeries ?? ''),
-  );
   const mine = skins.filter((skin) => skin.eventSeries && skin.unlockedAt);
   const card = (skin: WardrobeSkin) => (
     <SkinCard key={skin.id} skin={skin} level={level} look={look} />
@@ -539,6 +476,16 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
       .filter((item) => item.unique === unique)
       .map((item) => <ItemCard key={item.id} item={item} look={look} decor={decor} />),
   ];
+  // Quem chega pelo Início cai direto no cartão da skin ou da festa.
+  const { hash } = useLocation();
+  useEffect(() => {
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (!target) return;
+    target.scrollIntoView({ block: 'center' });
+    target.classList.add('outline-2', 'outline-offset-4', 'outline-accent');
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }, [hash]);
   const unique = won(true);
   const yearly = won(false);
   return (
@@ -611,16 +558,6 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
           )
         );
       })}
-      {fromEvents.length > 0 && (
-        <Shelf
-          id="titulo-skins-evento"
-          title="Nas próximas festas"
-          text="Cada festa abre sozinha na data dela, com missões curtas."
-        >
-          {fromEvents.map(card)}
-        </Shelf>
-      )}
-      <FestivalCalendar />
     </>
   );
 }

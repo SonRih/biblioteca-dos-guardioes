@@ -30,11 +30,23 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
-        text: 'Calendário de festas, no Guarda-roupa: Carnaval, Páscoa, Festa Junina, Folclore, Dia das Crianças e Halloween, com as datas certas de cada ano.',
+        text: 'Festas no Início: uma semana antes de cada uma, um bloco mostra as missões e o que dá para ganhar. Carnaval, Páscoa e Festa Junina já têm skin, banner e decoração prontos.',
       },
       {
         kind: 'novo',
-        text: 'Carnaval, de 2 a 16 de fevereiro: três missões curtas e um baú com a skin Passista de Frevo, o Banner Ladeira do Carnaval ou a decoração Salão em Festa.',
+        text: 'Skins para conquistar, no Início: as três que estão mais perto, com o que falta em cada uma.',
+      },
+      {
+        kind: 'novo',
+        text: 'Retrospectiva com música própria, que muda a cada capítulo, fundos novos em tela cheia e um atalho para ouvir a trilha do jogo do ano.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'O Cartão de Natal agora fica no álbum, junto das suas cartas, com o selo de edição única.',
+      },
+      {
+        kind: 'correcao',
+        text: 'O jogo do ano, na Retrospectiva e no resumo, passa a contar também o tempo que você levou para zerar, e não só as sessões registradas.',
       },
       {
         kind: 'correcao',

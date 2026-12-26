@@ -342,5 +342,10 @@
   "sobrancelha-arqueada": "tudo",
   "sobrancelha-unida": "tudo",
   "chapeu-frevo": "parte",
-  "roupa-frevo": "parte"
+  "roupa-frevo": "parte",
+  "chapeu-arraial": "parte",
+  "chapeu-toca": "parte",
+  "frente-toca": "nada",
+  "roupa-arraial": "parte",
+  "roupa-toca": "parte"
 }

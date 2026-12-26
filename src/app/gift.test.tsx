@@ -165,7 +165,10 @@ describe('itens do presente fora dele', () => {
   });
 
   it('o cartão fica em Minhas cartas, mesmo sem nenhum jogo zerado', async () => {
-    setup('/cartas', openedGift(wardrobeFixture({ events: [] })));
+    const { user } = setup('/cartas', openedGift(wardrobeFixture({ events: [] })));
+    // Fica no álbum, junto das cartas, e abre com o texto (ADR-101).
+    const album = within(await screen.findByRole('list', { name: 'Cartas' }));
+    await user.click(album.getByRole('button', { name: /Cartão de Natal.*Edição única.*2026/ }));
     expect(
       await screen.findByRole('article', { name: 'Cartão de Natal de 2026' }),
     ).toBeInTheDocument();

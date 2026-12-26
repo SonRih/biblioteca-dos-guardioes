@@ -231,6 +231,8 @@ const SKIN_COLORS = {
   cabra: '#c8231c',
   natal: '#1f7a4c',
   frevo: '#e2322a',
+  toca: '#9d84dc',
+  arraial: '#d8372f',
   crepusculo: '#7a4fd0',
   valquiria: '#2f7fb0',
   cometa: '#5a8cff',
@@ -284,6 +286,69 @@ export function claimable({ unlockedAt, quests }: Pick<WardrobeSkin, 'unlockedAt
   return !unlockedAt && quests.length > 0 && quests.every((quest) => quest.done);
 }
 
+/** Skin ou peça ainda não ganha e quanto falta para ela. */
+export interface Goal {
+  id: string;
+  name: string;
+  /** O que ela veste: skin inteira, ou mascote e efeito pela arte. */
+  skin: SkinPiece | null;
+  assetRef: string | null;
+  /** De 0 a 1. */
+  progress: number;
+  ready: boolean;
+  /** A etapa que falta; nula quando é só resgatar. */
+  step: { label: string; value: number; target: number } | null;
+}
+
+/** O que está mais perto de ser ganho por nível ou missão, sem os prêmios de festa. */
+export function nearestGoals({ level, skins, pieces }: Wardrobe, count: number): Goal[] {
+  const byQuests = (item: { unlockedAt: string | null; quests: Quest[] }) => {
+    const next = item.quests
+      .filter((quest) => !quest.done)
+      .sort((a, b) => b.value / b.target - a.value / a.target)[0];
+    const total = item.quests.reduce((sum, q) => sum + Math.min(1, q.value / q.target), 0);
+    return {
+      progress: total / item.quests.length,
+      ready: claimable(item),
+      step: next ? { label: questLabel(next), value: next.value, target: next.target } : null,
+    };
+  };
+  const goals: Goal[] = [
+    ...skins
+      .filter((skin) => !skin.unlockedAt && !skin.eventSeries)
+      .flatMap((skin): Goal[] => {
+        const base = { id: skin.id, name: skin.name, skin: skin.piece, assetRef: null };
+        if (skin.unlockLevel !== null) {
+          return [
+            {
+              ...base,
+              progress: level / skin.unlockLevel,
+              ready: false,
+              step: {
+                label: `Chegar ao nível ${String(skin.unlockLevel)}`,
+                value: level,
+                target: skin.unlockLevel,
+              },
+            },
+          ];
+        }
+        return skin.quests.length > 0 ? [{ ...base, ...byQuests(skin) }] : [];
+      }),
+    ...pieces
+      .filter((piece) => !piece.unlockedAt && piece.quests.length > 0)
+      .map((piece) => ({
+        id: piece.id,
+        name: piece.name,
+        skin: null,
+        assetRef: piece.assetRef,
+        ...byQuests(piece),
+      })),
+  ];
+  return goals
+    .sort((a, b) => Number(b.ready) - Number(a.ready) || b.progress - a.progress)
+    .slice(0, count);
+}
+
 const GENRE_LABELS: Record<string, string> = {
   'role-playing-rpg': 'RPG',
   shooter: 'tiro',
@@ -307,6 +372,12 @@ const QUEST_TITLES: Record<string, string> = {
   CARNAVAL_BLOCO: 'Esquenta do bloco',
   CARNAVAL_FOTO: 'Foto da folia',
   CARNAVAL_APOTEOSE: 'Apoteose',
+  PASCOA_CACA: 'Caça aos ovos',
+  PASCOA_CESTA: 'Foto da cesta',
+  PASCOA_OVO: 'O ovo dourado',
+  ARRAIAL_QUADRILHA: 'Balancê da quadrilha',
+  ARRAIAL_RETRATO: 'Retrato do arraial',
+  ARRAIAL_FOGUEIRA: 'Pular a fogueira',
 };
 export const questTitle = (quest: Quest): string | null => QUEST_TITLES[quest.key] ?? null;
 

@@ -46,6 +46,8 @@ export const PROFILE_BANNERS = [
   'banner-cabra',
   'banner-natal',
   'banner-carnaval',
+  'banner-pascoa',
+  'banner-arraial',
 ] as const;
 export type ProfileBannerArt = (typeof PROFILE_BANNERS)[number];
 

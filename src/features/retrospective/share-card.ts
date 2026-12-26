@@ -43,8 +43,7 @@ export const CARD_LABELS: Record<CardKind, string> = {
 };
 
 export function yearSeconds(retro: Retrospective): number {
-  const { playtime } = retro.recap.overview;
-  return playtime.sessions_seconds + playtime.approx_seconds;
+  return retro.recap.year_seconds;
 }
 
 /** Só os cartões que têm dado para mostrar. */
@@ -52,7 +51,7 @@ export function availableCards({ retro, style, completed }: CardData): CardKind[
   return CARD_KINDS.filter(
     (kind) =>
       kind === 'resumo' ||
-      (kind === 'jogo' && Boolean(retro.recap.top_games[0]?.title)) ||
+      (kind === 'jogo' && Boolean(retro.recap.year_games[0]?.title)) ||
       (kind === 'estilo' && style !== null) ||
       (kind === 'zerados' && completed.length > 0),
   );
@@ -62,7 +61,7 @@ export function availableCards({ retro, style, completed }: CardData): CardKind[
 export function describeCard(kind: CardKind, data: CardData): string {
   const { retro, name, style, completed } = data;
   const year = String(retro.recap.year);
-  const top = retro.recap.top_games[0];
+  const top = retro.recap.year_games[0];
   if (kind === 'jogo') {
     return `Cartão de ${name}: ${top?.title ?? ''} foi o jogo mais jogado de ${year}, com ${formatTime(top?.value ?? 0)}.`;
   }
@@ -84,8 +83,8 @@ function summaryRows(retro: Retrospective): [string, string][] {
     ['Jogos zerados', formatCount(recap.overview.completions.unique_games)],
     ['Dias de jornada', formatCount(recap.activity.active_days)],
   ];
-  if (recap.top_games[0]?.title) rows.push(['Mais jogado', recap.top_games[0].title]);
-  if (recap.top_genres[0]?.label) rows.push(['Gênero', recap.top_genres[0].label]);
+  if (recap.year_games[0]?.title) rows.push(['Mais jogado', recap.year_games[0].title]);
+  if (recap.year_genres[0]?.label) rows.push(['Gênero', recap.year_genres[0].label]);
   return rows;
 }
 
@@ -111,7 +110,7 @@ function signature(ctx: Context, name: string, color: string) {
 }
 
 async function drawSummary(ctx: Context, { retro, name }: CardData) {
-  const covers = retro.recap.top_games
+  const covers = retro.recap.year_games
     .flatMap((game) =>
       game.title ? [{ title: game.title, cover_url: game.cover_url ?? null }] : [],
     )
@@ -154,7 +153,7 @@ async function drawSummary(ctx: Context, { retro, name }: CardData) {
 }
 
 async function drawTopGame(ctx: Context, { retro, name }: CardData) {
-  const top = retro.recap.top_games[0];
+  const top = retro.recap.year_games[0];
   if (!top?.title) return;
   const game = { title: top.title, cover_url: top.cover_url ?? null };
   const image = await loadImage(game.cover_url);

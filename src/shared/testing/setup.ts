@@ -13,6 +13,9 @@ configure({ asyncUtilTimeout: 5000 });
 // lista fica vazia, e quem confere se todo desenho existe é `catalog-art.test.ts`, pelos manifestos.
 vi.mock('../../features/characters/art-files', () => ({ FILES: {} }));
 
+// O jsdom não rola a página.
+Element.prototype.scrollIntoView = () => undefined;
+
 afterEach(() => {
   cleanup();
 });

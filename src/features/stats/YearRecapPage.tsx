@@ -17,7 +17,7 @@ import { ActivityMap } from './views/ActivityView';
 import { OfflineDataNotice } from '../sync/OfflineDataNotice';
 
 /** Jogos do ano em lista, com a barra de horas: a capa é pequena de propósito (24/12). */
-function TopGames({ games }: { games: YearRecap['top_games'] }) {
+function TopGames({ games }: { games: YearRecap['year_games'] }) {
   const max = Math.max(1, ...games.map((game) => game.value ?? 0));
   return (
     <section
@@ -68,7 +68,7 @@ function Recap({ recap }: { recap: YearRecap }) {
   const { today } = useUserClock();
   const sentences = recapSentences(recap);
   const outside = completions.outside.unknown + completions.outside.partial;
-  const hasGenres = recap.top_genres.length > 0;
+  const hasGenres = recap.year_genres.length > 0;
   return (
     <div className="flex flex-col gap-4">
       <StatList
@@ -76,8 +76,11 @@ function Recap({ recap }: { recap: YearRecap }) {
         items={[
           {
             label: 'jogados',
-            value: formatTime(played(overview)),
-            hint: versus(played(overview), played(previous), formatTime, year),
+            value: formatTime(recap.year_seconds),
+            hint:
+              recap.year_seconds > played(overview)
+                ? 'sessões e tempo até zerar'
+                : versus(played(overview), played(previous), formatTime, year),
           },
           {
             label: 'conclusões',
@@ -100,7 +103,7 @@ function Recap({ recap }: { recap: YearRecap }) {
           },
         ]}
       />
-      <div className={cn('grid gap-4', recap.top_games.length > 0 && 'lg:grid-cols-2')}>
+      <div className={cn('grid gap-4', recap.year_games.length > 0 && 'lg:grid-cols-2')}>
         <section
           aria-label="O ano em frases"
           className="flex min-w-0 flex-col justify-center gap-3 rounded-2xl border border-border bg-gradient-to-b from-surface-raised/70 to-surface p-5"
@@ -127,7 +130,7 @@ function Recap({ recap }: { recap: YearRecap }) {
             Baixar o cartão de {year}
           </Link>
         </section>
-        {recap.top_games.length > 0 && <TopGames games={recap.top_games} />}
+        {recap.year_games.length > 0 && <TopGames games={recap.year_games} />}
       </div>
       <div className={cn('grid gap-4 lg:grid-cols-2', hasGenres && '2xl:grid-cols-3')}>
         <ChartFigure
@@ -189,10 +192,10 @@ function Recap({ recap }: { recap: YearRecap }) {
         {hasGenres && (
           <ChartFigure
             title="Seus gêneros do ano"
-            description="Pelo tempo jogado."
+            description="Sessões ou tempo até zerar, o que for maior em cada jogo."
             table={{
               columns: ['Gênero', 'Tempo'],
-              rows: recap.top_genres.map((item) => [
+              rows: recap.year_genres.map((item) => [
                 item.label ?? 'Sem gênero',
                 formatTime(item.value ?? 0),
               ]),
@@ -201,7 +204,7 @@ function Recap({ recap }: { recap: YearRecap }) {
             <BarList
               label="Gêneros do ano"
               format={formatTime}
-              items={recap.top_genres.map((item, index) => ({
+              items={recap.year_genres.map((item, index) => ({
                 key: item.key ?? String(index),
                 label: item.label ?? 'Sem gênero',
                 value: item.value ?? 0,

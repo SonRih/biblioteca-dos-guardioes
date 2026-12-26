@@ -51,6 +51,17 @@ describe('laboratório (ADR-098)', () => {
     expect(lab.setToday).toHaveBeenLastCalledWith(null);
   });
 
+  it('pula para o anúncio ou o primeiro dia de cada festa pronta (ADR-101)', async () => {
+    const { user, lab } = setup('/laboratorio');
+    await user.click(await screen.findByRole('button', { name: 'Páscoa: ir para o anúncio' }));
+    expect(lab.setToday).toHaveBeenLastCalledWith('2027-03-14');
+    await user.click(await screen.findByRole('button', { name: 'Páscoa: ir para o primeiro dia' }));
+    await waitFor(() => {
+      expect(lab.setToday).toHaveBeenLastCalledWith('2027-03-21');
+    });
+    expect(screen.queryByRole('button', { name: /Folclore/ })).not.toBeInTheDocument();
+  });
+
   it('apagar tudo só com o nome de usuário certo', async () => {
     const { user, lab } = setup('/laboratorio');
     const region = within(await screen.findByRole('region', { name: 'Recomeçar do zero' }));
