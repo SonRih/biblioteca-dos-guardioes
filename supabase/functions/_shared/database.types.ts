@@ -2131,10 +2131,19 @@ export type Database = {
         ];
       };
       lab_dates: {
-        Row: { today: string; user_id: string };
+        Row: {
+          today: string;
+          user_id: string;
+        };
         ComputedFields: never;
-        Insert: { today: string; user_id: string };
-        Update: { today?: string; user_id?: string };
+        Insert: {
+          today: string;
+          user_id: string;
+        };
+        Update: {
+          today?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
             foreignKeyName: 'lab_dates_user_id_fkey';
@@ -4225,7 +4234,7 @@ export type Database = {
       lab_seed: { Args: { p_count: number }; Returns: number };
       lab_set_level: { Args: { p_level: number }; Returns: undefined };
       lab_set_today: { Args: { p_today?: string }; Returns: undefined };
-      lab_unlock_all: { Args: never; Returns: number };
+      lab_unlock_all: { Args: Record<PropertyKey, never>; Returns: number };
       library_missing_prices: {
         Args: { p_limit?: number; p_offset?: number; p_platform_id?: string };
         Returns: Json;
@@ -4404,7 +4413,7 @@ export type Database = {
           username: string;
         }[];
       };
-      my_lab: { Args: never; Returns: Json };
+      my_lab: { Args: Record<PropertyKey, never>; Returns: Json };
       my_library: {
         Args: { p_after_created_at?: string; p_after_id?: string; p_limit?: number };
         Returns: {
