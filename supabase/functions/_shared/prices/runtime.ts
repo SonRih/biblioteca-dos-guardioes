@@ -7,6 +7,7 @@ import type { Json } from '../database.types.ts';
 import type { AdminClient } from '../supabase.ts';
 import { userClient } from '../steam/runtime.ts';
 import { companiesForIgdbIds } from './igdb-companies.ts';
+import type { FranchiseDeps, FranchiseTargets } from './franchises.ts';
 import { franchisesForIgdbIds } from './igdb-franchises.ts';
 import { ItadClient, resolveItadEndpoint, type ItadPort } from './itad.ts';
 import type { RefreshDeps, RefreshItem, TargetBatch } from './refresh.ts';
@@ -14,6 +15,8 @@ import { resolveStoreEndpoint, SteamStoreClient, type SteamStorePort } from './s
 
 /** Cota por usuário: 12 lotes (de até 20 jogos) por hora. */
 const QUOTA = { limit: 12, windowSeconds: 3600 };
+/** Franquias (ADR-109): 30 lotes de até 60 jogos por hora. */
+const FRANCHISE_QUOTA = { limit: 30, windowSeconds: 3600 };
 const REQUEST_TIMEOUT_MS = 10000;
 const COUNTRY = 'BR';
 const DEFAULT_INTERVAL_MS = 1100;
@@ -87,46 +90,54 @@ export function pricesDeps(admin: AdminClient, token: string, userId: string): R
       return data as unknown as TargetBatch;
     },
     async apply(items: RefreshItem[]) {
-      // Preços e empresas numa RPC; franquias (ADR-088) em outra.
-      const priced = items
-        .filter(
-          (item) =>
-            item.steam !== undefined || item.itad !== undefined || item.companies !== undefined,
-        )
-        .map((item) => {
-          const rest = { ...item };
-          delete rest.franchise;
-          return rest;
-        });
-      if (priced.length > 0) {
-        const { error } = await admin.rpc('prices_apply', {
-          p_items: priced as unknown as Json,
-          p_country: COUNTRY,
-        });
-        if (error) {
-          throw new Error('falha ao gravar os preços');
-        }
-      }
-      const franchised = items
-        .filter((item) => item.franchise !== undefined)
-        .map((item) => ({ game_id: item.game_id, franchise: item.franchise }));
-      if (franchised.length > 0) {
-        const { error } = await admin.rpc('franchises_apply', {
-          p_items: franchised as unknown as Json,
-        });
-        if (error) {
-          throw new Error('falha ao gravar as franquias');
-        }
+      const { error } = await admin.rpc('prices_apply', {
+        p_items: items as unknown as Json,
+        p_country: COUNTRY,
+      });
+      if (error) {
+        throw new Error('falha ao gravar os preços');
       }
     },
     companies: igdb ? (ids) => companiesForIgdbIds(igdb, ids) : undefined,
-    franchises: igdb ? (ids) => franchisesForIgdbIds(igdb, ids) : undefined,
     recordHealth(source, ok, code) {
       // Sem chave nem dado pessoal no log; só a fonte e o código estável.
       if (!ok) {
         console.warn(JSON.stringify({ event: 'prices_source_failed', source, code }));
       }
       return Promise.resolve();
+    },
+  };
+}
+
+export function franchiseDeps(admin: AdminClient, token: string, userId: string): FranchiseDeps {
+  const user = userClient(token);
+  const igdb = igdbRawClient(admin);
+  return {
+    async allow() {
+      const { data, error } = await admin.rpc('consume_catalog_quota', {
+        p_user_id: userId,
+        p_action: 'franchises',
+        p_limit: FRANCHISE_QUOTA.limit,
+        p_window_seconds: FRANCHISE_QUOTA.windowSeconds,
+      });
+      if (error) {
+        throw new Error('falha ao conferir a cota');
+      }
+      return data;
+    },
+    async targets(limit) {
+      const { data, error } = await user.rpc('franchise_refresh_targets', { p_limit: limit });
+      if (error) {
+        throw new Error('falha ao ler a fila de franquias');
+      }
+      return data as unknown as FranchiseTargets;
+    },
+    find: igdb ? (ids) => franchisesForIgdbIds(igdb, ids) : null,
+    async apply(items) {
+      const { error } = await admin.rpc('franchises_apply', { p_items: items as unknown as Json });
+      if (error) {
+        throw new Error('falha ao gravar as franquias');
+      }
     },
   };
 }

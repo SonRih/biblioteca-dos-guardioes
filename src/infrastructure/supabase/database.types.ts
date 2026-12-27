@@ -1302,17 +1302,20 @@ export type Database = {
       };
       game_franchises: {
         Row: {
+          base_igdb_id: number | null;
           checked_at: string;
           franchise_id: string | null;
           game_id: string;
         };
         ComputedFields: never;
         Insert: {
+          base_igdb_id?: number | null;
           checked_at?: string;
           franchise_id?: string | null;
           game_id: string;
         };
         Update: {
+          base_igdb_id?: number | null;
           checked_at?: string;
           franchise_id?: string | null;
           game_id?: string;
@@ -4183,6 +4186,7 @@ export type Database = {
         }[];
       };
       festival_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
+      franchise_refresh_targets: { Args: { p_limit?: number }; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
       game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };
       import_accept: {

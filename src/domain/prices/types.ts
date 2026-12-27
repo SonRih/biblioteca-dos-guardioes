@@ -131,7 +131,8 @@ export interface CatalogPrice {
   appType: 'GAME' | 'DEMO' | 'PROGRAM' | 'DLC' | 'SOUNDTRACK' | 'OTHER';
 }
 
-export type RefreshScope = 'wishlist' | 'library' | 'all';
+/** `franchises` busca só as franquias no IGDB (ADR-109). */
+export type RefreshScope = 'wishlist' | 'library' | 'all' | 'franchises';
 
 export type RefreshOutcome =
   | { status: 'ok'; updated: number; remaining: number; limited: boolean }

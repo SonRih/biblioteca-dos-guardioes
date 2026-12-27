@@ -69,6 +69,7 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
     failed: false,
   });
   const running = useRef(false);
+  const progressed = useRef(false);
 
   const run = useCallback(
     async (force: boolean) => {
@@ -76,6 +77,7 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
         return;
       }
       running.current = true;
+      progressed.current = false;
       setState({
         running: true,
         remaining: 0,
@@ -83,7 +85,6 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
         notConfigured: false,
         failed: false,
       });
-      let progressed = false;
       try {
         for (let round = 0; round < MAX_ROUNDS; round += 1) {
           const outcome = await prices.refresh(scope, force);
@@ -96,7 +97,13 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
             }));
             return;
           }
-          progressed = progressed || outcome.updated > 0;
+          if (outcome.updated > 0) {
+            progressed.current = true;
+            // As franquias aparecem conforme chegam.
+            if (scope === 'franchises') {
+              await queryClient.invalidateQueries({ queryKey: ['franchises', userId] });
+            }
+          }
           setState((current) => ({
             ...current,
             remaining: outcome.remaining,
@@ -111,7 +118,7 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
         setState((current) => ({ ...current, running: false, failed: true }));
       } finally {
         running.current = false;
-        if (progressed) {
+        if (progressed.current && scope !== 'franchises') {
           await queryClient.invalidateQueries({ queryKey: pricesRoot(userId) });
         }
       }
