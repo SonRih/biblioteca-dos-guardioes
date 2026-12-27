@@ -209,17 +209,26 @@ export async function franchisesForIgdbIds(
   );
 
   const lists = new Map<string, ListedMember[]>();
-  /** A lista da franquia; nula quando a chamada já fez todas as consultas que podia. */
+  let stopped = false;
+  /** A lista da franquia; nula quando a chamada já fez todas as consultas que podia ou o IGDB falhou no meio. */
   const listOf = async (ref: FranchiseRef): Promise<ListedMember[] | null> => {
     const key = keyOf(ref);
     const known = lists.get(key);
     if (known) return known;
-    if (lists.size >= MAX_LISTS) return null;
+    if (stopped || lists.size >= MAX_LISTS) return null;
     const field = ref.kind === 'FRANCHISE' ? 'franchises' : 'collections';
-    const rows = await client.query(
-      'games',
-      `fields name,first_release_date,cover.image_id,game_type,category,${GROUP_FIELDS()}; where ${field} = (${String(ref.igdbId)}) & version_parent = null & first_release_date != null; sort first_release_date asc; limit 500;`,
-    );
+    let rows: unknown;
+    try {
+      rows = await client.query(
+        'games',
+        `fields name,first_release_date,cover.image_id,game_type,category,${GROUP_FIELDS()}; where ${field} = (${String(ref.igdbId)}) & version_parent = null & first_release_date != null; sort first_release_date asc; limit 500;`,
+      );
+    } catch (error) {
+      // O que já foi lido vale; o resto fica para a próxima chamada.
+      if (lists.size === 0) throw error;
+      stopped = true;
+      return null;
+    }
     const members = parseMembers(rows, now);
     lists.set(key, members);
     return members;

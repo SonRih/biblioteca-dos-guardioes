@@ -29,3 +29,5 @@ saía das primeiras letras.
   pedido; franquia com nome fora do título continua na principal.
 - Jogo sem vínculo com o IGDB continua sem franquia.
 - Migration `20270108090000_franquias_certas.sql`; pgTAP 355.
+- Correção no mesmo dia: a cota `franchises` faltava na lista de ações do banco e a busca falhava calada. Migration
+  `20270109090000_cota_de_franquias.sql`; a tela passou a avisar, e a integração cobre a busca de ponta a ponta.

@@ -166,7 +166,10 @@ const refreshSchema = z.union([
     remaining: z.number(),
     limited: z.boolean(),
   }),
-  z.object({ status: z.literal('error'), code: z.enum(['rate_limited', 'not_configured']) }),
+  z.object({
+    status: z.literal('error'),
+    code: z.enum(['rate_limited', 'not_configured', 'source_unavailable']),
+  }),
 ]);
 
 const toReading = (row: z.infer<typeof reading>): CostReading => ({

@@ -600,6 +600,21 @@ describe('franquias do IGDB (ADR-088 e ADR-109)', () => {
     expect(found.get('91')).toBeNull();
   });
 
+  it('IGDB que cai no meio não perde o que já foi lido', async () => {
+    const client = igdb([
+      { id: 502, name: 'Batman: Arkham Knight', franchises: [batman], collections: [arkham] },
+      { id: 100, name: 'Batman: The Movie', franchise: batman },
+    ]);
+    const answer = client.query.getMockImplementation();
+    client.query.mockImplementation((endpoint, body) =>
+      body.includes('franchises = (1)')
+        ? Promise.reject(new Error('caiu'))
+        : (answer?.(endpoint, body) ?? Promise.resolve([])),
+    );
+    const found = await franchisesForIgdbIds(client, ['502', '100'], NOW);
+    expect([...found.keys()]).toEqual(['502']);
+  });
+
   it('lista só o que já saiu: sem DLC, sem data e sem o que ainda vai lançar', () => {
     const members = parseMembers(
       [

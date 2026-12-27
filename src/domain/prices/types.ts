@@ -136,7 +136,7 @@ export type RefreshScope = 'wishlist' | 'library' | 'all' | 'franchises';
 
 export type RefreshOutcome =
   | { status: 'ok'; updated: number; remaining: number; limited: boolean }
-  | { status: 'error'; code: 'rate_limited' | 'not_configured' };
+  | { status: 'error'; code: 'rate_limited' | 'not_configured' | 'source_unavailable' };
 
 /** Rótulos das lojas dos preços (slug do ITAD → nome). */
 export const PRICE_STORE_LABELS: Record<string, string> = {

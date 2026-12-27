@@ -4,6 +4,7 @@
  * pequenos com retomada: a tela chama de novo enquanto `remaining` > 0. Falhas esperadas voltam
  * em 200 com `status: 'error'` e um código estável. O escopo `franchises` busca só as franquias (ADR-109).
  */
+import { SourceUnavailable } from '../_shared/catalog/types.ts';
 import { allowedOrigins, corsHeaders, errorResponse, json, readJsonBody } from '../_shared/http.ts';
 import { refreshFranchises } from '../_shared/prices/franchises.ts';
 import { franchiseDeps, pricesDeps } from '../_shared/prices/runtime.ts';
@@ -53,7 +54,14 @@ Deno.serve(async (request) => {
     if (error instanceof RefreshError) {
       return json({ status: 'error', code: error.code }, 200, cors);
     }
-    console.error('prices-refresh falhou', { error: error instanceof Error ? error.name : 'erro' });
+    if (error instanceof SourceUnavailable) {
+      console.warn(JSON.stringify({ event: 'franchises_source_failed', code: error.code }));
+      return json({ status: 'error', code: 'source_unavailable' }, 200, cors);
+    }
+    console.error('prices-refresh falhou', {
+      scope,
+      error: error instanceof Error ? error.message : 'erro',
+    });
     return errorResponse('internal_error', cors);
   }
 });

@@ -1,7 +1,7 @@
 -- ADR-109: edição ocupa o lugar do original e franquias têm fila própria.
 begin;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -62,6 +62,9 @@ set local request.jwt.claims to '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
 select is(public.franchise_refresh_targets() ->> 'remaining', '0', 'a fila é só da própria biblioteca');
 set local role anon;
 select throws_ok($$ select public.franchise_refresh_targets() $$, '42501', null, 'sem entrar, não há fila');
+
+reset role;
+select is(public.consume_catalog_quota('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'franchises', 30, 3600), true, 'a busca de franquias tem cota própria');
 
 select * from finish();
 rollback;

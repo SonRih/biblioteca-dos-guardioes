@@ -94,6 +94,7 @@ export function usePriceRefresh(scope: RefreshScope, auto: boolean) {
               running: false,
               notConfigured: outcome.code === 'not_configured',
               limited: outcome.code === 'rate_limited',
+              failed: outcome.code === 'source_unavailable',
             }));
             return;
           }

@@ -191,7 +191,7 @@ function FranchiseCard({ franchise }: { franchise: Franchise }) {
 export function FranchisesPage() {
   const franchises = useFranchises();
   // Só pergunta ao IGDB pelos jogos que ainda não têm franquia; sem nenhum, o servidor não faz nada.
-  const { state } = usePriceRefresh('franchises', true);
+  const { state, refresh } = usePriceRefresh('franchises', true);
   const [term, setTerm] = useState('');
   const key = normalize(term.trim());
   const list = sortFranchises(franchises.data ?? []).filter(
@@ -222,6 +222,20 @@ export function FranchisesPage() {
           Procurando as franquias no IGDB. {state.remaining === 1 ? 'Falta' : 'Faltam'}{' '}
           {state.remaining} {state.remaining === 1 ? 'jogo' : 'jogos'}.
         </p>
+      )}
+      {!state.running && (state.failed || state.limited) && (
+        <div role="status" className="flex flex-wrap items-center gap-3 text-sm">
+          <p className="text-muted">
+            {state.limited
+              ? 'A busca de franquias chegou ao limite desta hora. O que já foi achado está aqui.'
+              : 'Não consegui buscar as franquias no IGDB agora. O que você vê pode estar desatualizado.'}
+          </p>
+          {state.failed && (
+            <Button size="sm" variant="secondary" onClick={() => void refresh()}>
+              Tentar de novo
+            </Button>
+          )}
+        </div>
       )}
       {franchises.isPending || (state.running && franchises.data?.length === 0) ? (
         <Skeleton className="h-64 w-full" />
