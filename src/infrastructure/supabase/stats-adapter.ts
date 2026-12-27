@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { StatsPort } from '../../domain/ports/stats-port';
 import type { StatsQuery } from '../../domain/stats/filters';
 import { retrospectiveSchema } from '../../domain/stats/retrospective';
-import { franchisesSchema } from '../../domain/stats/franchises';
+import { franchiseGameSchema, franchisesSchema } from '../../domain/stats/franchises';
 import {
   backlogSchema,
   completionGamesSchema,
@@ -142,6 +142,10 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
     async franchises() {
       const { data } = await run(() => client.rpc('my_franchises'));
       return parse(franchisesSchema, data);
+    },
+    async franchiseGames(franchiseId) {
+      const { data } = await run(() => client.rpc('franchise_games', { p_franchise: franchiseId }));
+      return parse(franchiseGameSchema.array(), data);
     },
     async retrospective(year) {
       const { data } = await run(() => client.rpc('year_retrospective', { p_year: year }));

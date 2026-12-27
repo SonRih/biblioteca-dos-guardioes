@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakePrices } from '../features/testing/fake-prices';
@@ -8,8 +8,7 @@ import { createFakeStats } from '../features/testing/fake-stats';
 import { renderApp } from './test-utils';
 
 describe('Franquias (ADR-088)', () => {
-  it('em ordem alfabética, com progresso e a lista de jogos da franquia', async () => {
-    const user = userEvent.setup();
+  it('em ordem alfabética, com progresso', async () => {
     const { auth } = createFakeAuth(SESSION_A);
     const { stats } = createFakeStats();
     renderApp('/franquias', createFakeDependencies(auth, {}, { stats }));
@@ -23,16 +22,69 @@ describe('Franquias (ADR-088)', () => {
     expect(within(dr).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
     expect(within(dr).getByText(/3 jogos · você tem 2 · 1 zerado/)).toBeVisible();
     expect(within(dr).getByText('Capcom')).toBeVisible();
-    await user.click(within(dr).getByRole('button', { name: 'Ver jogos' }));
-    const table = within(dr).getByRole('table', { name: 'Jogos de Dead Rising' });
-    expect(within(table).getByText('✓ Zerado')).toBeVisible();
-    expect(within(table).getByText('Não tenho')).toBeVisible();
-    expect(within(table).getByRole('link', { name: 'Dead Rising 2' })).toHaveAttribute(
-      'href',
-      '/biblioteca/jogo/ug-dr2',
-    );
     expect(screen.getByRole('article', { name: "Assassin's Creed" })).toHaveTextContent(
       'Concluída',
+    );
+  });
+
+  const openDeadRising = async () => {
+    const user = userEvent.setup();
+    const { auth } = createFakeAuth(SESSION_A);
+    const { stats } = createFakeStats();
+    const deps = createFakeDependencies(auth, {}, { stats });
+    renderApp('/franquias', deps);
+    await user.click(await screen.findByRole('button', { name: 'Ver jogos de Dead Rising' }));
+    const dialog = screen.getByRole('dialog', { name: 'Dead Rising' });
+    await within(dialog).findByRole('button', { name: /Dead Rising 3/ });
+    return { user, dialog, deps };
+  };
+
+  it('a janela mostra os jogos em cartões e filtra os que faltam', async () => {
+    const { user, dialog } = await openDeadRising();
+    expect(within(dialog).getByRole('button', { name: /Dead Rising 3.*Não tenho/ })).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Não tenho 1' }));
+    expect(
+      within(dialog).queryByRole('button', { name: /Dead Rising 2010/ }),
+    ).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('jogo que não tenho: detalhes, aviso e como adicionar', async () => {
+    const { user, dialog } = await openDeadRising();
+    await user.click(within(dialog).getByRole('button', { name: /Dead Rising 3/ }));
+    expect(within(dialog).getByRole('heading', { name: 'Dead Rising 3' })).toHaveFocus();
+    expect(within(dialog).getByText('Você não tem este jogo')).toBeVisible();
+    expect(within(dialog).getByText('PC, Xbox 360')).toBeVisible();
+    expect(within(dialog).getByText('An open world zombie game.')).toHaveAttribute('lang', 'en');
+    expect(within(dialog).getByRole('button', { name: 'Pôr na wishlist' })).toBeEnabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar à biblioteca' }));
+    expect(within(dialog).getByRole('button', { name: 'Voltar' })).toBeVisible();
+    expect(within(dialog).getByText('Status')).toBeVisible();
+  });
+
+  it('sem os detalhes, a janela mostra a lista básica', async () => {
+    const user = userEvent.setup();
+    const { auth } = createFakeAuth(SESSION_A);
+    const { stats } = createFakeStats();
+    vi.mocked(stats.franchiseGames).mockRejectedValue(new Error('fora do ar'));
+    renderApp('/franquias', createFakeDependencies(auth, {}, { stats }));
+    await user.click(await screen.findByRole('button', { name: 'Ver jogos de Dead Rising' }));
+    expect(await screen.findByText(/Esta é a lista básica/)).toBeVisible();
+    expect(screen.getByRole('button', { name: /Dead Rising 4.*Não tenho/ })).toBeVisible();
+  });
+
+  it('jogo que tenho: situação, edição e atalho para a Biblioteca', async () => {
+    const { user, dialog } = await openDeadRising();
+    await user.click(within(dialog).getByRole('button', { name: /Dead Rising 3/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Anterior' }));
+    expect(within(dialog).getByText(/Na sua biblioteca/)).toBeVisible();
+    expect(
+      within(dialog).getByText('Você tem a edição Dead Rising 2: Deluxe Edition.'),
+    ).toBeVisible();
+    expect(within(dialog).getByRole('link', { name: 'Abrir na biblioteca' })).toHaveAttribute(
+      'href',
+      '/biblioteca/jogo/ug-dr2',
     );
   });
 

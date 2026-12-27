@@ -1,6 +1,6 @@
 import type { StatsQuery } from '../stats/filters';
 import type { Retrospective } from '../stats/retrospective';
-import type { Franchise } from '../stats/franchises';
+import type { Franchise, FranchiseGame } from '../stats/franchises';
 import type {
   BacklogStats,
   CompletionStats,
@@ -70,4 +70,6 @@ export interface StatsPort {
   retrospective(year: number): Promise<Retrospective>;
   /** Franquias de que o usuário tem algum jogo (ADR-088). */
   franchises(): Promise<Franchise[]>;
+  /** Os jogos de uma franquia, com detalhes, mesmo os que o usuário não tem (ADR-110). */
+  franchiseGames(franchiseId: string): Promise<FranchiseGame[]>;
 }

@@ -1036,25 +1036,46 @@ export type Database = {
       };
       franchise_members: {
         Row: {
+          banner_url: string | null;
           cover_url: string | null;
+          developers: string[];
           franchise_id: string;
+          genre_ids: number[];
           igdb_game_id: number;
+          platforms: string[];
+          publishers: string[];
           release_year: number | null;
+          released_on: string | null;
+          summary: string | null;
           title: string;
         };
         ComputedFields: never;
         Insert: {
+          banner_url?: string | null;
           cover_url?: string | null;
+          developers?: string[];
           franchise_id: string;
+          genre_ids?: number[];
           igdb_game_id: number;
+          platforms?: string[];
+          publishers?: string[];
           release_year?: number | null;
+          released_on?: string | null;
+          summary?: string | null;
           title: string;
         };
         Update: {
+          banner_url?: string | null;
           cover_url?: string | null;
+          developers?: string[];
           franchise_id?: string;
+          genre_ids?: number[];
           igdb_game_id?: number;
+          platforms?: string[];
+          publishers?: string[];
           release_year?: number | null;
+          released_on?: string | null;
+          summary?: string | null;
           title?: string;
         };
         Relationships: [
@@ -4186,6 +4207,7 @@ export type Database = {
         }[];
       };
       festival_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
+      franchise_games: { Args: { p_franchise: string }; Returns: Json };
       franchise_refresh_targets: { Args: { p_limit?: number }; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
       game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };

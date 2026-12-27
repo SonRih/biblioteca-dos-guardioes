@@ -22,6 +22,13 @@ const GROUP_FIELDS = (prefix = '') =>
     .flatMap((field) => [`${prefix}${field}.name`, `${prefix}${field}.slug`])
     .join(',');
 
+const MEMBER_FIELDS = [
+  'name,first_release_date,cover.image_id,game_type,category,summary,genres,platforms.name',
+  'artworks.image_id,screenshots.image_id',
+  'involved_companies.developer,involved_companies.publisher,involved_companies.company.name',
+  GROUP_FIELDS(),
+].join(',');
+
 export interface FranchiseRef {
   igdbId: number;
   kind: 'FRANCHISE' | 'COLLECTION';
@@ -34,6 +41,14 @@ export interface FranchiseMember {
   title: string;
   release_year: number | null;
   cover_url: string | null;
+  /** Para a janela da franquia (ADR-110): o jogo como se fosse da biblioteca. */
+  released_on?: string | null;
+  banner_url?: string | null;
+  genre_ids?: number[];
+  platforms?: string[];
+  developers?: string[];
+  publishers?: string[];
+  summary?: string | null;
 }
 
 export interface FranchiseData {
@@ -130,21 +145,76 @@ export function plainTitle(title: string): string {
 }
 
 /**
- * A franquia mais específica que aparece no título: "Batman: Arkham City" é de "Batman: Arkham", e não de
- * "Batman". No empate, a primeira (a franquia vem antes da série). Nulo quando nenhuma aparece.
+ * A série do jogo, entre as que aparecem no título: um nível abaixo da franquia. "Batman: Arkham Origins" é de
+ * "Batman: Arkham": nem de "Batman", ampla demais, nem da subsérie "Batman: Arkham Origins", dentro dela. Sem
+ * série, a franquia citada no título. Nulo quando nenhuma aparece.
  */
 export function groupInTitle(title: string, groups: FranchiseRef[]): FranchiseRef | null {
   const text = ` ${wordsOf(title).join(' ')} `;
-  let best: FranchiseRef | null = null;
-  let size = 0;
-  for (const ref of groups) {
-    const words = wordsOf(ref.name);
-    if (words.length > size && text.includes(` ${words.join(' ')} `)) {
-      best = ref;
-      size = words.length;
-    }
-  }
-  return best;
+  const cited = groups
+    .map((ref) => ({ ref, words: wordsOf(ref.name) }))
+    .filter(({ words }) => words.length > 0 && text.includes(` ${words.join(' ')} `));
+  const franchise = cited
+    .filter(({ ref }) => ref.kind === 'FRANCHISE')
+    .reduce<(typeof cited)[number] | null>(
+      (best, item) => (item.words.length > (best?.words.length ?? 0) ? item : best),
+      null,
+    );
+  const series = cited
+    .filter(
+      ({ ref, words }) =>
+        ref.kind === 'COLLECTION' && words.length > (franchise?.words.length ?? 0),
+    )
+    .reduce<(typeof cited)[number] | null>(
+      (best, item) => (!best || item.words.length < best.words.length ? item : best),
+      null,
+    );
+  return series?.ref ?? franchise?.ref ?? null;
+}
+
+const namesOf = (value: unknown, limit: number): string[] =>
+  Array.isArray(value)
+    ? [
+        ...new Set(
+          value
+            .filter(isRecord)
+            .map((item) => (typeof item.name === 'string' ? cleanText(item.name, 100) : ''))
+            .filter(Boolean),
+        ),
+      ].slice(0, limit)
+    : [];
+
+function detailsOf(row: Record<string, unknown>, year: number) {
+  const images = [row.artworks, row.screenshots].flatMap((list) =>
+    Array.isArray(list) ? list.filter(isRecord) : [],
+  );
+  const banner = images.find(
+    ({ image_id }) => typeof image_id === 'string' && /^[A-Za-z0-9_]+$/.test(image_id),
+  );
+  const companies = Array.isArray(row.involved_companies)
+    ? row.involved_companies.filter(isRecord)
+    : [];
+  const companiesAs = (role: 'developer' | 'publisher') =>
+    namesOf(
+      companies.filter((item) => item[role] === true).map((item) => item.company),
+      5,
+    );
+  const day = row.first_release_date as number;
+  const summary = typeof row.summary === 'string' ? cleanText(row.summary, 1200) : '';
+  return {
+    released_on:
+      year >= 1950 && year <= 2100 ? new Date(day * 1000).toISOString().slice(0, 10) : null,
+    banner_url: banner ? igdbImageUrl(banner.image_id as string, '1080p') : null,
+    genre_ids: Array.isArray(row.genres)
+      ? row.genres.filter((id): id is number => typeof id === 'number').slice(0, 10)
+      : [],
+    platforms: namesOf(row.platforms, 20).map((name) =>
+      name === 'PC (Microsoft Windows)' ? 'PC' : name,
+    ),
+    developers: companiesAs('developer'),
+    publishers: companiesAs('publisher'),
+    summary: summary || null,
+  };
 }
 
 /** Os jogos lançados de uma franquia: sem DLC, edição, cancelado ou que ainda vai sair. */
@@ -171,6 +241,7 @@ export function parseMembers(rows: unknown, now: number): ListedMember[] {
         title,
         release_year: year >= 1950 && year <= 2100 ? year : null,
         cover_url: imageId ? igdbImageUrl(imageId, 'cover_big_2x') : null,
+        ...detailsOf(row, year),
       },
       groups: groupsOf(row),
     });
@@ -221,7 +292,7 @@ export async function franchisesForIgdbIds(
     try {
       rows = await client.query(
         'games',
-        `fields name,first_release_date,cover.image_id,game_type,category,${GROUP_FIELDS()}; where ${field} = (${String(ref.igdbId)}) & version_parent = null & first_release_date != null; sort first_release_date asc; limit 500;`,
+        `fields ${MEMBER_FIELDS}; where ${field} = (${String(ref.igdbId)}) & version_parent = null & first_release_date != null & game_type = (${[...MAIN_TYPES].join(',')}); sort first_release_date asc; limit ${String(MAX_MEMBERS + 50)};`,
       );
     } catch (error) {
       // O que já foi lido vale; o resto fica para a próxima chamada.
@@ -246,11 +317,11 @@ export async function franchisesForIgdbIds(
     if (!members) continue;
     // A edição costuma vir só com a franquia ampla; o jogo original, dentro da lista, diz a série.
     const original = baseIn(game, members);
-    const narrower = groupInTitle(game.name, [ref, ...(original?.groups ?? [])]) ?? ref;
-    if (keyOf(narrower) !== keyOf(ref)) {
-      const list = await listOf(narrower);
+    const better = groupInTitle(game.name, [...game.groups, ...(original?.groups ?? [])]) ?? ref;
+    if (keyOf(better) !== keyOf(ref)) {
+      const list = await listOf(better);
       if (!list) continue;
-      if (list.length >= MIN_SERIES) [ref, members] = [narrower, list];
+      if (list.length >= MIN_SERIES) [ref, members] = [better, list];
     } else if (members.length < MIN_SERIES && keyOf(ref) !== keyOf(broad)) {
       const list = await listOf(broad);
       if (!list) continue;

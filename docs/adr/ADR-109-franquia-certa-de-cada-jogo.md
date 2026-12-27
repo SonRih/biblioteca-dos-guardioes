@@ -1,6 +1,7 @@
 # ADR-109 — A franquia certa de cada jogo
 
 - **Status:** APROVADA (dono, 26/12/2026: "quero que tente corrigir as franquias")
+- **Alterada por:** ADR-110 (item 1)
 - **Relacionadas:** ADR-088 (franquias do IGDB, itens 1, 3 e 4 mudam aqui), ADR-069 (fila de preços), ADR-017
 
 ## Contexto

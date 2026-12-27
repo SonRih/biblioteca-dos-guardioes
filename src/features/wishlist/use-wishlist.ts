@@ -38,6 +38,8 @@ function useInvalidate() {
       queryClient.invalidateQueries({ queryKey: myLibraryKey(userId) }),
       // "Comprei" com preço cria a compra (ADR-053).
       queryClient.invalidateQueries({ queryKey: ['purchases', userId] }),
+      // A janela da franquia diz o que está na wishlist (ADR-110).
+      queryClient.invalidateQueries({ queryKey: ['franchises', userId] }),
     ]);
 }
 

@@ -279,6 +279,16 @@ describe('prices-refresh', () => {
     const owned = franchises[1]?.members.filter((member) => member.user_game_id !== null);
     expect(franchises[1]?.members).toHaveLength(3);
     expect(owned?.map((member) => member.title)).toEqual(['Farol: Maré Alta', 'Farol: Maré Baixa']);
+    const id = (data as { id: string }[])[1]?.id ?? '';
+    const games = await g.client.rpc('franchise_games', { p_franchise: id });
+    expect(games.data).toContainEqual(
+      expect.objectContaining({
+        title: 'Farol: Maré Cheia',
+        user_game_id: null,
+        platforms: ['PC'],
+        summary: 'A terceira maré.',
+      }),
+    );
     expect((await run()).body).toMatchObject({ status: 'ok', updated: 0, remaining: 0 });
     await service.from('user_games').delete().in('game_id', ids);
     await service.from('game_external_refs').delete().in('game_id', ids);

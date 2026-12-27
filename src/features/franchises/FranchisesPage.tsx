@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 
 import { franchiseProgress, sortFranchises, type Franchise } from '../../domain/stats/franchises';
 import colecao from '../../shared/arte/colecao.webp';
@@ -10,8 +9,8 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
-import { STATUS_LABELS } from '../library/labels';
 import { usePriceRefresh } from '../prices/use-prices';
+import { FranchiseDialog } from './FranchiseDialog';
 import { useFranchises } from './use-franchises';
 
 const normalize = (value: string) =>
@@ -20,23 +19,7 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-function MemberStatus({ member }: { member: Franchise['members'][number] }) {
-  if (member.completed) {
-    return <span className="font-medium text-success">✓ Zerado</span>;
-  }
-  if (member.user_game_id) {
-    return (
-      <span className="text-text">
-        {member.status && member.status in STATUS_LABELS
-          ? STATUS_LABELS[member.status as keyof typeof STATUS_LABELS]
-          : 'Na biblioteca'}
-      </span>
-    );
-  }
-  return <span className="text-muted">Não tenho</span>;
-}
-
-function FranchiseCard({ franchise }: { franchise: Franchise }) {
+function FranchiseCard({ franchise, onAdded }: { franchise: Franchise; onAdded: () => void }) {
   const [open, setOpen] = useState(false);
   const progress = franchiseProgress(franchise);
   const done = progress.total > 0 && progress.completed === progress.total;
@@ -122,61 +105,22 @@ function FranchiseCard({ franchise }: { franchise: Franchise }) {
             variant="secondary"
             size="sm"
             className="mt-auto self-start"
-            aria-expanded={open}
+            aria-haspopup="dialog"
+            aria-label={`Ver jogos de ${franchise.name}`}
             onClick={() => {
-              setOpen((value) => !value);
+              setOpen(true);
             }}
           >
-            {open ? 'Esconder jogos' : 'Ver jogos'}
+            Ver jogos
           </Button>
           {open && (
-            <div className="max-h-96 overflow-auto">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Jogos de {franchise.name}</caption>
-                <thead>
-                  <tr className="text-muted">
-                    <th scope="col" className="py-1 pr-2 font-medium">
-                      Nº
-                    </th>
-                    <th scope="col" className="py-1 pr-2 font-medium">
-                      Jogo
-                    </th>
-                    <th scope="col" className="py-1 pr-2 font-medium">
-                      Lançamento
-                    </th>
-                    <th scope="col" className="py-1 font-medium">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {franchise.members.map((member, index) => (
-                    <tr
-                      key={`${member.igdb_game_id ?? ''}-${member.title}`}
-                      className="border-t border-border/60"
-                    >
-                      <td className="py-1.5 pr-2 tabular-nums text-muted">{index + 1}</td>
-                      <td className="py-1.5 pr-2">
-                        {member.user_game_id ? (
-                          <Link
-                            to={`/biblioteca/jogo/${member.user_game_id}`}
-                            className="hover:text-accent"
-                          >
-                            {member.title}
-                          </Link>
-                        ) : (
-                          member.title
-                        )}
-                      </td>
-                      <td className="py-1.5 pr-2 tabular-nums">{member.release_year ?? '—'}</td>
-                      <td className="whitespace-nowrap py-1.5">
-                        <MemberStatus member={member} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <FranchiseDialog
+              franchise={franchise}
+              onAdded={onAdded}
+              onClose={() => {
+                setOpen(false);
+              }}
+            />
           )}
         </div>
       </article>
@@ -253,7 +197,7 @@ export function FranchisesPage() {
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-4">
           {list.map((item) => (
-            <FranchiseCard key={item.id} franchise={item} />
+            <FranchiseCard key={item.id} franchise={item} onAdded={() => void refresh(false)} />
           ))}
         </ul>
       )}
