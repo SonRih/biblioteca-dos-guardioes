@@ -224,7 +224,15 @@ function chosenView(chosen: Chosen) {
   };
 }
 
-function AddPanel({ chosen, onCancel }: { chosen: Chosen; onCancel: () => void }) {
+function AddPanel({
+  chosen,
+  onCancel,
+  cancelLabel = 'Voltar à busca',
+}: {
+  chosen: Chosen;
+  onCancel: () => void;
+  cancelLabel?: string;
+}) {
   const { library, catalog } = useDependencies();
   const afterAdd = useAfterAdd();
   const { today } = useUserClock();
@@ -272,7 +280,7 @@ function AddPanel({ chosen, onCancel }: { chosen: Chosen; onCancel: () => void }
       <FormError message={mutation.isError ? libraryErrorMessage(mutation.error) : null} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onCancel}>
-          Voltar à busca
+          {cancelLabel}
         </Button>
         <Button
           loading={mutation.isPending}
@@ -515,6 +523,23 @@ export function AddGameFlow({ onDone }: { onDone?: () => void }) {
           </div>
         </Card>
       )}
+    </AfterAddContext.Provider>
+  );
+}
+
+/** Só o último passo, para quem já escolheu o jogo em outra tela (janela da franquia, ADR-110). */
+export function AddExternalGame({
+  candidate,
+  onDone,
+  onCancel,
+}: {
+  candidate: ExternalCandidate;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <AfterAddContext.Provider value={onDone}>
+      <AddPanel chosen={{ kind: 'external', candidate }} onCancel={onCancel} cancelLabel="Voltar" />
     </AfterAddContext.Provider>
   );
 }

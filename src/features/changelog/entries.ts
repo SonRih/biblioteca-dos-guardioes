@@ -21,6 +21,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-27',
+    title: 'Franquias em janela',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Franquias: "Ver jogos" abre uma janela com as capas de todos os jogos e, em cada um, banner, lançamento, plataformas, empresas e sinopse. O que você não tem aparece marcado e dá para adicionar dali.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Franquias: Batman: Arkham Origins e Blackgate entram em Batman: Arkham, sem franquia separada.',
+      },
+    ],
+  },
+  {
     date: '2026-12-26',
     title: 'Criaturas, lendas e mascotes',
     changes: [

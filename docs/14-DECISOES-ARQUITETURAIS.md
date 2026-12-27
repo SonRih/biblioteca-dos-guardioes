@@ -113,5 +113,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [107](adr/ADR-107-skins-de-festa-lendarias.md) | Skins de festa no nível das lendárias; prêmios do Folclore, Dia das Crianças e Halloween; `event_edition` marca qualquer prêmio de edição única | APROVADA | dono 26/12 |
 | [108](adr/ADR-108-oficios-pecas-livres-e-campanhas.md) | Quatro skins de ofício, peças livres no criador, laços de outubro e novembro e acolhimento em setembro | APROVADA | dono 26/12 |
 | [109](adr/ADR-109-franquia-certa-de-cada-jogo.md) | Franquia mais específica que aparece no título, edição no lugar do original e fila própria de busca | APROVADA | dono 26/12 |
+| [110](adr/ADR-110-janela-da-franquia.md) | Janela da franquia com cartões e detalhes, mesmo do que não se tem; série um nível abaixo da franquia | APROVADA | dono 27/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

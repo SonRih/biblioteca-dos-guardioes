@@ -142,7 +142,11 @@ const inSeries = (id: number, name: string, day: number, more: object = {}) => (
 const MARE_GAMES = [
   inSeries(810001, 'Farol: Maré Alta', 14_000, { collections: [MARE] }),
   inSeries(810002, 'Farol: Maré Baixa', 15_000, { collections: [MARE] }),
-  inSeries(810003, 'Farol: Maré Cheia', 16_000, { collections: [MARE] }),
+  inSeries(810003, 'Farol: Maré Cheia', 16_000, {
+    collections: [MARE],
+    platforms: [{ id: 6, name: 'PC (Microsoft Windows)' }],
+    summary: 'A terceira maré.',
+  }),
 ];
 const FAROL_GAMES = [inSeries(810000, 'Farol', 9_000), ...MARE_GAMES];
 /** A edição só conhece a franquia ampla, como no IGDB de verdade. */

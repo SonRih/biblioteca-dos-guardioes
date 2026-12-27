@@ -62,6 +62,7 @@ function useOptimistic<V>(
         queryClient.invalidateQueries({ queryKey: ['journey', userId] }),
         queryClient.invalidateQueries({ queryKey: ['hall', userId] }),
         queryClient.invalidateQueries({ queryKey: ['stats', userId] }),
+        queryClient.invalidateQueries({ queryKey: ['franchises', userId] }),
       ]),
   });
 }

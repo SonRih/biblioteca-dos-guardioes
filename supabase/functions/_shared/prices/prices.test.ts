@@ -551,6 +551,29 @@ describe('franquias do IGDB (ADR-088 e ADR-109)', () => {
     expect(found.get('600')).toMatchObject({ name: 'Batman: Arkham', base_igdb_id: 500 });
   });
 
+  it('subsérie dentro da série não vira franquia à parte', async () => {
+    const origins = { id: 30, name: 'Batman: Arkham Origins', slug: 'batman-arkham-origins' };
+    const list = [1, 2, 3].map((id) => listed(800 + id, `Batman: Arkham Origins ${String(id)}`));
+    const found = await franchisesForIgdbIds(
+      igdb(
+        [
+          {
+            id: 503,
+            name: 'Batman: Arkham Origins',
+            franchises: [batman],
+            collections: [origins, arkham],
+          },
+          { id: 504, name: 'Batman: Arkham Origins', collections: [arkham, origins] },
+        ],
+        { 'collections:30': list },
+      ),
+      ['503', '504'],
+      NOW,
+    );
+    expect(found.get('503')?.name).toBe('Batman: Arkham');
+    expect(found.get('504')?.name).toBe('Batman: Arkham');
+  });
+
   it('série pequena demais não se separa da franquia', async () => {
     const telltale = { id: 20, name: 'Batman: The Telltale Series' };
     const found = await franchisesForIgdbIds(
@@ -632,7 +655,37 @@ describe('franquias do IGDB (ADR-088 e ADR-109)', () => {
     ]);
     expect(members[0]).toMatchObject({
       release_year: 2006,
+      released_on: '2006-08-09',
+      genre_ids: [],
+      summary: null,
       cover_url: 'https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1.jpg',
+    });
+  });
+
+  it('detalhes do jogo: banner, plataformas, empresas por papel e sinopse limpa (ADR-110)', () => {
+    const [found] = parseMembers(
+      [
+        listed(1, 'Farol', {
+          genres: [31, 'x'],
+          platforms: [{ name: 'PC (Microsoft Windows)' }, { name: 'Xbox' }],
+          screenshots: [{ image_id: 'sc1' }],
+          artworks: [{ image_id: '../x' }, { image_id: 'ar1' }],
+          involved_companies: [
+            { developer: true, publisher: false, company: { name: 'Estúdio' } },
+            { developer: false, publisher: true, company: { name: 'Editora' } },
+          ],
+          summary: 'Uma luz.',
+        }),
+      ],
+      NOW,
+    );
+    expect(found?.member).toMatchObject({
+      banner_url: 'https://images.igdb.com/igdb/image/upload/t_1080p/ar1.jpg',
+      genre_ids: [31],
+      platforms: ['PC', 'Xbox'],
+      developers: ['Estúdio'],
+      publishers: ['Editora'],
+      summary: 'Uma luz.',
     });
   });
 });

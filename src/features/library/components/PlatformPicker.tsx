@@ -175,7 +175,7 @@ export function PlatformPicker({ label, selected, onChange }: PlatformPickerProp
           <label htmlFor={`${labelId}-nova`} className="text-sm text-muted">
             Outra plataforma
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <input
               id={`${labelId}-nova`}
               value={name}
@@ -190,7 +190,7 @@ export function PlatformPicker({ label, selected, onChange }: PlatformPickerProp
                   createAndSelect();
                 }
               }}
-              className="min-h-10 flex-1 rounded-md border border-border-strong bg-surface px-3 text-sm"
+              className="min-h-10 min-w-40 flex-1 rounded-md border border-border-strong bg-surface px-3 text-sm"
             />
             <Button
               type="button"

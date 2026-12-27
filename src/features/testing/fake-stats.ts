@@ -1,6 +1,6 @@
 import type { GiftItem } from '../../domain/stats/gift';
 import type { Retrospective } from '../../domain/stats/retrospective';
-import type { Franchise } from '../../domain/stats/franchises';
+import type { Franchise, FranchiseGame } from '../../domain/stats/franchises';
 import { vi } from 'vitest';
 
 import type { StatsPort } from '../../domain/ports/stats-port';
@@ -366,6 +366,9 @@ export function createFakeStats() {
       }),
     ),
     franchises: vi.fn<StatsPort['franchises']>(() => Promise.resolve(franchisesFixture())),
+    franchiseGames: vi.fn<StatsPort['franchiseGames']>(() =>
+      Promise.resolve(franchiseGamesFixture()),
+    ),
     retrospective: vi.fn<StatsPort['retrospective']>((year): Promise<Retrospective> =>
       Promise.resolve(retrospectiveFixture(year)),
     ),
@@ -474,6 +477,55 @@ export function retrospectiveFixture(
     },
     ...overrides,
   };
+}
+
+/** Os jogos de Dead Rising: um zerado, um na fila e um que a pessoa não tem (ADR-110). */
+export function franchiseGamesFixture(): FranchiseGame[] {
+  const base = {
+    cover_url: null,
+    banner_url: null,
+    genres: ['Ação', 'Aventura'],
+    platforms: ['PC', 'Xbox 360'],
+    developers: ['Capcom'],
+    publishers: ['Capcom'],
+    summary: null,
+    user_game_id: null,
+    own_title: null,
+    status: null,
+    completed: false,
+    wished: false,
+  };
+  return [
+    {
+      ...base,
+      igdb_game_id: '1',
+      title: 'Dead Rising',
+      release_year: 2006,
+      released_on: '2006-08-08',
+      user_game_id: 'ug-dr1',
+      own_title: 'Dead Rising',
+      status: 'COMPLETED',
+      completed: true,
+    },
+    {
+      ...base,
+      igdb_game_id: '2',
+      title: 'Dead Rising 2',
+      release_year: 2010,
+      released_on: '2010-09-24',
+      user_game_id: 'ug-dr2',
+      own_title: 'Dead Rising 2: Deluxe Edition',
+      status: 'BACKLOG',
+    },
+    {
+      ...base,
+      igdb_game_id: '3',
+      title: 'Dead Rising 3',
+      release_year: 2013,
+      released_on: '2013-11-22',
+      summary: 'An open world zombie game.',
+    },
+  ];
 }
 
 /** Duas franquias de exemplo (ADR-088): uma com lista do IGDB, outra só com o jogo do usuário. */
