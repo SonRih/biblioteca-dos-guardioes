@@ -253,6 +253,38 @@ describe('prices-refresh', () => {
     expect(row.data?.itad_checked_at ?? null).toBeNull();
   });
 
+  it('franquias (ADR-109): a edição vai para a série certa, no lugar do original', async () => {
+    const g = await createUser('prcg');
+    const service = admin();
+    const ids: string[] = [];
+    for (const [igdb, title] of [
+      ['810000', 'Farol'],
+      ['810001', 'Farol: Maré Alta'],
+      ['810010', 'Farol: Maré Baixa GOTY'],
+    ] as const) {
+      const id = await plainGame(title);
+      ids.push(id);
+      const ref = await service
+        .from('game_external_refs')
+        .insert({ game_id: id, source: 'IGDB', external_id: igdb });
+      expect(ref.error).toBeNull();
+      await ownGame(g, id);
+    }
+    const run = () =>
+      callFunction('prices-refresh', { token: g.token, body: { scope: 'franchises' } });
+    expect((await run()).body).toEqual({ status: 'ok', updated: 3, remaining: 0, limited: false });
+    const { data } = await g.client.rpc('my_franchises');
+    const franchises = data as { name: string; members: Record<string, unknown>[] }[];
+    expect(franchises.map(({ name }) => name)).toEqual(['Farol', 'Farol: Maré']);
+    const owned = franchises[1]?.members.filter((member) => member.user_game_id !== null);
+    expect(franchises[1]?.members).toHaveLength(3);
+    expect(owned?.map((member) => member.title)).toEqual(['Farol: Maré Alta', 'Farol: Maré Baixa']);
+    expect((await run()).body).toMatchObject({ status: 'ok', updated: 0, remaining: 0 });
+    await service.from('user_games').delete().in('game_id', ids);
+    await service.from('game_external_refs').delete().in('game_id', ids);
+    await service.from('games').delete().in('id', ids);
+  });
+
   it('cota por usuário: passando de 12 chamadas por hora, rate_limited', async () => {
     const f = await createUser('prcf');
     let last: Record<string, unknown> = {};

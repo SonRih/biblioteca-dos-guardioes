@@ -127,6 +127,39 @@ function fictionalById(id: string): FictionalGame | undefined {
   return base && number % VARIANT > 0 ? variantOf(base, number % VARIANT) : undefined;
 }
 
+/** Franquia fictícia com uma série dentro (ADR-109): "Farol" e "Farol: Maré". */
+const FAROL = { id: 7001, name: 'Farol', slug: 'farol' };
+const MARE = { id: 7002, name: 'Farol: Maré', slug: 'farol-mare' };
+const inSeries = (id: number, name: string, day: number, more: object = {}) => ({
+  id,
+  name,
+  first_release_date: day * 86_400,
+  game_type: 0,
+  cover: { image_id: `far${String(id)}` },
+  franchises: [FAROL],
+  ...more,
+});
+const MARE_GAMES = [
+  inSeries(810001, 'Farol: Maré Alta', 14_000, { collections: [MARE] }),
+  inSeries(810002, 'Farol: Maré Baixa', 15_000, { collections: [MARE] }),
+  inSeries(810003, 'Farol: Maré Cheia', 16_000, { collections: [MARE] }),
+];
+const FAROL_GAMES = [inSeries(810000, 'Farol', 9_000), ...MARE_GAMES];
+/** A edição só conhece a franquia ampla, como no IGDB de verdade. */
+const FAROL_EDITION = inSeries(810010, 'Farol: Maré Baixa - Game of the Year Edition', 15_400);
+
+/** Consultas de franquia; nulo quando o pedido não é uma delas. */
+function franchiseReply(body: string): object[] | null {
+  const list = /where (franchises|collections) = \((\d+)\)/.exec(body);
+  if (list) {
+    if (list[2] === String(FAROL.id)) return FAROL_GAMES;
+    return list[2] === String(MARE.id) ? MARE_GAMES : [];
+  }
+  const ids = /where id = \(([\d,]+)\)/.exec(body)?.[1]?.split(',');
+  const found = [...FAROL_GAMES, FAROL_EDITION].filter(({ id }) => ids?.includes(String(id)));
+  return found.length > 0 ? found : null;
+}
+
 const SYNTHETIC = /^teste-e2e-(9\d{8})$/;
 
 function fixture(name: string): string {
@@ -189,6 +222,11 @@ export function startFakeIgdb(port = FAKE_IGDB_PORT, host = '127.0.0.1'): Promis
                 ? JSON.stringify(fictional.map(fictionalToIgdb))
                 : fixture(`search-${slug(term)}`),
           );
+          return;
+        }
+        const series = franchiseReply(body);
+        if (series) {
+          send(200, JSON.stringify(series));
           return;
         }
         const id = /where id = (\d+)/.exec(body)?.[1];
