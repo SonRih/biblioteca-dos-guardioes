@@ -25,6 +25,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Criaturas, lendas e mascotes',
     changes: [
       {
+        kind: 'correcao',
+        text: 'Franquias: cada jogo fica na série que está no título (Batman: Arkham não cai mais em Batman), edição GOTY ou Deluxe conta como o próprio jogo, e a busca agora passa pela biblioteca inteira.',
+      },
+      {
         kind: 'novo',
         text: 'Quatro skins para ganhar jogando: Ferreiro do Vulcão, Aprendiz de Poções, Relojoeira de Latão e Gatuno de Gala. Valem os jogos que você já zerou.',
       },

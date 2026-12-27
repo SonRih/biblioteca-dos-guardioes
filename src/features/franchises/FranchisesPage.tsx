@@ -169,7 +169,7 @@ function FranchiseCard({ franchise }: { franchise: Franchise }) {
                         )}
                       </td>
                       <td className="py-1.5 pr-2 tabular-nums">{member.release_year ?? '—'}</td>
-                      <td className="py-1.5">
+                      <td className="whitespace-nowrap py-1.5">
                         <MemberStatus member={member} />
                       </td>
                     </tr>
@@ -190,7 +190,8 @@ function FranchiseCard({ franchise }: { franchise: Franchise }) {
  */
 export function FranchisesPage() {
   const franchises = useFranchises();
-  const refresh = usePriceRefresh('library', false);
+  // Só pergunta ao IGDB pelos jogos que ainda não têm franquia; sem nenhum, o servidor não faz nada.
+  const { state } = usePriceRefresh('franchises', true);
   const [term, setTerm] = useState('');
   const key = normalize(term.trim());
   const list = sortFranchises(franchises.data ?? []).filter(
@@ -201,7 +202,7 @@ export function FranchisesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Franquias"
-        description="As séries dos seus jogos: tudo o que foi lançado, o que você tem e o que já zerou. Os dados vêm do IGDB, um pouco por dia."
+        description="As séries dos seus jogos: tudo o que foi lançado, o que você tem e o que já zerou. Os dados vêm do IGDB."
       >
         {franchises.data && franchises.data.length > 6 && (
           <label className="flex flex-col gap-1 text-sm">
@@ -216,7 +217,13 @@ export function FranchisesPage() {
           </label>
         )}
       </PageHeader>
-      {franchises.isPending ? (
+      {state.running && state.remaining > 0 && (
+        <p role="status" className="text-sm text-muted">
+          Procurando as franquias no IGDB. {state.remaining === 1 ? 'Falta' : 'Faltam'}{' '}
+          {state.remaining} {state.remaining === 1 ? 'jogo' : 'jogos'}.
+        </p>
+      )}
+      {franchises.isPending || (state.running && franchises.data?.length === 0) ? (
         <Skeleton className="h-64 w-full" />
       ) : franchises.isError ? (
         <EmptyState
@@ -227,17 +234,7 @@ export function FranchisesPage() {
         <EmptyState
           art={colecao}
           title="Suas franquias aparecem aqui"
-          description="O app consulta o IGDB uma vez por dia e vai descobrindo a franquia de cada jogo da sua biblioteca. Dá para adiantar agora."
-          action={
-            <Button
-              loading={refresh.state.running}
-              onClick={() => {
-                void refresh.refresh(true).then(() => franchises.refetch());
-              }}
-            >
-              Buscar franquias agora
-            </Button>
-          }
+          description="O app procura no IGDB a franquia de cada jogo da sua biblioteca. Por enquanto, nenhum dos seus tem uma."
         />
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-4">

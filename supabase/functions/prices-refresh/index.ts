@@ -2,10 +2,11 @@
  * Atualiza preços e dados de loja dos jogos DA BIBLIOTECA e DA WISHLIST de quem pede (ADR-069).
  * Exige JWT; o usuário vem só do token. No máximo 1x por dia por jogo (1 h com `force`), em lotes
  * pequenos com retomada: a tela chama de novo enquanto `remaining` > 0. Falhas esperadas voltam
- * em 200 com `status: 'error'` e um código estável.
+ * em 200 com `status: 'error'` e um código estável. O escopo `franchises` busca só as franquias (ADR-109).
  */
 import { allowedOrigins, corsHeaders, errorResponse, json, readJsonBody } from '../_shared/http.ts';
-import { pricesDeps } from '../_shared/prices/runtime.ts';
+import { refreshFranchises } from '../_shared/prices/franchises.ts';
+import { franchiseDeps, pricesDeps } from '../_shared/prices/runtime.ts';
 import { RefreshError, refreshPrices, type RefreshScope } from '../_shared/prices/refresh.ts';
 import { adminClient, authenticate } from '../_shared/supabase.ts';
 
@@ -32,18 +33,21 @@ Deno.serve(async (request) => {
   const force = input?.force ?? false;
   if (
     typeof scope !== 'string' ||
-    !SCOPES.includes(scope as RefreshScope) ||
+    (scope !== 'franchises' && !SCOPES.includes(scope as RefreshScope)) ||
     typeof force !== 'boolean'
   ) {
     return errorResponse('invalid_request', cors);
   }
 
   try {
-    const result = await refreshPrices(
-      pricesDeps(admin, auth.token, auth.user.id),
-      scope as RefreshScope,
-      force,
-    );
+    const result =
+      scope === 'franchises'
+        ? await refreshFranchises(franchiseDeps(admin, auth.token, auth.user.id))
+        : await refreshPrices(
+            pricesDeps(admin, auth.token, auth.user.id),
+            scope as RefreshScope,
+            force,
+          );
     return json({ status: 'ok', ...result }, 200, cors);
   } catch (error) {
     if (error instanceof RefreshError) {

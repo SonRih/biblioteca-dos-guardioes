@@ -1,7 +1,7 @@
 /**
- * Franquias no IGDB (ADR-088): a franquia principal de cada jogo (`franchise`, senão a primeira de
- * `franchises`, senão a série em `collections`) e os jogos lançados dela. Só leitura do IGDB; quem
- * grava é o servidor (franchises_apply).
+ * Franquias no IGDB (ADR-088 e ADR-109): a franquia ou série mais específica que aparece no título do jogo,
+ * senão a principal, e os jogos lançados dela. Só leitura do IGDB; quem grava é o servidor
+ * (franchises_apply).
  */
 import type { IgdbClient } from '../igdb/client.ts';
 import { igdbImageUrl } from '../igdb/mapper.ts';
@@ -10,9 +10,17 @@ import { cleanText } from './text.ts';
 const NUMERIC_ID = /^[0-9]{1,15}$/;
 /** Jogo principal, remake e remaster (IGDB `game_type`/`category`); edições e DLCs ficam de fora. */
 const MAIN_TYPES = new Set([0, 8, 9]);
-/** Franquias por chamada: cada uma custa uma consulta ao IGDB. */
-const MAX_FRANCHISES = 8;
+/** Edição ampliada e versão portada também são o jogo original; DLC e pacote, não. */
+const SAME_GAME_TYPES = new Set([8, 9, 10, 11]);
+/** Listas de jogos por chamada: cada uma custa uma consulta ao IGDB. O que não couber fica para a próxima. */
+const MAX_LISTS = 16;
+/** Série menor que isto não vale uma franquia só dela: fica a mais ampla. */
+const MIN_SERIES = 3;
 const MAX_MEMBERS = 150;
+const GROUP_FIELDS = (prefix = '') =>
+  ['franchise', 'franchises', 'collections']
+    .flatMap((field) => [`${prefix}${field}.name`, `${prefix}${field}.slug`])
+    .join(',');
 
 export interface FranchiseRef {
   igdbId: number;
@@ -34,6 +42,23 @@ export interface FranchiseData {
   name: string;
   slug: string | null;
   members?: FranchiseMember[];
+  /** Jogo da lista que este representa, quando a biblioteca tem uma edição dele (GOTY, Deluxe…). */
+  base_igdb_id?: number | null;
+}
+
+/** Jogo do IGDB com as franquias e séries de que ele, ou o original da edição, faz parte. */
+interface GameGroups {
+  id: number;
+  name: string;
+  /** Da mais ampla para a mais específica: franquia principal, outras franquias, séries. */
+  groups: FranchiseRef[];
+  /** O jogo original, quando este é uma edição. */
+  parents: number[];
+}
+
+interface ListedMember {
+  member: FranchiseMember;
+  groups: FranchiseRef[];
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -49,40 +74,91 @@ function refOf(value: unknown, kind: FranchiseRef['kind']): FranchiseRef | null 
   return { igdbId: value.id, kind, name, slug: slug === '' ? null : slug };
 }
 
-/** id do jogo no IGDB → franquia principal (ou null: consultado, sem franquia). */
-export function parseGameFranchises(rows: unknown): Map<string, FranchiseRef | null> {
-  const result = new Map<string, FranchiseRef | null>();
+const keyOf = (ref: FranchiseRef) => `${ref.kind}:${String(ref.igdbId)}`;
+
+function groupsOf(row: Record<string, unknown>): FranchiseRef[] {
+  const list = (key: string) => (Array.isArray(row[key]) ? (row[key] as unknown[]) : []);
+  const refs = [
+    refOf(row.franchise, 'FRANCHISE'),
+    ...list('franchises').map((item) => refOf(item, 'FRANCHISE')),
+    ...list('collections').map((item) => refOf(item, 'COLLECTION')),
+  ].filter((ref): ref is FranchiseRef => ref !== null);
+  return [...new Map(refs.map((ref) => [keyOf(ref), ref])).values()];
+}
+
+export function parseGameGroups(rows: unknown): Map<string, GameGroups> {
+  const result = new Map<string, GameGroups>();
   if (!Array.isArray(rows)) return result;
   for (const row of rows) {
     if (!isRecord(row) || typeof row.id !== 'number') continue;
-    const list = (key: string) => (Array.isArray(row[key]) ? (row[key] as unknown[]) : []);
-    const ref =
-      refOf(row.franchise, 'FRANCHISE') ??
-      list('franchises')
-        .map((item) => refOf(item, 'FRANCHISE'))
-        .find(Boolean) ??
-      list('collections')
-        .map((item) => refOf(item, 'COLLECTION'))
-        .find(Boolean) ??
-      null;
-    result.set(String(row.id), ref);
+    const type = typeof row.game_type === 'number' ? row.game_type : row.category;
+    const parents = [
+      row.version_parent,
+      typeof type === 'number' && SAME_GAME_TYPES.has(type) ? row.parent_game : null,
+    ].filter(isRecord);
+    const groups = [row, ...parents].flatMap(groupsOf);
+    result.set(String(row.id), {
+      id: row.id,
+      name: typeof row.name === 'string' ? row.name : '',
+      groups: [
+        ...groups.filter((ref) => ref.kind === 'FRANCHISE'),
+        ...groups.filter((ref) => ref.kind === 'COLLECTION'),
+      ],
+      parents: parents.flatMap((parent) => (typeof parent.id === 'number' ? [parent.id] : [])),
+    });
   }
   return result;
 }
 
-export function parseMembers(rows: unknown): FranchiseMember[] {
+/** "Batman™: Arkham City" → batman, arkham, city. */
+const wordsOf = (text: string): string[] =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’™®©]/g, '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+const EDITION =
+  / (?:game of the year|goty|deluxe|definitive|complete|ultimate|gold|special|collectors|enhanced|premium|standard|legendary|digital|directors cut|edition)$/;
+
+/** O título sem o nome da edição, para achar o jogo original quando o IGDB não liga os dois. */
+export function plainTitle(title: string): string {
+  let text = wordsOf(title).join(' ');
+  while (EDITION.test(text)) text = text.replace(EDITION, '');
+  return text;
+}
+
+/**
+ * A franquia mais específica que aparece no título: "Batman: Arkham City" é de "Batman: Arkham", e não de
+ * "Batman". No empate, a primeira (a franquia vem antes da série). Nulo quando nenhuma aparece.
+ */
+export function groupInTitle(title: string, groups: FranchiseRef[]): FranchiseRef | null {
+  const text = ` ${wordsOf(title).join(' ')} `;
+  let best: FranchiseRef | null = null;
+  let size = 0;
+  for (const ref of groups) {
+    const words = wordsOf(ref.name);
+    if (words.length > size && text.includes(` ${words.join(' ')} `)) {
+      best = ref;
+      size = words.length;
+    }
+  }
+  return best;
+}
+
+/** Os jogos lançados de uma franquia: sem DLC, edição, cancelado ou que ainda vai sair. */
+export function parseMembers(rows: unknown, now: number): ListedMember[] {
   if (!Array.isArray(rows)) return [];
-  const members: FranchiseMember[] = [];
+  const members: ListedMember[] = [];
   for (const row of rows) {
     if (!isRecord(row) || typeof row.id !== 'number' || typeof row.name !== 'string') continue;
     const type = typeof row.game_type === 'number' ? row.game_type : row.category;
     if (typeof type === 'number' && !MAIN_TYPES.has(type)) continue;
     const title = cleanText(row.name, 300);
     if (!title) continue;
-    const year =
-      typeof row.first_release_date === 'number'
-        ? new Date(row.first_release_date * 1000).getUTCFullYear()
-        : null;
+    if (typeof row.first_release_date !== 'number' || row.first_release_date * 1000 > now) continue;
+    const year = new Date(row.first_release_date * 1000).getUTCFullYear();
     const imageId =
       isRecord(row.cover) &&
       typeof row.cover.image_id === 'string' &&
@@ -90,62 +166,95 @@ export function parseMembers(rows: unknown): FranchiseMember[] {
         ? row.cover.image_id
         : null;
     members.push({
-      igdb_game_id: row.id,
-      title,
-      release_year: year !== null && year >= 1950 && year <= 2100 ? year : null,
-      cover_url: imageId ? igdbImageUrl(imageId, 'cover_big_2x') : null,
+      member: {
+        igdb_game_id: row.id,
+        title,
+        release_year: year >= 1950 && year <= 2100 ? year : null,
+        cover_url: imageId ? igdbImageUrl(imageId, 'cover_big_2x') : null,
+      },
+      groups: groupsOf(row),
     });
     if (members.length >= MAX_MEMBERS) break;
   }
   return members;
 }
 
+/** O jogo da lista que a biblioteca tem: ele mesmo, o original da edição ou o de mesmo título. */
+function baseIn(game: GameGroups, members: ListedMember[]): ListedMember | null {
+  for (const id of [game.id, ...game.parents]) {
+    const found = members.find(({ member }) => member.igdb_game_id === id);
+    if (found) return found;
+  }
+  const title = plainTitle(game.name);
+  return members.find(({ member }) => wordsOf(member.title).join(' ') === title) ?? null;
+}
+
 /**
- * Franquia de cada jogo (por id do IGDB) e, para as franquias encontradas, a lista de jogos
- * lançados. Uma consulta para os jogos e uma por franquia (no máximo 8 por chamada).
+ * Franquia de cada jogo (por id do IGDB), com a lista de jogos lançados dela. Uma consulta para os jogos e
+ * uma por lista, no máximo 16 por chamada: jogo que ficou de fora não vem no resultado e continua na fila.
  */
 export async function franchisesForIgdbIds(
-  client: IgdbClient,
+  client: Pick<IgdbClient, 'query'>,
   igdbIds: string[],
+  now = Date.now(),
 ): Promise<Map<string, FranchiseData | null>> {
   const ids = [...new Set(igdbIds.filter((id) => NUMERIC_ID.test(id)))].slice(0, 100);
   const result = new Map<string, FranchiseData | null>();
   if (ids.length === 0) return result;
-  const rows = await client.query(
-    'games',
-    `fields franchise.name,franchise.slug,franchises.name,franchises.slug,collections.name,collections.slug; where id = (${ids.join(',')}); limit ${String(ids.length)};`,
-  );
-  const refs = parseGameFranchises(rows);
-  const members = new Map<string, FranchiseMember[]>();
-  const unique = [
-    ...new Map(
-      [...refs.values()]
-        .filter((ref): ref is FranchiseRef => ref !== null)
-        .map((ref) => [`${ref.kind}:${String(ref.igdbId)}`, ref]),
-    ).values(),
-  ].slice(0, MAX_FRANCHISES);
-  for (const ref of unique) {
-    const field = ref.kind === 'FRANCHISE' ? 'franchises' : 'collections';
-    const list = await client.query(
+  const games = parseGameGroups(
+    await client.query(
       'games',
-      `fields name,first_release_date,cover.image_id,game_type,category; where ${field} = (${String(ref.igdbId)}) & version_parent = null; sort first_release_date asc; limit ${String(MAX_MEMBERS)};`,
+      `fields name,game_type,category,${GROUP_FIELDS()},version_parent.id,${GROUP_FIELDS('version_parent.')},parent_game.id,${GROUP_FIELDS('parent_game.')}; where id = (${ids.join(',')}); limit ${String(ids.length)};`,
+    ),
+  );
+
+  const lists = new Map<string, ListedMember[]>();
+  /** A lista da franquia; nula quando a chamada já fez todas as consultas que podia. */
+  const listOf = async (ref: FranchiseRef): Promise<ListedMember[] | null> => {
+    const key = keyOf(ref);
+    const known = lists.get(key);
+    if (known) return known;
+    if (lists.size >= MAX_LISTS) return null;
+    const field = ref.kind === 'FRANCHISE' ? 'franchises' : 'collections';
+    const rows = await client.query(
+      'games',
+      `fields name,first_release_date,cover.image_id,game_type,category,${GROUP_FIELDS()}; where ${field} = (${String(ref.igdbId)}) & version_parent = null & first_release_date != null; sort first_release_date asc; limit 500;`,
     );
-    members.set(`${ref.kind}:${String(ref.igdbId)}`, parseMembers(list));
-  }
+    const members = parseMembers(rows, now);
+    lists.set(key, members);
+    return members;
+  };
+
   for (const id of ids) {
-    const ref = refs.get(id);
-    if (ref === undefined) continue; // o IGDB não devolveu o jogo: tenta de novo outro dia
-    if (ref === null) {
-      result.set(id, null);
+    const game = games.get(id);
+    const broad = game?.groups[0];
+    if (!game || !broad) {
+      result.set(id, null); // sem franquia, ou o IGDB não conhece mais o jogo
       continue;
     }
-    const key = `${ref.kind}:${String(ref.igdbId)}`;
+    let ref = groupInTitle(game.name, game.groups) ?? broad;
+    let members = await listOf(ref);
+    if (!members) continue;
+    // A edição costuma vir só com a franquia ampla; o jogo original, dentro da lista, diz a série.
+    const original = baseIn(game, members);
+    const narrower = groupInTitle(game.name, [ref, ...(original?.groups ?? [])]) ?? ref;
+    if (keyOf(narrower) !== keyOf(ref)) {
+      const list = await listOf(narrower);
+      if (!list) continue;
+      if (list.length >= MIN_SERIES) [ref, members] = [narrower, list];
+    } else if (members.length < MIN_SERIES && keyOf(ref) !== keyOf(broad)) {
+      const list = await listOf(broad);
+      if (!list) continue;
+      if (list.length > members.length) [ref, members] = [broad, list];
+    }
+    const base = baseIn(game, members)?.member.igdb_game_id ?? null;
     result.set(id, {
       igdb_id: ref.igdbId,
       kind: ref.kind,
       name: ref.name,
       slug: ref.slug,
-      ...(members.has(key) ? { members: members.get(key) } : {}),
+      members: members.map(({ member }) => member),
+      base_igdb_id: base === game.id ? null : base,
     });
   }
   return result;

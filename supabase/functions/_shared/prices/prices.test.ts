@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { parsePlayerInfo } from '../steam/client.ts';
 import { appTypeHint } from '../steam/sync.ts';
 import { parseCompanies } from './igdb-companies.ts';
-import { parseGameFranchises, parseMembers } from './igdb-franchises.ts';
+import { refreshFranchises, type FranchiseDeps } from './franchises.ts';
+import { franchisesForIgdbIds, groupInTitle, parseMembers, plainTitle } from './igdb-franchises.ts';
 import {
   ItadClient,
   parseLookup,
@@ -474,79 +475,142 @@ describe('atualização de preços', () => {
     const item = applied[0]?.[0];
     expect(item?.companies).toEqual({ developers: ['IGDB Dev'], publishers: [] });
   });
-
-  it('franquia do IGDB: grava a franquia e marca "sem franquia" também', async () => {
-    const { value, applied } = deps(
-      {
-        steam: null,
-        franchises: () =>
-          Promise.resolve(
-            new Map([
-              ['100', { igdb_id: 7, kind: 'FRANCHISE' as const, name: 'Dead Rising', slug: null }],
-              ['200', null],
-            ]),
-          ),
-      },
-      [
-        target({
-          game_id: 'a',
-          steam_appid: null,
-          need_steam: false,
-          need_itad: false,
-          igdb_id: '100',
-          need_franchise: true,
-        }),
-        target({
-          game_id: 'b',
-          steam_appid: null,
-          need_steam: false,
-          need_itad: false,
-          igdb_id: '200',
-          need_franchise: true,
-        }),
-      ],
-    );
-    const result = await refreshPrices(value, 'all', false);
-    expect(result.updated).toBe(2);
-    const items = applied[0] ?? [];
-    expect(items.find((item) => item.game_id === 'a')?.franchise).toMatchObject({
-      name: 'Dead Rising',
-    });
-    expect(items.find((item) => item.game_id === 'b')?.franchise).toBeNull();
-  });
 });
 
-describe('franquias do IGDB (ADR-088)', () => {
-  it('franquia principal, senão a primeira, senão a série', () => {
-    const refs = parseGameFranchises([
-      { id: 1, franchise: { id: 7, name: 'Dead Rising', slug: 'dead-rising' } },
-      { id: 2, franchises: [{ id: 8, name: "Assassin's Creed" }] },
-      { id: 3, collections: [{ id: 9, name: 'Prototype' }] },
-      { id: 4 },
-    ]);
-    expect(refs.get('1')).toEqual({
-      igdbId: 7,
-      kind: 'FRANCHISE',
-      name: 'Dead Rising',
-      slug: 'dead-rising',
+describe('franquias do IGDB (ADR-088 e ADR-109)', () => {
+  const NOW = Date.parse('2026-12-26T00:00:00Z');
+  const OUT = 1_318_896_000;
+  const batman = { id: 1, name: 'Batman', slug: 'batman' };
+  const arkham = { id: 9, name: 'Batman: Arkham', slug: 'batman-arkham' };
+  const listed = (id: number, name: string, more: object = {}) => ({
+    id,
+    name,
+    first_release_date: OUT,
+    game_type: 0,
+    franchises: [batman],
+    ...more,
+  });
+  const ARKHAM = [
+    listed(500, 'Batman: Arkham Asylum', { collections: [arkham] }),
+    listed(501, 'Batman: Arkham City', { collections: [arkham] }),
+    listed(502, 'Batman: Arkham Knight', { collections: [arkham] }),
+  ];
+  const BATMAN = [listed(100, 'Batman: The Movie'), ...ARKHAM, listed(101, 'LEGO Batman')];
+  /** IGDB de mentira: os jogos pedidos e as duas listas. */
+  const igdb = (games: object[], lists: Record<string, object[]> = {}) => {
+    const query = vi.fn((_endpoint: string, body: string) => {
+      const list = /where (franchises|collections) = \((\d+)\)/.exec(body);
+      const all: Record<string, object[]> = {
+        'franchises:1': BATMAN,
+        'collections:9': ARKHAM,
+        ...lists,
+      };
+      return Promise.resolve(
+        list ? (all[`${list[1] ?? ''}:${list[2] ?? ''}`] ?? []) : (games as unknown),
+      );
     });
-    expect(refs.get('2')?.name).toBe("Assassin's Creed");
-    expect(refs.get('3')).toMatchObject({ kind: 'COLLECTION', name: 'Prototype' });
-    expect(refs.get('4')).toBeNull();
+    return { query };
+  };
+
+  it('fica na série que o título cita, e não na franquia ampla', async () => {
+    const found = await franchisesForIgdbIds(
+      igdb([
+        { id: 502, name: 'Batman: Arkham Knight', franchises: [batman], collections: [arkham] },
+        { id: 100, name: 'Batman: The Movie', franchise: batman },
+      ]),
+      ['502', '100'],
+      NOW,
+    );
+    expect(found.get('502')).toMatchObject({
+      kind: 'COLLECTION',
+      name: 'Batman: Arkham',
+      base_igdb_id: null,
+    });
+    expect(found.get('502')?.members).toHaveLength(3);
+    expect(found.get('100')).toMatchObject({ kind: 'FRANCHISE', name: 'Batman' });
   });
 
-  it('jogos da franquia: só principais, remakes e remasters, com ano e capa do IGDB', () => {
-    const members = parseMembers([
-      {
-        id: 10,
-        name: 'Dead Rising',
-        first_release_date: 1155081600,
-        cover: { image_id: 'co1' },
-        game_type: 0,
-      },
-      { id: 11, name: 'Dead Rising DLC', game_type: 1 },
-      { id: 12, name: 'Dead Rising Deluxe Remaster', category: 9 },
-    ]);
+  it('edição que o IGDB liga só à franquia ampla vai para a série do original', async () => {
+    const found = await franchisesForIgdbIds(
+      igdb([
+        {
+          id: 601,
+          name: 'Batman: Arkham City - Game of the Year Edition',
+          franchises: [batman],
+        },
+        {
+          id: 600,
+          name: 'Batman™: Arkham Asylum GOTY',
+          version_parent: { id: 500, franchises: [batman], collections: [arkham] },
+        },
+      ]),
+      ['601', '600'],
+      NOW,
+    );
+    expect(found.get('601')).toMatchObject({ name: 'Batman: Arkham', base_igdb_id: 501 });
+    expect(found.get('600')).toMatchObject({ name: 'Batman: Arkham', base_igdb_id: 500 });
+  });
+
+  it('série pequena demais não se separa da franquia', async () => {
+    const telltale = { id: 20, name: 'Batman: The Telltale Series' };
+    const found = await franchisesForIgdbIds(
+      igdb(
+        [
+          {
+            id: 700,
+            name: 'Batman: The Telltale Series',
+            franchise: batman,
+            collections: [telltale],
+          },
+        ],
+        { 'collections:20': [listed(700, 'Batman: The Telltale Series')] },
+      ),
+      ['700'],
+      NOW,
+    );
+    expect(found.get('700')).toMatchObject({ kind: 'FRANCHISE', name: 'Batman' });
+  });
+
+  it('empate fica com a franquia; título que não cita nenhuma, com a principal', () => {
+    const [franchise, series] = [
+      { igdbId: 1, kind: 'FRANCHISE' as const, name: 'Syberia', slug: null },
+      { igdbId: 2, kind: 'COLLECTION' as const, name: 'Syberia', slug: null },
+    ];
+    expect(groupInTitle('Syberia II', [franchise, series])).toBe(franchise);
+    expect(groupInTitle('Amerzone', [franchise, series])).toBeNull();
+    expect(plainTitle("Alan Wake - Collector's Edition")).toBe('alan wake');
+  });
+
+  it('sem franquia ou desconhecido fica consultado; o que passou do limite volta para a fila', async () => {
+    const games = Array.from({ length: 20 }, (_, index) => ({
+      id: index + 1,
+      name: `Jogo ${String(index)}`,
+      franchise: { id: 1000 + index, name: `Franquia ${String(index)}` },
+    }));
+    const client = igdb([...games, { id: 90, name: 'Sozinho' }]);
+    const found = await franchisesForIgdbIds(
+      client,
+      [...games.map(({ id }) => String(id)), '90', '91'],
+      NOW,
+    );
+    expect(client.query).toHaveBeenCalledTimes(17);
+    expect(found.has('16')).toBe(true);
+    expect(found.has('17')).toBe(false);
+    expect(found.get('90')).toBeNull();
+    expect(found.get('91')).toBeNull();
+  });
+
+  it('lista só o que já saiu: sem DLC, sem data e sem o que ainda vai lançar', () => {
+    const members = parseMembers(
+      [
+        { id: 10, name: 'Dead Rising', first_release_date: 1155081600, cover: { image_id: 'co1' } },
+        { id: 11, name: 'Dead Rising DLC', game_type: 1, first_release_date: OUT },
+        { id: 12, name: 'Dead Rising Deluxe Remaster', category: 9, first_release_date: OUT },
+        { id: 13, name: 'Cancelado', game_type: 0 },
+        { id: 14, name: 'Ano que vem', game_type: 0, first_release_date: NOW / 1000 + 86_400 },
+      ],
+      NOW,
+    ).map(({ member }) => member);
     expect(members.map((member) => member.title)).toEqual([
       'Dead Rising',
       'Dead Rising Deluxe Remaster',
@@ -554,6 +618,55 @@ describe('franquias do IGDB (ADR-088)', () => {
     expect(members[0]).toMatchObject({
       release_year: 2006,
       cover_url: 'https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1.jpg',
+    });
+  });
+});
+
+describe('fila de franquias (ADR-109)', () => {
+  const data = { igdb_id: 9, kind: 'COLLECTION' as const, name: 'Batman: Arkham', slug: null };
+  const deps = (more: Partial<FranchiseDeps> = {}): FranchiseDeps => ({
+    allow: () => Promise.resolve(true),
+    targets: () =>
+      Promise.resolve({
+        items: ['1', '2', '3', '4'].map((id) => ({ game_id: `g${id}`, igdb_id: id })),
+        remaining: 9,
+      }),
+    find: () =>
+      Promise.resolve(
+        new Map([
+          ['1', { ...data, members: [] }],
+          ['2', { ...data, members: [], base_igdb_id: 1 }],
+          ['3', null],
+        ]),
+      ),
+    apply: () => Promise.resolve(),
+    ...more,
+  });
+
+  it('grava o que achou, com a lista da franquia uma vez só, e conta o que falta', async () => {
+    const apply = vi.fn(() => Promise.resolve());
+    expect(await refreshFranchises(deps({ apply }))).toEqual({
+      updated: 3,
+      remaining: 6,
+      limited: false,
+    });
+    expect(apply).toHaveBeenCalledExactlyOnceWith([
+      { game_id: 'g1', franchise: { ...data, members: [] } },
+      { game_id: 'g2', franchise: { ...data, base_igdb_id: 1 } },
+      { game_id: 'g3', franchise: null },
+    ]);
+  });
+
+  it('fila vazia não gasta cota; sem chave ou sem cota, erro estável', async () => {
+    const allow = vi.fn(() => Promise.resolve(false));
+    const empty = () => Promise.resolve({ items: [], remaining: 0 });
+    expect(await refreshFranchises(deps({ allow, targets: empty }))).toMatchObject({ updated: 0 });
+    expect(allow).not.toHaveBeenCalled();
+    await expect(refreshFranchises(deps({ allow }))).rejects.toMatchObject({
+      code: 'rate_limited',
+    });
+    await expect(refreshFranchises(deps({ find: null }))).rejects.toMatchObject({
+      code: 'not_configured',
     });
   });
 });

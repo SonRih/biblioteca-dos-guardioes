@@ -1,6 +1,7 @@
 # ADR-088 — Franquias vindas do IGDB
 
 - **Status:** APROVADA (dono, 23/12/2026: "aprovo as franquias")
+- **Alterada por:** ADR-109 (escolha da franquia, edições e fila)
 - **Fase:** 15.2
 - **Relacionadas:** ADR-017 (integrações opcionais), ADR-041 (IGDB), ADR-069 (preços e dados de loja)
 

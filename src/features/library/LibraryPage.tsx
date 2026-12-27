@@ -101,6 +101,7 @@ export function LibraryPage() {
   const { today } = useUserClock();
   const [storeDataDue] = useState(() => dueToday('bdg:dados-de-loja', today));
   usePriceRefresh('library', storeDataDue);
+  usePriceRefresh('franchises', storeDataDue);
 
   const setFilter = (key: keyof LibraryFilters, value: string | undefined) => {
     setParams(
