@@ -43,8 +43,8 @@ export function useFranchiseEdits(franchiseId: string) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['franchises', userId] }),
   };
   const setGame = useMutation({
-    mutationFn: ({ game, inside }: { game: FranchiseGameRef; title: string; inside: boolean }) =>
-      stats.setFranchiseGame(franchiseId, game, inside),
+    mutationFn: (edit: { game: FranchiseGameRef; title: string; inside: boolean }) =>
+      stats.setFranchiseGame(franchiseId, edit.game, edit.inside),
     onSuccess: (_result, { game, title, inside }) => {
       toast.show({
         tone: 'success',

@@ -210,8 +210,8 @@ export function useWantedGames() {
 export function useWantedActions() {
   const { collections } = useDependencies();
   const add = useCollectionMutation(
-    ({ collectionId, gameId }: { collectionId: string; gameId: string; listName: string }) =>
-      collections.addWanted(collectionId, gameId),
+    (wanted: { collectionId: string; gameId: string; listName: string }) =>
+      collections.addWanted(wanted.collectionId, wanted.gameId),
     { success: ({ listName }) => ({ tone: 'success', title: `Adicionado a "${listName}".` }) },
   );
   const remove = useCollectionMutation(({ id }: { id: string }) => collections.removeWanted(id));
