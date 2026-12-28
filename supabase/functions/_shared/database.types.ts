@@ -4420,7 +4420,7 @@ export type Database = {
       franchise_refresh_targets: { Args: { p_limit?: number }; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
       friends_overview: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           banner_url: string;
           cover_url: string;
