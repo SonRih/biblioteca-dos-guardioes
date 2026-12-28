@@ -266,9 +266,7 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
 });
 
 /** Etapa de feed do onboarding: confirmar ou desligar cada tipo antes de entrar. */
-test('onboarding: etapa do feed explica o que os amigos veem', async ({
-  page,
-}, testInfo) => {
+test('onboarding: etapa do feed explica o que os amigos veem', async ({ page }, testInfo) => {
   const user = await readyUser(testInfo.project.name === 'mobile' ? 'onbfm' : 'onbfd');
   const admin = adminClient();
   const reset = await admin
