@@ -142,6 +142,33 @@ describe('Amigos (Fase 9A)', () => {
     });
   });
 
+  it('cartão do amigo: jogo de agora, última atividade e filtros (ADR-114)', async () => {
+    const since = '2026-11-01T12:00:00Z';
+    const others = ['x', 'y'].map((id) => ({
+      ...profileCard({ userId: id, username: `u_${id}`, displayName: `Amigo ${id}` }),
+      since,
+    }));
+    const { user } = setup({
+      friends: [{ ...CAIO, since }, { ...DORA, since }, ...others],
+      overview: [
+        {
+          userId: 'user-caio',
+          game: { title: 'Hades', coverUrl: null, bannerUrl: null },
+          lastActivityAt: '2026-12-20T15:00:00Z',
+        },
+        { userId: 'user-dora', game: null, lastActivityAt: null },
+      ],
+    });
+    const caio = within(await screen.findByRole('article', { name: 'Caio (exemplo)' }));
+    expect(await caio.findByText('Jogando')).toBeVisible();
+    expect(caio.getByText(/Última atividade em/)).toBeVisible();
+    const dora = within(screen.getByRole('article', { name: 'Dora (exemplo)' }));
+    expect(dora.queryByText('Jogando')).not.toBeInTheDocument();
+    expect(dora.queryByText(/Última atividade/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Jogando algo 1' }));
+    expect(screen.queryByRole('article', { name: 'Dora (exemplo)' })).not.toBeInTheDocument();
+  });
+
   it('limite diário vira uma mensagem clara', async () => {
     const { social, user } = setup({ directory: [BRUNA] });
     social.request.mockRejectedValueOnce(new LibraryFailure('rate_limited'));

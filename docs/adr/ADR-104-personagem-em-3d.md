@@ -2,6 +2,7 @@
 
 - **Status:** APROVADA (dono, 26/12/2026: "quero que tenha a opção para virar a skin para vermos a parte de
   trás, se possível ajuste para virar de forma 3D"; "pode fazer da forma que achar melhor")
+- **Alterada por:** ADR-114 (item 3: o destaque do Salão abre em 3D sozinho)
 - **Relacionadas:** ADR-092 (personagens), ADR-096 (criador), ADR-021 (stack)
 
 ## Contexto

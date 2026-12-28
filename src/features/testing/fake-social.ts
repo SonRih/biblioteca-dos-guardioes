@@ -5,6 +5,7 @@ import type { SocialPort } from '../../domain/ports/social-port';
 import type {
   BlockedUser,
   Friend,
+  FriendOverview,
   FriendRequest,
   ParticipationInvite,
   ProfileCard,
@@ -28,6 +29,7 @@ interface FakeSocialState {
   requests?: FriendRequest[];
   blocked?: BlockedUser[];
   invites?: ParticipationInvite[];
+  overview?: FriendOverview[];
 }
 
 /**
@@ -70,6 +72,7 @@ export function createFakeSocial(initial: FakeSocialState = {}) {
       Promise.resolve(directory.filter((item) => item.username.startsWith(query))),
     ),
     listFriends: vi.fn(() => Promise.resolve([...friends])),
+    friendsOverview: vi.fn(() => Promise.resolve([...(initial.overview ?? [])])),
     listRequests: vi.fn(() => Promise.resolve([...requests])),
     listBlocked: vi.fn(() => Promise.resolve([...blocked])),
     relationship: vi.fn<SocialPort['relationship']>((userId) =>

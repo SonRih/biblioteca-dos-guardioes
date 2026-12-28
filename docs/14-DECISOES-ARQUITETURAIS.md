@@ -117,5 +117,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [111](adr/ADR-111-comunidade.md) | Comunidade no lugar do Feed: publicações para amigos, abas de capturas e análises; privacidade continua a mais restritiva | APROVADA | dono 28/12 |
 | [112](adr/ADR-112-colecoes-em-etapas.md) | Coleções de skins em etapas (rara, épica, lendária) com trava no banco; retrato das missões no resgate | APROVADA | dono 28/12 |
 | [113](adr/ADR-113-franquias-e-listas-do-jogador.md) | Ajuste de franquia por pessoa; listas aceitam jogos que não se tem | APROVADA | dono 28/12 |
+| [114](adr/ADR-114-salao-em-3d-e-amigos.md) | Herói em destaque em 3D sob demanda; Amigos em cartões com o jogo de agora | APROVADA | dono 28/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

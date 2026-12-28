@@ -1,6 +1,7 @@
 import type {
   BlockedUser,
   Friend,
+  FriendOverview,
   FriendRequest,
   ParticipationInvite,
   ProfileCard,
@@ -14,6 +15,8 @@ export interface SocialPort {
   /** Cartões mínimos cujo nome de usuário começa com `query` (já normalizada). */
   searchProfiles(query: string): Promise<ProfileCard[]>;
   listFriends(): Promise<Friend[]>;
+  /** Jogo de agora e última atividade de cada amigo, dentro do que ele deixa ver. */
+  friendsOverview(): Promise<FriendOverview[]>;
   listRequests(): Promise<FriendRequest[]>;
   listBlocked(): Promise<BlockedUser[]>;
   relationship(userId: string): Promise<Relationship>;

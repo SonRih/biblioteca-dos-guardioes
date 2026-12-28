@@ -1,6 +1,7 @@
 import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
 import { CompanionBadge } from './CompanionBadge';
+import { AutoTurn } from '../characters/AutoTurn';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { Pedestal } from '../characters/Pedestal';
 import { standOf } from '../characters/stands';
@@ -53,17 +54,21 @@ export function CompanionAvatar({
 export function CompanionPortrait({
   companion,
   pedestal,
+  turning = false,
   className,
 }: {
   companion: Pick<Companion, 'id' | 'name' | 'color' | 'photoPath' | 'look' | 'pose'>;
   /** Nível de parceria: em pé no pedestal dele, com o aro na cor do herói (ADR-096). */
   pedestal?: number;
+  /** Em 3D, girando devagar (só o destaque do Salão). */
+  turning?: boolean;
   className?: string;
 }) {
   const url = useCompanionPhotoUrl(companion.photoPath);
   const list = useCompanions();
   const color = companion.color ?? '#d97706';
   const onStand = pedestal !== undefined;
+  const look = heroLook(companion, list.data ?? []);
   if (!companion.look && companion.photoPath && url.data) {
     return (
       <div className={cn('relative aspect-[4/5] w-full', className)}>
@@ -78,7 +83,13 @@ export function CompanionPortrait({
     );
   }
   return (
-    <div className={cn('relative aspect-[4/5] w-full', onStand && 'mb-6', className)}>
+    <div
+      className={cn(
+        'relative aspect-[4/5] w-full',
+        onStand && (turning ? 'mb-20' : 'mb-6'),
+        className,
+      )}
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -92,7 +103,7 @@ export function CompanionPortrait({
         <Pedestal
           level={Math.max(1, pedestal)}
           color={color}
-          stand={standOf(heroLook(companion, list.data ?? []))}
+          stand={standOf(look)}
           className="top-[73%] w-[112%]"
         />
       ) : (
@@ -101,11 +112,21 @@ export function CompanionPortrait({
           className="absolute inset-x-[16%] bottom-[3%] h-[8%] rounded-[50%] bg-black/70 blur-md"
         />
       )}
-      <CharacterFigure
-        look={heroLook(companion, list.data ?? [])}
-        pose={companion.pose ?? 'pe'}
-        className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
-      />
+      {turning ? (
+        <AutoTurn look={look}>
+          <CharacterFigure
+            look={look}
+            pose={companion.pose ?? 'pe'}
+            className="relative size-full"
+          />
+        </AutoTurn>
+      ) : (
+        <CharacterFigure
+          look={look}
+          pose={companion.pose ?? 'pe'}
+          className="relative size-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
+        />
+      )}
     </div>
   );
 }

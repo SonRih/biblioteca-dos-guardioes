@@ -27,6 +27,13 @@ export interface Friend extends ProfileCard {
   since: string;
 }
 
+/** O que um amigo deixa ver agora (ADR-114). Não diz se ele está conectado: o app não sabe. */
+export interface FriendOverview {
+  userId: string;
+  game: { title: string; coverUrl: string | null; bannerUrl: string | null } | null;
+  lastActivityAt: string | null;
+}
+
 export interface FriendRequest extends ProfileCard {
   friendshipId: string;
   direction: 'INCOMING' | 'OUTGOING';
