@@ -9,6 +9,8 @@ export const franchiseSchema = z.object({
   name: z.string(),
   kind: z.enum(['FRANCHISE', 'COLLECTION']),
   publishers: z.array(z.string()),
+  /** A pessoa tirou ou pôs jogos nela (ADR-113). */
+  edited: z.boolean().default(false),
   members: z.array(
     z.object({
       igdb_game_id: z.string().nullable(),
@@ -27,6 +29,8 @@ export type Franchise = z.infer<typeof franchiseSchema>;
 /** Jogo da franquia com os detalhes do IGDB (franchise_games, ADR-110). */
 export const franchiseGameSchema = z.object({
   igdb_game_id: z.string().nullable(),
+  /** O jogo no catálogo; nulo quando só existe na lista do IGDB. */
+  game_id: z.string().nullable().default(null),
   title: z.string(),
   release_year: z.number().int().nullable(),
   released_on: z.string().nullable(),
@@ -43,6 +47,10 @@ export const franchiseGameSchema = z.object({
   status: z.string().nullable(),
   completed: z.boolean(),
   wished: z.boolean(),
+  /** Posto pela pessoa, e não pelo IGDB (ADR-113). */
+  added: z.boolean().default(false),
+  /** Tirado da franquia pela pessoa: não conta, mas pode voltar. */
+  hidden: z.boolean().default(false),
 });
 export type FranchiseGame = z.infer<typeof franchiseGameSchema>;
 
@@ -50,6 +58,9 @@ export type FranchiseGame = z.infer<typeof franchiseGameSchema>;
 export const gamesFromMembers = (franchise: Franchise): FranchiseGame[] =>
   franchise.members.map((member) => ({
     ...member,
+    game_id: null,
+    added: false,
+    hidden: false,
     released_on: null,
     banner_url: null,
     genres: [],
@@ -69,6 +80,12 @@ export const filterFranchiseGames = (games: FranchiseGame[], filter: FranchiseFi
     return filter === 'ZERADOS' ? game.completed : true;
   });
 
+/** Qual jogo a pessoa tira ou põe numa franquia. */
+export interface FranchiseGameRef {
+  igdbGameId: string | null;
+  gameId: string | null;
+}
+
 export interface FranchiseProgress {
   total: number;
   owned: number;
@@ -77,7 +94,9 @@ export interface FranchiseProgress {
   percent: number;
 }
 
-export function franchiseProgress(franchise: Franchise): FranchiseProgress {
+export function franchiseProgress(franchise: {
+  members: Pick<Franchise['members'][number], 'user_game_id' | 'completed'>[];
+}): FranchiseProgress {
   const total = franchise.members.length;
   const owned = franchise.members.filter((member) => member.user_game_id !== null).length;
   const completed = franchise.members.filter((member) => member.completed).length;

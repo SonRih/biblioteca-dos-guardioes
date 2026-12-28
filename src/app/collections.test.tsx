@@ -103,4 +103,35 @@ describe('Coleções (Fase 7A)', () => {
     expect(screen.getByRole('article', { name: 'Dying Light' })).toBeVisible();
     expect(screen.getByRole('article', { name: 'Left 4 Dead 2' })).toBeVisible();
   });
+
+  it('jogo que não tenho aparece na lista, conta no progresso e pode sair (ADR-113)', async () => {
+    const { auth } = createFakeAuth(SESSION_A);
+    const { library } = createFakeLibrary(
+      [],
+      [libraryItem({ userGameId: 'ug-c', title: 'Control', completionCount: 1 })],
+    );
+    const { collections } = createFakeCollections(
+      [collection({ name: 'Universo Remedy', userGameIds: ['ug-c'] })],
+      [
+        {
+          id: 'w-1',
+          collectionId: 'col-1',
+          gameId: 'g-aw',
+          title: 'Alan Wake',
+          coverUrl: null,
+          year: 2010,
+        },
+      ],
+    );
+    const user = userEvent.setup();
+    renderApp('/colecoes/col-1', createFakeDependencies(auth, {}, { library, collections }));
+    const section = within(await screen.findByRole('region', { name: 'Ainda não tenho' }));
+    expect(section.getByText('Alan Wake', { selector: 'p' })).toBeVisible();
+    expect(screen.getByText('Zerados: 1 de 2')).toBeVisible();
+    await user.click(section.getByRole('button', { name: 'Tirar Alan Wake da lista' }));
+    expect(collections.removeWanted).toHaveBeenCalledWith('w-1');
+    await user.click(screen.getByRole('button', { name: 'Adicionar jogos' }));
+    await user.click(screen.getByRole('button', { name: 'Procurar um jogo que não tenho' }));
+    expect(screen.getByRole('searchbox', { name: 'Buscar jogo' })).toBeVisible();
+  });
 });

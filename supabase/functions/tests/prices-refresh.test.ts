@@ -289,7 +289,36 @@ describe('prices-refresh', () => {
         summary: 'A terceira maré.',
       }),
     );
-    expect((await run()).body).toMatchObject({ status: 'ok', updated: 0, remaining: 0 });
+    // ADR-113: o ajuste da pessoa sobrevive a uma busca nova; a lista aceita jogo que ela não tem.
+    const hide = await g.client.rpc('set_franchise_game', {
+      p_franchise: id,
+      p_in: false,
+      p_igdb_game_id: 810003,
+    });
+    expect(hide.error).toBeNull();
+    const wanted = await plainGame('Farol que ainda não tenho');
+    ids.push(wanted);
+    const list = uuidv7();
+    expect(
+      (await g.client.from('collections').insert({ id: list, name: 'Universo' })).error,
+    ).toBeNull();
+    for (let again = 0; again < 2; again += 1) {
+      const { error } = await g.client
+        .from('collection_wanted')
+        .upsert(
+          { collection_id: list, game_id: wanted },
+          { onConflict: 'collection_id,game_id', ignoreDuplicates: true },
+        );
+      expect(error).toBeNull();
+    }
+    await ownGame(g, wanted);
+    expect((await g.client.from('collection_wanted').select('id')).data).toEqual([]);
+    expect(
+      (await g.client.from('collection_games').select('id').eq('collection_id', list)).data,
+    ).toHaveLength(1);
+    expect((await run()).body).toMatchObject({ status: 'ok' });
+    const after = (await g.client.rpc('my_franchises')).data as typeof franchises;
+    expect(after.find(({ name }) => name === 'Farol: Maré')?.members).toHaveLength(2);
     await service.from('user_games').delete().in('game_id', ids);
     await service.from('game_external_refs').delete().in('game_id', ids);
     await service.from('games').delete().in('id', ids);

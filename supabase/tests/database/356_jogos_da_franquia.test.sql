@@ -32,7 +32,8 @@ select is(public.franchise_games(pg_temp.fr()) -> 0 ->> 'user_game_id', '0192000
 select is(public.franchise_games(pg_temp.fr()) -> 1 ->> 'user_game_id', null, 'o que não tenho vem sem ligação');
 select is(public.franchise_games(pg_temp.fr()) -> 1 -> 'genres', '["Aventura", "RPG"]'::jsonb, 'gêneros em português; o desconhecido fica de fora');
 select is(
-  (public.franchise_games(pg_temp.fr()) -> 1) - 'genres' - 'status' - 'user_game_id' - 'own_title' - 'cover_url' - 'completed',
+  (public.franchise_games(pg_temp.fr()) -> 1) - 'genres' - 'status' - 'user_game_id' - 'own_title' - 'cover_url' - 'completed'
+    - 'game_id' - 'hidden' - 'added',
   '{"igdb_game_id": "602", "title": "Farol 2", "release_year": 2003, "released_on": "2003-02-01", "platforms": ["PC", "Xbox"], "developers": ["Estúdio"], "publishers": ["Editora"], "summary": "Uma luz.", "banner_url": "https://images.igdb.com/igdb/image/upload/t_1080p/ar1.jpg", "wished": true}'::jsonb,
   'com os detalhes e o aviso da lista de desejos');
 

@@ -1,4 +1,4 @@
-import type { Collection, CollectionInput } from '../collections/collections';
+import type { Collection, CollectionInput, WantedGame } from '../collections/collections';
 import type { Visibility } from '../account/types';
 
 /**
@@ -24,4 +24,8 @@ export interface CollectionsPort {
   removeGame(collectionId: string, userGameId: string): Promise<string | null>;
   /** A lista completa dos jogos, na nova ordem. */
   reorder(collectionId: string, userGameIds: string[]): Promise<void>;
+  /** Jogos das listas que o dono ainda não tem (ADR-113); só com conexão. */
+  listWanted(): Promise<WantedGame[]>;
+  addWanted(collectionId: string, gameId: string): Promise<void>;
+  removeWanted(id: string): Promise<void>;
 }

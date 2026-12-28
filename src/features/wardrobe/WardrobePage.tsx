@@ -15,10 +15,13 @@ import {
   type WardrobeItem,
   type WardrobePiece,
   type WardrobeSkin,
+  waitingFor,
 } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
+import { formatInstantDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
+import { Dialog } from '../../shared/ui/Dialog';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
@@ -39,7 +42,7 @@ import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
 import { eventInfo, eventWhen, questEvents } from './event';
-import { Bar, QuestList } from './QuestList';
+import { Bar, QuestHistory, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
 import { withPiece } from './wear';
 
@@ -47,15 +50,58 @@ import { withPiece } from './wear';
 const UNIQUE =
   'border-[#9fdcff]/70 bg-[radial-gradient(circle_at_50%_26%,rgb(120_200_255/0.3),transparent_60%),linear-gradient(160deg,#10263c,#141a2c_60%,#2a2413)]';
 
+/** "Como você conquistou": as missões, o nível ou a festa que deram a peça (ADR-112). */
+function HowEarned({ item }: { item: WardrobeSkin | WardrobePiece }) {
+  const [open, setOpen] = useState(false);
+  if (!item.unlockedAt) return null;
+  const level = 'unlockLevel' in item ? item.unlockLevel : null;
+  const source = 'eventSeries' in item ? eventInfo(item.eventSeries ?? '')?.source : null;
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`Como conquistei ${item.name}`}
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Como conquistei
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+        title="Como você conquistou"
+        description={`${item.name}, sua desde ${formatInstantDate(item.unlockedAt)}.`}
+      >
+        {item.quests.length > 0 ? (
+          <QuestHistory quests={item.quests} />
+        ) : (
+          <p>
+            {level !== null
+              ? `Você chegou ao nível ${String(level)}.`
+              : (source ?? 'As missões desta conquista não ficaram guardadas.')}
+          </p>
+        )}
+      </Dialog>
+    </>
+  );
+}
+
 /** Uma skin no corpo da própria pessoa: vestir, resgatar ou o que falta. */
 function SkinCard({
   skin,
   level,
   look,
+  waiting = null,
 }: {
   skin: WardrobeSkin;
   level: number;
   look: CharacterLook;
+  /** A etapa anterior da coleção, ainda não resgatada. */
+  waiting?: WardrobeSkin | null;
 }) {
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
@@ -96,6 +142,13 @@ function SkinCard({
       >
         {wearing ? 'Vestindo' : 'Vestir'}
       </Button>
+    );
+  } else if (waiting) {
+    action = (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium">Resgate {waiting.name} para liberar.</p>
+        <QuestList quests={skin.quests} />
+      </div>
     );
   } else if (claimable(skin)) {
     action = (
@@ -146,7 +199,7 @@ function SkinCard({
         className={cn(
           'mx-auto w-full',
           wide ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
-          !owned && !claimable(skin) && 'opacity-80 saturate-[0.65]',
+          !owned && (waiting !== null || !claimable(skin)) && 'opacity-80 saturate-[0.65]',
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -180,7 +233,8 @@ function SkinCard({
               Ver a entrada
             </Button>
           )}
-          <TurnButton look={shown} name={skin.name} className="flex-1" />
+          <TurnButton look={shown} name={skin.name} className="flex-1 whitespace-nowrap" />
+          <HowEarned item={skin} />
         </div>
       </div>
     </li>
@@ -394,6 +448,7 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
           <RarityLabel rarity={piece.rarity} className="mt-1" />
         </h3>
         {action}
+        <HowEarned item={piece} />
       </div>
     </li>
   );
@@ -489,7 +544,53 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
   );
 }
 
-/** Uma coleção (ADR-106): duas skins de missão, a lendária e o pedestal que as três liberam. */
+/** Onde a pessoa está na coleção e o que falta para a próxima etapa. */
+function CollectionPath({ skins }: { skins: readonly WardrobeSkin[] }) {
+  const next = skins.find((skin) => !skin.unlockedAt && !waitingFor(skins, skin));
+  const missing = next?.quests.filter((quest) => !quest.done).length ?? 0;
+  return (
+    <div className="flex flex-col gap-3">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {skins.map((skin, index) => (
+          <li
+            key={skin.id}
+            aria-current={skin === next ? 'step' : undefined}
+            className={cn(
+              'flex items-center gap-2',
+              !skin.unlockedAt && skin !== next && 'opacity-60',
+            )}
+          >
+            {index > 0 && <span aria-hidden="true" className="h-px w-5 bg-border-strong sm:w-10" />}
+            <span
+              className={cn(
+                'rounded-full border px-3 py-1',
+                skin.unlockedAt
+                  ? 'border-emerald-400/60 bg-emerald-400/10'
+                  : skin === next
+                    ? 'border-accent'
+                    : 'border-border',
+              )}
+            >
+              <RarityLabel rarity={skin.rarity} />
+              <span className="sr-only">
+                {skin.unlockedAt ? 'conquistada' : skin === next ? 'etapa de agora' : 'bloqueada'}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {next && (
+        <p className="text-muted">
+          {missing === 0
+            ? `${next.name} está pronta para resgatar.`
+            : `Próxima: ${next.name}. Falta${missing === 1 ? ' uma missão' : `m ${String(missing)} missões`}.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Uma coleção (ADR-106, ADR-112): rara, épica e lendária, nesta ordem, e o pedestal que as três liberam. */
 function CollectionShelf({
   collection,
   skins,
@@ -516,6 +617,9 @@ function CollectionShelf({
               ? 'Coleção completa: o pedestal vale para qualquer roupa.'
               : `${String(owned)} de ${String(mine.length)}. Com as três, o pedestal vale para qualquer roupa.`}
           </p>
+          <div className="mt-3">
+            <CollectionPath skins={mine} />
+          </div>
         </div>
         <img
           src={LEGEND_STANDS[collection.stand]}
@@ -569,7 +673,13 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   const events = questEvents(wardrobe.events);
   const mine = skins.filter((skin) => skin.eventSeries && skin.unlockedAt);
   const card = (skin: WardrobeSkin) => (
-    <SkinCard key={skin.id} skin={skin} level={level} look={look} />
+    <SkinCard
+      key={skin.id}
+      skin={skin}
+      level={level}
+      look={look}
+      waiting={waitingFor(skins, skin)}
+    />
   );
   /** O que veio das festas: primeiro o que não volta, depois o que se repete todo ano. */
   const won = (unique: boolean) => [

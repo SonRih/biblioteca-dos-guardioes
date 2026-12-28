@@ -436,6 +436,53 @@ export type Database = {
           },
         ];
       };
+      collection_wanted: {
+        Row: {
+          collection_id: string;
+          created_at: string;
+          game_id: string;
+          id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          created_at?: string;
+          game_id: string;
+          id?: string;
+          user_id?: string;
+        };
+        Update: {
+          collection_id?: string;
+          created_at?: string;
+          game_id?: string;
+          id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'collection_wanted_collection_id_fkey';
+            columns: ['collection_id'];
+            isOneToOne: false;
+            referencedRelation: 'collections';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'collection_wanted_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'collection_wanted_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       collections: {
         Row: {
           client_created_at: string | null;
@@ -1029,6 +1076,59 @@ export type Database = {
             foreignKeyName: 'feed_preferences_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      franchise_edits: {
+        Row: {
+          action: string;
+          created_at: string;
+          franchise_id: string;
+          game_id: string | null;
+          id: string;
+          igdb_game_id: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          created_at?: string;
+          franchise_id: string;
+          game_id?: string | null;
+          id?: string;
+          igdb_game_id?: number | null;
+          user_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          franchise_id?: string;
+          game_id?: string | null;
+          id?: string;
+          igdb_game_id?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'franchise_edits_franchise_id_fkey';
+            columns: ['franchise_id'];
+            isOneToOne: false;
+            referencedRelation: 'franchises';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'franchise_edits_game_id_fkey';
+            columns: ['game_id'];
+            isOneToOne: false;
+            referencedRelation: 'games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'franchise_edits_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
@@ -2887,6 +2987,7 @@ export type Database = {
           name: string;
           quest_from: string | null;
           rarity: string | null;
+          requires_reward_id: string | null;
           sort_order: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id: string | null;
@@ -2910,6 +3011,7 @@ export type Database = {
           name: string;
           quest_from?: string | null;
           rarity?: string | null;
+          requires_reward_id?: string | null;
           sort_order?: number;
           type: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -2932,6 +3034,7 @@ export type Database = {
           name?: string;
           quest_from?: string | null;
           rarity?: string | null;
+          requires_reward_id?: string | null;
           sort_order?: number;
           type?: Database['public']['Enums']['reward_type'];
           unlock_achievement_id?: string | null;
@@ -4809,6 +4912,7 @@ export type Database = {
         Returns: undefined;
       };
       request_friendship: { Args: { p_username: string }; Returns: string };
+      reset_franchise: { Args: { p_franchise: string }; Returns: undefined };
       respond_friendship: { Args: { p_accept: boolean; p_friendship_id: string }; Returns: string };
       respond_participation: {
         Args: { p_accept: boolean; p_participant_id: string };
@@ -4994,6 +5098,10 @@ export type Database = {
       };
       set_featured: { Args: { p_slot?: number; p_user_game_id: string }; Returns: undefined };
       set_feed_preferences: { Args: { p_types: Json }; Returns: Json };
+      set_franchise_game: {
+        Args: { p_franchise: string; p_game_id?: string; p_igdb_game_id?: number; p_in: boolean };
+        Returns: undefined;
+      };
       set_games_visibility: {
         Args: {
           p_user_game_ids: string[];

@@ -22,6 +22,32 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
+    title: 'Coleções em etapas e franquias do seu jeito',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Guarda-roupa: cada coleção agora tem uma skin rara, uma épica e uma lendária. Resgatar uma libera a seguinte. O que você já ganhou continua seu.',
+      },
+      {
+        kind: 'novo',
+        text: 'Guarda-roupa: "Como conquistei" mostra as missões que deram cada skin, o resultado e o dia.',
+      },
+      {
+        kind: 'novo',
+        text: 'Franquias: tire ou adicione jogos e volte ao automático quando quiser. Só muda para você.',
+      },
+      {
+        kind: 'novo',
+        text: 'Coleções: as listas aceitam jogos que você ainda não tem e mostram quantos já foram zerados.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Franquias: jogo que está na sua biblioteca não aparece mais como "Não tenho".',
+      },
+    ],
+  },
+  {
+    date: '2026-12-28',
     title: 'O Feed virou Comunidade',
     changes: [
       {

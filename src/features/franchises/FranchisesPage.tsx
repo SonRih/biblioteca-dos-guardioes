@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Link } from 'react-router';
+
 import { franchiseProgress, sortFranchises, type Franchise } from '../../domain/stats/franchises';
 import colecao from '../../shared/arte/colecao.webp';
 import { cn } from '../../shared/cn';
@@ -67,6 +69,7 @@ function FranchiseCard({ franchise, onAdded }: { franchise: Franchise; onAdded: 
             )}
           >
             {done ? 'Concluída' : 'Em progresso'}
+            {franchise.edited && ', ajustada por você'}
           </span>
           <div className="absolute inset-x-5 bottom-2">
             <h2 id={`franquia-${franchise.id}`} className="font-display text-2xl">
@@ -146,7 +149,16 @@ export function FranchisesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Franquias"
-        description="As séries dos seus jogos: tudo o que foi lançado, o que você tem e o que já zerou. Os dados vêm do IGDB."
+        description={
+          <>
+            As séries dos seus jogos: tudo o que foi lançado, o que você tem e o que já zerou. Os
+            dados vêm do IGDB e você ajusta o que quiser. Para juntar séries diferentes, monte uma{' '}
+            <Link to="/colecoes" className="text-accent underline">
+              coleção
+            </Link>
+            .
+          </>
+        }
       >
         {franchises.data && franchises.data.length > 6 && (
           <label className="flex flex-col gap-1 text-sm">

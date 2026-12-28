@@ -55,7 +55,8 @@ select lives_ok(
   $$ select public.set_character(null, '{"pet": "lobo", "petColor": "#7a6a5c"}') $$, 'e ele acompanha o personagem');
 reset role;
 select isnt(pg_temp.peca('mascote-lobo') ->> 'unlocked_at', null, 'aparece como ganho');
-select is(jsonb_array_length(pg_temp.peca('mascote-lobo') -> 'quests'), 0, 'sem missão pendente');
+select ok((select bool_and((q ->> 'done')::boolean) from jsonb_array_elements(pg_temp.peca('mascote-lobo') -> 'quests') q),
+  'com as missões que o deram, sem nada pendente (ADR-112)');
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "role": "authenticated"}';

@@ -27,6 +27,8 @@ const questSchema = z.object({
   value: z.number(),
   target: z.number(),
   done: z.boolean(),
+  /** Só nas já resgatadas (ADR-112): o dia em que a meta foi alcançada. */
+  reached_on: z.string().nullish(),
 });
 export type Quest = z.infer<typeof questSchema>;
 
@@ -109,6 +111,7 @@ export const wardrobeSchema = z
         finished: z.number().nullable().default(null),
         unlocked_at: z.string().nullable(),
         quests: z.array(questSchema),
+        requires: z.string().nullable().default(null),
       }),
     ),
     items: z
@@ -169,6 +172,8 @@ export const wardrobeSchema = z
               finished: skin.finished ?? 0,
               unlockedAt: skin.unlocked_at,
               quests: skin.quests,
+              /** A etapa anterior da coleção, que precisa ser resgatada antes (ADR-112). */
+              requires: skin.requires,
             },
           ]
         : [];
@@ -402,6 +407,15 @@ export function lockedPieces(
   ].filter((piece) => !piece.unlockedAt);
 }
 
+/** A skin que falta resgatar antes desta; nula quando ela já está liberada. */
+export function waitingFor(
+  skins: readonly WardrobeSkin[],
+  skin: WardrobeSkin,
+): WardrobeSkin | null {
+  if (skin.unlockedAt || !skin.requires) return null;
+  return skins.find(({ id, unlockedAt }) => id === skin.requires && !unlockedAt) ?? null;
+}
+
 /** Todas as etapas cumpridas e ainda não resgatada. */
 export function claimable({ unlockedAt, quests }: Pick<WardrobeSkin, 'unlockedAt' | 'quests'>) {
   return !unlockedAt && quests.length > 0 && quests.every((quest) => quest.done);
@@ -436,7 +450,7 @@ export function nearestGoals({ level, skins, pieces }: Wardrobe, count: number):
   };
   const goals: Goal[] = [
     ...skins
-      .filter((skin) => !skin.unlockedAt && !skin.eventSeries)
+      .filter((skin) => !skin.unlockedAt && !skin.eventSeries && !waitingFor(skins, skin))
       .flatMap((skin): Goal[] => {
         const base = { id: skin.id, name: skin.name, skin: skin.piece, assetRef: null };
         if (skin.unlockLevel !== null) {

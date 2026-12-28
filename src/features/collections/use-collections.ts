@@ -196,3 +196,24 @@ export function useReorderCollection() {
     },
   );
 }
+
+/** Jogos das listas que a pessoa ainda não tem (ADR-113). A chave fica sob a das listas. */
+export function useWantedGames() {
+  const { collections } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: [...collectionsKey(userId), 'wanted'],
+    queryFn: () => collections.listWanted(),
+  });
+}
+
+export function useWantedActions() {
+  const { collections } = useDependencies();
+  const add = useCollectionMutation(
+    ({ collectionId, gameId }: { collectionId: string; gameId: string; listName: string }) =>
+      collections.addWanted(collectionId, gameId),
+    { success: ({ listName }) => ({ tone: 'success', title: `Adicionado a "${listName}".` }) },
+  );
+  const remove = useCollectionMutation(({ id }: { id: string }) => collections.removeWanted(id));
+  return { add, remove };
+}
