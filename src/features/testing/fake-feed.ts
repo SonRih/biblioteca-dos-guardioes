@@ -4,10 +4,13 @@ import {
   ACTIVITY_TYPES,
   DEFAULT_ON_TYPES,
   type ActivityType,
+  type CommunityCapture,
+  type CommunityReview,
   type FeedComment,
   type FeedItem,
   type FeedPreferences,
   type FeedScope,
+  type FriendPlaying,
 } from '../../domain/feed/types';
 import { LibraryFailure } from '../../domain/library/types';
 import type { FeedPort } from '../../domain/ports/feed-port';
@@ -43,6 +46,9 @@ interface FakeFeedState {
   /** Padrão: já confirmado, para não aparecer o aviso nos demais testes. */
   confirmed?: boolean;
   pageSize?: number;
+  captures?: CommunityCapture[];
+  reviews?: CommunityReview[];
+  playing?: FriendPlaying[];
 }
 
 /** Feed em memória, na ordem recebida (mais novo primeiro), com paginação por posição. */
@@ -61,7 +67,7 @@ export function createFakeFeed(initial: FakeFeedState = {}) {
   const feed = {
     list: vi.fn<FeedPort['list']>((scope: FeedScope, cursor) => {
       const visible = items.filter((item) => {
-        if (!types[item.type]) return false;
+        if (item.type !== 'POST' && !types[item.type]) return false;
         if (scope === 'ME') return item.author.userId === me;
         if (scope === 'FRIENDS') return item.author.userId !== me;
         return true;
@@ -125,6 +131,32 @@ export function createFakeFeed(initial: FakeFeedState = {}) {
       confirmed = true;
       return Promise.resolve(preferences());
     }),
+    publish: vi.fn<FeedPort['publish']>((post) => {
+      items = [
+        feedItem({
+          activityId: `act-${post.id}`,
+          type: 'POST',
+          occurredAt: new Date().toISOString(),
+          author: profileCard({ userId: me, username: 'eu_exemplo', displayName: 'Você' }),
+          game: null,
+          postId: post.id,
+          body: post.body,
+        }),
+        ...items,
+      ];
+      return Promise.resolve();
+    }),
+    deletePost: vi.fn<FeedPort['deletePost']>((postId) => {
+      items = items.filter((item) => item.postId !== postId);
+      return Promise.resolve();
+    }),
+    captures: vi.fn<FeedPort['captures']>(() =>
+      Promise.resolve({ items: initial.captures ?? [], next: null }),
+    ),
+    reviews: vi.fn<FeedPort['reviews']>(() =>
+      Promise.resolve({ items: initial.reviews ?? [], next: null }),
+    ),
+    playing: vi.fn<FeedPort['playing']>(() => Promise.resolve(initial.playing ?? [])),
     markSeen: vi.fn(() => Promise.resolve()),
   } satisfies FeedPort;
 

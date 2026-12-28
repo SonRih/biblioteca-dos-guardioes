@@ -37,6 +37,8 @@ function ordinalLabel(n: number): string {
 export function describeActivity(item: FeedItem): string {
   const title = item.game?.title ?? 'um jogo';
   switch (item.type) {
+    case 'POST':
+      return item.game ? `publicou sobre ${title}` : 'publicou';
     case 'COMPLETION':
       return `concluiu ${title}`;
     case 'REPLAY_COMPLETION': {

@@ -73,8 +73,8 @@ export const APP_AREAS: AppArea[] = [
   { path: '/amigos', label: 'Amigos', description: 'Quem joga com você.', group: 'more' },
   {
     path: '/feed',
-    label: 'Feed',
-    description: 'O que seus amigos andam jogando e concluindo.',
+    label: 'Comunidade',
+    description: 'O que você e seus amigos jogam, publicam e zeram.',
     group: 'more',
   },
   { path: '/perfil', label: 'Perfil', description: 'Como os outros veem você.', group: 'more' },

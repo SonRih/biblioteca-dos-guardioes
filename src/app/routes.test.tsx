@@ -51,7 +51,14 @@ describe('guard de rota', () => {
     );
     // O resto continua acessível pelo "Mais".
     await userEvent.setup().click(within(nav).getByRole('button', { name: /^Mais/ }));
-    for (const label of ['Wishlist', 'Coleções', 'Amigos', 'Feed', 'Perfil', 'Configurações']) {
+    for (const label of [
+      'Wishlist',
+      'Coleções',
+      'Amigos',
+      'Comunidade',
+      'Perfil',
+      'Configurações',
+    ]) {
       expect(within(nav).getByRole('link', { name: new RegExp(label) })).toBeVisible();
     }
   });

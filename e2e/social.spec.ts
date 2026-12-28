@@ -184,18 +184,45 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
     const nav = pageA.getByRole('navigation', { name: 'Áreas' });
     // Menu adaptável (23/12): o Feed fica no topo se couber; senão, no "Mais", que soma as pendências.
     const more = nav.getByRole('button', { name: /^Mais/ });
-    if (await nav.getByRole('link', { name: /Feed/ }).isVisible()) {
-      await expect(nav.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
+    if (await nav.getByRole('link', { name: /Comunidade/ }).isVisible()) {
+      await expect(nav.getByRole('link', { name: /Comunidade/ })).toContainText(
+        'novidades na comunidade',
+      );
     } else {
       await expect(more).toContainText('pendências');
       await more.click();
-      await expect(pageA.getByRole('link', { name: /Feed/ })).toContainText('novidades no feed');
+      await expect(pageA.getByRole('link', { name: /Comunidade/ })).toContainText(
+        'novidades na comunidade',
+      );
     }
     await capture(pageA, testInfo, 'social-inicio-unificado');
     await pageA.goto('/feed');
     const own = pageA.getByRole('article', { name: `${nameA} concluiu ${title}` });
     await expect(own).toContainText('Curtir · 1');
     await capture(pageA, testInfo, 'social-feed-dono');
+  });
+
+  await test.step('A publica na Comunidade; B vê, e some quando A apaga (ADR-111)', async () => {
+    await pageA.goto('/feed');
+    await pageA.getByLabel('Escreva para os seus amigos').fill('Bora jogar hoje?');
+    await pageA.getByRole('button', { name: 'Publicar' }).click();
+    const own = pageA.getByRole('article', { name: `${nameA} publicou` });
+    await expect(own).toContainText('Bora jogar hoje?');
+    await pageB.goto('/feed');
+    const seen = pageB.getByRole('article', { name: `${nameA} publicou` });
+    await expect(seen).toContainText('Bora jogar hoje?');
+    await expect(seen.getByRole('button', { name: 'Apagar' })).toHaveCount(0);
+    for (const tab of ['Capturas', 'Análises']) {
+      await pageB.getByRole('link', { name: tab, exact: true }).click();
+      await expect(
+        pageB
+          .getByText(/^Nenhuma (captura|análise) ainda$/)
+          .or(pageB.getByRole('list', { name: tab })),
+      ).toBeVisible();
+    }
+    await own.getByRole('button', { name: 'Apagar' }).click();
+    await pageA.getByRole('button', { name: 'Apagar publicação' }).click();
+    await expect(own).toHaveCount(0);
   });
 
   await test.step('A rebaixa a conclusão para "Só eu" e a atividade some para B', async () => {
