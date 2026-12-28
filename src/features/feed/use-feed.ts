@@ -6,7 +6,15 @@ import {
   type InfiniteData,
 } from '@tanstack/react-query';
 
-import type { ActivityType, FeedPageData, FeedScope } from '../../domain/feed/types';
+import type {
+  ActivityType,
+  CommunityCapture,
+  CommunityPage,
+  CommunityReview,
+  FeedPageData,
+  FeedScope,
+  NewPost,
+} from '../../domain/feed/types';
 import { isLibraryFailure } from '../../domain/library/types';
 import { useToast } from '../../shared/ui/toast-context';
 import { useCurrentUserId } from '../account/account-queries';
@@ -26,6 +34,35 @@ export function useFeed(scope: FeedScope) {
     initialPageParam: null as FeedPageData['next'],
     getNextPageParam: (last) => last.next,
   });
+}
+
+/** Galeria de capturas e análises (ADR-111), paginadas como o feed. */
+export function useCommunityCaptures(scope: FeedScope) {
+  const { feed } = useDependencies();
+  const userId = useCurrentUserId();
+  return useInfiniteQuery({
+    queryKey: feedKey(userId, 'captures', scope),
+    queryFn: ({ pageParam }) => feed.captures(scope, pageParam),
+    initialPageParam: null as CommunityPage<CommunityCapture>['next'],
+    getNextPageParam: (last) => last.next,
+  });
+}
+
+export function useCommunityReviews(scope: FeedScope) {
+  const { feed } = useDependencies();
+  const userId = useCurrentUserId();
+  return useInfiniteQuery({
+    queryKey: feedKey(userId, 'reviews', scope),
+    queryFn: ({ pageParam }) => feed.reviews(scope, pageParam),
+    initialPageParam: null as CommunityPage<CommunityReview>['next'],
+    getNextPageParam: (last) => last.next,
+  });
+}
+
+export function useFriendsPlaying() {
+  const { feed } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({ queryKey: feedKey(userId, 'playing'), queryFn: () => feed.playing() });
 }
 
 export function useActivityComments(activityId: string, enabled: boolean) {
@@ -120,10 +157,26 @@ export function useFeedActions() {
     },
     onSettled: refresh,
   });
+  const publish = useMutation({
+    mutationFn: (post: NewPost) => feed.publish(post),
+    onError,
+    onSuccess: () => {
+      toast.show({ tone: 'success', title: 'Publicado para os seus amigos.' });
+    },
+    onSettled: refresh,
+  });
+  const deletePost = useMutation({
+    mutationFn: (postId: string) => feed.deletePost(postId),
+    onError,
+    onSuccess: () => {
+      toast.show({ tone: 'success', title: 'Publicação apagada.' });
+    },
+    onSettled: refresh,
+  });
   const markSeen = useMutation({
     mutationFn: () => feed.markSeen(),
     onSettled: () => queryClient.invalidateQueries({ queryKey: SOCIAL_KEY }),
   });
 
-  return { react, addComment, deleteComment, savePreferences, markSeen };
+  return { react, addComment, deleteComment, savePreferences, publish, deletePost, markSeen };
 }

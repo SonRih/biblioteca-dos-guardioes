@@ -112,14 +112,14 @@ function PendingBadge() {
   );
 }
 
-/** Reações e comentários novos nas suas atividades ao lado de "Feed". */
+/** Reações e comentários novos nas suas atividades ao lado de "Comunidade". */
 function FeedBadge() {
   const counters = useSocialCounters();
   return (
     <CountBadge
       count={counters.data?.feedNews ?? 0}
-      singular=" novidade no feed"
-      plural=" novidades no feed"
+      singular=" novidade na comunidade"
+      plural=" novidades na comunidade"
     />
   );
 }

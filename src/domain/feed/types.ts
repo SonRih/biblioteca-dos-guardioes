@@ -19,6 +19,9 @@ export const ACTIVITY_TYPES = [
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
+/** Publicação escrita pelo usuário (ADR-111): sempre ligada, por isso fora das preferências. */
+export type FeedItemType = ActivityType | 'POST';
+
 export type AchievementTier = 'BRONZE' | 'SILVER' | 'GOLD';
 
 /** Tipos que o sistema liga por padrão (ADR-035 §1); os demais são opcionais. */
@@ -41,9 +44,9 @@ export type FeedScope = 'ALL' | 'ME' | 'FRIENDS';
 export interface FeedItem {
   activityId: string;
   occurredAt: string;
-  type: ActivityType;
+  type: FeedItemType;
   author: ProfileCard;
-  game: { id: string; title: string; coverUrl: string | null } | null;
+  game: { id: string; title: string; coverUrl: string | null; bannerUrl?: string | null } | null;
   platformName: string | null;
   mode: PlayMode | null;
   kind: CompletionKind | null;
@@ -57,6 +60,63 @@ export interface FeedItem {
   reactionCount: number;
   commentCount: number;
   iReacted: boolean;
+  /** Nota e tempo da conclusão. */
+  rating?: number | null;
+  durationSeconds?: number | null;
+  /** Até seis nomes das conquistas do dia. */
+  achievementNames?: string[];
+  /** Publicação, para o autor poder apagar. */
+  postId?: string | null;
+  /** Texto da publicação ou do momento (texto puro). */
+  body?: string | null;
+  image?: { url: string; caption: string | null } | null;
+  /** Só nas próprias: `false` quando a privacidade esconde dos amigos. */
+  friendsSee?: boolean | null;
+  lastComment?: { body: string; createdAt: string; author: ProfileCard } | null;
+}
+
+/** Uma captura na galeria da Comunidade. */
+export interface CommunityCapture {
+  id: string;
+  createdAt: string;
+  author: ProfileCard;
+  gameTitle: string;
+  caption: string | null;
+  url: string | null;
+  thumbUrl: string | null;
+}
+
+/** A análise que alguém escreveu na página do jogo. */
+export interface CommunityReview {
+  id: string;
+  author: ProfileCard;
+  gameTitle: string;
+  coverUrl: string | null;
+  bannerUrl: string | null;
+  rating: number | null;
+  masterpiece: boolean;
+  review: string;
+  completionCount: number;
+  playtimeSeconds: number;
+}
+
+export interface CommunityPage<T> {
+  items: T[];
+  next: FeedCursor | null;
+}
+
+export interface FriendPlaying {
+  author: ProfileCard;
+  gameTitle: string;
+  coverUrl: string | null;
+}
+
+export interface NewPost {
+  /** Gerado no cliente (UUID v7): reenviar não duplica. */
+  id: string;
+  body: string;
+  userGameId: string | null;
+  captureId: string | null;
 }
 
 export interface FeedCursor {
@@ -64,11 +124,8 @@ export interface FeedCursor {
   beforeId: string;
 }
 
-export interface FeedPageData {
-  items: FeedItem[];
-  /** Nulo quando acabou. */
-  next: FeedCursor | null;
-}
+/** `next` é nulo quando acabou. */
+export type FeedPageData = CommunityPage<FeedItem>;
 
 export interface FeedComment {
   commentId: string;
@@ -80,3 +137,4 @@ export interface FeedComment {
 
 export const FEED_PAGE_SIZE = 20;
 export const COMMENT_MAX = 1000;
+export const POST_MAX = 1000;

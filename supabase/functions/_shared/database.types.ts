@@ -2496,6 +2496,56 @@ export type Database = {
           },
         ];
       };
+      posts: {
+        Row: {
+          body: string;
+          capture_id: string | null;
+          created_at: string;
+          id: string;
+          user_game_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          capture_id?: string | null;
+          created_at?: string;
+          id: string;
+          user_game_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          capture_id?: string | null;
+          created_at?: string;
+          id?: string;
+          user_game_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'posts_capture_id_fkey';
+            columns: ['capture_id'];
+            isOneToOne: false;
+            referencedRelation: 'captures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_user_game_id_fkey';
+            columns: ['user_game_id'];
+            isOneToOne: false;
+            referencedRelation: 'user_games';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       price_lows: {
         Row: {
           amount: number;
@@ -3974,6 +4024,40 @@ export type Database = {
       claim_skin: { Args: { p_reward_id: string }; Returns: undefined };
       claim_year_gift: { Args: { p_year: number }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
+      community_captures: {
+        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Returns: {
+          avatar_path: string;
+          caption: string;
+          capture_id: string;
+          created_at: string;
+          display_name: string;
+          game_title: string;
+          storage_path: string;
+          thumb_path: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      community_reviews: {
+        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Returns: {
+          avatar_path: string;
+          banner_url: string;
+          completion_count: number;
+          cover_url: string;
+          display_name: string;
+          game_title: string;
+          masterpiece: boolean;
+          playtime_seconds: number;
+          rating: number;
+          review: string;
+          updated_at: string;
+          user_game_id: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       companion_completions: {
         Args: { p_companion_id: string };
         Returns: {
@@ -4142,10 +4226,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_post: {
+        Args: { p_body: string; p_capture_id?: string; p_id: string; p_user_game_id?: string };
+        Returns: string;
+      };
       current_session: { Args: Record<PropertyKey, never>; Returns: Json };
       delete_character_version: { Args: { p_id: string }; Returns: undefined };
       delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
       delete_companion: { Args: { p_companion_id: string }; Returns: undefined };
+      delete_post: { Args: { p_id: string }; Returns: undefined };
       disconnect_integration: {
         Args: {
           p_remove_staging?: boolean;
@@ -4185,20 +4274,30 @@ export type Database = {
           achievement_count: number;
           achievement_icon: string;
           achievement_name: string;
+          achievement_names: string[];
           activity_id: string;
           avatar_path: string;
+          banner_url: string;
+          body: string;
           comment_count: number;
           completion_kind: Database['public']['Enums']['completion_kind'];
           completion_mode: Database['public']['Enums']['play_mode'];
           cover_url: string;
           display_name: string;
+          duration_seconds: number;
+          friends_see: boolean;
           game_id: string;
           game_title: string;
           i_reacted: boolean;
+          image_caption: string;
+          image_path: string;
+          last_comment: Json;
           level: number;
           occurred_at: string;
           ordinal: number;
           platform_name: string;
+          post_id: string;
+          rating: number;
           reaction_count: number;
           tier: Database['public']['Enums']['achievement_tier'];
           type: Database['public']['Enums']['activity_type'];
@@ -4210,6 +4309,18 @@ export type Database = {
       franchise_games: { Args: { p_franchise: string }; Returns: Json };
       franchise_refresh_targets: { Args: { p_limit?: number }; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
+      friends_playing: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          cover_url: string;
+          display_name: string;
+          game_title: string;
+          since: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       game_import_sources: { Args: { p_user_game_id: string }; Returns: Json };
       import_accept: {
         Args: {
@@ -5217,7 +5328,8 @@ export type Database = {
         | 'GAME_STARTED'
         | 'GAME_ADDED'
         | 'MOMENT'
-        | 'CAPTURE';
+        | 'CAPTURE'
+        | 'POST';
       app_role: 'CURATOR' | 'ADMIN' | 'TESTER';
       completion_kind: 'MAIN' | 'MAIN_PLUS_EXTRAS' | 'FULL' | 'CHALLENGE' | 'OTHER';
       data_origin: 'MANUAL' | 'IMPORT' | 'SUGGESTION_ACCEPTED' | 'SYSTEM';
@@ -5374,6 +5486,7 @@ export const Constants = {
         'GAME_ADDED',
         'MOMENT',
         'CAPTURE',
+        'POST',
       ],
       app_role: ['CURATOR', 'ADMIN', 'TESTER'],
       completion_kind: ['MAIN', 'MAIN_PLUS_EXTRAS', 'FULL', 'CHALLENGE', 'OTHER'],

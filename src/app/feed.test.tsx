@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { groupFeed } from '../domain/feed/group';
 import { describeActivity } from '../features/feed/describe';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { createFakeFeed, feedItem } from '../features/testing/fake-feed';
@@ -182,6 +183,101 @@ describe('Feed (Fase 9C)', () => {
   });
 });
 
+describe('Comunidade (ADR-111)', () => {
+  it('publica um texto e apaga a própria publicação', async () => {
+    const { feed, user } = setup({ me: SESSION_A.userId, items: [] });
+    await user.type(await screen.findByLabelText('Escreva para os seus amigos'), '  Bora jogar?  ');
+    await user.click(screen.getByRole('button', { name: 'Publicar' }));
+    expect(feed.publish).toHaveBeenCalledWith(
+      expect.objectContaining({ body: 'Bora jogar?', userGameId: null, captureId: null }),
+    );
+    const card = await screen.findByRole('article', { name: 'Você publicou' });
+    expect(within(card).getByText('Bora jogar?')).toBeVisible();
+    await user.click(within(card).getByRole('button', { name: 'Apagar' }));
+    await user.click(screen.getByRole('button', { name: 'Apagar publicação' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('article')).toBeNull();
+    });
+  });
+
+  it('mostra imagem, nota, último comentário e quando os amigos não veem', async () => {
+    setup({
+      items: [
+        {
+          ...COMPLETION,
+          rating: 9,
+          durationSeconds: 7200,
+          friendsSee: false,
+          commentCount: 1,
+          image: { url: 'https://exemplo.test/a.png', caption: 'O final' },
+          lastComment: { body: 'Boa!', createdAt: '2026-12-14T21:00:00Z', author: EU },
+        },
+      ],
+    });
+    const card = await screen.findByRole('article');
+    expect(card).toHaveTextContent('Só você vê');
+    expect(card).toHaveTextContent('9nota');
+    expect(card).toHaveTextContent('Boa!');
+    expect(within(card).getByRole('img', { name: 'O final' })).toBeVisible();
+  });
+
+  it('capturas e análises têm abas próprias', async () => {
+    const author = profileCard();
+    const { user } = setup({
+      captures: [
+        {
+          id: 'c1',
+          createdAt: '2026-12-14T20:00:00Z',
+          author,
+          gameTitle: 'Hades',
+          caption: 'Fuga',
+          url: 'https://exemplo.test/a.png',
+          thumbUrl: 'https://exemplo.test/a.png',
+        },
+      ],
+      reviews: [
+        {
+          id: 'r1',
+          author,
+          gameTitle: 'Celeste',
+          coverUrl: null,
+          bannerUrl: null,
+          rating: 10,
+          masterpiece: true,
+          review: 'Difícil e gentil.',
+          completionCount: 2,
+          playtimeSeconds: 36000,
+        },
+      ],
+    });
+    await user.click(await screen.findByRole('link', { name: 'Capturas' }));
+    await user.click(await screen.findByRole('button', { name: /Ampliar Fuga, Hades/ }));
+    expect(screen.getByRole('dialog', { name: 'Hades' })).toBeVisible();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('link', { name: 'Análises' }));
+    const review = await screen.findByRole('article', { name: /Análise de Celeste/ });
+    expect(review).toHaveTextContent('10+');
+    expect(review).toHaveTextContent('Difícil e gentil.');
+    expect(review).toHaveTextContent('zerou 2 vezes');
+  });
+
+  it('jogos adicionados no mesmo dia viram um cartão só', () => {
+    const added = (id: string, occurredAt: string, author = EU) =>
+      feedItem({ activityId: id, type: 'GAME_ADDED', occurredAt, author });
+    const days = groupFeed([
+      added('a', '2026-12-14T18:00:00Z'),
+      feedItem({ activityId: 'x', occurredAt: '2026-12-14T17:00:00Z' }),
+      added('b', '2026-12-14T16:00:00Z'),
+      added('c', '2026-12-14T15:30:00Z', profileCard()),
+      added('d', '2026-12-12T15:00:00Z'),
+    ]);
+    expect(days.map((day) => day.entries.map((entry) => entry.kind))).toEqual([
+      ['added', 'item', 'item'],
+      ['item'],
+    ]);
+  });
+});
+
 describe('Feed: aviso e configurações', () => {
   it('quem não confirmou o feed vê um aviso único no Início e confirma', async () => {
     const { feed, user } = setup({ confirmed: false }, '/');
@@ -228,8 +324,8 @@ describe('contador de novidades no menu', () => {
     const nav = await screen.findByRole('navigation', { name: 'Áreas' });
     await userEvent.setup().click(await within(nav).findByRole('button', { name: /^Mais/ }));
     await waitFor(() => {
-      expect(within(nav).getByRole('link', { name: /Feed/ })).toHaveTextContent(
-        '3 novidades no feed',
+      expect(within(nav).getByRole('link', { name: /Comunidade/ })).toHaveTextContent(
+        '3 novidades na comunidade',
       );
     });
   });

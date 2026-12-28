@@ -21,6 +21,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-28',
+    title: 'O Feed virou Comunidade',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Publique para os seus amigos: um texto e, se quiser, um jogo e uma imagem.',
+      },
+      {
+        kind: 'novo',
+        text: 'Capturas e Análises: as imagens e as opiniões suas e dos seus amigos, cada uma na sua aba.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'A atividade vem separada por dia, com imagem grande, nota, tempo de jogo e o último comentário. Ao lado, quem está jogando o quê.',
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     title: 'Franquias em janela',
     changes: [

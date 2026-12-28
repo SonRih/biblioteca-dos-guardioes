@@ -104,7 +104,7 @@ select set_eq(
     'integration_accounts|authenticated|SELECT', 'external_library_entries|authenticated|SELECT',
     'import_runs|authenticated|SELECT', 'import_suggestions|authenticated|SELECT',
     -- feed (Fase 9C, ADR-057): só leitura sob a RLS; escrita só por RPC; feed_preferences sem grant
-    'activities|authenticated|SELECT', 'reactions|authenticated|SELECT', 'comments|authenticated|SELECT',
+    'activities|authenticated|SELECT', 'posts|authenticated|SELECT', 'reactions|authenticated|SELECT', 'comments|authenticated|SELECT',
     -- LGPD (Fase 2C): o dono lê os próprios pedidos; escrita só pelo servidor.
     'data_requests|authenticated|SELECT',
     -- Fase 4A: auditoria das correções do total MANUAL (só leitura do dono).
