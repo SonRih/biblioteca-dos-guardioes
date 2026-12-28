@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -11,10 +12,13 @@ import type {
   CommunityCapture,
   CommunityPage,
   CommunityReview,
+  FeedKind,
   FeedPageData,
   FeedScope,
+  GalleryFilter,
   NewPost,
 } from '../../domain/feed/types';
+import { feedTypes } from '../../domain/feed/types';
 import { isLibraryFailure } from '../../domain/library/types';
 import { useToast } from '../../shared/ui/toast-context';
 import { useCurrentUserId } from '../account/account-queries';
@@ -25,35 +29,37 @@ const FEED_KEY = ['feed'] as const;
 const feedKey = (userId: string, ...rest: string[]) => [...FEED_KEY, userId, ...rest] as const;
 
 /** Feed paginado por cursor (mais novo primeiro). Sem tempo real: relê ao voltar à aba. */
-export function useFeed(scope: FeedScope) {
+export function useFeed(scope: FeedScope, kind: FeedKind = 'TUDO') {
   const { feed } = useDependencies();
   const userId = useCurrentUserId();
   return useInfiniteQuery({
-    queryKey: feedKey(userId, 'list', scope),
-    queryFn: ({ pageParam }) => feed.list(scope, pageParam),
+    queryKey: feedKey(userId, 'list', scope, kind),
+    queryFn: ({ pageParam }) => feed.list(scope, pageParam, feedTypes(kind)),
     initialPageParam: null as FeedPageData['next'],
     getNextPageParam: (last) => last.next,
   });
 }
 
 /** Galeria de capturas e análises (ADR-111), paginadas como o feed. */
-export function useCommunityCaptures(scope: FeedScope) {
+export function useCommunityCaptures(scope: FeedScope, filter: GalleryFilter) {
   const { feed } = useDependencies();
   const userId = useCurrentUserId();
   return useInfiniteQuery({
-    queryKey: feedKey(userId, 'captures', scope),
-    queryFn: ({ pageParam }) => feed.captures(scope, pageParam),
+    queryKey: feedKey(userId, 'captures', scope, JSON.stringify(filter)),
+    queryFn: ({ pageParam }) => feed.captures(scope, pageParam, filter),
+    placeholderData: keepPreviousData,
     initialPageParam: null as CommunityPage<CommunityCapture>['next'],
     getNextPageParam: (last) => last.next,
   });
 }
 
-export function useCommunityReviews(scope: FeedScope) {
+export function useCommunityReviews(scope: FeedScope, filter: GalleryFilter) {
   const { feed } = useDependencies();
   const userId = useCurrentUserId();
   return useInfiniteQuery({
-    queryKey: feedKey(userId, 'reviews', scope),
-    queryFn: ({ pageParam }) => feed.reviews(scope, pageParam),
+    queryKey: feedKey(userId, 'reviews', scope, JSON.stringify(filter)),
+    queryFn: ({ pageParam }) => feed.reviews(scope, pageParam, filter),
+    placeholderData: keepPreviousData,
     initialPageParam: null as CommunityPage<CommunityReview>['next'],
     getNextPageParam: (last) => last.next,
   });

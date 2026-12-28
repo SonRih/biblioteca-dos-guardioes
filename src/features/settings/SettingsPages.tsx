@@ -116,9 +116,9 @@ export function SettingsPreferencesPage() {
     <WithAccount path="preferencias">
       {(account) => (
         <>
-          <TimezoneSection settings={account.settings} />
-          <SessionReminderSection />
           <EffectsSection />
+          <SessionReminderSection />
+          <TimezoneSection settings={account.settings} />
         </>
       )}
     </WithAccount>

@@ -10,26 +10,34 @@ export interface SettingsSectionInfo {
 }
 
 export const SETTINGS_SECTIONS: SettingsSectionInfo[] = [
-  { path: 'conta', label: 'Conta', description: 'E-mail, senha e saída.' },
+  { path: 'conta', label: 'Minha conta', description: 'E-mail, senha e sair.' },
   {
     path: 'perfil',
-    label: 'Perfil',
-    description: 'Nome, @, bio, foto, título, moldura, banner e vitrine.',
+    label: 'Meu perfil',
+    description: 'Nome, foto, bio e o visual do seu perfil.',
   },
-  { path: 'privacidade', label: 'Privacidade', description: 'Quem vê o quê.' },
+  { path: 'privacidade', label: 'Privacidade', description: 'Quem pode ver as suas coisas.' },
   {
     path: 'preferencias',
     label: 'Preferências',
-    description: 'Fuso horário, lembrete de sessão, efeitos e som.',
+    description: 'Efeitos, som, lembretes e fuso horário.',
   },
-  { path: 'feed', label: 'Feed', description: 'O que aparece e o que você publica.' },
+  { path: 'feed', label: 'Comunidade', description: 'O que seus amigos veem na atividade.' },
   {
     path: 'importar',
     label: 'Importar e conectar',
-    description: 'Steam, Playnite, planilha e saúde das conexões.',
+    description: 'Trazer jogos da Steam, do Playnite ou de uma planilha.',
   },
-  { path: 'sincronizacao', label: 'Sincronização', description: 'Alterações deste aparelho.' },
-  { path: 'dados', label: 'Dados', description: 'Lixeira, exportar e excluir a conta.' },
+  {
+    path: 'sincronizacao',
+    label: 'Sincronização',
+    description: 'Se tudo deste aparelho já foi salvo na sua conta.',
+  },
+  {
+    path: 'dados',
+    label: 'Meus dados',
+    description: 'Recuperar o que apagou, baixar tudo ou excluir a conta.',
+  },
 ];
 
 export const SETTINGS_BASE_PATH = '/configuracoes';

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { groupFeed } from '../../domain/feed/group';
-import type { FeedScope } from '../../domain/feed/types';
+import { FEED_KINDS, type FeedKind, type FeedScope } from '../../domain/feed/types';
 import { cn } from '../../shared/cn';
 import { formatLocalDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
@@ -36,11 +36,36 @@ const dayLabel = (day: string) =>
   day === todayKey() ? 'Hoje' : day === todayKey(1) ? 'Ontem' : formatLocalDate(day, 'long');
 
 function ActivityFeed({ scope }: { scope: FeedScope }) {
-  const feed = useFeed(scope);
+  const [kind, setKind] = useState<FeedKind>('TUDO');
+  const feed = useFeed(scope, kind);
   const items = feed.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="flex flex-col gap-6">
       <PostComposer />
+      <div
+        role="group"
+        aria-label="Tipo de atividade"
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1"
+      >
+        {FEED_KINDS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={kind === value}
+            onClick={() => {
+              setKind(value);
+            }}
+            className={cn(
+              'h-10 shrink-0 rounded-full border px-4 text-sm font-medium',
+              kind === value
+                ? 'border-accent bg-accent/15 text-accent'
+                : 'border-border-strong text-muted hover:text-text',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {feed.isPending ? (
         <div aria-busy="true" className="flex flex-col gap-4">
           <p className="sr-only">Carregando o feed</p>
@@ -49,6 +74,8 @@ function ActivityFeed({ scope }: { scope: FeedScope }) {
         </div>
       ) : feed.isError ? (
         <p className="text-muted">Não foi possível carregar o feed agora.</p>
+      ) : items.length === 0 && kind !== 'TUDO' ? (
+        <p className="py-10 text-center text-muted">Nada deste tipo por enquanto.</p>
       ) : items.length === 0 ? (
         <EmptyState
           title="Nada por aqui ainda"
@@ -100,6 +127,29 @@ function ActivityFeed({ scope }: { scope: FeedScope }) {
           Carregar mais
         </Button>
       )}
+    </div>
+  );
+}
+
+/** No celular, os amigos e as opções ficam recolhidos em cima do feed; na tela larga, ao lado. */
+function SidePanel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="max-lg:order-first">
+      <Button
+        variant="secondary"
+        className="w-full lg:hidden"
+        aria-expanded={open}
+        aria-controls="painel-comunidade"
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        {open ? 'Fechar amigos e opções' : 'Amigos e opções'}
+      </Button>
+      <div id="painel-comunidade" className={cn('max-lg:pt-6', !open && 'max-lg:hidden')}>
+        <CommunitySide />
+      </div>
     </div>
   );
 }
@@ -162,7 +212,7 @@ export function FeedPage() {
           <div className="min-w-0">
             <ActivityFeed scope={scope} />
           </div>
-          <CommunitySide />
+          <SidePanel />
         </div>
       )}
     </div>

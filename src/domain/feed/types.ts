@@ -75,6 +75,35 @@ export interface FeedItem {
   lastComment?: { body: string; createdAt: string; author: ProfileCard } | null;
 }
 
+/** Grupos do filtro da Atividade (ADR-115). */
+export const FEED_KINDS = [
+  { value: 'TUDO', label: 'Tudo', types: null },
+  { value: 'PUBLICACOES', label: 'Publicações', types: ['POST'] },
+  { value: 'ZERADOS', label: 'Zerados', types: ['COMPLETION', 'REPLAY_COMPLETION'] },
+  {
+    value: 'CONQUISTAS',
+    label: 'Conquistas',
+    types: ['GAME_ACHIEVEMENTS_DAILY', 'PLATFORM_ACHIEVEMENT', 'LEVEL_UP'],
+  },
+  { value: 'REGISTROS', label: 'Capturas e momentos', types: ['CAPTURE', 'MOMENT'] },
+  { value: 'JOGOS', label: 'Jogos', types: ['GAME_STARTED', 'GAME_ADDED'] },
+] as const satisfies readonly {
+  value: string;
+  label: string;
+  types: readonly FeedItemType[] | null;
+}[];
+export type FeedKind = (typeof FEED_KINDS)[number]['value'];
+export const feedTypes = (kind: FeedKind): readonly FeedItemType[] | null =>
+  FEED_KINDS.find(({ value }) => value === kind)?.types ?? null;
+
+/** Filtros das galerias: pessoa, parte do nome do jogo e, nas análises, a nota mínima. */
+export interface GalleryFilter {
+  userId: string | null;
+  query: string;
+  minRating: number | null;
+}
+export const NO_FILTER: GalleryFilter = { userId: null, query: '', minRating: null };
+
 /** Uma captura na galeria da Comunidade. */
 export interface CommunityCapture {
   id: string;

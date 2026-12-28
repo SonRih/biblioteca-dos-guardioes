@@ -35,7 +35,7 @@ export function TimezoneSection({ settings }: { settings: Settings }) {
   return (
     <SettingsSection
       title="Fuso horário"
-      description="Define a data local das suas jogadas. Mudar o fuso não move o que já foi registrado."
+      description="Diz em que dia cada jogada aconteceu. Mudar aqui não altera o que já foi registrado."
     >
       <Field
         label="Fuso horário"

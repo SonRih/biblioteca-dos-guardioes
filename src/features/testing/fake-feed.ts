@@ -65,8 +65,9 @@ export function createFakeFeed(initial: FakeFeedState = {}) {
   const preferences = (): FeedPreferences => ({ types: { ...types }, confirmed });
 
   const feed = {
-    list: vi.fn<FeedPort['list']>((scope: FeedScope, cursor) => {
+    list: vi.fn<FeedPort['list']>((scope: FeedScope, cursor, only) => {
       const visible = items.filter((item) => {
+        if (only && !only.includes(item.type)) return false;
         if (item.type !== 'POST' && !types[item.type]) return false;
         if (scope === 'ME') return item.author.userId === me;
         if (scope === 'FRIENDS') return item.author.userId !== me;
@@ -150,11 +151,21 @@ export function createFakeFeed(initial: FakeFeedState = {}) {
       items = items.filter((item) => item.postId !== postId);
       return Promise.resolve();
     }),
-    captures: vi.fn<FeedPort['captures']>(() =>
-      Promise.resolve({ items: initial.captures ?? [], next: null }),
+    captures: vi.fn<FeedPort['captures']>((_scope, _cursor, filter) =>
+      Promise.resolve({
+        items: (initial.captures ?? []).filter(
+          (item) => !filter?.userId || item.author.userId === filter.userId,
+        ),
+        next: null,
+      }),
     ),
-    reviews: vi.fn<FeedPort['reviews']>(() =>
-      Promise.resolve({ items: initial.reviews ?? [], next: null }),
+    reviews: vi.fn<FeedPort['reviews']>((_scope, _cursor, filter) =>
+      Promise.resolve({
+        items: (initial.reviews ?? []).filter(
+          (item) => !filter?.minRating || (item.rating ?? 0) >= filter.minRating,
+        ),
+        next: null,
+      }),
     ),
     playing: vi.fn<FeedPort['playing']>(() => Promise.resolve(initial.playing ?? [])),
     markSeen: vi.fn(() => Promise.resolve()),

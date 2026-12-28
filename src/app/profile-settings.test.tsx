@@ -126,14 +126,14 @@ describe('configurações em seções', () => {
     const { router } = setup('/configuracoes');
     const nav = await screen.findByRole('navigation', { name: 'Seções de configurações' });
     for (const label of [
-      'Conta',
-      'Perfil',
+      'Minha conta',
+      'Meu perfil',
       'Privacidade',
       'Preferências',
-      'Feed',
+      'Comunidade',
       'Importar e conectar',
       'Sincronização',
-      'Dados',
+      'Meus dados',
     ]) {
       expect(within(nav).getByRole('link', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
     }
@@ -141,7 +141,9 @@ describe('configurações em seções', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/configuracoes/privacidade');
     });
-    expect(await screen.findByRole('radiogroup', { name: 'Biblioteca' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('radiogroup', { name: 'Quem vê sua biblioteca?' }),
+    ).toBeInTheDocument();
   });
 
   it('no desktop, /configuracoes vai direto para Conta', async () => {
@@ -308,7 +310,7 @@ describe('configurações → privacidade e preferências', () => {
     const { fake } = setup('/configuracoes/privacidade');
     const user = userEvent.setup();
 
-    const library = await screen.findByRole('radiogroup', { name: 'Biblioteca' });
+    const library = await screen.findByRole('radiogroup', { name: 'Quem vê sua biblioteca?' });
     await user.click(within(library).getByRole('radio', { name: 'Amigos' }));
     await user.click(screen.getByRole('button', { name: 'Salvar privacidade' }));
 

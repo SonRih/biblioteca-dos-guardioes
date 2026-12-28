@@ -266,9 +266,7 @@ test('social: amizade, participante, feed, reação, comentário, rebaixar e blo
 });
 
 /** Etapa de feed do onboarding: confirmar ou desligar cada tipo antes de entrar. */
-test('onboarding: etapa do feed explica que gerar atividade não é publicar', async ({
-  page,
-}, testInfo) => {
+test('onboarding: etapa do feed explica o que os amigos veem', async ({ page }, testInfo) => {
   const user = await readyUser(testInfo.project.name === 'mobile' ? 'onbfm' : 'onbfd');
   const admin = adminClient();
   const reset = await admin
@@ -284,7 +282,7 @@ test('onboarding: etapa do feed explica que gerar atividade não é publicar', a
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('heading', { name: 'Seu feed' })).toBeVisible();
-  await expect(page.getByText(/Gerar uma atividade não é publicar/)).toBeVisible();
+  await expect(page.getByText(/Marque o que pode aparecer/)).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /Conclusões/ })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: /Momentos/ })).not.toBeChecked();
   await capture(page, testInfo, 'social-onboarding-feed');
@@ -297,6 +295,8 @@ test('onboarding: etapa do feed explica que gerar atividade não é publicar', a
   await expect(page.getByRole('region', { name: 'Novo: o feed de atividades' })).toHaveCount(0);
   await page.goto('/configuracoes/feed');
   await expect(
-    page.getByRole('region', { name: 'Feed' }).getByRole('checkbox', { name: /Subidas de nível/ }),
+    page
+      .getByRole('region', { name: 'O que seus amigos veem na atividade' })
+      .getByRole('checkbox', { name: /Subidas de nível/ }),
   ).not.toBeChecked();
 });

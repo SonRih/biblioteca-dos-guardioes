@@ -64,6 +64,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'melhoria',
         text: 'Amigos em cartões: o que cada um está jogando, a última atividade e quantos jogos vocês zeraram juntos.',
       },
+      {
+        kind: 'melhoria',
+        text: 'Comunidade: filtre a atividade por tipo, e as capturas e análises por jogo, pessoa ou nota.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Configurações com nomes e explicações mais simples. Os enfeites de festa ficam menores fora do Início.',
+      },
     ],
   },
   {

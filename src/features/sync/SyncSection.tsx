@@ -93,7 +93,7 @@ export function SyncSection() {
     <div id="sincronizacao">
       <SettingsSection
         title="Sincronização"
-        description="Sua jornada funciona sem internet: o que você muda fica salvo neste aparelho e é enviado quando a conexão volta. XP, medalhas e estatísticas são calculados pelo servidor, depois do envio."
+        description="Dá para usar o app sem internet. O que você mudar fica guardado neste aparelho e vai para a sua conta quando a conexão voltar. XP, medalhas e estatísticas se atualizam depois disso."
       >
         <p role="status">
           {!snapshot.online
@@ -101,12 +101,12 @@ export function SyncSection() {
             : snapshot.syncing
               ? 'Sincronizando…'
               : unsent === 0
-                ? 'Tudo sincronizado.'
-                : `${changesLabel(unsent)} ${unsent === 1 ? 'aguarda' : 'aguardam'} envio.`}{' '}
+                ? 'Tudo salvo na sua conta.'
+                : `${changesLabel(unsent)} ${unsent === 1 ? 'ainda precisa' : 'ainda precisam'} ser ${unsent === 1 ? 'enviada' : 'enviadas'}.`}{' '}
           <span className="text-sm text-muted">
             {snapshot.lastSyncAt
-              ? `Última sincronização: ${formatCachedAt(snapshot.lastSyncAt)}.`
-              : 'Ainda não sincronizou neste aparelho.'}
+              ? `Última vez: ${formatCachedAt(snapshot.lastSyncAt)}.`
+              : 'Este aparelho ainda não enviou nada.'}
           </span>
         </p>
         {!snapshot.storageAvailable && (
@@ -129,7 +129,7 @@ export function SyncSection() {
               void sync.syncNow();
             }}
           >
-            Sincronizar agora
+            Enviar agora
           </Button>
           {unsent > 0 && (
             <Button

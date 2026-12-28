@@ -47,8 +47,8 @@ export function ConnectionsSection() {
 
   return (
     <SettingsSection
-      title="Saúde das conexões"
-      description="Fontes externas só sugerem e enriquecem; nada depende delas para funcionar."
+      title="Suas conexões"
+      description="De onde seus jogos vieram e se está tudo em dia. O app funciona igual sem nenhuma conexão."
     >
       {health.isPending && <Skeleton className="h-12" />}
       {health.isError && (

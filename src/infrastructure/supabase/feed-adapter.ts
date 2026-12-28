@@ -5,6 +5,7 @@ import {
   FEED_PAGE_SIZE,
   type ActivityType,
   type FeedCursor,
+  type GalleryFilter,
 } from '../../domain/feed/types';
 import { COMPLETION_KINDS, PLAY_MODES } from '../../domain/journey/types';
 import { LibraryFailure } from '../../domain/library/types';
@@ -162,8 +163,13 @@ export function createSupabaseFeedAdapter(client: AppSupabaseClient): FeedPort {
     p_limit: size + 1,
   });
 
+  const narrow = (filter?: GalleryFilter) => ({
+    p_user: filter?.userId ?? undefined,
+    p_query: filter?.query.trim() ? filter.query.trim() : undefined,
+  });
+
   return {
-    async list(scope, cursor) {
+    async list(scope, cursor, types) {
       // Uma linha a mais diz se há próxima página sem outra consulta.
       const { data } = await run(() =>
         client.rpc('feed', {
@@ -171,6 +177,7 @@ export function createSupabaseFeedAdapter(client: AppSupabaseClient): FeedPort {
           p_before: cursor?.before,
           p_before_id: cursor?.beforeId,
           p_limit: FEED_PAGE_SIZE + 1,
+          p_types: types ? [...types] : undefined,
         }),
       );
       const rows = z.array(rowSchema).parse(data ?? []);
@@ -293,9 +300,12 @@ export function createSupabaseFeedAdapter(client: AppSupabaseClient): FeedPort {
       await rpc(() => client.rpc('delete_post', { p_id: postId }));
     },
 
-    async captures(scope, cursor) {
+    async captures(scope, cursor, filter) {
       const { data } = await run(() =>
-        client.rpc('community_captures', range(scope, cursor, CAPTURES_PAGE)),
+        client.rpc('community_captures', {
+          ...range(scope, cursor, CAPTURES_PAGE),
+          ...narrow(filter),
+        }),
       );
       const { page, next } = pageOf(
         captureSchema.array().parse(data ?? []),
@@ -320,9 +330,13 @@ export function createSupabaseFeedAdapter(client: AppSupabaseClient): FeedPort {
       };
     },
 
-    async reviews(scope, cursor) {
+    async reviews(scope, cursor, filter) {
       const { data } = await run(() =>
-        client.rpc('community_reviews', range(scope, cursor, REVIEWS_PAGE)),
+        client.rpc('community_reviews', {
+          ...range(scope, cursor, REVIEWS_PAGE),
+          ...narrow(filter),
+          p_min_rating: filter?.minRating ?? undefined,
+        }),
       );
       const { page, next } = pageOf(
         reviewSchema.array().parse(data ?? []),

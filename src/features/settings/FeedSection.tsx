@@ -11,7 +11,7 @@ export function FeedSection() {
   const [choice, setChoice] = useFeedChoice(preferences.data);
 
   return (
-    <SettingsSection title="Feed" description={FEED_EXPLANATION}>
+    <SettingsSection title="O que seus amigos veem na atividade" description={FEED_EXPLANATION}>
       {choice ? (
         <div className="flex flex-col gap-4">
           <FeedTypesChoice value={choice} onChange={setChoice} />
@@ -22,7 +22,7 @@ export function FeedSection() {
               savePreferences.mutate(choice);
             }}
           >
-            Salvar feed
+            Salvar
           </Button>
         </div>
       ) : (
