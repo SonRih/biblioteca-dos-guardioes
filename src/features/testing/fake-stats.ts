@@ -369,6 +369,8 @@ export function createFakeStats() {
     franchiseGames: vi.fn<StatsPort['franchiseGames']>(() =>
       Promise.resolve(franchiseGamesFixture()),
     ),
+    setFranchiseGame: vi.fn<StatsPort['setFranchiseGame']>(() => Promise.resolve()),
+    resetFranchise: vi.fn<StatsPort['resetFranchise']>(() => Promise.resolve()),
     retrospective: vi.fn<StatsPort['retrospective']>((year): Promise<Retrospective> =>
       Promise.resolve(retrospectiveFixture(year)),
     ),
@@ -494,6 +496,9 @@ export function franchiseGamesFixture(): FranchiseGame[] {
     status: null,
     completed: false,
     wished: false,
+    game_id: null,
+    added: false,
+    hidden: false,
   };
   return [
     {
@@ -536,6 +541,7 @@ export function franchisesFixture(): Franchise[] {
       name: 'Dead Rising',
       kind: 'FRANCHISE',
       publishers: ['Capcom'],
+      edited: false,
       members: [
         {
           igdb_game_id: '1',
@@ -571,6 +577,7 @@ export function franchisesFixture(): Franchise[] {
       name: "Assassin's Creed",
       kind: 'FRANCHISE',
       publishers: ['Ubisoft'],
+      edited: false,
       members: [
         {
           igdb_game_id: '10',

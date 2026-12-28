@@ -82,6 +82,47 @@ describe('guarda-roupa (ADR-094)', () => {
     );
   });
 
+  it('coleção em ordem: a épica espera a rara, mesmo com as missões prontas (ADR-112)', async () => {
+    const { container } = setup();
+    const shelf = within(await screen.findByRole('region', { name: 'Mar de Lendas' }));
+    expect(shelf.getByText('Próxima: Capitã das Marés. Falta uma missão.')).toBeInTheDocument();
+    const epic = card(container, 'navegador');
+    expect(epic.getByText('Resgate Capitã das Marés para liberar.')).toBeInTheDocument();
+    expect(epic.queryByRole('button', { name: 'Resgatar' })).not.toBeInTheDocument();
+  });
+
+  it('skin já resgatada conta como foi conquistada (ADR-112)', async () => {
+    const closet = wardrobeFixture();
+    const { container, user } = setup('/guarda-roupa', {
+      ...closet,
+      skins: closet.skins.map((skin) =>
+        skin.piece === 'capita'
+          ? {
+              ...skin,
+              unlockedAt: '2026-12-27T12:00:00Z',
+              quests: skin.quests.map((quest) => ({
+                ...quest,
+                value: 7,
+                done: true,
+                reached_on: '2026-11-06',
+              })),
+            }
+          : skin,
+      ),
+    });
+    await screen.findByRole('region', { name: 'Mar de Lendas' });
+    await user.click(
+      card(container, 'capita').getByRole('button', { name: 'Como conquistei Capitã das Marés' }),
+    );
+    const dialog = within(screen.getByRole('dialog', { name: 'Como você conquistou' }));
+    expect(dialog.getByText('Zerar 5 jogos de aventura')).toBeVisible();
+    expect(dialog.getByText('7 de 5')).toBeVisible();
+    expect(dialog.getByText('Alcançada em 6 de novembro de 2026')).toBeVisible();
+    await user.keyboard('{Escape}');
+    // Com a rara, a épica pronta já pode ser resgatada.
+    expect(card(container, 'navegador').getByRole('button', { name: 'Resgatar' })).toBeEnabled();
+  });
+
   it('evento: com as missões feitas, escolhe um prêmio só', async () => {
     const { user, progress } = setup();
     const event = within(

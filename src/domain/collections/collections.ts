@@ -19,6 +19,16 @@ export interface Collection {
   createdAt: string;
 }
 
+/** Jogo de uma lista que o dono ainda não tem (ADR-113). */
+export interface WantedGame {
+  id: string;
+  collectionId: string;
+  gameId: string;
+  title: string;
+  coverUrl: string | null;
+  year: number | null;
+}
+
 export const collectionInputSchema = z.object({
   name: z.string().trim().min(1, 'Dê um nome à lista.').max(80, 'Use no máximo 80 caracteres.'),
   description: z

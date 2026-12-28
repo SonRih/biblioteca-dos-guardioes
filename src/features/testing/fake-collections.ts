@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import type { Collection } from '../../domain/collections/collections';
+import type { Collection, WantedGame } from '../../domain/collections/collections';
 import type { CollectionsPort } from '../../domain/ports/collections-port';
 
 export function collection(overrides: Partial<Collection> = {}): Collection {
@@ -18,7 +18,8 @@ export function collection(overrides: Partial<Collection> = {}): Collection {
 }
 
 /** Listas em memória, com a mesma semântica das RPCs (idempotência, ordem, lote). */
-export function createFakeCollections(initial: Collection[] = []) {
+export function createFakeCollections(initial: Collection[] = [], wantedGames: WantedGame[] = []) {
+  let wanted = [...wantedGames];
   let lists = initial.map((item) => ({ ...item, userGameIds: [...item.userGameIds] }));
   const find = (id: string) => {
     const found = lists.find((item) => item.id === id);
@@ -58,6 +59,22 @@ export function createFakeCollections(initial: Collection[] = []) {
     }),
     reorder: vi.fn<CollectionsPort['reorder']>((id, userGameIds) => {
       find(id).userGameIds = [...userGameIds];
+      return Promise.resolve();
+    }),
+    listWanted: vi.fn(() => Promise.resolve([...wanted])),
+    addWanted: vi.fn<CollectionsPort['addWanted']>((collectionId, gameId) => {
+      wanted.push({
+        id: `w-${gameId}`,
+        collectionId,
+        gameId,
+        title: gameId,
+        coverUrl: null,
+        year: null,
+      });
+      return Promise.resolve();
+    }),
+    removeWanted: vi.fn<CollectionsPort['removeWanted']>((id) => {
+      wanted = wanted.filter((item) => item.id !== id);
       return Promise.resolve();
     }),
   } satisfies CollectionsPort;

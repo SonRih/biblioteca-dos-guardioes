@@ -115,5 +115,7 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [109](adr/ADR-109-franquia-certa-de-cada-jogo.md) | Franquia mais específica que aparece no título, edição no lugar do original e fila própria de busca | APROVADA | dono 26/12 |
 | [110](adr/ADR-110-janela-da-franquia.md) | Janela da franquia com cartões e detalhes, mesmo do que não se tem; série um nível abaixo da franquia | APROVADA | dono 27/12 |
 | [111](adr/ADR-111-comunidade.md) | Comunidade no lugar do Feed: publicações para amigos, abas de capturas e análises; privacidade continua a mais restritiva | APROVADA | dono 28/12 |
+| [112](adr/ADR-112-colecoes-em-etapas.md) | Coleções de skins em etapas (rara, épica, lendária) com trava no banco; retrato das missões no resgate | APROVADA | dono 28/12 |
+| [113](adr/ADR-113-franquias-e-listas-do-jogador.md) | Ajuste de franquia por pessoa; listas aceitam jogos que não se tem | APROVADA | dono 28/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

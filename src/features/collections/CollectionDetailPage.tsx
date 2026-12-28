@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
-import { moveItem, moveTo, type Collection } from '../../domain/collections/collections';
+import {
+  moveItem,
+  moveTo,
+  type Collection,
+  type WantedGame,
+} from '../../domain/collections/collections';
 import type { LibraryItem } from '../../domain/library/library';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
@@ -12,6 +17,7 @@ import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { VisibilityPicker } from '../account/components/VisibilityPicker';
+import { GamePicker } from '../library/components/GamePicker';
 import { statusText } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
 import { CollectionCover, CollectionFormDialog } from './components';
@@ -22,6 +28,8 @@ import {
   useReorderCollection,
   useTrashCollection,
   useUpdateCollection,
+  useWantedActions,
+  useWantedGames,
 } from './use-collections';
 
 function AddGamesDialog({
@@ -36,12 +44,55 @@ function AddGamesDialog({
   onClose: () => void;
 }) {
   const add = useAddToCollection();
+  const wanted = useWantedActions();
+  const [anyGame, setAnyGame] = useState(false);
   const [query, setQuery] = useState('');
   const term = query.trim().toLocaleLowerCase('pt-BR');
   const candidates = items
     .filter((item) => !collection.userGameIds.includes(item.userGameId))
     .filter((item) => !term || item.title.toLocaleLowerCase('pt-BR').includes(term))
     .slice(0, 30);
+  if (anyGame) {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={`Adicionar a ${collection.name}`}
+        description="Qualquer jogo, mesmo que você ainda não tenha."
+        className="max-w-2xl"
+      >
+        <GamePicker
+          actionLabel="Pôr na lista"
+          onPick={({ gameId, userGameId }) =>
+            userGameId
+              ? add.mutateAsync({
+                  collectionId: collection.id,
+                  userGameId,
+                  listName: collection.name,
+                })
+              : wanted.add.mutateAsync({
+                  collectionId: collection.id,
+                  gameId,
+                  listName: collection.name,
+                })
+          }
+        />
+        <div className="mt-4 flex justify-between gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setAnyGame(false);
+            }}
+          >
+            Só da minha biblioteca
+          </Button>
+          <Button variant="ghost" onClick={onClose}>
+            Pronto
+          </Button>
+        </div>
+      </Dialog>
+    );
+  }
   return (
     <Dialog open={open} onClose={onClose} title={`Adicionar a ${collection.name}`}>
       <div className="flex flex-col gap-3">
@@ -81,7 +132,15 @@ function AddGamesDialog({
             ))}
           </ul>
         )}
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-between gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setAnyGame(true);
+            }}
+          >
+            Procurar um jogo que não tenho
+          </Button>
           <Button variant="ghost" onClick={onClose}>
             Pronto
           </Button>
@@ -212,12 +271,84 @@ function OrderedGames({
   );
 }
 
+/** Os jogos da lista que ainda não estão na biblioteca (ADR-113). */
+function WantedGames({ games }: { games: WantedGame[] }) {
+  const { remove } = useWantedActions();
+  if (games.length === 0) return null;
+  return (
+    <section aria-labelledby="titulo-nao-tenho" className="flex flex-col gap-3">
+      <h2 id="titulo-nao-tenho" className="font-display text-xl">
+        Ainda não tenho
+      </h2>
+      <p className="text-sm text-muted">
+        Quando você adicionar um deles à biblioteca, ele entra na ordem da lista. Só você vê estes.
+      </p>
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]">
+        {games.map((game) => (
+          <li key={game.id} className="flex flex-col gap-2">
+            <CoverImage title={game.title} url={game.coverUrl} className="opacity-70 saturate-50" />
+            <div>
+              <p className="font-medium leading-snug">{game.title}</p>
+              {game.year && <p className="text-sm text-muted">{game.year}</p>}
+            </div>
+            <div className="mt-auto flex flex-wrap items-center gap-x-3 text-sm">
+              <Link
+                to={`/biblioteca/adicionar?q=${encodeURIComponent(game.title)}`}
+                aria-label={`Adicionar ${game.title} à biblioteca`}
+                className="py-2 text-accent hover:underline"
+              >
+                Adicionar
+              </Link>
+              <button
+                type="button"
+                aria-label={`Tirar ${game.title} da lista`}
+                className="py-2 text-muted hover:text-text"
+                onClick={() => {
+                  remove.mutate({ id: game.id });
+                }}
+              >
+                Tirar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Quanto da lista já foi zerado, contando o que a pessoa ainda não tem. */
+function CollectionProgress({ done, total }: { done: number; total: number }) {
+  if (total === 0) return null;
+  return (
+    <div className="flex max-w-md flex-col gap-1.5">
+      <p>
+        Zerados: {done} de {total}
+      </p>
+      <div
+        role="progressbar"
+        aria-label="Progresso na lista"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        className="h-2 overflow-hidden rounded-full bg-surface-raised"
+      >
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-accent to-gold"
+          style={{ width: `${String((done / total) * 100)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 /** Detalhe da lista (Fase 7A): nome, descrição, visibilidade, capa e ordem manual. */
 export function CollectionDetailPage() {
   const { collectionId = '' } = useParams();
   const navigate = useNavigate();
   const lists = useCollections();
   const library = useMyLibrary();
+  const allWanted = useWantedGames();
   const update = useUpdateCollection();
   const trash = useTrashCollection();
   const [editing, setEditing] = useState(false);
@@ -247,6 +378,8 @@ export function CollectionDetailPage() {
     .map((id) => byId.get(id))
     .filter((item): item is LibraryItem => Boolean(item));
 
+  const wanted = (allWanted.data ?? []).filter((game) => game.collectionId === collection.id);
+
   return (
     <div className="flex flex-col gap-8">
       <p className="text-sm text-muted">
@@ -264,6 +397,10 @@ export function CollectionDetailPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <h1 className="font-display text-3xl sm:text-4xl">{collection.name}</h1>
           {collection.description && <p className="text-muted">{collection.description}</p>}
+          <CollectionProgress
+            done={inList.filter((item) => item.completionCount > 0).length}
+            total={inList.length + wanted.length}
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               onClick={() => {
@@ -278,7 +415,7 @@ export function CollectionDetailPage() {
                 setEditing(true);
               }}
             >
-              Renomear
+              Nome e descrição
             </Button>
             <Button
               variant="ghost"
@@ -334,10 +471,12 @@ export function CollectionDetailPage() {
         <OrderedGames collection={collection} byId={byId} />
       </section>
 
+      <WantedGames games={wanted} />
+
       {editing && (
         <CollectionFormDialog
           open
-          title="Renomear lista"
+          title="Nome e descrição"
           submitLabel="Salvar"
           initial={collection}
           onClose={() => {

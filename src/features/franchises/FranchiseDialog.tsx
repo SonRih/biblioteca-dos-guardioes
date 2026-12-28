@@ -25,10 +25,11 @@ import { useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
 import { AddExternalGame } from '../library/AddGamePage';
 import { IgdbAttribution } from '../library/components/ExternalResults';
+import { GamePicker } from '../library/components/GamePicker';
 import { STATUS_LABELS } from '../library/labels';
 import { useMyLibrary } from '../library/use-library';
 import { useAddToWishlist } from '../wishlist/use-wishlist';
-import { useFranchiseGames } from './use-franchises';
+import { useFranchiseEdits, useFranchiseGames } from './use-franchises';
 
 const FILTERS: { value: FranchiseFilter; label: string }[] = [
   { value: 'TODOS', label: 'Todos' },
@@ -37,6 +38,7 @@ const FILTERS: { value: FranchiseFilter; label: string }[] = [
   { value: 'ZERADOS', label: 'Zerados' },
 ];
 
+const refOf = (game: FranchiseGame) => ({ igdbGameId: game.igdb_game_id, gameId: game.game_id });
 const keyOf = (game: FranchiseGame) => game.igdb_game_id ?? game.user_game_id ?? game.title;
 
 function statusOf(game: FranchiseGame): { text: string; tone: string } {
@@ -108,10 +110,12 @@ function GameDetails({
   game,
   item,
   onAdd,
+  onRemove,
 }: {
   game: FranchiseGame;
   item: LibraryItem | undefined;
   onAdd: () => void;
+  onRemove: () => void;
 }) {
   const { catalog } = useDependencies();
   const wish = useAddToWishlist();
@@ -209,6 +213,9 @@ function GameDetails({
                   </Button>
                 </>
               )}
+              <Button variant="ghost" onClick={onRemove}>
+                Tirar desta franquia
+              </Button>
             </div>
             {wish.isError && (
               <p role="alert" className="text-sm text-danger">
@@ -286,11 +293,16 @@ export function FranchiseDialog({
   const library = useMyLibrary();
   const userId = useCurrentUserId();
   const queryClient = useQueryClient();
-  const all = games.data ?? (games.isError ? gamesFromMembers(franchise) : []);
+  const every = games.data ?? (games.isError ? gamesFromMembers(franchise) : []);
+  const all = every.filter((item) => !item.hidden);
+  const hidden = every.filter((item) => item.hidden);
+  const { setGame, reset } = useFranchiseEdits(franchise.id);
+  const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState<FranchiseFilter>('TODOS');
   const [chosen, setChosen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const progress = franchiseProgress(franchise);
+  // Os mesmos números do cartão, já com os ajustes feitos aqui.
+  const progress = franchiseProgress(all.length > 0 ? { members: all } : franchise);
   const grid = useRef<HTMLUListElement>(null);
   const list = filterFranchiseGames(all, filter);
   const index = list.findIndex((game) => keyOf(game) === chosen);
@@ -314,7 +326,35 @@ export function FranchiseDialog({
       description={`${String(progress.total)} ${progress.total === 1 ? 'jogo lançado' : 'jogos lançados'}. Você tem ${String(progress.owned)} e zerou ${String(progress.completed)}.`}
       className="max-w-6xl"
     >
-      {game && adding ? (
+      {picking ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted">
+              Vale só para você. O jogo entra na conta de {franchise.name}.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setPicking(false);
+              }}
+            >
+              Voltar aos jogos
+            </Button>
+          </div>
+          <GamePicker
+            actionLabel="Pôr na franquia"
+            onPick={async ({ gameId, title }) => {
+              await setGame.mutateAsync({
+                game: { igdbGameId: null, gameId },
+                title,
+                inside: true,
+              });
+              setPicking(false);
+            }}
+          />
+        </div>
+      ) : game && adding ? (
         <AddExternalGame
           candidate={candidateOf(game)}
           onCancel={() => {
@@ -359,6 +399,10 @@ export function FranchiseDialog({
             item={library.data?.find((item) => item.userGameId === game.user_game_id)}
             onAdd={() => {
               setAdding(true);
+            }}
+            onRemove={() => {
+              setGame.mutate({ game: refOf(game), title: game.title, inside: false });
+              setChosen(null);
             }}
           />
           <IgdbAttribution />
@@ -410,6 +454,62 @@ export function FranchiseDialog({
                 </li>
               ))}
             </ul>
+          )}
+          {!games.isError && (
+            <section
+              aria-label="Ajustar a franquia"
+              className="flex flex-col gap-4 border-t border-border pt-5"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setPicking(true);
+                  }}
+                >
+                  Adicionar um jogo
+                </Button>
+                {every.some((item) => item.hidden || item.added) && (
+                  <Button
+                    variant="ghost"
+                    loading={reset.isPending}
+                    onClick={() => {
+                      reset.mutate();
+                    }}
+                  >
+                    Voltar ao automático
+                  </Button>
+                )}
+                <p className="text-sm text-muted">
+                  Para tirar um jogo, abra o cartão dele. Só muda para você.
+                </p>
+              </div>
+              {hidden.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <h3 className="font-medium">Fora da franquia</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {hidden.map((item) => (
+                      <li
+                        key={keyOf(item)}
+                        className="flex items-center gap-2 rounded-lg border border-border py-1 pr-1 pl-3"
+                      >
+                        <span>{item.title}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Devolver ${item.title}`}
+                          onClick={() => {
+                            setGame.mutate({ game: refOf(item), title: item.title, inside: true });
+                          }}
+                        >
+                          Devolver
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
           )}
           <IgdbAttribution />
         </div>

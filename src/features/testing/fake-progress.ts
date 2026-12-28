@@ -104,14 +104,24 @@ const SKIN_RULES = [
   [
     'capita',
     'Capitã das Marés',
-    { collection: 'MAR', quests: [quest('GAMES', 2, 5, ['adventure'])] },
+    { collection: 'MAR', rarity: 'RARE', quests: [quest('GAMES', 2, 5, ['adventure'])] },
   ],
-  ['navegador', 'Navegador do Mapa Vivo', { collection: 'MAR', quests: [quest('GENRES', 3, 4)] }],
+  [
+    'navegador',
+    'Navegador do Mapa Vivo',
+    {
+      collection: 'MAR',
+      rarity: 'EPIC',
+      requires: 'skin-capita',
+      quests: [quest('GENRES', 6, 6), quest('GAMES', 15, 15)],
+    },
+  ],
   [
     'corsario',
     'Corsário do Abismo',
     {
       collection: 'MAR',
+      requires: 'skin-navegador',
       legendary: true,
       rarity: 'LEGENDARY',
       quests: [quest('GAMES', 1, 8, ['adventure']), quest('HOURS', 12, 40)],
@@ -151,8 +161,9 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       collection: null,
       finished: 0,
       quests: [],
+      requires: null,
       unlockedAt: piece === 'arcade' ? '2026-12-26T12:00:00Z' : null,
-      ...(rule as Partial<WardrobeSkin>),
+      ...(rule as object),
     })),
     items: [],
     pieces: [
@@ -305,6 +316,7 @@ export function openedGift(closet: Wardrobe): Wardrobe {
         collection: null,
         finished: 0,
         quests: [],
+        requires: null,
         unlockedAt: at,
       },
     ],

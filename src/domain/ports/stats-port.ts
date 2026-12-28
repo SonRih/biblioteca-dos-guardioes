@@ -1,6 +1,6 @@
 import type { StatsQuery } from '../stats/filters';
 import type { Retrospective } from '../stats/retrospective';
-import type { Franchise, FranchiseGame } from '../stats/franchises';
+import type { Franchise, FranchiseGame, FranchiseGameRef } from '../stats/franchises';
 import type {
   BacklogStats,
   CompletionStats,
@@ -72,4 +72,8 @@ export interface StatsPort {
   franchises(): Promise<Franchise[]>;
   /** Os jogos de uma franquia, com detalhes, mesmo os que o usuário não tem (ADR-110). */
   franchiseGames(franchiseId: string): Promise<FranchiseGame[]>;
+  /** Tira (`inside` falso) ou põe um jogo na franquia, só para quem pede (ADR-113). */
+  setFranchiseGame(franchiseId: string, game: FranchiseGameRef, inside: boolean): Promise<void>;
+  /** Desfaz todos os ajustes: volta ao que o IGDB diz. */
+  resetFranchise(franchiseId: string): Promise<void>;
 }

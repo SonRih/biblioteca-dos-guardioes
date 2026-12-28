@@ -106,6 +106,7 @@ describe('conjuntos', () => {
   const franchise = (name: string, members: Franchise['members']): Franchise => ({
     id: name,
     name,
+    edited: false,
     kind: 'FRANCHISE',
     publishers: [],
     members,

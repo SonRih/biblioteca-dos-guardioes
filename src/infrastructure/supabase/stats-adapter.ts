@@ -147,6 +147,19 @@ export function createSupabaseStatsAdapter(client: AppSupabaseClient): StatsPort
       const { data } = await run(() => client.rpc('franchise_games', { p_franchise: franchiseId }));
       return parse(franchiseGameSchema.array(), data);
     },
+    async setFranchiseGame(franchiseId, game, inside) {
+      await run(() =>
+        client.rpc('set_franchise_game', {
+          p_franchise: franchiseId,
+          p_in: inside,
+          p_igdb_game_id: game.igdbGameId === null ? undefined : Number(game.igdbGameId),
+          p_game_id: game.gameId ?? undefined,
+        }),
+      );
+    },
+    async resetFranchise(franchiseId) {
+      await run(() => client.rpc('reset_franchise', { p_franchise: franchiseId }));
+    },
     async retrospective(year) {
       const { data } = await run(() => client.rpc('year_retrospective', { p_year: year }));
       // Capturas são privadas: troca o caminho do arquivo por uma URL assinada de 1 h.

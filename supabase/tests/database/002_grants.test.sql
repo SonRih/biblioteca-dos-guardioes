@@ -47,6 +47,7 @@ select set_eq(
     'game_platforms|anon|SELECT', 'game_platforms|authenticated|SELECT', 'game_platforms|authenticated|DELETE',
     -- preços e dados de loja (Fase 14A): o cliente só lê; escrita só da service_role
     'game_store_data|authenticated|SELECT', 'price_observations|authenticated|SELECT', 'price_lows|authenticated|SELECT',
+    'franchise_edits|authenticated|SELECT', 'collection_wanted|authenticated|DELETE', 'collection_wanted|authenticated|SELECT',
     'franchises|authenticated|SELECT', 'franchise_members|authenticated|SELECT', 'game_franchises|authenticated|SELECT',
     -- conta
     'profiles|anon|SELECT', 'profiles|authenticated|SELECT',
@@ -152,6 +153,7 @@ select set_eq(
     -- coleção (Fase 7A)
     'collections|authenticated|INSERT|id,user_id,name,description,sort_order,visibility,cover_user_game_id,client_created_at',
     'collections|authenticated|UPDATE|name,description,sort_order,visibility,cover_user_game_id',
+    'collection_wanted|authenticated|INSERT|collection_id,game_id',
     'collection_games|authenticated|INSERT|id,user_id,collection_id,user_game_id,position,client_created_at',
     'collection_games|authenticated|UPDATE|position',
     -- wishlist (Fase 7B): converted_*, paid_amount e lixeira só por RPC

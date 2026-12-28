@@ -115,5 +115,37 @@ export function createSupabaseCollectionsAdapter(client: AppSupabaseClient): Col
         }),
       );
     },
+
+    async listWanted() {
+      const { data } = await run(() =>
+        client
+          .from('collection_wanted')
+          .select('id, collection_id, game_id, game:games(title, cover_url, first_release_on)')
+          .order('created_at'),
+      );
+      return (data ?? []).map((row) => ({
+        id: row.id,
+        collectionId: row.collection_id,
+        gameId: row.game_id,
+        title: row.game.title,
+        coverUrl: row.game.cover_url,
+        year: row.game.first_release_on ? Number(row.game.first_release_on.slice(0, 4)) : null,
+      }));
+    },
+
+    async addWanted(collectionId, gameId) {
+      await run(() =>
+        client
+          .from('collection_wanted')
+          .upsert(
+            { collection_id: collectionId, game_id: gameId },
+            { onConflict: 'collection_id,game_id', ignoreDuplicates: true },
+          ),
+      );
+    },
+
+    async removeWanted(id) {
+      await run(() => client.from('collection_wanted').delete().eq('id', id));
+    },
   };
 }

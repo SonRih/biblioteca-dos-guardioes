@@ -2,6 +2,7 @@
 
 - **Status:** APROVADA (dono, 26/12/2026: documento de design com 18 skins; "pode fazer da forma que achar
   melhor… pode fazer tudo aí")
+- **Alterada por:** ADR-112 (item 1)
 - **Relacionadas:** ADR-094 (guarda-roupa), ADR-095 (efeitos), ADR-097 (lendárias e mascotes), ADR-104 (3D)
 
 ## Decisão
