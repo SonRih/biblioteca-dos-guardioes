@@ -10,6 +10,9 @@ import { createStage, type Stage3D } from './scene3d';
 
 /** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
 const FRONT = 0.16;
+/** Sozinho, uma volta a cada dezoito segundos; depois de um toque, espera um pouco para recomeçar. */
+const IDLE_SPEED = (Math.PI * 2) / 18;
+const IDLE_WAIT = 2500;
 const HALF = Math.PI;
 const FULL = Math.PI * 2;
 /** Voltas por ponto arrastado: a largura do palco dá pouco mais de meia volta. */
@@ -28,6 +31,8 @@ function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
   let target: number | null = null;
   let frame = 0;
   let last = 0;
+  let idle = false;
+  let idleFrom = 0;
   const show = () => {
     stage.turn(angle);
     onSide(isBack(angle));
@@ -45,9 +50,13 @@ function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
       angle += speed * time;
       speed *= Math.exp(-time * 3);
       if (Math.abs(speed) < 0.05) speed = 0;
+      if (idle && speed === 0 && now >= idleFrom) angle += IDLE_SPEED * time;
     }
     show();
-    frame = target !== null || speed !== 0 ? requestAnimationFrame(step) : 0;
+    frame = target !== null || speed !== 0 || idle ? requestAnimationFrame(step) : 0;
+  };
+  const touched = () => {
+    idleFrom = performance.now() + IDLE_WAIT;
   };
   const run = () => {
     if (frame) return;
@@ -56,11 +65,18 @@ function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
   };
   return {
     show,
+    /** Girar devagar sem ninguém mexer (Salão, ADR-114). */
+    idle(on: boolean) {
+      idle = on;
+      if (on) run();
+    },
     grab() {
+      touched();
       target = null;
       speed = 0;
     },
     drag(by: number) {
+      touched();
       angle += by;
       show();
     },
@@ -70,6 +86,7 @@ function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
       if (speed !== 0) run();
     },
     go(to: number) {
+      touched();
       speed = 0;
       if (motionAllowed()) {
         target = to;
@@ -103,6 +120,7 @@ export default function Turntable({
   look,
   greet = false,
   aside = false,
+  auto = false,
   className,
 }: {
   look: CharacterLook;
@@ -110,6 +128,8 @@ export default function Turntable({
   greet?: boolean;
   /** No celular, os botões vão para o lado: o palco é baixo e eles cobririam os pés. */
   aside?: boolean;
+  /** Gira sozinho, com um botão para parar; sem 3D, fica só o desenho, sem aviso. */
+  auto?: boolean;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -196,6 +216,22 @@ export default function Turntable({
     };
   }, [floats]);
 
+  // Fora da tela não gira: o navegador já para sozinho quando a aba está escondida.
+  const [paused, setPaused] = useState(false);
+  const turning = auto && state === 'pronto' && live && !paused;
+  useEffect(() => {
+    const element = host.current;
+    if (!turning || !element) return undefined;
+    const watcher = new IntersectionObserver(([entry]) => {
+      spin.current?.idle(entry?.isIntersecting ?? false);
+    });
+    watcher.observe(element);
+    return () => {
+      watcher.disconnect();
+      spin.current?.idle(false);
+    };
+  }, [turning]);
+
   const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
   const ready = state === 'pronto';
   const letGo = () => {
@@ -242,14 +278,18 @@ export default function Turntable({
       )}
       <div
         className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-2',
+          'pointer-events-none absolute inset-x-0 flex justify-center gap-2',
+          // Girando sozinho, os botões ficam abaixo do pedestal, sem cobrir os pés.
+          auto ? 'top-full mt-7' : 'bottom-0',
           aside && 'max-sm:inset-x-auto max-sm:left-full max-sm:flex-col',
         )}
       >
         {state === 'sem-3d' ? (
-          <p className="rounded-lg bg-black/70 px-3 py-2 text-center text-sm">
-            Não deu para abrir o 3D neste aparelho.
-          </p>
+          !auto && (
+            <p className="rounded-lg bg-black/70 px-3 py-2 text-center text-sm">
+              Não deu para abrir o 3D neste aparelho.
+            </p>
+          )
         ) : (
           <>
             <button
@@ -261,24 +301,38 @@ export default function Turntable({
             >
               <Arrow />
             </button>
-            <button
-              type="button"
-              className={cn(BUTTON, aside ? 'sm:min-w-36' : 'min-w-36')}
-              aria-label={back ? 'Ver a frente' : 'Ver as costas'}
-              disabled={!ready}
-              onClick={() => spin.current?.face(!back)}
-            >
-              {ready ? (
-                <>
-                  <span className={cn(aside && 'max-sm:hidden')}>
-                    {back ? 'Ver a frente' : 'Ver as costas'}
-                  </span>
-                  {aside && <span className="sm:hidden">{back ? 'Frente' : 'Costas'}</span>}
-                </>
-              ) : (
-                'Abrindo…'
-              )}
-            </button>
+            {auto && live ? (
+              <button
+                type="button"
+                aria-label={paused ? 'Girar sozinho' : 'Parar de girar'}
+                className={BUTTON}
+                disabled={!ready}
+                onClick={() => {
+                  setPaused(!paused);
+                }}
+              >
+                {paused ? 'Girar' : 'Parar'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={cn(BUTTON, aside ? 'sm:min-w-36' : 'min-w-36')}
+                aria-label={back ? 'Ver a frente' : 'Ver as costas'}
+                disabled={!ready}
+                onClick={() => spin.current?.face(!back)}
+              >
+                {ready ? (
+                  <>
+                    <span className={cn(aside && 'max-sm:hidden')}>
+                      {back ? 'Ver a frente' : 'Ver as costas'}
+                    </span>
+                    {aside && <span className="sm:hidden">{back ? 'Frente' : 'Costas'}</span>}
+                  </>
+                ) : (
+                  'Abrindo…'
+                )}
+              </button>
+            )}
             <button
               type="button"
               aria-label="Girar para a direita"

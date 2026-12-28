@@ -56,6 +56,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'melhoria',
         text: 'A atividade vem separada por dia, com imagem grande, nota, tempo de jogo e o último comentário. Ao lado, quem está jogando o quê.',
       },
+      {
+        kind: 'novo',
+        text: 'Salão: o herói em destaque fica em 3D e gira devagar. Arraste para virar, pare quando quiser e use "Ver no palco" para trocar de herói.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Amigos em cartões: o que cada um está jogando, a última atividade e quantos jogos vocês zeraram juntos.',
+      },
     ],
   },
   {

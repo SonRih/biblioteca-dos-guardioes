@@ -9,12 +9,15 @@ import {
   type Companion,
   type CompanionOverview,
 } from '../../domain/companions/types';
+import { useLiveEffects } from '../../shared/fx/prefs';
+import { motionAllowed } from '../../shared/motion';
 import { formatDuration, formatLocalDate, formatPartialDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { CoverImage } from '../../shared/ui/CoverImage';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { Select } from '../../shared/ui/Select';
+import { TurnButton } from '../characters/TurnButton';
 import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { HeroCharacterButton, MyCharacterButton } from './CharacterButtons';
@@ -83,7 +86,8 @@ function GamesTogether({ hero }: { hero: Companion }) {
   );
 }
 
-function Featured({ hero }: { hero: Companion }) {
+function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
+  const live = useLiveEffects();
   const { pin } = useCompanionActions();
   const heroes = useCompanions();
   const mine = useMyLook();
@@ -91,6 +95,8 @@ function Featured({ hero }: { hero: Companion }) {
   const unlock = friendshipUnlock(hero.gamesCount);
   return (
     <section
+      id="heroi-em-destaque"
+      tabIndex={-1}
       aria-label="Herói em destaque"
       className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[22rem] xl:items-center"
     >
@@ -106,12 +112,13 @@ function Featured({ hero }: { hero: Companion }) {
         <CompanionPortrait
           pedestal={partnershipRank(hero.gamesCount)}
           companion={hero}
-          className="max-w-44 shrink-0 sm:max-w-56 2xl:max-w-60"
+          turning
+          className="max-w-52 shrink-0 sm:max-w-64 2xl:max-w-72"
         />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
             <span aria-hidden="true">★</span>{' '}
-            {hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
+            {chosen ? 'Em exibição' : hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
           </span>
           <div>
             <h2 className="font-display text-3xl leading-tight">{hero.name}</h2>
@@ -148,6 +155,7 @@ function Featured({ hero }: { hero: Companion }) {
               Ver história
             </Link>
             <HeroCharacterButton hero={hero} />
+            {!live && <TurnButton look={heroLook(hero, heroes.data ?? [])} name={hero.name} />}
             {hero.pinned && (
               <Button
                 variant="ghost"
@@ -244,7 +252,16 @@ function Recent({ overview }: { overview: CompanionOverview }) {
   );
 }
 
-function Gallery({ heroes }: { heroes: Companion[] }) {
+function Gallery({
+  heroes,
+  shownId,
+  onShow,
+}: {
+  heroes: Companion[];
+  /** Quem está no palco 3D agora. */
+  shownId: string | null;
+  onShow: (id: string) => void;
+}) {
   const { pin } = useCompanionActions();
   // Busca e ordem na URL (23/12): o link reabre o Salão igual.
   const [params, setParams] = useSearchParams();
@@ -355,19 +372,32 @@ function Gallery({ heroes }: { heroes: Companion[] }) {
                   no app · @{item.linkedUsername}
                 </span>
               )}
-              {!item.pinned && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`Destacar ${item.name}`}
-                  className="relative z-10 mt-auto"
-                  onClick={() => {
-                    pin.mutate({ companionId: item.id, pinned: true });
-                  }}
-                >
-                  Destacar
-                </Button>
-              )}
+              <div className="relative z-10 mt-auto flex flex-wrap justify-center gap-1">
+                {item.id !== shownId && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Ver ${item.name} no palco`}
+                    onClick={() => {
+                      onShow(item.id);
+                    }}
+                  >
+                    Ver no palco
+                  </Button>
+                )}
+                {!item.pinned && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Destacar ${item.name}`}
+                    onClick={() => {
+                      pin.mutate({ companionId: item.id, pinned: true });
+                    }}
+                  >
+                    Destacar
+                  </Button>
+                )}
+              </div>
             </div>
           </li>
         ))}
@@ -387,6 +417,16 @@ export function CompanionsPage() {
   const list = useCompanions();
   const overview = useCompanionOverview();
   const [creating, setCreating] = useState(false);
+  // Trocar quem está no palco é só desta visita; "Destacar" é que fica guardado.
+  const [onStage, setOnStage] = useState<string | null>(null);
+  const show = (id: string) => {
+    setOnStage(id);
+    window.requestAnimationFrame(() => {
+      const stage = document.getElementById('heroi-em-destaque');
+      stage?.scrollIntoView({ block: 'center', behavior: motionAllowed() ? 'smooth' : 'auto' });
+      stage?.focus({ preventScroll: true });
+    });
+  };
   return (
     <section aria-labelledby="titulo-salao" className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 rounded-2xl border border-border bg-gradient-to-r from-surface-raised to-surface p-5 sm:flex-row sm:items-end sm:justify-between">
@@ -432,13 +472,16 @@ export function CompanionsPage() {
               />
             );
           }
-          const featured = featuredHero(heroes);
+          const picked = heroes.find((hero) => hero.id === onStage);
+          const featured = picked ?? featuredHero(heroes);
           return (
             <>
-              {featured && <Featured hero={featured} />}
+              {featured && (
+                <Featured key={featured.id} hero={featured} chosen={picked !== undefined} />
+              )}
               {overview.data && <Numbers overview={overview.data} />}
               <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] xl:has-[>:only-child]:grid-cols-1">
-                <Gallery heroes={heroes} />
+                <Gallery heroes={heroes} shownId={featured?.id ?? null} onShow={show} />
                 {overview.data && <Recent overview={overview.data} />}
               </div>
             </>

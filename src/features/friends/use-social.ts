@@ -19,6 +19,16 @@ export function useFriends() {
   return useQuery({ queryKey: socialKey(userId, 'friends'), queryFn: () => social.listFriends() });
 }
 
+/** Jogo de agora e última atividade de cada amigo (ADR-114). */
+export function useFriendsOverview() {
+  const { social } = useDependencies();
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: socialKey(userId, 'overview'),
+    queryFn: () => social.friendsOverview(),
+  });
+}
+
 export function useFriendRequests() {
   const { social } = useDependencies();
   const userId = useCurrentUserId();

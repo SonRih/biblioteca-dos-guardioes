@@ -7,6 +7,7 @@ import {
   type ProfileCard,
   type RelationshipState,
 } from '../../domain/social/types';
+import { cn } from '../../shared/cn';
 import { formatInstantDate } from '../../shared/format';
 import controles from '../../shared/arte/controles.webp';
 import { Button } from '../../shared/ui/Button';
@@ -17,15 +18,25 @@ import { PageHeader } from '../../shared/ui/PageHeader';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { useCurrentUserId } from '../account/account-queries';
 import { Avatar } from '../account/components/Avatar';
+import { useCompanions } from '../companions/use-companions';
+import { FriendCard } from './FriendCard';
 import { ParticipationInvites } from './ParticipationInvites';
 import {
   useBlockedUsers,
   useFriendRequests,
   useFriends,
+  useFriendsOverview,
   useParticipationInvites,
   useProfileSearch,
   useSocialActions,
 } from './use-social';
+
+type Show = 'todos' | 'jogando' | 'juntos';
+const SHOW: { value: Show; label: string }[] = [
+  { value: 'todos', label: 'Todos' },
+  { value: 'jogando', label: 'Jogando algo' },
+  { value: 'juntos', label: 'Já zeramos juntos' },
+];
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -206,6 +217,15 @@ export function FriendsPage() {
     };
   }, [text]);
 
+  const overview = useFriendsOverview();
+  const heroes = useCompanions();
+  const [show, setShow] = useState<Show>('todos');
+  const overviewOf = (id: string) => overview.data?.find((item) => item.userId === id);
+  const heroOf = (id: string) => heroes.data?.find((hero) => hero.linkedUserId === id);
+  const fits = ({ userId: id }: ProfileCard, value: Show) =>
+    value === 'todos' ||
+    (value === 'jogando' ? Boolean(overviewOf(id)?.game) : (heroOf(id)?.gamesCount ?? 0) > 0);
+
   const incoming = (requests.data ?? []).filter((item) => item.direction === 'INCOMING');
   const outgoing = (requests.data ?? []).filter((item) => item.direction === 'OUTGOING');
 
@@ -223,168 +243,189 @@ export function FriendsPage() {
         description="Quem joga com você. Amigos veem o que você deixar em “Amigos” na privacidade; o que é “Só eu” continua só seu."
       />
 
-      <Section id="titulo-buscar" title="Encontrar pessoas">
-        <label className="flex max-w-md flex-col gap-1 text-sm">
-          <span className="text-muted">Nome de usuário</span>
-          <Input
-            type="search"
-            value={text}
-            placeholder="@nome_de_usuario"
-            autoComplete="off"
-            onChange={(event) => {
-              setText(event.target.value);
-            }}
-          />
-        </label>
-        <SearchResults query={query} stateOf={stateOf} />
-      </Section>
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        {/* No celular, pedidos e busca vêm antes; na tela larga, ficam ao lado dos amigos. */}
+        <div className="flex flex-col gap-8 xl:order-last">
+          {incoming.length > 0 && (
+            <Section id="titulo-recebidos" title="Pedidos recebidos" count={incoming.length}>
+              <ul className="flex flex-col gap-2">
+                {incoming.map((item) => (
+                  <PersonRow
+                    key={item.friendshipId}
+                    person={item}
+                    detail={formatInstantDate(item.requestedAt)}
+                  >
+                    <Button
+                      size="sm"
+                      aria-label={`Aceitar ${item.displayName}`}
+                      loading={
+                        actions.respond.isPending &&
+                        actions.respond.variables.friendshipId === item.friendshipId
+                      }
+                      onClick={() => {
+                        actions.respond.mutate({ friendshipId: item.friendshipId, accept: true });
+                      }}
+                    >
+                      Aceitar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Recusar ${item.displayName}`}
+                      onClick={() => {
+                        actions.respond.mutate({ friendshipId: item.friendshipId, accept: false });
+                      }}
+                    >
+                      Recusar
+                    </Button>
+                  </PersonRow>
+                ))}
+              </ul>
+              <p className="text-xs text-muted">Recusar não avisa ninguém.</p>
+            </Section>
+          )}
 
-      {incoming.length > 0 && (
-        <Section id="titulo-recebidos" title="Pedidos recebidos" count={incoming.length}>
-          <ul className="flex flex-col gap-2">
-            {incoming.map((item) => (
-              <PersonRow
-                key={item.friendshipId}
-                person={item}
-                detail={formatInstantDate(item.requestedAt)}
-              >
-                <Button
-                  size="sm"
-                  aria-label={`Aceitar ${item.displayName}`}
-                  loading={
-                    actions.respond.isPending &&
-                    actions.respond.variables.friendshipId === item.friendshipId
-                  }
-                  onClick={() => {
-                    actions.respond.mutate({ friendshipId: item.friendshipId, accept: true });
-                  }}
-                >
-                  Aceitar
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Recusar ${item.displayName}`}
-                  onClick={() => {
-                    actions.respond.mutate({ friendshipId: item.friendshipId, accept: false });
-                  }}
-                >
-                  Recusar
-                </Button>
-              </PersonRow>
-            ))}
-          </ul>
-          <p className="text-xs text-muted">Recusar não avisa ninguém.</p>
-        </Section>
-      )}
+          {(invites.data?.length ?? 0) > 0 && (
+            <Section
+              id="titulo-convites"
+              title="Convites de conclusão"
+              count={invites.data?.length}
+            >
+              <ParticipationInvites invites={invites.data ?? []} />
+            </Section>
+          )}
 
-      {(invites.data?.length ?? 0) > 0 && (
-        <Section id="titulo-convites" title="Convites de conclusão" count={invites.data?.length}>
-          <ParticipationInvites invites={invites.data ?? []} />
-        </Section>
-      )}
+          <Section id="titulo-buscar" title="Encontrar pessoas">
+            <label className="flex max-w-md flex-col gap-1">
+              <span className="text-muted">Nome de usuário</span>
+              <Input
+                type="search"
+                value={text}
+                placeholder="@nome_de_usuario"
+                autoComplete="off"
+                onChange={(event) => {
+                  setText(event.target.value);
+                }}
+              />
+            </label>
+            <SearchResults query={query} stateOf={stateOf} />
+          </Section>
 
-      <Section id="titulo-amigos" title="Seus amigos" count={friends.data?.length}>
-        {friends.isPending ? (
-          <Skeleton className="h-16 w-full" />
-        ) : friends.isError ? (
-          <p className="text-sm text-muted">Não foi possível carregar seus amigos.</p>
-        ) : friends.data.length === 0 ? (
-          <EmptyState
-            art={controles}
-            title="Ainda ninguém por aqui"
-            description="Busque alguém pelo nome de usuário. A biblioteca continua completa sem amigos."
-            action={
-              <p className="text-sm text-muted">
-                Joga com alguém que não usa o app?{' '}
-                <Link to="/companheiros" className="text-accent hover:underline">
-                  Cadastre no Salão dos Heróis
-                </Link>
-                .
-              </p>
-            }
-          />
-        ) : (
-          <ul className="grid gap-2 lg:grid-cols-2">
-            {friends.data.map((friend) => (
-              <PersonRow
-                key={friend.userId}
-                person={friend}
-                detail={`amigos desde ${formatInstantDate(friend.since)}`}
-              >
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Desfazer amizade com ${friend.displayName}`}
-                  onClick={() => {
-                    setConfirm({ person: friend, kind: 'remove' });
-                  }}
-                >
-                  Remover
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Bloquear ${friend.displayName}`}
-                  onClick={() => {
-                    setConfirm({ person: friend, kind: 'block' });
-                  }}
-                >
-                  Bloquear
-                </Button>
-              </PersonRow>
-            ))}
-          </ul>
-        )}
-      </Section>
+          {outgoing.length > 0 && (
+            <Section id="titulo-enviados" title="Pedidos enviados" count={outgoing.length}>
+              <ul className="flex flex-col gap-2">
+                {outgoing.map((item) => (
+                  <PersonRow
+                    key={item.friendshipId}
+                    person={item}
+                    detail={`enviado em ${formatInstantDate(item.requestedAt)}`}
+                  >
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Cancelar pedido para ${item.displayName}`}
+                      onClick={() => {
+                        actions.cancel.mutate(item.friendshipId);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                  </PersonRow>
+                ))}
+              </ul>
+              <p className="text-xs text-muted">Pedidos sem resposta somem depois de 30 dias.</p>
+            </Section>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-10">
+          <Section id="titulo-amigos" title="Seus amigos" count={friends.data?.length}>
+            {friends.isPending ? (
+              <Skeleton className="h-16 w-full" />
+            ) : friends.isError ? (
+              <p className="text-sm text-muted">Não foi possível carregar seus amigos.</p>
+            ) : friends.data.length === 0 ? (
+              <EmptyState
+                art={controles}
+                title="Ainda ninguém por aqui"
+                description="Busque alguém pelo nome de usuário. A biblioteca continua completa sem amigos."
+                action={
+                  <p className="text-sm text-muted">
+                    Joga com alguém que não usa o app?{' '}
+                    <Link to="/companheiros" className="text-accent hover:underline">
+                      Cadastre no Salão dos Heróis
+                    </Link>
+                    .
+                  </p>
+                }
+              />
+            ) : (
+              <>
+                {friends.data.length > 3 && (
+                  <div role="group" aria-label="Mostrar" className="flex flex-wrap gap-2">
+                    {SHOW.map(({ value, label }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={show === value}
+                        onClick={() => {
+                          setShow(value);
+                        }}
+                        className={cn(
+                          'h-10 rounded-full border px-4 text-sm font-medium',
+                          show === value
+                            ? 'border-accent bg-accent/15 text-accent'
+                            : 'border-border-strong text-muted hover:text-text',
+                        )}
+                      >
+                        {label} {friends.data.filter((friend) => fits(friend, value)).length}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
+                  {friends.data
+                    .filter((friend) => fits(friend, show))
+                    .map((friend) => (
+                      <FriendCard
+                        key={friend.userId}
+                        friend={friend}
+                        overview={overviewOf(friend.userId)}
+                        hero={heroOf(friend.userId)}
+                        onRemove={() => {
+                          setConfirm({ person: friend, kind: 'remove' });
+                        }}
+                        onBlock={() => {
+                          setConfirm({ person: friend, kind: 'block' });
+                        }}
+                      />
+                    ))}
+                </ul>
+              </>
+            )}
+          </Section>
 
-      {outgoing.length > 0 && (
-        <Section id="titulo-enviados" title="Pedidos enviados" count={outgoing.length}>
-          <ul className="flex flex-col gap-2">
-            {outgoing.map((item) => (
-              <PersonRow
-                key={item.friendshipId}
-                person={item}
-                detail={`enviado em ${formatInstantDate(item.requestedAt)}`}
-              >
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Cancelar pedido para ${item.displayName}`}
-                  onClick={() => {
-                    actions.cancel.mutate(item.friendshipId);
-                  }}
-                >
-                  Cancelar
-                </Button>
-              </PersonRow>
-            ))}
-          </ul>
-          <p className="text-xs text-muted">Pedidos sem resposta somem depois de 30 dias.</p>
-        </Section>
-      )}
-
-      {(blocked.data?.length ?? 0) > 0 && (
-        <Section id="titulo-bloqueados" title="Bloqueados">
-          <ul className="flex flex-col gap-2">
-            {blocked.data?.map((item) => (
-              <PersonRow key={item.userId} person={item}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  aria-label={`Desbloquear ${item.displayName}`}
-                  onClick={() => {
-                    actions.unblock.mutate(item.userId);
-                  }}
-                >
-                  Desbloquear
-                </Button>
-              </PersonRow>
-            ))}
-          </ul>
-        </Section>
-      )}
-
+          {(blocked.data?.length ?? 0) > 0 && (
+            <Section id="titulo-bloqueados" title="Bloqueados">
+              <ul className="flex flex-col gap-2">
+                {blocked.data?.map((item) => (
+                  <PersonRow key={item.userId} person={item}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`Desbloquear ${item.displayName}`}
+                      onClick={() => {
+                        actions.unblock.mutate(item.userId);
+                      }}
+                    >
+                      Desbloquear
+                    </Button>
+                  </PersonRow>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </div>
+      </div>
       {confirm && (
         <ConfirmDialog
           person={confirm.person}

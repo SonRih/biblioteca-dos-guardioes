@@ -71,6 +71,25 @@ export function createSupabaseSocialAdapter(client: AppSupabaseClient): SocialPo
       }));
     },
 
+    async friendsOverview() {
+      const { data } = await run(() => client.rpc('friends_overview'));
+      // O gerador de tipos não sabe que as colunas do `left join` podem vir vazias.
+      const rows = (data ?? []) as {
+        user_id: string;
+        game_title: string | null;
+        cover_url: string | null;
+        banner_url: string | null;
+        last_activity_at: string | null;
+      }[];
+      return rows.map((row) => ({
+        userId: row.user_id,
+        game: row.game_title
+          ? { title: row.game_title, coverUrl: row.cover_url, bannerUrl: row.banner_url }
+          : null,
+        lastActivityAt: row.last_activity_at,
+      }));
+    },
+
     async listRequests() {
       const { data } = await run(() => client.rpc('my_friend_requests'));
       return (data ?? []).map((row) => ({

@@ -4419,6 +4419,17 @@ export type Database = {
       franchise_games: { Args: { p_franchise: string }; Returns: Json };
       franchise_refresh_targets: { Args: { p_limit?: number }; Returns: Json };
       franchises_apply: { Args: { p_items: Json }; Returns: number };
+      friends_overview: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          banner_url: string;
+          cover_url: string;
+          game_title: string;
+          last_activity_at: string;
+          playing_since: string;
+          user_id: string;
+        }[];
+      };
       friends_playing: {
         Args: Record<PropertyKey, never>;
         Returns: {
