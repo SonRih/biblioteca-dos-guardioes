@@ -3051,6 +3051,13 @@ export type Database = {
             referencedColumns: ['series', 'key'];
           },
           {
+            foreignKeyName: 'rewards_requires_reward_id_fkey';
+            columns: ['requires_reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'rewards_unlock_achievement_id_fkey';
             columns: ['unlock_achievement_id'];
             isOneToOne: false;

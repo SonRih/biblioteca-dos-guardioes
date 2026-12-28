@@ -22,7 +22,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
-    title: 'Coleções em etapas e franquias do seu jeito',
+    title: 'Comunidade, coleções em etapas e franquias do seu jeito',
     changes: [
       {
         kind: 'novo',
@@ -44,12 +44,6 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'correcao',
         text: 'Franquias: jogo que está na sua biblioteca não aparece mais como "Não tenho".',
       },
-    ],
-  },
-  {
-    date: '2026-12-28',
-    title: 'O Feed virou Comunidade',
-    changes: [
       {
         kind: 'novo',
         text: 'Publique para os seus amigos: um texto e, se quiser, um jogo e uma imagem.',
