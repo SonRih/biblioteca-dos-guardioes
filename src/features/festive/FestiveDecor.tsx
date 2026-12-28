@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { useLocation } from 'react-router';
 
 import type { FestiveTheme } from '../../domain/festive/theme';
 import { cn } from '../../shared/cn';
@@ -38,6 +39,8 @@ const GARLANDS: Record<Exclude<FestiveTheme, 'natal'>, string> = {
  */
 export function FestiveDecor() {
   const theme = useFestiveTheme();
+  // A festa inteira é no Início; nas outras telas o enfeite recua para não disputar com o conteúdo (ADR-115).
+  const home = useLocation().pathname === '/';
   // A neve em cima dos cartões é CSS (`.festa-neve`), ligada por este atributo.
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -50,7 +53,12 @@ export function FestiveDecor() {
   if (theme !== 'natal') {
     return (
       <div aria-hidden="true" className="pointer-events-none relative h-0">
-        <div className="absolute inset-x-0 top-0 mx-auto aspect-[2000/170] w-full max-w-[52rem] lg:z-10 lg:aspect-[2000/300] lg:w-[46%] overflow-hidden [mask-image:linear-gradient(black_80%,transparent)]">
+        <div
+          className={cn(
+            'absolute inset-x-0 top-0 mx-auto aspect-[2000/170] overflow-hidden [mask-image:linear-gradient(black_80%,transparent)] lg:z-10 lg:aspect-[2000/300]',
+            home ? 'w-full max-w-[52rem] lg:w-[46%]' : 'w-3/5 max-w-[30rem] opacity-60 lg:w-[24%]',
+          )}
+        >
           <img src={GARLANDS[theme]} alt="" className="absolute inset-x-0 top-0 w-full" />
         </div>
       </div>
@@ -59,9 +67,14 @@ export function FestiveDecor() {
   return (
     <div aria-hidden="true" className="pointer-events-none relative h-0">
       <div className="fixed inset-0">
-        <Particles kind="neve" amount={0.3} />
+        <Particles kind="neve" amount={home ? 0.3 : 0.1} />
       </div>
-      <div className="absolute inset-x-0 -top-2 z-10 mx-auto aspect-[2000/236] w-full max-w-[62rem] lg:w-[50%]">
+      <div
+        className={cn(
+          'absolute inset-x-0 -top-2 z-10 mx-auto aspect-[2000/236]',
+          home ? 'w-full max-w-[62rem] lg:w-[50%]' : 'w-3/5 max-w-[34rem] opacity-60 lg:w-[26%]',
+        )}
+      >
         <img src={festao} alt="" className="absolute inset-0 size-full" />
         <Lights layers={[festaoLuz1, festaoLuz2]} />
       </div>
@@ -70,7 +83,11 @@ export function FestiveDecor() {
           key={side}
           src={azevinho}
           alt=""
-          className={cn('absolute top-0 z-10 hidden w-[7%] lg:block', side)}
+          className={cn(
+            'absolute top-0 z-10 hidden lg:block',
+            home ? 'w-[7%]' : 'w-[4%] opacity-70',
+            side,
+          )}
         />
       ))}
       {/* Na margem da esquerda, que só existe no computador. */}

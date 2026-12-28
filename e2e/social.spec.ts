@@ -297,6 +297,8 @@ test('onboarding: etapa do feed explica que gerar atividade não é publicar', a
   await expect(page.getByRole('region', { name: 'Novo: o feed de atividades' })).toHaveCount(0);
   await page.goto('/configuracoes/feed');
   await expect(
-    page.getByRole('region', { name: 'Feed' }).getByRole('checkbox', { name: /Subidas de nível/ }),
+    page
+      .getByRole('region', { name: 'O que seus amigos veem na atividade' })
+      .getByRole('checkbox', { name: /Subidas de nível/ }),
   ).not.toBeChecked();
 });

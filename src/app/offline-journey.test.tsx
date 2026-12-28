@@ -124,7 +124,7 @@ describe('experiência offline (Fase 10D)', () => {
     expect(fake.sync.retry).toHaveBeenCalledWith(3);
     await user.click(within(section).getByRole('button', { name: 'Descartar' }));
     expect(fake.sync.discard).toHaveBeenCalledWith(3);
-    await user.click(within(section).getByRole('button', { name: 'Sincronizar agora' }));
+    await user.click(within(section).getByRole('button', { name: 'Enviar agora' }));
     expect(fake.sync.syncNow).toHaveBeenCalled();
     expect(within(section).getByText(/usados de/)).toBeVisible();
   });

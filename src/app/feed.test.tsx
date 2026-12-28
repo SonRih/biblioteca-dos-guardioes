@@ -108,7 +108,7 @@ describe('Feed (Fase 9C)', () => {
     await screen.findByRole('list', { name: 'Atividades' });
     await user.click(screen.getByRole('radio', { name: 'Só eu' }));
     await waitFor(() => {
-      expect(feed.list).toHaveBeenCalledWith('ME', null);
+      expect(feed.list).toHaveBeenCalledWith('ME', null, null);
     });
     const list = await screen.findByRole('list', { name: 'Atividades' });
     await waitFor(() => {
@@ -117,7 +117,7 @@ describe('Feed (Fase 9C)', () => {
     expect(within(list).getByRole('article')).toHaveAccessibleName('Você chegou ao nível 12');
     await user.click(screen.getByRole('radio', { name: 'Amigos' }));
     await waitFor(() => {
-      expect(feed.list).toHaveBeenCalledWith('FRIENDS', null);
+      expect(feed.list).toHaveBeenCalledWith('FRIENDS', null, null);
     });
   });
 
@@ -135,10 +135,11 @@ describe('Feed (Fase 9C)', () => {
     await waitFor(() => {
       expect(within(list).getAllByRole('article')).toHaveLength(3);
     });
-    expect(feed.list).toHaveBeenLastCalledWith('ALL', {
-      before: REPLAY.occurredAt,
-      beforeId: 'act-2',
-    });
+    expect(feed.list).toHaveBeenLastCalledWith(
+      'ALL',
+      { before: REPLAY.occurredAt, beforeId: 'act-2' },
+      null,
+    );
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).toBeNull();
   });
 
@@ -261,6 +262,59 @@ describe('Comunidade (ADR-111)', () => {
     expect(review).toHaveTextContent('zerou 2 vezes');
   });
 
+  it('filtra a atividade por tipo (ADR-115)', async () => {
+    const { feed, user } = setup({ items: [COMPLETION, MEDAL] });
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Conquistas' }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(1);
+    });
+    expect(feed.list).toHaveBeenLastCalledWith(
+      'ALL',
+      null,
+      expect.arrayContaining(['PLATFORM_ACHIEVEMENT', 'LEVEL_UP']),
+    );
+    await user.click(screen.getByRole('button', { name: 'Jogos' }));
+    expect(await screen.findByText('Nada deste tipo por enquanto.')).toBeVisible();
+  });
+
+  it('filtra análises por nota e por jogo, e limpa (ADR-115)', async () => {
+    const { feed, user } = setup(
+      {
+        reviews: [10, 5].map((rating) => ({
+          id: `r-${String(rating)}`,
+          author: profileCard(),
+          gameTitle: `Jogo nota ${String(rating)}`,
+          coverUrl: null,
+          bannerUrl: null,
+          rating,
+          masterpiece: false,
+          review: 'Texto.',
+          completionCount: 0,
+          playtimeSeconds: 0,
+        })),
+      },
+      '/feed?aba=analises',
+    );
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Nota' }), '9');
+    await waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(1);
+    });
+    await user.type(screen.getByRole('searchbox', { name: 'Jogo' }), 'hades');
+    await waitFor(() => {
+      expect(feed.reviews).toHaveBeenLastCalledWith(
+        'ALL',
+        null,
+        expect.objectContaining({ query: 'hades', minRating: 9 }),
+      );
+    });
+    await user.click(screen.getByRole('button', { name: 'Limpar' }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(2);
+    });
+  });
+
   it('jogos adicionados no mesmo dia viram um cartão só', () => {
     const added = (id: string, occurredAt: string, author = EU) =>
       feedItem({ activityId: id, type: 'GAME_ADDED', occurredAt, author });
@@ -282,7 +336,7 @@ describe('Feed: aviso e configurações', () => {
   it('quem não confirmou o feed vê um aviso único no Início e confirma', async () => {
     const { feed, user } = setup({ confirmed: false }, '/');
     const notice = await screen.findByRole('region', { name: 'Novo: o feed de atividades' });
-    expect(within(notice).getByText(/Gerar uma atividade não é publicar/)).toBeVisible();
+    expect(within(notice).getByText(/Marque o que pode aparecer/)).toBeVisible();
     expect(within(notice).getByRole('checkbox', { name: /Conclusões/ })).toBeChecked();
     expect(within(notice).getByRole('checkbox', { name: /Momentos/ })).not.toBeChecked();
     await user.click(within(notice).getByRole('checkbox', { name: /Subidas de nível/ }));
@@ -303,9 +357,11 @@ describe('Feed: aviso e configurações', () => {
 
   it('as mesmas escolhas ficam em Configurações', async () => {
     const { feed, user } = setup({ confirmed: true }, '/configuracoes/feed');
-    const section = await screen.findByRole('region', { name: 'Feed' });
+    const section = await screen.findByRole('region', {
+      name: 'O que seus amigos veem na atividade',
+    });
     await user.click(await within(section).findByRole('checkbox', { name: /Capturas/ }));
-    await user.click(within(section).getByRole('button', { name: 'Salvar feed' }));
+    await user.click(within(section).getByRole('button', { name: 'Salvar' }));
     expect(feed.savePreferences).toHaveBeenCalledWith(expect.objectContaining({ CAPTURE: true }));
     expect(await screen.findByText('Preferências do feed salvas.')).toBeVisible();
   });

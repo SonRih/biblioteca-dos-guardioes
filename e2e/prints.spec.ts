@@ -173,7 +173,7 @@ test('prints da Fase 4.5', async ({ page }, testInfo) => {
   await expect(health.getByText('Funcionando')).toBeVisible();
   await settle(page);
   await page
-    .getByRole('region', { name: 'Saúde das conexões' })
+    .getByRole('region', { name: 'Suas conexões' })
     .screenshot({ path: `docs/relatorios/img/44-saude-das-conexoes-${project}.png` });
 });
 

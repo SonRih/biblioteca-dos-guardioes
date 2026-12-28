@@ -18,7 +18,7 @@ const NOVO = [
   ['/configuracoes/importar', 'f13-n04-importar', 'Importar e conectar'],
   ['/ajuda/importar', 'f13-n05-guia-importar', 'Como importar sua biblioteca'],
   ['/configuracoes', 'f13-n06-configuracoes', 'Configurações'],
-  ['/configuracoes/perfil', 'f13-n07-config-perfil', 'Perfil'],
+  ['/configuracoes/perfil', 'f13-n07-config-perfil', 'Meu perfil'],
   ['/perfil', 'f13-n08-perfil', null],
   ['/estatisticas', 'f13-n09-estatisticas-vazio', 'Estatísticas'],
 ] as const;

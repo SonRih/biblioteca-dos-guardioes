@@ -111,7 +111,7 @@ test('cadastro, onboarding, perfil e perfil público', async ({ page, browser },
   await test.step('configurações e lixeira', async () => {
     await seedTrash(user.username);
     await page.goto('/configuracoes/dados');
-    await expect(page.getByRole('heading', { level: 1, name: 'Dados' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Meus dados' })).toBeVisible();
     const trash = page.getByRole('region', { name: 'Lixeira' });
     await expect(trash.getByText('Jogo da biblioteca · Hollow Knight')).toBeVisible();
     await expect(trash.getByText('Faltam 26 dias')).toBeVisible();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
-import type { CommunityReview, FeedScope } from '../../domain/feed/types';
+import { NO_FILTER, type CommunityReview, type FeedScope } from '../../domain/feed/types';
 import { formatRating } from '../../domain/library/rating';
 import { cn } from '../../shared/cn';
 import { formatDuration } from '../../shared/format';
@@ -11,6 +11,7 @@ import { Dialog } from '../../shared/ui/Dialog';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { Avatar } from '../account/components/Avatar';
+import { GalleryFilters } from './GalleryFilters';
 import { useCommunityCaptures, useCommunityReviews } from './use-feed';
 
 function LoadMore({
@@ -33,18 +34,20 @@ function LoadMore({
   );
 }
 
+const NOTHING = 'Nada com esses filtros.';
 const FAILED = 'Não foi possível carregar agora. Tente de novo em instantes.';
 
 /** Todas as capturas suas e dos amigos, numa parede de imagens. */
 export function CaptureGallery({ scope }: { scope: FeedScope }) {
-  const query = useCommunityCaptures(scope);
+  const [filter, setFilter] = useState(NO_FILTER);
+  const query = useCommunityCaptures(scope, filter);
   const [viewing, setViewing] = useState<number | null>(null);
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   const current = viewing === null ? undefined : items[viewing];
 
   if (query.isPending) return <Skeleton className="h-96 w-full" />;
   if (query.isError) return <p className="text-muted">{FAILED}</p>;
-  if (items.length === 0) {
+  if (items.length === 0 && filter === NO_FILTER) {
     return (
       <EmptyState
         title="Nenhuma captura ainda"
@@ -54,6 +57,8 @@ export function CaptureGallery({ scope }: { scope: FeedScope }) {
   }
   return (
     <div className="flex flex-col gap-6">
+      <GalleryFilters scope={scope} value={filter} onChange={setFilter} />
+      {items.length === 0 && <p className="py-10 text-center text-muted">{NOTHING}</p>}
       <ul
         aria-label="Capturas"
         className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-2"
@@ -226,11 +231,12 @@ function ReviewCard({ item }: { item: CommunityReview }) {
 
 /** O que você e seus amigos escreveram sobre os jogos. */
 export function ReviewList({ scope }: { scope: FeedScope }) {
-  const query = useCommunityReviews(scope);
+  const [filter, setFilter] = useState(NO_FILTER);
+  const query = useCommunityReviews(scope, filter);
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   if (query.isPending) return <Skeleton className="h-96 w-full" />;
   if (query.isError) return <p className="text-muted">{FAILED}</p>;
-  if (items.length === 0) {
+  if (items.length === 0 && filter === NO_FILTER) {
     return (
       <EmptyState
         title="Nenhuma análise ainda"
@@ -240,6 +246,8 @@ export function ReviewList({ scope }: { scope: FeedScope }) {
   }
   return (
     <div className="flex flex-col gap-6">
+      <GalleryFilters scope={scope} value={filter} onChange={setFilter} ratings />
+      {items.length === 0 && <p className="py-10 text-center text-muted">{NOTHING}</p>}
       <ul
         aria-label="Análises"
         className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] items-start gap-4"

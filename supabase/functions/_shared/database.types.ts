@@ -4135,7 +4135,14 @@ export type Database = {
       claim_year_gift: { Args: { p_year: number }; Returns: Json };
       clear_export_paths: { Args: { p_request_ids: string[] }; Returns: number };
       community_captures: {
-        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Args: {
+          p_before?: string;
+          p_before_id?: string;
+          p_limit?: number;
+          p_query?: string;
+          p_scope?: string;
+          p_user?: string;
+        };
         Returns: {
           avatar_path: string;
           caption: string;
@@ -4150,7 +4157,15 @@ export type Database = {
         }[];
       };
       community_reviews: {
-        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Args: {
+          p_before?: string;
+          p_before_id?: string;
+          p_limit?: number;
+          p_min_rating?: number;
+          p_query?: string;
+          p_scope?: string;
+          p_user?: string;
+        };
         Returns: {
           avatar_path: string;
           banner_url: string;
@@ -4379,7 +4394,13 @@ export type Database = {
       };
       export_user_data: { Args: { p_user_id: string }; Returns: Json };
       feed: {
-        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_scope?: string };
+        Args: {
+          p_before?: string;
+          p_before_id?: string;
+          p_limit?: number;
+          p_scope?: string;
+          p_types?: string[];
+        };
         Returns: {
           achievement_count: number;
           achievement_icon: string;

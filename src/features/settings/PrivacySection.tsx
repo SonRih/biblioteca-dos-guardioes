@@ -12,44 +12,59 @@ import { accountErrorMessage } from '../account/messages';
 import { useDependencies } from '../core/dependencies-context';
 import { SettingsSection } from './SettingsSection';
 
-const ITEMS: { key: keyof VisibilitySettings; legend: string; description: string }[] = [
+interface PrivacyItem {
+  key: keyof VisibilitySettings;
+  legend: string;
+  description: string;
+}
+
+/** O que vale agora para tudo. */
+const NOW: PrivacyItem[] = [
   {
     key: 'profileVisibility',
-    legend: 'Perfil',
-    description: 'Bio e seções do perfil. Seu nome e foto aparecem para quem tem conta.',
+    legend: 'Quem vê seu perfil?',
+    description: 'A bio e as seções do perfil. Seu nome e sua foto aparecem para quem tem conta.',
   },
   {
     key: 'libraryVisibility',
-    legend: 'Biblioteca',
-    description: 'Limita tudo o que está na biblioteca.',
+    legend: 'Quem vê sua biblioteca?',
+    description: 'Seus jogos e tudo o que está neles. É o limite de todo o resto.',
   },
   {
+    key: 'statsVisibility',
+    legend: 'Quem vê suas estatísticas?',
+    description: 'Seus números e gráficos.',
+  },
+  {
+    key: 'achievementsVisibility',
+    legend: 'Quem vê suas medalhas?',
+    description: 'As medalhas, o nível e a vitrine do perfil.',
+  },
+];
+/** Com que privacidade nasce cada coisa registrada daqui em diante. */
+const NEXT: PrivacyItem[] = [
+  {
     key: 'defaultGameVisibility',
-    legend: 'Jogos novos',
-    description: 'Padrão de cada jogo adicionado.',
+    legend: 'Jogos que eu adicionar',
+    description: 'Dá para mudar em cada jogo.',
   },
   {
     key: 'defaultCompletionVisibility',
-    legend: 'Conclusões novas',
-    description: 'Padrão de cada conclusão.',
+    legend: 'Jogos que eu zerar',
+    description: 'Dá para mudar em cada conclusão.',
   },
   {
     key: 'defaultMomentVisibility',
-    legend: 'Momentos novos',
-    description: 'Padrão de cada momento.',
+    legend: 'Momentos que eu escrever',
+    description: 'Dá para mudar em cada momento.',
   },
   {
     key: 'defaultCaptureVisibility',
-    legend: 'Capturas novas',
-    description: 'Padrão de cada captura.',
-  },
-  { key: 'statsVisibility', legend: 'Estatísticas', description: 'Seus números e gráficos.' },
-  {
-    key: 'achievementsVisibility',
-    legend: 'Medalhas',
-    description: 'Medalhas da Biblioteca dos Guardiões e a vitrine do perfil.',
+    legend: 'Capturas que eu enviar',
+    description: 'Dá para mudar em cada captura.',
   },
 ];
+const ITEMS = [...NOW, ...NEXT];
 
 function pickVisibility(settings: Settings): VisibilitySettings {
   return Object.fromEntries(
@@ -72,28 +87,32 @@ export function PrivacySection({ settings }: { settings: Settings }) {
     },
   });
 
+  const picker = (item: PrivacyItem) => (
+    <VisibilityPicker
+      key={item.key}
+      legend={item.legend}
+      description={item.description}
+      value={values[item.key]}
+      onChange={(value) => {
+        setValues((current) => ({ ...current, [item.key]: value }));
+      }}
+    />
+  );
+
   return (
     <SettingsSection
       title="Privacidade"
-      description='Quem vê o quê. Vale sempre a opção mais restritiva: um jogo "Público" numa biblioteca "Só eu" continua só seu.'
+      description='Você escolhe quem pode ver. Na dúvida, vale o mais fechado: um jogo "Público" numa biblioteca "Só eu" continua só seu.'
     >
-      <div className="flex flex-col gap-5">
-        {ITEMS.map((item) => (
-          <VisibilityPicker
-            key={item.key}
-            legend={item.legend}
-            description={item.description}
-            value={values[item.key]}
-            onChange={(value) => {
-              setValues((current) => ({ ...current, [item.key]: value }));
-            }}
-          />
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-muted">
-        Mudar um padrão vale para o que você registrar daqui em diante; itens já criados mantêm a
-        visibilidade deles.
-      </p>
+      <div className="flex flex-col gap-5">{NOW.map(picker)}</div>
+      <h3 className="mt-8 font-display text-lg">O que eu registrar daqui em diante</h3>
+      <p className="mb-4 text-sm text-muted">O que já existe continua como está.</p>
+      <div className="flex flex-col gap-5">{NEXT.map(picker)}</div>
+      {ITEMS.some(({ key }) => values[key] !== settings[key]) && (
+        <p role="status" className="mt-4 text-sm text-accent">
+          Você mudou algo. Salve para valer.
+        </p>
+      )}
       <FormError message={mutation.isError ? accountErrorMessage(mutation.error) : null} />
       <Button
         className="mt-4 self-end"

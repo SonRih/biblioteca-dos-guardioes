@@ -5,16 +5,22 @@ import type {
   CommunityReview,
   FeedComment,
   FeedCursor,
+  FeedItemType,
   FeedPageData,
   FeedPreferences,
   FeedScope,
   FriendPlaying,
+  GalleryFilter,
   NewPost,
 } from '../feed/types';
 
 /** Feed, reações e comentários pelas RPCs da ADR-057 (a visibilidade é decidida no banco). */
 export interface FeedPort {
-  list(scope: FeedScope, cursor: FeedCursor | null): Promise<FeedPageData>;
+  list(
+    scope: FeedScope,
+    cursor: FeedCursor | null,
+    types?: readonly FeedItemType[] | null,
+  ): Promise<FeedPageData>;
   comments(activityId: string): Promise<FeedComment[]>;
   /** Curte ou desfaz; devolve o total de curtidas. */
   react(activityId: string, on: boolean): Promise<number>;
@@ -27,8 +33,16 @@ export interface FeedPort {
   publish(post: NewPost): Promise<void>;
   deletePost(postId: string): Promise<void>;
   /** Capturas e análises suas e dos amigos: só o que a privacidade de cada uma já mostra. */
-  captures(scope: FeedScope, cursor: FeedCursor | null): Promise<CommunityPage<CommunityCapture>>;
-  reviews(scope: FeedScope, cursor: FeedCursor | null): Promise<CommunityPage<CommunityReview>>;
+  captures(
+    scope: FeedScope,
+    cursor: FeedCursor | null,
+    filter?: GalleryFilter,
+  ): Promise<CommunityPage<CommunityCapture>>;
+  reviews(
+    scope: FeedScope,
+    cursor: FeedCursor | null,
+    filter?: GalleryFilter,
+  ): Promise<CommunityPage<CommunityReview>>;
   playing(): Promise<FriendPlaying[]>;
   /** Zera o contador de novidades do menu. */
   markSeen(): Promise<void>;
