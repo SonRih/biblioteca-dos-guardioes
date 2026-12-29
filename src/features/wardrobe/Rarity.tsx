@@ -10,10 +10,25 @@ const COLORS: Record<Rarity, string> = {
 };
 
 /** Selo de raridade de uma skin (ADR-096). O que é livre não leva selo. */
-export function RarityLabel({ rarity, className }: { rarity: Rarity | null; className?: string }) {
+export function RarityLabel({
+  rarity,
+  large = false,
+  className,
+}: {
+  rarity: Rarity | null;
+  large?: boolean;
+  className?: string;
+}) {
   if (!rarity) return null;
   return (
-    <span className={cn('block font-sans text-sm font-semibold', COLORS[rarity], className)}>
+    <span
+      className={cn(
+        'block font-sans font-semibold',
+        large ? 'text-xl' : 'text-sm',
+        COLORS[rarity],
+        className,
+      )}
+    >
       {RARITIES[rarity]}
     </span>
   );

@@ -771,6 +771,27 @@ export function showpiece(look: Pick<CharacterLook, 'outfit' | 'hat'>): Showpiec
   return festive ? (look.outfit as FestiveSkin) : fullLegend(look);
 }
 
+/** Coleção e etapa das skins de coleção que não são lendárias (ADR-116). */
+const COLLECTION_STEPS: Partial<Record<string, { legend: Legend; epic: boolean }>> = {
+  capita: { legend: 'corsario', epic: false },
+  navegador: { legend: 'corsario', epic: true },
+  cacadora: { legend: 'ceifador', epic: false },
+  fantasma: { legend: 'ceifador', epic: true },
+  brasa: { legend: 'monge', epic: false },
+  tambor: { legend: 'monge', epic: true },
+  plasma: { legend: 'estelar', epic: false },
+  ronin: { legend: 'estelar', epic: true },
+  runas: { legend: 'tempestade', epic: false },
+  cartografo: { legend: 'tempestade', epic: true },
+  jade: { legend: 'trovao', epic: false },
+  aurora: { legend: 'trovao', epic: true },
+};
+
+/** Rara ou épica de coleção vestida por inteiro: em qual coleção ela está e se é a épica. */
+export function collectionStep({ outfit, hat }: Pick<CharacterLook, 'outfit' | 'hat'>) {
+  return outfit === hat ? (COLLECTION_STEPS[outfit] ?? null) : null;
+}
+
 /** O que muda sozinho em duas lendárias: a hora do dia e a cor da nuvem. */
 export interface LayerScene {
   night?: boolean;

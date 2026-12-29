@@ -16,6 +16,7 @@ import {
 import {
   DEFAULT_LOOK,
   fullLegend,
+  collectionStep,
   showpiece,
   PRESETS,
   randomLook,
@@ -287,7 +288,7 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
       >
         <Pedestal glow stand={standOf(look)} />
         <CharacterFigure look={look} className="relative size-full" />
-        {showpiece(look) && <EntranceFx key={look.outfit} look={look} />}
+        {(showpiece(look) ?? collectionStep(look)) && <EntranceFx key={look.outfit} look={look} />}
         <span className="sr-only">{name}</span>
       </div>
     </div>

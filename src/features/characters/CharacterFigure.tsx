@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { showpiece, type CharacterLook } from '../../domain/characters/look';
+import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
 import { useCloudColor } from './cloud';
-import { drawCharacter, lightLayers, POSE_SIZES, type CharacterPose, type Part } from './draw';
+import {
+  drawCharacter,
+  hasBack,
+  lightLayers,
+  POSE_SIZES,
+  type CharacterPose,
+  type Part,
+} from './draw';
 
 /** Uma vez perto da tela, continua valendo: rolar de volta não redesenha. */
 function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): boolean {
@@ -29,6 +36,26 @@ function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): b
   }, [element, near]);
   return near;
 }
+
+/** Enquanto está fora da tela, o que se move sozinho para (ADR-116). */
+function usePausedAway(element: React.RefObject<HTMLElement | null>, moving: boolean) {
+  useEffect(() => {
+    const target = element.current;
+    if (!moving || !target || typeof IntersectionObserver === 'undefined') return undefined;
+    const watcher = new IntersectionObserver((entries) => {
+      target.toggleAttribute('data-parado', !entries.some((entry) => entry.isIntersecting));
+    });
+    watcher.observe(target);
+    return () => {
+      watcher.disconnect();
+      target.removeAttribute('data-parado');
+    };
+  }, [element, moving]);
+}
+
+/** Cada um respira no seu tempo: numa prateleira, ninguém sobe e desce junto. */
+const breathDelay = (outfit: string) =>
+  `-${String((outfit.length * 13 + outfit.charCodeAt(0) * 7) % 42)}00ms`;
 
 /** Uma tela do desenho: inteiro ou só uma parte dele. */
 function Sheet({
@@ -99,9 +126,15 @@ export function CharacterFigure({
   const frame = useRef<HTMLSpanElement>(null);
   const near = useNear(frame, scale < 1);
   const size = POSE_SIZES[pose];
-  // Lendária e skin de festa em destaque se mexem: o que flutua e o fundo ficam em telas próprias.
-  const show = effects && (pose === 'pe' || pose === 'vitoria') ? showpiece(look) : null;
+  const standing = pose === 'pe' || pose === 'vitoria';
+  // Em destaque, a pessoa respira, e a capa e o cabelo comprido balançam em tela própria (ADR-116).
+  const alive = effects && standing;
+  usePausedAway(frame, alive);
+  // Na lendária e na skin de festa, também o que flutua e o fundo.
+  const show = alive ? showpiece(look) : null;
+  const step = alive && !look.aura ? collectionStep(look) : null;
   const layer = { look, pose, scale, near };
+  const behind = alive && hasBack(look);
   const [first, second] = lightLayers(look, pose);
   const lights = [...first, ...second];
   return (
@@ -116,11 +149,18 @@ export function CharacterFigure({
     >
       {show && look.stage === 'tres' && <Sheet {...layer} part="fundo" className="lenda-fundo" />}
       {show && <Sheet {...layer} part="solto" className={`lenda-solta lenda-${show}`} />}
-      <Sheet {...layer} part={show ? 'corpo' : 'tudo'} />
-      {near && lights.length > 0 && (
-        <Lights layers={lights} still={!effects} pairs={first.length} />
-      )}
+      <span
+        className={cn('absolute inset-0', alive && 'vivo')}
+        style={alive ? { animationDelay: breathDelay(look.outfit) } : undefined}
+      >
+        {behind && <Sheet {...layer} part="tras" className="vivo-tras" />}
+        <Sheet {...layer} part={alive ? 'corpo' : 'tudo'} />
+        {near && lights.length > 0 && (
+          <Lights layers={lights} still={!effects} pairs={first.length} />
+        )}
+      </span>
       {effects && (look.aura ?? show) && <Aura kind={look.aura ?? show ?? 'dourada'} />}
+      {step && <Aura kind={step.legend} grade={step.epic ? 'epica' : 'rara'} />}
     </span>
   );
 }

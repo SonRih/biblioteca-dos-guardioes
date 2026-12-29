@@ -111,17 +111,20 @@ export function useFestivals() {
   });
 }
 
-/** Resgatar: o banco confere tudo; depois, guarda-roupa e prêmios são lidos de novo. */
+/**
+ * Resgatar: o banco confere tudo; depois, guarda-roupa e prêmios são lidos de novo. `quiet` quando a
+ * tela mostra a conquista de outro jeito.
+ */
 export function useClaimSkin() {
   const { progress } = useDependencies();
   const toast = useToast();
   return useMutation({
-    mutationFn: (prize: { id: string; name: string; eventKey?: string }) =>
+    mutationFn: (prize: { id: string; name: string; eventKey?: string; quiet?: boolean }) =>
       prize.eventKey
         ? progress.claimEventPrize(prize.eventKey, prize.id)
         : progress.claimSkin(prize.id),
-    onSuccess: (_result, { name }) => {
-      toast.show({ tone: 'success', title: `${name} agora é seu.` });
+    onSuccess: (_result, { name, quiet }) => {
+      if (!quiet) toast.show({ tone: 'success', title: `${name} agora é seu.` });
     },
     onError: () => {
       toast.show({
