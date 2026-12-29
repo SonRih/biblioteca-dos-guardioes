@@ -19,11 +19,18 @@ select q.key, r.id, q.metric, q.genres, q.target, q.ord
 from (values
   ('MAREANTE_1', 'SKIN_MAREANTE', 'GAMES', null::text[], 5, 1),
   ('RELAMPAGO_1', 'SKIN_RELAMPAGO', 'HIGH_RATED', null, 5, 1),
+  ('RELAMPAGO_2', 'SKIN_RELAMPAGO', 'MEMORIES', null, 5, 2),
   ('ALVORADA_1', 'SKIN_ALVORADA', 'GAMES', null, 10, 1),
   ('ALVORADA_2', 'SKIN_ALVORADA', 'HIGH_RATED', null, 3, 2),
   ('CARMESIM_1', 'SKIN_CARMESIM', 'GENRES', null, 5, 1),
   ('VEU_1', 'SKIN_VEU', 'HOURS', null, 40, 1),
+  ('VEU_2', 'SKIN_VEU', 'GAMES', null, 8, 2),
   ('VAZIO_1', 'SKIN_VAZIO', 'GAMES', null, 10, 1),
   ('VAZIO_2', 'SKIN_VAZIO', 'HOURS', null, 60, 2)
 ) as q (key, reward, metric, genres, target, ord)
 join public.rewards r on r.key = q.reward;
+
+-- Rara → Épica → Lendária, como nas outras coleções (ADR-112).
+update public.rewards r set requires_reward_id = p.id
+from public.rewards p
+where r.collection in ('HEROIS', 'VILOES') and p.collection = r.collection and p.sort_order = r.sort_order - 1;
