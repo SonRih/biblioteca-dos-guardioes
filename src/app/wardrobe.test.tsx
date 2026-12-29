@@ -93,7 +93,7 @@ describe('guarda-roupa (ADR-094)', () => {
 
   it('skin já resgatada conta como foi conquistada (ADR-112)', async () => {
     const closet = wardrobeFixture();
-    const { container, user } = setup('/guarda-roupa', {
+    const { container } = setup('/guarda-roupa', {
       ...closet,
       skins: closet.skins.map((skin) =>
         skin.piece === 'capita'
@@ -111,14 +111,11 @@ describe('guarda-roupa (ADR-094)', () => {
       ),
     });
     await screen.findByRole('region', { name: 'Mar de Lendas' });
-    await user.click(
-      card(container, 'capita').getByRole('button', { name: 'Como conquistei Capitã das Marés' }),
-    );
-    const dialog = within(screen.getByRole('dialog', { name: 'Como você conquistou' }));
-    expect(dialog.getByText('Zerar 5 jogos de aventura')).toBeVisible();
-    expect(dialog.getByText('7 de 5')).toBeVisible();
-    expect(dialog.getByText('Alcançada em 6 de novembro de 2026')).toBeVisible();
-    await user.keyboard('{Escape}');
+    const rare = card(container, 'capita');
+    expect(rare.getByText(/Zerar 5 jogos de aventura/)).toBeInTheDocument();
+    expect(rare.getByText('Em 6 de novembro de 2026')).toBeInTheDocument();
+    expect(rare.getByText('Feito')).toBeInTheDocument();
+    expect(rare.queryByRole('button', { name: /Como conquistei/ })).not.toBeInTheDocument();
     // Com a rara, a épica pronta já pode ser resgatada.
     expect(card(container, 'navegador').getByRole('button', { name: 'Resgatar' })).toBeEnabled();
   });

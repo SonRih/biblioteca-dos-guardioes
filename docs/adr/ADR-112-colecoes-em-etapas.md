@@ -13,7 +13,7 @@
 3. **Ninguém perde o que tem.** Quem já resgatou a épica ou a lendária sem as anteriores continua com elas.
 4. **Retrato das missões.** Ao resgatar, `user_rewards.evidence` guarda missão, meta, resultado e o dia em que a meta foi
    alcançada (pela ordem em que os registros entraram aqui). Não muda se as missões mudarem depois. Vale também para
-   mascotes, efeitos e prêmios de evento.
+   mascotes, efeitos e prêmios de evento. As missões aparecem no próprio cartão.
 5. **Quem já tinha resgatado** ganhou o retrato na migration, antes de as missões mudarem. Foi a única escrita em
    `user_rewards`, que segue imutável.
 

@@ -21,7 +21,6 @@ import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { formatInstantDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
-import { Dialog } from '../../shared/ui/Dialog';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
@@ -42,7 +41,7 @@ import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
 import { eventInfo, eventWhen, questEvents } from './event';
-import { Bar, QuestHistory, QuestList } from './QuestList';
+import { Bar, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
 import { withPiece } from './wear';
 
@@ -50,43 +49,18 @@ import { withPiece } from './wear';
 const UNIQUE =
   'border-[#9fdcff]/70 bg-[radial-gradient(circle_at_50%_26%,rgb(120_200_255/0.3),transparent_60%),linear-gradient(160deg,#10263c,#141a2c_60%,#2a2413)]';
 
-/** "Como você conquistou": as missões, o nível ou a festa que deram a peça (ADR-112). */
+/** Peça já ganha: as missões cumpridas ficam no cartão, como as de quem ainda falta (ADR-112). */
 function HowEarned({ item }: { item: WardrobeSkin | WardrobePiece }) {
-  const [open, setOpen] = useState(false);
   if (!item.unlockedAt) return null;
+  if (item.quests.length > 0) return <QuestList quests={item.quests} />;
   const level = 'unlockLevel' in item ? item.unlockLevel : null;
   const source = 'eventSeries' in item ? eventInfo(item.eventSeries ?? '')?.source : null;
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`Como conquistei ${item.name}`}
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        Como conquistei
-      </Button>
-      <Dialog
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-        title="Como você conquistou"
-        description={`${item.name}, sua desde ${formatInstantDate(item.unlockedAt)}.`}
-      >
-        {item.quests.length > 0 ? (
-          <QuestHistory quests={item.quests} />
-        ) : (
-          <p>
-            {level !== null
-              ? `Você chegou ao nível ${String(level)}.`
-              : (source ?? 'As missões desta conquista não ficaram guardadas.')}
-          </p>
-        )}
-      </Dialog>
-    </>
+    <p className="text-sm text-emerald-300">
+      {level !== null
+        ? `Nível ${String(level)} alcançado`
+        : (source ?? `Sua desde ${formatInstantDate(item.unlockedAt)}`)}
+    </p>
   );
 }
 
@@ -219,6 +193,7 @@ function SkinCard({
         {legend && owned && (
           <StagePicker value={stage} finished={skin.finished} onChange={setStage} />
         )}
+        <HowEarned item={skin} />
         {action}
         <div className="mt-auto flex flex-wrap gap-2">
           {show && live && (
@@ -234,7 +209,6 @@ function SkinCard({
             </Button>
           )}
           <TurnButton look={shown} name={skin.name} className="flex-1 whitespace-nowrap" />
-          <HowEarned item={skin} />
         </div>
       </div>
     </li>
@@ -447,8 +421,8 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
           {piece.name}
           <RarityLabel rarity={piece.rarity} className="mt-1" />
         </h3>
-        {action}
         <HowEarned item={piece} />
+        {action}
       </div>
     </li>
   );

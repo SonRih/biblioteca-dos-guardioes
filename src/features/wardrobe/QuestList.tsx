@@ -21,33 +21,7 @@ export function Bar({ value, target, label }: { value: number; target: number; l
 
 const DAY = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 
-/** As missões que deram uma recompensa já resgatada (ADR-112): meta, resultado e dia. */
-export function QuestHistory({ quests }: { quests: Quest[] }) {
-  return (
-    <ul className="flex flex-col divide-y divide-border">
-      {quests.map((quest) => (
-        <li key={quest.key} className="flex items-start justify-between gap-4 py-3">
-          <div>
-            {questTitle(quest) && <p className="font-display text-base">{questTitle(quest)}</p>}
-            <p>{questLabel(quest)}</p>
-            {quest.reached_on && (
-              <p className="text-sm text-muted">
-                Alcançada em {DAY.format(new Date(`${quest.reached_on}T00:00:00Z`))}
-              </p>
-            )}
-          </div>
-          <p className="shrink-0 text-right">
-            <span className="block font-display text-lg text-emerald-300 tabular-nums">
-              {quest.value} de {quest.target}
-            </span>
-            <span className="text-sm text-emerald-300">Concluída</span>
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/** As missões de uma recompensa: o que falta ou, nas já ganhas, o que a deu e quando (ADR-112). */
 export function QuestList({ quests }: { quests: Quest[] }) {
   return (
     <ul className="flex flex-col gap-3">
@@ -59,6 +33,11 @@ export function QuestList({ quests }: { quests: Quest[] }) {
                 <span className="block font-display text-base">{questTitle(quest)}</span>
               )}
               {questLabel(quest)}
+              {quest.reached_on && (
+                <span className="block text-muted">
+                  Em {DAY.format(new Date(`${quest.reached_on}T00:00:00Z`))}
+                </span>
+              )}
             </span>
             <span
               className={cn(
