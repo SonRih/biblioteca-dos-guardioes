@@ -14,5 +14,5 @@
 
 ## Consequências
 
-- Migration só de catálogo: duas coleções, seis prêmios e oito missões. Sem tabela, coluna ou política nova.
+- Migration só de catálogo: duas coleções, seis prêmios e dez missões. Sem tabela, coluna ou política nova.
 - As imagens de anime enviadas pelo dono são direção de traço. Nenhum personagem conhecido é reproduzido.
