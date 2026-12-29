@@ -8,10 +8,11 @@ padrão de `variedade.py`. Personagens nossos; nenhum lembra personagem conhecid
 import math
 
 from base import *  # noqa: F403
-from celebracoes import GIZ, around, leaf
-from colecoes import V, arc, belly, coat, cuffs, halo, mirrored, puff, robe, star, wraps, zigzag
+from moldes import belt, cape, coat, lapel, vest  # noqa: F401
+from celebracoes import around, leaf
+from colecoes import V, belly, cuffs, halo, mirrored, star, wraps
 from herois import GOLD, STEEL, WOOD
-from lendas import disc, fur_ring, glow, hoop, spike
+from lendas import disc, hoop, spike
 
 SKINS = ("ferreiro", "alquimia", "relojoeira", "gatuno")
 LAVA = ("#ff4a08", "#ff8a14", "#ffd23a")
@@ -201,8 +202,8 @@ def outfit(P, kind, pose):
     P.torso(night, night, mat("#121019", 0.12, coat=1), pose)
     ball((0, -0.17, 1.14), (0.29, 0.215, 0.4), white)
     for side in (-1, 1):  # só as frentes do fraque: a capa cobre as costas
-        tube([(side * 0.33, -0.2, 1.42), (side * 0.37, -0.29, 1.0), (side * 0.45, -0.22, 0.38 if standing else 0.62)], [0.13, 0.14, 0.13], night)
-        ball((side * 0.47, 0, 1.34), (0.2, 0.22, 0.12), night)
+        if side == 1:
+            coat(P, night, pose, gold, 0.3, 0.3)
     for side in (-1, 1):  # lapelas de cetim
         mirrored([(0.06, 1.42), (0.3, 1.44), (0.34, 1.3), (0.26, 1.24), (0.3, 1.18), (0.1, 0.92)], 0.03, silk, side, (0, -0.42, 0), (-4, 0, side * -14))
     hoop(0.8, 0.3, 0.46, 0.13, c, 0.82)  # faixa
@@ -479,8 +480,6 @@ def mark(P, kind):
         spot, turn = on_face(x, z, out)
         ball(spot, size, material, turn)
 
-    for side in (-1, 1):
-        oval(side * 0.42, -0.2, (0.1, 0.022, 0.06), mat("#e8765e", 0.6), -0.012)
     pink, seam = mat("#b8453a", 0.45), mat("#6b2a26", 0.6)
 
     def cut(points, width=0.017):

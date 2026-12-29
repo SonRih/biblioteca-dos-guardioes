@@ -1,7 +1,8 @@
 # Evolução visual: personagens em estilo anime
 
-Levantamento e proposta pedidos em 28/12/2026. **A etapa 1 está feita (ADR-116); a troca de estilo (etapas 2 a 5)
-espera a aprovação do piloto.**
+Levantamento e proposta pedidos em 28/12/2026. **A etapa 1 está feita (ADR-116). As etapas
+2 a 4 foram feitas juntas em 29/12, num estilo mais próximo de figura de coleção (ADR-117). A seção "O piloto"
+descreve a primeira tentativa, que foi deixada de lado.**
 
 ## Como é hoje
 

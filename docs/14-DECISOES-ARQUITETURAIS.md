@@ -120,5 +120,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [114](adr/ADR-114-salao-em-3d-e-amigos.md) | Herói em destaque em 3D sob demanda; Amigos em cartões com o jogo de agora | APROVADA | dono 28/12 |
 | [115](adr/ADR-115-filtros-da-comunidade.md) | Filtros da Comunidade no banco; enfeites inteiros só no Início; Configurações em linguagem simples | APROVADA | dono 28/12 |
 | [116](adr/ADR-116-personagem-vivo-e-apresentacao.md) | Personagem que respira, raridade à vista, entrada por coleção e tela de conquista | APROVADA | dono 28/12 |
+| [117](adr/ADR-117-estilo-figura-de-anime.md) | Personagens em estilo figura de anime: corpo CC0 com esqueleto, moldes de roupa, rosto pintado; todas as peças refeitas com os mesmos nomes | APROVADA | dono 29/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

@@ -371,6 +371,34 @@ def camera(loc, target, lens):
     bpy.context.scene.camera = obj
 
 
+def finish(view):
+    """Acabamento de figura: trama no pano fosco, e brilho próprio que não estoura para o branco."""
+    if view != "Standard":
+        return
+    for material in bpy.data.materials:
+        if material.get("pronto") or not material.node_tree:
+            continue
+        material["pronto"] = 1
+        tree = material.node_tree
+        node = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not node:
+            continue
+        power = node.inputs["Emission Strength"]
+        if power.default_value > 0.3:
+            power.default_value = 0.35 + 0.22 * min(power.default_value, 4)
+        rough = node.inputs["Roughness"].default_value
+        plain = not node.inputs["Normal"].is_linked and node.inputs["Subsurface Weight"].default_value == 0
+        if rough >= 0.58 and node.inputs["Metallic"].default_value < 0.3 and plain and not material.get("tons"):
+            node.inputs["Sheen Weight"].default_value = 0.15
+            spot, scale, grain, bump = (tree.nodes.new(f"ShaderNode{k}") for k in ("TexCoord", "Mapping", "TexNoise", "Bump"))
+            scale.inputs["Scale"].default_value = (110, 110, 110)
+            bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.18, 0.006
+            tree.links.new(spot.outputs["Object"], scale.inputs[0])
+            tree.links.new(scale.outputs[0], grain.inputs["Vector"])
+            tree.links.new(grain.outputs[0], bump.inputs["Height"])
+            tree.links.new(bump.outputs[0], node.inputs["Normal"])
+
+
 def render(path, width, height, samples, ambient=0.25, transparent=True, ambient_color="#8f98b8", view="AgX"):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -394,4 +422,5 @@ def render(path, width, height, samples, ambient=0.25, transparent=True, ambient
     node.inputs[1].default_value = ambient
     scene.world = world
     scene.render.filepath = path
+    finish(view)
     bpy.ops.render.render(write_still=True)

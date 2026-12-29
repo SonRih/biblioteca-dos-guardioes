@@ -256,9 +256,10 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
             >
               <CharacterFigure
                 look={look}
+                pose={label === 'Salão' ? 'pe' : 'rosto'}
                 className={cn(
                   'absolute left-1/2 max-w-none -translate-x-1/2',
-                  label === 'Salão' ? 'bottom-[2%] w-[92%]' : '-top-[26%] w-[155%]',
+                  label === 'Salão' ? 'bottom-[2%] w-[100%]' : '-top-[6%] w-[128%]',
                 )}
               />
             </span>
@@ -278,14 +279,19 @@ function Stage({ look, view, name }: { look: CharacterLook; view: View; name: st
       </div>
     );
   }
+  if (view === 'rosto') {
+    return (
+      <div className="flex size-full items-end justify-center overflow-hidden">
+        <div className="fade-in aspect-square h-[88%] shrink-0">
+          <CharacterFigure look={look} pose="rosto" className="relative size-full" />
+          <span className="sr-only">{name}</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex size-full items-center justify-center overflow-hidden">
-      <div
-        className={cn(
-          'relative aspect-[4/5] h-[84%] origin-[50%_30%] transition-[scale,translate] duration-500 ease-out',
-          view === 'rosto' ? 'translate-y-[18%] scale-[2.05]' : '-translate-y-[3%]',
-        )}
-      >
+      <div className="relative aspect-[4/5] h-[90%] -translate-y-[4%]">
         <Pedestal glow stand={standOf(look)} />
         <CharacterFigure look={look} className="relative size-full" />
         {(showpiece(look) ?? collectionStep(look)) && <EntranceFx key={look.outfit} look={look} />}

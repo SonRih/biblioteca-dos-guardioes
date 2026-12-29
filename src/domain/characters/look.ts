@@ -821,6 +821,7 @@ export function characterLayers(
       color: look.backColor,
     },
     hair !== null && !CLOSED_HATS.has(hat) && { name: `cabelo-${hair}-tras`, color: hairColor },
+    { name: 'pescoco', color: look.skin },
     BARE_OUTFITS.has(outfit) && { name: 'corpo', color: look.skin },
     { name: `roupa-${outfit}`, color: outfitColor },
     back !== null && {
@@ -841,9 +842,9 @@ export function characterLayers(
     look.beard !== null && mask === null && { name: `barba-${look.beard}`, color: hairColor },
     mask !== null && { name: `mascara-${mask}`, color: look.maskColor },
     hair !== null && { name: `cabelo-${hair}-base`, color: hairColor },
+    hair !== null && open && { name: `cabelo-${hair}-volume`, color: hairColor },
     hair !== null &&
       (open || FRINGE_HATS.has(hat)) && { name: `cabelo-${hair}-mechas`, color: hairColor },
-    hair !== null && open && { name: `cabelo-${hair}-volume`, color: hairColor },
     glasses !== null && { name: `oculos-${glasses}`, color: look.glassesColor },
     hat !== null && { name: `chapeu-${hat}`, color: look.hatColor ?? outfitColor },
     seated && { name: 'controle', color: null },

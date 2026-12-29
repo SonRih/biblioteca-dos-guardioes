@@ -9,17 +9,19 @@ import tintsEsq from './arte/esq.json';
 import tintsDir from './arte/dir.json';
 import tintsPe from './arte/pe.json';
 import tintsVitoria from './arte/vitoria.json';
+import tintsRosto from './arte/rosto.json';
 
 /**
  * `pe`: em pé, para retratos. `vitoria`: em pé, com o braço erguido (ADR-099); só tem as peças que
- * mudam, e o resto vem de `pe`. `esq` e `dir`: sentado no sofá, em cada lugar.
+ * mudam, e o resto vem de `pe`. `rosto`: em pé, visto de perto (ADR-117); só tem o que aparece ali. `esq` e `dir`: sentado no sofá, em cada lugar.
  */
-export type CharacterPose = 'pe' | 'vitoria' | 'esq' | 'dir';
+export type CharacterPose = 'pe' | 'vitoria' | 'rosto' | 'esq' | 'dir';
 const seated = (pose: CharacterPose) => pose === 'esq' || pose === 'dir';
 
 export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }> = {
   pe: { width: 720, height: 900 },
   vitoria: { width: 720, height: 900 },
+  rosto: { width: 640, height: 640 },
   esq: { width: 720, height: 730 },
   dir: { width: 720, height: 730 },
 };
@@ -27,6 +29,7 @@ export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }
 const TINTS: Record<CharacterPose, Record<string, string>> = {
   pe: tintsPe,
   vitoria: tintsVitoria,
+  rosto: tintsRosto,
   esq: tintsEsq,
   dir: tintsDir,
 };

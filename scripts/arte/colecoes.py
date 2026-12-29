@@ -8,6 +8,7 @@ peça avulsa; e as lendárias têm camadas próprias (`extras`): `solto`, o que 
 import math
 
 from base import *  # noqa: F403
+from moldes import belt, cape, coat, lapel, robe, vest  # noqa: F401
 from herois import GOLD, STEEL, WOOD, blade
 from lendas import disc, fur_ring, glow, hoop, spike
 
@@ -43,25 +44,6 @@ def mirrored(outline, depth, material, side, loc=(0, 0, 0), rot=(0, 0, 0), bevel
 
 def star(radius, inner=0.42, count=4):
     return [(math.sin(i * math.pi / count) * radius * (1 if i % 2 == 0 else inner), math.cos(i * math.pi / count) * radius * (1 if i % 2 == 0 else inner)) for i in range(count * 2)]
-
-
-def coat(P, cloth, pose, trim=None, end=0.42, open_front=0.3):
-    """Casaco aberto: as duas frentes, as costas inteiras e os ombros."""
-    end = end if pose == "pe" else 0.62
-    for side in (-1, 1):
-        tube([(side * open_front, -0.2, 1.42), (side * (open_front + 0.04), -0.29, 1.0), (side * (open_front + 0.12), -0.24, end)], [0.13, 0.14, 0.17], cloth)
-        if trim:
-            tube([(side * (open_front - 0.11), -0.33, 1.42), (side * (open_front - 0.09), -0.43, 1.0), (side * (open_front - 0.03), -0.41, end)], 0.022, trim)
-        ball((side * 0.47, 0, 1.34), (0.2, 0.22, 0.12), cloth)
-    lathe([(0.3, end + 0.1), (0.54, end + 0.04), (0.48, 0.9), (0.44, 1.3), (0.3, 1.38)], cloth, (0, 0.07, 0), squash=0.74)
-
-
-def robe(cloth, pose, trim=None, flare=0.62):
-    """Túnica até os pés; no sofá, até o joelho."""
-    low = 0.12 if pose == "pe" else 0.5
-    lathe([(0.2, low), (flare, low), (flare * 0.94, low + 0.12), (0.46, 0.84), (0.44, 1.1), (0.44, 1.3), (0.3, 1.46), (0.1, 1.52)], cloth, squash=0.82)
-    if trim:
-        lathe([(flare - 0.04, low - 0.012), (flare + 0.02, low - 0.012), (flare + 0.006, low + 0.075), (flare - 0.04, low + 0.075)], trim, squash=0.82, subsurf=0)
 
 
 def cuffs(P, pose, material, size=0.15, at=0.62):
@@ -152,11 +134,10 @@ def outfit(P, kind, pose):
         shirt = mat("#e9e0cc", 0.75)
         P.torso(shirt, mat("#46546e", 0.8), leather, pose)
         for side in (-1, 1):  # colete com bolsos
-            tube([(side * 0.26, -0.24, 1.4), (side * 0.27, -0.33, 1.08), (side * 0.3, -0.28, 0.78)], [0.12, 0.14, 0.12], c)
             box((side * 0.29, -0.46, 0.92), (0.2, 0.08, 0.17), mat("#8a5a34", 0.55), (0, 0, side * 14), 0.03)
             for i, tone in enumerate(("#f3e6c4", "#e9d3a0")):
                 tube([(side * (0.25 + i * 0.08), -0.47, 0.94), (side * (0.26 + i * 0.1), -0.48, 1.16 - i * 0.05)], 0.036, mat(tone, 0.7))
-        lathe([(0.3, 0.76), (0.47, 0.74), (0.455, 1.0), (0.43, 1.3), (0.3, 1.37)], c, (0, 0.05, 0), squash=0.76)
+        vest(c, mat("#8a5a34", 0.55), low=0.70)
         for i in range(5):  # lenço listrado
             hoop(1.37 + i * 0.04, 0.2, 0.33 - i * 0.012, 0.042, mat(("#d23b2c", "#f2ede2")[i % 2], 0.8))
         mirrored([(0, 0.1), (0.13, 0.04), (0.17, -0.2), (0.05, -0.14)], 0.03, mat("#d23b2c", 0.8), 1, (0.02, -0.4, 1.36))
@@ -241,10 +222,8 @@ def outfit(P, kind, pose):
         for z in (0.98, 1.06, 1.14):  # faixa na barriga
             hoop(z - 0.06, 0.3, 0.452, 0.07, wrap)
         for side in (-1, 1):  # colete aberto
-            tube([(side * 0.3, -0.2, 1.43), (side * 0.32, -0.32, 1.1), (side * 0.34, -0.28, 0.78)], [0.12, 0.13, 0.12], c)
-            tube([(side * 0.19, -0.34, 1.42), (side * 0.2, -0.45, 1.1), (side * 0.23, -0.4, 0.76)], 0.02, gold)
             ball((side * 0.44, 0, 1.36), (0.18, 0.21, 0.13), c)
-        lathe([(0.3, 0.74), (0.47, 0.72), (0.455, 1.0), (0.43, 1.3), (0.3, 1.38)], c, (0, 0.05, 0), squash=0.76)
+        vest(c, gold, low=0.74, gap=0.12)
         for i in range(26):  # cinto de corda
             a = i / 26 * 2 * math.pi
             ball((math.sin(a) * 0.46, -math.cos(a) * 0.375, 0.74 + 0.012 * (i % 2)), (0.066, 0.05, 0.05), mat("#e4cd96", 0.9))

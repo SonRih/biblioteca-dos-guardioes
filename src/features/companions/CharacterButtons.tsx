@@ -28,7 +28,8 @@ export function MyCharacterButton() {
         <CharacterFigure
           look={look}
           scale={0.5}
-          className="absolute -top-[26%] left-1/2 w-[155%] max-w-none -translate-x-1/2"
+          pose="rosto"
+          className="absolute -top-[6%] left-1/2 w-[128%] max-w-none -translate-x-1/2"
         />
       </span>
       <span className="flex flex-col">

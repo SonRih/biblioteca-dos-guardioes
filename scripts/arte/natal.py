@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from amizade import controller  # noqa: E402
 from base import *  # noqa: E402,F403
+from moldes import belt, cape  # noqa: F401
 from bau import around, torus  # noqa: E402
 from horizonte import disc, fade, flat, ridge  # noqa: E402
 from luzes import FESTA, estrela, fio, lampada, passadas, star_points  # noqa: E402
