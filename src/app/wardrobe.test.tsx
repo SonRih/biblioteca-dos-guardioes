@@ -40,6 +40,17 @@ describe('guarda-roupa (ADR-094)', () => {
 
     await user.click(card(container, 'cacador').getByRole('button', { name: 'Resgatar' }));
     expect(progress.claimSkin).toHaveBeenCalledWith('skin-cacador');
+    // A conquista se apresenta em tela cheia e já dá para vestir dali (ADR-116).
+    const reveal = await screen.findByRole('dialog', { name: 'Caçador de Feras' });
+    expect(within(reveal).getByText('Rara')).toBeInTheDocument();
+    await user.click(within(reveal).getByRole('button', { name: 'Vestir agora' }));
+    expect(companions.setLook).toHaveBeenLastCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'cacador', hat: 'cacador' }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
     expect(
       await card(container, 'cacador').findByRole('button', { name: 'Vestir' }),
     ).toBeInTheDocument();

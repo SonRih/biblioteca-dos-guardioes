@@ -10,6 +10,8 @@ interface DialogProps {
   description?: string;
   children: ReactNode;
   className?: string;
+  /** Tela inteira, sem moldura: o título fica só para leitores de tela. */
+  stage?: boolean;
 }
 
 const FOCUSABLE =
@@ -19,7 +21,15 @@ const FOCUSABLE =
  * Diálogo modal acessível: role="dialog" + aria-modal, nomeado pelo título,
  * foco no primeiro controle, Tab preso dentro, Esc fecha, foco volta a quem abriu.
  */
-export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  className,
+  stage = false,
+}: DialogProps) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -71,7 +81,12 @@ export function Dialog({ open, onClose, title, description, children, className 
   }
 
   return createPortal(
-    <div className="fade-in fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-4 sm:items-center">
+    <div
+      className={cn(
+        'fade-in fixed inset-0 z-40 flex items-end justify-center sm:items-center',
+        stage ? 'bg-[#07070c]' : 'bg-black/70 p-4',
+      )}
+    >
       <div
         aria-hidden="true"
         className="absolute inset-0"
@@ -87,15 +102,21 @@ export function Dialog({ open, onClose, title, description, children, className 
         aria-describedby={description ? `${id}-desc` : undefined}
         tabIndex={-1}
         className={cn(
-          'pop-in relative max-h-[90dvh] w-full overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-2xl shadow-black/60',
+          stage && 'relative h-dvh w-full overflow-y-auto',
+          !stage &&
+            'pop-in relative max-h-[90dvh] w-full overflow-y-auto rounded-xl border border-border-strong bg-surface p-6 shadow-2xl shadow-black/60',
           // Largura padrão só quando quem abre não escolheu outra (duas max-w juntas: vence a do CSS).
-          !className?.includes('max-w-') && 'max-w-md',
+          !stage && !className?.includes('max-w-') && 'max-w-md',
           className,
         )}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div
+          className={
+            stage ? 'absolute top-4 right-4 z-10' : 'mb-4 flex items-start justify-between gap-4'
+          }
+        >
           <div>
-            <h2 id={`${id}-title`} className="font-display text-xl">
+            <h2 id={`${id}-title`} className={stage ? 'sr-only' : 'font-display text-xl'}>
               {title}
             </h2>
             {description && (
@@ -107,7 +128,10 @@ export function Dialog({ open, onClose, title, description, children, className 
           <button
             type="button"
             onClick={onClose}
-            className="rounded px-2 text-xl leading-none text-muted hover:text-text"
+            className={cn(
+              'rounded px-2 text-xl leading-none text-muted hover:text-text',
+              stage && 'grid size-11 place-items-center bg-black/40 text-2xl',
+            )}
             aria-label="Fechar"
           >
             ×

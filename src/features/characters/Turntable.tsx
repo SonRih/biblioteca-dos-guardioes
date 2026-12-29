@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
+import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
 import { Aura } from './Aura';
@@ -197,24 +198,40 @@ export default function Turntable({
     };
   }, [key]);
 
-  // O que flutua em volta da lendária se move sozinho, em meio passo para poupar bateria.
+  // Respira e balança sozinho, em meio passo para poupar bateria, e só na tela. O aparelho que não
+  // acompanha fica com o boneco parado, que ainda gira com o dedo.
   const live = useLiveEffects();
-  const floats = state === 'pronto' && live && showpiece(look) !== null;
+  const alive = state === 'pronto' && live;
   useEffect(() => {
-    if (!floats) return undefined;
+    const element = host.current;
+    if (!alive || !element) return undefined;
     let frame = 0;
     let last = 0;
+    let before = 0;
+    let tired = false;
+    const pace = pacer(() => {
+      tired = true;
+    });
     const step = (now: number) => {
+      if (tired) return;
       frame = requestAnimationFrame(step);
+      if (before) pace(now - before);
+      before = now;
       if (now - last < 32) return;
       last = now;
-      stage.current?.drift(now / 1000);
+      stage.current?.live(now / 1000);
     };
-    frame = requestAnimationFrame(step);
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      before = 0;
+      if (entry?.isIntersecting) frame = requestAnimationFrame(step);
+    });
+    watcher.observe(element);
     return () => {
+      watcher.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [floats]);
+  }, [alive]);
 
   // Fora da tela não gira: o navegador já para sozinho quando a aba está escondida.
   const [paused, setPaused] = useState(false);

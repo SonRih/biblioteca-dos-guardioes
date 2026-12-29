@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { AURAS } from '../../domain/characters/catalog';
-import { showpiece, type CharacterLook } from '../../domain/characters/look';
+import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   COLLECTIONS,
@@ -43,6 +43,7 @@ import { QueryBlock } from '../stats/parts';
 import { eventInfo, eventWhen, questEvents } from './event';
 import { Bar, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
+import { SkinReveal, type Revealed } from './SkinReveal';
 import { withPiece } from './wear';
 
 /** Edição única (ADR-095): a festa dela aconteceu uma vez só. Azul de gelo com fio dourado. */
@@ -70,12 +71,14 @@ function SkinCard({
   level,
   look,
   waiting = null,
+  onClaimed,
 }: {
   skin: WardrobeSkin;
   level: number;
   look: CharacterLook;
   /** A etapa anterior da coleção, ainda não resgatada. */
   waiting?: WardrobeSkin | null;
+  onClaimed: (skin: Revealed) => void;
 }) {
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
@@ -129,7 +132,14 @@ function SkinCard({
       <Button
         loading={claim.isPending}
         onClick={() => {
-          claim.mutate(skin);
+          claim.mutate(
+            { id: skin.id, name: skin.name, quiet: true },
+            {
+              onSuccess: () => {
+                onClaimed({ ...skin, look: shown });
+              },
+            },
+          );
         }}
       >
         Resgatar
@@ -196,7 +206,7 @@ function SkinCard({
         <HowEarned item={skin} />
         {action}
         <div className="mt-auto flex flex-wrap gap-2">
-          {show && live && (
+          {live && (show || collectionStep(shown)) && (
             <Button
               variant="secondary"
               size="sm"
@@ -429,7 +439,15 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
 }
 
 /** O evento de agora ou o próximo: missões e o baú com um prêmio para escolher. */
-function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) {
+function EventPanel({
+  event,
+  look,
+  onClaimed,
+}: {
+  event: GameEvent;
+  look: CharacterLook;
+  onClaimed: (skin: Revealed) => void;
+}) {
   const { today } = useUserClock();
   const claim = useClaimSkin();
   const ready = event.open && event.done >= event.needs && event.picked === null;
@@ -502,7 +520,26 @@ function EventPanel({ event, look }: { event: GameEvent; look: CharacterLook }) 
                       disabled={claim.isPending}
                       aria-label={`Escolher ${prize.name}`}
                       onClick={() => {
-                        claim.mutate({ id: prize.id, name: prize.name, eventKey: event.key });
+                        const piece = skinPiece(prize.assetRef);
+                        claim.mutate(
+                          {
+                            id: prize.id,
+                            name: prize.name,
+                            eventKey: event.key,
+                            quiet: piece !== null,
+                          },
+                          {
+                            onSuccess: () => {
+                              if (!piece) return;
+                              onClaimed({
+                                piece,
+                                name: prize.name,
+                                rarity: prize.unique ? 'UNIQUE' : null,
+                                look: wearSkin(look, piece),
+                              });
+                            },
+                          },
+                        );
                       }}
                     >
                       Escolher
@@ -644,6 +681,15 @@ function Shelf({
 function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   const look = useMyLook();
   const { skins, items, level, decor } = wardrobe;
+  // Fica aqui, e não no cartão: resgatada, a skin pode mudar de seção.
+  const [revealed, setRevealed] = useState<Revealed | null>(null);
+  const group = revealed && skins.find((skin) => skin.piece === revealed.piece)?.collection;
+  const whole =
+    group &&
+    skins.every(
+      (skin) => skin.collection !== group || skin.piece === revealed.piece || skin.unlockedAt,
+    );
+  const completed = whole ? COLLECTIONS.find(({ key }) => key === group)?.label : undefined;
   const events = questEvents(wardrobe.events);
   const mine = skins.filter((skin) => skin.eventSeries && skin.unlockedAt);
   const card = (skin: WardrobeSkin) => (
@@ -653,6 +699,7 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
       level={level}
       look={look}
       waiting={waitingFor(skins, skin)}
+      onClaimed={setRevealed}
     />
   );
   /** O que veio das festas: primeiro o que não volta, depois o que se repete todo ano. */
@@ -676,6 +723,15 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   const yearly = won(false);
   return (
     <>
+      {revealed && (
+        <SkinReveal
+          skin={revealed}
+          completed={completed}
+          onClose={() => {
+            setRevealed(null);
+          }}
+        />
+      )}
       <GiftInvite always />
       {unique.length > 0 && (
         <Shelf
@@ -696,7 +752,7 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
         </Shelf>
       )}
       {events.map((event) => (
-        <EventPanel key={event.key} event={event} look={look} />
+        <EventPanel key={event.key} event={event} look={look} onClaimed={setRevealed} />
       ))}
       <Shelf
         id="titulo-skins-nivel"

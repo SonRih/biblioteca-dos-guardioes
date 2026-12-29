@@ -34,6 +34,14 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
+        text: 'Guarda-roupa: resgatar uma skin agora tem uma apresentação em tela cheia, e cada coleção revela as suas de um jeito: maré, sombra, brasa, sinal, círculo de runas ou facho de luz.',
+      },
+      {
+        kind: 'novo',
+        text: 'Personagens: respiram, e a capa e o cabelo comprido balançam. Em 3D a cabeça também se mexe. A luz em volta mostra a raridade. Para deixar tudo parado, desligue os efeitos.',
+      },
+      {
+        kind: 'novo',
         text: 'Franquias: tire ou adicione jogos e volte ao automático quando quiser. Só muda para você.',
       },
       {

@@ -67,11 +67,21 @@ interface Piece {
 
 /**
  * Que parte desenhar: a lendária em destaque sai em três telas, para o app mover só o que flutua.
- * `fundo` é o estágio 3, atrás de tudo; `solto`, o que flutua; `corpo`, o resto.
+ * `fundo` é o estágio 3, atrás de tudo; `solto`, o que flutua; `tras`, a capa e o cabelo comprido, que
+ * balançam (ADR-116); `corpo`, o resto.
  */
-export type Part = 'tudo' | 'fundo' | 'solto' | 'corpo';
+export type Part = 'tudo' | 'fundo' | 'solto' | 'tras' | 'corpo';
+const isBack = (name: string) =>
+  name === 'capa' ||
+  name.startsWith('costas-') ||
+  (name.startsWith('cabelo-') && name.endsWith('-tras'));
+/** Há capa, asa, mochila ou cabelo comprido para balançar? */
+export const hasBack = (look: CharacterLook): boolean =>
+  characterLayers(look, false).some(
+    ({ name }) => isBack(name) && `./arte/pe/${name}.webp` in FILES,
+  );
 const partOf = ({ name, floating }: CharacterLayer): Part =>
-  floating ? 'solto' : name.startsWith('fase3-') ? 'fundo' : 'corpo';
+  floating ? 'solto' : name.startsWith('fase3-') ? 'fundo' : isBack(name) ? 'tras' : 'corpo';
 
 /** Das 18h às 6h, no relógio do aparelho. */
 export const isNight = (now = new Date()) => now.getHours() >= 18 || now.getHours() < 6;

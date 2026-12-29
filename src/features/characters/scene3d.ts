@@ -1,4 +1,5 @@
 import {
+  BufferGeometry,
   Color,
   DirectionalLight,
   Group,
@@ -101,6 +102,44 @@ function dress(model: GLTF, color: string | null, shine: Texture | null): Group 
   return piece;
 }
 
+/** Tudo o que acompanha a cabeça quando ela se mexe (ADR-116). */
+const ON_HEAD =
+  /^(marca|olhos|sobrancelha|boca|brinco|barba|mascara|oculos|chapeu|noite)-|^cabelo-.+-(base|mechas|volume)$/;
+/** Abaixo desta altura, o que está na peça `pele` é mão; acima, cabeça. */
+const CHIN = 1.36;
+const NECK = 1.42;
+
+/** Separa a cabeça das mãos, que vêm na mesma peça: os mesmos pontos, com outra lista de triângulos. */
+function split(piece: Group): { head: Group; hands: Group } {
+  const head = piece.clone(true);
+  const part = (group: Group, up: boolean) => {
+    group.updateMatrixWorld(true);
+    const spot = new Vector3();
+    group.traverse((item) => {
+      if (!(item instanceof Mesh)) return;
+      const whole = item.geometry as BufferGeometry;
+      const spots = whole.getAttribute('position');
+      const index = whole.getIndex();
+      if (!index) return;
+      const high = (corner: number) =>
+        spot.fromBufferAttribute(spots, corner).applyMatrix4(item.matrixWorld).y > CHIN;
+      const kept: number[] = [];
+      for (let at = 0; at < index.count; at += 3) {
+        const corners = [index.getX(at), index.getX(at + 1), index.getX(at + 2)] as const;
+        if (high(corners[0]) === up) kept.push(...corners);
+      }
+      const geometry = new BufferGeometry();
+      for (const [name, attribute] of Object.entries(whole.attributes)) {
+        geometry.setAttribute(name, attribute);
+      }
+      geometry.setIndex(kept);
+      item.geometry = geometry;
+    });
+    return group;
+  };
+  return { head: part(head, true), hands: part(piece, false) };
+}
+
 /** Roda de frente para quem olha. */
 const wheel =
   (speed: number) =>
@@ -150,8 +189,8 @@ export interface Stage3D {
   wear(look: CharacterLook): Promise<void>;
   /** Volta em torno do próprio eixo, em radianos: 0 é de frente. */
   turn(angle: number): void;
-  /** Move o que flutua em volta da lendária; devolve se há algo para mover. */
-  drift(seconds: number): boolean;
+  /** Um instante do personagem vivo: respira, mexe a cabeça, e o que é solto balança. */
+  live(seconds: number): void;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -186,6 +225,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   // O que flutua gira em volta do meio do boneco.
   const loose = new Group();
   loose.position.y = 1.7;
+  // Partes que se mexem sozinhas: a cabeça gira no pescoço; capa e cabelo comprido, onde se prendem.
+  const joint = (height: number) => {
+    const group = new Group();
+    group.position.y = height;
+    return group;
+  };
+  const chest = new Group();
+  const head = joint(NECK);
+  const tail = joint(2.3);
+  const cloak = joint(NECK);
   scene.add(body);
   let show: Showpiece | null = null;
   let current = 0;
@@ -197,7 +246,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     body.traverse((item) => {
       if (item instanceof Mesh) (item.material as MeshStandardMaterial).dispose();
     });
-    body.clear();
+    for (const group of [head, tail, cloak, chest, body]) group.clear();
   };
 
   return {
@@ -218,13 +267,26 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       loose.rotation.set(0, 0, 0);
       loose.position.set(0, 1.7, 0);
       loose.visible = true;
-      body.add(loose);
+      head.add(tail);
+      tail.position.y = 2.3 - NECK;
+      body.add(loose, chest, head, cloak);
       show = showpiece(look);
-      for (const { color, model, floating } of pieces) {
+      const attach = (group: Group, piece: Group, height: number) => {
+        piece.position.y -= height;
+        group.add(piece);
+      };
+      for (const { name, color, model, floating } of pieces) {
         if (!model) continue;
         const piece = dress(model, color, scene.environment);
-        if (floating) piece.position.y -= loose.position.y;
-        (floating ? loose : body).add(piece);
+        if (floating) attach(loose, piece, 1.7);
+        else if (name === 'pele') {
+          const parts = split(piece);
+          attach(head, parts.head, NECK);
+          chest.add(parts.hands);
+        } else if (name.startsWith('cabelo-') && name.endsWith('-tras')) attach(tail, piece, 2.3);
+        else if (ON_HEAD.test(name)) attach(head, piece, NECK);
+        else if (name === 'capa' || name.startsWith('costas-')) attach(cloak, piece, NECK);
+        else chest.add(piece);
       }
       draw();
     },
@@ -232,11 +294,29 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       body.rotation.y = angle;
       draw();
     },
-    drift(seconds) {
-      if (!show) return false;
-      DRIFTS[show](loose, seconds);
+    live(seconds) {
+      if (show) DRIFTS[show](loose, seconds);
+      const breath = Math.sin(seconds * 1.55);
+      chest.scale.set(1 + breath * 0.004, 1 + breath * 0.007, 1 + breath * 0.012);
+      head.position.y = NECK * (1 + breath * 0.007);
+      head.rotation.set(
+        Math.sin(seconds * 0.83) * 0.02,
+        Math.sin(seconds * 0.47) * 0.05,
+        breath * 0.006,
+      );
+      // Atrasado em relação à cabeça: é o que dá peso ao cabelo e ao pano.
+      tail.rotation.set(
+        0.02 + Math.sin(seconds * 0.83 - 0.9) * 0.035,
+        0,
+        Math.sin(seconds * 1.1) * 0.02,
+      );
+      cloak.position.y = head.position.y;
+      cloak.rotation.set(
+        0.015 + Math.sin(seconds * 1.2) * 0.03,
+        0,
+        Math.sin(seconds * 0.7) * 0.012,
+      );
       draw();
-      return true;
     },
     resize(width, height) {
       renderer.setSize(width, height, false);

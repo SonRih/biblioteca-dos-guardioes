@@ -1,14 +1,32 @@
 import { useEffect, useState } from 'react';
 
-import { showpiece, type CharacterLook } from '../../domain/characters/look';
+import type { Legend } from '../../domain/characters/catalog';
+import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Burst, Particles } from '../../shared/fx/Effects';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { CharacterFigure } from './CharacterFigure';
+import type { CharacterPose } from './draw';
 import { entrancePiece, useEntrancePiece } from './entrance-pieces';
 
+/** Como cada coleção revela a rara e a épica: a lendária tem a entrada só dela (ADR-116). */
+const COLLECTION_ENTRANCES: Record<Legend, string> = {
+  corsario: 'mare',
+  ceifador: 'sombra',
+  monge: 'brasa',
+  estelar: 'sinal',
+  tempestade: 'circulo',
+  trovao: 'facho',
+};
+
+/** O nome da entrada desta aparência; `pouso` quando ela não tem uma própria. */
+function entranceOf(look: CharacterLook): string {
+  const step = collectionStep(look);
+  return showpiece(look) ?? (step ? COLLECTION_ENTRANCES[step.legend] : 'pouso');
+}
+
 /** O que voa quando a peça abre. */
-function Opening({ colors, after }: { colors: readonly string[]; after: number }) {
+export function Opening({ colors, after }: { colors: readonly string[]; after: number }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -35,7 +53,7 @@ export function EntranceFx({ look }: { look: CharacterLook }) {
   return (
     <span
       aria-hidden="true"
-      data-entrada={kind ?? 'pouso'}
+      data-entrada={entranceOf(look)}
       data-festa={piece ? '' : undefined}
       className="entrada pointer-events-none absolute -inset-x-[14%] -inset-y-[4%] overflow-hidden"
       style={
@@ -62,10 +80,12 @@ export function EntranceFx({ look }: { look: CharacterLook }) {
 export function EnteringFigure({
   look,
   play,
+  pose = 'pe',
   className,
 }: {
   look: CharacterLook;
   play: number;
+  pose?: CharacterPose;
   className?: string;
 }) {
   const live = useLiveEffects();
@@ -77,9 +97,9 @@ export function EnteringFigure({
     <span className={cn('relative block', className)}>
       <span
         key={ready ? play : 'espera'}
-        className={cn('block', playing && live && `entra-${kind ?? 'pouso'}`)}
+        className={cn('block', playing && live && `entra-${entranceOf(look)}`)}
       >
-        <CharacterFigure look={look} className="w-full" />
+        <CharacterFigure look={look} pose={pose} className="w-full" />
       </span>
       {playing && <EntranceFx key={`fx-${String(play)}`} look={look} />}
     </span>
