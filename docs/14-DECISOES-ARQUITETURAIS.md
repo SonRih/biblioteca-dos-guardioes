@@ -121,5 +121,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [115](adr/ADR-115-filtros-da-comunidade.md) | Filtros da Comunidade no banco; enfeites inteiros só no Início; Configurações em linguagem simples | APROVADA | dono 28/12 |
 | [116](adr/ADR-116-personagem-vivo-e-apresentacao.md) | Personagem que respira, raridade à vista, entrada por coleção e tela de conquista | APROVADA | dono 28/12 |
 | [117](adr/ADR-117-estilo-figura-de-anime.md) | Personagens em estilo figura de anime: corpo CC0 com esqueleto, moldes de roupa, rosto pintado; todas as peças refeitas com os mesmos nomes | APROVADA | dono 29/12 |
+| [118](adr/ADR-118-esqueleto-unico-dos-personagens.md) | Esqueleto único para os personagens 3D: peças convertidas, movimentos por alvos, proporção como dado e roupa em três partes | PROPOSTA | — |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
