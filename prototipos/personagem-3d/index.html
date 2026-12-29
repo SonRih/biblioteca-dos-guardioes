@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Personagem articulado: hoje e protótipo</title>
+<meta name="claude:search" content="Protótipo comparativo de personagem 3D da Biblioteca dos Guardiões. Mostra lado a lado o boneco de hoje e um boneco com esqueleto, com troca de tronco, pernas, pés, cabelo e acessórios, três proporções (atual, anime e chibi), seis movimentos e medidas de desempenho. Abaixo, a comparação entre Three.js próprio, VRM e Blender, a recomendação e o plano de migração.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* A página usa a identidade do app: preto, âmbar, Sora e Onest. Um tema só, de propósito. */
+body{color-scheme:dark;--fundo:#0c0c0f;--placa:#17171c;--linha:#2d2d36;--texto:#f4f1ea;--fraco:#b3aea4;--ambar:#f5a83b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}
+p{margin:0;max-width:68ch}
+.miolo{max-width:1240px;margin:auto;padding-inline:16px}
+button{font:500 15px/1.2 Onest,system-ui,sans-serif;color:inherit;background:var(--placa);border:1px solid var(--linha);border-radius:9px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#6a6a78}button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ambar);border-color:var(--ambar);color:#16110a;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topo{padding:26px 0 14px;display:grid;gap:8px}
+.topo h1{font-size:clamp(30px,4.4vw,48px)}
+.topo p{color:var(--fraco)}
+.mesa{display:grid;gap:14px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:stretch}
+.vistas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:radial-gradient(ellipse 80% 55% at 50% 88%,#5b3a10,#1c140a 60%,#101013);border-radius:14px;overflow:hidden;position:sticky;top:10px;align-self:start}
+.vista{position:relative;height:clamp(430px,74vh,820px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.vista canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vista b{position:absolute;left:14px;top:12px;font:600 16px Sora,sans-serif;z-index:1}
+.vista small{position:absolute;left:14px;right:14px;top:36px;font-size:13px;color:#ddd5c6;z-index:1;line-height:1.35}
+.vistas[data-ver=novo] .vista:first-child,.vistas[data-ver=hoje] .vista:last-of-type{display:none}
+.vistas[data-ver=novo],.vistas[data-ver=hoje]{grid-template-columns:minmax(0,1fr)}
+.aviso{position:absolute;inset:auto 14px 14px;font-size:14px;color:#eee3cf;z-index:1}
+.controles{display:grid;gap:13px;align-content:start}
+.grupo{display:grid;gap:6px}.grupo>span{font-size:14px;color:var(--fraco)}
+.linha{display:flex;flex-wrap:wrap;gap:6px}
+.medidas{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.medidas td,.medidas th{padding:6px 4px;border-top:1px solid var(--linha);text-align:right;font-weight:400}
+.medidas th:first-child,.medidas td:first-child{text-align:left;color:var(--fraco)}
+.troca{font-size:14px;color:var(--fraco);min-height:1.5em}
+@media(max-width:900px){.vistas{top:0;z-index:2;margin-inline:-16px;border-radius:0}.mesa{grid-template-columns:minmax(0,1fr)}.vista{height:min(50vh,460px)}.vista small{display:none}}
+</style>
+<main>
+<section class="miolo">
+  <header class="topo">
+    <h1>O mesmo boneco, agora com esqueleto</h1>
+    <p>Compare o 3D que está no site com o protótipo, feito das mesmas peças. Arraste para girar. A armadura nova só existe no protótipo; no de hoje, o Paladino fica no lugar dela.</p>
+  </header>
+  <div class="mesa">
+    <div class="vistas" id="vistas" data-ver="ambos">
+      <div class="vista" id="v-hoje"><b>Hoje</b><small>Peças rígidas; a roupa é uma peça só</small></div>
+      <div class="vista" id="v-novo"><b>Protótipo</b><small>Peças presas a um esqueleto</small><div class="aviso" id="aviso" role="status">Carregando o boneco…</div></div>
+    </div>
+    <div class="controles">
+      <div class="grupo"><span>Mostrar</span><div class="linha" id="g-ver"></div></div>
+      <div class="grupo"><span>Movimento</span><div class="linha" id="g-mov"></div></div>
+      <div class="grupo"><span>Proporção</span><div class="linha" id="g-prop"></div></div>
+      <div class="grupo"><span>Tronco</span><div class="linha" id="g-tronco"></div></div>
+      <div class="grupo"><span>Pernas</span><div class="linha" id="g-pernas"></div></div>
+      <div class="grupo"><span>Pés</span><div class="linha" id="g-pes"></div></div>
+      <div class="grupo"><span>Cabelo</span><div class="linha" id="g-cabelo"></div></div>
+      <div class="grupo"><span>Acessórios</span><div class="linha" id="g-extra"></div></div>
+      <p class="troca" id="troca" role="status"></p>
+      <table class="medidas"><thead><tr><th>Medido neste aparelho</th><th>Hoje</th><th>Protótipo</th></tr></thead><tbody id="medidas"></tbody></table>
+      <button id="copiar">Copiar medidas</button>
+    </div>
+  </div>
+</section>
+<style>
+.faixa{background:#f5a83b;color:#16110a;margin-top:44px;padding:44px 0}
+.faixa .miolo{display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.faixa p{margin-top:12px;font-size:18px}
+.somas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin:0}
+.somas div{border-top:2px solid #16110a;padding-top:8px}
+.somas dt{font-size:15px;line-height:1.35}.somas dd{margin:0;font:700 clamp(28px,4vw,42px)/1.05 Sora,sans-serif}
+.bloco{padding-top:44px}.bloco>p{margin-top:10px;color:var(--fraco)}
+.tab{width:100%;border-collapse:collapse;margin-top:18px}
+.tab th,.tab td{padding:12px 14px 12px 0;border-top:1px solid var(--linha);text-align:left;vertical-align:top;font-weight:400}
+.tab thead th{font:600 17px Sora,sans-serif;border:0}.tab td:first-child{color:var(--fraco)}
+.tab td:nth-child(2){color:#ffdca3}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:18px}
+.duas ul,.fases{margin:10px 0 0;padding-left:20px;display:grid;gap:9px}
+.fases{gap:14px;margin-top:18px}.fases b{font-weight:600}
+.fim{padding-bottom:60px}
+@media(max-width:800px){.faixa .miolo,.duas{grid-template-columns:minmax(0,1fr)}
+.tab thead{display:none}.tab tr{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--linha)}.tab td{border:0;padding:0}.tab td:first-child{font-weight:600;color:var(--texto)}.tab td[data-l]::before{content:attr(data-l) ": ";color:var(--fraco)}}
+</style>
+<section class="faixa"><div class="miolo">
+  <div><h2>Recomendação: manter Three.js e Blender, e acrescentar o esqueleto</h2>
+  <p>As opções A e C são duas metades da mesma solução: o Blender produz e o Three.js mostra. O projeto já tem as duas. O que falta é parar de congelar a pose quando a peça sai do Blender.</p></div>
+  <dl class="somas">
+    <div><dd>575</dd><dt>peças do catálogo que podem ser convertidas, em vez de refeitas</dt></div>
+    <div><dd>41 s</dd><dt>para converter as cerca de 40 camadas deste teste</dt></div>
+    <div><dd>+4 KB</dd><dt>de código 3D com esqueleto; com VRM seriam +37 KB</dt></div>
+    <div><dd>0</dd><dt>mudança nos personagens salvos e nas skins ganhas</dt></div>
+  </dl>
+</div></section>
+<section class="miolo bloco">
+  <h2>As três opções</h2>
+  <table class="tab"><thead><tr><th></th><th>A + C: esqueleto próprio</th><th>B: VRM</th></tr></thead><tbody>
+  <tr><td>Catálogo atual</td><td data-l="Próprio">Aproveitado por conversão, com revisão das roupas mais rígidas</td><td data-l="VRM">Refeito do zero no VRoid Studio</td></tr>
+  <tr><td>Combinar peças</td><td data-l="Próprio">Cada peça é um arquivo e usa o mesmo esqueleto</td><td data-l="VRM">O formato guarda um avatar inteiro; trocar peça exigiria montagem nossa por cima</td></tr>
+  <tr><td>Rosto e expressão</td><td data-l="Próprio">Troca de olhos e boca, já desenhados</td><td data-l="VRM">Melhor: expressões prontas e suaves</td></tr>
+  <tr><td>Cabelo e capa</td><td data-l="Próprio">Corda de ossos própria, no protótipo</td><td data-l="VRM">Já vem pronto na biblioteca</td></tr>
+  <tr><td>Quem produz</td><td data-l="Próprio">Código no repositório, repetível</td><td data-l="VRM">Alguém modelando à mão, peça por peça</td></tr>
+  <tr><td>Identidade</td><td data-l="Próprio">Nossa</td><td data-l="VRM">Tende ao visual padrão do VRoid</td></tr>
+  </tbody></table>
+</section>
+<section class="miolo bloco">
+  <h2>O que o protótipo provou e o que não provou</h2>
+  <div class="duas">
+    <div><h3>Provado</h3><ul>
+      <li>Tronco, pernas e pés trocam separados, sem recarregar o resto.</li>
+      <li>A mesma peça serve às três proporções, inclusive chibi.</li>
+      <li>Um movimento serve a qualquer roupa e a qualquer proporção.</li>
+      <li>Boa parte do ganho visual vem da luz, do contorno e da sombra. Desligue “Luz nova” para comparar.</li>
+      <li>Skin de destaque precisa de peça modelada para isso: compare “Armadura nova” com “Cavaleiro”.</li>
+    </ul></div>
+    <div><h3>Ainda não</h3><ul>
+      <li>A velocidade em celular de verdade. Abra no seu, deixe em “Só o protótipo” e toque em “Copiar medidas”.</li>
+      <li>A mão aberta: os dedos foram modelados fechados e ficam tortos.</li>
+      <li>Placas antigas, como as do Samurai, se soltam em movimentos largos.</li>
+      <li>O desenho é mais pesado: cerca de três vezes mais triângulos que hoje, por causa do contorno e da sombra. Haverá um modo leve.</li>
+    </ul></div>
+  </div>
+</section>
+<section class="miolo bloco fim">
+  <h2>Migração, se você aprovar</h2>
+  <ol class="fases">
+    <li><b>Medir e decidir.</b> Teste no seu celular e escolha da proporção.</li>
+    <li><b>Converter o catálogo.</b> Esqueleto em todas as peças, mão nova e revisão automática de peças que atravessam. O site não muda.</li>
+    <li><b>Ligar no “Girar em 3D”.</b> Primeiro só ali, com o sistema atual como reserva.</li>
+    <li><b>Refazer as imagens.</b> As figuras 2D saem dos mesmos modelos, para foto e 3D serem iguais em todas as telas.</li>
+    <li><b>Separar tronco, pernas e pés no Criador.</b> Quem não escolher nada continua com a roupa completa.</li>
+    <li><b>Refinar skins por raridade.</b> Lendárias primeiro, com modelagem e movimento próprios.</li>
+  </ol>
+</section>
+
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module" src="./pagina.js"></script>
+</body>
+</html>
