@@ -30,7 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'novo',
-        text: 'Guarda-roupa: "Como conquistei" mostra as missões que deram cada skin, o resultado e o dia.',
+        text: 'Guarda-roupa: a skin que você já ganhou mostra no cartão as missões que a deram e o dia de cada uma.',
       },
       {
         kind: 'novo',
