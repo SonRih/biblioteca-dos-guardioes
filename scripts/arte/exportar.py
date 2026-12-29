@@ -1,7 +1,7 @@
-"""Leva os PNG do Blender para o app em WebP (Python com Pillow, fora do Blender).
+"""Leva a arte para o app (Python com Pillow, fora do Blender).
 
-  python3 scripts/arte/exportar.py personagem <pasta dos PNG> <pose...>
-  python3 scripts/arte/exportar.py modelos <pasta dos GLB de modelo.py>
+  python3 scripts/arte/exportar.py personagem <pasta das fotos de fotos.mjs> <pe|pe-f|vitoria|…>
+  python3 scripts/arte/exportar.py modelos <pasta dos GLB de esqueleto.py>
   python3 scripts/arte/exportar.py imagem <arquivo.png> <destino.webp> [largura] [qualidade]
 
 `personagem` junta as peças novas às que já existem em `src/features/characters/arte` e atualiza o
@@ -11,9 +11,12 @@ em 3D (ADR-104), que o app abre com o descompressor do próprio navegador.
 
 import gzip
 import json
+import shutil
+import struct
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ARTE = Path(__file__).parents[2] / "src/features/characters/arte"
@@ -24,37 +27,79 @@ def visivel(image):
     return image.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox() is not None
 
 
-def personagem(source, poses):
-    for pose in poses:
-        manifest_file = ARTE / f"{pose}.json"
-        manifest = json.loads(manifest_file.read_text())
-        tints = json.loads((source / f"{pose}.json").read_text())
-        for file in sorted(source.glob(f"{pose}-*.png")):
-            name = file.name[len(pose) + 1 : -4]
+def personagem(source, folders):
+    """Refaz a pasta inteira: o que não veio nas fotos sai."""
+    for folder in folders:
+        target = ARTE / folder
+        target.mkdir(exist_ok=True)
+        tints, manifest, kept = json.loads((source / f"{folder}.json").read_text()), {}, set()
+        for file in sorted(source.glob(f"{folder}@*.png")):
+            name = file.name[len(folder) + 1 : -4]
             if name.endswith(".m"):
                 continue
             image = Image.open(file).convert("RGBA")
             if not visivel(image):
                 continue
-            if name.startswith(("cabelo", "barba")):  # o fio foi feito escuro de um lado: a cor escolhida clareia
-                r, g, b, a = image.split()
-                r, g, b = (c.point(lambda v: min(255, round(v * 1.22))) for c in (r, g, b))
-                image = Image.merge("RGBA", (r, g, b, a))
-            image.save(ARTE / pose / f"{name}.webp", quality=86, method=4)
+            size = (image.width // 2, image.height // 2)  # a foto sai no dobro
+            image.resize(size, Image.LANCZOS).save(target / f"{name}.webp", quality=80, method=5)
+            kept.add(f"{name}.webp")
             if name.startswith("luz-"):
                 continue
             manifest[name] = tints[name]
             if tints[name] == "parte":
-                alpha = Image.open(source / f"{pose}-{name}.m.png").convert("RGBA").getchannel("A")
-                mask = Image.new("RGBA", alpha.size, (255, 255, 255, 0))
+                alpha = Image.open(source / f"{folder}@{name}.m.png").convert("RGBA").getchannel("A").resize(size, Image.LANCZOS)
+                mask = Image.new("RGBA", size, (255, 255, 255, 0))
                 mask.putalpha(alpha)
-                mask.save(ARTE / pose / f"{name}.m.webp", quality=70, method=4)
-        manifest_file.write_text(json.dumps(manifest, indent=2) + "\n")
+                mask.save(target / f"{name}.m.webp", quality=70, method=4)
+                kept.add(f"{name}.m.webp")
+        for file in target.glob("*.webp"):
+            if file.name not in kept:
+                file.unlink()
+        (ARTE / f"{folder}.json").write_text(json.dumps(dict(sorted(manifest.items())), indent=2) + "\n")
+
+
+PASSO = {"POSITION": 8, "NORMAL": 8, "_FEM": 48, "_NFEM": 8, "COLOR_0": 4, "_ACABAMENTO": 12, "WEIGHTS_0": 17}
+
+
+def aparar(data):
+    """Tira a precisão que não se vê e põe os pontos na ordem de uso: o arquivo comprimido cai à metade."""
+    size = struct.unpack_from("<I", data, 12)[0]
+    gltf, start = json.loads(data[20 : 20 + size]), 28 + size
+    blob = bytearray(data[start:])
+
+    def array(index):
+        a = gltf["accessors"][index]
+        view = gltf["bufferViews"][a["bufferView"]]
+        kind = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32}[a["componentType"]]
+        return np.frombuffer(blob, kind, view["byteLength"] // np.dtype(kind).itemsize, view["byteOffset"]).reshape(a["count"], -1), view["byteOffset"]
+
+    for primitive in gltf["meshes"][0]["primitives"]:
+        faces, at = array(primitive["indices"])
+        order, first = np.unique(faces, return_index=True)
+        rank = order[np.argsort(first)]
+        back = np.empty(rank.max() + 1, np.int64)
+        back[rank] = np.arange(len(rank))
+        new = back[faces[:, 0]].astype(faces.dtype).tobytes()
+        blob[at : at + len(new)] = new
+        for name, index in primitive["attributes"].items():
+            values, at = array(index)
+            out = values.astype(np.int32)
+            step = PASSO.get(name)
+            if step:
+                top = np.iinfo(values.dtype).max
+                out = np.clip(np.round(out / step) * step, -top if values.dtype.kind == "i" else 0, top)
+                if name == "WEIGHTS_0":
+                    out[:, 0] += 255 - out.sum(1)  # os quatro somam sempre um inteiro
+            rows = out.astype(values.dtype)
+            ordered = np.concatenate([rows[rank], rows[np.setdiff1d(np.arange(len(rows)), rank)]]).tobytes()
+            blob[at : at + len(ordered)] = ordered
+    return data[:start] + bytes(blob)
 
 
 def modelos(source):
+    shutil.copy(source / "esqueleto.json", MODELOS / "esqueleto.json")
     for file in sorted(source.glob("*.glb")):
-        (MODELOS / f"{file.stem}.bin").write_bytes(gzip.compress(file.read_bytes(), 9, mtime=0))
+        (MODELOS / f"{file.stem}.bin").write_bytes(gzip.compress(aparar(file.read_bytes()), 9, mtime=0))
 
 
 def imagem(source, target, width=None, quality=84):

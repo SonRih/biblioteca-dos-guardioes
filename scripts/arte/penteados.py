@@ -85,6 +85,8 @@ class Cut:
             "lado": ((34, -80, -0.22, 0.088), (26, -60, -0.12, 0.086), (18, -41, -0.035, 0.080), (10, -24, 0.0, 0.074), (2, -7, -0.02, 0.066), (-6, 10, 0.02, 0.060), (-14, 27, 0.0, 0.066), (-26, 45, -0.07, 0.076), (-38, 63, -0.18, 0.084), (-46, 80, -0.27, 0.080)),
             "reta": tuple((-a * 0.5, a, -0.0 - 0.16 * (abs(a) / 78) ** 3, 0.074) for a in range(-78, 79, 13)),
             "meio": tuple((s * 4, s * a, e, w) for s in (-1, 1) for a, e, w in ((22, 0.13, 0.060), (36, 0.03, 0.078), (50, -0.08, 0.086), (64, -0.20, 0.088), (78, -0.28, 0.080))),
+            "garras": ((30, -66, -0.16, 0.070), (22, -46, -0.05, 0.078), (12, -27, 0.03, 0.072), (4, -8, -0.03, 0.066), (-8, 14, 0.05, 0.060), (-18, 34, -0.01, 0.076), (-30, 56, -0.12, 0.074)),
+            "caida": ((34, -72, -0.24, 0.080), (28, -52, -0.10, 0.084), (22, -33, -0.12, 0.084), (15, -15, -0.10, 0.078), (6, 2, -0.02, 0.066), (-8, 22, 0.05, 0.062), (-22, 44, -0.03, 0.074), (-34, 64, -0.16, 0.078)),
             "curta": tuple((-a * 0.4, a, 0.11 - 0.12 * (abs(a) / 74) ** 2, 0.064) for a in range(-72, 73, 12)),
         }
         for a, b, e, w in tables[style]:
@@ -121,6 +123,22 @@ class Cut:
                 size = long * self.r.uniform(0.82, 1.2)
                 drift = np.array([self.j(0.07), 0.07, -droop * size * 2])
                 self.lock([b - way * 0.04, b + way * size * 0.38 + drift * 0.1, b + way * size * 0.72 + drift * 0.45, b + way * size + drift], 0.105, thick=0.62, root=0.85, tip=0.95)
+
+    def wild(self, long=0.36, rows=((0.44, 13), (0.62, 13), (0.78, 11), (0.92, 8)), rise=0.30, lean=(0.0, 0.10), start=70, hook=0.10, width=0.092):
+        """Mechas grandes e pontudas que saem do couro e viram na ponta, como labaredas."""
+        for r, (t, count) in enumerate(rows):
+            n, edge = fine(count, max(6, count * 3 // 4)), start if t < 0.72 else 58
+            for i in range(n):
+                az = edge + (360 - 2 * edge) * (i + 0.5 * (r % 2)) / (n - 0.5) + self.j(5)
+                a, b = math.radians(az), around(az, t, 0.0)
+                up = rise + 0.9 * max(0, t - 0.55) / 0.45
+                back = 0.85 * max(0, t - 0.60) / 0.35  # as do topo vão para trás: em pé, viram chifre
+                d = np.array([math.sin(a) + lean[0], -math.cos(a) * (1 - 0.5 * min(back, 1)) + lean[1] + back, up])
+                d /= np.linalg.norm(d)
+                size = long * self.r.uniform(0.80, 1.18) * (0.82 if t < 0.5 else 1.0)
+                turn = hook * (1 if self.r.random() < 0.72 else -0.7) * np.array([0.25 * math.sin(a), 0.1, 1.0])
+                side = np.array([math.cos(a), math.sin(a), 0]) * self.j(0.05)
+                self.lock([b - d * 0.07, b + d * size * 0.30, b + d * size * 0.62 + side + turn * 0.18, b + d * size * 0.86 + side * 1.6 + turn * 0.62, b + d * size + side * 1.8 + turn * 1.15], width * self.r.uniform(0.9, 1.12), thick=0.5, root=0.9, tip=1.15, ridges=2)
 
     def length(self, end=-1.7, wave=0.06, width=0.09, layers=3, start=96, spread=0.3, count=17):
         """O comprimento nas costas, em planos que abrem para baixo."""
@@ -231,6 +249,12 @@ def hair(P, kind):
             c.length(-0.02, 0.012, 0.085, layers=2, start=82, spread=0.10, count=19)
         elif kind == "cortina":
             c.length(-0.10, 0.03, 0.08, layers=2, spread=0.12)
+        elif kind == "selvagem":
+            c.length(-0.85, 0.05, 0.085, layers=3, start=100, spread=0.55, count=15)
+        elif kind == "corvo":
+            c.length(-0.28, 0.03, 0.075, layers=2, start=110, spread=0.30, count=15)
+        elif kind == "navalha":
+            c.length(0.02, 0.01, 0.085, layers=2, start=84, spread=0.16, count=19)
         elif kind == "mullet":
             c.length(-0.55, 0.05, 0.07, layers=2, start=118, spread=0.34, count=15)
         elif kind == "dread":
@@ -276,9 +300,14 @@ def hair(P, kind):
         elif kind in ("cacheado", "black"):
             c.curls(((0.16, 16), (0.28, 20), (0.42, 22), (0.55, 22)), 0.05, 0.03 if kind == "cacheado" else 0.05, start=74)
         else:
-            c.sides(ear=0.24 if kind in ("bagunca", "jogado", "cortina", "mullet") else 0.3, low=0.16 if kind != "pixie" else 0.28, back=0.02 if kind != "pixie" else 0.16)
+            c.sides(ear=0.24 if kind in ("bagunca", "jogado", "cortina", "mullet", "selvagem", "corvo") else 0.3, low=0.16 if kind != "pixie" else 0.28, back=0.02 if kind != "pixie" else 0.16)
         if kind in ("longo", "ondulado"):
             c.front_locks(-0.85, 0.03 if kind == "longo" else 0.08)
+        if kind == "navalha":  # um lado bem mais comprido, com a ponta em lâmina
+            for s, e in ((-1, -0.34), (1, 0.10)):
+                for k in range(4):
+                    a = s * (60 + 9 * k)
+                    c.lock([around(a, 0.84, 0.04), around(a, 0.58, 0.08), around(a, 0.3, 0.09), around(a - s * 5, 0.12, 0.10), around(a - s * 13, 0.04, 0.08) + [0, 0, min(0, e + 0.07 * k)]], 0.072, thick=0.32, tip=1.1)
         if kind == "chanel":
             for s in (-1, 1):
                 for k in range(4):
@@ -310,8 +339,14 @@ def hair(P, kind):
             c.fringe("meio", 0.46)
         elif kind in ("pixie", "jogado"):
             c.fringe("lado", 0.47)
-        elif kind == "espetado":
-            c.fringe("curta", 0.47)
+        elif kind in ("espetado", "selvagem"):
+            c.fringe("garras", 0.47)
+        elif kind == "corvo":
+            c.fringe("caida", 0.44)
+        elif kind == "navalha":
+            c.fringe("lado", 0.45)
+        elif kind == "ventania":
+            c.fringe("lado", 0.50)
         elif kind in ("tranca", "maria", "rabo", "coque"):
             c.fringe({"tranca": "lado", "maria": "reta", "rabo": "lado", "coque": "meio"}[kind], 0.49)
         elif kind == "samurai":
@@ -341,7 +376,18 @@ def hair(P, kind):
             c.swept(0.05, side=1, end=0.6, count=11)
         elif kind == "espetado":
             c.crown(low=0.34, layers=1)
-            c.spikes(0.36, ((0.40, 13), (0.58, 13), (0.76, 12), (0.93, 9)), 0.06)
+            c.wild(0.36)
+        elif kind == "selvagem":
+            c.crown(low=0.24, layers=1, out=0.10)
+            c.wild(0.34, ((0.30, 11), (0.46, 12), (0.64, 12), (0.80, 10), (0.93, 7)), rise=0.02, hook=-0.10)
+        elif kind == "corvo":
+            c.crown(low=0.22, out=0.10, flick=0.04)
+            c.wild(0.21, ((0.50, 11), (0.68, 11), (0.84, 9), (0.95, 6)), rise=0.10, hook=0.05, width=0.080)
+        elif kind == "ventania":
+            c.crown(low=0.30, layers=1, out=0.08)
+            c.wild(0.36, ((0.46, 12), (0.64, 12), (0.80, 10), (0.93, 8)), rise=0.18, lean=(0.75, 0.55), hook=0.09)
+        elif kind == "navalha":
+            c.crown(low=0.14, out=0.075)
         elif kind == "social":
             c.swept(0.02, side=0.6, width=0.07, end=0.5)
         elif kind == "topete":

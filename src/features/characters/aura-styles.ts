@@ -1,4 +1,4 @@
-import type { Showpiece } from '../../domain/characters/catalog';
+import type { ClosedSkin, Showpiece } from '../../domain/characters/catalog';
 import type { CharacterLook } from '../../domain/characters/look';
 import type { Flow } from '../../shared/fx/flow';
 import type { ParticleName } from '../../shared/fx/particles';
@@ -13,8 +13,8 @@ interface AuraStyle {
   particles: readonly { kind: ParticleName; amount: number; size: number }[];
 }
 
-/** Efeito escolhido ou, sem um, o da lendária ou skin de festa vestida por inteiro (ADR-106 e 107). */
-export type AuraKind = NonNullable<CharacterLook['aura']> | Showpiece;
+/** Efeito escolhido ou, sem um, o da lendária, skin de festa ou personagem pronto (ADR-106, 107 e 120). */
+export type AuraKind = NonNullable<CharacterLook['aura']> | Showpiece | ClosedSkin;
 
 export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
   cabra: {
@@ -255,5 +255,64 @@ export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
       { kind: 'energia', colors: ['#a35a00', '#ffb01e', '#fff0a0'], behind: false },
     ],
     particles: [{ kind: 'fagulha', amount: 1.2, size: 1.2 }],
+  },
+  mareante: {
+    glow: '47 155 232',
+    floor: '168 236 255',
+    flows: [
+      { kind: 'agua', colors: ['#0b3f8c', '#2f9be8', '#a8ecff'], behind: true },
+      { kind: 'agua', colors: ['#0b3f8c', '#2f9be8', '#a8ecff'], behind: false },
+    ],
+    particles: [{ kind: 'bolha', amount: 0.4, size: 0.9 }],
+  },
+  relampago: {
+    glow: '79 224 255',
+    floor: '190 244 255',
+    flows: [
+      { kind: 'raio', colors: ['#0f5f8a', '#3fd8ff', '#e2fbff'], behind: true },
+      { kind: 'raio', colors: ['#0f5f8a', '#3fd8ff', '#e2fbff'], behind: false },
+    ],
+    particles: [{ kind: 'fagulha', amount: 0.4, size: 0.8 }],
+  },
+  alvorada: {
+    glow: '255 200 80',
+    floor: '255 236 170',
+    flows: [
+      { kind: 'energia', colors: ['#b86a00', '#ffc23a', '#fff6c8'], behind: true, power: 0.8 },
+      { kind: 'energia', colors: ['#b86a00', '#ffc23a', '#fff6c8'], behind: false, power: 0.8 },
+      { kind: 'simbolo', colors: ['#8a5a00', '#ffc23a', '#fff6c8'], behind: true },
+      { kind: 'simbolo', colors: ['#8a5a00', '#ffc23a', '#fff6c8'], behind: false },
+    ],
+    particles: [{ kind: 'fagulha', amount: 1, size: 1 }],
+  },
+  carmesim: {
+    glow: '220 30 50',
+    floor: '255 90 90',
+    flows: [
+      { kind: 'fogo', colors: ['#1c0206', '#c2101f', '#ff5a4a'], behind: true },
+      { kind: 'fogo', colors: ['#1c0206', '#c2101f', '#ff5a4a'], behind: false },
+    ],
+    particles: [{ kind: 'fagulha', amount: 0.7, size: 0.9 }],
+  },
+  veu: {
+    glow: '150 90 230',
+    floor: '200 170 255',
+    flows: [
+      { kind: 'sombra', colors: ['#1d0a36', '#8a4cff', '#d9c2ff'], behind: true },
+      { kind: 'sombra', colors: ['#1d0a36', '#8a4cff', '#d9c2ff'], behind: false },
+      { kind: 'simbolo', colors: ['#2a0f52', '#8a4cff', '#d9c2ff'], behind: true },
+      { kind: 'simbolo', colors: ['#2a0f52', '#8a4cff', '#d9c2ff'], behind: false },
+    ],
+    particles: [],
+  },
+  vazio: {
+    glow: '70 120 255',
+    floor: '150 190 255',
+    flows: [
+      { kind: 'sombra', colors: ['#060a24', '#2f62ff', '#a9c8ff'], behind: true },
+      { kind: 'sombra', colors: ['#060a24', '#2f62ff', '#a9c8ff'], behind: false },
+      { kind: 'raio', colors: ['#123a9a', '#3f7cff', '#cfe0ff'], behind: true, power: 0.7 },
+    ],
+    particles: [],
   },
 };

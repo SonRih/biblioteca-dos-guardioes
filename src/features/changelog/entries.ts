@@ -22,8 +22,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-29',
-    title: 'Personagens redesenhados em estilo anime',
+    title: 'Personagens de anime, heróis, vilões e efeitos novos',
     changes: [
+      {
+        kind: 'novo',
+        text: 'Personagens com traço mais agressivo: rosto afunilado, olhar afiado e corpo definido. Agora dá para escolher corpo masculino ou feminino, em Meu personagem → Corpo.',
+      },
+      {
+        kind: 'novo',
+        text: 'Heróis e Vilões: duas coleções com seis personagens prontos, cada um com rosto, cabelo e efeito próprios.',
+      },
+      {
+        kind: 'novo',
+        text: 'O personagem em 3D ganhou esqueleto: respira, pisca e faz saudação, vitória, combate, dança e apresentação.',
+      },
+      {
+        kind: 'novo',
+        text: 'Quatro cortes de cabelo (Selvagem, Corvo, Ventania e Navalha) e olhos Afiados e Acesos.',
+      },
       {
         kind: 'novo',
         text: 'Personagens: corpo, rosto e cabelo novos, em estilo figura de anime. Todas as skins, roupas, chapéus e acessórios foram refeitos, também em 3D. O que você montou e ganhou continua igual.',

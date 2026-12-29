@@ -94,6 +94,12 @@ def boot(material, tall=0.56, sole=None, low=False, sock=None):
             feet = [b.j[f"foot.{s}"] for s in "LR"]
             fold = lambda p: ring(p) * max(math.exp(-(np.linalg.norm(np.array(p) - f) / 0.17) ** 2) for f in feet)  # noqa: E731
         parts.append(skin_of((b.leg > 0.5) & (t > tall) & (t < 1.035), material, lambda p: 0.026, flat=6, fold=fold, thick=0.014))
+        if not b.seated:  # a dobra no alto do cano
+            top = max(v.co.z for v in parts[-1].data.vertices)
+            for tag, side in (("L", 1), ("R", -1)):
+                knee, foot = b.j[f"lowerleg01.{tag}"], b.j[f"foot.{tag}"]
+                c = knee + (foot - knee) * (knee[2] - top) / (knee[2] - foot[2])
+                parts.append(wrap([(top + 0.012, 0.030), (top - 0.02, 0.042), (top - 0.075, 0.038)], material, mask=f"perna{side}", center=(float(c[0]), float(c[1])), thick=0.012))
     elif sock:
         parts.append(skin_of((b.leg > 0.5) & (t > 0.70) & (b.foot < 0.75), sock, 0.014, flat=3))
     for tag, side in (("L", 1), ("R", -1)):

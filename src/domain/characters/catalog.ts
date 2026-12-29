@@ -21,6 +21,11 @@ interface Option {
 type Options = readonly Option[];
 export type Value<T extends Options> = T[number]['value'];
 
+export const BODIES = [
+  { value: 'm', label: 'Masculino' },
+  { value: 'f', label: 'Feminino' },
+] as const;
+
 export const SKINS = [
   { value: '#ffe6d9', label: 'Tom 1' },
   { value: '#ffe0cc', label: 'Tom 2' },
@@ -116,6 +121,8 @@ export const EYES = [
   { value: 'bravos', label: 'Bravos' },
   { value: 'estrela', label: 'Estrelados' },
   { value: 'duplo', label: 'Um de cada cor' },
+  { value: 'afiados', label: 'Afiados' },
+  { value: 'acesos', label: 'Acesos' },
 ] as const;
 
 export const BROWS = [
@@ -199,6 +206,10 @@ export const HAIRS = [
   { value: 'quadrado', label: 'Flat top' },
   { value: 'boxeadora', label: 'Tranças boxeadora' },
   { value: 'trancinhas', label: 'Box braids' },
+  { value: 'selvagem', label: 'Selvagem' },
+  { value: 'corvo', label: 'Corvo' },
+  { value: 'ventania', label: 'Ventania' },
+  { value: 'navalha', label: 'Navalha' },
 ] as const;
 
 export const BEARDS = [
@@ -345,6 +356,12 @@ export const SKIN_OUTFITS = [
   { value: 'alquimia', label: 'Casaco de poções' },
   { value: 'relojoeira', label: 'Vestido de corda' },
   { value: 'gatuno', label: 'Fraque de gala' },
+  { value: 'mareante', label: 'Lâmina da Maré' },
+  { value: 'relampago', label: 'Punho do Relâmpago' },
+  { value: 'alvorada', label: 'Guardião da Alvorada' },
+  { value: 'carmesim', label: 'Lâmina Carmesim' },
+  { value: 'veu', label: 'Soberana do Véu' },
+  { value: 'vazio', label: 'General do Vazio' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -394,6 +411,12 @@ export const SKIN_HATS = [
   { value: 'alquimia', label: 'Chapéu de cogumelos' },
   { value: 'relojoeira', label: 'Mostrador de latão' },
   { value: 'gatuno', label: 'Chapéu de gato' },
+  { value: 'mareante', label: 'Presilha da maré' },
+  { value: 'relampago', label: 'Faixa do relâmpago' },
+  { value: 'alvorada', label: 'Diadema da alvorada' },
+  { value: 'carmesim', label: 'Brinco carmesim' },
+  { value: 'veu', label: 'Coroa do véu' },
+  { value: 'vazio', label: 'Elmo do vazio' },
 ] as const;
 
 export const GLASSES = [
@@ -609,3 +632,14 @@ export const PETS = [
   { value: 'raposa', label: 'Raposa de Brasa', color: '#e0662a' },
   { value: 'corvo', label: 'Corvo do Eclipse', color: '#3a2f52' },
 ] as const;
+
+/** Heróis e Vilões (ADR-120): personagens prontos, que não se misturam com outras peças. */
+export const CLOSED_SKINS = [
+  'mareante',
+  'relampago',
+  'alvorada',
+  'carmesim',
+  'veu',
+  'vazio',
+] as const;
+export type ClosedSkin = (typeof CLOSED_SKINS)[number];

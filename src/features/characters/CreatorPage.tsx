@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 
 import {
   AURAS,
+  BODIES,
   OUTFIT_COLORS,
   LEGENDS,
   PETS,
@@ -14,6 +15,7 @@ import {
   type Style,
 } from '../../domain/characters/catalog';
 import {
+  closedSkin,
   DEFAULT_LOOK,
   fullLegend,
   collectionStep,
@@ -23,6 +25,7 @@ import {
   type CharacterLook,
 } from '../../domain/characters/look';
 import {
+  displayLook,
   displaySkin,
   lockedPieces,
   standOpen,
@@ -215,7 +218,12 @@ function SlotPanel({
             zoom={slot.zoom}
             look={{ ...choose(look, slot, option.value), ...slot.clear }}
             onSelect={() => {
-              set((current) => choose(current, slot, option.value));
+              set((current) => {
+                const next = choose(current, slot, option.value);
+                return closedSkin(current) && next.outfit !== current.outfit
+                  ? { ...next, hat: null }
+                  : next;
+              });
             }}
           />
         ))}
@@ -313,7 +321,7 @@ const NOTHING = { value: null, label: 'Nenhum', rarity: null, locked: false };
 const TABS = [
   { id: 'modelos', label: 'Modelos' },
   { id: 'visuais', label: 'Meus visuais' },
-  { id: 'pele', label: 'Pele' },
+  { id: 'pele', label: 'Corpo' },
   ...CREATOR_TABS.map(({ id, label }) => ({ id, label })),
   { id: 'mascote', label: 'Mascote' },
   { id: 'efeito', label: 'Efeito' },
@@ -477,17 +485,36 @@ export function Creator({
     );
   } else if (tab === 'pele') {
     panel = (
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 font-display text-lg">Tom de pele</legend>
-        <Swatches
-          title="Tom de pele"
-          palette={SKINS}
-          value={look.skin}
-          onChange={(skin) => {
-            if (skin) set((current) => ({ ...current, skin }));
-          }}
-        />
-      </fieldset>
+      <div className="flex flex-col gap-8">
+        <fieldset>
+          <legend className="mb-3 font-display text-lg">Corpo</legend>
+          <div className={GRID}>
+            {BODIES.map(({ value, label }) => (
+              <Choice
+                key={value}
+                label={label}
+                look={{ ...displayLook(look), body: value }}
+                zoom="corpo"
+                selected={look.body === value}
+                onSelect={() => {
+                  set((current) => ({ ...current, body: value }));
+                }}
+              />
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-3 font-display text-lg">Tom de pele</legend>
+          <Swatches
+            title="Tom de pele"
+            palette={SKINS}
+            value={look.skin}
+            onChange={(skin) => {
+              if (skin) set((current) => ({ ...current, skin }));
+            }}
+          />
+        </fieldset>
+      </div>
     );
   } else if (tab === 'mascote') {
     panel = (
@@ -734,6 +761,28 @@ export function Creator({
           </div>
         </div>
         <div className="order-3 flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4 side:border-l side:border-white/10 lg:p-6">
+          {closedSkin(look) && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-3 text-sm">
+              <p>
+                Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta
+                quando você tirar a skin.
+              </p>
+              <button
+                type="button"
+                className={TOOL}
+                onClick={() => {
+                  set((current) => ({
+                    ...current,
+                    outfit: DEFAULT_LOOK.outfit,
+                    outfitColor: DEFAULT_LOOK.outfitColor,
+                    hat: null,
+                  }));
+                }}
+              >
+                Tirar a skin
+              </button>
+            </div>
+          )}
           {locked.length > 0 && (
             <p
               role="status"

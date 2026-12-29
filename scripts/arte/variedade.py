@@ -462,11 +462,11 @@ def outfit(P, kind, pose):
     return gloves
 
 
-EYES = ("puxados", "bravos", "estrela", "duplo")
+EYES = ("puxados", "bravos", "estrela", "duplo", "afiados", "acesos")
 BROWS = ("arqueada", "unida")
 MOUTHS = ("gatinho", "beijo", "chiclete", "janelinha", "ouro")
 MARKS = ("covinhas", "vitiligo", "olheiras", "tatuagem", "estrelinhas")
-HAIRS = ("cortina", "pixie", "jogado", "quadrado", "boxeadora", "trancinhas")
+HAIRS = ("cortina", "pixie", "jogado", "quadrado", "boxeadora", "trancinhas", "selvagem", "corvo", "ventania", "navalha")
 BEARDS = ("fino", "mosca", "ancora", "suicas", "lenhador")
 GLASSES = ("leitura", "esportivo", "coracao")
 MASKS = ("tecido",)

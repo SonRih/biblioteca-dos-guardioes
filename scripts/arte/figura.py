@@ -70,10 +70,10 @@ def two_bones(start, target, first, second, hint):
 class Pose:
     """O corpo numa pose: pontos, juntas e a superfície em volta de cada parte."""
 
-    def __init__(self, name, fist=True):
-        s, self.name = ALTURA, name
-        self.rest = DADOS["verts"].astype(float) * s
-        head, tail = DADOS["head"].astype(float) * s, DADOS["tail"].astype(float) * s
+    def __init__(self, name, fist=True, corpo=""):
+        s, self.name = ALTURA, name  # `corpo`: "" é o neutro, onde as peças são modeladas; "_m" e "_f", os do app
+        self.rest = DADOS["verts" + corpo].astype(float) * s
+        head, tail = DADOS["head" + corpo].astype(float) * s, DADOS["tail" + corpo].astype(float) * s
         self.seated = name in ("esq", "dir")
         world = {}
         j = lambda b: head[OSSO[b]]  # noqa: E731
@@ -604,7 +604,7 @@ def part_of(slot, mid, low, high, b):
     if slot in ("chapeu", "noite"):
         return (lambda p: _head(p, b)), 0.6 * H
     if slot == "controle":  # na mão de fora; a de dentro dá o soquinho
-        outer = -1 if b.name == "esq" else 1
+        outer = side if b.name == "pe" else -1 if b.name == "esq" else 1
         return (lambda p: _held(p, b, outer)), 0.8
     if slot in ("esquerda", "direita", "frente"):
         side = 1 if slot == "direita" else -1 if slot == "esquerda" else side
@@ -638,7 +638,7 @@ def part_of(slot, mid, low, high, b):
 # ---------------------------------------------------------------------------
 
 _T = (0, 0.015, 0.04, 0.08, 0.13, 0.19, 0.26, 0.34, 0.43, 0.53, 0.63, 0.73, 0.82, 0.89, 0.95, 0.985, 1.0)
-_W = (0.02, 0.066, 0.118, 0.174, 0.228, 0.276, 0.314, 0.343, 0.366, 0.380, 0.383, 0.368, 0.328, 0.270, 0.190, 0.105, 0.0)
+_W = (0.012, 0.046, 0.086, 0.138, 0.197, 0.250, 0.290, 0.322, 0.350, 0.369, 0.376, 0.364, 0.326, 0.269, 0.190, 0.105, 0.0)
 _F = (-0.375, -0.402, -0.417, -0.424, -0.426, -0.427, -0.428, -0.427, -0.421, -0.424, -0.420, -0.398, -0.350, -0.285, -0.195, -0.10, 0.02)
 _B = (-0.33, -0.27, -0.19, -0.08, 0.06, 0.20, 0.30, 0.365, 0.41, 0.435, 0.440, 0.425, 0.385, 0.325, 0.235, 0.14, 0.02)
 

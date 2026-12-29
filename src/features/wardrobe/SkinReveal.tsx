@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import {
+  closedSkin,
+  collectionStep,
+  showpiece,
+  type CharacterLook,
+} from '../../domain/characters/look';
 import { SKIN_MOTTOS, type Rarity, type SkinPiece } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Particles } from '../../shared/fx/Effects';
@@ -59,7 +64,8 @@ export function SkinReveal({
       window.clearTimeout(timer);
     };
   }, [lit]);
-  const kind = showpiece(skin.look) ?? collectionStep(skin.look)?.legend ?? 'dourada';
+  const kind =
+    showpiece(skin.look) ?? closedSkin(skin.look) ?? collectionStep(skin.look)?.legend ?? 'dourada';
   const { glow, floor, particles } = AURA_STYLES[kind];
   const grand = skin.rarity === 'LEGENDARY' || skin.rarity === 'UNIQUE' || completed !== undefined;
   const colors = [tone(floor), tone(glow), '#ffffff'];

@@ -1,4 +1,5 @@
 import {
+  CLOSED_SKINS,
   BACKS,
   BEARDS,
   BROWS,
@@ -49,6 +50,10 @@ export interface Slot {
   /** O que esconder na miniatura para a peça aparecer. */
   clear?: Partial<CharacterLook>;
 }
+
+/** Peça de personagem pronto não se mistura com outras (ADR-120). */
+const loose = ({ value }: { value: string }) =>
+  !(CLOSED_SKINS as readonly string[]).includes(value);
 
 const paint = (key: keyof CharacterLook, title: string) => ({ key, title, palette: OUTFIT_COLORS });
 
@@ -117,7 +122,7 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
       {
         key: 'outfit',
         title: 'Roupa',
-        options: [...OUTFITS, ...SKIN_OUTFITS],
+        options: [...OUTFITS, ...SKIN_OUTFITS.filter(loose)],
         zoom: 'corpo',
         color: paint('outfitColor', 'Cor da roupa'),
       },
@@ -130,7 +135,7 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
       {
         key: 'hat',
         title: 'Na cabeça',
-        options: [...HATS, ...SKIN_HATS],
+        options: [...HATS, ...SKIN_HATS.filter(loose)],
         zoom: 'cabeca',
         none: 'Nada',
         color: { ...paint('hatColor', 'Cor do chapéu'), none: 'A da roupa' },

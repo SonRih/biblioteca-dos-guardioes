@@ -283,6 +283,12 @@ const SKIN_COLORS = {
   alquimia: '#7a56c0',
   relojoeira: '#1f8f86',
   gatuno: '#1d7a62',
+  mareante: '#2f6fd0',
+  relampago: '#e8a92c',
+  alvorada: '#c8372d',
+  carmesim: '#a3121f',
+  veu: '#4a2a7a',
+  vazio: '#4f8dff',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -320,18 +326,26 @@ export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
   };
 }
 
-/** As seis coleções (ADR-106), na ordem em que aparecem. */
+/** As coleções (ADR-106 e ADR-120), na ordem em que aparecem. Personagem pronto não dá pedestal. */
 export const COLLECTIONS = [
+  { key: 'HEROIS', label: 'Heróis', stand: null },
+  { key: 'VILOES', label: 'Vilões', stand: null },
   { key: 'MAR', label: 'Mar de Lendas', stand: 'corsario' },
   { key: 'SOMBRAS', label: 'Submundo e Sombras', stand: 'ceifador' },
   { key: 'ORIENTE', label: 'Chamas do Oriente', stand: 'monge' },
   { key: 'CYBER', label: 'Guerra Estelar e Cyber', stand: 'estelar' },
   { key: 'RUNAS', label: 'Misticismo e Runas', stand: 'tempestade' },
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
-] as const satisfies readonly { key: string; label: string; stand: Legend }[];
+] as const satisfies readonly { key: string; label: string; stand: Legend | null }[];
 
 /** Uma linha sobre cada skin das coleções, das festas e dos ofícios. */
 export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
+  mareante: 'Corta a onda antes de ela quebrar',
+  relampago: 'O trovão chega depois do soco',
+  alvorada: 'Enquanto ele estiver de pé, amanhece',
+  carmesim: 'Já foi herói. Uma vez',
+  veu: 'Quem ajoelha ela poupa. Às vezes',
+  vazio: 'Perdeu o nome, não a guerra',
   capita: 'A maré obedece a ela',
   navegador: 'Nenhum porto fica longe',
   corsario: 'Voltou do fundo e trouxe a luz',

@@ -1,6 +1,6 @@
 # Arquitetura dos personagens 3D: auditoria e proposta
 
-Estudo de 29/12/2026. Decisão em `docs/adr/ADR-118-esqueleto-unico-dos-personagens.md` (proposta). O protótipo está no
+Estudo de 29/12/2026. Decisão em `docs/adr/ADR-118-esqueleto-unico-dos-personagens.md` (aprovada). **Aprovada e feita em 29/12: a decisão final está na ADR-118.** O protótipo está no
 ramo `prototipo/esqueleto`, em `prototipos/personagem-3d` e `scripts/arte/prototipo`, fora do app.
 
 ## 1. Auditoria

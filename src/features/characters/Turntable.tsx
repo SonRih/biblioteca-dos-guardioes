@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { showpiece, type CharacterLook } from '../../domain/characters/look';
+import { closedSkin, showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
 import { Aura } from './Aura';
 import { CharacterFigure } from './CharacterFigure';
+import { MOVES, type MoveName } from './motor/movimentos';
 import { createStage, type Stage3D } from './scene3d';
 
 /** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
@@ -122,6 +123,7 @@ export default function Turntable({
   greet = false,
   aside = false,
   auto = false,
+  moves = false,
   className,
 }: {
   look: CharacterLook;
@@ -131,6 +133,8 @@ export default function Turntable({
   aside?: boolean;
   /** Gira sozinho, com um botão para parar; sem 3D, fica só o desenho, sem aviso. */
   auto?: boolean;
+  /** Mostra os movimentos para tocar (ADR-118). */
+  moves?: boolean;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -209,8 +213,14 @@ export default function Turntable({
     let last = 0;
     let before = 0;
     let tired = false;
+    let lighter = false;
+    // Não acompanhou: primeiro sai a sombra e o contorno; se ainda assim não der, fica parado.
     const pace = pacer(() => {
-      tired = true;
+      if (lighter) tired = true;
+      else {
+        lighter = true;
+        stage.current?.lighten();
+      }
     });
     const step = (now: number) => {
       if (tired) return;
@@ -251,6 +261,7 @@ export default function Turntable({
 
   const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
   const ready = state === 'pronto';
+  const aura = look.aura ?? showpiece(look) ?? closedSkin(look);
   const letGo = () => {
     const held = hold.current;
     hold.current = null;
@@ -290,8 +301,28 @@ export default function Turntable({
         onPointerUp={letGo}
         onPointerCancel={letGo}
       />
-      {ready && (look.aura ?? showpiece(look)) && (
-        <Aura kind={look.aura ?? showpiece(look) ?? 'dourada'} />
+      {ready && aura && <Aura kind={aura} />}
+      {moves && ready && live && (
+        <div
+          className={cn(
+            'pointer-events-none absolute z-10 flex gap-1.5',
+            // No criador a faixa de cima tem os botões de desfazer: os movimentos vão para o lado.
+            aside
+              ? 'top-1/2 right-full -mr-2 -translate-y-1/2 flex-col max-sm:hidden'
+              : 'inset-x-0 top-0 flex-wrap justify-center',
+          )}
+        >
+          {(Object.keys(MOVES) as MoveName[]).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={cn(BUTTON, 'h-9 min-w-0 px-2.5')}
+              onClick={() => stage.current?.play(name, performance.now() / 1000)}
+            >
+              {MOVES[name].label}
+            </button>
+          ))}
+        </div>
       )}
       <div
         className={cn(
