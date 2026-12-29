@@ -21,6 +21,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-29',
+    title: 'Personagens redesenhados em estilo anime',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Personagens: corpo, rosto e cabelo novos, em estilo figura de anime. Todas as skins, roupas, chapéus e acessórios foram refeitos, também em 3D. O que você montou e ganhou continua igual.',
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: 'Comunidade, coleções em etapas e franquias do seu jeito',
     changes: [

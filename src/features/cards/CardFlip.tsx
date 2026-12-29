@@ -28,7 +28,12 @@ function Party({ userGameId }: { userGameId: string }) {
         return (
           <span key={name} className="flex w-[19cqw] flex-col items-center text-center">
             {hero && (
-              <CharacterFigure look={heroLook(hero, heroes)} scale={0.5} className="w-full" />
+              <CharacterFigure
+                look={heroLook(hero, heroes)}
+                pose="rosto"
+                scale={0.5}
+                className="w-full"
+              />
             )}
             <span className="max-w-full truncate text-[4.6cqw]">{name}</span>
           </span>

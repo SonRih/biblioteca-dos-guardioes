@@ -9,59 +9,17 @@ import math
 import random
 
 from base import *  # noqa: F403
+from moldes import belt, body, cape, coat, lapel, robe, shoes, short_sleeves, shorts, singlet, skirt, vest  # noqa: F401
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 from pecas import see_through
 
 LEATHER, INK = "#5a3820", "#17171f"
 
 
-def body(P, pose):
-    """Pele por baixo da roupa: braços, pernas e peito, para mangas curtas, bermudas e coletes."""
-    tone = P.tint(0.5)
-    lathe([(0.02, 0.5), (0.33, 0.5), (0.38, 0.66), (0.37, 0.95), (0.39, 1.2), (0.34, 1.38), (0.2, 1.47), (0.02, 1.49)], tone, squash=0.78)
-    for side, (elbow, hand) in P.hands(pose).items():
-        tube([(side * 0.36, 0, 1.3), elbow, hand], [0.115, 0.108, 0.1], tone)
-        if pose == "pe":
-            tube([(side * 0.19, 0, 0.68), (side * 0.24, 0, 0.42), (side * 0.25, 0, 0.16)], [0.17, 0.135, 0.115], tone)
-        else:
-            tube([(side * 0.2, -0.1, 0.62), (side * 0.27, -0.72, 0.66), (side * 0.28, -0.84, 0.18)], [0.17, 0.16, 0.13], tone)
-
-
-def short_sleeves(P, cloth, pose, radius=0.17, reach=0.6, trim=None):
-    for side, (elbow, _) in P.hands(pose).items():
-        shoulder, elbow = Vector((side * 0.36, 0, 1.32)), Vector(elbow)
-        end = shoulder.lerp(elbow, reach)
-        tube([shoulder, shoulder.lerp(elbow, reach * 0.5) + Vector((0, 0, 0.02)), end], [radius * 0.95, radius, radius * 1.04], cloth)
-        if trim:
-            ball(end, radius * 1.07, trim)
-
-
-def shorts(P, cloth, pose, trim=None):
-    for side in (-1, 1):
-        if pose == "pe":
-            tube([(side * 0.18, 0, 0.7), (side * 0.23, 0, 0.47)], [0.22, 0.225], cloth)
-        else:
-            tube([(side * 0.2, -0.1, 0.62), (side * 0.26, -0.56, 0.67)], [0.22, 0.215], cloth)
-
-
-def shoes(pose, upper, sole="#f4f1ea", sock=None):
-    top, base = mat(upper, 0.5) if isinstance(upper, str) else upper, mat(sole, 0.6)
-    for side in (-1, 1):
-        x, y, z = (side * 0.26, -0.1, 0.1) if pose == "pe" else (side * 0.29, -0.98, 0.05)
-        ball((x, y, z), (0.18, 0.26, 0.13), top)
-        ball((x, y - 0.01, z - 0.055), (0.19, 0.275, 0.07), base)
-        if pose == "pe":
-            tube([(side * 0.25, 0, 0.12), (side * 0.25, 0, 0.32 if sock else 0.24)], 0.15, sock or top)
-        elif sock:
-            tube([(side * 0.28, -0.86, 0.14), (side * 0.275, -0.82, 0.38)], 0.155, sock)
-
-
 def lapels(cloth, shirt="#f4f1ea", low=0.95):
     """Decote em V com camisa e as duas golas do paletó."""
-    plate([(-0.17, 1.44), (0.17, 1.44), (0.0, low)], 0.05, mat(shirt, 0.6), (0, -0.375, 0), bevel=0.01)
-    for side in (-1, 1):
-        points = [(side * 0.17, 1.46), (side * 0.3, 1.34), (side * 0.235, 1.27), (side * 0.27, 1.22), (side * 0.0, low - 0.02)]
-        plate(points if side == -1 else points[::-1], 0.03, cloth, (0, -0.415, 0), bevel=0.012)
+    plate([(-0.15, 1.40), (0.15, 1.40), (0.0, low)], 0.04, mat(shirt, 0.6), (0, -0.36, 0), bevel=0.01)
+    lapel(cloth, wide=0.92, low=low - 0.04, out=0.045)
 
 
 def tie_plate(material, z=1.36, y=-0.43, length=0.4):
@@ -107,11 +65,9 @@ def outfit(P, kind, pose):
         leather = mat("#1b1a20", 0.32, coat=0.6)
         P.torso(c, jeans, mat("#1c1614", 0.3, coat=0.6), pose, 0.0)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.2, 1.42), (side * 0.29, -0.31, 1.08), (side * 0.32, -0.27, 0.68)], [0.13, 0.15, 0.14], leather)
             plate([(side * 0.08, 1.46), (side * 0.32, 1.42), (side * 0.2, 1.16)][:: 1 if side == -1 else -1], 0.05, leather, (0, -0.4, 0), (-6, 0, 0), 0.016)
             tube([(side * 0.165, -0.42, 1.2), (side * 0.17, -0.43, 0.72)], 0.012, steel)
-            ball((side * 0.45, 0, 1.33), (0.19, 0.21, 0.13), leather)
-        band(0.56, 0.455, 0.09, leather)
+        vest(leather, low=0.62, gap=0.10)
         P.sleeves(leather, pose, 0.15)
     elif kind == "colegial":
         wool, sleeve = P.tint(0.85), mat("#f2eee2", 0.5, coat=0.2)
@@ -128,8 +84,8 @@ def outfit(P, kind, pose):
             ball(Vector(hand).lerp(Vector(elbow), 0.28), 0.142, wool)
         shoes(pose, wool)
     elif kind in ("basquete", "futebol"):
-        P.torso(c, c if kind == "basquete" else white, white, pose, 0.0)
         if kind == "basquete":
+            singlet(c)
             for side in (-1, 1):
                 points = [(side * 0.33, -0.16, 1.4), (side * 0.43, 0.0, 1.16), (side * 0.36, 0.14, 1.38)]
                 tube(points, 0.026, white)
@@ -139,6 +95,7 @@ def outfit(P, kind, pose):
             shorts(P, c, pose)
             shoes(pose, c, sock=white)
         else:
+            P.torso(c, None, None, pose, 0.0)
             short_sleeves(P, c, pose, trim=None)
             band(1.38, 0.28, 0.06, white)
             band(1.02, 0.452, 0.11, white)
@@ -146,20 +103,12 @@ def outfit(P, kind, pose):
             shoes(pose, "#1a1a20", "#e9e4d8", sock=c)
     elif kind == "vestido":
         satin = P.tint(0.38, coat=0.4)
-        if pose == "pe":
-            lathe([(0.02, 0.22), (0.66, 0.2), (0.68, 0.25), (0.55, 0.5), (0.4, 0.78), (0.33, 0.92), (0.39, 1.12), (0.4, 1.28), (0.02, 1.3)], satin, squash=0.86)
-            for i in range(14):
-                a = i / 14 * 2 * math.pi
-                ball((math.cos(a) * 0.62, math.sin(a) * 0.54, 0.24), (0.09, 0.09, 0.05), white)
-            band(0.86, 0.36, 0.09, gold, 0.86)
-        else:
-            lathe([(0.02, 0.45), (0.46, 0.45), (0.44, 0.7), (0.34, 0.92), (0.39, 1.12), (0.4, 1.28), (0.02, 1.3)], satin, squash=0.84)
-            for side in (-1, 1):
-                tube([(side * 0.18, -0.1, 0.62), (side * 0.25, -0.62, 0.68), (side * 0.27, -0.8, 0.42)], [0.25, 0.26, 0.2], satin)
-            band(0.86, 0.36, 0.09, gold, 0.84)
+        singlet(satin, top=1.24, low=0.80, out=0.016)
+        skirt(satin, 0.24, 0.42, white, fold=0.075, count=12)
+        band(0.86, 0.445, 0.07, gold, 0.8)
         for side in (-1, 1):
             ball((side * 0.4, 0, 1.33), (0.17, 0.17, 0.14), satin)
-        ball((0, -0.37, 0.91), (0.075, 0.04, 0.075), satin)
+        ball((0, -0.39, 0.91), (0.075, 0.04, 0.075), satin)
         shoes(pose, satin, GOLD)
     elif kind == "kimono":
         P.torso(c, c, mat("#e8dcc4", 0.7), pose, 0.02)
@@ -189,19 +138,12 @@ def outfit(P, kind, pose):
         gloves = mat("#c9a14a", 0.3, 1)
     elif kind == "barbaro":
         fur = mat("#6b4a2f", 0.95)
-        P.torso(brown, mat("#4a3526", 0.8), fur, pose, 0.0) if False else None
+        P.trousers(mat("#4a3526", 0.8), brown, pose)
         lathe([(0.3, 0.46), (0.5, 0.44), (0.46, 0.66), (0.4, 0.78)], fur, squash=0.82)
-        for side in (-1, 1):
-            if pose == "pe":
-                tube([(side * 0.19, 0, 0.66), (side * 0.24, 0, 0.42)], [0.2, 0.18], mat("#4a3526", 0.8))
-                lathe([(0.02, 0.0), (0.19, 0.0), (0.2, 0.05), (0.18, 0.18), (0.2, 0.34), (0.02, 0.38)], brown, (side * 0.25, 0.02, 0))
-                ball((side * 0.264, -0.13, 0.1), (0.18, 0.25, 0.13), brown)
-                for i in range(7):
-                    a = i / 7 * 2 * math.pi
-                    ball((side * 0.25 + math.cos(a) * 0.17, math.sin(a) * 0.17, 0.36), (0.09, 0.09, 0.08), fur)
-            else:
-                tube([(side * 0.2, -0.1, 0.62), (side * 0.27, -0.72, 0.66), (side * 0.28, -0.84, 0.3)], [0.2, 0.19, 0.17], mat("#4a3526", 0.8))
-                ball((side * 0.29, -0.98, 0.05), (0.18, 0.28, 0.15), brown)
+        for side in (-1, 1) if pose == "pe" else ():
+            for i in range(7):
+                a = i / 7 * 2 * math.pi
+                ball((side * 0.25 + math.cos(a) * 0.17, math.sin(a) * 0.17, 0.36), (0.09, 0.09, 0.08), fur)
         belt(LEATHER, GOLD, 0.76)
         plate([(-0.16, 0.74), (0.16, 0.74), (0.13, 0.4), (0, 0.32), (-0.13, 0.4)], 0.04, c, (0, -0.42, 0), (4, 0, 0), 0.015)
         tube([(-0.36, -0.18, 1.38), (-0.04, -0.36, 1.1), (0.34, -0.24, 0.84)], 0.05, brown)
@@ -231,7 +173,7 @@ def outfit(P, kind, pose):
     elif kind == "rei":
         velvet, ermine = P.tint(0.8), mat("#f6f1e6", 0.95)
         if pose == "pe":
-            lathe([(0.02, 0.04), (0.64, 0.04), (0.65, 0.1), (0.54, 0.5), (0.45, 0.85), (0.43, 1.15), (0.38, 1.36), (0.2, 1.5), (0.02, 1.5)], velvet, squash=0.84)
+            robe(velvet, pose, flare=0.64)
             for i in range(20):
                 a = i / 20 * 2 * math.pi
                 ball((math.cos(a) * 0.62, math.sin(a) * 0.52, 0.1), (0.12, 0.12, 0.09), ermine)
@@ -254,9 +196,9 @@ def outfit(P, kind, pose):
     elif kind == "explorador":
         P.torso(mat("#d9c39a", 0.8), mat("#7a6545", 0.8), brown, pose, 0.0)
         for side in (-1, 1):
-            tube([(side * 0.27, -0.24, 1.42), (side * 0.27, -0.34, 1.05), (side * 0.3, -0.3, 0.72)], [0.09, 0.11, 0.1], c)
             box((side * 0.27, -0.45, 1.02), (0.17, 0.05, 0.15), c, bevel=0.02)
         tube([(-0.36, -0.14, 1.42), (0.02, -0.46, 1.08), (0.42, -0.24, 0.72)], 0.032, brown)
+        vest(c, low=0.7)
         box((0.5, -0.06, 0.66), (0.16, 0.34, 0.28), brown, bevel=0.05)
         belt(LEATHER, GOLD, 0.76)
         P.sleeves(mat("#d9c39a", 0.8), pose, 0.14)
@@ -277,9 +219,9 @@ def outfit(P, kind, pose):
     elif kind == "jaleco":
         P.torso(c, mat("#39415a", 0.75), mat("#2a2420", 0.4), pose, 0.0)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.2, 1.42), (side * 0.3, -0.31, 1.0), (side * 0.38, -0.27, 0.5 if pose == "pe" else 0.6)], [0.12, 0.13, 0.15], white)
-            tube([(side * 0.28, 0.12, 1.36), (side * 0.36, 0.2, 0.9), (side * 0.42, 0.16, 0.5)], [0.14, 0.17, 0.17], white)
-            ball((side * 0.45, 0, 1.33), (0.18, 0.2, 0.12), white)
+            if side == 1:
+                coat(P, white, pose, end=0.36, open_front=0.28)
+                lapel(white, low=1.0)
         box((0.31, -0.455, 1.16), (0.13, 0.04, 0.12), white, bevel=0.015)
         for i, k in enumerate(("#2f7fd0", "#d23b2c")):
             tube([(0.28 + i * 0.05, -0.475, 1.2), (0.28 + i * 0.05, -0.475, 1.28)], 0.012, mat(k, 0.3))

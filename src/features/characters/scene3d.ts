@@ -106,8 +106,11 @@ function dress(model: GLTF, color: string | null, shine: Texture | null): Group 
 const ON_HEAD =
   /^(marca|olhos|sobrancelha|boca|brinco|barba|mascara|oculos|chapeu|noite)-|^cabelo-.+-(base|mechas|volume)$/;
 /** Abaixo desta altura, o que está na peça `pele` é mão; acima, cabeça. */
-const CHIN = 1.36;
-const NECK = 1.42;
+const CHIN = 2.45;
+const NECK = 2.62;
+/** Onde o cabelo comprido se prende, e o meio do que flutua em volta. */
+const CROWN = 2.95;
+const HEART = 1.85;
 
 /** Separa a cabeça das mãos, que vêm na mesma peça: os mesmos pontos, com outra lista de triângulos. */
 function split(piece: Group): { head: Group; hands: Group } {
@@ -178,7 +181,7 @@ const DRIFTS: Record<Showpiece, (loose: Group, seconds: number) => void> = {
   arraial: swing(0.12),
   ventos: ({ rotation, position }, seconds) => {
     rotation.y = Math.sin(seconds * 0.6) * 0.3;
-    position.y = 1.7 + Math.sin(seconds * 1.1) * 0.05;
+    position.y = HEART + Math.sin(seconds * 1.1) * 0.05;
   },
   papelao: wheel(0.14),
   lanterna: swing(0.14),
@@ -224,7 +227,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   const body = new Group();
   // O que flutua gira em volta do meio do boneco.
   const loose = new Group();
-  loose.position.y = 1.7;
+  loose.position.y = HEART;
   // Partes que se mexem sozinhas: a cabeça gira no pescoço; capa e cabelo comprido, onde se prendem.
   const joint = (height: number) => {
     const group = new Group();
@@ -233,7 +236,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   };
   const chest = new Group();
   const head = joint(NECK);
-  const tail = joint(2.3);
+  const tail = joint(CROWN);
   const cloak = joint(NECK);
   scene.add(body);
   let show: Showpiece | null = null;
@@ -265,10 +268,10 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       strip();
       loose.clear();
       loose.rotation.set(0, 0, 0);
-      loose.position.set(0, 1.7, 0);
+      loose.position.set(0, HEART, 0);
       loose.visible = true;
       head.add(tail);
-      tail.position.y = 2.3 - NECK;
+      tail.position.y = CROWN - NECK;
       body.add(loose, chest, head, cloak);
       show = showpiece(look);
       const attach = (group: Group, piece: Group, height: number) => {
@@ -278,12 +281,12 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       for (const { name, color, model, floating } of pieces) {
         if (!model) continue;
         const piece = dress(model, color, scene.environment);
-        if (floating) attach(loose, piece, 1.7);
+        if (floating) attach(loose, piece, HEART);
         else if (name === 'pele') {
           const parts = split(piece);
           attach(head, parts.head, NECK);
           chest.add(parts.hands);
-        } else if (name.startsWith('cabelo-') && name.endsWith('-tras')) attach(tail, piece, 2.3);
+        } else if (name.startsWith('cabelo-') && name.endsWith('-tras')) attach(tail, piece, CROWN);
         else if (ON_HEAD.test(name)) attach(head, piece, NECK);
         else if (name === 'capa' || name.startsWith('costas-')) attach(cloak, piece, NECK);
         else chest.add(piece);

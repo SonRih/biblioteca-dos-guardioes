@@ -182,7 +182,7 @@ function SkinCard({
         play={play}
         className={cn(
           'mx-auto w-full',
-          wide ? 'max-w-64 shrink-0 sm:w-[44%]' : 'max-w-52',
+          wide ? 'max-w-80 shrink-0 sm:w-[48%]' : 'max-w-68',
           !owned && (waiting !== null || !claimable(skin)) && 'opacity-80 saturate-[0.65]',
         )}
       />

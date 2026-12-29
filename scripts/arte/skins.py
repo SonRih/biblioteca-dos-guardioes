@@ -7,6 +7,7 @@ personagem conhecido. `P` é o módulo personagem (peças e mãos em comum).
 import math
 
 from base import *  # noqa: F403
+from moldes import belt, cape, coat, lapel, vest  # noqa: F401
 from herois import GOLD, STEEL, WOOD, blade, d_pad
 from luzes import FESTA, estrela, fio, lampada
 import carnaval
@@ -171,14 +172,11 @@ def outfit(P, kind, pose):
     elif kind == "detetive":
         shirt = mat("#efe9dc", 0.7)
         P.torso(shirt, mat("#2c2a33", 0.8), mat("#1a1512", 0.3, coat=0.7), pose)
-        end = 0.42 if pose == "pe" else 0.62
+        coat(P, c, pose, end=0.3, open_front=0.26)
+        lapel(c, wide=1.15, low=1.0)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.2, 1.42), (side * 0.33, -0.3, 1.0), (side * 0.38, -0.28, end)], [0.13, 0.15, 0.17], c)
-            ball((side * 0.46, 0, 1.33), (0.2, 0.22, 0.12), c)
-            plate([(0, 0.16), (side * 0.16, 0.06), (side * 0.06, -0.2)][:: 1 if side < 0 else -1], 0.04, c, (side * 0.12, -0.42, 1.3), bevel=0.012)
             for z in (1.02, 0.86):
                 ball((side * 0.22, -0.47, z), 0.03, mat("#3a2417", 0.4))
-        lathe([(0.3, 0.6), (0.49, 0.58), (0.47, 0.9), (0.44, 1.3), (0.3, 1.3)], c, (0, 0.06, 0), squash=0.72)
         plate([(-0.05, 0.12), (0.05, 0.12), (0.075, -0.2), (0, -0.28), (-0.075, -0.2)], 0.03, mat("#7d1f2a", 0.6), (0, -0.42, 1.2), bevel=0.01)
         tube([(-0.44, -0.18, 0.86), (0, -0.46, 0.8), (0.44, -0.18, 0.86)], 0.05, mat("#4a3524", 0.5))
         box((0.02, -0.5, 0.8), (0.13, 0.05, 0.12), gold, bevel=0.02)
@@ -187,12 +185,12 @@ def outfit(P, kind, pose):
         chrome = mat("#c7ced8", 0.12, 1)
         P.torso(dark, mat("#1b1b26", 0.45, coat=0.4), mat("#30303f", 0.4, coat=0.4), pose)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.22, 1.44), (side * 0.26, -0.36, 1.1), (side * 0.32, -0.32, 0.72)], [0.1, 0.12, 0.12], c)
             tube([(side * 0.17, -0.4, 1.36), (side * 0.15, -0.46, 1.05), (side * 0.2, -0.42, 0.72)], 0.018, glow(PINK))
             ball((side * 0.48, 0, 1.33), (0.18, 0.19, 0.15), chrome)
             if pose == "pe":
                 box((side * 0.27, -0.2, 0.52), (0.18, 0.08, 0.13), chrome, bevel=0.03)
         lathe([(0.2, 1.36), (0.42, 1.38), (0.44, 1.56), (0.36, 1.58), (0.2, 1.5)], c)
+        vest(c, low=0.72, gap=0.12)
         belt("#2a2a38", CYAN, 0.76)
         for x in (-0.05, 0.05):
             box((x, -0.415, 1.18), (0.05, 0.03, 0.14), glow(CYAN, 2.5), bevel=0.01)
@@ -229,11 +227,9 @@ def outfit(P, kind, pose):
         P.torso(mat("#efe3c8", 0.7), mat("#2b2233", 0.7), mat("#3d2617", 0.35, coat=0.6), pose)
         end = 0.4 if pose == "pe" else 0.6
         for side in (-1, 1):
-            tube([(side * 0.3, -0.2, 1.42), (side * 0.34, -0.29, 1.0), (side * 0.42, -0.24, end)], [0.13, 0.14, 0.18], c)
-            tube([(side * 0.19, -0.33, 1.42), (side * 0.21, -0.43, 1.0), (side * 0.27, -0.42, end)], 0.022, brass)
-            ball((side * 0.47, 0, 1.34), (0.2, 0.22, 0.12), c)
             gear((side * 0.5, -0.22, 1.36), 0.13, brass, (0, 0, side * 18))
-        lathe([(0.3, 0.55), (0.52, 0.5), (0.47, 0.9), (0.44, 1.3), (0.3, 1.3)], c, (0, 0.07, 0), squash=0.72)
+        coat(P, c, pose, brass, end, 0.28)
+        lapel(mat("#d9b98a", 0.7), brass, low=0.98)
         disc_front((0, -0.36, 1.08), 0.17, brass, 0.06)
         disc_front((0, -0.425, 1.08), 0.135, glow("#fff0c0", 1.2), 0.012)
         tube([(0, -0.45, 1.08), (0, -0.45, 1.18)], 0.012, dark, bezier=False)

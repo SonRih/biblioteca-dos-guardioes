@@ -784,7 +784,7 @@ p > a.text-accent {
   }
 }
 .lenda-solta {
-  transform-origin: 50% 49%;
+  transform-origin: 50% 45%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .lenda-corsario {

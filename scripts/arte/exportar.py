@@ -36,7 +36,11 @@ def personagem(source, poses):
             image = Image.open(file).convert("RGBA")
             if not visivel(image):
                 continue
-            image.save(ARTE / pose / f"{name}.webp", quality=86, method=6)
+            if name.startswith(("cabelo", "barba")):  # o fio foi feito escuro de um lado: a cor escolhida clareia
+                r, g, b, a = image.split()
+                r, g, b = (c.point(lambda v: min(255, round(v * 1.22))) for c in (r, g, b))
+                image = Image.merge("RGBA", (r, g, b, a))
+            image.save(ARTE / pose / f"{name}.webp", quality=86, method=4)
             if name.startswith("luz-"):
                 continue
             manifest[name] = tints[name]
@@ -44,7 +48,7 @@ def personagem(source, poses):
                 alpha = Image.open(source / f"{pose}-{name}.m.png").convert("RGBA").getchannel("A")
                 mask = Image.new("RGBA", alpha.size, (255, 255, 255, 0))
                 mask.putalpha(alpha)
-                mask.save(ARTE / pose / f"{name}.m.webp", quality=70, method=6)
+                mask.save(ARTE / pose / f"{name}.m.webp", quality=70, method=4)
         manifest_file.write_text(json.dumps(manifest, indent=2) + "\n")
 
 

@@ -16,8 +16,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 import base  # noqa: E402
 
 base.LIGHT = True
+import figura  # noqa: E402
 import personagem as P  # noqa: E402
 from base import *  # noqa: E402,F403
+
+
+TOM = 1.6  # o maior tom dos degradês do rosto: o glTF só guarda de 0 a 1
 
 
 def linear(node, name):
@@ -34,6 +38,7 @@ def describe(material):
             "roughnessFactor": round(node.inputs["Roughness"].default_value, 3),
         },
         "extras": {},
+        "doubleSided": True,
     }
     alpha = node.inputs["Alpha"].default_value
     if alpha < 0.99:
@@ -82,6 +87,12 @@ def corners(obj, graph):
     turn = np.linalg.inv(world[:3, :3])  # normais giram com a inversa transposta
     normals = normals.reshape(-1, 3) @ turn
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+    tones = np.ones((len(mesh.vertices), 4), np.float32)
+    layer = mesh.color_attributes.get("cor")
+    if layer:
+        flat = np.empty(len(mesh.vertices) * 4, np.float32)
+        layer.data.foreach_get("color", flat)
+        tones = flat.reshape(-1, 4)
     flip = np.linalg.det(world[:3, :3]) < 0
     tri = loops.reshape(-1, 3)
     if flip:
@@ -89,7 +100,7 @@ def corners(obj, graph):
     materials = [m for m in mesh.materials] or [None]
     for slot in np.unique(slots):
         pick = tri[slots == slot].reshape(-1)
-        yield materials[min(slot, len(materials) - 1)], spots[verts[pick]], normals[pick]
+        yield materials[min(slot, len(materials) - 1)], spots[verts[pick]], normals[pick], tones[verts[pick]][:, :3]
     ready.to_mesh_clear()
 
 
@@ -97,14 +108,15 @@ def write(path, objs):
     graph = bpy.context.evaluated_depsgraph_get()
     groups = {}
     for obj in objs:
-        for material, spots, normals in corners(obj, graph):
+        for material, spots, normals, tones in corners(obj, graph):
             if material:
-                pair = groups.setdefault(material.name, (material, [], []))
+                pair = groups.setdefault(material.name, (material, [], [], []))
                 pair[1].append(spots)
                 pair[2].append(normals)
+                pair[3].append(tones)
     if not groups:
         return 0
-    every = np.concatenate([p for _, spots, _ in groups.values() for p in spots])
+    every = np.concatenate([p for _, spots, _, _ in groups.values() for p in spots])
     # Do Blender (z para cima) para o glTF (y para cima).
     to_y = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1)  # noqa: E731
     low, high = to_y(every).min(0), to_y(every).max(0)
@@ -122,10 +134,11 @@ def write(path, objs):
         return len(views) - 1
 
     triangles = 0
-    for material, spots, normals in groups.values():
+    for material, spots, normals, tones in groups.values():
         p = np.round((to_y(np.concatenate(spots)) - center) / scale * 32767).astype(np.int16)
         n = np.round(to_y(np.concatenate(normals)) * 127).astype(np.int8)
-        joined = np.concatenate([p, n.astype(np.int16)], 1)
+        c = np.round(np.clip(np.concatenate(tones) / TOM, 0, 1) * 255).astype(np.int16)  # degradês do rosto
+        joined = np.concatenate([p, n.astype(np.int16), c], 1)
         unique, index = np.unique(joined, axis=0, return_inverse=True)
         index = index.reshape(-1, 3)
         same = (index[:, 0] == index[:, 1]) | (index[:, 1] == index[:, 2]) | (index[:, 0] == index[:, 2])
@@ -137,7 +150,7 @@ def write(path, objs):
         spots4 = np.zeros((size, 4), np.int16)
         spots4[:, :3] = unique[:, :3]
         normals4 = np.zeros((size, 4), np.int8)
-        normals4[:, :3] = unique[:, 3:]
+        normals4[:, :3] = unique[:, 3:6]
         small = size < 65536
         kind, code = (np.uint16, 5123) if small else (np.uint32, 5125)
         first = len(accessors)
@@ -147,7 +160,15 @@ def write(path, objs):
             {"bufferView": view(index.astype(kind).tobytes(), 34963), "componentType": code, "count": index.size, "type": "SCALAR"},
         ]
         materials.append(describe(material))
-        primitives.append({"attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2, "material": len(materials) - 1})
+        attributes = {"POSITION": first, "NORMAL": first + 1}
+        if material.get("tons"):
+            tones4 = np.full((size, 4), 255, np.uint8)
+            tones4[:, :3] = unique[:, 6:9]
+            attributes["COLOR_0"] = len(accessors)
+            accessors.append({"bufferView": view(tones4.tobytes(), 34962, 4), "componentType": 5121, "normalized": True, "count": size, "type": "VEC4"})
+            factor = materials[-1]["pbrMetallicRoughness"]["baseColorFactor"]
+            materials[-1]["pbrMetallicRoughness"]["baseColorFactor"] = [round(v * TOM, 4) for v in factor[:3]] + [1]
+        primitives.append({"attributes": attributes, "indices": first + 2, "material": len(materials) - 1})
     used = sorted({"KHR_mesh_quantization", *(k for m in materials for k in m.get("extensions", {}))})
     blob += b"\0" * (-len(blob) % 4)
     gltf = {
@@ -176,6 +197,7 @@ def write(path, objs):
 def main(out, what, chosen):
     reset()
     P.LAYERS.clear()
+    figura.AGORA = "pe"
     P.settle = lambda root, pose: root.place()  # de frente, sem giro: quem gira é o app
     if what == "base":
         P.doll("pe")
@@ -188,7 +210,7 @@ def main(out, what, chosen):
     bpy.context.view_layer.update()
     total = 0
     for name, objs in P.LAYERS.items():
-        if not objs or name == "descarte" or (what != "base" and name == "pele"):
+        if not objs or name == "descarte" or (what != "base" and name in ("pele", "pescoco")):
             continue
         path = out / f"{name}.glb"
         count = write(path, objs)

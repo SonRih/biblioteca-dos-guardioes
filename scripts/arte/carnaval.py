@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from base import *  # noqa: E402,F403
+from moldes import belt, cape  # noqa: F401
 
 GOLD = "#e0a83c"
 CORES = ("#f2b51d", "#1d63c6", "#e2322a", "#1f9a55")

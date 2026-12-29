@@ -9,8 +9,9 @@ de entidade ou de religião. Nada de personagem conhecido.
 import math
 
 from base import *  # noqa: F403
-from carnaval import CORES, umbrella
-from colecoes import V, arc, belly, coat, cuffs, ember_, halo, mirrored, puff, star, wraps
+from moldes import belt, cape, coat, lapel  # noqa: F401
+from carnaval import CORES
+from colecoes import V, arc, belly, cuffs, ember_, halo, mirrored, star
 from festas import JUNINA, PASTEL, egg, flag, flower, lantern
 from herois import GOLD, STEEL, WOOD
 from lendas import disc, glow, hoop, spike

@@ -7,10 +7,14 @@ tipos e épocas, nunca personagem conhecido, marca ou símbolo de franquia.
 import math
 import random
 
+import barbas
+import figura
+import rosto
 from base import *  # noqa: F403
+from moldes import belt, cape, coat, lapel, robe, singlet, vest  # noqa: F401
 from herois import GOLD, STEEL
-from pecas import INK, LENS_Y, LENS_Z, dot, frame, glint, lens, line, rounded, see_through, shine, spike
-from trajes import band, drape, lapels, shoes, short_sleeves, shorts, tie_plate
+from pecas import LENS_Y, LENS_Z, frame, glint, lens, rounded, see_through
+from trajes import band, drape, lapels, shoes, shorts, tie_plate
 
 
 def star(radius, inner=0.45, points=5):
@@ -30,82 +34,11 @@ def ring_points(center, rx, ry, n=32, wave=0.0):
 # ---------------------------------------------------------------------------
 
 
-def eyes(P, kind):
-    ink, iris, white = mat(INK, 0.08, coat=1), P.tint(0.15, coat=1), mat("#fbfaf7", 0.25, coat=0.6)
-    for side in (-1, 1):
-        if kind == "puxados":
-            dot(side, 0.01, 0, -0.016, (0.135, 0.042, 0.078), white)
-            dot(side, 0, 0, 0.008, (0.075, 0.034, 0.074), iris)
-            dot(side, 0, 0, 0.03, (0.04, 0.018, 0.042), ink)
-            line(side, ((-0.135, -0.03), (-0.04, 0.07), (0.07, 0.085), (0.19, 0.085)), [0.012, 0.026, 0.03, 0.005], ink, 0.028)
-        elif kind == "bravos":
-            dot(side, 0.005, -0.03, -0.018, (0.12, 0.044, 0.1), white)
-            dot(side, -0.018, -0.035, 0.008, (0.078, 0.036, 0.082), iris)
-            dot(side, -0.018, -0.03, 0.03, (0.038, 0.02, 0.046), ink)
-            line(side, ((-0.14, 0.0), (-0.02, 0.045), (0.14, 0.105)), [0.02, 0.036, 0.014], ink, 0.03)
-        else:  # estrela e duplo: olhos grandes
-            tone = mat("#e8a92c", 0.15, coat=1) if kind == "duplo" and side == 1 else iris
-            dot(side, 0.005, 0, -0.018, (0.124, 0.045, 0.146), white)
-            dot(side, -0.012, -0.004, 0.008, (0.092, 0.036, 0.126), tone)
-            line(side, ((-0.128, 0.05), (-0.055, 0.132), (0.055, 0.142), (0.142, 0.062), (0.178, 0.088)), [0.014, 0.026, 0.032, 0.022, 0.006], ink, 0.028)
-            if kind == "estrela":
-                spot, turn = on_face(side * 0.243, -0.03, 0.046)
-                plate(star(0.075, 0.48), 0.012, mat("#fff3b0", 0.3, glow=1.4), spot, [math.degrees(v) for v in turn], 0.004)
-            else:
-                dot(side, -0.012, 0.006, 0.03, (0.05, 0.02, 0.073), ink)
-        if kind == "duplo":
-            shine(side)
-        elif kind != "estrela":
-            dot(side, 0.03 * side, 0.03 if kind == "puxados" else 0.005, 0.044, (0.026, 0.012, 0.03), mat("#ffffff", 0.3, glow=1.1))
-
-
-def brows(P, kind):
-    hair = P.tint(0.6)
-    for side in (-1, 1):
-        if kind == "arqueada":
-            tube([on_face(side * x, z, 0.018)[0] for x, z in ((0.12, 0.165), (0.29, 0.255), (0.42, 0.17))], [0.024, 0.03, 0.008], hair)
-        else:  # unida
-            tube([on_face(side * x, z, 0.018)[0] for x, z in ((0.0, 0.165), (0.12, 0.185), (0.27, 0.225), (0.4, 0.185))], [0.022, 0.032, 0.04, 0.018], hair)
-
-
-def mouth(P, kind):
-    lip, inside, white = mat("#6b2a20", 0.5), mat("#5c1a17", 0.5), mat("#ffffff", 0.3)
-
-    def curve(points, radii, material=lip, out=0.004):
-        tube([on_face(x, z, out)[0] for x, z in points], radii, material)
-
-    def oval(x, z, out, size, material):
-        spot, turn = on_face(x, z, out)
-        ball(spot, size, material, turn)
-
-    if kind == "gatinho":
-        for side in (-1, 1):
-            curve([(0, -0.255), (side * 0.03, -0.295), (side * 0.075, -0.3), (side * 0.12, -0.262)], [0.014, 0.017, 0.017, 0.01])
-    elif kind == "beijo":
-        pink = mat("#d8526a", 0.25, coat=0.8)
-        for z, w in ((-0.268, 0.068), (-0.32, 0.074)):
-            oval(0, z, 0.012, (w, 0.042, 0.034), pink)
-    elif kind == "chiclete":
-        curve([(-0.06, -0.285), (0, -0.28), (0.06, -0.285)], [0.012, 0.02, 0.012])
-        spot, _ = on_face(0, -0.3, 0.13)
-        ball(spot, 0.15, mat("#ff8fbd", 0.12, coat=1))
-        ball(spot + Vector((-0.055, -0.12, 0.06)), (0.03, 0.014, 0.022), mat("#ffffff", 0.2, glow=0.8))
-    else:  # janelinha e ouro: sorriso aberto
-        oval(0, -0.29, -0.018, (0.15, 0.035, 0.08), inside)
-        for i, x in enumerate((-0.087, -0.031, 0.031, 0.087)):
-            tooth = mat(GOLD, 0.2, 1) if kind == "ouro" and i == 2 else white
-            gap = 0.014 if kind == "janelinha" and i in (1, 2) else 0
-            oval(x + math.copysign(gap, x), -0.258, 0.006, (0.024 if gap else 0.03, 0.018, 0.034), tooth)
-
-
 def mark(P, kind):
     def oval(x, z, size, material, out=0.0):
         spot, turn = on_face(x, z, out)
         ball(spot, size, material, turn)
 
-    if kind not in ("vitiligo", "olheiras"):
-        for side in (-1, 1):
-            oval(side * 0.42, -0.2, (0.1, 0.022, 0.06), mat("#e8765e", 0.6), -0.012)
     if kind == "vitiligo":
         pale = mat("#e2ac86", 0.5)
         for x, z, w, h in ((-0.36, 0.06, 0.13, 0.17), (-0.46, -0.1, 0.09, 0.12), (-0.28, 0.2, 0.09, 0.07), (0.12, -0.3, 0.13, 0.09), (0.24, -0.38, 0.1, 0.07), (0.44, 0.24, 0.08, 0.07), (0.02, 0.36, 0.09, 0.05)):
@@ -144,123 +77,6 @@ def over_head(x, start, end, steps=9, lift=0.0):
     return points
 
 
-def hair(P, kind):
-    h, name, layer = P.tint(0.42), f"cabelo-{kind}", P.layer
-    with layer(f"{name}-tras"):
-        if kind == "trancinhas":
-            for row in range(2):
-                for i in range(13):
-                    a = math.pi * (-0.05 + 1.1 * i / 12)
-                    x, y = math.cos(a) * (0.7 - row * 0.12), 0.06 + math.sin(a) * (0.44 - row * 0.1)
-                    low = 0.92 + 0.07 * math.sin(i * 2.1 + row)
-                    path = [Vector((x, y, 2.2)).lerp(Vector((x * 1.1, y + 0.05, low)), t / 13) for t in range(14)]
-                    for j, spot in enumerate(path):
-                        ball(spot, (0.058, 0.058, 0.062), h, (0, 24 if j % 2 else -24, 0))
-                    if i % 3 == 0:
-                        ball(path[-2], 0.064, mat(GOLD, 0.25, 1))
-        elif kind == "jogado":
-            for i in range(8):
-                t = i / 7
-                x = 0.74 - 0.42 * t
-                tube([(x * 0.8, 0.1 + 0.3 * t, 2.25), (x * 1.1 + 0.06, 0.04 + 0.26 * t, 1.7), (x * 1.06, -0.04 + 0.2 * t, 1.02 + 0.06 * math.sin(i * 2))], [0.19, 0.2, 0.03], h)
-        elif kind == "cortina":
-            for i in range(9):
-                a = math.pi * (0.04 + 0.92 * i / 8)
-                x, y = math.cos(a) * 0.66, 0.08 + math.sin(a) * 0.42
-                tube([(x, y, 2.1), (x * 1.08, y + 0.05, 1.86), (x * 1.0, y + 0.02, 1.68)], [0.18, 0.17, 0.05], h)
-        elif kind == "boxeadora":
-            for side in (-1, 1):
-                for i in range(8):
-                    t = i / 7
-                    ball((side * (0.44 + 0.05 * math.sin(t * 5)), 0.4 - 0.62 * t**0.6, 1.72 - t * 0.74), (0.11 - 0.035 * t, 0.1 - 0.03 * t, 0.085), h, (0, side * (20 if i % 2 else -20), 0))
-                ball((side * 0.46, -0.24, 0.94), 0.06, mat("#d23b2c", 0.5))
-    with layer(f"{name}-base"):
-        thin = {"boxeadora": 0.03, "quadrado": 0.025, "trancinhas": 0.03}.get(kind, 0.06)
-        front = {"boxeadora": 0.44, "quadrado": 0.42, "trancinhas": 0.42, "cortina": 0.42}.get(kind, 0.36)
-        P.scalp(h, front, {"trancinhas": -0.7, "jogado": -0.7, "cortina": -0.62, "boxeadora": -0.62, "pixie": -0.55}.get(kind, -0.45), thick=thin)
-        if kind == "trancinhas":
-            for side in (-1, 1):
-                for x in (0.7, 0.62):
-                    for j in range(13):
-                        t = j / 12
-                        ball((side * (x + 0.08 * math.sin(math.pi * t)), -0.24 - (0.7 - x), 2.12 - t * 1.0), (0.052, 0.052, 0.058), h, (0, 24 if j % 2 else -24, 0))
-        elif kind == "jogado":
-            tube([(0.6, -0.36, 2.2), (0.8, -0.34, 1.75), (0.7, -0.38, 1.12)], [0.15, 0.17, 0.02], h)
-        elif kind == "pixie":
-            for side in (-1, 1):
-                P.strands(h, [([(side * 0.56, 0.2, 0.03), (side * 0.63, 0.0, 0.05), (side * 0.56, -0.2, 0.04)], 0.085)])
-    with layer(f"{name}-mechas"):
-        if kind == "cortina":
-            for side in (-1, 1):
-                P.strands(h, [([(side * 0.01, 0.6, 0.05), (side * 0.16, 0.46, 0.11), (side * 0.4, 0.22, 0.11), (side * 0.58, -0.06, 0.09), (side * 0.64, -0.24, 0.05)], 0.15), ([(side * 0.04, 0.62, 0.05), (side * 0.3, 0.5, 0.1), (side * 0.56, 0.2, 0.09)], 0.13)])
-        elif kind == "pixie":
-            for x0, x1, z1 in ((-0.34, -0.56, 0.08), (-0.22, -0.4, 0.16), (-0.1, -0.2, 0.2), (0.04, 0.02, 0.21), (0.18, 0.24, 0.2), (0.3, 0.44, 0.13)):
-                P.strands(h, [([(x0 * 0.6 + 0.12, 0.6, 0.04), ((x0 + x1) / 2, 0.44, 0.1), (x1, z1, 0.05)], 0.11)])
-        elif kind == "jogado":
-            P.strands(h, [([(-0.36, 0.5, 0.05), (-0.05, 0.54, 0.13), (0.34, 0.36, 0.13), (0.58, 0.0, 0.09), (0.62, -0.26, 0.05)], 0.17), ([(-0.38, 0.46, 0.03), (-0.5, 0.26, 0.05), (-0.58, 0.02, 0.03)], 0.09)])
-        elif kind == "boxeadora":
-            for side in (-1, 1):
-                for x in (0.17, 0.46):
-                    path = over_head(side * x, -52, 96, 13, 0.03)
-                    for j, spot in enumerate(path):
-                        ball(spot, (0.105, 0.085, 0.075), h, (0, 0, 22 if j % 2 else -22))
-        elif kind == "trancinhas":
-            for i in range(9):
-                path = over_head(-0.56 + i * 0.14, -50, 60, 10, 0.02)
-                for spot in path:
-                    ball(spot, (0.056, 0.066, 0.05), h)
-        elif kind == "quadrado":
-            for i in range(9):
-                spot = on_face(-0.48 + i * 0.12, 0.4, 0.05)[0]
-                tube([spot, spot + Vector((0, 0.02, 0.2))], 0.085, h)
-    with layer(f"{name}-volume"):
-        if kind == "quadrado":
-            rnd = random.Random(8)
-            lathe([(0.02, 0.3), (0.66, 0.28), (0.72, 0.6), (0.75, 0.98), (0.68, 1.05), (0.02, 1.07)], h, HEAD + Vector((0, 0.05, 0)), squash=0.92)
-            for i in range(110):
-                a, z = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.4, 1.0)
-                r = 0.66 + 0.09 * z
-                ball(HEAD + Vector((math.cos(a) * r, 0.05 + math.sin(a) * r * 0.92, z)), 0.085, h)
-        elif kind in ("cortina", "jogado"):
-            ball(HEAD + Vector((0, 0.18, 0.14)), (0.81, 0.73, 0.71), h)
-        elif kind == "pixie":
-            for i in range(8):
-                x = -0.42 + i * 0.12
-                spike(P, h, HEAD + Vector((x, 0.0, 0.62 - abs(x) * 0.3)), HEAD + Vector((x * 1.2 - 0.08, -0.25, 0.88 - abs(x) * 0.4)), 0.17)
-            ball(HEAD + Vector((0, 0.18, 0.12)), (0.79, 0.71, 0.69), h)
-
-
-def beard(P, kind):
-    hair_mat = P.tint(0.5)
-
-    def both(path, radii):
-        for side in (-1, 1):
-            tube([on_face(side * x, z, o)[0] for x, z, o in path], radii, hair_mat)
-
-    if kind == "fino":
-        both(((0.02, -0.2, 0.02), (0.1, -0.205, 0.024), (0.19, -0.235, 0.018)), [0.014, 0.018, 0.005])
-    elif kind == "mosca":
-        tube([on_face(0, z, o)[0] for z, o in ((-0.37, 0.02), (-0.43, 0.04), (-0.49, 0.03))], [0.03, 0.045, 0.01], hair_mat)
-    elif kind == "ancora":
-        both(((0.02, -0.2, 0.03), (0.11, -0.21, 0.035), (0.2, -0.245, 0.02)), [0.024, 0.03, 0.006])
-        both(((0.0, -0.45, 0.04), (0.1, -0.46, 0.045), (0.21, -0.4, 0.03)), [0.055, 0.045, 0.006])
-        tube([on_face(0, z, o)[0] for z, o in ((-0.37, 0.02), (-0.46, 0.05))], [0.022, 0.045], hair_mat)
-        tube([on_face(0, -0.45, 0.04)[0], Vector((0, -0.62, 1.46))], [0.075, 0.01], hair_mat)
-    elif kind == "suicas":  # costeletas que se juntam ao bigode; o queixo fica livre
-        both(((0.02, -0.185, 0.03), (0.17, -0.2, 0.04), (0.34, -0.3, 0.05), (0.5, -0.33, 0.06), (0.62, -0.14, 0.05), (0.66, 0.06, 0.02)), [0.03, 0.04, 0.075, 0.115, 0.1, 0.05])
-    elif kind == "lenhador":
-        def keep(x, y, z):
-            around = min(-0.33 + 0.75 * max(0.0, abs(x) - 0.28) - z, 0.36 - y)
-            lips = math.hypot(x * 3.6, (z + 0.4) * 5) - 1
-            return min(around, lips) if y < -0.2 else around
-
-        shell(HEAD, 0.72, keep, hair_mat, 0.1, (1.04, 0.98, 0.99))
-        for i in range(9):
-            x = -0.4 + i * 0.1
-            tube([Vector((x, -0.55, 1.6)), Vector((x * 1.02, -0.66, 1.42)), Vector((x * 0.86, -0.6, 1.16 + abs(x) * 0.25))], [0.13, 0.14, 0.05], hair_mat)
-        both(((0.015, -0.175, 0.05), (0.17, -0.2, 0.09), (0.33, -0.22, 0.11), (0.46, -0.12, 0.13)), [0.04, 0.055, 0.045, 0.008])
-
-
 # ---------------------------------------------------------------------------
 # Óculos, máscaras e brincos
 # ---------------------------------------------------------------------------
@@ -294,12 +110,12 @@ def glasses(P, kind):
 
 def mask(P, kind):
     cloth = P.tint(0.8)
-    shell(HEAD, 0.75, lambda x, y, z: min(-0.14 - z - 0.3 * max(0, abs(x) - 0.2), -0.25 - y), cloth, 0.03, (1.0, 1.02, 0.98))
-    for z in (-0.22, -0.32, -0.42):
-        tube([on_face(x, z - 0.03 * (1 - (x / 0.36) ** 2), 0.085)[0] for x in (-0.36, -0.18, 0, 0.18, 0.36)], [0.004, 0.012, 0.013, 0.012, 0.004], cloth)
+    figura.veil(cloth, lambda a: 0.255 - 0.05 * (abs(a) / 68) ** 2, lambda a: -0.025 + 0.12 * (abs(a) / 68) ** 2, 68, 0.022)
+    for t in (0.19, 0.13, 0.07):
+        figura.strap([(a, t + 0.012 * (a / 50) ** 2) for a in range(-48, 49, 12)], 0.005, cloth, 0.030)
     for side in (-1, 1):
-        for z in (-0.2, -0.38):
-            tube([on_face(side * 0.5, z, 0.05)[0], HEAD + Vector((side * 0.8, -0.04, -0.06 if z > -0.3 else -0.16))], 0.012, mat("#f4f1ea", 0.7))
+        for low, high in ((0.19, 0.39), (0.11, 0.29)):
+            figura.strap([(side * 66, low), (side * 80, (low + high) / 2), (side * 92, high)], 0.006, mat("#f4f1ea", 0.7), 0.012)
 
 
 def ears(P, kind):
@@ -524,9 +340,8 @@ def outfit(P, kind, pose):
     elif kind == "colete":
         P.torso(white, mat("#2a2f3d", 0.7), polished, pose, 0.0)
         for side in (-1, 1):
-            tube([(side * 0.27, -0.24, 1.44), (side * 0.25, -0.33, 1.1), (side * 0.27, -0.31, 0.7)], [0.1, 0.15, 0.15], c)
-            plate([(side * 0.005, 1.0), (side * 0.2, 1.36), (side * 0.32, 1.3), (side * 0.34, 0.68), (side * 0.12, 0.52), (side * 0.005, 0.62)][:: -1 if side == 1 else 1], 0.05, c, (0, -0.385, 0), bevel=0.018)
-        band(0.58, 0.436, 0.62, c)
+            plate([(side * 0.005, 1.0), (side * 0.2, 1.36), (side * 0.32, 1.3), (side * 0.34, 0.68), (side * 0.12, 0.52), (side * 0.005, 0.62)][:: -1 if side == 1 else 1], 0.03, c, (0, -0.37, 0), bevel=0.01)
+        vest(c, low=0.6, gap=0.13, out=0.034)
         for z in (0.94, 0.82, 0.7):
             ball((0, -0.43, z), 0.024, gold)
         tube([(0.02, -0.44, 0.84), (0.14, -0.45, 0.74), (0.25, -0.43, 0.82)], 0.011, gold)
@@ -564,7 +379,7 @@ def outfit(P, kind, pose):
         at_arm(0.24, 0.138, dark)
         shoes(pose, "#f4f1ea", "#e2552c", sock=fabric)
     elif kind == "regata":
-        lathe([(0.02, 0.5), (0.4, 0.5), (0.43, 0.66), (0.42, 0.95), (0.42, 1.16), (0.34, 1.32), (0.2, 1.4), (0.02, 1.41)], c, squash=0.8)
+        singlet(c, top=1.34, arms=0.18)
         for side in (-1, 1):
             tube([(side * 0.22, -0.3, 1.28), (side * 0.23, -0.12, 1.46), (side * 0.22, 0.14, 1.36)], 0.055, c)
         for x in (-0.12, 0.12):
@@ -593,7 +408,7 @@ def outfit(P, kind, pose):
     elif kind == "macacao":
         denim = P.tint(0.8)
         P.torso(mat("#f4efe4", 0.8), denim, mat("#8a5a34", 0.5), pose, 0.0)
-        lathe([(0.02, 0.48), (0.4, 0.48), (0.455, 0.64), (0.45, 0.84), (0.02, 0.86)], denim, squash=0.82)
+        singlet(denim, top=0.88, low=0.5, out=0.046)
         plate([(-0.24, 0.8), (0.24, 0.8), (0.2, 1.18), (-0.2, 1.18)], 0.05, denim, (0, -0.375, 0), bevel=0.02)
         plate([(-0.11, 0.9), (0.11, 0.9), (0.11, 1.06), (-0.11, 1.06)], 0.03, denim, (0, -0.415, 0), bevel=0.012)
         tube([(-0.1, -0.44, 1.045), (0.1, -0.44, 1.045)], 0.009, mat("#f0c35a", 0.6))
@@ -606,17 +421,13 @@ def outfit(P, kind, pose):
         flannel = plaid(P)
         P.torso(white, jeans, mat("#8a5a34", 0.5), pose, 0.0)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.2, 1.42), (side * 0.3, -0.3, 1.05), (side * 0.33, -0.27, 0.6)], [0.12, 0.145, 0.15], flannel)
-            tube([(side * 0.24, 0.14, 1.36), (side * 0.3, 0.2, 0.9), (side * 0.32, 0.18, 0.6)], 0.16, flannel)
-            ball((side * 0.45, 0, 1.33), (0.18, 0.2, 0.12), flannel)
             plate([(side * 0.1, 1.48), (side * 0.29, 1.46), (side * 0.2, 1.28)][:: 1 if side == -1 else -1], 0.04, flannel, (0, -0.37, 0), (-6, 0, 0), 0.014)
+        vest(flannel, low=0.52, gap=0.12)
         P.sleeves(flannel, pose, 0.155)
     elif kind == "druida":
         moss, bark, leaf = P.tint(0.9), mat("#6b4a2f", 0.8), mat("#5f9a4a", 0.6)
-        if pose == "pe":
-            lathe([(0.02, 0.06), (0.56, 0.06), (0.57, 0.12), (0.48, 0.5), (0.41, 0.8), (0.42, 1.15), (0.37, 1.37), (0.24, 1.48), (0.02, 1.5)], moss, squash=0.84)
-        else:
-            P.torso(moss, moss, bark, pose, 0.01)
+        P.torso(moss, moss, bark, pose, 0.0)
+        robe(moss, pose, flare=0.58)
         rnd = random.Random(9)
         for row, (radius, z) in enumerate(((0.5, 1.3), (0.44, 1.41))):
             for i in range(18):
@@ -666,11 +477,11 @@ HATS = ("boina", "pescador", "panama", "testeira", "laco", "flores", "antenas")
 OUTFITS = ("trespassado", "colete", "tailleur", "agasalho", "regata", "piloto", "macacao", "xadrez", "druida", "exo")
 
 FACE_PIECES = {
-    "olhos": (EYES, eyes),
-    "sobrancelha": (BROWS, brows),
-    "boca": (MOUTHS, mouth),
+    "olhos": (EYES, rosto.eyes),
+    "sobrancelha": (BROWS, rosto.brows),
+    "boca": (MOUTHS, rosto.mouth),
     "marca": (MARKS, mark),
-    "barba": (BEARDS, beard),
+    "barba": (BEARDS, barbas.beard),
     "oculos": (GLASSES, glasses),
     "mascara": (MASKS, mask),
     "brinco": (EARS, ears),

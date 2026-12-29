@@ -23,6 +23,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import amizade  # noqa: E402
 from amizade import controller  # noqa: E402
+import figura  # noqa: E402
+import moldes  # noqa: E402
+from moldes import belt, cape  # noqa: E402
 from base import *  # noqa: E402,F403
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402  (só existe depois do bpy)
 from herois import GOLD, STEEL, WOOD, blade, d_pad  # noqa: E402
@@ -42,7 +45,11 @@ class layer:
         self.before = set(bpy.data.objects)
 
     def __exit__(self, *_):
-        LAYERS.setdefault(self.name, []).extend(o for o in bpy.data.objects if o not in self.before and o.type != "EMPTY")
+        made = [o for o in bpy.data.objects if o not in self.before and o.type != "EMPTY"]
+        figura.assenta(made, self.name.split("-")[0])
+        for o in made:
+            o["camada"] = self.name
+        LAYERS.setdefault(self.name, []).extend(made)
 
 
 def dye(color):
@@ -60,106 +67,49 @@ def tint(rough=0.6, metal=0.0, coat=0.0):
 
 
 # ---------------------------------------------------------------------------
-# Cabeça, rosto, barba e cabelo
+# Corpo e cabeça: os moldes ficam em `moldes.py`, e os cabelos em `penteados.py`
 # ---------------------------------------------------------------------------
+
+torso, trousers, sleeves, fists = moldes.torso, moldes.trousers, moldes.sleeves, moldes.fists
 
 
 def head():
-    tone = tint(0.5)
-    ball(HEAD, HEAD_SIZE, tone)
-    for side in (-1, 1):
-        ball(HEAD + Vector((side * 0.735, 0.02, -0.06)), (0.09, 0.12, 0.15), tone)
-    spot, _ = on_face(0, -0.13, 0.015)
-    ball(spot, (0.052, 0.05, 0.042), tone)
+    moldes.head(sys.modules[__name__])
 
 
-def whiskers(hair):
-    for side in (-1, 1):
-        points = [on_face(side * x, z, o)[0] for x, z, o in ((0.02, -0.19, 0.05), (0.2, -0.21, 0.075), (0.38, -0.26, 0.09))]
-        tube(points, [0.05, 0.062, 0.012], hair)
+def neck():
+    with layer("pescoco"):
+        moldes.neck(sys.modules[__name__])
 
 
-def beard(kind):
-    hair = tint(0.5)
-    whiskers(hair)
-    if kind == "bigode":
-        return
-    long = kind == "longa"
-    for x in (-0.42, -0.3, -0.17, -0.05, 0.05, 0.17, 0.3, 0.42):
-        start, _ = on_face(x * 1.3, -0.4 + 0.36 * abs(x), 0.02)
-        end = Vector((x * 0.5, -0.6, 1.02 + abs(x) * 0.7)) if long else Vector((x * 0.95, -0.62, 1.44 + abs(x) * 0.35))
-        tube([start, Vector((x * 1.0, -0.66, 1.52)), end], [0.12, 0.12, 0.02 if long else 0.05], hair)
-
-
-def strands(hair, items):
-    for points, radius in items:
-        real = [on_face(p[0], p[1], p[2])[0] if len(p) == 3 and p[2] < 0.5 else Vector(p) for p in points]
-        n = len(real)
-        tube(real, [radius * (1 - 0.8 * (i / (n - 1)) ** 1.6) for i in range(n)], hair)
-
-
-def scalp(hair, front=0.36, back=-0.45, radius=0.735, thick=0.06):
-    def keep(_x, y, z):
-        t = (y + 1) / 2
-        t = t * t * (3 - 2 * t)
-        return z - (front + (back - front) * t)
-
-    shell(HEAD, radius, keep, hair, thick, (1.0, 0.94, 0.95))
+def hands(pose):
+    """(cotovelo, mão) de cada lado, nas medidas em que as peças são desenhadas."""
+    return figura.old_hands("vitoria" if RAISED and pose == "pe" else pose)
 
 
 def hair(kind):
-    """`base` fica sob qualquer chapéu; `mechas` some nos justos; `volume` some em todos os fechados."""
-    h, name = tint(0.42), f"cabelo-{kind}"
-    if kind in ("longo", "tranca"):
-        with layer(f"{name}-tras"):
-            if kind == "longo":
-                for i in range(11):
-                    a = math.pi * (0.02 + 0.96 * i / 10)
-                    x, y = math.cos(a) * 0.68, 0.05 + math.sin(a) * 0.42
-                    tube([(x, y, 2.2), (x * 1.08, y + 0.06, 1.6), (x * 1.02, y + 0.04, 1.0 + 0.1 * abs(math.cos(a)))], [0.2, 0.2, 0.06], h)
-    with layer(f"{name}-base"):
-        scalp(h, 0.4 if kind == "moicano" else 0.36, -0.7 if kind in ("longo", "tranca", "coque", "cacheado") else -0.45, thick=0.03 if kind == "moicano" else 0.06)
-        if kind == "longo":
-            for side in (-1, 1):
-                tube([(side * 0.68, -0.2, 2.2), (side * 0.77, -0.24, 1.75), (side * 0.72, -0.26, 1.2)], [0.13, 0.13, 0.03], h)
-        if kind == "tranca":
-            for i in range(6):
-                t = i / 5
-                ball((0.46 - 0.03 * math.sin(t * 6), -0.42 - 0.06 * math.sin(t * 3), 1.62 - t * 0.62), (0.105 - 0.035 * t, 0.09, 0.1), h)
-    with layer(f"{name}-mechas"):
-        if kind == "curto":
-            strands(h, [([(-0.3, 0.5, 0.02), (-0.1, 0.56, 0.1), (0.2, 0.42, 0.1), (0.46, 0.2, 0.04)], 0.15), ([(-0.34, 0.5, 0.02), (-0.44, 0.34, 0.06), (-0.54, 0.1, 0.03)], 0.11), ([(-0.1, 0.6, 0.02), (0.1, 0.62, 0.14), (0.36, 0.5, 0.08)], 0.14)])
-        elif kind == "franja":
-            for x in (-0.46, -0.33, -0.2, -0.07, 0.07, 0.2, 0.33, 0.46):
-                strands(h, [([(x * 0.8, 0.6, 0.04), (x, 0.42, 0.08), (x * 1.04, 0.2 - 0.12 * abs(x), 0.05)], 0.115)])
-        elif kind in ("longo", "tranca", "coque"):
-            strands(h, [([(-0.02, 0.6, 0.05), (-0.22, 0.42, 0.07), (-0.44, 0.2, 0.06), (-0.56, -0.05, 0.05)], 0.13), ([(0.02, 0.6, 0.05), (0.2, 0.44, 0.07), (0.42, 0.26, 0.06), (0.56, 0.02, 0.05)], 0.14)])
-        elif kind == "cacheado":
-            for x, z in ((-0.5, 0.3), (-0.36, 0.42), (-0.2, 0.47), (-0.02, 0.44), (0.16, 0.48), (0.34, 0.42), (0.5, 0.28)):
-                ball(on_face(x, z, 0.03)[0], 0.125, h)
-    with layer(f"{name}-volume"):
-        if kind == "curto":
-            strands(h, [([(-0.2, -0.2, 2.62), (0.05, -0.1, 2.76), (0.4, 0.1, 2.6)], 0.17)])
-        elif kind == "coque":
-            for i in range(9):
-                a = math.pi * i / 8
-                ball(HEAD + Vector((math.cos(a) * 0.62, 0.1 + math.sin(a) * 0.36, 0.42 + 0.2 * math.sin(i * 1.9) ** 2)), 0.25, h)
-        elif kind == "cacheado":
-            for i in range(70):
-                z = 1 - 1.15 * (i + 0.5) / 70
-                r, a = math.sqrt(max(0, 1 - z * z)), i * 2.39996
-                x, y = math.cos(a) * r, math.sin(a) * r
-                if y < -0.3 and z < 0.55:
-                    continue
-                ball(HEAD + Vector((x * 0.78, y * 0.72, z * 0.74 + 0.05)), 0.19, h)
-        elif kind == "moicano":
-            for i in range(11):
-                t = i / 10
-                a = math.radians(-52 + 165 * t)
-                d = Vector((0, math.sin(a), math.cos(a)))
-                tube([HEAD + d * 0.62, HEAD + d * (0.98 + 0.12 * math.sin(math.pi * t)), HEAD + d * 1.1 + Vector((0, 0.14, 0.03))], [0.13, 0.12, 0.02], h)
-        elif kind == "franja":
-            ball(HEAD + Vector((0, 0.1, 0.17)), (0.79, 0.74, 0.68), h)
+    import penteados
+
+    penteados.hair(sys.modules[__name__], kind)
+
+
+def beard(kind):
+    import barbas
+
+    barbas.beard(sys.modules[__name__], kind)
+
+
+def strands(material, items):
+    """Mechas avulsas de uma skin, em volta da cabeça."""
+    for points, radius in items:
+        real = [on_face(p[0], p[1], p[2])[0] if len(p) == 3 and p[2] < 0.5 else Vector(p) for p in points]
+        n = len(real)
+        tube(real, [radius * (1 - 0.8 * (i / (n - 1)) ** 1.6) for i in range(n)], material)
+
+
+def scalp(material, front=0.36, back=-0.45, radius=0.735, thick=0.06):
+    figura.cap(material, 0.03)
+
 
 
 # ---------------------------------------------------------------------------
@@ -167,50 +117,8 @@ def hair(kind):
 # ---------------------------------------------------------------------------
 
 
-def torso(cloth, legs, boots, pose, wide=0.0, squash=0.8):
-    lathe([(0.02, 0.5), (0.36 + wide, 0.5), (0.43 + wide, 0.66), (0.43 + wide, 0.95), (0.43 + wide, 1.2), (0.38 + wide / 2, 1.38), (0.24, 1.48), (0.02, 1.5)], cloth, squash=squash)
-    trousers(legs, boots, pose)
-
-
-def trousers(legs, boots, pose):
-    if pose == "pe":
-        for side in (-1, 1):
-            tube([(side * 0.19, 0, 0.68), (side * 0.24, 0, 0.42), (side * 0.25, 0, 0.22)], [0.2, 0.17, 0.16], legs)
-            lathe([(0.02, 0.0), (0.18, 0.0), (0.2, 0.05), (0.18, 0.18), (0.2, 0.34), (0.2, 0.38), (0.02, 0.38)], boots, (side * 0.25, 0.02, 0))
-            ball((side * 0.264, -0.13, 0.1), (0.18, 0.25, 0.13), boots)
-    else:
-        for side in (-1, 1):
-            tube([(side * 0.2, -0.1, 0.62), (side * 0.27, -0.72, 0.66), (side * 0.28, -0.84, 0.18)], [0.21, 0.2, 0.17], legs)
-            ball((side * 0.29, -0.98, 0.05), (0.18, 0.28, 0.15), boots)
-
-
-# A pose de vitória (ADR-099) é a de pé com o braço direito erguido: só estas peças mudam, e o resto do
-# personagem o app busca em `pe`.
 RAISED = False
 ARM_SLOTS = ("pele", "corpo", "roupa", "frente", "luva", "pulso", "direita")
-
-
-def hands(pose):
-    """Onde ficam as mãos: (cotovelo, mão) de cada lado; no sofá, a de dentro dá o soquinho."""
-    if pose == "pe":
-        right = ((0.86, -0.04, 1.36), (1.0, -0.3, 1.8)) if RAISED else ((0.8, 0.0, 1.06), (0.56, -0.3, 0.88))
-        return {-1: ((-0.76, -0.06, 1.1), (-0.86, -0.35, 1.06)), 1: right}
-    inner = 1 if pose == "esq" else -1
-    return {-inner: ((-inner * 0.66, -0.3, 1.0), (-inner * 0.3, -0.62, 0.98)), inner: ((inner * 0.64, -0.24, 1.12), (inner * 0.86, -0.4, 1.42))}
-
-
-def sleeves(cloth, pose, radius=0.14):
-    for side, (elbow, hand) in hands(pose).items():
-        tube([(side * 0.38, 0, 1.3), elbow, Vector(hand) - (Vector(hand) - Vector(elbow)).normalized() * 0.06], [radius, radius * 0.95, radius * 0.88], cloth)
-
-
-def fists(material, pose, grow=1.0):
-    for side, (_, hand) in hands(pose).items():
-        hand = Vector(hand)
-        ball(hand, 0.14 * grow, material)
-        if pose != "pe" and hand.z > 1.3:
-            for i in range(4):
-                ball(hand + Vector((side * 0.11, -0.01, 0.085 - i * 0.055)), (0.055 * grow, 0.07 * grow, 0.036 * grow), material)
 
 
 def outfit(kind, pose):
@@ -253,13 +161,8 @@ def outfit(kind, pose):
             box((side * 0.56, 0.0, 1.27), (0.32, 0.42, 0.3), lac, (0, side * 22, 0), 0.05)
             box((side * 0.61, 0.0, 1.13), (0.33, 0.43, 0.06), gold, (0, side * 22, 0), 0.02)
     elif kind == "mago":
-        if pose == "pe":
-            lathe([(0.02, 0.0), (0.66, 0.0), (0.68, 0.06), (0.56, 0.45), (0.45, 0.85), (0.43, 1.15), (0.38, 1.36), (0.2, 1.5), (0.02, 1.5)], c, squash=0.84)
-            lathe([(0.6, 0.02), (0.7, 0.02), (0.68, 0.13), (0.6, 0.13)], gold, squash=0.84)
-        else:
-            torso(c, c, mat("#5a3820", 0.5), pose, 0.02)
-            for side in (-1, 1):
-                lathe([(0.18, -0.05), (0.215, -0.05), (0.215, 0.05), (0.18, 0.05)], gold, (side * 0.28, -0.86, 0.26), subsurf=0)
+        torso(c, c, mat("#5a3820", 0.5), pose, 0.0)
+        moldes.robe(c, pose, gold, 0.64)
         belt("#e0a83c", "#7ef0dc", 0.86)
         sleeves(c, pose, 0.17)
     elif kind == "arqueiro":
@@ -284,16 +187,15 @@ def outfit(kind, pose):
         gloves = tint(0.5)
     elif kind == "pirata":
         torso(mat("#efe6d2", 0.7), mat("#5b2b26", 0.7), mat("#241812", 0.45), pose)
+        moldes.coat(sys.modules[__name__], c, pose, gold, 0.36, 0.3)
+        moldes.lapel(c, gold, low=0.96)
         for side in (-1, 1):
-            tube([(side * 0.3, -0.22, 1.42), (side * 0.36, -0.3, 1.0), (side * 0.42, -0.28, 0.6 if pose != "pe" else 0.45)], [0.12, 0.13, 0.15], c)
             for z in (1.2, 1.0, 0.8):
                 ball((side * 0.33, -0.44, z), 0.035, gold)
-            ball((side * 0.48, 0, 1.33), (0.2, 0.22, 0.12), c)
             for i in range(6):
                 a = i * math.pi / 3
                 tube([(side * 0.48, 0, 1.3), (side * 0.48 + math.cos(a) * 0.23, math.sin(a) * 0.23, 1.25)], 0.035, gold)
         belt("#8c2f22", GOLD, 0.82)
-        box((0, 0.24, 0.98), (0.98, 0.36, 1.02), c, bevel=0.16)  # as costas do casaco
         sleeves(c, pose, 0.15)
     elif kind == "ninja":
         torso(c, c, mat("#1a1d2c", 0.6), pose)
@@ -497,7 +399,7 @@ HATS = ("fone", "bone", "coroa", "elmo", "kabuto", "mago", "capuz", "astronauta"
 
 # Recorte de cada pose na imagem inteira: (x0, y0, x1, y1), em fração, de baixo para cima.
 SEAT_VIEW = (2000, 760)
-CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe": (0, 0, 1, 1), "vitoria": (0, 0, 1, 1)}
+CROPS = {"esq": (0.155, 0.04, 0.515, 1.0), "dir": (0.42, 0.04, 0.78, 1.0), "pe": (0, 0, 1, 1), "vitoria": (0, 0, 1, 1), "rosto": (0, 0, 1, 1)}
 
 
 def skins_doll(pose, chosen):
@@ -508,6 +410,7 @@ def skins_doll(pose, chosen):
 
     here = sys.modules[__name__]
     with Group("boneco") as root:
+        neck()
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
@@ -559,6 +462,7 @@ def pieces_doll(pose, chosen):
     here = sys.modules[__name__]
     wanted = lambda name: not chosen or any(name.startswith(item) for item in chosen)  # noqa: E731
     with Group("boneco") as root:
+        neck()
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
@@ -570,7 +474,7 @@ def pieces_doll(pose, chosen):
         for source in (pecas, variedade):
             for kind in source.HAIRS:
                 if wanted(f"cabelo-{kind}"):
-                    source.hair(here, kind)
+                    hair(kind)
         if wanted("corpo"):
             with layer("corpo"):
                 trajes.body(here, pose)
@@ -617,15 +521,16 @@ def pieces_doll(pose, chosen):
 
 def settle(root, pose):
     if pose == "esq":
-        root.place((-0.99, -0.12, 0.28), 0, 1.0, 3)
+        root.place((-0.99, -0.02, 0.0), 0, 1.2, 1)
     elif pose == "dir":
-        root.place((0.99, -0.12, 0.28), 0, 1.0, -3)
+        root.place((0.99, -0.02, 0.0), 0, 1.2, -1)
     else:
         root.place(turn=9)
 
 
 def doll(pose):
     with Group("boneco") as root:
+        neck()
         with layer("pele"):
             head()
             fists(tint(0.5), pose)
@@ -672,7 +577,7 @@ def framed(objs):
     return min(x) - 0.02, min(y) - 0.02, max(x) + 0.02, max(y) + 0.02
 
 
-def shoot(path, size, samples, pose, view="AgX", only=None):
+def shoot(path, size, samples, pose, view="Standard", only=None):
     """Fotografa o recorte da pose. Com `only`, calcula só a área daqueles objetos (o resto é vazio)."""
     if os.environ.get("CONTINUA") and Path(f"{path}".removesuffix(".png") + ".png").exists():
         return
@@ -685,17 +590,21 @@ def shoot(path, size, samples, pose, view="AgX", only=None):
     if only:
         fx0, fy0, fx1, fy1 = framed(only)
         a0, b0, a1, b1 = max(x0, fx0), max(y0, fy0), min(x1, fx1), min(y1, fy1)
+        if a1 - a0 < 0.004 or b1 - b0 < 0.004:
+            return  # não aparece neste enquadramento
     # Em pixels inteiros, para o pedaço voltar exatamente ao lugar dele.
     left, right, low, high = round(a0 * w), round(a1 * w), round(b0 * h), round(b1 * h)
     r.use_border = r.use_crop_to_border = True
     r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = left / w, low / h, right / w, high / h
-    render(str(path), *size, samples, 0.42 if pose != "pe" else 0.25, view=view)
+    render(str(path), *size, samples, 0.5, view=view, ambient_color="#ccd0dc")
     if only:
         whole = Image.new("RGBA", (round(x1 * w) - round(x0 * w), round(y1 * h) - round(y0 * h)))
         whole.paste(Image.open(path).convert("RGBA"), (left - round(x0 * w), round(y1 * h) - high))
         whole.save(path)
 
 
+# `rosto` (ADR-117): a pose em pé, de perto, para o Criador e os retratos pequenos. Só o que aparece ali.
+BUST_SLOTS = ("cabelo", "chapeu", "olhos", "sobrancelha", "boca", "marca", "oculos", "mascara", "brinco", "barba", "pele", "pescoco", "corpo", "roupa", "colar", "costas", "alca", "capa", "fecho", "noite")
 FACE_SLOTS = ("barba", "cabelo", "chapeu", "olhos", "sobrancelha", "boca", "marca", "oculos", "mascara", "brinco")
 
 
@@ -703,30 +612,34 @@ def poses(out, samples, chosen, skins=None, pieces=None):
     global RAISED
     for shown in chosen:
         RAISED = shown == "vitoria"
-        pose = "pe" if RAISED else shown
+        pose = "pe" if shown in ("vitoria", "rosto") else shown
         reset()
         LAYERS.clear()
         TINTS.clear()
+        figura.AGORA = "pe" if shown == "rosto" else shown
         if pieces is not None:
             pieces_doll(pose, pieces)
         elif skins:
             skins_doll(pose, skins)
         else:
             doll(pose)
+        # Luz de vitrine: principal macia à esquerda, fria à direita e duas por trás, para o contorno.
+        area((-2.6, -4.6, 4.8), (0, 0, 1.9), 2.8, 190, "#fff3e4")
+        area((3.9, -3.2, 2.7), (0, 0, 1.7), 3.2, 74, "#e3ebff")
+        area((2.1, 4.2, 4.6), (0, 0, 2.1), 2.1, 190, "#ffdcb4")
+        area((-3.2, 3.5, 2.8), (0, 0, 1.9), 2.1, 95, "#cfe0ff")
         if pose == "pe":
             size = (720, 900)
-            area((-3.4, -4.6, 5.2), (0, 0, 1.6), 3.2, 520, "#fff1dc")
-            area((4.2, -3.2, 2.4), (0, 0, 1.4), 3.5, 260, "#c9d6ff")
-            area((2.6, 3.4, 4.2), (0, 0, 2.0), 1.6, 760, "#ffb04a")
-            area((-3.2, 3.0, 2.6), (0, 0, 1.5), 1.6, 520, "#ffd9a0")
             camera((0.0, -13.2, 2.75), (0.0, 0, 1.66), 118)
+            if shown == "rosto":
+                size = (640, 640)
+                camera((0.0, -13.2, 2.85), (0.0, 0, 2.70), 400)
         else:
             size = SEAT_VIEW
-            amizade.lights(2)
             camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
         head_objs, every = LAYERS["pele"], [o for objs in LAYERS.values() for o in objs]
         for name, objs in list(LAYERS.items()):
-            if not objs or name == "descarte" or ((skins or pieces is not None) and name == "pele") or (RAISED and name.split("-")[0] not in ARM_SLOTS):
+            if not objs or name == "descarte" or ((skins or pieces is not None) and name in ("pele", "pescoco")) or (RAISED and name.split("-")[0] not in ARM_SLOTS) or (shown == "rosto" and name.split("-")[0] not in BUST_SLOTS):
                 continue
             for o in every:
                 o.hide_render, o.is_holdout, o.visible_camera = True, False, True
@@ -740,7 +653,7 @@ def poses(out, samples, chosen, skins=None, pieces=None):
                 own = name.removeprefix("fase2-")
                 for o in head_objs + [o for part in ("roupa", "frente", "chapeu") for o in LAYERS.get(f"{part}-{own}", [])]:
                     o.hide_render, o.is_holdout = False, True
-            elif kind in ("roupa", "capa", "fecho", "corpo", "colar", "pulso", "costas", "alca"):
+            elif kind in ("roupa", "capa", "fecho", "corpo", "colar", "pulso", "costas", "alca", "pescoco"):
                 for o in head_objs:  # só a sombra do queixo
                     o.hide_render, o.visible_camera = False, False
             shoot(out / f"{shown}-{name}.png", size, samples, pose, only=objs)
@@ -749,8 +662,8 @@ def poses(out, samples, chosen, skins=None, pieces=None):
             if TINTS[name] == "parte":
                 for o in objs:
                     o.is_holdout = o not in dyed
-                shoot(out / f"{shown}-{name}.m.png", size, 12, pose, only=objs)
-            if any(o.get("luz") for o in objs) and not os.environ.get("SEM_LUZ"):
+                shoot(out / f"{shown}-{name}.m.png", size, 4, pose, only=objs)
+            if shown != "rosto" and any(o.get("luz") for o in objs) and not os.environ.get("SEM_LUZ"):
                 own = objs + (gloves_of(name) if skins else [])
                 for o in every:
                     o.hide_render, o.is_holdout, o.visible_camera = o not in own + head_objs, True, True

@@ -6,13 +6,15 @@ import { CharacterFigure } from './CharacterFigure';
 import type { Zoom } from './creator-tabs';
 
 const ZOOMS: Record<Zoom, string> = {
-  corpo: 'top-[-2%] w-[108%]',
-  cabeca: 'top-[-14%] w-[132%]',
-  rosto: 'top-[-52%] w-[196%]',
-  peito: 'top-[-104%] w-[190%]',
+  corpo: 'top-[-9%] w-[122%]',
+  cabeca: 'top-[2%] w-[112%]',
+  rosto: 'top-[-62%] w-[232%]',
+  peito: 'top-[-34%] w-[134%]',
   mascote: 'top-[-50%] left-[-16%] w-[200%]',
-  punho: 'top-[-150%] left-[96%] w-[230%]',
+  punho: 'top-[-136%] left-[100%] w-[320%]',
 };
+/** De perto, usa o enquadramento de rosto, que tem definição para isso. */
+const CLOSE: ReadonlySet<Zoom> = new Set(['cabeca', 'rosto', 'peito']);
 
 /** Uma opção no corpo da própria pessoa. */
 export function Choice({
@@ -57,6 +59,7 @@ export function Choice({
         <CharacterFigure
           look={look}
           scale={0.5}
+          pose={CLOSE.has(zoom) ? 'rosto' : 'pe'}
           effects={effects}
           className={cn('absolute left-1/2 max-w-none -translate-x-1/2', ZOOMS[zoom])}
         />

@@ -113,7 +113,7 @@ export function CharacterFigure({
   look,
   pose = 'pe',
   scale = 1,
-  effects = scale === 1,
+  effects = scale === 1 && pose !== 'rosto',
   className,
 }: {
   look: CharacterLook;

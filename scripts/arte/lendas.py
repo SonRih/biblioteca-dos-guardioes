@@ -5,6 +5,7 @@ robô e ciborgue). Personagens nossos; mesma divisão de `skins.py`: roupa, o qu
 import math
 
 from base import *  # noqa: F403
+from moldes import belt, cape, coat, lapel, vest  # noqa: F401
 from herois import GOLD, STEEL, blade, d_pad
 from luzes import lampada
 
@@ -267,7 +268,6 @@ def outfit(P, kind, pose):
         chrome = mat("#d5dbe4", 0.22, 0.6, coat=0.6)
         P.torso(mat("#e9e6df", 0.6), mat("#22222e", 0.5, coat=0.3), mat("#2b2b38", 0.4, coat=0.4), pose)
         for side in (-1, 1):
-            tube([(side * 0.31, -0.2, 1.44), (side * 0.27, -0.35, 1.1), (side * 0.33, -0.31, 0.7)], [0.11, 0.14, 0.13], c)
             tube([(side * 0.15, -0.38, 1.38), (side * 0.12, -0.47, 1.08), (side * 0.19, -0.43, 0.68)], 0.017, glow(NEON, 5))
             collar = [(0.08, 1.38), (0.34, 1.4), (0.5, 1.6), (0.42, 1.74), (0.22, 1.58)]
             collar = [(side * a, b) for a, b in collar]
@@ -276,7 +276,7 @@ def outfit(P, kind, pose):
             if standing:
                 box((side * 0.27, -0.2, 0.53), (0.18, 0.08, 0.13), chrome, bevel=0.03)
                 tube([(side * 0.14, -0.36, 0.06), (side * 0.27, -0.42, 0.06), (side * 0.4, -0.36, 0.06)], 0.018, glow(NEON, 4))
-        lathe([(0.3, 0.72), (0.47, 0.7), (0.45, 1.0), (0.43, 1.3), (0.3, 1.36)], c, (0, 0.05, 0), squash=0.76)
+        vest(c, low=0.68, gap=0.12)
         belt("#2a2a38", NEON, 0.76)
         d_pad((0, -0.4, 1.16), 0.1, "#2b2b38")
         hands = P.hands(pose)
