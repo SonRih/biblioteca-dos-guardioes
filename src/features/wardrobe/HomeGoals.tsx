@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { nearestGoals, wearSkin } from '../../domain/wardrobe/wardrobe';
+import { displayLook, displaySkin, nearestGoals } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { useMyLook } from '../companions/use-companions';
@@ -29,8 +29,8 @@ export function HomeGoals() {
       <ul className="grid gap-4 md:grid-cols-3">
         {goals.map((goal) => {
           const worn = goal.skin
-            ? wearSkin(look, goal.skin)
-            : withPiece(look, goal.assetRef ?? '', true);
+            ? displaySkin(look, goal.skin)
+            : withPiece(displayLook(look), goal.assetRef ?? '', true);
           return (
             <li key={goal.id}>
               <Link

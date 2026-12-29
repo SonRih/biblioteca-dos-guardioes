@@ -6,6 +6,8 @@ import { collectionStep, showpiece, type CharacterLook } from '../../domain/char
 import {
   claimable,
   COLLECTIONS,
+  displayLook,
+  displaySkin,
   SKIN_MOTTOS,
   skinPiece,
   stageOpen,
@@ -93,7 +95,9 @@ function SkinCard({
   const [stage, setStage] = useState(worn ? look.stage : null);
   const [play, setPlay] = useState(0);
   const wearing = worn && look.stage === stage;
-  const shown = { ...wearSkin(look, skin.piece), stage };
+  const dressed = { ...wearSkin(look, skin.piece), stage };
+  // Na vitrine, só a skin; o efeito e o mascote aparecem quando ela está vestida (ADR-119).
+  const shown = wearing ? dressed : { ...displaySkin(look, skin.piece), stage };
   let action: ReactNode;
   if (owned && !stageOpen(stage, skin.finished)) {
     action = <p className="text-sm text-muted">Você está vendo como ela vai ficar.</p>;
@@ -105,7 +109,7 @@ function SkinCard({
         loading={setLook.isPending}
         onClick={() => {
           setLook.mutate(
-            { companionId: null, look: shown },
+            { companionId: null, look: dressed },
             {
               onSuccess: () => {
                 setPlay((times) => times + 1);
@@ -136,7 +140,7 @@ function SkinCard({
             { id: skin.id, name: skin.name, quiet: true },
             {
               onSuccess: () => {
-                onClaimed({ ...skin, look: shown });
+                onClaimed({ ...skin, look: dressed });
               },
             },
           );
@@ -253,13 +257,13 @@ function RoomPreview({
 /** Só a skin gira; moldura, banner e sala não têm costas. */
 function TurnPrize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
   const piece = skinPiece(prize.assetRef);
-  return piece ? <TurnButton look={wearSkin(look, piece)} name={prize.name} /> : null;
+  return piece ? <TurnButton look={displaySkin(look, piece)} name={prize.name} /> : null;
 }
 
 function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
   const piece = skinPiece(prize.assetRef);
   if (piece) {
-    return <CharacterFigure look={wearSkin(look, piece)} className="h-44 w-auto" />;
+    return <CharacterFigure look={displaySkin(look, piece)} className="h-44 w-auto" />;
   }
   if (roomDecor(prize.assetRef)) {
     return <RoomPreview look={look} decor={prize.assetRef} className="h-44" />;
@@ -294,7 +298,9 @@ function ItemCard({
     const aura = AURAS.find(({ value }) => `aura-${value}` === item.assetRef)?.value;
     if (!aura) return null;
     const on = look.aura === aura;
-    preview = <CharacterFigure look={{ ...look, aura }} className="mx-auto w-full max-w-52" />;
+    preview = (
+      <CharacterFigure look={{ ...displayLook(look), aura }} className="mx-auto w-full max-w-52" />
+    );
     action = (
       <Button
         variant={on ? 'secondary' : 'primary'}
@@ -370,7 +376,7 @@ function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook 
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
-  const worn = withPiece(look, piece.assetRef, true);
+  const worn = withPiece(displayLook(look), piece.assetRef, true);
   if (!worn) return null;
   const on = piece.type === 'CHARACTER_PET' ? worn.pet === look.pet : worn.aura === look.aura;
   const owned = piece.unlockedAt !== null;
