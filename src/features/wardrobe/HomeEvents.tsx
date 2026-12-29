@@ -4,7 +4,7 @@ import {
   questLabel,
   questTitle,
   skinPiece,
-  wearSkin,
+  displaySkin,
   type GameEvent,
 } from '../../domain/wardrobe/wardrobe';
 import type { CharacterLook } from '../../domain/characters/look';
@@ -78,7 +78,7 @@ function EventCard({
             wide && 'lg:mr-[12%] lg:w-52',
           )}
         >
-          <CharacterFigure look={wearSkin(look, skin)} className="w-full" />
+          <CharacterFigure look={displaySkin(look, skin)} className="w-full" />
         </span>
       )}
     </Link>

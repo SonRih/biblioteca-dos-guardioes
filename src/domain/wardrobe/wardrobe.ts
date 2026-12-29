@@ -553,3 +553,27 @@ export function questLabel({ metric, target, genres }: Quest): string {
       return `Registrar ${n} horas de sessão`;
   }
 }
+
+/** O que é de quem veste, e não da skin: some nas vitrines (ADR-119). */
+const EXTRAS = {
+  aura: null,
+  pet: null,
+  back: null,
+  mask: null,
+  glasses: null,
+  ear: null,
+  neck: null,
+  wrist: null,
+} as const satisfies Partial<CharacterLook>;
+
+/** A skin na vitrine: só ela, sem o efeito, o mascote e as asas que a pessoa está usando. */
+export const displaySkin = (look: CharacterLook, piece: SkinPiece): CharacterLook =>
+  wearSkin({ ...look, ...EXTRAS }, piece);
+
+/** Quem veste, sem o que atrapalha ver um efeito ou um mascote. */
+export const displayLook = (look: CharacterLook): CharacterLook => ({
+  ...look,
+  aura: null,
+  pet: null,
+  back: null,
+});

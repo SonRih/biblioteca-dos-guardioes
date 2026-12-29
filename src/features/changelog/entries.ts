@@ -28,6 +28,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'novo',
         text: 'Personagens: corpo, rosto e cabelo novos, em estilo figura de anime. Todas as skins, roupas, chapéus e acessórios foram refeitos, também em 3D. O que você montou e ganhou continua igual.',
       },
+      {
+        kind: 'melhoria',
+        text: 'Efeitos refeitos: chamas, raios, sombra, água, vento e energia agora sobem do chão e passam por trás e pela frente do personagem.',
+      },
+      {
+        kind: 'correcao',
+        text: 'O efeito, o mascote e as asas que você usa aparecem só no seu personagem. As outras skins do Guarda-roupa aparecem limpas, e a sala do Salão não fica mais coberta pelo efeito.',
+      },
     ],
   },
   {

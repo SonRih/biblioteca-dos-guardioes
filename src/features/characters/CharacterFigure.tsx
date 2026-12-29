@@ -159,7 +159,8 @@ export function CharacterFigure({
           <Lights layers={lights} still={!effects} pairs={first.length} />
         )}
       </span>
-      {effects && (look.aura ?? show) && <Aura kind={look.aura ?? show ?? 'dourada'} />}
+      {/* Sentado no quarto, sem efeito: ele nasce do chão, sob os pés de quem está em pé (ADR-119). */}
+      {alive && (look.aura ?? show) && <Aura kind={look.aura ?? show ?? 'dourada'} />}
       {step && <Aura kind={step.legend} grade={step.epic ? 'epica' : 'rara'} />}
     </span>
   );

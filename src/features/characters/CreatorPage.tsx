@@ -22,7 +22,13 @@ import {
   randomLook,
   type CharacterLook,
 } from '../../domain/characters/look';
-import { lockedPieces, standOpen, wearSkin, type Wardrobe } from '../../domain/wardrobe/wardrobe';
+import {
+  displaySkin,
+  lockedPieces,
+  standOpen,
+  wearSkin,
+  type Wardrobe,
+} from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -582,7 +588,7 @@ export function Creator({
               label={skin.name}
               locked={!skin.unlockedAt}
               rarity={skin.rarity}
-              look={wearSkin(look, skin.piece)}
+              look={displaySkin(look, skin.piece)}
               zoom="corpo"
               selected={look.outfit === skin.piece && look.hat === skin.piece}
               onSelect={() => {
