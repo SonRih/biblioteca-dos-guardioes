@@ -615,7 +615,8 @@ function CollectionShelf({
   if (mine.length === 0) return null;
   const owned = mine.filter((skin) => skin.unlockedAt).length;
   const complete = owned === mine.length;
-  const id = `titulo-colecao-${collection.stand}`;
+  const { stand } = collection;
+  const id = `titulo-colecao-${collection.key.toLowerCase()}`;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4 sm:gap-8">
@@ -624,19 +625,23 @@ function CollectionShelf({
             {collection.label}
           </h2>
           <p className="text-muted">
-            {complete
-              ? 'Coleção completa: o pedestal vale para qualquer roupa.'
-              : `${String(owned)} de ${String(mine.length)}. Com as três, o pedestal vale para qualquer roupa.`}
+            {stand === null
+              ? `${String(owned)} de ${String(mine.length)}. Personagens prontos: vêm com rosto, cabelo e efeito próprios.`
+              : complete
+                ? 'Coleção completa: o pedestal vale para qualquer roupa.'
+                : `${String(owned)} de ${String(mine.length)}. Com as três, o pedestal vale para qualquer roupa.`}
           </p>
           <div className="mt-3">
             <CollectionPath skins={mine} />
           </div>
         </div>
+        {stand && (
         <img
-          src={LEGEND_STANDS[collection.stand]}
+          src={LEGEND_STANDS[stand]}
           alt=""
           className={cn('w-28 shrink-0 sm:w-56', !complete && 'opacity-60 saturate-50')}
         />
+        )}
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4 [&>:last-child]:col-span-2">
         {mine.map(card)}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 
 import {
   AURAS,
+  BODIES,
   OUTFIT_COLORS,
   LEGENDS,
   PETS,
@@ -22,7 +23,7 @@ import {
   randomLook,
   type CharacterLook,
 } from '../../domain/characters/look';
-import { lockedPieces, standOpen, wearSkin, type Wardrobe } from '../../domain/wardrobe/wardrobe';
+import { displayLook, displaySkin, lockedPieces, standOpen, wearSkin, type Wardrobe } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -307,7 +308,7 @@ const NOTHING = { value: null, label: 'Nenhum', rarity: null, locked: false };
 const TABS = [
   { id: 'modelos', label: 'Modelos' },
   { id: 'visuais', label: 'Meus visuais' },
-  { id: 'pele', label: 'Pele' },
+  { id: 'pele', label: 'Corpo' },
   ...CREATOR_TABS.map(({ id, label }) => ({ id, label })),
   { id: 'mascote', label: 'Mascote' },
   { id: 'efeito', label: 'Efeito' },
@@ -471,6 +472,24 @@ export function Creator({
     );
   } else if (tab === 'pele') {
     panel = (
+      <div className="flex flex-col gap-8">
+        <fieldset>
+          <legend className="mb-3 font-display text-lg">Corpo</legend>
+          <div className={GRID}>
+            {BODIES.map(({ value, label }) => (
+              <Choice
+                key={value}
+                label={label}
+                look={{ ...displayLook(look), body: value }}
+                zoom="corpo"
+                selected={look.body === value}
+                onSelect={() => {
+                  set((current) => ({ ...current, body: value }));
+                }}
+              />
+            ))}
+          </div>
+        </fieldset>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-display text-lg">Tom de pele</legend>
         <Swatches
@@ -482,6 +501,7 @@ export function Creator({
           }}
         />
       </fieldset>
+      </div>
     );
   } else if (tab === 'mascote') {
     panel = (

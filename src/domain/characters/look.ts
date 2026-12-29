@@ -3,8 +3,10 @@ import { z } from 'zod';
 import {
   AURAS,
   BACKS,
+  BODIES,
   BEARDS,
   BROWS,
+  CLOSED_SKINS,
   EARS,
   EYE_COLORS,
   EYES,
@@ -31,6 +33,7 @@ import {
   STAGES,
   WRISTS,
   type FestiveSkin,
+  type ClosedSkin,
   type Legend,
   type Showpiece,
   type Style,
@@ -42,6 +45,8 @@ import {
  * próprias; o servidor guarda, confere o formato e só aceita peça de skin que a pessoa ganhou.
  */
 export interface CharacterLook {
+  /** O corpo: masculino ou feminino (ADR-118). */
+  body: Value<typeof BODIES>;
   skin: string;
   eyes: Value<typeof EYES>;
   eyeColor: string;
@@ -87,6 +92,7 @@ export interface CharacterLook {
 
 /** O personagem de quem ainda não mexeu em nada: o do sofá, com moletom âmbar e headset. */
 export const DEFAULT_LOOK: CharacterLook = {
+  body: 'm',
   skin: '#e0a077',
   eyes: 'gota',
   eyeColor: '#17100c',
@@ -158,6 +164,8 @@ const preset = (
  */
 export const PRESETS: readonly CharacterPreset[] = [
   preset('cavaleiro', 'cavaleir', 'Cavaleiro', 'Força e honra', 'fantasia', {
+    eyes: 'serio',
+    brows: 'brava',
     mouth: 'sorriso',
     outfit: 'cavaleiro',
     outfitColor: '#d23b2c',
@@ -165,6 +173,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     back: 'capa',
   }),
   preset('arqueira', 'arqueir', 'Arqueira', 'Mira e paciência', 'fantasia', {
+    body: 'f',
     skin: '#f6c7a4',
     eyes: 'cilios',
     hair: 'tranca',
@@ -174,8 +183,9 @@ export const PRESETS: readonly CharacterPreset[] = [
     hat: 'capuz',
   }),
   preset('samurai', 'samurai', 'Samurai', 'Disciplina e tradição', 'anime', {
+    eyes: 'afiados',
+    brows: 'brava',
     skin: '#f6c7a4',
-    brows: 'torta',
     mouth: 'torta',
     hairColor: '#231510',
     outfit: 'samurai',
@@ -184,8 +194,10 @@ export const PRESETS: readonly CharacterPreset[] = [
   }),
   preset('astronauta', 'astronaut', 'Astronauta', 'Sempre um pouco mais longe', 'futuro', {
     skin: '#8a5232',
-    eyes: 'cilios',
-    hair: 'coque',
+    eyes: 'serio',
+    brows: 'reta',
+    mouth: 'sorriso',
+    hair: 'curto',
     hairColor: '#231510',
     outfit: 'astronauta',
     hat: 'astronauta',
@@ -201,6 +213,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     hat: 'mago',
   }),
   preset('ninja', 'ninja', 'Ninja', 'Velocidade e silêncio', 'anime', {
+    body: 'f',
     skin: '#ffe0cc',
     eyes: 'cilios',
     hair: 'franja',
@@ -210,6 +223,8 @@ export const PRESETS: readonly CharacterPreset[] = [
     hat: 'faixa',
   }),
   preset('viking', 'viking', 'Viking', 'Coragem e resistência', 'fantasia', {
+    eyes: 'bravos',
+    brows: 'brava',
     skin: '#f6c7a4',
     hair: 'longo',
     hairColor: '#f0b040',
@@ -230,6 +245,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     hat: 'pirata',
   }),
   preset('elfa', 'elf', 'Guardiã élfica', 'Natureza e liberdade', 'fantasia', {
+    body: 'f',
     skin: '#ffe0cc',
     eyes: 'anime',
     eyeColor: '#3f8f52',
@@ -257,6 +273,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('paladina', 'paladin', 'Paladina', 'Luz e proteção', 'fantasia', {
+    body: 'f',
     skin: '#a1643f',
     eyes: 'anime',
     eyeColor: '#e8a92c',
@@ -274,9 +291,9 @@ export const PRESETS: readonly CharacterPreset[] = [
     rightColor: '#2f7fb0',
   }),
   preset('barbaro', 'barbar', 'Bárbaro', 'Só avança', 'fantasia', {
-    skin: '#e0a077',
-    eyes: 'serio',
+    eyes: 'bravos',
     brows: 'brava',
+    skin: '#e0a077',
     mouth: 'dentes',
     mark: 'pintura',
     hair: 'samurai',
@@ -289,8 +306,9 @@ export const PRESETS: readonly CharacterPreset[] = [
     rightColor: '#d23b2c',
   }),
   preset('moderno', 'gamer', 'Guardião moderno', 'Estilo e atitude', 'casual', {
+    eyes: 'serio',
+    brows: 'arco',
     skin: '#f6c7a4',
-    eyes: 'anime',
     eyeColor: '#5a3218',
     hair: 'topete',
     hairColor: '#3a2216',
@@ -346,6 +364,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: 'trofeu',
   }),
   preset('rockeira', 'rock', 'Estrela do rock', 'No volume máximo', 'casual', {
+    body: 'f',
     skin: '#ffe0cc',
     eyes: 'serio',
     eyeColor: '#7a4fd0',
@@ -362,6 +381,8 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('cyber', 'cyber', 'Cyberpunk', 'Tecnologia e atitude', 'futuro', {
+    eyes: 'afiados',
+    brows: 'reta',
     skin: '#724228',
     mark: 'circuito',
     mouth: 'torta',
@@ -377,6 +398,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('inventora', 'invent', 'Inventora', 'Se quebrou, melhora', 'futuro', {
+    body: 'f',
     skin: '#f9d3b4',
     eyes: 'anime',
     eyeColor: '#1fb0a4',
@@ -393,10 +415,10 @@ export const PRESETS: readonly CharacterPreset[] = [
     rightColor: '#3f9a52',
   }),
   preset('sombra', 'sombr', 'Lâmina das sombras', 'Silêncio e precisão', 'anime', {
-    skin: '#ecb58c',
-    eyes: 'serio',
-    eyeColor: '#e8a92c',
+    eyes: 'afiados',
     brows: 'brava',
+    skin: '#ecb58c',
+    eyeColor: '#e8a92c',
     hair: 'bagunca',
     hairColor: '#5a1f1a',
     mask: 'ninja',
@@ -411,6 +433,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('cacadora', 'cacad', 'Caçadora da noite', 'Não perde o rastro', 'anime', {
+    body: 'f',
     skin: '#ffe6d9',
     eyes: 'felino',
     eyeColor: '#c8231c',
@@ -429,10 +452,10 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('lutador', 'lutad', 'Lutador', 'Treino, treino e mais treino', 'anime', {
+    eyes: 'bravos',
+    brows: 'brava',
     skin: '#724228',
-    eyes: 'serio',
     eyeColor: '#5a3218',
-    brows: 'grossa',
     mouth: 'dentes',
     hair: 'dread',
     hairColor: '#231510',
@@ -446,6 +469,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: 'trofeu',
   }),
   preset('exploradora', 'explor', 'Exploradora', 'Todo mapa tem um canto vazio', 'anime', {
+    body: 'f',
     skin: '#b9774d',
     eyes: 'anime',
     eyeColor: '#a8682c',
@@ -462,6 +486,7 @@ export const PRESETS: readonly CharacterPreset[] = [
     right: null,
   }),
   preset('diretora', 'diretor', 'Diretora', 'Decide rápido e joga melhor', 'executivo', {
+    body: 'f',
     skin: '#a1643f',
     eyes: 'cilios',
     mouth: 'batom',
@@ -530,6 +555,7 @@ const maybe = <T extends readonly { value: string }[]>(options: T) =>
 
 /** Peça que esta versão não conhece volta ao padrão, sem perder o resto. */
 const lookSchema = z.object({
+  body: one(BODIES).catch('m'),
   skin: color('skin'),
   eyes: one(EYES).catch('gota'),
   eyeColor: color('eyeColor'),
@@ -602,15 +628,16 @@ export function parseLook(value: unknown): CharacterLook | null {
 }
 
 /**
- * O que vai para o servidor. Estágio e pedestal só quando escolhidos: um servidor anterior à ADR-106
+ * O que vai para o servidor. Corpo feminino, estágio e pedestal só quando escolhidos: um servidor anterior
  * recusa chaves que não conhece, e o personagem comum precisa continuar salvando.
  */
 export function storedLook({
+  body,
   stage,
   stand,
   ...look
 }: CharacterLook): Record<string, string | null> {
-  return { ...look, ...(stage && { stage }), ...(stand && { stand }) };
+  return { ...look, ...(body === 'f' && { body }), ...(stage && { stage }), ...(stand && { stand }) };
 }
 
 /** Um personagem ao acaso, para quem não sabe por onde começar. Só com peças livres. */
@@ -623,6 +650,7 @@ export function randomLook(random: () => number = Math.random): CharacterLook {
   const armed = random() < 0.45;
   return {
     ...DEFAULT_LOOK,
+    body: pick(BODIES).value,
     // Os tons de fantasia aparecem de vez em quando.
     skin: pick(random() < 0.9 ? SKINS.slice(0, 13) : SKINS).value,
     eyes: pick(EYES).value,
@@ -679,6 +707,11 @@ export interface CharacterLayer {
 /** Deixam o cabelo todo à mostra. */
 const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   null,
+  'mareante',
+  'relampago',
+  'alvorada',
+  'carmesim',
+  'veu',
   'fone',
   'coroa',
   'faixa',
@@ -727,6 +760,7 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
 ]);
 /** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
 const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
+  'vazio',
   'crepusculo',
   'robo',
   'fantasma',
@@ -734,6 +768,7 @@ const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
 ]);
 /** Roupas com pele à mostra: o corpo entra por baixo. */
 const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
+  'relampago',
   'camiseta',
   'basquete',
   'futebol',
@@ -798,12 +833,110 @@ export interface LayerScene {
   cloud?: string | null;
 }
 
+/** Quem é cada personagem pronto: corpo, rosto e cabelo próprios (ADR-120). */
+const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
+  mareante: {
+    body: 'f',
+    skin: '#e8b48f',
+    eyes: 'afiados',
+    eyeColor: '#3fa0ff',
+    brows: 'arco',
+    mouth: 'seria',
+    hair: 'rabo',
+    hairColor: '#23346e',
+    outfitColor: '#2f6fd0',
+  },
+  relampago: {
+    body: 'm',
+    skin: '#8a5232',
+    eyes: 'acesos',
+    eyeColor: '#4fe0ff',
+    brows: 'brava',
+    mouth: 'seria',
+    mark: 'raio',
+    hair: 'ventania',
+    hairColor: '#e9ecf5',
+    outfitColor: '#e8a92c',
+  },
+  alvorada: {
+    body: 'm',
+    skin: '#e8b48f',
+    eyes: 'serio',
+    eyeColor: '#3f8fd0',
+    brows: 'brava',
+    mouth: 'seria',
+    hair: 'curto',
+    hairColor: '#d9a441',
+    outfitColor: '#c8372d',
+    back: 'capa',
+    backColor: '#c8372d',
+  },
+  carmesim: {
+    body: 'm',
+    skin: '#f0cdb4',
+    eyes: 'acesos',
+    eyeColor: '#ff3040',
+    brows: 'brava',
+    mouth: 'torta',
+    mark: 'cicatriz',
+    hair: 'corvo',
+    hairColor: '#17151d',
+    outfitColor: '#a3121f',
+  },
+  veu: {
+    body: 'f',
+    skin: '#f3d9cc',
+    eyes: 'acesos',
+    eyeColor: '#b06bff',
+    brows: 'brava',
+    mouth: 'batom',
+    hair: 'longo',
+    hairColor: '#d9d4ea',
+    outfitColor: '#4a2a7a',
+  },
+  vazio: {
+    body: 'm',
+    hair: null,
+    outfitColor: '#4f8dff',
+    back: 'capa',
+    backColor: '#15131d',
+  },
+};
+
+/** O personagem pronto vestido por inteiro. */
+export function closedSkin({ outfit, hat }: Pick<CharacterLook, 'outfit' | 'hat'>): ClosedSkin | null {
+  return outfit === hat ? (CLOSED_SKINS.find((name) => name === outfit) ?? null) : null;
+}
+
+/**
+ * O que aparece: com um personagem pronto, o rosto, o cabelo e as peças são os dele. A escolha da pessoa fica
+ * guardada e volta quando ela tira a skin; o efeito e o mascote continuam os dela.
+ */
+export function shownLook(look: CharacterLook): CharacterLook {
+  const closed = closedSkin(look);
+  if (!closed) return look;
+  return {
+    ...DEFAULT_LOOK,
+    mark: 'limpo',
+    ...CAST[closed],
+    outfit: closed,
+    hat: closed,
+    left: 'traje',
+    right: 'traje',
+    aura: look.aura,
+    pet: look.pet,
+    petColor: look.petColor,
+    stand: look.stand,
+  };
+}
+
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
 export function characterLayers(
-  look: CharacterLook,
+  chosen: CharacterLook,
   seated: boolean,
   { night = false, cloud = null }: LayerScene = {},
 ): CharacterLayer[] {
+  const look = shownLook(chosen);
   const { hair, hat, hairColor, outfit, outfitColor, back, mask } = look;
   const open = OPEN_HATS.has(hat);
   // Óculos de aviação ficam na testa: não cabem debaixo de um chapéu fechado.

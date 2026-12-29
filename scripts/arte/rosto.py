@@ -11,12 +11,19 @@ from base import *  # noqa: F403
 import figura as F
 from figura import bow, decal, ink, oval, painted
 
-EX, EY = 0.158, 0.375
+EX, EY = 0.157, 0.378
 LASH = "#241a1c"
 
 
 def lash():
     return mat(LASH, 0.5)
+
+
+def lit(P):
+    """Íris acesa, na cor escolhida."""
+    material = mat(P.NEUTRAL, 0.39, glow=1.6)
+    material["tinge"] = 1
+    return material
 
 
 def shape(side, points):
@@ -25,10 +32,10 @@ def shape(side, points):
 
 def opening(kind, side):
     """A pálpebra de cima e a de baixo, de dentro para fora."""
-    high = {"serio": 0.040, "puxados": 0.040, "bravos": 0.036, "sono": 0.022, "gota": 0.066, "estrela": 0.066, "duplo": 0.062}.get(kind, 0.060)
-    tilt = {"puxados": 0.020, "bravos": 0.020, "felino": 0.018, "serio": 0.008}.get(kind, 0.0)
-    low = {"puxados": 0.040, "bravos": 0.046, "sono": 0.050, "serio": 0.050}.get(kind, 0.058)
-    inner = {"bravos": -0.004}.get(kind, -0.012)
+    high = {"serio": 0.034, "puxados": 0.032, "bravos": 0.029, "sono": 0.020, "gota": 0.052, "estrela": 0.054, "duplo": 0.050, "anime": 0.049, "cilios": 0.048, "afiados": 0.034, "acesos": 0.036}.get(kind, 0.045)
+    tilt = {"puxados": 0.026, "bravos": 0.026, "felino": 0.024, "serio": 0.014, "afiados": 0.024, "acesos": 0.022, "gota": 0.006}.get(kind, 0.012)
+    low = {"puxados": 0.032, "bravos": 0.036, "sono": 0.040, "serio": 0.040, "afiados": 0.034, "acesos": 0.034, "gota": 0.050}.get(kind, 0.044)
+    inner = {"bravos": -0.010, "afiados": -0.016, "acesos": -0.016}.get(kind, -0.014)
     up = np.r_[
         bow(shape(side, ((-0.072, inner), (-0.055, high * 0.75), (-0.018, high * 1.12), (0.018, high * 1.02 + tilt * 0.4)))),
         bow(shape(side, ((0.018, high * 1.02 + tilt * 0.4), (0.052, high * 0.9 + tilt), (0.075, high * 0.45 + tilt), (0.086, -0.004 + tilt))))[1:],
@@ -43,7 +50,7 @@ def opening(kind, side):
 def eyes(P, kind):
     from shapely.geometry import Polygon
 
-    dark, white, iris = lash(), mat("#fbf8f6", 0.45, glow=0.05), painted(P)
+    dark, white, iris = lash(), mat("#fbf8f6", 0.45, glow=0.05), lit(P) if kind == "acesos" else painted(P)
     glint = mat("#ffffff", 0.3, glow=0.6)
     skin_line = mat("#a5604f", 0.7)
     soft = kind in ("cilios", "gota", "estrela", "duplo", "anime")
@@ -64,7 +71,7 @@ def eyes(P, kind):
 
         decal(hole, painted(P, dye=False), 1, lid)
         cx, cy = side * (EX + 0.004) - 0.004, EY + (0.002 if kind not in ("bravos", "sono") else -0.010)
-        rx, ry = {"puxados": (0.044, 0.050), "bravos": (0.042, 0.050), "gota": (0.060, 0.070), "serio": (0.047, 0.057)}.get(kind, (0.052, 0.067))
+        rx, ry = {"puxados": (0.037, 0.043), "bravos": (0.035, 0.043), "gota": (0.050, 0.059), "serio": (0.039, 0.048), "afiados": (0.036, 0.045), "acesos": (0.036, 0.045)}.get(kind, (0.044, 0.056))
         disc = Polygon(oval(cx, cy, rx, ry)).buffer(0).intersection(hole)
 
         def shade(x, t):
@@ -89,10 +96,10 @@ def eyes(P, kind):
         decal(Polygon(oval(cx - 0.017, cy + ry * 0.40, 0.0125, 0.0165, 0.2)).intersection(hole), glint, 4)
         decal(Polygon(oval(cx + 0.019, cy - ry * 0.40, 0.0062, 0.0085)).intersection(hole), glint, 4)
         # cílios de cima
-        thick = 1.0 if soft or kind in ("piscada", "felino") else 0.82
+        thick = 1.12 if soft or kind in ("piscada", "felino", "afiados", "acesos") else 0.98
         decal(ink(up + [0, 0.003], np.array((0.0016, 0.005, 0.0085, 0.0095, 0.0085, 0.006)) * thick), dark, 5)
         end = up[-1]
-        flick = {"cilios": 0.030, "puxados": 0.034, "felino": 0.032}.get(kind, 0.022)
+        flick = {"cilios": 0.030, "puxados": 0.034, "felino": 0.032, "afiados": 0.034, "acesos": 0.032}.get(kind, 0.027)
         tail = bow(np.array([end + [-side * 0.010, 0.014], end + [side * 0.008, 0.012], end + [side * flick, 0.022 + flick * 0.25]]), 16)
         decal(ink(tail, (0.007, 0.0048, 0.0006)), dark, 5)
         if kind in ("cilios", "estrela", "gota"):
@@ -108,14 +115,14 @@ def eyes(P, kind):
 def brows(P, kind):
     hair = P.tint(0.6)
     paths = {
-        "arco": ((-0.075, 0.088), (-0.03, 0.112), (0.04, 0.122), (0.098, 0.090)),
-        "reta": ((-0.080, 0.092), (-0.03, 0.096), (0.04, 0.100), (0.100, 0.090)),
-        "brava": ((-0.092, 0.064), (-0.03, 0.082), (0.04, 0.122), (0.104, 0.108)),
+        "arco": ((-0.080, 0.072), (-0.03, 0.090), (0.04, 0.110), (0.106, 0.090)),
+        "reta": ((-0.084, 0.078), (-0.03, 0.084), (0.04, 0.092), (0.108, 0.086)),
+        "brava": ((-0.094, 0.050), (-0.03, 0.070), (0.04, 0.112), (0.112, 0.108)),
         "triste": ((-0.080, 0.116), (-0.03, 0.118), (0.04, 0.104), (0.098, 0.072)),
         "arqueada": ((-0.075, 0.082), (-0.02, 0.112), (0.055, 0.150), (0.104, 0.088)),
         "unida": ((-0.160, 0.082), (-0.05, 0.094), (0.03, 0.120), (0.100, 0.088)),
     }
-    widths = {"grossa": 2.0, "fina": 0.6, "brava": 1.3, "reta": 1.35, "unida": 1.7, "cortada": 1.3}.get(kind, 1.0)
+    widths = {"grossa": 2.0, "fina": 0.6, "brava": 1.55, "reta": 1.5, "unida": 1.9, "cortada": 1.5}.get(kind, 1.2)
     for side in (-1, 1):
         lift = 0.020 if kind == "torta" and side == 1 else -0.006 if kind == "torta" else 0
         path = bow(shape(side, paths.get(kind, paths["arco"]))) + [0, lift]

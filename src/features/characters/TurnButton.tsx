@@ -31,7 +31,7 @@ export function TurnStage({ look, aside = false }: { look: CharacterLook; aside?
       <Suspense
         fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}
       >
-        <Turntable look={look} greet aside={aside} className="size-full" />
+        <Turntable look={look} greet moves aside={aside} className="size-full" />
       </Suspense>
       {(showpiece(look) ?? collectionStep(look)) && <EntranceFx key={look.outfit} look={look} />}
     </div>

@@ -15,9 +15,10 @@ import celebracoes
 import colecoes
 import festas
 import lendas
+import duelo
 import oficios
 
-SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS, *celebracoes.NOVAS, *oficios.SKINS)
+SKINS = ("arcade", "neon", "cristal", "dragao", "cacador", "detetive", "cyber", "solar", "tempo", "cabra", "natal", "frevo", *festas.KINDS, *lendas.LENDAS, *colecoes.KINDS, *celebracoes.NOVAS, *oficios.SKINS, *duelo.KINDS)
 CYAN, PINK = "#3fe0ff", "#ff4fb0"
 
 
@@ -87,6 +88,8 @@ def outfit(P, kind, pose):
         return colecoes.outfit(P, kind, pose)
     if kind in celebracoes.NOVAS:
         return celebracoes.outfit(P, kind, pose)
+    if kind in duelo.KINDS:
+        return duelo.outfit(P, kind, pose)
     if kind in oficios.SKINS:
         return oficios.outfit(P, kind, pose)
     if kind == "frevo":
@@ -309,6 +312,8 @@ def weapon(P, kind):
         return None
     if kind in celebracoes.NOVAS:
         return celebracoes.weapon(P, kind)
+    if kind in duelo.KINDS:
+        return duelo.weapon(P, kind)
     if kind in oficios.SKINS:
         return oficios.weapon(P, kind)
     if kind == "frevo":
@@ -427,6 +432,8 @@ def headwear(P, kind, pose):
         return colecoes.headwear(P, kind, pose)
     if kind in celebracoes.NOVAS:
         return celebracoes.headwear(P, kind)
+    if kind in duelo.KINDS:
+        return duelo.headwear(P, kind, pose)
     if kind in oficios.SKINS:
         return oficios.headwear(P, kind, pose)
     if kind == "frevo":

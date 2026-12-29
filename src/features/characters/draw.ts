@@ -1,6 +1,7 @@
 import { FILES } from './art-files';
 import {
   characterLayers,
+  shownLook,
   type CharacterLayer,
   type CharacterLook,
 } from '../../domain/characters/look';
@@ -10,6 +11,11 @@ import tintsDir from './arte/dir.json';
 import tintsPe from './arte/pe.json';
 import tintsVitoria from './arte/vitoria.json';
 import tintsRosto from './arte/rosto.json';
+import tintsEsqF from './arte/esq-f.json';
+import tintsDirF from './arte/dir-f.json';
+import tintsPeF from './arte/pe-f.json';
+import tintsVitoriaF from './arte/vitoria-f.json';
+import tintsRostoF from './arte/rosto-f.json';
 
 /**
  * `pe`: em pé, para retratos. `vitoria`: em pé, com o braço erguido (ADR-099); só tem as peças que
@@ -26,7 +32,8 @@ export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }
   dir: { width: 720, height: 730 },
 };
 
-const TINTS: Record<CharacterPose, Record<string, string>> = {
+type Folder = CharacterPose | `${CharacterPose}-f`;
+const TINTS: Record<Folder, Record<string, string>> = {
   pe: tintsPe,
   vitoria: tintsVitoria,
   rosto: tintsRosto,
@@ -34,9 +41,11 @@ const TINTS: Record<CharacterPose, Record<string, string>> = {
   dir: tintsDir,
 };
 
-/** Em que pasta está a peça desta pose. */
-const folder = (pose: CharacterPose, name: string): CharacterPose =>
-  pose === 'vitoria' && !(name in tintsVitoria) ? 'pe' : pose;
+/** Em que pasta está a peça: a do corpo feminino só tem o que muda nele (ADR-118). */
+function folder(pose: CharacterPose, name: string, body: CharacterLook['body']): Folder {
+  const own = pose === 'vitoria' && !(name in tintsVitoria) ? 'pe' : pose;
+  return body === 'f' && name in TINTS[`${own}-f`] ? `${own}-f` : own;
+}
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 
@@ -89,11 +98,12 @@ const partOf = ({ name, floating }: CharacterLayer): Part =>
 /** Das 18h às 6h, no relógio do aparelho. */
 export const isNight = (now = new Date()) => now.getHours() >= 18 || now.getHours() < 6;
 
-async function loadPieces(look: CharacterLook, pose: CharacterPose, part: Part): Promise<Piece[]> {
+async function loadPieces(chosen: CharacterLook, pose: CharacterPose, part: Part): Promise<Piece[]> {
+  const look = shownLook(chosen);
   const layers = characterLayers(look, seated(pose), { night: isNight(), cloud: cloudColor() });
   const shown = layers.filter((layer) => part === 'tudo' || partOf(layer) === part);
   const pieces = shown.map(async ({ name, color }) => {
-    const from = folder(pose, name);
+    const from = folder(pose, name, look.body);
     const file = FILES[`./arte/${from}/${name}.webp`];
     if (!file) {
       return null; // nem toda peça existe em toda pose (ex.: careca, mãos sem luva)
@@ -121,11 +131,12 @@ export function paints(look: CharacterLook, key: keyof CharacterLook): boolean {
  * Luzes da roupa, do chapéu e do mascote (ADR-095): imagens só de luz, que piscam por cima do desenho.
  * São dois turnos: as do segundo acendem quando as do primeiro apagam.
  */
-export function lightLayers(look: CharacterLook, pose: CharacterPose): [string[], string[]] {
+export function lightLayers(chosen: CharacterLook, pose: CharacterPose): [string[], string[]] {
+  const look = shownLook(chosen);
   const names = characterLayers(look, seated(pose)).map(({ name }) => name);
   const turn = (index: number) =>
     names.flatMap(
-      (name) => FILES[`./arte/${folder(pose, name)}/luz-${name}-${String(index)}.webp`] ?? [],
+      (name) => FILES[`./arte/${folder(pose, name, look.body)}/luz-${name}-${String(index)}.webp`] ?? [],
     );
   return [turn(1), turn(2)];
 }

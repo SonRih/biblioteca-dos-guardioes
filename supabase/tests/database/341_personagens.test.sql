@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -43,6 +43,9 @@ select public.set_character('01920000-0000-7000-8000-0000003410a1');
 select is((select character_look from public.list_companions()), null, 'sem aparência, volta ao padrão');
 
 reset role;
+reset role;
+select ok(private.character_look_ok('{"body": "f"}'), 'aceita o corpo feminino');
+select ok(not private.character_look_ok('{"body": "x"}'), 'recusa outro corpo');
 set local role anon;
 select throws_ok($$ select public.set_character() $$, '42501', null, 'visitante não chama');
 

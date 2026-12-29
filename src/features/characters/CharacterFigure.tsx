@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import { closedSkin, collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
@@ -132,6 +132,7 @@ export function CharacterFigure({
   usePausedAway(frame, alive);
   // Na lendária e na skin de festa, também o que flutua e o fundo.
   const show = alive ? showpiece(look) : null;
+  const aura = look.aura ?? show ?? closedSkin(look);
   const step = alive && !look.aura ? collectionStep(look) : null;
   const layer = { look, pose, scale, near };
   const behind = alive && hasBack(look);
