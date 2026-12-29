@@ -37,6 +37,11 @@ const TINTS: Record<Folder, Record<string, string>> = {
   pe: tintsPe,
   vitoria: tintsVitoria,
   rosto: tintsRosto,
+  'pe-f': tintsPeF,
+  'vitoria-f': tintsVitoriaF,
+  'esq-f': tintsEsqF,
+  'dir-f': tintsDirF,
+  'rosto-f': tintsRostoF,
   esq: tintsEsq,
   dir: tintsDir,
 };
@@ -98,7 +103,11 @@ const partOf = ({ name, floating }: CharacterLayer): Part =>
 /** Das 18h às 6h, no relógio do aparelho. */
 export const isNight = (now = new Date()) => now.getHours() >= 18 || now.getHours() < 6;
 
-async function loadPieces(chosen: CharacterLook, pose: CharacterPose, part: Part): Promise<Piece[]> {
+async function loadPieces(
+  chosen: CharacterLook,
+  pose: CharacterPose,
+  part: Part,
+): Promise<Piece[]> {
   const look = shownLook(chosen);
   const layers = characterLayers(look, seated(pose), { night: isNight(), cloud: cloudColor() });
   const shown = layers.filter((layer) => part === 'tudo' || partOf(layer) === part);
@@ -136,7 +145,8 @@ export function lightLayers(chosen: CharacterLook, pose: CharacterPose): [string
   const names = characterLayers(look, seated(pose)).map(({ name }) => name);
   const turn = (index: number) =>
     names.flatMap(
-      (name) => FILES[`./arte/${folder(pose, name, look.body)}/luz-${name}-${String(index)}.webp`] ?? [],
+      (name) =>
+        FILES[`./arte/${folder(pose, name, look.body)}/luz-${name}-${String(index)}.webp`] ?? [],
     );
   return [turn(1), turn(2)];
 }

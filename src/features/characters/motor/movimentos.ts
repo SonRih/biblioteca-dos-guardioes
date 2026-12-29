@@ -84,7 +84,7 @@ export const VICTORY: Pose = {
 
 /** No sofá: a mão de dentro dá o soquinho no parceiro; a de fora segura o controle. */
 export function sitting(inner: 'left' | 'right'): Pose {
-  const bump = limb([0.62, -0.1, 0.62], [0.6, -0.9, -0.2]);
+  const bump = limb([0.55, -0.06, 0.62], [0.6, -0.9, -0.2]);
   const pad = limb([-0.1, -0.62, 0.62], [1, -0.3, -0.4]);
   return {
     seated: true,
@@ -126,7 +126,11 @@ export const MOVES = {
       const weight = sin(time * 0.55);
       pose.hips.x += weight * 0.025;
       pose.hips.roll += weight * 0.02;
-      pose.spine = [pose.spine[0], pose.spine[1] + sin(time * 0.4) * 0.04, pose.spine[2] - weight * 0.04];
+      pose.spine = [
+        pose.spine[0],
+        pose.spine[1] + sin(time * 0.4) * 0.04,
+        pose.spine[2] - weight * 0.04,
+      ];
       pose.head = [
         pose.head[0] + sin(time * 0.83) * 0.04,
         pose.head[1] + sin(time * 0.47) * 0.16,
@@ -168,7 +172,12 @@ export const MOVES = {
         side.y = jump * 0.3;
         side.pitch = jump * 0.6;
       }
-      towards(pose, 'right', limb([0.3, 0.9 + sin(time * 11) * 0.03, 0.2], [1, 0, 0.1], [1.25, 0, 0]), k);
+      towards(
+        pose,
+        'right',
+        limb([0.3, 0.9 + sin(time * 11) * 0.03, 0.2], [1, 0, 0.1], [1.25, 0, 0]),
+        k,
+      );
       towards(pose, 'left', HIP, k);
       pose.head = mix3(pose.head, [-0.18, -0.18, 0], k);
       pose.spine = mix3(pose.spine, [-0.08, 0, 0.09], k);
@@ -215,8 +224,17 @@ export const MOVES = {
       pose.head = [bounce * 0.08, -half * 0.2, sin(beat) * 0.16];
       pose.leftFoot.y = max(0, sin(beat)) * 0.09;
       pose.rightFoot.y = max(0, -sin(beat)) * 0.09;
-      pose.left = limb([0.35 + cos(beat) * 0.1, 0.02 + sin(beat) * 0.4, 0.5], [1, -0.6, -0.1], [0, 0, 0], 0.35);
-      pose.right = limb([0.35 - cos(beat) * 0.1, 0.02 - sin(beat) * 0.4, 0.5], [1, -0.6, -0.1], [0.55, 0, 0]);
+      pose.left = limb(
+        [0.35 + cos(beat) * 0.1, 0.02 + sin(beat) * 0.4, 0.5],
+        [1, -0.6, -0.1],
+        [0, 0, 0],
+        0.35,
+      );
+      pose.right = limb(
+        [0.35 - cos(beat) * 0.1, 0.02 - sin(beat) * 0.4, 0.5],
+        [1, -0.6, -0.1],
+        [0.55, 0, 0],
+      );
       pose.mouth = 'aberta';
     },
   },

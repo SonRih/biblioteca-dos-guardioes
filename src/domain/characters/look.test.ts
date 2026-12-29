@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { OUTFITS, SKINS } from './catalog';
 import {
   characterLayers,
+  closedSkin,
   DEFAULT_LOOK,
   parseLook,
   PRESETS,
   randomLook,
+  shownLook,
+  storedLook,
   withHand,
   type CharacterLook,
 } from './look';
@@ -121,5 +124,41 @@ describe('personagem (ADR-092 e ADR-096)', () => {
       expect(OUTFITS.some(({ value }) => value === look.outfit)).toBe(true);
       expect(SKINS.some(({ value }) => value === look.skin)).toBe(true);
     }
+  });
+});
+
+describe('Personagem pronto (ADR-120)', () => {
+  const mine = {
+    ...DEFAULT_LOOK,
+    body: 'f' as const,
+    hair: 'longo' as const,
+    back: 'morcego' as const,
+  };
+
+  it('vestido por inteiro, mostra o rosto e as peças dele, e mantém o efeito e o mascote de quem usa', () => {
+    const worn = {
+      ...mine,
+      outfit: 'vazio' as const,
+      hat: 'vazio' as const,
+      aura: 'chamas' as const,
+    };
+    expect(closedSkin(worn)).toBe('vazio');
+    expect(shownLook(worn)).toMatchObject({ body: 'm', hair: null, back: 'capa', aura: 'chamas' });
+    const names = characterLayers(worn, false).map(({ name }) => name);
+    expect(names).toContain('chapeu-vazio');
+    expect(names.filter((name) => name.startsWith('cabelo-') || name === 'costas-morcego')).toEqual(
+      [],
+    );
+  });
+
+  it('sem a cabeça dele, ou com outra roupa, vale o que a pessoa montou', () => {
+    expect(shownLook(mine)).toBe(mine);
+    expect(closedSkin({ outfit: 'vazio', hat: null })).toBeNull();
+  });
+
+  it('o corpo só vai para o servidor quando não é o de sempre', () => {
+    expect(storedLook(mine)).toHaveProperty('body', 'f');
+    expect(storedLook(DEFAULT_LOOK)).not.toHaveProperty('body');
+    expect(parseLook({ body: 'x' })?.body).toBe('m');
   });
 });

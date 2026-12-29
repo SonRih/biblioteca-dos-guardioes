@@ -121,6 +121,8 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [115](adr/ADR-115-filtros-da-comunidade.md) | Filtros da Comunidade no banco; enfeites inteiros só no Início; Configurações em linguagem simples | APROVADA | dono 28/12 |
 | [116](adr/ADR-116-personagem-vivo-e-apresentacao.md) | Personagem que respira, raridade à vista, entrada por coleção e tela de conquista | APROVADA | dono 28/12 |
 | [117](adr/ADR-117-estilo-figura-de-anime.md) | Personagens em estilo figura de anime: corpo CC0 com esqueleto, moldes de roupa, rosto pintado; todas as peças refeitas com os mesmos nomes | APROVADA | dono 29/12 |
-| [118](adr/ADR-118-esqueleto-unico-dos-personagens.md) | Esqueleto único para os personagens 3D: peças convertidas, movimentos por alvos, proporção como dado e roupa em três partes | PROPOSTA | — |
+| [118](adr/ADR-118-esqueleto-unico-dos-personagens.md) | Esqueleto único, corpos masculino e feminino, movimentos por alvos e fotos 2D tiradas pelo motor do app | APROVADA | dono 29/12 |
+| [119](adr/ADR-119-efeitos-por-shader.md) | Efeitos contínuos por shader, com uma tela WebGL só; vitrines mostram a skin sem o efeito e o mascote de quem olha | APROVADA | dono 29/12 |
+| [120](adr/ADR-120-herois-e-viloes.md) | Heróis e Vilões: seis skins fechadas, com personagem, efeito e missões próprios | APROVADA | dono 29/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

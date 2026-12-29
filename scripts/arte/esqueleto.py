@@ -100,6 +100,14 @@ class Pesos:
         w /= w.sum(1, keepdims=True)
         return (self.full[i] * w[..., None]).sum(1)
 
+    def sleeve(self, spots, low):
+        """A peça passa também pelo lado de fora do antebraço?"""
+        if not len(spots):
+            return False
+        arm = np.asarray(self.tree.data)[self.full[:, low].sum(1) > 0.5]
+        axis = np.abs(arm[cKDTree(arm).query(spots, 160)[1]][..., 0]).mean(1)
+        return (np.abs(spots[:, 0]) > axis + 0.01).mean() > 0.12
+
     def shapes(self, layer, spots, weights):
         """Onde o ponto fica no corpo masculino e no feminino."""
         slot = layer.split("-")[0]
@@ -169,7 +177,23 @@ class Pesos:
         keep = np.where(spots[:, 2] > self.top - 0.30, keep, 1.0)[:, None]
         w[:, arms] *= keep
         w /= np.maximum(w.sum(1, keepdims=True), 1e-6)
+        # Alça, colete e asa passam rente ao antebraço parado, mas não são dele. Manga é a peça que dá a volta nele.
+        low = [i for i in arms if not self.names[i].startswith("upperarm")]
+        pull = w[:, low].sum(1)
+        if pull.max() > 0.02 and not (slot not in ("costas", "alca") and self.sleeve(spots[pull > 0.3], low)):
+            w[:, low] = 0
+            w[w.sum(1) < 1e-6, self.at["root"]] = 1
+            w /= w.sum(1, keepdims=True)
         size = np.ptp(spots, 0)
+        far = self.tree.query(spots)[0]
+        if size.max() < 0.6 and far.mean() > 0.045 and spots[:, 2].mean() < self.top - 0.35 and np.abs(spots[:, 0]).mean() < self.shoulder * 2.6:
+            legs = [i for i, n in enumerate(self.names) if n.startswith(("upperleg", "lowerleg", "foot", "upperarm", "lowerarm", "wrist", "finger"))]
+            mean = w.mean(0)
+            if mean[legs].sum() < 0.9:  # bolsa, frasco e fivela pendem do quadril: não dobram com a perna
+                mean[legs] = 0
+                w[:] = 0
+                w[:, int(mean.argmax()) if mean.max() > 0 else self.at["root"]] = 1
+                return w
         if metal and size.max() < 0.62:  # placa não dobra: segue o osso em que está
             mean = w.mean(0)
             groups = {}

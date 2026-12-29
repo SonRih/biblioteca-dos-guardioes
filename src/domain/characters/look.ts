@@ -637,7 +637,12 @@ export function storedLook({
   stand,
   ...look
 }: CharacterLook): Record<string, string | null> {
-  return { ...look, ...(body === 'f' && { body }), ...(stage && { stage }), ...(stand && { stand }) };
+  return {
+    ...look,
+    ...(body === 'f' && { body }),
+    ...(stage && { stage }),
+    ...(stand && { stand }),
+  };
 }
 
 /** Um personagem ao acaso, para quem não sabe por onde começar. Só com peças livres. */
@@ -904,7 +909,10 @@ const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
 };
 
 /** O personagem pronto vestido por inteiro. */
-export function closedSkin({ outfit, hat }: Pick<CharacterLook, 'outfit' | 'hat'>): ClosedSkin | null {
+export function closedSkin({
+  outfit,
+  hat,
+}: Pick<CharacterLook, 'outfit' | 'hat'>): ClosedSkin | null {
   return outfit === hat ? (CLOSED_SKINS.find((name) => name === outfit) ?? null) : null;
 }
 
@@ -982,7 +990,7 @@ export function characterLayers(
     hat !== null && { name: `chapeu-${hat}`, color: look.hatColor ?? outfitColor },
     seated && { name: 'controle', color: null },
     {
-      name: kit && !GLOVED_OUTFITS.has(outfit) ? `frente-${outfit}` : `luva-${outfit}`,
+      name: kit && !seated && !GLOVED_OUTFITS.has(outfit) ? `frente-${outfit}` : `luva-${outfit}`,
       color: outfitColor,
     },
     !kit && look.left !== null && { name: `esquerda-${look.left}`, color: look.leftColor },

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { closedSkin, collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import {
+  closedSkin,
+  collectionStep,
+  showpiece,
+  type CharacterLook,
+} from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
@@ -160,7 +165,8 @@ export function CharacterFigure({
           <Lights layers={lights} still={!effects} pairs={first.length} />
         )}
       </span>
-      {effects && (look.aura ?? show) && <Aura kind={look.aura ?? show ?? 'dourada'} />}
+      {/* Sentado no quarto, sem efeito: ele nasce do chão, sob os pés de quem está em pé (ADR-119). */}
+      {alive && aura && <Aura kind={aura} />}
       {step && <Aura kind={step.legend} grade={step.epic ? 'epica' : 'rara'} />}
     </span>
   );

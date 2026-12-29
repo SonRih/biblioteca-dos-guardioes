@@ -32,7 +32,7 @@ export function FriendshipBanner({
         alt=""
         className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-3xl max-xl:hidden"
       />
-      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-44 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:right-0">
+      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-96 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:-right-52 min-[1800px]:right-0">
         <RoomScene
           level={index}
           {...scene}

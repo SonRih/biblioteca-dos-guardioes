@@ -303,7 +303,15 @@ export default function Turntable({
       />
       {ready && aura && <Aura kind={aura} />}
       {moves && ready && live && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap justify-center gap-1.5">
+        <div
+          className={cn(
+            'pointer-events-none absolute z-10 flex gap-1.5',
+            // No criador a faixa de cima tem os botões de desfazer: os movimentos vão para o lado.
+            aside
+              ? 'top-1/2 right-full -mr-2 -translate-y-1/2 flex-col max-sm:hidden'
+              : 'inset-x-0 top-0 flex-wrap justify-center',
+          )}
+        >
           {(Object.keys(MOVES) as MoveName[]).map((name) => (
             <button
               key={name}

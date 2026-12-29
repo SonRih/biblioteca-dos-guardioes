@@ -144,7 +144,14 @@ export function createStudio(
   sun.position.set(-3.1, 5.0, 4.8);
   sun.castShadow = shadows > 0;
   sun.shadow.mapSize.set(shadows, shadows);
-  Object.assign(sun.shadow.camera, { left: -1.8, right: 1.8, top: 2.2, bottom: -2.2, near: 2, far: 13 });
+  Object.assign(sun.shadow.camera, {
+    left: -1.8,
+    right: 1.8,
+    top: 2.2,
+    bottom: -2.2,
+    near: 2,
+    far: 13,
+  });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.018;
   sun.shadow.radius = 2;
@@ -231,8 +238,9 @@ export function createStudio(
         mesh.castShadow = !glass && !painted;
         mesh.receiveShadow = !glass;
         mesh.renderOrder = glass ? 2 : 0;
-                tints.push(tint);
-        if (lamp) garment.lamps.push({ turn: kind === 'luz1' ? 1 : 2, glow, mesh: garment.meshes.length });
+        tints.push(tint);
+        if (lamp)
+          garment.lamps.push({ turn: kind === 'luz1' ? 1 : 2, glow, mesh: garment.meshes.length });
         garment.meshes.push(mesh);
         if (!glass && !painted) garment.lines.push(add(lineMaterial(tint)));
       });

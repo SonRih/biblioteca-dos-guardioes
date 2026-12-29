@@ -1,3 +1,4 @@
+/* global window */
 // Fotografa as peças com o motor do app, no Chrome sem janela.
 //   node scripts/arte/fotos/fotos.mjs <pasta dos .glb> <saída> <pe|vitoria|rosto|esq|dir>[-f] [nomes…]
 // Precisa de esbuild e @playwright/test. Continua de onde parou: pula o que já existe em <saída>.
@@ -46,7 +47,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const list = readdirSync(models)
     .filter((file) => file.endsWith('.glb'))
     .map((file) => file.slice(0, -4))
-    .filter((name) => names.length === 0 || names.some((start) => new RegExp(`^(${start})`).test(name)));
+    .filter(
+      (name) => names.length === 0 || names.some((start) => new RegExp(`^(${start})`).test(name)),
+    );
   const manifest = join(out, `${folder}.json`);
   const tints = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : {};
   let studio = null;
@@ -60,9 +63,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       studio = await openStudio(models);
     }
     count += 1;
-    const result = await studio.page.evaluate(([a, b, c]) => window.foto(a, b, c), [shot, body, name]);
+    const result = await studio.page.evaluate(
+      ([a, b, c]) => window.foto(a, b, c),
+      [shot, body, name],
+    );
     if (!result) continue;
-    if (result.mask) writeFileSync(join(out, `${folder}@${name}.m.png`), Buffer.from(result.mask, 'base64'));
+    if (result.mask)
+      writeFileSync(join(out, `${folder}@${name}.m.png`), Buffer.from(result.mask, 'base64'));
     for (const [turn, data] of Object.entries(result.lamps)) {
       writeFileSync(join(out, `${folder}@luz-${name}-${turn}.png`), Buffer.from(data, 'base64'));
     }

@@ -15,6 +15,7 @@ import {
   type Style,
 } from '../../domain/characters/catalog';
 import {
+  closedSkin,
   DEFAULT_LOOK,
   fullLegend,
   collectionStep,
@@ -23,7 +24,14 @@ import {
   randomLook,
   type CharacterLook,
 } from '../../domain/characters/look';
-import { displayLook, displaySkin, lockedPieces, standOpen, wearSkin, type Wardrobe } from '../../domain/wardrobe/wardrobe';
+import {
+  displayLook,
+  displaySkin,
+  lockedPieces,
+  standOpen,
+  wearSkin,
+  type Wardrobe,
+} from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -210,7 +218,12 @@ function SlotPanel({
             zoom={slot.zoom}
             look={{ ...choose(look, slot, option.value), ...slot.clear }}
             onSelect={() => {
-              set((current) => choose(current, slot, option.value));
+              set((current) => {
+                const next = choose(current, slot, option.value);
+                return closedSkin(current) && next.outfit !== current.outfit
+                  ? { ...next, hat: null }
+                  : next;
+              });
             }}
           />
         ))}
@@ -490,17 +503,17 @@ export function Creator({
             ))}
           </div>
         </fieldset>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 font-display text-lg">Tom de pele</legend>
-        <Swatches
-          title="Tom de pele"
-          palette={SKINS}
-          value={look.skin}
-          onChange={(skin) => {
-            if (skin) set((current) => ({ ...current, skin }));
-          }}
-        />
-      </fieldset>
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-3 font-display text-lg">Tom de pele</legend>
+          <Swatches
+            title="Tom de pele"
+            palette={SKINS}
+            value={look.skin}
+            onChange={(skin) => {
+              if (skin) set((current) => ({ ...current, skin }));
+            }}
+          />
+        </fieldset>
       </div>
     );
   } else if (tab === 'mascote') {
@@ -602,7 +615,7 @@ export function Creator({
               label={skin.name}
               locked={!skin.unlockedAt}
               rarity={skin.rarity}
-              look={wearSkin(look, skin.piece)}
+              look={displaySkin(look, skin.piece)}
               zoom="corpo"
               selected={look.outfit === skin.piece && look.hat === skin.piece}
               onSelect={() => {
@@ -748,6 +761,28 @@ export function Creator({
           </div>
         </div>
         <div className="order-3 flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4 side:border-l side:border-white/10 lg:p-6">
+          {closedSkin(look) && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-3 text-sm">
+              <p>
+                Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta
+                quando você tirar a skin.
+              </p>
+              <button
+                type="button"
+                className={TOOL}
+                onClick={() => {
+                  set((current) => ({
+                    ...current,
+                    outfit: DEFAULT_LOOK.outfit,
+                    outfitColor: DEFAULT_LOOK.outfitColor,
+                    hat: null,
+                  }));
+                }}
+              >
+                Tirar a skin
+              </button>
+            </div>
+          )}
           {locked.length > 0 && (
             <p
               role="status"

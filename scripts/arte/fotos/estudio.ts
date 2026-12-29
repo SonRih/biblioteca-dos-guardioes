@@ -138,7 +138,10 @@ const lampLight = new MeshBasicMaterial();
 lampLight.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute vec4 tone; varying vec3 vLamp;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLamp = tone.rgb * tone.rgb * 1.6;');
+    .replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLamp = tone.rgb * tone.rgb * 1.6;',
+    );
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vLamp;')
     .replace('#include <color_fragment>', 'diffuseColor.rgb = vLamp * 1.5;');
@@ -188,7 +191,7 @@ window.foto = async (shot, body, name) => {
   pose(shot, body);
   const garment = await get(name, body);
   if (!garment) return null;
-  const slot = name.slice(0, name.indexOf('-') < 0 ? undefined : name.indexOf('-'));
+  const slot = name.slice(0, !name.includes('-') ? undefined : name.indexOf('-'));
   const head = name === 'pele' || name === 'pescoco' ? null : await get('pele', body);
   const covers: SkinnedMesh[] = [];
   if (ON_FACE.test(name) && !name.endsWith('-tras')) covers.push(...(head?.meshes ?? []));
@@ -207,7 +210,9 @@ window.foto = async (shot, body, name) => {
     for (const mesh of head.meshes) add(copy(mesh, ghost, true));
   }
   if (SHADES.test(name) && head) for (const mesh of head.meshes) add(copy(mesh, shade, false, 1));
-  if (name === 'pescoco') for (const mesh of (await get('pele', body))?.meshes ?? []) add(copy(mesh, new MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true));
+  if (name === 'pescoco')
+    for (const mesh of (await get('pele', body))?.meshes ?? [])
+      add(copy(mesh, new MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true));
   const result: Result = { tint: tintOf(garment), art: shoot(), lamps: {} };
   clean();
   if (result.tint === 'parte') {
@@ -217,9 +222,12 @@ window.foto = async (shot, body, name) => {
     clean();
   }
   for (const turn of [1, 2] as const) {
-    const lit = garment.meshes.filter((_, index) => garment.lamps.some((lamp) => lamp.turn === turn && lamp.mesh === index));
+    const lit = garment.meshes.filter((_, index) =>
+      garment.lamps.some((lamp) => lamp.turn === turn && lamp.mesh === index),
+    );
     if (lit.length === 0) continue;
-    for (const mesh of garment.meshes) add(copy(mesh, lit.includes(mesh) ? lampLight : hidden, false, lit.includes(mesh) ? 1 : 0));
+    for (const mesh of garment.meshes)
+      add(copy(mesh, lit.includes(mesh) ? lampLight : hidden, false, lit.includes(mesh) ? 1 : 0));
     for (const mesh of head?.meshes ?? []) add(copy(mesh, hidden, false));
     result.lamps[String(turn)] = shoot();
     clean();

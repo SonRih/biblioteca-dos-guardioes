@@ -135,7 +135,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       const slot = name.slice(0, name.indexOf('-'));
       const seen =
         slot === 'olhos'
-          ? name === `olhos-${eyes}` || (name === `olhos-${look.eyes}` && !worn.has(`olhos-${eyes}`))
+          ? name === `olhos-${eyes}` ||
+            (name === `olhos-${look.eyes}` && !worn.has(`olhos-${eyes}`))
           : slot === 'boca'
             ? name === `boca-${mouth}` ||
               (name === `boca-${look.mouth}` && !worn.has(`boca-${mouth}`))
@@ -175,8 +176,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       const made = await Promise.all(
         wanted.map(async (piece) => ({
           ...piece,
-          garment:
-            keep.get(piece.name) ?? (await studio.make(piece.name, piece.color, next.body)),
+          garment: keep.get(piece.name) ?? (await studio.make(piece.name, piece.color, next.body)),
         })),
       );
       if (mine !== current || gone) {

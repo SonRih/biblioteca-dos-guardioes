@@ -22,11 +22,35 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-29',
-    title: 'Personagens redesenhados em estilo anime',
+    title: 'Personagens de anime, heróis, vilões e efeitos novos',
     changes: [
       {
         kind: 'novo',
+        text: 'Personagens com traço mais agressivo: rosto afunilado, olhar afiado e corpo definido. Agora dá para escolher corpo masculino ou feminino, em Meu personagem → Corpo.',
+      },
+      {
+        kind: 'novo',
+        text: 'Heróis e Vilões: duas coleções com seis personagens prontos, cada um com rosto, cabelo e efeito próprios.',
+      },
+      {
+        kind: 'novo',
+        text: 'O personagem em 3D ganhou esqueleto: respira, pisca e faz saudação, vitória, combate, dança e apresentação.',
+      },
+      {
+        kind: 'novo',
+        text: 'Quatro cortes de cabelo (Selvagem, Corvo, Ventania e Navalha) e olhos Afiados e Acesos.',
+      },
+      {
+        kind: 'novo',
         text: 'Personagens: corpo, rosto e cabelo novos, em estilo figura de anime. Todas as skins, roupas, chapéus e acessórios foram refeitos, também em 3D. O que você montou e ganhou continua igual.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Efeitos refeitos: chamas, raios, sombra, água, vento e energia agora sobem do chão e passam por trás e pela frente do personagem.',
+      },
+      {
+        kind: 'correcao',
+        text: 'O efeito, o mascote e as asas que você usa aparecem só no seu personagem. As outras skins do Guarda-roupa aparecem limpas, e a sala do Salão não fica mais coberta pelo efeito.',
       },
     ],
   },

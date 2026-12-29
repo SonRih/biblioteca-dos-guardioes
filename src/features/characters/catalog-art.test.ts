@@ -6,8 +6,11 @@ import { entrancePiece } from './entrance-pieces';
 import { standOf } from './stands';
 import { CREATOR_TABS } from './creator-tabs';
 import esq from './arte/esq.json';
+import esqF from './arte/esq-f.json';
 import dir from './arte/dir.json';
+import dirF from './arte/dir-f.json';
 import pe from './arte/pe.json';
+import peF from './arte/pe-f.json';
 import vitoria from './arte/vitoria.json';
 
 const POSES: Record<string, Record<string, string>> = { pe, esq, dir };
@@ -75,12 +78,26 @@ describe('Catálogo e desenhos', () => {
   it('toda peça de corpo inteiro tem o modelo em 3D (ADR-104)', () => {
     const models = import.meta.glob('./modelos/*.bin', { query: '?url&no-inline' });
     const names = Object.keys(models).map((path) => path.slice('./modelos/'.length, -4));
-    expect(names.sort()).toEqual(Object.keys(pe).sort());
+    // O controle do sofá é um para cada lugar.
+    expect(names.filter((name) => !name.startsWith('controle-')).sort()).toEqual(
+      Object.keys(pe).sort(),
+    );
   });
 
   it('na pose de vitória, tudo o que passa pelos braços tem desenho próprio', () => {
     const arms = /^(pele$|corpo$|(roupa|frente|luva|pulso|direita)-)/;
     const missing = Object.keys(pe).filter((name) => arms.test(name) && !(name in vitoria));
     expect(missing).toEqual([]);
+  });
+
+  it('o corpo feminino tem roupa, rosto e mãos próprios em toda pose (ADR-118)', () => {
+    const own = /^(pele$|pescoco$|corpo$|(roupa|olhos|boca|sobrancelha)-)/;
+    for (const [common, female] of [
+      [pe, peF],
+      [esq, esqF],
+      [dir, dirF],
+    ] as const) {
+      expect(Object.keys(common).filter((name) => own.test(name) && !(name in female))).toEqual([]);
+    }
   });
 });
