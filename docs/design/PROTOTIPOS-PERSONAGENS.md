@@ -110,7 +110,7 @@ mas não permite redistribuir os arquivos, e este repositório é público.
 | Caminho | Serve para | Custo | Limite |
 | --- | --- | --- | --- |
 | Meshy (IA, a partir de desenho) | Skins com armadura, vilões, criaturas, armas | Conta grátis para testar; plano pago de US$ 20 por mês | No plano grátis os modelos são públicos e pedem crédito (CC BY 4.0) |
-| VRoid Studio (pixiv) | Rosto, cabelo e corpo de anime do Criador | Grátis, com uso comercial | Só pessoas no estilo anime; armadura e arma vêm de fora |
+| VRoid Studio (pixiv) | Skins fechadas no estilo anime | Grátis, com uso comercial | **Não serve para o Criador:** os termos proíbem app que monte personagens com as peças deles |
 | Hunyuan3D no computador do dono | O mesmo do Meshy, sem mensalidade | Grátis | A textura pede de 16 a 29 GB de memória de vídeo |
 | Continuar por código | Ajustes, roupas simples, efeitos | Grátis | O teto visto nestas rodadas |
 
@@ -119,7 +119,48 @@ Usa o mesmo motor e os mesmos movimentos do guerreiro, sem ajuste manual. Ou sej
 
 **Proposta.** Refazer o herói com o Meshy, na conta grátis, e comparar na mesma página. Só depois decidir o plano pago.
 
-## 8. Arquivos
+## 8. Decisões do dono e próxima rodada
+
+**Estado: aguardando o sinal do dono.** Ele vai criar a conta na Meshy, ligar o conector e avisar. Só então a próxima atualização
+começa. Anotado em 30/12/2026, às 19h49.
+
+### Aprovado
+
+- Os quatro personagens "estão muito bons agora"; o visual do vilão está excelente.
+- Movimentos gravados: sequência de socos, salto com poeira no chão, braços cruzados com sorriso.
+- O cabelo da futurista está bom.
+- O modelo de exemplo virou a **referência de qualidade** para cabelo (movimento fluido e desenho definido), rosto e roupa.
+
+### A melhorar
+
+| Item | O que ele viu | Como resolver | Pronto quando |
+| --- | --- | --- | --- |
+| Cabelo do herói | Parece pena, ou massinha | Mechas em fita com fio pintado, no lugar de volumes lisos | De perto, lê como cabelo, e não como peça |
+| Cabelo do vilão | Palitos presos que só seguem a cabeça | Volume por camadas, brilho e corrente de ossos por grupo de mechas | Balança com atraso e assenta depois do golpe |
+| Cabelo do guerreiro e da futurista | Bons, sem movimento próprio | Mesma corrente de ossos | Idem |
+| Garra do vilão | Melhorou, ainda ruim | Refazer dedos e lâminas; revisar parado, atacando e invocando | Nenhuma lâmina torta ou virada em nenhum gesto |
+| Capa do herói | Ainda entra no corpo | Colisão da capa com costas, pernas e escudo | Nenhum atravessamento nos três gestos, em 360 graus |
+
+### Skin base
+
+O dono quer um boneco inicial no estilo do modelo de exemplo, para as pessoas modificarem; os outros viram skins raras, épicas e
+lendárias.
+
+- O modelo de exemplo (AvatarSample_C) **não pode** ser essa base: a licença proíbe usá-lo em criador de personagens.
+- Candidato: `HairSample_Male`, da mesma ferramenta, em domínio público (CC0 gravado no próprio arquivo). Testado no nosso motor com
+  os movimentos do guerreiro, sem ajuste. SHA-256 `7aeca142dabbc26ba0f5b9c998c8f3cb6df341287d67788427ac837223785a3f`.
+- Antes de usar: confirmar a licença na página oficial deste modelo, criar rosto, cabelo e roupa nossos por cima, e fazer a base
+  feminina adulta. Não usar os modelos da mesma família que têm história de estudante.
+
+### Ordem da próxima rodada
+
+1. Herói pela Meshy, com a conta grátis, ao lado do atual, para o dono escolher.
+2. Cabelo com movimento nos quatro, garra e capa.
+3. Skin base, masculina e feminina.
+4. Página de avaliação atualizada e medição no celular, que ainda falta.
+5. Com o aval dele, levar ao site: aprovar o ADR-121, decidir onde guardar os modelos, criar as versões leves e converter por lote.
+
+## 9. Arquivos
 
 Novos: `scripts/arte/alta/{gente,pessoa,faz4,armas,movimentos,p_heroi,p_vilao,p_lutador,p_agente}.py` e `prototipos/quatro/`.
 Alterados: `oficina.py`, `arsenal.py`, `placas.py`, `rua.py` e `acaba.py`, na mesma pasta, e `src/features/characters/motor/corpo.ts`,
