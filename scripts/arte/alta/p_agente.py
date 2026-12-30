@@ -6,35 +6,33 @@ Paleta: cerâmica branca, grafite, amarelo-sinal, pele escura. Domina: a gola e 
 """
 
 from arsenal import *  # noqa: F403
-from pessoa import *  # noqa: F403
+from fios import *  # noqa: F403
 
 BRANCO, GRAFITE, PRETO, SINAL, ACO, VERDE = "#d9dde0", "#33383f", "#17191d", "#e8b21a", "#7d8792", "#3fd0b0"
 
 
 def cabelos():
-    """Curto e batido à direita dela; à esquerda, lâminas lisas que passam do queixo."""
-    rnd = np.random.default_rng(5)
-    g = lambda s: float(rnd.normal(0, s))  # noqa: E731
-    out = []
+    """Curto e batido à direita dela; à esquerda, uma cortina lisa que passa do queixo."""
+    c = Cabeleira("#15111c", "#33294a", "#b26ad0", 5, 0.90)
+    c.couro(lambda a: float(np.interp(a if a > 0 else a + 360, (0, 45, 66, 80, 100, 130, 180, 240, 268, 282, 300, 320, 360), (48, 44, 30, 6, 6, -14, -28, -12, 4, 8, 30, 42, 48))), 0.004)
+    g = lambda s: float(c.rnd.normal(0, s))  # noqa: E731
+    k = {"grossa": 0.34, "junta": 0.22, "cheio": 0.45, "fim": 0.55, "varia": 0.05}
     # risca à direita: tudo corre para a esquerda dela
-    for az, el, comp, larg in ((-34, 50, 0.62, 0.050), (-30, 58, 0.66, 0.056), (-26, 66, 0.68, 0.058), (-24, 74, 0.66, 0.058), (-28, 82, 0.62, 0.058), (-60, 86, 0.60, 0.056), (-120, 84, 0.58, 0.056)):
-        for k in range(2):
-            path = guia(az + g(3) + k * 7, el + g(2), (1.0, -0.55 + (el - 50) * 0.022, 0.30), comp * (1 + g(0.05)), 0.80, 0.022 + 0.012 * k, 0.010, k)
-            out.append(mecha(path, larg, 0.26, 0.0, 0.55, semente=rnd.uniform(0, 9)))
+    for az, el, comp, larg in ((-34, 50, 0.64, 0.048), (-30, 58, 0.68, 0.052), (-26, 66, 0.70, 0.054), (-24, 74, 0.68, 0.054), (-28, 82, 0.64, 0.054), (-60, 86, 0.62, 0.052), (-120, 84, 0.60, 0.052)):
+        for j in range(2):
+            c.tufo(guia(az + g(3) + j * 7, el + g(2), (1.0, -0.55 + (el - 50) * 0.022, 0.30), comp * (1 + g(0.04)), 0.80, 0.024 + 0.012 * j, 0.010, j), larg, 5, **k)
     # o lado comprido: cortina que emoldura o rosto
-    for el, a0, a1, n, comp in ((52, 14, 150, 10, 0.60), (38, 40, 165, 10, 0.54), (24, 62, 180, 9, 0.44), (8, 84, 196, 8, 0.34)):
+    for el, a0, a1, n, comp in ((52, 14, 150, 9, 0.62), (38, 40, 165, 9, 0.56), (24, 62, 180, 8, 0.46), (8, 84, 196, 7, 0.36)):
         for i in range(n):
             az = a0 + (a1 - a0) * i / (n - 1) + g(2.5)
-            w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
             frente = np.clip((90 - az) / 60, 0, 1)
-            out.append(mecha(guia(az, el + g(2), w * 0.5 + [0.10, -0.15 * frente, -0.7], comp * (1 + 0.28 * frente) * (1 + g(0.05)), 0.85, 0.016 + abs(g(0.008)), 0.008, i), 0.050 * (1 + g(0.12)), 0.26, g(0.1), 0.58, semente=rnd.uniform(0, 9)))
+            c.tufo(guia(az, el + g(2), rumo_(az) * 0.5 + [0.10, -0.15 * frente, -0.7], comp * (1 + 0.28 * frente) * (1 + g(0.04)), 0.85, 0.018 + abs(g(0.008)), 0.008, i), 0.050 * (1 + g(0.10)), 4, **k)
     # nuca, curta e em bico
     for el, a0, a1, n, comp in ((20, 185, 232, 6, 0.24), (4, 176, 226, 6, 0.20), (-10, 160, 220, 6, 0.16)):
         for i in range(n):
             az = a0 + (a1 - a0) * i / (n - 1) + g(3)
-            w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
-            out.append(mecha(guia(az, el, w * 0.3 + [0, 0.1, -1], comp, 0.6, 0.010), 0.040, 0.28, g(0.1), 0.5, semente=rnd.uniform(0, 9)))
-    return penteado(out, "#2a2436", "#7a4f8e")
+            c.tufo(guia(az, el, rumo_(az) * 0.3 + [0, 0.1, -1], comp, 0.6, 0.010), 0.038, 3, solto=False, grossa=0.4, junta=0.7)
+    return c
 
 
 def painel(parte, s, c, off, cor=BRANCO, fio=None, **k):
@@ -188,8 +186,6 @@ def monta():
 
     out = [pele(ve, L("#8d5638"), (L("#8a3a38"), 0.85), blush=0.40, extra=rosto, olheira=0.3)]
     out += olhos("#3fae8c", tamanho=0.53) + cilios("#0f0b10", 1.45) + sobrancelhas("#241c28", 0.0125, dentro=0.0, fora=0.012, alto=0.05) + boca()
-    out.append(couro(lambda a: float(np.interp(a if a > 0 else a + 360, (0, 45, 66, 80, 100, 130, 180, 240, 268, 282, 300, 320, 360), (48, 44, 30, 6, 6, -14, -28, -12, 4, 8, 30, 42, 48))), "#2a2436", 0.004))
-    out.append(cabelos())
     # malha técnica da nuca aos pés, com recortes escuros
     out.append(veste(casca((B.neck < 0.80) & (B.foot < 0.4) & ~((B.arm > 0.35) & (B.side > 0)) & (B.hand < 0.5), 0.008, "malha", 1), GRAFITE, "fibra", max=16000))
     for s in (1, -1):

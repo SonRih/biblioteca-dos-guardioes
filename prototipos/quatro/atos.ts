@@ -16,6 +16,7 @@ export interface Cena {
   /** Lados cujos dedos ficam fechados na arma. */
   garra: string;
   rastro: boolean;
+  arranha: boolean;
   efeitos: Efeito[];
   /** Quanto o corpo vira para a câmera pegar o melhor ângulo do gesto. */
   vira: number;
@@ -29,12 +30,22 @@ interface Passo {
   vel?: number;
   /** Segundos para vir do movimento anterior. */
   entra?: number;
+  espelho?: boolean;
   mira?: Partial<Record<'arma.R' | 'arma.L', Mira>>;
 }
+/** Quanto cada dedo da garra se fecha: 0 é escancarada, 1 é em punho. */
+type Aperto = (dedo: number, t: number) => number;
 interface Gesto {
   passos: Passo[];
+  aperto?: Aperto;
   efeitos?: readonly (readonly [number, Efeito])[];
   rastro?: readonly (readonly [number, number])[];
+  /** Quando as unhas deixam risco no ar. */
+  arranha?: readonly (readonly [number, number])[];
+  /** Quanto o tronco se ergue em relação ao clipe, em radianos, para o rosto não sumir. */
+  ergue?: number;
+  /** Quanto a cabeça insiste em encarar o adversário, de 0 a 1. */
+  encara?: number;
   rosto?: (t: number) => Rosto;
   vira?: number;
 }
@@ -44,6 +55,8 @@ interface Papel {
   vida: (q: Quadro, t: number) => void;
   rosto: (t: number) => Rosto;
   pisca: number;
+  /** Só para quem tem garra na mão esquerda. */
+  aperto?: Aperto;
   gestos: Record<Exclude<Ato, 'parado'>, Gesto>;
 }
 
@@ -82,6 +95,21 @@ function inclina(q: Quadro, parte: 'tronco' | 'cabeca', x: number, y = 0, z = 0)
       if (a) turn.premultiply(giro.setFromAxisAngle(EIXO[e], a * quanto));
   }
 }
+const PESCOCO = 1.05;
+/** A cabeça volta para quem está à frente, até onde o pescoço deixa. */
+function encara(q: Quadro, k: number) {
+  const peito = q.turns.get('spine01');
+  if (!peito || k <= 0) return;
+  for (const nome of ['neck01', 'neck02', 'neck03', 'head']) {
+    const turn = q.turns.get(nome);
+    if (!turn) continue;
+    turn.slerp(giro.identity(), nome === 'head' ? k : k * 0.55);
+    const dobra = peito.clone().invert().multiply(turn);
+    const quanto = 2 * Math.acos(min(abs(dobra.w), 1));
+    if (quanto > PESCOCO)
+      turn.copy(peito).multiply(new Quaternion().slerp(dobra, PESCOCO / quanto));
+  }
+}
 const desloca = (q: Quadro, y: number, x = 0) => {
   q.hip = [q.hip[0] + x, q.hip[1] + y, q.hip[2]];
 };
@@ -95,6 +123,8 @@ const ESCUDO: Mira = { frente: [0.42, 0.02, 1], cima: [-0.1, 1, 0], forca: 0.72 
 const ESCUDO_LEVE: Mira = { ...ESCUDO, forca: 0.35 };
 /** A foice de pé, com a ponta no chão. */
 const FINCADA: Mira = { frente: [0, 0, 1], cima: [-0.24, 1, 0.12], forca: 0.95 };
+/** E recolhida atrás do ombro, enquanto a garra ataca. */
+const RECOLHIDA: Mira = { frente: [-0.5, 0.3, 0.8], cima: [-0.75, 0.75, -0.35], forca: 0.93 };
 const tiro = (entra = 0.03): Passo => ({
   clipe: 'Pistol_Shoot',
   ate: 0.42,
@@ -212,26 +242,47 @@ const PAPEIS: Record<Quem, Papel> = {
     },
     rosto: (t) => ({ desdem: 0.45 + 0.3 * sin(t * 0.7), raiva: 0.35 }),
     pisca: 9.5,
+    // Os dedos dedilham o ar, um depois do outro.
+    aperto: (d, t) => 0.24 + 0.16 * sin(t * 1.6 - d * 0.8),
     gestos: {
       golpe: {
         passos: [{ clipe: 'Sword_Heavy_Combo', vel: 0.92, entra: 0.35 }],
+        aperto: () => 0.62,
+        encara: 0.45,
         rastro: [[0.2, 3.6]],
         efeitos: [[3.0, 'poeira']],
         rosto: (t) => ({ raiva: 1, grito: janela(2.3, 2.6, 3.4, 3.9, t) }),
         vira: -0.5,
       },
       segundo: {
-        passos: [{ clipe: 'Zombie_Scratch', vel: 0.95, entra: 0.25 }],
-        rastro: [],
+        passos: [
+          {
+            clipe: 'Zombie_Scratch',
+            vel: 0.95,
+            entra: 0.25,
+            espelho: true,
+            mira: { 'arma.R': RECOLHIDA },
+          },
+        ],
+        aperto: (d, t) => 0.05 + 0.6 * janela(0.9, 1.15, 1.6, 2.0, t - d * 0.03),
+        arranha: [[0.5, 1.2]],
+        ergue: 0.5,
+        encara: 0.75,
         rosto: (t) => ({ raiva: 1, grito: janela(0.3, 0.5, 1.2, 1.6, t) }),
         vira: -0.3,
       },
       terceiro: {
         passos: [
-          { clipe: 'Spell_Simple_Enter', vel: 0.8, entra: 0.3 },
-          { clipe: 'Spell_Simple_Idle_Loop', ate: 1.6, entra: 0.1 },
-          { clipe: 'Spell_Simple_Exit', vel: 0.7, entra: 0.1 },
+          { clipe: 'Spell_Simple_Enter', vel: 0.8, entra: 0.3, mira: { 'arma.R': FINCADA } },
+          {
+            clipe: 'Spell_Simple_Idle_Loop',
+            ate: 1.6,
+            entra: 0.1,
+            mira: { 'arma.R': FINCADA },
+          },
+          { clipe: 'Spell_Simple_Exit', vel: 0.7, entra: 0.1, mira: { 'arma.R': FINCADA } },
         ],
+        aperto: (d, t) => 0.12 + 0.07 * sin(t * 11 + d * 2.1),
         rosto: (t) => ({ sorriso: janela(0.2, 0.6, 1.8, 2.4, t), raiva: 0.6 }),
       },
     },
@@ -299,10 +350,13 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
   let saida: Quadro | null = null;
   let ultimo: Quadro | null = null;
   let vira = 0;
+  let encarando = 0;
+  let erguido = 0;
   let antes = 0;
+  const dedos = [0, 0, 0, 0, 0, 0];
 
-  const le = ({ clipe, de = 0, vel = 1, mira }: Passo, t: number) => {
-    const q = clipes.le(clipe, de + t * vel);
+  const le = ({ clipe, de = 0, vel = 1, mira, espelho }: Passo, t: number) => {
+    const q = clipes.le(clipe, de + t * vel, espelho);
     for (const [arma, m] of Object.entries(mira ?? {})) clipes.aponta(q, arma, m);
     return q;
   };
@@ -364,6 +418,17 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
       const passou = min(max(agora - antes, 0), 0.05);
       antes = agora;
       vira += ((gesto?.vira ?? 0) - vira) * (1 - Math.exp(-passou * 5));
+      erguido += ((gesto?.ergue ?? 0) - erguido) * (1 - Math.exp(-passou * 7));
+      if (erguido > 0.002) inclina(final, 'tronco', -erguido);
+      encarando += ((gesto?.encara ?? 0) - encarando) * (1 - Math.exp(-passou * 7));
+      encara(final, encarando);
+      const aperto = papel.aperto;
+      if (aperto) {
+        const quer = (d: number) => gesto?.aperto?.(d, t) ?? aperto(d, agora);
+        const chega = passou ? 1 - Math.exp(-passou * 14) : 1;
+        dedos.forEach((k, d) => (dedos[d] = k + (quer(d) - k) * chega));
+        clipes.garra(final, 'L', (d) => dedos[d]!);
+      }
       const efeitos = (gesto?.efeitos ?? [])
         .filter(([quando]) => quando > visto && quando <= t)
         .map(([, e]) => e);
@@ -373,6 +438,7 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
         quadro: final,
         garra: papel.garra,
         rastro: !!gesto?.rastro?.some(([a, b]) => t >= a && t <= b),
+        arranha: !!gesto?.arranha?.some(([a, b]) => t >= a && t <= b),
         efeitos,
         vira: vira % (2 * PI),
         agindo: !!gesto,

@@ -6,40 +6,43 @@ Paleta: marfim esmaltado, ouro velho, azul profundo, couro. Domina: a asa e o es
 """
 
 from arsenal import *  # noqa: F403
-from pessoa import *  # noqa: F403
+from fios import *  # noqa: F403
 from rua import calca_cargo, cinto, luvas
 
 MARFIM, OURO, AZUL, NOITE, COURO, ACO = "#ddd4c0", "#c08a35", "#1f4487", "#1a2338", "#57341f", "#8b94a3"
 
 
 def cabelos():
-    """Juba de leão penteada para trás: mechas largas que saem da testa e caem até a nuca."""
-    rnd = np.random.default_rng(11)
-    g = lambda s: float(rnd.normal(0, s))  # noqa: E731
-    out = []
-    poe = lambda *a, **k: out.append(lamina_de_cabelo(*a, semente=rnd.uniform(0, 9), **k))  # noqa: E731
-    # frente: cinco lâminas que sobem um pouco e correm para trás
-    for az, el, comp, larg in ((0, 47, 0.56, 0.092), (26, 46, 0.56, 0.088), (-26, 46, 0.54, 0.088), (52, 42, 0.52, 0.082), (-52, 42, 0.52, 0.082)):
-        s = np.sign(az)
-        poe(az, el, (s * 0.45 + 0.10, 0.85, 0.95 - abs(az) / 90), comp, larg, 0.55, 0.030, g(0.06), afina=0.42)
-        poe(az + 12 * (s or 1), el - 3, (s * 0.60 + 0.15, 0.80, 0.70 - abs(az) / 100), comp * 0.72, larg * 0.60, 0.60, 0.026, g(0.10), afina=0.34)
-    # topo e coroa
-    for az, el, comp, larg in ((12, 70, 0.62, 0.100), (-40, 68, 0.60, 0.096), (64, 66, 0.60, 0.096), (180, 76, 0.60, 0.104), (120, 62, 0.58, 0.098), (-120, 62, 0.58, 0.098)):
-        w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
-        poe(az, el, w * 0.25 + [0, 1.0, 0.10], comp, larg, 0.60, 0.030 + abs(g(0.006)), g(0.06), afina=0.45)
-    # lados: descem por trás da orelha; costas: duas camadas até o ombro
+    """Juba ondulada até o ombro, com risca à direita dele: sai da testa, dá volume no alto e cai para trás."""
+    c = Cabeleira("#38210f", "#7d4f27", "#dca75f", 11, 0.80)
+    c.couro(lambda a: float(np.interp(abs(a), (0, 45, 66, 78, 100, 130, 180), (45, 41, 31, 5, 6, -16, -28))))
+    g = lambda s: float(c.rnd.normal(0, s))  # noqa: E731
+    # frente: nasce na linha da testa, sobe pouco e corre para trás, para os dois lados da risca
+    for az, el, comp, larg, sobe, lado in ((-12, 47, 0.84, 0.052, 0.80, -0.10), (4, 47, 0.88, 0.056, 0.90, 0.16), (19, 46, 0.88, 0.056, 0.78, 0.24), (34, 44, 0.84, 0.054, 0.58, 0.32), (49, 40, 0.80, 0.050, 0.36, 0.38), (62, 34, 0.74, 0.046, 0.12, 0.36), (-28, 45, 0.82, 0.052, 0.64, -0.22), (-43, 42, 0.78, 0.050, 0.44, -0.32), (-57, 37, 0.74, 0.046, 0.18, -0.36)):
+        c.tufo(guia(az, el, (lado, 0.90, sobe), comp, 0.92, 0.034, 0.020, az), larg, 5, junta=0.45, espalha=0.016)
+    # topo e coroa: a camada de cima, a mais longa
+    for az, el, comp, larg in ((14, 64, 0.92, 0.058), (-20, 62, 0.88, 0.056), (52, 60, 0.86, 0.056), (-58, 58, 0.84, 0.056), (96, 58, 0.80, 0.054), (-100, 58, 0.80, 0.054), (140, 64, 0.78, 0.056), (-142, 64, 0.78, 0.056), (180, 72, 0.80, 0.058), (60, 84, 0.84, 0.054), (-110, 82, 0.82, 0.054)):
+        w = rumo_(az)
+        c.tufo(guia(az, el, w * 0.16 + [0, 0.95, 0.06], comp, 0.95, 0.030 + abs(g(0.006)), 0.024, az), larg, 5, junta=0.42, espalha=0.020)
+    # lados: passam por trás da orelha e pousam no ombro
     for s in (1, -1):
-        poe(s * 74, 34, (s * 0.35, 0.60, -0.60), 0.44, 0.066, 0.55, 0.018, 0, afina=0.40)
-        poe(s * 86, 22, (s * 0.35, 0.45, -0.85), 0.42, 0.062, 0.55, 0.018, 0, afina=0.36)
-    for el, a0, a1, n, comp, larg in ((34, 98, 262, 7, 0.56, 0.096), (12, 104, 256, 7, 0.54, 0.090), (-8, 122, 238, 5, 0.44, 0.080)):
+        for az, el, comp in ((74, 30, 0.58), (88, 24, 0.58), (102, 18, 0.56)):
+            c.tufo(guia(s * az, el, (s * 0.25, 0.60, -0.60), comp, 0.80, 0.020, 0.020, az * s), 0.046, 4, junta=0.42, espalha=0.014)
+        c.fio(guia(s * 66, 33, (s * 0.35, -0.05, -0.85), 0.42, 0.85, 0.022, 0.020, s), 0.012)
+    # costas: camadas por baixo, que dão corpo
+    for el, a0, a1, n, comp in ((40, 104, 256, 7, 0.68), (16, 112, 248, 7, 0.58), (-6, 126, 234, 5, 0.44)):
         for i in range(n):
             az = a0 + (a1 - a0) * i / (n - 1) + g(3)
-            w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
-            poe(az, el + g(2), w * 0.30 + [0, 0.45, -0.85], comp * (1 + g(0.08)), larg * (1 + g(0.08)), 0.55, 0.018 + abs(g(0.008)), g(0.10), afina=0.38)
-    # dois fios soltos que caem na testa
-    for az, rumo, comp, larg in ((12, (0.60, -0.62, 0.25), 0.27, 0.015), (-20, (-0.75, -0.40, 0.25), 0.25, 0.013)):
-        poe(az, 47, rumo, comp, larg, 0.80, 0.030, 0, afina=0.3)
-    return penteado(out, "#6e4728", "#c08a48")
+            c.tufo(guia(az, el + g(2), rumo_(az) * 0.25 + [0, 0.30, -0.80], comp * (1 + g(0.07)), 0.75, 0.020 + abs(g(0.006)), 0.020, i), 0.054, 4, junta=0.40, espalha=0.016)
+    # dois fios que escapam para a testa
+    c.fio(guia(-10, 47, (-0.55, -0.55, 0.10), 0.30, 1.1, 0.018, 0.016, 2), 0.010)
+    c.fio(guia(10, 47, (0.75, -0.50, 0.12), 0.36, 1.1, 0.020, 0.016, 5), 0.011)
+    return c
+
+
+def barba():
+    """Barba cheia: mechas curtas que descem e se juntam sob o queixo, e bigode em duas asas."""
+    return barba_cheia("#38210f", "#6b4222", "#a86f38")
 
 
 def asa(lado):
@@ -155,9 +158,6 @@ def monta():
 
     out = [pele(pescoco & (B.verts[:, 2] > 2.40 * K), L("#d49a76"), (L("#a35a4c"), 0.55), extra=rosto, olheira=0.7)]
     out += olhos("#3f7fc4", tamanho=0.47) + cilios("#1c120f", 0.8) + sobrancelhas("#4a2d18", 0.0125, dentro=-0.006, fora=0.004, falha=(-1, 0.42, 0.56)) + boca()
-    out.append(couro(lambda a: float(np.interp(abs(a), (0, 45, 66, 78, 100, 130, 180), (44, 40, 30, 4, 6, -16, -28))), "#5a3a20"))
-    out.append(cabelos())
-    out.append(barba("#5a3a20", "#a06a36"))
 
     out.append(malha_justa(NOITE, "malha", pernas=False))
     out += mangas(NOITE, "sarja")

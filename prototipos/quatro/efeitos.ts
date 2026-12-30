@@ -54,37 +54,39 @@ interface Vivo {
 
 export function criaEfeitos(cena: Scene) {
   let vivos: Vivo[] = [];
-  let pontos: { a: Vector3; b: Vector3; t: number }[] = [];
   let clarao = -9;
   const onde = new Vector3();
 
-  const fita = new BufferGeometry();
-  fita.setAttribute('position', new BufferAttribute(new Float32Array(FATIAS * 6), 3));
-  fita.setAttribute('aVida', new BufferAttribute(new Float32Array(FATIAS * 4), 2));
-  fita.setIndex(
-    Array.from({ length: FATIAS - 1 }, (_, i) => [0, 1, 2, 2, 1, 3].map((k) => k + i * 2)).flat(),
-  );
   const cor = { value: new Color('#ffffff') };
-  const rastro = new Mesh(
-    fita,
-    new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: DoubleSide,
-      blending: AdditiveBlending,
-      uniforms: { uCor: cor },
-      vertexShader:
-        'attribute vec2 aVida; varying vec2 vVida; void main(){ vVida = aVida; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 uCor; varying vec2 vVida; void main(){
+  const risco = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    blending: AdditiveBlending,
+    uniforms: { uCor: cor },
+    vertexShader:
+      'attribute vec2 aVida; varying vec2 vVida; void main(){ vVida = aVida; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 uCor; varying vec2 vVida; void main(){
         float cauda = vVida.x, fio = vVida.y;                       // 1 = agora; 1 = ponta da lâmina
         float corpo = smoothstep(1.0 - cauda, 1.0, fio + 0.02) * smoothstep(0.0, 0.35, cauda);
         float gume = smoothstep(0.90, 0.985, fio) * cauda;
         gl_FragColor = vec4(mix(uCor, vec3(1.0), gume * 0.8) * (corpo * 0.75 + gume * 0.9), 1.0); }`,
-    }),
-  );
-  rastro.frustumCulled = false;
-  rastro.visible = false;
-  cena.add(rastro);
+  });
+  /** Um risco no ar: a lâmina usa um, a garra usa um por unha. */
+  const criaRisco = () => {
+    const fita = new BufferGeometry();
+    fita.setAttribute('position', new BufferAttribute(new Float32Array(FATIAS * 6), 3));
+    fita.setAttribute('aVida', new BufferAttribute(new Float32Array(FATIAS * 4), 2));
+    fita.setIndex(
+      Array.from({ length: FATIAS - 1 }, (_, i) => [0, 1, 2, 2, 1, 3].map((k) => k + i * 2)).flat(),
+    );
+    const mesh = new Mesh(fita, risco);
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    cena.add(mesh);
+    return { fita, mesh, pontos: [] as { a: Vector3; b: Vector3; t: number }[] };
+  };
+  const riscos = Array.from({ length: 5 }, criaRisco);
 
   const solta = (x: Vivo) => {
     x.mesh.removeFromParent();
@@ -126,8 +128,10 @@ export function criaEfeitos(cena: Scene) {
     limpa() {
       vivos.forEach(solta);
       vivos = [];
-      pontos = [];
-      rastro.visible = false;
+      for (const r of riscos) {
+        r.pontos = [];
+        r.mesh.visible = false;
+      }
       clarao = -9;
     },
     tiro(boca: Vector3, rumo: Vector3, t: number) {
@@ -200,9 +204,9 @@ export function criaEfeitos(cena: Scene) {
         });
       }
     },
-    /** A lâmina deste instante, do meio à ponta. */
-    lamina(a: Vector3, b: Vector3, t: number) {
-      pontos.push({ a: a.clone(), b: b.clone(), t });
+    /** A lâmina (0) ou a unha (1 a 4) deste instante, do meio à ponta. */
+    lamina(qual: number, a: Vector3, b: Vector3, t: number) {
+      riscos[qual]!.pontos.push({ a: a.clone(), b: b.clone(), t });
     },
     /** Quanto o último tiro ainda ilumina, e de onde. */
     luz: (t: number, alvo: Vector3, camera: Camera) => {
@@ -221,34 +225,37 @@ export function criaEfeitos(cena: Scene) {
         x.anda(x.mesh, Math.max(k, 0), t);
         return true;
       });
-      pontos = pontos.filter((p) => t - p.t < VIVE && t >= p.t);
-      rastro.visible = pontos.length > 2;
-      if (!rastro.visible) return;
-      const curvas = (['a', 'b'] as const).map(
-        (l) =>
-          new CatmullRomCurve3(
-            pontos.map((p) => p[l]),
-            false,
-            'centripetal',
-          ),
-      );
-      const pos = fita.getAttribute('position') as BufferAttribute;
-      const vida = fita.getAttribute('aVida') as BufferAttribute;
-      const n = pontos.length - 1;
-      const p = new Vector3();
-      for (let i = 0; i < FATIAS; i += 1) {
-        const u = i / (FATIAS - 1);
-        const q = Math.min(Math.floor(u * n), n - 1);
-        const quando = pontos[q]!.t + (pontos[q + 1]!.t - pontos[q]!.t) * (u * n - q);
-        const novo = 1 - (t - quando) / VIVE;
-        curvas.forEach((c, j) => {
-          c.getPoint(u, p);
-          pos.setXYZ(i * 2 + j, p.x, p.y, p.z);
-          vida.setXY(i * 2 + j, novo, j);
-        });
+      for (const r of riscos) {
+        r.pontos = r.pontos.filter((p) => t - p.t < VIVE && t >= p.t);
+        const { fita, pontos } = r;
+        r.mesh.visible = pontos.length > 2;
+        if (!r.mesh.visible) continue;
+        const curvas = (['a', 'b'] as const).map(
+          (l) =>
+            new CatmullRomCurve3(
+              pontos.map((p) => p[l]),
+              false,
+              'centripetal',
+            ),
+        );
+        const pos = fita.getAttribute('position') as BufferAttribute;
+        const vida = fita.getAttribute('aVida') as BufferAttribute;
+        const n = pontos.length - 1;
+        const p = new Vector3();
+        for (let i = 0; i < FATIAS; i += 1) {
+          const u = i / (FATIAS - 1);
+          const q = Math.min(Math.floor(u * n), n - 1);
+          const quando = pontos[q]!.t + (pontos[q + 1]!.t - pontos[q]!.t) * (u * n - q);
+          const novo = 1 - (t - quando) / VIVE;
+          curvas.forEach((c, j) => {
+            c.getPoint(u, p);
+            pos.setXYZ(i * 2 + j, p.x, p.y, p.z);
+            vida.setXY(i * 2 + j, novo, j);
+          });
+        }
+        pos.needsUpdate = true;
+        vida.needsUpdate = true;
       }
-      pos.needsUpdate = true;
-      vida.needsUpdate = true;
     },
   };
 }

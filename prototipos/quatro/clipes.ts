@@ -23,6 +23,8 @@ const base = (way: Vector3, normal: Vector3) => {
 export interface Arma {
   frente: T3;
   cima: T3;
+  /** Os extremos da peça, para ela não atravessar o chão. */
+  pontas?: T3[];
 }
 /** Para onde a arma aponta (ou para onde o escudo olha) e quanto isso vence a mão. */
 export interface Mira {
@@ -77,7 +79,8 @@ function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, soltaCla
   );
   return {
     dura: (nome: string) => (bib.clipes[nome]!.n - 1) / FPS,
-    le(nome: string, t: number): Quadro {
+    /** `espelho` troca os lados: o que a direita fazia, a esquerda faz. */
+    le(nome: string, t: number, espelho = false): Quadro {
       const g = giros(nome);
       const { n: total, anda } = bib.clipes[nome]!;
       const f = Math.min(Math.max(t * FPS, 0), total - 1);
@@ -85,24 +88,33 @@ function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, soltaCla
       const f1 = Math.min(f0 + 1, total - 1);
       const k = f - f0;
       const turns = new Map<string, Quaternion>();
-      for (const { n, de, ajuste } of mapa) {
+      for (const { n, de: seu, ajuste } of mapa) {
+        const de = espelho ? seu.replace(/_[lr]$/, (l) => (l === '_l' ? '_r' : '_l')) : seu;
         const solta = soltaClavicula && de.startsWith('clavicle');
         const pega = solta ? noPeito : giro;
         const q = pega(g, f0, de)
           .slerp(pega(g, f1, de), k)
           .normalize();
         if (solta) q.multiply(calma.get(de)!);
+        if (espelho) q.set(q.x, -q.y, -q.z, q.w);
         if (ajuste) q.multiply(ajuste);
         turns.set(n, q);
       }
       const em = (j: number) => (anda[f0 * 3 + j]! * (1 - k) + anda[f1 * 3 + j]! * k) * escala;
-      return { turns, hip: [em(0), em(1), em(2)] };
+      return { turns, hip: [espelho ? -em(0) : em(0), em(1), em(2)] };
     },
   };
 }
 export type Clipes = ReturnType<typeof leitor> & {
   aponta: (q: Quadro, qual: string, mira: Mira) => void;
+  garra: (q: Quadro, lado: 'L' | 'R', aperto: (dedo: number) => number) => void;
 };
+/** Quanto cada junta da garra sai de como foi modelada (meio aberta): escancarada e em punho. */
+const GARRA = [
+  [-24, 34],
+  [-18, 28],
+  [-14, 20],
+] as const;
 
 /** Os nomes dos ossos no padrão VRM, para modelos feitos em outras ferramentas. */
 const VRM: Record<string, string> = {
@@ -146,6 +158,7 @@ export const criaClipesVrm = (bib: Biblioteca, perna: number): Clipes => ({
     false,
   ),
   aponta: () => undefined,
+  garra: () => undefined,
 });
 
 export function criaClipes(
@@ -257,5 +270,48 @@ export function criaClipes(
     (q.turns as Map<string, Quaternion>).set(qual, ajusta(mao, alvo, forca));
   }
 
-  return { ...leitor(bib, mapa, escala, true), aponta };
+  const rad = Math.PI / 180;
+  /** Os dedos de unha comprida não seguem o clipe: fechados como mão humana, a unha furaria a palma. */
+  function garra(q: Quadro, lado: 'L' | 'R', aperto: (dedo: number) => number) {
+    const giros = q.turns as Map<string, Quaternion>;
+    const pulso = giros.get(`wrist.${lado}`)!;
+    const junta = (i: number, j: number) => eu(`finger${i}-${j}.${lado}`);
+    const eixo = entre(junta(2, 1), junta(5, 1)).normalize();
+    const palma = new Vector3()
+      .crossVectors(entre(eu(`wrist.${lado}`), junta(3, 1)), eixo)
+      .normalize();
+    for (let i = 1; i <= 5; i++) {
+      const k = aperto(i);
+      if (i === 1) {
+        // O polegar guarda o jeito do clipe, só que menos fechado.
+        let antes = pulso;
+        let meu = pulso;
+        for (const j of [1, 2, 3]) {
+          const nome = `finger1-${j}.${lado}`;
+          const dele = giros.get(nome)!;
+          const dobra = antes.clone().invert().multiply(dele);
+          meu = meu.clone().multiply(new Quaternion().slerp(dobra, 0.25 + 0.5 * k));
+          giros.set(nome, meu);
+          antes = dele;
+        }
+        continue;
+      }
+      const curva = new Vector3().crossVectors(
+        entre(junta(i, 1), junta(i, 2)),
+        entre(junta(i, 2), junta(i, 3)),
+      );
+      const sinal = Math.sign(curva.dot(eixo));
+      const leque = new Quaternion().setFromAxisAngle(palma, (3.4 - i) * 0.13 * (1 - k));
+      let soma = 0;
+      GARRA.forEach(([aberta, punho], j) => {
+        soma += (aberta + (punho - aberta) * k) * rad * sinal;
+        giros.set(
+          `finger${i}-${j + 1}.${lado}`,
+          pulso.clone().multiply(leque).multiply(new Quaternion().setFromAxisAngle(eixo, soma)),
+        );
+      });
+    }
+  }
+
+  return { ...leitor(bib, mapa, escala, true), aponta, garra };
 }

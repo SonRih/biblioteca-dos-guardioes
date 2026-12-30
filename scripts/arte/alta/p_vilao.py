@@ -6,25 +6,87 @@ Paleta: osso, ferro esverdeado, vinho seco, pele de cera. Domina: a galhada e a 
 """
 
 from arsenal import *  # noqa: F403
-from pessoa import *  # noqa: F403
+from fios import *  # noqa: F403
 
 OSSO, OSSO2, FERRO, VINHO, TREVA, CARNE, CORDA = "#cbbd9c", "#9c8b69", "#3e4642", "#4b141d", "#1a171b", "#2a1d21", "#6b5a43"
 
 
+CORRENTES, JUNTAS = 22, 5
+UNHA = "#2a231f"
+
+
+def abre_garra(lado, cresce, alonga):
+    """A mão da garra não nasce em punho: abre em gancho, é maior que a humana e tem dedos compridos."""
+    t = tag(lado)
+    head = F.DADOS[f"head_{PESSOA}"].astype(float) * F.ALTURA
+    tail = F.DADOS[f"tail_{PESSOA}"].astype(float) * F.ALTURA
+    at = lambda n: head[F.OSSO[n]]  # noqa: E731
+    pulso = B.spin[f"wrist.{t}"]
+    dedo = at(f"finger3-1.{t}") - at(f"wrist.{t}")
+    atraves = at(f"finger2-1.{t}") - at(f"finger5-1.{t}")
+    palma = np.cross(atraves, dedo)
+    palma *= np.sign((at(f"finger1-3.{t}") - at(f"wrist.{t}")) @ palma) / np.linalg.norm(palma)
+    dobra = np.cross(dedo, palma)
+    abre = np.sign(F.turn_about(palma, 10) @ dedo @ atraves)
+    giro, onde, mede = dict(B.spin), dict(J), {}
+    for f, leque, juntas in ((2, 11, (6, 34, 24)), (3, 3, (4, 36, 26)), (4, -6, (7, 40, 27)), (5, -16, (12, 42, 28))):
+        for k in (1, 2, 3):
+            giro[f"finger{f}-{k}.{t}"] = pulso @ F.turn_about(palma, leque * abre) @ F.turn_about(dobra, sum(juntas[:k]))
+    eixo = np.cross(tail[F.OSSO[f"finger1-1.{t}"]] - at(f"finger1-1.{t}"), palma * 0.9 - atraves / np.linalg.norm(atraves) * 0.75)
+    for k in (1, 2, 3):
+        giro[f"finger1-{k}.{t}"] = pulso @ F.turn_about(eixo, (-12, 8, 30)[k - 1])
+    for i in F.ORDEM:
+        n, p = F.OSSOS[i], F.DADOS["parent"][i]
+        if not n.endswith(t) or not n.startswith(("wrist", "metacarpal", "finger")):
+            continue
+        if n.startswith("metacarpal"):
+            giro[n] = pulso
+        rumo = way_(tail[i] - head[i])
+        mais = (1.35 if n[6] == "1" else alonga) if n.startswith("finger") else 1.0
+        mede[n] = cresce * (np.eye(3) + (mais - 1) * np.outer(rumo, rumo))
+        if not n.startswith("wrist"):
+            pai = F.OSSOS[p]
+            onde[n] = onde[pai] + giro[pai] @ mede[pai] @ (head[i] - head[p])
+    w, k = F.DADOS["ww"].astype(float), F.DADOS["wi"]
+    mats = np.array([np.c_[giro[b] @ mede.get(b, np.eye(3)), onde[b] - giro[b] @ mede.get(b, np.eye(3)) @ head[i]] for i, b in enumerate(F.OSSOS)])
+    mexe = (B.hand > 1e-4) & (B.side == lado)
+    junto = (mats[k[mexe]] * w[mexe][..., None, None]).sum(1)
+    B.verts[mexe] = np.einsum("nij,nj->ni", junto[..., :3], B.rest[mexe]) + junto[..., 3]
+    for n in mede:
+        J[n], B.spin[n] = onde[n], giro[n]
+        B.end[n] = onde[n] + giro[n] @ mede[n] @ (tail[F.OSSO[n]] - at(n))
+    B.palm[lado] = np.mean([onde[f"finger{f}-1.{t}"] for f in (2, 3, 4, 5)], 0) + pulso @ palma * 0.12
+
+
+def way_(v):
+    return v / (np.linalg.norm(v) + 1e-9)
+
+
+abre_garra(1, 1.28, 1.75)
+
+
 def cabelos():
-    """Fios longos e ralos que escorrem por baixo da coroa."""
-    rnd = np.random.default_rng(7)
-    g = lambda s: float(rnd.normal(0, s))  # noqa: E731
-    out = []
-    for el, a0, a1, n, comp, larg in ((30, 58, 302, 14, 0.95, 0.020), (14, 78, 282, 15, 0.90, 0.024), (-2, 100, 260, 12, 0.80, 0.024)):
+    """Cabeleira comprida e cheia, de cinza, que escorre por baixo da coroa e cai sobre o peito e as costas."""
+    c = Cabeleira("#4a453e", "#a8a294", "#efe9da", 7, 0.66)
+    c.couro(lambda a: float(np.interp(abs(a), (0, 50, 72, 84, 104, 140, 180), (36, 34, 20, 6, 4, -14, -24))))
+    g = lambda s: float(c.rnd.normal(0, s))  # noqa: E731
+    # duas cortinas que emolduram o rosto e descem pelo peito
+    for s in (1, -1):
+        for az, el, comp, larg, frente in ((50, 33, 1.02, 0.040, -0.42), (60, 32, 1.16, 0.052, -0.30), (71, 29, 1.22, 0.056, -0.16), (82, 27, 1.24, 0.056, 0.0)):
+            c.tufo(guia(s * az, el, (s * 0.62, frente, -0.55), comp * (1 + g(0.05)), 0.72, 0.040, 0.034, az * s), larg, 6, junta=0.30, espalha=0.030, varia=0.20, fim=0.22)
+    # alto da cabeça: sai de dentro da coroa e corre para trás
+    for az, el, comp in ((0, 78, 0.80), (70, 66, 1.10), (-70, 66, 1.10), (130, 60, 0.78), (-130, 60, 0.78), (180, 58, 0.66)):
+        c.tufo(guia(az, el, rumo_(az) * 0.40 + [0, 0.75, 0.05], comp, 0.80, 0.040, 0.034, az), 0.060, 6, junta=0.28, espalha=0.034, varia=0.18, fim=0.22)
+    # volta inteira, em três alturas: é daqui que vem o volume
+    for el, a0, a1, n, comp in ((30, 96, 264, 8, 1.22), (12, 92, 268, 8, 1.12), (-6, 112, 248, 6, 0.98)):
         for i in range(n):
-            az = a0 + (a1 - a0) * i / (n - 1) + g(4)
-            w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
-            path = guia(az, el + g(4), w * 0.35 + [0, 0.10, -1.0], comp * (1 + g(0.18)), 0.75, 0.014 + abs(g(0.010)), 0.030, rnd.uniform(0, 6), passos=34)
-            out.append(mecha(path, larg * (1 + g(0.25)), 0.38, g(0.4), 0.30, semente=rnd.uniform(0, 9)))
-    for az in (44, -50, 36):  # três fios que cruzam o rosto
-        out.append(mecha(guia(az, 34, (az / 90, -0.6, -0.8), 0.62 + g(0.05), 0.8, 0.020, 0.02, az, passos=30), 0.011, 0.45, 0.2, 0.25, semente=az))
-    return penteado(out, "#8f8a80", "#d8d2c2")
+            az = a0 + (a1 - a0) * i / (n - 1) + g(3)
+            comp_ = comp * (1 + g(0.09)) * (1 - 0.46 * max(math.cos(math.radians(az - 180)), 0) ** 1.5)
+            c.tufo(guia(az, el + g(2), rumo_(az) * 0.72 + [0, 0.12, -0.50], comp_, 0.74, 0.044 + abs(g(0.010)), 0.036, i), 0.060, 6, junta=0.26, espalha=0.036, varia=0.22, fim=0.22)
+    # fios que cruzam o rosto
+    for az, comp, larg in ((42, 0.66, 0.012), (-46, 0.74, 0.014), (36, 0.50, 0.008), (-38, 0.46, 0.008)):
+        c.fio(guia(az, 34, (az / 95, -0.55, -0.75), comp, 0.85, 0.022, 0.026, az), larg)
+    return c
 
 
 def coroa():
@@ -143,31 +205,52 @@ def mao_monstro(lado):
     for f, size in ((-0.02, 0.30), (0.25, 0.22), (0.50, 0.16)):
         q = el + (wr - el) * f + o * 0.10
         out.append(veste(chifre([q, q + o * size * 0.5 - d * size * 0.3, q + o * size * 0.62 - d * size], 0.034, 18, 5), OSSO, "osso", presa=f"lowerarm01.{t}"))
-    # dorso e dedos
+    # dorso: três nervuras de osso, do pulso aos nós, cada uma com um esporão
     knu = np.mean([J[f"finger{i}-1.{t}"] for i in (2, 3, 4, 5)], 0)
     costas = knu - B.palm[lado]
     costas = costas - (knu - wr) * (costas @ (knu - wr)) / ((knu - wr) @ (knu - wr))
     costas /= np.linalg.norm(costas)
-    meio = (wr + knu) / 2 + costas * 0.030
-    way = (knu - wr) / np.linalg.norm(knu - wr)
-    out.append(veste(folha(curva([meio - way * 0.10, meio + costas * 0.022, meio + way * 0.10], 12), costas, 0.085 * np.sin(np.linspace(0.5, 2.7, 12)) ** 0.5, 0.030), OSSO, "osso", presa=f"wrist.{t}"))
+    pulso = f"wrist.{t}"
+    nos = way_(J[f"finger5-1.{t}"] - J[f"finger2-1.{t}"])
+    nos *= np.sign(np.cross(knu - wr, nos) @ costas)
+    out.append(veste(folha(curva([wr - d * 0.05 + costas * 0.050, (wr * 0.6 + knu * 0.4) + costas * 0.062, (wr * 0.25 + knu * 0.75) + costas * 0.040], 12), costas, 0.088 * np.sin(np.linspace(0.5, 2.6, 12)) ** 0.5, 0.022), OSSO2, "osso", presa=pulso))
+    for i in (2, 3, 4, 5):
+        no = J[f"finger{i}-1.{t}"]
+        raiz = wr + (no - wr) * 0.10 + costas * 0.050
+        path = curva([raiz, (raiz + no) / 2 + costas * 0.046, no + costas * 0.034], 14)
+        out.append(veste(tubo(path, 0.017 * (1 + 0.55 * np.linspace(0, 1, 14) ** 3), 9), OSSO, "osso", presa=pulso, max=300))
+        size = (0.12, 0.17, 0.14, 0.09)[i - 2]
+        rumo = way_(no - wr)
+        out.append(veste(chifre([no + costas * 0.020, no + costas * (0.030 + size * 0.50) - rumo * size * 0.08, no + costas * (0.030 + size * 0.92) - rumo * size * 0.52], 0.027, 14), OSSO, "osso", presa=pulso, max=200))
+    # dedos: falanges em osso com nó nas juntas, e unha em gancho, funda e fina como foice
     for i in range(1, 6):
+        grosso = 1.18 if i == 1 else (1.0, 1.05, 1.0, 0.88)[i - 2]
         for seg in (1, 2, 3):
             a = J[f"finger{i}-{seg}.{t}"]
             b = J[f"finger{i}-{seg + 1}.{t}"] if seg < 3 else B.end[f"finger{i}-3.{t}"]
-            w = b - a
-            fora = (a + b) / 2 - B.palm[lado]
-            fora = fora - w * (fora @ w) / (w @ w)
-            fora /= np.linalg.norm(fora) + 1e-9
+            w = way_(b - a)
+            # todas as unhas dobram para o mesmo lado: o da palma
+            if i > 1:
+                fora = np.cross(w, nos)
+            else:
+                fora = way_(a - B.palm[lado])
+                fora = way_(fora - w * (fora @ w))
             dono = f"finger{i}-{seg}.{t}"
             if seg < 3:
-                q = curva([a - w * 0.25 + fora * 0.004, (a + b) / 2 + fora * 0.018, b + w * 0.30 + fora * 0.004], 10)
-                out.append(veste(folha(q, fora, 0.028 * np.sin(np.linspace(0.6, 2.6, 10)) ** 0.5, 0.024, 0.9), OSSO, "osso", presa=dono))
+                sai = 0.024 if (i, seg) == (1, 1) else 0.005  # a base do polegar fica dentro da carne
+                path = curva([a - w * 0.004 + fora * sai, (a + b) / 2 + fora * (sai + 0.007), b + w * 0.004 + fora * 0.005], 17)
+                k = np.linspace(0, 1, 17)
+                rad = (0.0175 + 0.0125 * (np.exp(-((k / 0.13) ** 2)) + np.exp(-(((1 - k) / 0.15) ** 2)))) * grosso * (1.06 if seg == 1 else 0.96)
+                out.append(veste(tubo(path, rad, 11), OSSO, "osso", presa=dono, max=420))
             else:
-                w = w / np.linalg.norm(w)
-                size = 0.23 if i > 1 else 0.17
-                q = curva([a - w * 0.02 + fora * 0.004, a + w * size * 0.5 + fora * 0.030, a + w * size - fora * 0.020], 18)
-                out.append(veste(folha(q, fora, 0.021 * (1 - np.linspace(0, 1, 18)) ** 0.8 + 0.001, 0.021 * (1 - np.linspace(0, 1, 18)) ** 0.6 + 0.001, 0.8), "#2b2622", "osso", presa=dono))
+                size = (0.24, 0.31, 0.34, 0.31, 0.25)[i - 1]
+                q = curva([a - w * 0.012 + fora * 0.002, a + w * size * 0.34 + fora * 0.030, a + w * size * 0.72 - fora * 0.004, a + w * size * 0.96 - fora * 0.100], 26)
+                k = np.linspace(0, 1, 26)
+                de_lado = np.cross(w, fora)
+                fundo = 0.031 * grosso * (1 - k) ** 0.72 * (1 + 0.10 * np.sin(np.minimum(k / 0.25, 1) * math.pi)) + 0.0008
+                out.append(veste(folha(q, de_lado, fundo, 0.019 * grosso * (1 - k) ** 0.8 + 0.0008, 0.95), UNHA, "osso", presa=dono, max=600))
+                bainha = curva([a - w * 0.020 + fora * 0.005, a + w * 0.022 + fora * 0.012, a + w * 0.052 + fora * 0.017], 8)
+                out.append(veste(tubo(bainha, np.array([0.024, 0.029, 0.030, 0.030, 0.029, 0.027, 0.024, 0.018]) * grosso, 11), OSSO2, "osso", presa=dono, max=260))
     return out
 
 
@@ -254,8 +337,6 @@ def monta():
 
     out = [pele(ve, L("#b3aa9b"), (L("#3d2024"), 0.9), sombra=0.9, blush=0.0, extra=rosto, olheira=1.0)]
     out += olhos("#e0a92e", fundo="#1b1416", tamanho=0.40, fenda=True, olha=(0.0, 0.02)) + cilios("#120b0d", 1.2) + boca()
-    out.append(couro(lambda a: float(np.interp(abs(a), (0, 50, 72, 84, 104, 140, 180), (36, 34, 20, 6, 4, -14, -24))), "#56514a"))
-    out.append(cabelos())
     out += coroa()
     out.append(malha_justa(CARNE, "couro", 0.012))
     # ataduras apertadas no abdome e nas pernas

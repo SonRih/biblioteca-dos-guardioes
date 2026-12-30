@@ -81,10 +81,14 @@ for nome, pai, pivo, fr, ci in novos:
         _, _, v = np.linalg.svd(P - P.mean(0), full_matrices=False)
         ci = v[0] * np.sign(v[0][1])
         fr = v[2] * np.sign(v[2][2])
-        pivo = P.mean(0)
+        # gira em torno do antebraço, onde ficam as correias: assim nunca descola
     ficha["ossos"].append({"n": nome, "p": alvo, "at": np.round(pivo, 4).tolist()})
     onde[nome] = novo
-    ficha.setdefault("armas", {})[nome] = {"frente": np.round(fr, 4).tolist(), "cima": np.round(ci, 4).tolist(), "alcance": [round(float(np.min(np.concatenate(pts) @ d - pivo @ d)), 3) for d in (fr, ci)] + [round(float(np.max(np.concatenate(pts) @ d - pivo @ d)), 3) for d in (fr, ci)]}
+    # os extremos da peça: com eles a página não deixa a arma atravessar o chão
+    P, eixos = np.concatenate(pts), np.stack([fr, ci, np.cross(fr, ci)])
+    fora = {int((P @ (np.array(s) @ eixos)).argmax()) for s in np.ndindex(3, 3, 3) for s in [np.array(s) - 1] if np.any(s)}
+    pontas_ = np.round(P[sorted(fora)], 3).tolist()
+    ficha.setdefault("armas", {})[nome] = {"pontas": pontas_, "frente": np.round(fr, 4).tolist(), "cima": np.round(ci, 4).tolist(), "alcance": [round(float(np.min(np.concatenate(pts) @ d - pivo @ d)), 3) for d in (fr, ci)] + [round(float(np.max(np.concatenate(pts) @ d - pivo @ d)), 3) for d in (fr, ci)]}
     achou.append((nome, tocou))
     # o osso também entra no esqueleto do arquivo, para abrir em qualquer programa
     pele = doc["skins"][0]
@@ -102,10 +106,27 @@ for nome, pai, pivo, fr, ci in novos:
     doc["accessors"].append({"bufferView": len(doc["bufferViews"]) - 1, "componentType": 5126, "count": len(pele["joints"]), "type": "MAT4"})
     pele["inverseBindMatrices"] = len(doc["accessors"]) - 1
     blob += ibm
+# unhas compridas deixam risco no ar: guarda a ponta de cada uma
+pontas = []
+for f in (2, 3, 4, 5):
+    osso, longe, ponta = onde[f"finger{f}-3.L"], 0, None
+    for m in doc["meshes"]:
+        for p in m["primitives"]:
+            q = p["attributes"]
+            so = ((dado(q["JOINTS_0"]) == osso) * dado(q["WEIGHTS_0"]).astype(float)).sum(1) > 200
+            pos = dado(q["POSITION"])[so].astype(float)
+            if len(pos):
+                k = np.linalg.norm(pos - at(f"finger{f}-3.L"), axis=1)
+                if k.max() > longe:
+                    longe, ponta = k.max(), pos[k.argmax()]
+    if longe > 0.2:
+        pontas.append(np.round(ponta, 3).tolist())
+if len(pontas) == 4:
+    ficha["unhas"] = pontas
 blob += b"\0" * (-len(blob) % 4)
 doc["buffers"][0]["byteLength"] = len(blob)
 text = json.dumps(doc, separators=(",", ":")).encode()
 text += b" " * (-len(text) % 4)
 open(sai, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob)
 json.dump(ficha, open(sai_ficha, "w"), separators=(",", ":"))
-print(entra.split("/")[-1], achou, ficha.get("armas"))
+print(entra.split("/")[-1], achou, ficha.get("armas"), "unhas", len(pontas))

@@ -11,10 +11,13 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  NoColorSpace,
+  RepeatWrapping,
   type Object3D,
   type MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
+  Quaternion,
   Scene,
   ShaderMaterial,
   SkinnedMesh,
@@ -36,12 +39,16 @@ import { type BoneData, createRig } from '../../src/features/characters/motor/co
 import { type Ato, type Ator, type Cena, criaAtor, type Figurino, type Quem } from './atos';
 import { type Arma, type Biblioteca, criaClipes } from './clipes';
 import { criaEfeitos } from './efeitos';
-import { PINTURA } from './pintura';
+import { criaMolas, type FichaMolas, type Jeito } from './molas';
+import { FIO, PINTURA } from './pintura';
 
 export interface Ficha {
   ossos: BoneData[];
   expressoes: string[];
   armas?: Record<string, Arma>;
+  /** A ponta de cada unha da garra esquerda, do indicador ao mínimo. */
+  unhas?: [number, number, number][];
+  molas: FichaMolas;
   cabeca: [number, number, number];
   tam: number;
   alto: number;
@@ -78,8 +85,16 @@ const AMBIENTE: Record<
     rastro: '#58c8ea',
   },
 };
+/** O temperamento do cabelo de cada um. */
+const JEITO: Record<Quem, Jeito> = {
+  heroi: { volta: 0.07, peso: 0.22, freio: 0.09, abre: 1 },
+  vilao: { volta: 0.022, peso: 0.55, freio: 0.06, abre: 1.5 },
+  lutador: { volta: 0.12, peso: 0.05, freio: 0.1, abre: 0.8 },
+  agente: { volta: 0.06, peso: 0.3, freio: 0.08, abre: 1 },
+};
 const CENTRO: Record<Quem, number> = { heroi: 1.8, vilao: 1.95, lutador: 1.62, agente: 1.6 };
 const FOLGA: Record<Quem, number> = { heroi: 1.18, vilao: 1.42, lutador: 1.24, agente: 1.18 };
+const CHAO = 0.02;
 const CLASSES = [
   'pano',
   'couro',
@@ -92,6 +107,7 @@ const CLASSES = [
   'traco',
   'olho',
   'luz',
+  'mecha',
 ];
 
 /** Uma figura pronta para o palco, venha de onde vier. */
@@ -107,6 +123,8 @@ export interface Figura {
   /** Do meio à ponta da arma, e a boca do cano com a direção do tiro. */
   laminas: { corte?: [Vector3, Vector3]; cano?: [Vector3, Vector3] } | null;
   arma?: (p: Vector3) => Vector3;
+  /** A unha `i` (1 a 4) da garra esquerda, do nó (0) à ponta (1). */
+  unha?: (i: number, k: number, p: Vector3) => Vector3;
   move: (cena: Cena, giro: number, passo: number, parado: boolean) => void;
 }
 
@@ -203,7 +221,7 @@ export function criaPalco(
   cena.add(fundo, chao, sombra);
 
   function material(from: MeshStandardMaterial, ficha: Ficha) {
-    const classe = CLASSES.indexOf(from.name === 'pelo' ? 'cabelo' : from.name);
+    const classe = CLASSES.indexOf(from.name);
     const m = new MeshLambertMaterial({
       side: DoubleSide,
       map: from.map,
@@ -213,13 +231,22 @@ export function criaPalco(
       aoMap: from.aoMap,
     });
     if (from.emissiveMap) m.emissive.set('#ffffff');
+    const mecha = from.name === 'mecha';
+    if (mecha && m.map) {
+      m.map.colorSpace = NoColorSpace; // tom, brilho e fim do fio, não cor
+      m.map.wrapS = RepeatWrapping;
+      m.map.needsUpdate = true;
+      m.alphaToCoverage = true;
+    }
+    const uRasgo = { value: (from.userData.rasgo as number | undefined) ?? 1 };
     const uCabeca = { value: new Vector3(...ficha.cabeca) };
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, luz, { uCabeca });
+      Object.assign(s.uniforms, luz, { uCabeca, uRasgo });
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          '#include <common>\nvarying vec3 vLiso, vRepouso; uniform vec3 uCabeca;',
+          `#include <common>\nvarying vec3 vLiso, vRepouso; uniform vec3 uCabeca;
+          ${mecha ? 'attribute vec3 _fio; varying vec3 vFio;' : ''}`,
         )
         .replace(
           '#include <skinnormal_vertex>',
@@ -227,21 +254,26 @@ export function criaPalco(
           #include <skinnormal_vertex>
           #ifdef USE_SKINNING
             vLiso = normalize(normalMatrix * (skinMatrix * vec4(redondo, 0.0)).xyz);
+            ${mecha ? 'vFio = normalize(normalMatrix * (skinMatrix * vec4(_fio, 0.0)).xyz);' : ''}
           #endif
           vRepouso = position - uCabeca;`,
         );
       s.fragmentShader = s.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\n#define CLASSE ${classe}\nvarying vec3 vLiso, vRepouso; uniform vec3 uQuente, uFrio, uClaraoDe; uniform float uClarao;`,
+          `#include <common>\n#define CLASSE ${classe}\nvarying vec3 vLiso, vRepouso; uniform vec3 uQuente, uFrio, uClaraoDe; uniform float uClarao;
+          ${mecha ? 'varying vec3 vFio; uniform float uRasgo;' : ''}`,
         )
         .replace('void main() {', `#include <shadowmask_pars_fragment>\n${PINTURA}\nvoid main() {`)
+        .replace('#include <map_fragment>', mecha ? FIO : '#include <map_fragment>')
+        .replace('#include <color_fragment>', mecha ? '' : '#include <color_fragment>')
         .replace(
           '#include <opaque_fragment>',
           `vec3 orm = vec3(1.0, 0.5, 0.0);
           #ifdef USE_AOMAP
             orm = texture2D(aoMap, vAoMapUv).rgb;
           #endif
+          ${mecha ? 'orm = vec3(vColor.a, fio.g, fio.r);' : ''}
           outgoingLight = pinta(diffuseColor.rgb, normal, normalize(vLiso), normalize(vViewPosition), directionalLights[0].direction, getShadowMask(), orm);
           if (uClarao > 0.0) {
             vec3 ate = uClaraoDe + vViewPosition;
@@ -257,9 +289,22 @@ export function criaPalco(
     return m;
   }
   /** Contorno fino, na cor escurecida da própria peça. */
-  function linha(map: Texture | null, fina: boolean) {
-    const m = new MeshBasicMaterial({ side: BackSide, map });
+  function linha(from: MeshStandardMaterial, fina: boolean) {
+    const mecha = from.name === 'mecha';
+    const m = new MeshBasicMaterial({
+      side: BackSide,
+      map: from.map,
+      vertexColors: mecha,
+      alphaToCoverage: mecha,
+    });
+    const uRasgo = { value: (from.userData.rasgo as number | undefined) ?? 1 };
     m.onBeforeCompile = (s) => {
+      s.uniforms.uRasgo = uRasgo;
+      if (mecha)
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uRasgo;')
+          .replace('#include <map_fragment>', FIO)
+          .replace('#include <color_fragment>', '');
       s.vertexShader = s.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
@@ -273,7 +318,7 @@ export function criaPalco(
         'outgoingLight = diffuseColor.rgb * vec3(0.16, 0.11, 0.14) + vec3(0.003, 0.002, 0.004);\n#include <opaque_fragment>',
       );
     };
-    m.customProgramCacheKey = () => `linha${fina}`;
+    m.customProgramCacheKey = () => `linha${fina}${mecha}`;
     return m;
   }
 
@@ -300,6 +345,7 @@ export function criaPalco(
     const [ficha, buf, bib] = await Promise.all([dados.ficha(q), dados.glb(q), movimentos]);
     const { scene } = await loader.parseAsync(buf, '');
     const rig = createRig(ficha.ossos);
+    const molas = criaMolas(rig.skeleton, ficha.ossos, ficha.molas, JEITO[q]);
     const malhas: SkinnedMesh[] = [];
     const vivas: { malha: SkinnedMesh; onde: Record<string, number> }[] = [];
     scene.traverse((o) => {
@@ -325,10 +371,7 @@ export function criaPalco(
       const rosto = ['olho', 'traco'].includes(from.name);
       x.receiveShadow = true;
       x.castShadow = !rosto;
-      if (!rosto)
-        poe(
-          linha(from.map, from.name === 'pele' || from.name === 'pelo' || from.name === 'cabelo'),
-        );
+      if (!rosto) poe(linha(from, from.name === 'pele' || from.name === 'mecha'));
     });
     const indice = new Map(ficha.ossos.map(({ n }, i) => [n, i]));
     const no = (osso: string, p: Vector3) =>
@@ -357,6 +400,30 @@ export function criaPalco(
       }[q];
     }
     const cabeca = onde('head');
+    const pontas = (arma?.pontas ?? []).map((p) => new Vector3(...p));
+    /** Se a ponta da arma passaria do chão, ela gira na mão até encostar nele. */
+    const apoia = () => {
+      if (!pontas.length) return;
+      const m = rig.skeleton.bones[indice.get('arma.R')!]!.matrixWorld;
+      const punho = onde('arma.R').applyMatrix4(m);
+      for (let vez = 0; vez < 3; vez += 1) {
+        const [baixo] = pontas.map((p) => p.clone().applyMatrix4(m)).sort((a, b) => a.y - b.y) as [
+          Vector3,
+        ];
+        if (baixo.y > CHAO) return;
+        const rumo = baixo.sub(punho);
+        const longe = rumo.length();
+        rumo.divideScalar(longe);
+        const y = Math.max(Math.min((CHAO + 0.005 - punho.y) / longe, 0.99), -0.99);
+        const plano = new Vector3(rumo.x, 0, rumo.z);
+        if (plano.lengthSq() < 1e-6) plano.set(0, 0, 1);
+        plano.normalize().multiplyScalar(Math.sqrt(1 - y * y));
+        const gira = new Quaternion().setFromUnitVectors(rumo, plano.setY(y));
+        m.premultiply(new Matrix4().makeTranslation(-punho.x, -punho.y, -punho.z))
+          .premultiply(new Matrix4().makeRotationFromQuaternion(gira))
+          .premultiply(new Matrix4().makeTranslation(punho));
+      }
+    };
     return {
       objetos: malhas,
       ator: criaAtor(q, criaClipes(bib, ficha.ossos, ficha.armas)),
@@ -366,10 +433,19 @@ export function criaPalco(
       laminas,
       arma: (p) => no('arma.R', p),
       ponto: (osso, p) => no(osso, p.copy(onde(osso.replace('wrist', 'finger3-1')))),
+      unha: ficha.unhas
+        ? (i, k, p) =>
+            no(
+              `finger${i + 1}-3.L`,
+              p.copy(onde(`finger${i + 1}-3.L`)).lerp(new Vector3(...ficha.unhas![i - 1]!), k),
+            )
+        : undefined,
       cabeca: (p) => no('head', p.set(cabeca.x, ficha.olho - 0.02, cabeca.z)),
       move({ quadro, garra, rosto }, giro, passo, parado) {
-        for (let i = 0; i < (parado ? 120 : 1); i += 1)
-          rig.play(quadro, giro, parado ? 0.033 : passo, [0.01, -0.03], garra);
+        rig.play(quadro, giro, passo, [0, 0], garra);
+        apoia();
+        if (parado) molas.solta();
+        for (let i = 0; i < (parado ? 90 : 1); i += 1) molas.anda(parado ? 1 / 60 : passo);
         for (const { malha, onde: o } of vivas)
           for (const [n, i] of Object.entries(o))
             malha.morphTargetInfluences![i] = (rosto as Record<string, number>)[n] ?? 0;
@@ -413,11 +489,13 @@ export function criaPalco(
     camera.updateMatrixWorld(true);
   };
   const [p1, p2] = [new Vector3(), new Vector3()];
-  function acontece({ efeitos: novos, rastro }: Cena, t: number) {
+  function acontece({ efeitos: novos, rastro, arranha }: Cena, t: number) {
     if (!atual) return;
-    const { laminas, arma, ponto } = atual;
+    const { laminas, arma, ponto, unha } = atual;
     if (rastro && laminas?.corte && arma)
-      efeitos.lamina(arma(p1.copy(laminas.corte[0])), arma(p2.copy(laminas.corte[1])), t);
+      efeitos.lamina(0, arma(p1.copy(laminas.corte[0])), arma(p2.copy(laminas.corte[1])), t);
+    if (arranha && unha)
+      for (let i = 1; i <= 4; i += 1) efeitos.lamina(i, unha(i, 0.45, p1), unha(i, 1, p2), t);
     for (const e of novos) {
       if (e === 'tiro' && laminas?.cano && arma) {
         const [boca, rumo] = laminas.cano;

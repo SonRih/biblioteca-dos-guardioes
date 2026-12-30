@@ -243,7 +243,8 @@ export function createRig(data: readonly BoneData[]): Rig {
     root.spot.set(clip.hip[0], root.at.y + clip.hip[1], clip.hip[2]).applyQuaternion(facing);
     for (const joint of joints) {
       const { name, parent } = joint;
-      if (name.startsWith('capa') || name.startsWith('cabelo')) continue;
+      // Cordas, mechas e panos têm física própria.
+      if (/^(capa|cabelo|mecha|pano|fita)/.test(name)) continue;
       const side = name.slice(-1);
       place(joint);
       const lead = FOLLOWS[name];
