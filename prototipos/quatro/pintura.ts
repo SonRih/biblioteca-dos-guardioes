@@ -21,6 +21,9 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
   float ao = orm.r, rough = orm.g;
   #if CLASSE == 5
     n = normalize(mix(n, liso, 0.22));
+  #elif CLASSE == 6
+    vec3 fino = n;
+    n = normalize(mix(n, liso, 0.62));   // o cabelo pega luz como uma massa só, não fio a fio
   #endif
   float ndl = dot(n, l);
   vec3 h = normalize(l + v);
@@ -30,6 +33,8 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
     float claro = smoothstep(0.02, 0.24, ndl + ocl) * sombra;   // pano: passagem macia
   #elif CLASSE == 5
     float claro = smoothstep(0.02, 0.16, ndl + ocl) * mix(sombra, 1.0, 0.06);
+  #elif CLASSE == 6
+    float claro = smoothstep(0.10, 0.16, ndl + ocl * 0.6) * mix(sombra, 1.0, 0.25);
   #else
     float claro = smoothstep(0.08, 0.18, ndl + ocl) * sombra;
   #endif
@@ -52,7 +57,11 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
   #elif CLASSE == 4
     cor += tinta * vec3(0.16, 0.08, 0.0) * beira;
   #endif
+  #if CLASSE == 6
+  cor *= mix(vec3(0.60, 0.52, 0.66), vec3(1.0), smoothstep(0.10, 0.60, ao));
+  #else
   cor *= mix(vec3(0.52, 0.47, 0.58), vec3(1.0), smoothstep(0.12, 0.85, ao));
+  #endif
 
   #if CLASSE == 2
     vec3 r = reflect(-v, n);
@@ -70,9 +79,10 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
   #elif CLASSE == 0
     cor += tinta * pow(f, 3.0) * 0.55 * (0.4 + 0.6 * claro);    // felpa na borda
   #elif CLASSE == 6
-    vec3 cima = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-    float t = dot(n, normalize(v + cima * 0.80 + l * 0.35)) + (rough - 0.5) * 0.6;
-    cor += (tinta * 1.9 + vec3(0.03, 0.025, 0.02)) * smoothstep(0.90, 0.975, t) * ao * mix(0.25, 0.85, claro);
+    // anel de brilho em volta da cabeça, na altura da testa, com a borda recortada pelas mechas
+    float grau = normalize(vRepouso * vec3(1.0, 0.92, 1.0)).y + (rough - 0.5) * 0.55 + (dot(fino, liso) - 0.8) * 0.10;
+    float faixa = smoothstep(0.66, 0.675, grau) * (1.0 - smoothstep(0.755, 0.77, grau)) * smoothstep(0.35, 0.75, dot(liso, v));
+    cor += (tinta * 0.85 + vec3(0.05, 0.045, 0.045)) * faixa * ao * mix(0.15, 0.75, claro);
   #endif
 
   // recorte: fio frio de um lado, quente do outro; metal e esmalte pegam mais

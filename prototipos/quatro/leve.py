@@ -17,6 +17,7 @@ for im in doc["images"]:
     pic = Image.open(io.BytesIO(blob[v.get("byteOffset", 0) : v.get("byteOffset", 0) + v["byteLength"]]))
     out = io.BytesIO()
     pic.resize((side, side), Image.LANCZOS).save(out, "WEBP", quality=84, method=5)
+    im["mimeType"] = "image/webp"
     troca[im["bufferView"]] = out.getvalue()
 novo = b""
 for i, v in enumerate(doc["bufferViews"]):

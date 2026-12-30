@@ -6,7 +6,7 @@
     <title>Quatro protótipos</title>
     <meta
       name="claude:search"
-      content="Quatro protótipos de personagens 3D em estilo anime da Biblioteca dos Guardiões: herói lendário com escudo, vilão rei de galhada e foice, guerreiro de juba branca e agente futurista. Dá para girar, ver frente, lado e costas, tocar gestos, comparar com o piloto anterior e medir a velocidade. Fundo escuro de estúdio."
+      content="Quatro protótipos de personagens 3D em estilo anime da Biblioteca dos Guardiões: herói com escudo, vilão rei de galhada e foice, guerreiro de juba branca e agente futurista, mais um modelo de exemplo para comparar. Gira, mostra frente, lado e costas, toca golpes com movimento gravado por animador e mede a velocidade. Fundo escuro de estúdio."
     />
     <link
       rel="stylesheet"
@@ -140,6 +140,9 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
+      #quem button:last-child {
+        grid-column: 1 / -1;
+      }
       @media (max-width: 860px) {
         #palco {
           display: block;
@@ -165,8 +168,12 @@
       <div id="lado">
         <div id="quem"></div>
         <div>
-          <h1 id="nome">Aurel, o Bastião da Alvorada</h1>
+          <h1 id="nome">Morghul, o Rei Faminto</h1>
           <p id="conceito"></p>
+        </div>
+        <div class="grupo">
+          <span>Gesto</span>
+          <div class="fila" id="atos"></div>
         </div>
         <div class="grupo">
           <span>Lado</span>
@@ -175,10 +182,6 @@
         <div class="grupo">
           <span>Câmera</span>
           <div class="fila" id="cameras"></div>
-        </div>
-        <div class="grupo">
-          <span>Gesto</span>
-          <div class="fila" id="atos"></div>
         </div>
       </div>
     </section>
@@ -195,59 +198,12 @@
         font-size: 32px;
         margin-bottom: 20px;
       }
-      #antes {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-      }
-      figure {
-        margin: 0;
-      }
-      figure img {
-        width: 100%;
-        height: auto;
-        display: block;
-        border-radius: 12px;
-        background: #15181d;
-      }
-      figcaption {
-        margin-top: 8px;
-        color: var(--calmo);
-      }
       @media (max-width: 700px) {
         .faixa h2 {
           font-size: 26px;
         }
-        #antes {
-          grid-template-columns: minmax(0, 1fr);
-        }
       }
     </style>
-    <section class="faixa">
-      <div>
-        <h2>O piloto anterior e agora</h2>
-        <div id="antes">
-          <figure>
-            <img
-              src="img/antes.webp"
-              width="1400"
-              height="900"
-              alt="Os três visuais do piloto anterior, com o mesmo rosto e o mesmo corpo"
-            />
-            <figcaption>Piloto anterior: um rosto, um corpo, três roupas</figcaption>
-          </figure>
-          <figure>
-            <img
-              src="img/agora.webp"
-              width="1400"
-              height="900"
-              alt="Os quatro protótipos novos lado a lado"
-            />
-            <figcaption>Agora: quatro pessoas, sem nenhum efeito ligado</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
     <style>
       #medidas {
         display: grid;
@@ -285,8 +241,8 @@
         <div>
           <h2>Velocidade no seu aparelho</h2>
           <p>
-            O botão desenha os quatro personagens em movimento e mede o tempo de cada quadro. O
-            celular usa a versão leve sozinho.
+            O botão desenha cada personagem em pleno golpe e mede o tempo de cada quadro. No
+            celular, a versão leve entra sozinha.
           </p>
           <button id="mede">Medir agora</button>
           <p id="aparelho" role="status" style="margin-top: 16px"></p>

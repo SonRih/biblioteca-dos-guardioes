@@ -117,8 +117,8 @@ def pintura(cor, tipo, brilho=0.0, ponta=None, chao=0.0):
     if tipo == "cabelo":
         uv = n.no("Attribute", attribute_name="fio").outputs["Vector"]
         sep = n.no("SeparateXYZ", _0=uv)
-        grain = n.no("TexNoise", _Vector=n.no("Mapping", _0=uv, _3=(9.0, 0.7, 1.0)).outputs[0], _Scale=2.2, _Detail=2.0).outputs[0]
-        paint = n.mistura(n.rampa(grain, 0.42, 0.62), base * 0.55, base * 1.25)
+        grain = n.no("TexNoise", _Vector=n.no("Mapping", _0=uv, _3=(6.0, 0.45, 1.0)).outputs[0], _Scale=1.9, _Detail=1.0).outputs[0]
+        paint = n.mistura(n.rampa(grain, 0.44, 0.50), base * 0.74, base * 1.10)  # traço de fio, como pintado
         paint = n.mistura(n.rampa(sep.outputs[1], 0.45, 1.0), paint, linear(ponta or cor))
         paint = n.mistura(n.rampa(ao, 0.0, 0.40), base * 0.40, paint)
     light = np.minimum(base * 2.1 + 0.05, 1) if not metal else np.minimum(base * 2.4 + 0.10, 1)
@@ -141,7 +141,7 @@ def pintura(cor, tipo, brilho=0.0, ponta=None, chao=0.0):
         h = n.rampa(h, 0.0, 0.10)
     else:
         h = mid
-    bump = n.no("Bump", _Strength=forca, _Distance=0.010 if trama == "fio" else 0.0035, _Height=h).outputs[0]
+    bump = n.no("Bump", _Strength=forca, _Distance=0.004 if trama == "fio" else 0.0035, _Height=h).outputs[0]
     r = n.conta("ADD", rough, n.conta("MULTIPLY", n.conta("SUBTRACT", mid, 0.5), 0.20 if metal else 0.12), clamp=True)
     r = n.conta("SUBTRACT", r, n.conta("MULTIPLY", edge, 0.10), clamp=True)
     if tipo == "cabelo":  # mecha sobre mecha: a sombra do vão não pode apagar o corte

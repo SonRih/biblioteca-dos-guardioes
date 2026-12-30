@@ -1,6 +1,6 @@
 # Quatro protótipos de personagem
 
-Rodada de 30/12/2026, em resposta ao "Plano de elevação artística e técnica" do dono. O piloto anterior
+Primeira rodada de 30/12/2026, em resposta ao "Plano de elevação artística e técnica" do dono. O piloto anterior
 (`PILOTO-ACABAMENTO.md`) **não foi aprovado**. Nada daqui está no app: fica no ramo `piloto/acabamento`.
 
 ## 1. Diagnóstico por área
@@ -51,13 +51,15 @@ modelos e a mesma conta de luz: ela não mede recursos que só um dos motores te
 
 | Protótipo | Triângulos | Arquivo completo (2048) | Versão leve (1024) | Tempo de acabamento |
 | --- | --- | --- | --- | --- |
-| Aurel | 169.566 | 9,3 MB | 7,4 MB | 562 s sozinho |
+| Aurel | 165.035 | 8,7 MB | 7,1 MB | 869 s, dois ao mesmo tempo |
 | Morghul | 158.751 | 8,1 MB | 6,3 MB | 969 s, dois ao mesmo tempo |
-| Raiden Kuro | 158.958 | 9,7 MB | 7,6 MB | 777 s, dois ao mesmo tempo |
+| Raiden Kuro | 167.825 | 10 MB | 8,2 MB | 718 s, dois ao mesmo tempo |
 | Íris Vektor | 161.215 | 7,8 MB | 6,4 MB | 913 s, dois ao mesmo tempo |
 
 A versão leve só reduz as texturas: a malha é a mesma, por isso o ganho é pequeno. Acabamento feito em dois núcleos, sem
 placa de vídeo.
+
+No computador do dono (RTX 5060), a primeira rodada mediu 1,6 ms (Aurel), 1,4 (Morghul), 1,5 (Raiden) e 1,4 (Íris).
 
 Falta medir os quatro protótipos novos, em computador, notebook e celular. A página tem um botão para isso.
 
@@ -78,9 +80,50 @@ Falta medir os quatro protótipos novos, em computador, notebook e celular. A p�
 - Triângulos: cerca de 160 mil por personagem. Listas e Salão precisam de versões menores.
 - Só as skins fechadas foram provadas; roupas trocáveis neste acabamento ainda não.
 
-## 7. Arquivos
+## 7. Segunda rodada (30/12, noite)
 
-Novos: `scripts/arte/alta/{gente,pessoa,faz4,p_heroi,p_vilao,p_lutador,p_agente}.py`, `prototipos/quatro/`. Alterados:
-`oficina.py`, `arsenal.py`, `placas.py`, `rua.py` e `acaba.py`, na mesma pasta. Nenhuma dependência nova, nenhuma migration,
-nenhuma variável de ambiente, nenhum arquivo de `src/` alterado. Os modelos prontos ficam na página de avaliação, fora do
-repositório.
+O dono viu os quatro e respondeu: vilão aprovado no visual, futurista e guerreiro com boa pegada, herói fraco; gestos
+errados em todos, mãos e cabelo ruins, aspecto de "boneco de massinha". Pediu pesquisa de outras tecnologias.
+
+### O que causava cada problema
+
+| Queixa | Causa | Correção |
+| --- | --- | --- |
+| Gestos duros, golpe para o lado errado, um soco só | Eu inventava cada gesto por código, com alvos de mão | Movimento gravado por animador, passado osso a osso (`clipes.ts`) |
+| Mão "segurando algo", garra virada para cima | Os dedos só tinham aberto e fechado | Cada dedo segue o movimento gravado |
+| Mão esquerda do guerreiro deformada | Uma máscara cortava parte da malha | Máscara corrigida e modelo refeito |
+| Tiro para o lado e sem efeito | Arma presa rígida à mão, sem efeitos | Arma com osso próprio e mira; clarão, projétil, cápsula e fumaça |
+| Escudo dentro do ombro | Escudo rígido no antebraço | Escudo com osso próprio, que guarda o flanco |
+| Cabelo de plástico, barba em escamas, sobrancelha grossa | Muitas peças finas em relevo, cada uma com sua luz | Mechas largas e lisas, sobrancelha em traço, luz única para a massa do cabelo |
+
+### Pesquisa
+
+**Motor.** Na RTX 5060 do dono, os protótipos levaram de 1,4 a 1,6 ms por quadro, para um limite de 16. O motor não é o que
+segura o visual. O Unreal 5.9 (10/12/2026) voltou a exportar para navegador, mas em caráter experimental, com o renderizador
+de celular e exigindo compilar o motor e um projeto em C++. Segue o Three.js.
+
+**Movimento.** Universal Animation Library 1 e 2, de Quaternius: 86 movimentos na versão gratuita, licença CC0. O Mixamo tem mais,
+mas não permite redistribuir os arquivos, e este repositório é público.
+
+**Modelo.** É aqui que está o teto: esculpir por código não chega ao acabamento de uma ferramenta de personagem.
+
+| Caminho | Serve para | Custo | Limite |
+| --- | --- | --- | --- |
+| Meshy (IA, a partir de desenho) | Skins com armadura, vilões, criaturas, armas | Conta grátis para testar; plano pago de US$ 20 por mês | No plano grátis os modelos são públicos e pedem crédito (CC BY 4.0) |
+| VRoid Studio (pixiv) | Rosto, cabelo e corpo de anime do Criador | Grátis, com uso comercial | Só pessoas no estilo anime; armadura e arma vêm de fora |
+| Hunyuan3D no computador do dono | O mesmo do Meshy, sem mensalidade | Grátis | A textura pede de 16 a 29 GB de memória de vídeo |
+| Continuar por código | Ajustes, roupas simples, efeitos | Grátis | O teto visto nestas rodadas |
+
+Prova na página: o "Modelo de exemplo" é o AvatarSample_C, do VRoid Studio (pixiv, uso e redistribuição permitidos, não é CC0).
+Usa o mesmo motor e os mesmos movimentos do guerreiro, sem ajuste manual. Ou seja, o sistema aceita modelos de fora.
+
+**Proposta.** Refazer o herói com o Meshy, na conta grátis, e comparar na mesma página. Só depois decidir o plano pago.
+
+## 8. Arquivos
+
+Novos: `scripts/arte/alta/{gente,pessoa,faz4,armas,movimentos,p_heroi,p_vilao,p_lutador,p_agente}.py` e `prototipos/quatro/`.
+Alterados: `oficina.py`, `arsenal.py`, `placas.py`, `rua.py` e `acaba.py`, na mesma pasta, e `src/features/characters/motor/corpo.ts`,
+que ganhou `play` (movimento gravado) e a regra de o tecido não atravessar o chão. Nada disso está em produção.
+
+A página de avaliação usa `@pixiv/three-vrm` (MIT) só para ler o modelo de exemplo; o app não ganhou dependência. Nenhuma migration
+e nenhuma variável de ambiente. Os modelos prontos ficam na página, fora do repositório.

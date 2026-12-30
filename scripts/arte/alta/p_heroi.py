@@ -13,28 +13,33 @@ MARFIM, OURO, AZUL, NOITE, COURO, ACO = "#ddd4c0", "#c08a35", "#1f4487", "#1a233
 
 
 def cabelos():
+    """Juba de leão penteada para trás: mechas largas que saem da testa e caem até a nuca."""
     rnd = np.random.default_rng(11)
     g = lambda s: float(rnd.normal(0, s))  # noqa: E731
     out = []
-    # frente e topo: nasce na testa e corre para trás
-    for el, faixa, n, comp, larg, solta in ((43, 62, 9, 0.62, 0.062, 0.022), (55, 72, 9, 0.64, 0.066, 0.034), (69, 86, 9, 0.62, 0.068, 0.042), (84, 150, 8, 0.58, 0.066, 0.042)):
-        for i in range(n):
-            f = i / (n - 1) * 2 - 1
-            az = f * faixa + g(3)
-            e = el - abs(f) ** 2 * (16 if el < 60 else 8) + g(2)
-            path = guia(az, e, (f * 0.55 + g(0.08) + 0.12, 1.0, 0.85 - abs(f) * 0.5), comp * (1 + g(0.08)), 0.62, solta + abs(g(0.010)), 0.018, rnd.uniform(0, 6))
-            out.append(mecha(path, larg * (1 + g(0.12)), 0.34, g(0.2), semente=rnd.uniform(0, 9)))
-    # lados e nuca: descem até o ombro
-    for el, a0, a1, n, comp in ((38, 62, 298, 13, 0.54), (24, 72, 288, 13, 0.50), (6, 84, 276, 11, 0.42), (-12, 112, 248, 8, 0.32)):
+    poe = lambda *a, **k: out.append(lamina_de_cabelo(*a, semente=rnd.uniform(0, 9), **k))  # noqa: E731
+    # frente: cinco lâminas que sobem um pouco e correm para trás
+    for az, el, comp, larg in ((0, 47, 0.56, 0.092), (26, 46, 0.56, 0.088), (-26, 46, 0.54, 0.088), (52, 42, 0.52, 0.082), (-52, 42, 0.52, 0.082)):
+        s = np.sign(az)
+        poe(az, el, (s * 0.45 + 0.10, 0.85, 0.95 - abs(az) / 90), comp, larg, 0.55, 0.030, g(0.06), afina=0.42)
+        poe(az + 12 * (s or 1), el - 3, (s * 0.60 + 0.15, 0.80, 0.70 - abs(az) / 100), comp * 0.72, larg * 0.60, 0.60, 0.026, g(0.10), afina=0.34)
+    # topo e coroa
+    for az, el, comp, larg in ((12, 70, 0.62, 0.100), (-40, 68, 0.60, 0.096), (64, 66, 0.60, 0.096), (180, 76, 0.60, 0.104), (120, 62, 0.58, 0.098), (-120, 62, 0.58, 0.098)):
+        w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
+        poe(az, el, w * 0.25 + [0, 1.0, 0.10], comp, larg, 0.60, 0.030 + abs(g(0.006)), g(0.06), afina=0.45)
+    # lados: descem por trás da orelha; costas: duas camadas até o ombro
+    for s in (1, -1):
+        poe(s * 74, 34, (s * 0.35, 0.60, -0.60), 0.44, 0.066, 0.55, 0.018, 0, afina=0.40)
+        poe(s * 86, 22, (s * 0.35, 0.45, -0.85), 0.42, 0.062, 0.55, 0.018, 0, afina=0.36)
+    for el, a0, a1, n, comp, larg in ((34, 98, 262, 7, 0.56, 0.096), (12, 104, 256, 7, 0.54, 0.090), (-8, 122, 238, 5, 0.44, 0.080)):
         for i in range(n):
             az = a0 + (a1 - a0) * i / (n - 1) + g(3)
             w = np.array([math.sin(math.radians(az)), -math.cos(math.radians(az)), 0])
-            path = guia(az, el + g(3), w * 0.25 + [0, 0.55, -0.8], comp * (1 + g(0.1)), 0.55, 0.016 + abs(g(0.008)), 0.020, rnd.uniform(0, 6))
-            out.append(mecha(path, 0.056 * (1 + g(0.15)), 0.30, g(0.25), semente=rnd.uniform(0, 9)))
-    # fios soltos que caem na testa
-    for az, rumo, comp, larg in ((14, (0.55, -0.55, 0.2), 0.27, 0.015), (20, (0.9, -0.35, 0.1), 0.33, 0.021), (-26, (-0.9, -0.2, 0.2), 0.26, 0.014)):
-        out.append(mecha(guia(az, 46, rumo, comp, 0.85, 0.030), larg, 0.4, semente=az))
-    return penteado(out, "#6b4526", "#c9924e")
+            poe(az, el + g(2), w * 0.30 + [0, 0.45, -0.85], comp * (1 + g(0.08)), larg * (1 + g(0.08)), 0.55, 0.018 + abs(g(0.008)), g(0.10), afina=0.38)
+    # dois fios soltos que caem na testa
+    for az, rumo, comp, larg in ((12, (0.60, -0.62, 0.25), 0.27, 0.015), (-20, (-0.75, -0.40, 0.25), 0.25, 0.013)):
+        poe(az, 47, rumo, comp, larg, 0.80, 0.030, 0, afina=0.3)
+    return penteado(out, "#6e4728", "#c08a48")
 
 
 def asa(lado):
@@ -149,7 +154,7 @@ def monta():
         return mix(rgb, cic * 0.8, L("#e6b39b"))
 
     out = [pele(pescoco & (B.verts[:, 2] > 2.40 * K), L("#d49a76"), (L("#a35a4c"), 0.55), extra=rosto, olheira=0.7)]
-    out += olhos("#3f7fc4", tamanho=0.47) + cilios("#1c120f", 0.8) + sobrancelhas("#4a2d18", 0.017, dentro=-0.006, fora=0.004, falha=(-1, 0.42, 0.56), ponta="#7a4f2b") + boca()
+    out += olhos("#3f7fc4", tamanho=0.47) + cilios("#1c120f", 0.8) + sobrancelhas("#4a2d18", 0.0125, dentro=-0.006, fora=0.004, falha=(-1, 0.42, 0.56)) + boca()
     out.append(couro(lambda a: float(np.interp(abs(a), (0, 45, 66, 78, 100, 130, 180), (44, 40, 30, 4, 6, -16, -28))), "#5a3a20"))
     out.append(cabelos())
     out.append(barba("#5a3a20", "#a06a36"))

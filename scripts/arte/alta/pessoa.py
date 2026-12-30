@@ -263,37 +263,32 @@ def _palpebra(s):
     return out
 
 
-def sobrancelhas(cor, grossa=0.013, dentro=0.0, fora=0.0, alto=0.0, comprida=1.0, falha=None, ponta=None):
-    """Fios largos que se sobrepõem, da raiz (perto do nariz) à ponta."""
+def sobrancelhas(cor, grossa=0.013, dentro=0.0, fora=0.0, alto=0.0, comprida=1.0, falha=None):
+    """Um traço de pincel por olho: cheio perto do nariz, em ponta do outro lado. `falha`: (lado, de, até)."""
     out = []
     for s in (1, -1):
         c, r = OLHO[s][:3], OLHO[s][3]
         arc = []
-        for t in np.linspace(0, 1, 30):
+        for t in np.linspace(0, 1, 40):
             x = c[0] - s * r * 0.86 + s * r * 2.15 * comprida * t
             z = c[2] + r * (0.80 + alto) + r * (0.42 * math.sin(min(t / 0.75, 1) * math.pi / 2) - 0.50 * max(t - 0.66, 0)) + dentro * (1 - t) + fora * t
             hit = _ray.ray_cast(Vector((x, c[1] - 0.6, z)), Vector((0, 1, 0)), 2)
             arc.append((np.array(hit[0]), np.array(hit[1])) if hit[0] else arc[-1])
         p, n = np.array([a for a, _ in arc]), np.array([b for _, b in arc])
-        for _ in range(3):
+        for _ in range(8):
             p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+            n[1:-1] = (n[:-2] + 2 * n[1:-1] + n[2:]) / 4
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
         tang = np.gradient(p, axis=0)
         tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
         up = np.cross(n, tang)
         up *= np.sign(up[:, 2:3] + 1e-9)
-        for i, a in enumerate(np.linspace(0, 0.80, 9)):
-            if falha and s == falha[0] and falha[1] < a < falha[2]:
-                continue
-            ts = np.linspace(a, min(a + 0.34, 1), 9)
-            ix = np.interp(ts, np.linspace(0, 1, 30), np.arange(30))
-            q = np.array([[np.interp(x, np.arange(30), p[:, k]) for k in range(3)] for x in ix])
-            nn = np.array([[np.interp(x, np.arange(30), n[:, k]) for k in range(3)] for x in ix])
-            uu = np.array([[np.interp(x, np.arange(30), up[:, k]) for k in range(3)] for x in ix])
-            k = np.linspace(0, 1, 9)
-            wide = grossa * (1 - 0.55 * a) * np.sin(np.clip(k * 0.9 + 0.12, 0, 1) * math.pi) ** 0.7
-            q = q + nn * 0.0035 + uu * (np.linspace(-0.35, 0.40, 9) * grossa * (1 - a))[:, None]
-            obj = _fita(q, uu, nn, wide, 0.0042)
-            out.append(expressa(veste(obj, cor, "cabelo", presa="head", ponta=ponta or cor)))
+        t = np.linspace(0, 1, 40)
+        wide = grossa * (0.72 + 0.28 * np.sin(np.minimum(t / 0.22, 1) * math.pi / 2)) * np.clip(1 - np.maximum(t - 0.22, 0) / 0.78, 0, 1) ** 0.85
+        partes = [(0.0, 1.0)] if not (falha and s == falha[0]) else [(0.0, falha[1]), (falha[2], 1.0)]
+        for a, b in partes:
+            k = (t >= a) & (t <= b)
+            out.append(expressa(veste(_fita((p + n * 0.0035)[k], up[k], n[k], wide[k], 0.0022), cor, "traco", presa="head")))
     return out
 
 
@@ -374,7 +369,7 @@ def mecha(path, larg, grossa=0.36, torce=0.0, afina=0.42, semente=0.0, sulcos=Tr
     ts = np.linspace(0, 1, n)
     tang = np.gradient(path, axis=0)
     tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
-    prof = [(-1, 0.0), (-0.72, 0.52), (-0.40, 0.70), (-0.30, 0.62), (0.05, 1.0), (0.36, 0.72), (0.46, 0.78), (0.76, 0.46), (1, 0.0), (0.4, -0.30), (-0.4, -0.30)] if sulcos else [(-1, 0), (-0.5, 0.72), (0.05, 1.0), (0.55, 0.68), (1, 0), (0, -0.3)]
+    prof = [(-1, 0.0), (-0.72, 0.52), (-0.40, 0.70), (-0.30, 0.62), (0.05, 1.0), (0.36, 0.72), (0.46, 0.78), (0.76, 0.46), (1, 0.0), (0.4, -0.30), (-0.4, -0.30)] if sulcos else [(-1, 0), (-0.86, 0.42), (-0.55, 0.78), (-0.18, 0.97), (0.22, 0.96), (0.58, 0.76), (0.87, 0.40), (1, 0), (0.45, -0.28), (-0.45, -0.28)]
     m, verts, faces, fio = len(prof), [], [], []
     last = None
     for i, (p, t) in enumerate(zip(path, tang)):
@@ -403,6 +398,14 @@ def mecha(path, larg, grossa=0.36, torce=0.0, afina=0.42, semente=0.0, sulcos=Tr
     return obj
 
 
+def lamina_de_cabelo(az, el, rumo, comp, larg, peso=0.3, solta=0.03, torce=0.0, afina=0.18, grossa=0.36, semente=0.0):
+    """Mecha larga de desenho: caminho bem liso, sem sulcos, da raiz cheia à ponta fina."""
+    path = guia(az, el, rumo, comp, peso, solta, passos=22)
+    for _ in range(16):
+        path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
+    return mecha(path, larg, grossa, torce, afina, semente=semente, sulcos=False)
+
+
 def penteado(mechas, cor, ponta, presa="head"):
     fio = np.concatenate([np.array([d.vector[:] for d in o.data.attributes["fio"].data]) for o in mechas])
     whole = junta(mechas, "cabelo")
@@ -422,7 +425,7 @@ def couro(linha, cor, off=0.006):
     return veste(obj, cor, "cabelo", ponta=cor, presa="head", max=3000)
 
 
-def barba(cor, ponta, comp=0.10, n=230):
+def barba(cor, ponta, comp=0.135, n=120):
     """Barba cheia em mechas que se cobrem de baixo para cima, e bigode em duas asas."""
     rnd = np.random.default_rng(3)
     out = []
@@ -438,7 +441,7 @@ def barba(cor, ponta, comp=0.10, n=230):
         dx = abs(p[0]) / LABIO[3]
         if p[2] > zl - 0.026 + max(dx - 0.95, 0) * 0.085 or p[2] > zl + 0.16:
             continue
-        if any(np.linalg.norm(p - q) < 0.0125 for q, _ in raiz):
+        if any(np.linalg.norm(p - q) < 0.0195 for q, _ in raiz):
             continue
         raiz.append((p, m))
     for p, m in sorted(raiz, key=lambda r: r[0][2])[:n]:
@@ -449,10 +452,10 @@ def barba(cor, ponta, comp=0.10, n=230):
         size = comp * rnd.uniform(0.85, 1.15) * np.interp(dx, (0, 1, 2.4), (1.15, 1.0, 0.50))
         ts = np.linspace(0, 1, 10)
         path = p - m * 0.002 + m * (0.014 * np.sin(np.minimum(ts * 1.7, 1.5)))[:, None] + down * (size * ts)[:, None] + np.array([0, 0.018, 0]) * (ts**2)[:, None]
-        out.append(mecha(path, 0.0135 * rnd.uniform(0.85, 1.2), 0.42, rnd.normal(0, 0.15), 0.45, semente=rnd.uniform(0, 9), sulcos=False))
+        out.append(mecha(path, 0.0225 * rnd.uniform(0.85, 1.15), 0.30, rnd.normal(0, 0.10), 0.40, semente=rnd.uniform(0, 9), sulcos=False))
     for s in (1, -1):  # bigode
-        for k in range(7):
-            f = k / 6
+        for k in range(4):
+            f = k / 3
             pts = []
             for t in np.linspace(0, 1, 10):
                 x = s * (0.004 + f * 0.030 + t * (LABIO[3] * 1.05 - f * 0.018))
@@ -462,7 +465,7 @@ def barba(cor, ponta, comp=0.10, n=230):
                     break
                 pts.append(np.array(hit[0]) + np.array(hit[1]) * (0.003 + 0.007 * math.sin(min(t * 2, 1.4))))
             if len(pts) == 10:
-                out.append(mecha(np.array(pts), 0.0125, 0.5, 0, 0.5, semente=k + s, sulcos=False))
+                out.append(mecha(np.array(pts), 0.0150, 0.38, 0, 0.45, semente=k + s, sulcos=False))
     whole = penteado(out, cor, ponta)
     whole["max"] = 14000
     return expressa(whole)

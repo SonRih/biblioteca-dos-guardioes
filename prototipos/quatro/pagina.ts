@@ -1,40 +1,52 @@
-import type { Ato, Quem } from './atos';
+import type { Ato, Figurino, Quem } from './atos';
+import type { Biblioteca } from './clipes';
 import { criaPalco, type Ficha, type Vista } from './motor';
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
-const FICHAS: Record<
-  Quem,
-  { papel: string; nome: string; conceito: string; atos: Record<Exclude<Ato, 'parado'>, string> }
-> = {
+type Gestos = Record<Exclude<Ato, 'parado'>, string>;
+const LUTA: Gestos = {
+  golpe: 'Sequência de socos',
+  segundo: 'Salto',
+  terceiro: 'Cruzar os braços',
+};
+const FICHAS: Record<Figurino, { papel: string; nome: string; conceito: string; atos: Gestos }> = {
   heroi: {
     papel: 'Herói lendário',
     nome: 'Aurel, o Bastião da Alvorada',
     conceito:
-      'O último guardião de um portão, que virou ele próprio a muralha. A asa de aço e o escudo com o sol nascente são só dele.',
-    atos: { golpe: 'Golpe', provoca: 'Bater no escudo', vitoria: 'Erguer a espada' },
+      'O último guardião de um portão, que virou ele próprio a muralha. Cabelo, barba, escudo e mãos refeitos.',
+    atos: { golpe: 'Combo de espada', segundo: 'Empurrar com o escudo', terceiro: 'Combo pesado' },
   },
   vilao: {
     papel: 'Vilão lendário',
     nome: 'Morghul, o Rei Faminto',
     conceito:
-      'Devorou o próprio reino e nunca se saciou. O corpo secou, a coroa cresceu como galhada e um dos braços virou osso.',
-    atos: { golpe: 'Ceifar', provoca: 'Fechar a garra', vitoria: 'Rugir' },
+      'Devorou o próprio reino e nunca se saciou. O visual ficou como estava; a garra e a foice foram corrigidas.',
+    atos: { golpe: 'Ceifar', segundo: 'Atacar com a garra', terceiro: 'Invocar' },
   },
   lutador: {
-    papel: 'Guerreiro de anime',
+    papel: 'Guerreiro',
     nome: 'Raiden Kuro, o Punho do Temporal',
     conceito:
-      'Aprendeu a bater olhando a tempestade. Cada raio que o acertou virou desenho na pele.',
-    atos: { golpe: 'Sequência de socos', provoca: 'Chamar para a luta', vitoria: 'Saltar' },
+      'Aprendeu a bater olhando a tempestade. Luta de mãos vazias: agora os punhos fecham de verdade. Cabelo refeito.',
+    atos: LUTA,
   },
   agente: {
     papel: 'Futurista',
     nome: 'Íris Vektor, a Rastreadora',
-    conceito: 'Mapeia zonas onde ninguém volta. Perdeu o braço numa delas e construiu outro.',
-    atos: { golpe: 'Atirar', provoca: 'Arma no ombro', vitoria: 'Girar' },
+    conceito:
+      'Mapeia zonas onde ninguém volta. O cano aponta para onde ela olha, e o tiro tem clarão, projétil e cápsula.',
+    atos: { golpe: 'Atirar', segundo: 'Recarregar', terceiro: 'Rolar e atirar' },
+  },
+  amostra: {
+    papel: 'Modelo de exemplo (não é nosso)',
+    nome: 'Exemplo do VRoid Studio',
+    conceito:
+      'Não é do aplicativo. É um modelo pronto de uma ferramenta gratuita de personagem de anime, com os mesmos movimentos do guerreiro.',
+    atos: LUTA,
   },
 };
-const ORDEM = Object.keys(FICHAS) as Quem[];
+const ORDEM = Object.keys(FICHAS) as Figurino[];
 const espera = $('espera');
 const leve = Math.min(screen.width, screen.height) < 700;
 const pega = async (nome: string) => {
@@ -42,11 +54,14 @@ const pega = async (nome: string) => {
   if (!r.ok) throw new Error(`${nome}: ${r.status}`);
   return r;
 };
-const pesos: Partial<Record<Quem, number>> = {};
+const pesos: Partial<Record<Figurino, number>> = {};
 const dados = {
   ficha: async (q: Quem) => (await pega(`modelos/${q}.json`)).json() as Promise<Ficha>,
-  glb: async (q: Quem) => {
-    const b = await (await pega(`modelos/${q}${leve ? '-leve' : ''}.glb`)).arrayBuffer();
+  movimentos: async () => (await pega('modelos/movimentos.json')).json() as Promise<Biblioteca>,
+  amostra: () => import('./amostra'),
+  glb: async (q: Figurino) => {
+    const menor = leve && q !== 'amostra' ? '-leve' : '';
+    const b = await (await pega(`modelos/${q}${menor}.glb`)).arrayBuffer();
     pesos[q] = b.byteLength / 1e6;
     return b;
   },
@@ -55,10 +70,9 @@ const tela = $('tela');
 const canvas = document.createElement('canvas');
 tela.prepend(canvas);
 const palco = criaPalco(canvas, dados);
-let quem: Quem = 'heroi';
+let quem: Figurino = 'vilao';
 let giro = 0.28;
 let alvo: number | null = null;
-let solto = 0;
 let pausa = false;
 let rodando = false;
 const agora = () => performance.now() / 1000;
@@ -82,7 +96,8 @@ function botoes<T extends string>(
   $(onde).replaceChildren(...todos);
   return todos;
 }
-async function mostra(q: Quem) {
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function mostra(q: Figurino) {
   quem = q;
   const f = FICHAS[q];
   $('nome').textContent = f.nome;
@@ -100,6 +115,8 @@ async function mostra(q: Quem) {
     await palco.veste(q);
     if (quem !== q) await palco.veste(quem);
     espera.hidden = true;
+    // Chega em movimento: o golpe principal toca uma vez.
+    if (quem === q && !calmo) setTimeout(() => quem === q && palco.toca('golpe', agora()), 700);
   } catch {
     espera.textContent =
       'Não consegui carregar este personagem. Recarregue a página para tentar de novo.';
@@ -149,7 +166,6 @@ tela.addEventListener('pointermove', (e) => {
   if (de === null) return;
   giro += (e.clientX - de) * 0.009;
   de = e.clientX;
-  solto = agora();
 });
 for (const n of ['pointerup', 'pointercancel'] as const)
   tela.addEventListener(n, () => (de = null));
@@ -176,12 +192,11 @@ function anda() {
   antes = t;
   requestAnimationFrame(anda);
 }
-void solto;
 await mostra(quem);
 requestAnimationFrame(anda);
 
 /* --- velocidade --- */
-const ms: Partial<Record<Quem, number>> = {};
+const ms: Partial<Record<Figurino, number>> = {};
 function lista() {
   $('lista').replaceChildren(
     ...ORDEM.map((q) => {
@@ -212,20 +227,21 @@ $('mede').onclick = async () => {
     $('aparelho').textContent = `Medindo ${FICHAS[q].papel.toLowerCase()}…`;
     try {
       await palco.veste(q);
-      palco.toca('golpe', 0);
-      const roda = (n: number, t0: number) => {
+      let t = agora();
+      palco.toca('golpe', t);
+      const roda = (n: number) => {
         const a = performance.now();
         for (let i = 0; i < n; i += 1) {
-          palco.quadro(t0 + i / 60, i * 0.05);
+          palco.quadro((t += 1 / 60), i * 0.05);
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // espera a placa terminar
         }
         return (performance.now() - a) / n;
       };
-      roda(6, 0);
+      roda(6);
       await new Promise((r) => setTimeout(r, 120));
       const tempos: number[] = [];
       for (let i = 0; i < 7; i += 1) {
-        tempos.push(roda(10, 0.2 + i / 6));
+        tempos.push(roda(10));
         await new Promise((r) => setTimeout(r, 16));
       }
       ms[q] = tempos.sort((x, y) => x - y)[3] as number;
