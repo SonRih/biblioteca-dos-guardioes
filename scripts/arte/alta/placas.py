@@ -126,7 +126,7 @@ def placa(alvo, projeta, contorno, off=0.02, esp=0.012, bojo=0.0, crista=None, b
         w = 1 / (pts[0] + 1e-4)
         w /= w.sum(1, keepdims=True)
         at = (top[pts[1]] * w[..., None]).sum(1)
-        out.append(tubo(at, np.sin(np.linspace(0.25, math.pi - 0.25, len(at))) * (borda or 0.006) * 0.8, 6, "friso"))
+        out.append(tubo(at, np.sin(np.linspace(0.25, math.pi - 0.25, len(at))) * (borda or 0.010) * 0.8, 6, "friso"))
     return out
 
 

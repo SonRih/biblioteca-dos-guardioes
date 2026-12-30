@@ -24,6 +24,13 @@ TIPOS = {
     "osso": (0.60, 0, ("couro", 0.18), 0.50, 0.35),
     "pele": (0.62, 0, ("grao", 0.02), 0.0, 0.06),
     "cabelo": (0.48, 0, ("fio", 0.35), 0.40, 0.0),
+    "esmalte": (0.34, 0, ("grao", 0.03), 0.65, 0.05),
+    "ceramica": (0.40, 0, ("grao", 0.015), 0.55, 0.03),
+    "ferro": (0.46, 1, ("risco", 0.16), 0.85, 0.30),
+    "fibra": (0.58, 0, ("hexa", 0.35), 0.25, 0.05),
+    "corda": (0.90, 0, ("tela", 0.40), 0.35, 0.20),
+    "traco": (0.60, 0, ("grao", 0.0), 0.0, 0.0),
+    "dente": (0.35, 0, ("grao", 0.0), 0.0, 0.0),
     "luz": (0.50, 0, ("grao", 0.0), 0.0, 0.0),
 }
 
@@ -84,7 +91,7 @@ def pintura(cor, tipo, brilho=0.0, ponta=None, chao=0.0):
     """O material pintado: devolve o material e as saídas cor, ORM, luz e relevo."""
     rough, metal, (trama, forca), quina_, mancha = TIPOS[tipo]
     n = Nos(tipo)
-    base = linear(cor)
+    base = linear(cor) if tipo != "pele" else np.ones(3) * 0.5
     pos = n.no("NewGeometry").outputs["Position"]
     big = n.no("TexNoise", _Vector=pos, _Scale=7.0, _Detail=3.0).outputs[0]
     mid = n.no("TexNoise", _Vector=pos, _Scale=38.0, _Detail=5.0, _Roughness=0.7).outputs[0]
@@ -100,6 +107,10 @@ def pintura(cor, tipo, brilho=0.0, ponta=None, chao=0.0):
     paint = n.mistura(n.rampa(ao, 0.10, 0.92), low, base)
     tone = n.mistura(n.rampa(big, 0.38, 0.62), base * (1 - mancha * 1.6), np.minimum(base * (1 + mancha * 1.4) + 0.004, 1))
     paint = n.mistura(0.75, paint, n.mistura(1.0, n.mistura(n.rampa(ao, 0.10, 0.92), np.array([0.34, 0.31, 0.46]), np.ones(3)), tone, "MULTIPLY"))
+    if tipo == "pele":  # a pele já vem pintada ponto a ponto
+        tint = n.no("Attribute", attribute_name="tinta").outputs["Color"]
+        paint = n.mistura(n.rampa(ao, 0.05, 0.80), n.mistura(1.0, tint, np.array([0.60, 0.36, 0.40]), "MULTIPLY"), tint)
+        paint = n.mistura(n.conta("MULTIPLY", n.rampa(mid, 0.45, 0.75), 0.05), paint, np.array([0.55, 0.22, 0.16]))
     if chao:  # escurece de cima para baixo
         z = n.no("SeparateXYZ", _0=pos).outputs[2]
         paint = n.mistura(n.conta("MULTIPLY", n.rampa(z, 1.7, 0.2), chao), paint, base * 0.35)
@@ -125,6 +136,9 @@ def pintura(cor, tipo, brilho=0.0, ponta=None, chao=0.0):
         h = n.no("TexNoise", _Vector=n.no("Mapping", _0=pos, _3=(1.0, 1.0, 9.0)).outputs[0], _Scale=42.0, _Detail=6.0).outputs[0]
     elif trama == "fio":
         h = grain
+    elif trama == "hexa":
+        h = n.no("TexVoronoi", feature="DISTANCE_TO_EDGE", _Vector=pos, _Scale=46.0, _Randomness=0.0).outputs["Distance"]
+        h = n.rampa(h, 0.0, 0.10)
     else:
         h = mid
     bump = n.no("Bump", _Strength=forca, _Distance=0.010 if trama == "fio" else 0.0035, _Height=h).outputs[0]
@@ -244,6 +258,8 @@ def pesos_de(objs, bones):
             w = P.one(len(co), how)
         elif how == "capa":
             w = P.rope(co, "capa")
+        elif how == "fina":  # pele exposta: cada ponto segue os vizinhos mais próximos
+            w = P.near(co, 4)
         elif how == "mao":
             w = P.near(co, 4)
         elif how == "placa":  # não dobra: segue o osso em que está
@@ -307,7 +323,7 @@ class Glb:
         self.tex.append({"extensions": {"EXT_texture_webp": {"source": len(self.img) - 1}}, "sampler": 0})
         return len(self.tex) - 1
 
-    def malha(self, p, n, uv, w, mat, cor=None):
+    def malha(self, p, n, uv, w, mat, cor=None, morfos=None):
         p, n = E.zup(p).astype(np.float32), E.zup(n)
         n8 = np.round(n * 127).astype(np.int32)
         top = np.argsort(-w, 1)[:, :4]
@@ -318,6 +334,8 @@ class Glb:
         cols = [np.round(p * 20000).astype(int), n8, np.round(uv * 65535).clip(0, 65535).astype(int), top, k]
         if cor is not None:
             cols.append(np.round(cor.clip(0, 1) * 255).astype(int))
+        for m in (morfos or {}).values():  # pontos iguais com expressões diferentes não se juntam
+            cols.append(np.round(m * 20000).astype(int))
         row = np.concatenate(cols, 1)
         _, first, index = np.unique(row, axis=0, return_index=True, return_inverse=True)
         u = row[first]
@@ -333,10 +351,14 @@ class Glb:
         }
         if cor is not None:
             at["COLOR_0"] = self.dado(u[:, 16:20].astype(np.uint8), "VEC4", 5121, True)
+        alvos = []
+        for m in (morfos or {}).values():
+            d = E.zup(m)[first].astype(np.float32)
+            alvos.append({"POSITION": self.dado(d, "VEC3", 5126, min=d.min(0).tolist(), max=d.max(0).tolist())})
         index = index.reshape(-1, 3)
         index = index[(index[:, 0] != index[:, 1]) & (index[:, 1] != index[:, 2]) & (index[:, 0] != index[:, 2])]
         ix = self.dado(index.astype(np.uint32).reshape(-1), "SCALAR", 5125, target=34963)
-        self.meshes.append({"name": mat["name"], "primitives": [{"attributes": at, "indices": ix, "material": len(self.mats)}]})
+        self.meshes.append({"name": mat["name"], "primitives": [{"attributes": at, "indices": ix, "material": len(self.mats)} | ({"targets": alvos} if alvos else {})]} | ({"extras": {"targetNames": list(morfos)}, "weights": [0] * len(alvos)} if alvos else {}))
         self.mats.append(mat)
         return len(index)
 

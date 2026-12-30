@@ -19,8 +19,9 @@ def veste(obj, cor, tipo, **mais):
 
 def calca_cargo(cor=ESCURO, barra_z=0.40, folga=0.034, sobra=0.13, tipo="sarja"):
     z = B.verts[:, 2]
-    mask = (((B.leg > 0.3) & (B.foot < 0.4)) | ((B.arm < 0.3) & (z < 1.88))) & (z > barra_z - 0.04)
-    obj = casca(mask, lambda p: folga * np.interp(p[2], (barra_z, 0.6, 1.2, 1.7, 1.88), (0.9, 1.3, 1.25, 0.8, 0.4)), "calca", 1)
+    barra_z *= K
+    mask = (((B.leg > 0.3) & (B.foot < 0.4)) | ((B.arm < 0.3) & (z < 1.88 * K))) & (z > barra_z - 0.04)
+    obj = casca(mask, lambda p: folga * np.interp(p[2], (barra_z, 0.6 * K, 1.2 * K, 1.7 * K, 1.88 * K), (0.9, 1.3, 1.25, 0.8, 0.4)), "calca", 1)
     top = pontos(obj)[:, 2].max()
     simula(obj, sobra, lambda p: 1.0 if p[2] > top - 0.10 or p[2] < barra_z + 0.02 else 0, 28, auto=False)
     loops = sorted(beiras(obj), key=lambda q: q[:, 2].mean())
@@ -146,6 +147,7 @@ def bolsos(calca):
 
 
 def cinto(alvo, z=1.78, alto=0.050, cor=PRETO, tipo="couro", metal="#a7abb4"):
+    z = z * K
     cast = volta((0, 0, z - 0.2), (0, 0, z + 0.2), frente=(0, -1, 0))
     v = 0.2
     out = [veste(placa(alvo, cast, [(-3.135, v - alto / 2), (3.135, v - alto / 2), (3.135, v + alto / 2), (-3.135, v + alto / 2)], 0.018, 0.016, escala=(0.24, 1), passo=0.014, alisa=8)[0], cor, tipo)]

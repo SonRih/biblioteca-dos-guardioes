@@ -4,6 +4,7 @@ Tudo nasce em volta do corpo masculino do app (`figura.Pose("pe", corpo="_m")`),
 """
 
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -17,7 +18,18 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import figura as F  # noqa: E402
 
-B = F.Pose("pe", corpo="_m")
+PESSOA = os.environ.get("PESSOA", "")
+GENTE = Path(os.environ.get("GENTE", Path(__file__).resolve().parent / "gente"))
+EU = {}
+K = 1.0  # altura em relação ao corpo do app
+if PESSOA:
+    EU = {k: v for k, v in np.load(GENTE / f"{PESSOA}.npz").items()}
+    F.DADOS = dict(F.DADOS) | {f"{k}_{PESSOA}": EU[k] for k in ("verts", "head", "tail")}
+    _i = F.OSSO["neck03"]
+    K = float(EU["head"][_i][2] / F.DADOS["head_m"][_i][2])
+    _alcanca = F.two_bones
+    F.two_bones = lambda a, b, *r: _alcanca(a, np.array(b) * K, *r)  # as mãos vão na altura de cada um
+B = F.Pose("pe", corpo=f"_{PESSOA}" if PESSOA else "_m")
 FACES = [[i for i in f if i >= 0] for f in F.DADOS["faces"]]
 J = B.j
 
@@ -247,7 +259,7 @@ def tubo(path, radii, n=12, name="tubo", cap=True):
     path = np.asarray(path, float)
     radii = np.broadcast_to(np.asarray(radii, float), (len(path),)) if np.ndim(radii) < 2 else np.asarray(radii)
     tang = np.gradient(path, axis=0)
-    tang /= np.linalg.norm(tang, axis=1, keepdims=True)
+    tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
     up = np.array([0, 0, 1.0]) if abs(tang[0][2]) < 0.9 else np.array([0, 1.0, 0])
     verts, faces = [], []
     u = np.cross(tang[0], up)
