@@ -13,25 +13,13 @@ import { isNight } from './draw';
 import { MODELS } from './model-files';
 import bones from './modelos/esqueleto.json';
 import { createStudio, frameStanding, type Bones, type Garment } from './motor/estudio';
-import { createActor, type MoveName } from './motor/movimentos';
-
-const files = new Map<string, Promise<ArrayBuffer>>();
+import { createActor, MOVES, type MoveName } from './motor/movimentos';
+import { loadPacked } from './packed';
 
 /** Cada peça desce uma vez, comprimida; nem toda existe (ex.: careca, mãos sem luva). */
 function load(name: string): Promise<ArrayBuffer | null> {
   const url = MODELS[`./modelos/${name}.bin`];
-  if (!url) return Promise.resolve(null);
-  let file = files.get(url);
-  if (!file) {
-    file = fetch(url).then((response) => {
-      if (!response.ok || !response.body) throw new Error('modelo do personagem não carregou');
-      const plain = response.body.pipeThrough(new DecompressionStream('gzip'));
-      return new Response(plain).arrayBuffer();
-    });
-    file.catch(() => files.delete(url));
-    files.set(url, file);
-  }
-  return file;
+  return url ? loadPacked(url) : Promise.resolve(null);
 }
 
 /** O meio do que flutua em volta da pessoa. */
@@ -88,8 +76,8 @@ export interface Stage3D {
   turn(angle: number): void;
   /** Um instante do personagem vivo. */
   live(seconds: number): void;
-  /** Toca um movimento. */
-  play(move: MoveName, seconds: number): void;
+  /** Toca um dos movimentos de quem está em cena. */
+  play(move: string, seconds: number): void;
   /** Desenho mais leve, sem sombra nem contorno, para o aparelho que não acompanha. */
   lighten(): void;
   resize(width: number, height: number): void;
@@ -218,8 +206,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       draw();
     },
     play(move, seconds) {
+      if (!(move in MOVES)) return;
       now = seconds;
-      actor.play(move, seconds);
+      actor.play(move as MoveName, seconds);
       draw();
     },
     lighten() {

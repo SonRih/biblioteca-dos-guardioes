@@ -77,9 +77,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 interface Piece {
   art: HTMLImageElement;
-  color: string | null;
-  /** Onde a cor entra; sem máscara, na peça toda. */
-  mask: HTMLImageElement | null;
+  /** Cada cor e onde ela entra; sem máscara, na peça toda. */
+  dyes: { color: string; mask: HTMLImageElement | null }[];
 }
 
 /**
@@ -111,19 +110,24 @@ async function loadPieces(
   const look = shownLook(chosen);
   const layers = characterLayers(look, seated(pose), { night: isNight(), cloud: cloudColor() });
   const shown = layers.filter((layer) => part === 'tudo' || partOf(layer) === part);
-  const pieces = shown.map(async ({ name, color }) => {
+  const pieces = shown.map(async ({ name, color, dyes }): Promise<Piece | null> => {
     const from = folder(pose, name, look.body);
     const file = FILES[`./arte/${from}/${name}.webp`];
     if (!file) {
       return null; // nem toda peça existe em toda pose (ex.: careca, mãos sem luva)
     }
+    const masked = async (part: string, own: string) => {
+      const mask = FILES[`./arte/${from}/${name}.${part}.webp`];
+      return mask ? [{ color: own, mask: await loadImage(mask) }] : [];
+    };
     const tint = TINTS[from][name];
-    const maskFile = tint === 'parte' ? FILES[`./arte/${from}/${name}.m.webp`] : undefined;
-    const [art, mask] = await Promise.all([
+    const [art, ...painted] = await Promise.all([
       loadImage(file),
-      maskFile ? loadImage(maskFile) : Promise.resolve(null),
+      ...(dyes ?? []).map((dye) => masked(dye.part, dye.color)),
+      ...(color && tint === 'parte' ? [masked('m', color)] : []),
     ]);
-    return { art, mask, color: tint === 'tudo' || mask ? color : null };
+    const whole = color && tint === 'tudo' ? [{ color, mask: null }] : [];
+    return { art, dyes: [...whole, ...painted.flat()] };
   });
   return (await Promise.all(pieces)).filter((piece): piece is Piece => piece !== null);
 }
@@ -132,7 +136,9 @@ async function loadPieces(
 export function paints(look: CharacterLook, key: keyof CharacterLook): boolean {
   const probe = '#010203';
   return characterLayers({ ...look, [key]: probe }, false).some(
-    ({ name, color }) => color === probe && (TINTS.pe[name] ?? 'nada') !== 'nada',
+    ({ name, color, dyes }) =>
+      (color === probe && (TINTS.pe[name] ?? 'nada') !== 'nada') ||
+      dyes?.some((dye) => dye.color === probe),
   );
 }
 
@@ -192,23 +198,24 @@ export async function drawCharacter(
     return false;
   }
   context.clearRect(0, 0, width, height);
-  for (const { art, color, mask } of pieces) {
-    if (!color) {
+  for (const { art, dyes } of pieces) {
+    if (dyes.length === 0) {
       context.drawImage(art, 0, 0, width, height);
       continue;
     }
-    paint.globalCompositeOperation = 'source-over';
-    paint.clearRect(0, 0, width, height);
-    paint.drawImage(mask ?? art, 0, 0, width, height);
-    paint.globalCompositeOperation = 'source-in';
-    paint.fillStyle = color;
-    paint.fillRect(0, 0, width, height);
-
     piece.globalCompositeOperation = 'source-over';
     piece.clearRect(0, 0, width, height);
     piece.drawImage(art, 0, 0, width, height);
     piece.globalCompositeOperation = 'multiply';
-    piece.drawImage(paint.canvas, 0, 0);
+    for (const { color, mask } of dyes) {
+      paint.globalCompositeOperation = 'source-over';
+      paint.clearRect(0, 0, width, height);
+      paint.drawImage(mask ?? art, 0, 0, width, height);
+      paint.globalCompositeOperation = 'source-in';
+      paint.fillStyle = color;
+      paint.fillRect(0, 0, width, height);
+      piece.drawImage(paint.canvas, 0, 0);
+    }
     // A multiplicação pinta também o vazio das bordas; o recorte da peça volta aqui.
     piece.globalCompositeOperation = 'destination-in';
     piece.drawImage(art, 0, 0, width, height);

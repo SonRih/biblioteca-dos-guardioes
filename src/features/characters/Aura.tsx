@@ -1,12 +1,12 @@
 import { FlowLayer, Particles } from '../../shared/fx/Effects';
-import { AURA_STYLES, type AuraKind } from './aura-styles';
+import { AURA_STYLES, type AuraGrade, type AuraKind } from './aura-styles';
 
 /** Quanto aparece em cada raridade. */
-const GRADES = {
+const GRADES: Record<AuraGrade, { light: number; amount: number; flows: boolean }> = {
   rara: { light: 0.22, amount: 0, flows: false },
   epica: { light: 0.42, amount: 0.45, flows: false },
   lendaria: { light: 0.6, amount: 1, flows: true },
-} as const;
+};
 
 /** A caixa do efeito: mais larga que a pessoa, com o chão dele no chão dela. */
 const BOX = '-left-[14%] -top-[9%] h-[110%] w-[128%]';
@@ -16,13 +16,7 @@ const BOX = '-left-[14%] -top-[9%] h-[110%] w-[128%]';
  * efeito atrás e na frente da pessoa, e o que voa solto. A rara de coleção leva só um clarão leve; a épica,
  * também poucas partículas; a lendária, tudo (ADR-116).
  */
-export function Aura({
-  kind,
-  grade = 'lendaria',
-}: {
-  kind: AuraKind;
-  grade?: keyof typeof GRADES;
-}) {
+export function Aura({ kind, grade }: { kind: AuraKind; grade: AuraGrade }) {
   const { glow, floor, flows, particles } = AURA_STYLES[kind];
   const { light, amount, flows: whole } = GRADES[grade];
   const layers = (behind: boolean) =>

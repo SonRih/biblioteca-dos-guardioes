@@ -265,6 +265,7 @@ export const OUTFITS = [
   { value: 'piloto', label: 'Macacão de piloto', style: 'esporte' },
   { value: 'druida', label: 'Manto de druida', style: 'fantasia' },
   { value: 'exo', label: 'Exoesqueleto', style: 'futuro' },
+  { value: 'guardiao', label: 'Guardião', style: 'anime' },
 ] as const;
 
 export const HATS = [
@@ -361,7 +362,8 @@ export const SKIN_OUTFITS = [
   { value: 'alvorada', label: 'Guardião da Alvorada' },
   { value: 'carmesim', label: 'Lâmina Carmesim' },
   { value: 'veu', label: 'Soberana do Véu' },
-  { value: 'vazio', label: 'General do Vazio' },
+  { value: 'vazio', label: 'Rei Faminto' },
+  { value: 'rastreadora', label: 'Rastreadora' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -416,7 +418,8 @@ export const SKIN_HATS = [
   { value: 'alvorada', label: 'Diadema da alvorada' },
   { value: 'carmesim', label: 'Brinco carmesim' },
   { value: 'veu', label: 'Coroa do véu' },
-  { value: 'vazio', label: 'Elmo do vazio' },
+  { value: 'vazio', label: 'Galhada do rei' },
+  { value: 'rastreadora', label: 'Fone da rastreadora' },
 ] as const;
 
 export const GLASSES = [
@@ -633,7 +636,7 @@ export const PETS = [
   { value: 'corvo', label: 'Corvo do Eclipse', color: '#3a2f52' },
 ] as const;
 
-/** Heróis e Vilões (ADR-120): personagens prontos, que não se misturam com outras peças. */
+/** Personagens prontos (ADR-120), que não se misturam com outras peças. */
 export const CLOSED_SKINS = [
   'mareante',
   'relampago',
@@ -641,5 +644,17 @@ export const CLOSED_SKINS = [
   'carmesim',
   'veu',
   'vazio',
+  'rastreadora',
 ] as const;
 export type ClosedSkin = (typeof CLOSED_SKINS)[number];
+
+/** Quem já tem o acabamento alto (ADR-121): modelo próprio, em vez de peças. A base tem os dois corpos. */
+export const FIGURES = [
+  'relampago',
+  'alvorada',
+  'vazio',
+  'rastreadora',
+  'guardiao-m',
+  'guardiao-f',
+] as const;
+export type FigureName = (typeof FIGURES)[number];

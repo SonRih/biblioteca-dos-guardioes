@@ -11,8 +11,8 @@ export interface BoneData {
 }
 
 /** Um instante de movimento gravado: o giro de cada osso no mundo (a clavícula, em relação ao peito). */
-export interface Quadro {
-  turns: ReadonlyMap<string, Quaternion>;
+export interface Frame {
+  turns: Map<string, Quaternion>;
   hip: readonly [number, number, number];
 }
 
@@ -47,7 +47,7 @@ export interface Rig {
   pose: (pose: Pose, yaw: number, seconds: number, wind: readonly [number, number]) => void;
   /** Move o corpo por um instante de movimento gravado. `grips`: lados em que a mão fica fechada na arma. */
   play: (
-    clip: Quadro,
+    clip: Frame,
     yaw: number,
     seconds: number,
     wind: readonly [number, number],
@@ -239,7 +239,7 @@ export function createRig(data: readonly BoneData[]): Rig {
     'shoulder01.R': 'clavicle.R',
   };
   /** Cada osso recebe o giro gravado; os que não têm par seguem o vizinho. */
-  function record(clip: Quadro, facing: Quaternion, grips: string) {
+  function record(clip: Frame, facing: Quaternion, grips: string) {
     root.spot.set(clip.hip[0], root.at.y + clip.hip[1], clip.hip[2]).applyQuaternion(facing);
     for (const joint of joints) {
       const { name, parent } = joint;

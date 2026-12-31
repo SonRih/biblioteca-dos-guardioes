@@ -285,10 +285,11 @@ const SKIN_COLORS = {
   gatuno: '#1d7a62',
   mareante: '#2f6fd0',
   relampago: '#e8a92c',
-  alvorada: '#c8372d',
+  alvorada: '#2f5fd0',
   carmesim: '#a3121f',
   veu: '#4a2a7a',
-  vazio: '#4f8dff',
+  vazio: '#8c1f28',
+  rastreadora: '#1fa39a',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -345,7 +346,8 @@ export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   alvorada: 'Enquanto ele estiver de pé, amanhece',
   carmesim: 'Já foi herói. Uma vez',
   veu: 'Quem ajoelha ela poupa. Às vezes',
-  vazio: 'Perdeu o nome, não a guerra',
+  vazio: 'Devorou o próprio reino e continua com fome',
+  rastreadora: 'Já sabia onde você estava',
   capita: 'A maré obedece a ela',
   navegador: 'Nenhum porto fica longe',
   corsario: 'Voltou do fundo e trouxe a luz',

@@ -10,6 +10,7 @@ import {
   EARS,
   EYE_COLORS,
   EYES,
+  FIGURES,
   GLASSES,
   HAIR_COLORS,
   HAIRS,
@@ -34,6 +35,7 @@ import {
   WRISTS,
   type FestiveSkin,
   type ClosedSkin,
+  type FigureName,
   type Legend,
   type Showpiece,
   type Style,
@@ -707,14 +709,14 @@ export interface CharacterLayer {
   color: string | null;
   /** Flutua em volta da lendária: nos desenhos grandes, o app move esta camada à parte. */
   floating?: boolean;
+  /** Numa imagem inteira, as partes que recebem cor própria (ADR-121). */
+  dyes?: readonly { part: string; color: string }[];
 }
 
 /** Deixam o cabelo todo à mostra. */
 const OPEN_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
   null,
   'mareante',
-  'relampago',
-  'alvorada',
   'carmesim',
   'veu',
   'fone',
@@ -765,7 +767,6 @@ const FRINGE_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
 ]);
 /** Cobrem a cabeça inteira: nem o cabelo de trás aparece. */
 const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
-  'vazio',
   'crepusculo',
   'robo',
   'fantasma',
@@ -773,7 +774,6 @@ const CLOSED_HATS: ReadonlySet<CharacterLook['hat']> = new Set([
 ]);
 /** Roupas com pele à mostra: o corpo entra por baixo. */
 const BARE_OUTFITS: ReadonlySet<CharacterLook['outfit']> = new Set([
-  'relampago',
   'camiseta',
   'basquete',
   'futebol',
@@ -838,7 +838,10 @@ export interface LayerScene {
   cloud?: string | null;
 }
 
-/** Quem é cada personagem pronto: corpo, rosto e cabelo próprios (ADR-120). */
+/**
+ * Quem é cada personagem pronto: corpo, rosto e cabelo próprios (ADR-120). Os de acabamento alto trazem tudo no modelo,
+ * e aqui só dizem o corpo e a cor de referência.
+ */
 const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
   mareante: {
     body: 'f',
@@ -851,31 +854,8 @@ const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
     hairColor: '#23346e',
     outfitColor: '#2f6fd0',
   },
-  relampago: {
-    body: 'm',
-    skin: '#8a5232',
-    eyes: 'acesos',
-    eyeColor: '#4fe0ff',
-    brows: 'brava',
-    mouth: 'seria',
-    mark: 'raio',
-    hair: 'ventania',
-    hairColor: '#e9ecf5',
-    outfitColor: '#e8a92c',
-  },
-  alvorada: {
-    body: 'm',
-    skin: '#e8b48f',
-    eyes: 'serio',
-    eyeColor: '#3f8fd0',
-    brows: 'brava',
-    mouth: 'seria',
-    hair: 'curto',
-    hairColor: '#d9a441',
-    outfitColor: '#c8372d',
-    back: 'capa',
-    backColor: '#c8372d',
-  },
+  relampago: { body: 'm', outfitColor: '#e8a92c' },
+  alvorada: { body: 'm', outfitColor: '#2f5fd0' },
   carmesim: {
     body: 'm',
     skin: '#f0cdb4',
@@ -899,13 +879,8 @@ const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
     hairColor: '#d9d4ea',
     outfitColor: '#4a2a7a',
   },
-  vazio: {
-    body: 'm',
-    hair: null,
-    outfitColor: '#4f8dff',
-    back: 'capa',
-    backColor: '#15131d',
-  },
+  vazio: { body: 'm', outfitColor: '#8c1f28' },
+  rastreadora: { body: 'f', outfitColor: '#1fa39a' },
 };
 
 /** O personagem pronto vestido por inteiro. */
@@ -916,19 +891,35 @@ export function closedSkin({
   return outfit === hat ? (CLOSED_SKINS.find((name) => name === outfit) ?? null) : null;
 }
 
+/** O modelo inteiro que esta aparência usa (ADR-121); nulo quando ela é montada com peças. */
+export function figureOf(look: Pick<CharacterLook, 'body' | 'outfit' | 'hat'>): FigureName | null {
+  const name = look.outfit === 'guardiao' ? `guardiao-${look.body}` : closedSkin(look);
+  return FIGURES.find((figure) => figure === name) ?? null;
+}
+
 /**
- * O que aparece: com um personagem pronto, o rosto, o cabelo e as peças são os dele. A escolha da pessoa fica
- * guardada e volta quando ela tira a skin; o efeito e o mascote continuam os dela.
+ * O que aparece: com um personagem pronto, o rosto, o cabelo e as peças são os dele; no Guardião, a pessoa escolhe o
+ * corpo e as cores. O que ela montou fica guardado e volta quando ela troca de roupa; o efeito e o mascote continuam
+ * os dela.
  */
 export function shownLook(look: CharacterLook): CharacterLook {
   const closed = closedSkin(look);
-  if (!closed) return look;
+  const own: Partial<CharacterLook> | null = closed
+    ? { ...CAST[closed], outfit: closed, hat: closed }
+    : figureOf(look) && {
+        body: look.body,
+        skin: look.skin,
+        eyeColor: look.eyeColor,
+        hairColor: look.hairColor,
+        outfit: look.outfit,
+        outfitColor: look.outfitColor,
+        hat: null,
+      };
+  if (!own) return look;
   return {
     ...DEFAULT_LOOK,
     mark: 'limpo',
-    ...CAST[closed],
-    outfit: closed,
-    hat: closed,
+    ...own,
     left: 'traje',
     right: 'traje',
     aura: look.aura,
@@ -938,6 +929,14 @@ export function shownLook(look: CharacterLook): CharacterLook {
   };
 }
 
+/** No Guardião, as partes que recebem a cor que a pessoa escolhe: os nomes são os do modelo. */
+export const FIGURE_PAINTS = [
+  ['pele', 'skin'],
+  ['olhos', 'eyeColor'],
+  ['cabelo', 'hairColor'],
+  ['blusa', 'outfitColor'],
+] as const satisfies readonly (readonly [string, keyof CharacterLook])[];
+
 /** Quais peças desenhar, na ordem, para esta aparência nesta pose. */
 export function characterLayers(
   chosen: CharacterLook,
@@ -945,6 +944,14 @@ export function characterLayers(
   { night = false, cloud = null }: LayerScene = {},
 ): CharacterLayer[] {
   const look = shownLook(chosen);
+  if (figureOf(look)) {
+    const paints = look.outfit === 'guardiao' ? FIGURE_PAINTS : [];
+    const dyes = paints.map(([part, key]) => ({ part, color: look[key] }));
+    return [
+      { name: `figura-${look.outfit}`, color: null, dyes },
+      ...(look.pet === null ? [] : [{ name: `mascote-${look.pet}`, color: look.petColor }]),
+    ];
+  }
   const { hair, hat, hairColor, outfit, outfitColor, back, mask } = look;
   const open = OPEN_HATS.has(hat);
   // Óculos de aviação ficam na testa: não cabem debaixo de um chapéu fechado.
