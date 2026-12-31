@@ -2,6 +2,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 
 import type { PetLook } from '../../../domain/characters/look';
 import { petAge, petKind, petSize } from '../../../domain/characters/pets';
+import type { PhotoFrame } from '../pictures';
 import { createMotion, type Feat } from './andar';
 import { type CreatureSource, openCreature } from './criatura';
 import type { Light } from './luz';
@@ -75,13 +76,6 @@ const CALM_HABITS: readonly (readonly [Feat, number])[] = [
 ];
 const TOUR = 0.45;
 
-export interface Stance {
-  /** Quanto pessoa e mascote saem do meio para caberem os dois. */
-  shift: number;
-  /** Quantas vezes a câmera se aproxima e a que altura olha. */
-  near: number;
-  high: number;
-}
 /** Até onde a foto vai, do meio para cada lado e do chão ao alto, sem se afastar. */
 const [HALF, TALL] = [1.56, 3.62];
 
@@ -195,7 +189,7 @@ export async function openPet(
       return look.ride;
     },
     /** Quanto a câmera se afasta para caberem os dois. */
-    stance(): Stance {
+    stance(): PhotoFrame {
       const top = max(...sheet.ossos.map(({ at: [, y] }) => y)) * size + 0.12 * size;
       if (look.ride) {
         const seat = (sheet.sela?.at[1] ?? 1) * size;

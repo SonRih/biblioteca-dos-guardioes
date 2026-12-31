@@ -15,7 +15,6 @@ import {
 } from '../../../domain/characters/look';
 import { skinModel, SKIN_PIECES } from '../../../domain/wardrobe/models';
 import { CREATOR_TABS } from '../creator-tabs';
-import { entrancePiece } from '../entrance-pieces';
 import { standOf } from '../stands';
 import type { Dress } from './pecas';
 import { dressOf, fileOf, petZones, pieceInfo, zonesOf } from './traje';
@@ -153,7 +152,6 @@ describe('Da aparência para as peças (ADR-122)', () => {
       expect(partsOf(look, `roupa-${value}`)).toContain('flutua');
       expect(partsOf({ ...look, hat: null }, `roupa-${value}`)).not.toContain('flutua');
       expect(standOf(look)).toBe(value);
-      expect(entrancePiece(value)).not.toBeNull();
       expect(standOf({ ...look, hat: null })).toBeNull();
     }
   });

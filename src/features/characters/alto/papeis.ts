@@ -427,7 +427,11 @@ const WAYS: Record<Hold, Way> = {
   },
   pesada: {
     idle: right(STAND, RESTING),
-    acts: { golpe: { ...FURY, label: 'Golpes' }, segundo: BLADE_DASH, terceiro: BLADE_COMBO },
+    acts: {
+      golpe: { ...FURY, label: 'Golpes' },
+      segundo: BLADE_DASH,
+      terceiro: { ...BLADE_COMBO, label: 'Combo' },
+    },
   },
   haste: {
     idle: right(STAND, STANDING),

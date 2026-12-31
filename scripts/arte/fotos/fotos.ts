@@ -89,7 +89,8 @@ const people = new Map<string, CharacterLook>([
 const studio = createPhotoStudio(source);
 const png = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/png').slice(22);
 window.gente = () => [...people.keys()];
-window.pessoa = async (name, pose) => png(await studio.shoot(given(people.get(name)), pose));
+window.pessoa = async (name, pose) =>
+  png((await studio.shoot(given(people.get(name)), pose)).paper);
 
 // ------------------------------------------------------------ peças
 const SIZE = 240;

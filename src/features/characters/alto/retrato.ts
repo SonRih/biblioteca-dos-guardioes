@@ -2,13 +2,13 @@ import { Group, type Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRend
 
 import type { ClosedSkin } from '../../../domain/characters/catalog';
 import { petOf, type CharacterLook } from '../../../domain/characters/look';
-import { type CharacterPose, POSE_SIZES } from '../pictures';
+import { type CharacterPose, type PhotoFrame, POSE_SIZES } from '../pictures';
 import type { Act } from './atos';
 import { frameStanding, WHOLE } from './camera';
 import { given } from './dado';
 import { type Costume, MODEL_FILES, type ModelSource, openCostume } from './figurino';
 import { createLight, finishMaterial, type Light } from './luz';
-import { openPet, type Pet, type Stance } from './mascote';
+import { openPet, type Pet } from './mascote';
 import type { Figure } from './montagem';
 import { type BodySheet, openPiece, type PieceSheet, type PieceSource } from './pecas';
 import { cheer, createRider, sit, twist } from './poses';
@@ -104,7 +104,7 @@ function frame(
   pose: CharacterPose,
   { closed, figure, size }: Costume,
   hatted: boolean,
-  { near, high, shift }: Stance,
+  { near, high, shift }: PhotoFrame,
 ) {
   const { width, height } = POSE_SIZES[pose];
   floor.scale.setScalar(size);
@@ -152,7 +152,10 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
 
   return {
     /** Fotografa a aparência nesta pose e devolve o papel com ela, de fundo vazio. */
-    async shoot(look: CharacterLook, pose: CharacterPose): Promise<HTMLCanvasElement> {
+    async shoot(
+      look: CharacterLook,
+      pose: CharacterPose,
+    ): Promise<{ paper: HTMLCanvasElement; frame: PhotoFrame }> {
       const seated = pose === 'esq' || pose === 'dir';
       const costume = await openCostume(
         seated ? { ...look, left: null, right: null } : look,
@@ -227,7 +230,7 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
       const paper = given(print.getContext('2d'));
       paper.imageSmoothingQuality = 'high';
       paper.drawImage(canvas, 0, 0, width, height);
-      return print;
+      return { paper: print, frame: stance };
     },
     dispose() {
       renderer.dispose();
@@ -257,13 +260,17 @@ const developed = (paper: HTMLCanvasElement) =>
   });
 
 /** Uma foto por vez: o aparelho desenha outras coisas enquanto isso. */
-export function takePicture(look: CharacterLook, pose: CharacterPose): Promise<Blob> {
+export function takePicture(
+  look: CharacterLook,
+  pose: CharacterPose,
+): Promise<{ photo: Blob; frame: PhotoFrame }> {
   waiting += 1;
   window.clearTimeout(closing);
   const photo = line.then(async () => {
     try {
       studio ??= createPhotoStudio();
-      return await developed(await studio.shoot(look, pose));
+      const { paper, frame } = await studio.shoot(look, pose);
+      return { photo: await developed(paper), frame };
     } finally {
       waiting -= 1;
       if (waiting === 0)

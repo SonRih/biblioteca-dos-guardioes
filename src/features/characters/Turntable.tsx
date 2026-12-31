@@ -5,10 +5,12 @@ import { cn } from '../../shared/cn';
 import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
-import type { View } from './alto/camera';
+import { isCloseUp, type View } from './alto/camera';
+import type { Arrival } from './alto/chegada';
 import { createStage, type Move, type Stage3D } from './alto/palco';
 import { Aura } from './Aura';
-import { auraOf } from './aura-styles';
+import { type AuraPlace, STANDING } from './aura/caixa';
+import { type Grade, IMPACT } from './aura/chegada';
 import { CharacterFigure } from './CharacterFigure';
 
 /** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
@@ -29,6 +31,30 @@ const FULL_PACE = 12;
 const HALF_PACE = 32;
 /** Quanto dura, no máximo, um movimento pedido, com a volta ao repouso. */
 const ACT_TIME = 6000;
+
+/** O corpo na tela do palco, dos pés ao alto da cabeça, em porcentagem da altura. */
+const [FEET, CROWN] = [7, 94];
+/** O que a chegada muda na tela pronta: o vulto e o clarão, o corpo que se forma de baixo para cima, e o tremor. */
+function dress(host: HTMLElement, arrival: Arrival | null) {
+  const { light = 1, shown = 1, shake = 0, lift = 0, shot = null } = arrival ?? {};
+  const canvas = host.querySelector('canvas');
+  if (!canvas) return;
+  canvas.style.filter = Math.abs(light - 1) > 0.01 ? `brightness(${light.toFixed(3)})` : '';
+  const line = FEET + shown * (CROWN - FEET);
+  canvas.style.maskImage =
+    shown < 1
+      ? `linear-gradient(to top, black ${line.toFixed(1)}%, transparent ${(line + 3).toFixed(1)}%)`
+      : // Caindo ou de muito perto, o corpo passa da borda: ele some aos poucos, sem corte.
+        lift > 0.02 || (shot?.near ?? 1) > 1.3
+        ? 'linear-gradient(transparent, black 14%, black 84%, transparent)'
+        : '';
+  const scene = host.parentElement;
+  if (scene)
+    scene.style.transform =
+      Math.abs(shake) > 0.01
+        ? `translate(${(shake * 5).toFixed(1)}px, ${(shake * 8).toFixed(1)}px)`
+        : '';
+}
 
 /** Está de costas quando a volta passou de um quarto para qualquer lado. */
 const isBack = (angle: number) => Math.cos(angle) < 0;
@@ -132,6 +158,8 @@ export default function Turntable({
   auto = false,
   moves = false,
   view = 'corpo',
+  arrival = null,
+  onArrive,
   className,
 }: {
   look: CharacterLook;
@@ -145,15 +173,23 @@ export default function Turntable({
   moves?: boolean;
   /** A parte que a câmera mostra de perto (ADR-122). */
   view?: View;
+  /** Chega com a entrada desta raridade, e um botão repete. */
+  arrival?: Grade | null;
+  /** Já dá para ver quem chegou; sem 3D ou sem efeitos, avisa logo. */
+  onArrive?: (() => void) | undefined;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage3D | null>(null);
   const spin = useRef<ReturnType<typeof createSpin> | null>(null);
-  const greeted = useRef(!greet);
+  const greeted = useRef(!greet || arrival !== null);
   const [state, setState] = useState<'abrindo' | 'pronto' | 'sem-3d'>('abrindo');
   const [acts, setActs] = useState<readonly Move[]>([]);
   const [back, setBack] = useState(false);
+  const [place] = useState<AuraPlace>(() => ({
+    view: () => stage.current?.place.view() ?? STANDING,
+    who: () => stage.current?.place.who() ?? null,
+  }));
 
   useEffect(() => {
     const element = host.current;
@@ -234,6 +270,7 @@ export default function Turntable({
     let tired = false;
     let awake = 0;
     let lighter = false;
+    let dressed = false;
     let rest = FULL_PACE;
     // Não acompanhou: primeiro sai a sombra e o contorno; depois, metade dos desenhos; por fim, fica parado.
     const pace = pacer(() => {
@@ -251,6 +288,11 @@ export default function Turntable({
       if (now - last < rest) return;
       last = now;
       stage.current?.live(now / 1000);
+      const coming = stage.current?.arrival() ?? null;
+      if (coming || dressed) dress(element, coming);
+      dressed = coming !== null;
+      // Durante a chegada, ninguém fica parado.
+      if (coming) awake = now + ACT_TIME;
     };
     const watcher = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
@@ -270,6 +312,29 @@ export default function Turntable({
     };
   }, [alive]);
 
+  // A entrada toca quando o corpo está pronto e alguém está vendo.
+  const enter = (grade: Grade) => {
+    spin.current?.go(FRONT);
+    stage.current?.enter(grade, performance.now() / 1000);
+    wake.current?.();
+  };
+  const arrived = useRef(onArrive);
+  useEffect(() => {
+    arrived.current = onArrive;
+  });
+  useEffect(() => {
+    if (state === 'abrindo') return undefined;
+    if (!alive || !arrival) {
+      arrived.current?.();
+      return undefined;
+    }
+    enter(arrival);
+    const timer = window.setTimeout(() => arrived.current?.(), (IMPACT[arrival] + 0.7) * 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [state, alive, arrival]);
+
   // Fora da tela não gira: o navegador já para sozinho quando a aba está escondida.
   const [paused, setPaused] = useState(false);
   const turning = auto && state === 'pronto' && live && !paused;
@@ -288,7 +353,6 @@ export default function Turntable({
 
   const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
   const ready = state === 'pronto';
-  const aura = auraOf(look);
   const letGo = () => {
     const held = hold.current;
     hold.current = null;
@@ -332,7 +396,14 @@ export default function Turntable({
         onPointerUp={letGo}
         onPointerCancel={letGo}
       />
-      {ready && aura && <Aura {...aura} />}
+      {ready && (
+        <Aura
+          look={look}
+          place={place}
+          close={isCloseUp(view)}
+          entering={arrival !== null && live}
+        />
+      )}
       {moves && ready && live && (
         <div
           className={cn(
@@ -343,6 +414,17 @@ export default function Turntable({
               : 'inset-x-0 top-0 flex-wrap justify-center',
           )}
         >
+          {arrival && (
+            <button
+              type="button"
+              className={cn(BUTTON, 'h-9 min-w-0 px-2.5')}
+              onClick={() => {
+                enter(arrival);
+              }}
+            >
+              Entrada
+            </button>
+          )}
           {acts.map(({ act, label }) => (
             <button
               key={act}

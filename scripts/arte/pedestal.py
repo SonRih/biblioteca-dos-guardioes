@@ -2,7 +2,7 @@
 
 Uso: python scripts/arte/pedestal.py <pasta> [amostras]
 Saem `pedestal.png` (a pedra), `pedestal-2.png` a `pedestal-5.png` (bronze, aço, mármore e cristal,
-que chegam com o nível de parceria), um por lendária (ADR-106: `pedestal-corsario.png`…) e `pedestal-aro.png` (só a luz do aro, em branco: o app colore).
+que chegam com o nível de parceria), um por lendária (ADR-106: `pedestal-corsario.png`…), os de missão (`pedestais_premio.py`) e `pedestal-aro.png` (só a luz do aro, em branco: o app colore).
 """
 
 import random
@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from base import *  # noqa: E402,F403
+from pedestais_premio import ornaments as prize_ornaments, paint_top, PRIZES  # noqa: E402
 
 
 LOOKS = {  # corpo, tampo e borda
@@ -219,8 +220,10 @@ def legend_ornaments(kind):
 
 
 def stand(lit, level=1):
-    body, top, rim = LEGENDS[level] if level in LEGENDS else LOOKS[level]
+    body, top, rim = {**LEGENDS, **PRIZES, **LOOKS}[level]
     stone, slab, edge = mat(*body), mat(*top), mat(*rim)
+    if level in PRIZES:
+        paint_top(level, slab)
     aro = mat("#ffffff", 0.3, glow=7) if lit else mat("#ffcf7a", 0.3, glow=2.4)
     parts = [
         lathe([(0.02, -0.34), (1.62, -0.34), (1.7, -0.29), (1.7, -0.2), (1.62, -0.15), (0.02, -0.15)], stone, segments=96),
@@ -231,13 +234,16 @@ def stand(lit, level=1):
         a = math.radians(22.5 + i * 45)
         parts.append(box((math.sin(a) * 1.69, -math.cos(a) * 1.69, -0.245), (0.3, 0.05, 0.075), edge, (0, 0, math.degrees(a)), 0.02))
     ring = lathe([(1.44, -0.135), (1.5, -0.11), (1.44, -0.085), (1.4, -0.11)], aro, segments=128, ring=True)
+    if level in PRIZES:
+        prize_ornaments(level, random.Random(7))
+        return parts, ring
     return parts + (legend_ornaments(level) if level in LEGENDS else ornaments(level, edge)), ring
 
 
 if __name__ == "__main__":
     out, samples = Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 96
     chosen = sys.argv[3:]
-    for lit, level in (*((False, k) for k in (1, 2, 3, 4, 5, *LEGENDS)), (True, 1)):
+    for lit, level in (*((False, k) for k in (1, 2, 3, 4, 5, *LEGENDS, *PRIZES)), (True, 1)):
         if chosen and str(level) not in chosen:
             continue
         reset()

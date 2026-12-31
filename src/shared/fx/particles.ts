@@ -121,71 +121,6 @@ function recycle(particle: Particle, width: number, height: number, margin: numb
   if (particle.x > width + margin) particle.x = -margin;
 }
 
-/** Pétala de cerejeira. */
-const petal = sprite(48, (context, size) => {
-  const gradient = context.createLinearGradient(0, 0, size, size);
-  gradient.addColorStop(0, '#fff0f6');
-  gradient.addColorStop(1, '#ff9ec4');
-  context.fillStyle = gradient;
-  context.beginPath();
-  context.moveTo(size / 2, size * 0.06);
-  context.bezierCurveTo(size, size * 0.2, size * 0.86, size * 0.8, size / 2, size * 0.94);
-  context.bezierCurveTo(size * 0.14, size * 0.8, 0, size * 0.2, size / 2, size * 0.06);
-  context.fill();
-});
-
-const bubble = sprite(64, (context, size) => {
-  const half = size / 2;
-  const gradient = context.createRadialGradient(half, half, half * 0.5, half, half, half * 0.94);
-  gradient.addColorStop(0, 'rgba(160,232,255,0.05)');
-  gradient.addColorStop(0.8, 'rgba(160,232,255,0.35)');
-  gradient.addColorStop(1, 'rgba(235,252,255,0.95)');
-  context.fillStyle = gradient;
-  context.beginPath();
-  context.arc(half, half, half * 0.94, 0, TAU);
-  context.fill();
-  context.fillStyle = 'rgba(255,255,255,0.9)';
-  context.beginPath();
-  context.ellipse(half * 0.66, half * 0.6, half * 0.17, half * 0.1, -0.7, 0, TAU);
-  context.fill();
-});
-
-const cog = sprite(72, (context, size) => {
-  const half = size / 2;
-  context.translate(half, half);
-  const gradient = context.createLinearGradient(-half, -half, half, half);
-  gradient.addColorStop(0, '#ffe0a0');
-  gradient.addColorStop(1, '#b56a26');
-  context.fillStyle = gradient;
-  context.beginPath();
-  for (let step = 0; step < 32; step += 1) {
-    const radius = half * (step % 4 < 2 ? 0.96 : 0.74);
-    const angle = (step / 32) * TAU;
-    context.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  }
-  context.closePath();
-  context.arc(0, 0, half * 0.34, 0, TAU, true);
-  context.fill();
-});
-
-/** Folha com a nervura, em três tons de mata. */
-const leaves = ['#8cc152', '#3f8a4d', '#e8a23a'].map((color) =>
-  sprite(48, (context, size) => {
-    context.fillStyle = color;
-    context.beginPath();
-    context.moveTo(size / 2, size * 0.04);
-    context.quadraticCurveTo(size * 0.98, size * 0.4, size / 2, size * 0.92);
-    context.quadraticCurveTo(size * 0.02, size * 0.4, size / 2, size * 0.04);
-    context.fill();
-    context.strokeStyle = 'rgba(20,40,20,0.35)';
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(size / 2, size * 0.12);
-    context.lineTo(size / 2, size * 0.98);
-    context.stroke();
-  }),
-);
-
 /** Avião de papel visto de lado, com a dobra na sombra. O bico aponta para a direita. */
 const planes = ['#ffffff', '#ffe07a', '#8fd3ff', '#ffa6c6'].map((color) =>
   sprite(72, (context, size) => {
@@ -216,10 +151,6 @@ const planes = ['#ffffff', '#ffe07a', '#8fd3ff', '#ffa6c6'].map((color) =>
   }),
 );
 
-const CONFETTI = ['#ffcf24', '#e8283c', '#2f8fe8', '#23b05f', '#b45cff', '#fff8ea'] as const;
-
-const mist = glowDot('rgba(150,120,205,0.55)', 'rgba(74,52,120,0.4)');
-const flameDot = glowDot('rgba(255,240,180,1)', 'rgba(255,128,36,0.75)');
 const ember = glowDot('rgba(255,250,224,1)', 'rgba(255,190,70,0.8)');
 
 /** Sobe, some e nasce de novo embaixo. `spread`: a fração da largura em que nasce. */
@@ -260,37 +191,6 @@ const KINDS = {
       }
     },
   },
-  /** Brilhos que acendem e apagam no lugar. */
-  brilho: {
-    density: 7,
-    most: 60,
-    step(particle, _seconds, width, height) {
-      const life = 1.6 + particle.seed * 1.8;
-      if (particle.age > life) {
-        particle.age = 0;
-        particle.x = Math.random() * width;
-        particle.y = Math.random() * height;
-      }
-    },
-    draw(context, particle, unit) {
-      const life = 1.6 + particle.seed * 1.8;
-      const shine = Math.sin((Math.min(particle.age, life) / life) * Math.PI);
-      stamp(context, glint(), particle, (8 + particle.depth * 18) * unit * shine, shine);
-    },
-  },
-  /** Línguas de fogo que sobem do chão e afinam. */
-  chama: {
-    density: 26,
-    most: 120,
-    step(particle, seconds, width, height) {
-      rise(particle, seconds, [width, height], { speed: height * 0.42, life: 1.3, spread: 0.62 });
-      particle.x += Math.sin(particle.age * 6 + particle.seed * TAU) * 14 * seconds;
-    },
-    draw(context, particle, unit) {
-      const rest = left(particle, 1.3);
-      stamp(context, flameDot(), particle, (12 + particle.depth * 30) * unit * rest, rest * 0.85);
-    },
-  },
   /** Pontos de luz que sobem devagar. */
   fagulha: {
     density: 14,
@@ -311,72 +211,6 @@ const KINDS = {
       );
     },
   },
-  bolha: {
-    density: 10,
-    most: 60,
-    step(particle, seconds, width, height) {
-      rise(particle, seconds, [width, height], { speed: height * 0.2, life: 4, spread: 0.95 });
-      particle.x += Math.sin(particle.age * 1.8 + particle.seed * TAU) * 16 * seconds;
-    },
-    draw(context, particle, unit) {
-      const rest = left(particle, 4);
-      stamp(context, bubble(), particle, (5 + particle.depth * 16) * unit, Math.min(1, rest * 4));
-    },
-  },
-  engrenagem: {
-    density: 5,
-    most: 24,
-    step(particle, seconds, width, height) {
-      rise(particle, seconds, [width, height], { speed: height * 0.11, life: 6.5, spread: 1 });
-    },
-    draw(context, particle, unit) {
-      const rest = left(particle, 6.5);
-      const turn = particle.age * (particle.seed > 0.5 ? 1.1 : -1.1) + 0.01;
-      const size = (12 + particle.depth * 24) * unit;
-      stamp(context, cog(), particle, size, Math.min(rest * 3, particle.age * 2, 0.95), turn);
-    },
-  },
-  nevoa: {
-    density: 9,
-    most: 46,
-    step(particle, seconds, width, height) {
-      rise(particle, seconds, [width, height], { speed: height * 0.07, life: 5, spread: 0.95 });
-      particle.x += Math.sin(particle.age * 0.8 + particle.seed * TAU) * 20 * seconds;
-    },
-    draw(context, particle, unit) {
-      const rest = left(particle, 5);
-      const size = (46 + particle.depth * 60) * unit * (1.3 - rest * 0.5);
-      stamp(context, mist(), particle, size, Math.min(rest, particle.age) * 0.75);
-    },
-  },
-  petala: {
-    density: 13,
-    most: 90,
-    step(particle, seconds, width, height) {
-      particle.y += (18 + particle.depth * 34) * seconds;
-      particle.x += (10 + Math.sin(particle.age * 1.4 + particle.seed * TAU) * 26) * seconds;
-      recycle(particle, width, height, 14);
-    },
-    draw(context, particle, unit) {
-      const turn = particle.age * (0.6 + particle.seed) + particle.seed * TAU;
-      stamp(context, petal(), particle, (6 + particle.depth * 10) * unit, 0.95, turn);
-    },
-  },
-  /** Folhas soltas, que caem girando. */
-  folha: {
-    density: 11,
-    most: 80,
-    step(particle, seconds, width, height) {
-      particle.y += (16 + particle.depth * 30) * seconds;
-      particle.x += (16 + Math.sin(particle.age * 1.8 + particle.seed * TAU) * 34) * seconds;
-      recycle(particle, width, height, 14);
-    },
-    draw(context, particle, unit) {
-      const turn = particle.age * (particle.seed - 0.5) * 3 + particle.seed * TAU;
-      const leaf = leaves[Math.floor(particle.seed * 97) % leaves.length] ?? petal;
-      stamp(context, leaf(), particle, (8 + particle.depth * 11) * unit, 0.95, turn);
-    },
-  },
   /** Aviões de papel que cruzam a cena, subindo e descendo. */
   aviao: {
     density: 5,
@@ -392,30 +226,9 @@ const KINDS = {
     },
     draw(context, particle, unit) {
       const { depth, seed, age } = particle;
-      const plane = planes[Math.floor(seed * 97) % planes.length] ?? petal;
+      const plane = planes[Math.floor(seed * 97) % planes.length] ?? softFlake;
       const turn = -0.12 - Math.cos(age * 1.6 + seed * TAU) * 0.3;
       stamp(context, plane(), particle, (15 + depth * 20) * unit, 0.95, turn);
-    },
-  },
-  /** Confete que vira no ar. */
-  confete: {
-    density: 18,
-    most: 130,
-    step(particle, seconds, width, height) {
-      particle.y += (26 + particle.depth * 46) * seconds;
-      particle.x += Math.sin(particle.age * 2.2 + particle.seed * TAU) * 22 * seconds;
-      recycle(particle, width, height, 10);
-    },
-    draw(context, { x, y, depth, seed, age }, unit) {
-      const size = (4 + depth * 5) * unit;
-      context.save();
-      context.globalAlpha = 0.95;
-      context.translate(x, y);
-      context.rotate(seed * TAU + age * (seed - 0.5) * 4);
-      context.scale(Math.cos(age * (3 + seed * 3)), 1);
-      context.fillStyle = CONFETTI[Math.floor(seed * 97) % CONFETTI.length] ?? '#fff';
-      context.fillRect(-size * 0.4, -size * 0.8, size * 0.8, size * 1.6);
-      context.restore();
     },
   },
   /** Morcegos que atravessam batendo as asas. */
@@ -460,70 +273,6 @@ const KINDS = {
       }
       context.fill();
       context.stroke();
-    },
-  },
-  /** Arcos de vento que giram em volta do meio. */
-  vento: {
-    density: 7,
-    most: 26,
-    step(particle, _seconds, width, height) {
-      // O centro do arco: um eixo de pé no meio, com a altura sorteada.
-      particle.x = width / 2;
-      particle.y = height * (0.24 + particle.seed * 0.66);
-    },
-    draw(context, particle, unit) {
-      const { depth, seed, age } = particle;
-      const radius = (52 + depth * 96) * unit;
-      const start = age * (1.5 + seed) + seed * TAU;
-      context.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(age * 1.3 + seed * TAU));
-      context.strokeStyle = '#d9fff2';
-      context.lineCap = 'round';
-      context.lineWidth = (1 + depth * 2.4) * unit;
-      context.beginPath();
-      context.ellipse(particle.x, particle.y, radius, radius * 0.26, 0, start, start + 1.5);
-      context.stroke();
-    },
-  },
-  /** Descargas curtas, que mudam de lugar a cada estalo. */
-  raio: {
-    density: 5,
-    most: 12,
-    step(particle, _seconds, width, height) {
-      if (particle.age > 0.5 + particle.depth * 1.1) {
-        particle.age = 0;
-        particle.seed = Math.random();
-        const angle = Math.random() * TAU;
-        particle.x = width * (0.5 + Math.cos(angle) * 0.27);
-        particle.y = height * (0.52 + Math.sin(angle) * 0.3);
-      }
-    },
-    draw(context, particle, unit) {
-      const { age, seed, depth } = particle;
-      const shine = age < 0.28 ? 1 - age / 0.28 : 0;
-      if (shine === 0) return;
-      const step = (12 + depth * 12) * unit;
-      const bolt = () => {
-        context.beginPath();
-        let x = particle.x;
-        let y = particle.y;
-        context.moveTo(x, y);
-        for (let index = 1; index <= 5; index += 1) {
-          x += Math.sin(seed * 97 * index) * step * 0.95 + Math.cos(seed * TAU) * step * 0.6;
-          y += Math.cos(seed * 61 * index) * step * 0.5 + Math.sin(seed * TAU) * step * 0.9;
-          context.lineTo(x, y);
-        }
-        context.stroke();
-      };
-      context.lineJoin = 'round';
-      context.lineCap = 'round';
-      context.globalAlpha = shine * 0.45;
-      context.strokeStyle = '#4f9bff';
-      context.lineWidth = 7 * unit;
-      bolt();
-      context.globalAlpha = shine;
-      context.strokeStyle = '#f0f8ff';
-      context.lineWidth = 2 * unit;
-      bolt();
     },
   },
 } satisfies Record<string, ParticleKind>;

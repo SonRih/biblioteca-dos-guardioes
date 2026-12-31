@@ -1,60 +1,93 @@
-import { FlowLayer, Particles } from '../../shared/fx/Effects';
-import { AURA_STYLES, type AuraGrade, type AuraKind } from './aura-styles';
+import { useEffect, useRef, useState } from 'react';
 
-/** Quanto aparece em cada raridade. */
-const GRADES: Record<AuraGrade, { light: number; amount: number; flows: boolean }> = {
-  rara: { light: 0.22, amount: 0, flows: false },
-  epica: { light: 0.42, amount: 0.45, flows: false },
-  lendaria: { light: 0.6, amount: 1, flows: true },
-};
-
-/** A caixa do efeito: mais larga que a pessoa, com o chão dele no chão dela. */
-const BOX = '-left-[14%] -top-[9%] h-[110%] w-[128%]';
+import type { CharacterLook } from '../../domain/characters/look';
+import { lookColor } from '../../domain/wardrobe/wardrobe';
+import { cn } from '../../shared/cn';
+import { useLiveEffects } from '../../shared/fx/prefs';
+import { type AuraPlace, BOX_STYLE } from './aura/caixa';
+import { auraOf } from './auras';
 
 /**
- * O efeito em volta do personagem (ADR-095, ADR-097 e ADR-119): um clarão atrás, luz no chão, o corpo do
- * efeito atrás e na frente da pessoa, e o que voa solto. A rara de coleção leva só um clarão leve; a épica,
- * também poucas partículas; a lendária, tudo (ADR-116).
+ * O efeito em volta do personagem (ADR-124): a luz da cor dele, que aparece na hora, e o desenho em duas telas, uma atrás e outra
+ * na frente. O motor só desce quando alguém na tela tem efeito.
  */
-export function Aura({ kind, grade }: { kind: AuraKind; grade: AuraGrade }) {
-  const { glow, floor, flows, particles } = AURA_STYLES[kind];
-  const { light, amount, flows: whole } = GRADES[grade];
-  const layers = (behind: boolean) =>
-    whole &&
-    flows
-      .filter((flow) => flow.behind === behind)
-      .map((flow) => (
-        <FlowLayer key={flow.kind} flow={flow} className={behind ? `${BOX} -z-10` : BOX} />
-      ));
+export function Aura({
+  look,
+  place,
+  close = false,
+  entering = false,
+}: {
+  look: CharacterLook;
+  place: AuraPlace;
+  /** Câmera de perto: o da frente esconderia o que se está escolhendo. */
+  close?: boolean;
+  /** Vai tocar uma entrada: as telas existem mesmo sem efeito. */
+  entering?: boolean;
+}) {
+  const behind = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const live = useLiveEffects();
+  const aura = auraOf(look);
+  const name = aura?.name ?? null;
+  const color = aura?.color ?? lookColor(look);
+  const drawn = name !== null || entering;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!drawn) return undefined;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    import('./aura/tela').then(
+      ({ runAura }) => {
+        if (!gone && behind.current && front.current)
+          stop = runAura([behind.current, front.current], { name, color }, place, {
+            animate: live,
+            onReady: () => {
+              setReady(true);
+            },
+          });
+      },
+      () => {
+        // Sem o motor fica a luz.
+      },
+    );
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, [drawn, name, color, place, live]);
+  if (!aura && !entering) return null;
   return (
     <>
       <span
-        className="pointer-events-none absolute inset-x-[2%] top-[8%] -z-10 aspect-square rounded-full"
-        style={{
-          opacity: light,
-          background: `radial-gradient(closest-side, rgb(${glow} / 0.55), rgb(${glow} / 0.2) 56%, transparent)`,
-        }}
+        className="pointer-events-none absolute inset-x-[2%] top-[8%] -z-20 aspect-square rounded-full opacity-30"
+        style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }}
       />
       <span
-        className="pointer-events-none absolute inset-x-[10%] bottom-[-1%] -z-10 h-[11%] rounded-[50%]"
-        style={{
-          opacity: light,
-          background: `radial-gradient(closest-side, rgb(${floor} / 0.8), rgb(${glow} / 0.4) 52%, transparent)`,
-        }}
+        className="pointer-events-none absolute inset-x-[6%] bottom-[2%] -z-20 h-[13%] rounded-[50%] opacity-60"
+        style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }}
       />
-      {layers(true)}
-      {layers(false)}
-      {amount > 0 && particles.length > 0 && (
-        <span className="pointer-events-none absolute -inset-x-[12%] -inset-y-[4%] [mask-image:radial-gradient(closest-side,black_66%,transparent)]">
-          {particles.map((item) => (
-            <Particles
-              key={item.kind}
-              kind={item.kind}
-              amount={item.amount * amount}
-              size={item.size}
-            />
-          ))}
-        </span>
+      {drawn && (
+        <>
+          <canvas
+            ref={behind}
+            aria-hidden="true"
+            data-efeito={name ?? ''}
+            className={cn(
+              'pointer-events-none absolute -z-10 max-w-none transition-opacity duration-500',
+              !ready ? 'opacity-0' : close && 'opacity-50',
+            )}
+            style={BOX_STYLE}
+          />
+          <canvas
+            ref={front}
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute max-w-none transition-opacity duration-500',
+              (!ready || close) && 'opacity-0',
+            )}
+            style={BOX_STYLE}
+          />
+        </>
       )}
     </>
   );

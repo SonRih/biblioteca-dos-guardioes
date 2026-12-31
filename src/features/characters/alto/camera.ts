@@ -44,6 +44,8 @@ export function createFraming(camera: PerspectiveCamera) {
   let whole: Shot = WHOLE;
   let friend: Shot | null = null;
   const now: Shot = { ...WHOLE };
+  /** Numa entrada, quem manda na câmera é a cena. */
+  let led = false;
   const middle = new Vector3();
   const goal = () =>
     isCloseUp(view) ? VIEWS[view] : view === 'mascote' ? (friend ?? whole) : whole;
@@ -80,7 +82,19 @@ export function createFraming(camera: PerspectiveCamera) {
     follow(next: Shot | null) {
       friend = next;
     },
+    /** A cena põe a câmera onde quer; nulo devolve a direção, e ela volta andando. */
+    lead(shot: Shot | null) {
+      led = shot !== null;
+      if (!shot) return;
+      Object.assign(now, shot);
+      place();
+    },
+    /** O enquadramento do corpo inteiro, com quem estiver em cena. */
+    whole: () => whole,
+    /** O enquadramento deste instante. */
+    now: now as Readonly<Shot>,
     step(seconds: number) {
+      if (led) return;
       const to = goal();
       const rest =
         Math.abs(to.high - now.high) +

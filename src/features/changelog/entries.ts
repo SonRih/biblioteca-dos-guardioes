@@ -22,7 +22,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-31',
-    title: 'Personagens refeitos por peças, e mascotes que crescem com você',
+    title: 'Personagens refeitos por peças, mascotes que crescem e efeitos novos',
     changes: [
       {
         kind: 'novo',
@@ -63,6 +63,22 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         kind: 'melhoria',
         text: 'No Guarda-roupa, cada mascote mostra as quatro fases dele e o que cada uma abre. Em Meu personagem, escolha traje e a cor de cada parte.',
+      },
+      {
+        kind: 'novo',
+        text: 'Efeitos refeitos do zero: o fogo e a energia nascem do contorno do personagem, a água dá a volta nele e os raios estalam em 3D. Engrenagens virou Relógio do Tempo, e marca a hora certa.',
+      },
+      {
+        kind: 'novo',
+        text: 'Cada épica, lendária e skin de festa tem um efeito só dela: tentáculos do abismo, eclipse, chuva de meteoros, tambores do trovão…',
+      },
+      {
+        kind: 'novo',
+        text: 'Entradas em 3D, uma para cada raridade: a rara chega num facho de luz, a épica cai do céu e racha o chão, e a lendária sai do escuro com entrada de cinema. Toque em “Ver em cena” no Guarda-roupa.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'O Guarda-roupa explica o que muda em cada raridade.',
       },
       {
         kind: 'correcao',
