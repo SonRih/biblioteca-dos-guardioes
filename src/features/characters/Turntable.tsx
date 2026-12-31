@@ -5,7 +5,7 @@ import { cn } from '../../shared/cn';
 import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
-import { actsOf } from './alto/atos';
+import { actsOf, ROLES } from './alto/papeis';
 import { createHighStage } from './alto/palco';
 import { Aura } from './Aura';
 import { auraOf } from './aura-styles';
@@ -36,7 +36,7 @@ const ACT_TIME = 6000;
 const movesOf = (look: CharacterLook) => {
   const figure = figureOf(look);
   return figure
-    ? actsOf(figure).map(({ act, label }) => ({ name: act, label }))
+    ? actsOf(ROLES[figure]).map(({ act, label }) => ({ name: act, label }))
     : Object.entries(MOVES).map(([name, { label }]) => ({ name, label }));
 };
 

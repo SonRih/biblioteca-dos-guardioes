@@ -254,6 +254,8 @@ def camadas(denso, dados, alcance=0.045):
 
 # ---------------------------------------------------------------- pesos
 def pesos_de(peca, co, tri):
+    if isinstance(peca.pesos, str) and peca.pesos.startswith("arma."):
+        return np.eye(len(C.ossos))[np.zeros(len(co), int)]  # troca de dono na hora de gravar
     if isinstance(peca.pesos, str):
         W = np.zeros((len(co), len(C.ossos)))
         W[:, C.i[peca.pesos]] = 1
@@ -417,6 +419,9 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
     tem_masc = {i for i in com if pecas[i].estampa is not None or any(len(f) > 3 and f[3] for f in pecas[i].beira)}
     tex2 = g.imagem(Image.fromarray((np.clip(masc, 0, 1) * 255 + 0.5).astype(np.uint8)), 80) if tem_masc else None
     usados, proprios, panos, correntes = [], [], [], []
+    mais = dict(mais or {})
+    if "ossoArma" in mais:
+        proprios.append(mais.pop("ossoArma"))
 
     def osso(n):
         if n not in usados:
@@ -430,7 +435,17 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         W = pesos_de(p, co, tri0)
         J4, W4 = quatro(W)
         nomes = [C.ossos[k] for k in range(len(C.ossos))]
-        if isinstance(p.grade, Corda):
+        if isinstance(p.pesos, str) and p.pesos.startswith("arma."):
+            nomes[0] = str(p.pesos)
+        if getattr(p, "asa", None):
+            ids, fora, spots = p.asa
+            for k, (n, q) in enumerate(zip(ids, spots)):
+                if not any(x["n"] == n for x in proprios):
+                    proprios.append({"n": n, "p": ids[0] if k else "spine01", "at": np.round(yup(q), 5).tolist()})
+            f = np.asarray(fora(co), float)
+            J4, W4 = quatro(np.c_[1 - f, f])
+            nomes = list(ids)
+        elif isinstance(p.grade, Corda):
             gr = p.grade
             n = gr.juntas
             ids = [f"{gr.nome}.{k}" for k in range(n)]
@@ -470,7 +485,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             nomes = nomes + [f"{gr.nome}{r}.{c_}" for r in range(L) for c_ in range(K)]
         J4 = np.array([osso(nomes[k]) for k in J4.ravel()]).reshape(J4.shape)
         J4 = np.where(W4 > 0, J4, 0)
-        ao = sombra(co, no, [*arv[p.parte], C.bvh] if p.pesos is None or p.pesos in C.i else arv[p.parte]) if p.classe not in ("luz", "vidro") else np.ones(len(co))
+        ao = sombra(co, no, [*arv[p.parte], C.bvh] if p.pesos is None or (isinstance(p.pesos, str) and p.pesos in C.i) else arv[p.parte]) if p.classe not in ("luz", "vidro") else np.ones(len(co))
         # quina viva onde a dobra é forte: normal por canto
         cn = np.empty(len(p.obj.data.loops) * 3, np.float32)
         p.obj.data.corner_normals.foreach_get("vector", cn)

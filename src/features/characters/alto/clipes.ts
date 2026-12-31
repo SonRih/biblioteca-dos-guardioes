@@ -25,6 +25,8 @@ export interface Aim {
   front: Three;
   up: Three;
   force: number;
+  /** Quanto o pulso acompanha a arma, em vez de só ela girar na mão. */
+  wrist?: number;
 }
 
 const FPS = 30;
@@ -35,6 +37,11 @@ const CLAW = [
   [-18, 28],
   [-14, 20],
 ] as const;
+/** A mão fechada em volta de um cabo: quanto cada junta dobra além da pose de modelagem, em graus. */
+const FIST = [50, 62, 34] as const;
+const THUMB = [34, 26, 22] as const;
+/** Até onde o pulso dobra para ajudar a arma. */
+const WRIST_REACH = 0.75;
 const RAD = Math.PI / 180;
 
 const vec = (spot: Three) => new Vector3(...spot);
@@ -229,6 +236,8 @@ export function createClips(
       ];
     }),
   ) as Record<Side, { axis: Vector3; palm: Vector3; sign: (i: number) => number }>;
+  /** O eixo em que o polegar cruza a palma: o do antebraço para os nós dos dedos. */
+  const across = (tag: Side) => way(at(`wrist.${tag}`), at(`finger3-1.${tag}`)).normalize();
   /** Fecha os dedos de uma mão só até `amount` do que o clipe pede. */
   function relax({ turns }: Frame, tag: Side, amount: number, fingers = [1, 2, 3, 4, 5]) {
     for (const i of fingers) {
@@ -273,14 +282,64 @@ export function createClips(
       return { turns, hip: [mirror ? -hip(0) : hip(0), hip(1), hip(2)] };
     },
     /** Gira a arma até a direção pedida, no eixo do personagem. */
-    aim({ turns }: Frame, which: string, { front, up, force }: Aim) {
+    aim({ turns }: Frame, which: string, { front, up, force, wrist = 0 }: Aim) {
       const weapon = weapons[which];
       const holder = bones[bones.find(({ n }) => n === which)?.p ?? -1];
       if (!weapon || !holder) return;
       const goal = basis(vec(front), vec(up)).multiply(
         basis(vec(weapon.frente), vec(weapon.cima)).invert(),
       );
-      turns.set(which, given(turns.get(holder.n)).clone().slerp(goal, force));
+      const hand = given(turns.get(holder.n));
+      const held = hand.clone().slerp(goal, force);
+      turns.set(which, held);
+      if (wrist <= 0 || !holder.n.startsWith('wrist')) return;
+      const tag = holder.n.slice(-1) as Side;
+      const angle = hand.angleTo(held);
+      const share = angle > 1e-3 ? Math.min(wrist, WRIST_REACH / angle) : 0;
+      const bent = hand.clone().slerp(held, share);
+      const extra = bent.clone().multiply(hand.clone().invert());
+      turns.set(holder.n, bent);
+      for (const [name, turn] of turns)
+        if (name.startsWith('finger') && name.endsWith(tag)) turn.premultiply(extra);
+    },
+    /** Dobra o cotovelo e traz à frente do corpo o que a mão segura. `amount`: 1 é o antebraço na horizontal. */
+    carry({ turns }: Frame, tag: Side, amount: number) {
+      const side = tag === 'L' ? 1 : -1;
+      const lift = new Quaternion()
+        .setFromAxisAngle(new Vector3(0, 1, 0), -side * 0.32 * amount)
+        .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -1.45 * amount));
+      const swing = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.12 * amount);
+      for (const [name, turn] of turns) {
+        if (!name.endsWith(`.${tag}`)) continue;
+        if (name.startsWith('upperarm')) turn.premultiply(swing);
+        else if (/^(lowerarm|wrist|finger)/.test(name)) turn.premultiply(lift);
+      }
+    },
+    /** Fecha a mão no que ela segura; `amount` menor deixa os dedos mais abertos, para coisa larga. */
+    hold({ turns }: Frame, tag: Side, amount: number) {
+      const { axis, palm, sign } = hands[tag];
+      const wrist = given(turns.get(`wrist.${tag}`));
+      for (const i of [2, 3, 4, 5]) {
+        let sum = 0;
+        FIST.forEach((bend, j) => {
+          sum += bend * RAD * sign(i) * amount;
+          turns.set(
+            `finger${String(i)}-${String(j + 1)}.${tag}`,
+            wrist.clone().multiply(new Quaternion().setFromAxisAngle(axis, sum)),
+          );
+        });
+      }
+      let sum = 0;
+      THUMB.forEach((bend, j) => {
+        sum += bend * RAD * amount;
+        turns.set(
+          `finger1-${String(j + 1)}.${tag}`,
+          wrist
+            .clone()
+            .multiply(new Quaternion().setFromAxisAngle(across(tag), sum * (tag === 'L' ? 1 : -1)))
+            .multiply(new Quaternion().setFromAxisAngle(palm, 0)),
+        );
+      });
     },
     relax,
     /** Aproxima os pés, sem tirá-los do chão: `share` é quanto fica da distância entre cada um e o quadril. */

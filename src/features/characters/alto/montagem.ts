@@ -14,9 +14,8 @@ import {
   type Vector4,
 } from 'three';
 
-import type { FigureName } from '../../../domain/characters/catalog';
 import { type BoneData, createRig } from '../motor/corpo';
-import { createActor, type Moment } from './atos';
+import { createActor, type Moment, type Role } from './atos';
 import { type ClipLibrary, createClips, type Weapon } from './clipes';
 import { given } from './dado';
 import type { Bursts } from './efeitos';
@@ -57,16 +56,22 @@ export interface Part {
   skirt?: boolean;
 }
 
-export type Pair = [number, number];
-/** Na arma, a partir do punho: [ao longo dela, para o lado]. O fio da lâmina, ou a boca do cano. */
+/** Na arma da mão direita, como foi modelada: as duas pontas do fio da lâmina, ou de onde e para onde sai o tiro. */
 export interface Edges {
-  edge?: [Pair, Pair];
-  barrel?: Pair;
+  blade?: readonly [Three, Three];
+  muzzle?: { from: Three; to: Three };
+}
+/** Uma asa: os ossos dela, da raiz à ponta, e de que lado fica. */
+export interface Wing {
+  bones: readonly string[];
+  side: 1 | -1;
 }
 const FLOOR = 0.02;
 /** Passos até o cabelo e o pano pararem no lugar. */
 const SETTLE = 90;
 const WEAPON = 'arma.R';
+const UP = new Vector3(0, 1, 0);
+const AHEAD = new Vector3(0, 0, 1);
 
 /** Põe malhas, cabelo, pano, rosto e gestos no mesmo esqueleto. */
 export function assemble({
@@ -75,15 +80,17 @@ export function assemble({
   parts,
   role,
   temper,
-  edges,
+  edges = {},
+  wings = [],
   light,
 }: {
   sheet: Sheet;
   library: ClipLibrary;
   parts: readonly Part[];
-  role: FigureName;
+  role: Role;
   temper: Temper;
-  edges?: Edges | undefined;
+  edges?: Edges;
+  wings?: readonly Wing[];
   light: Light;
 }) {
   const rig = createRig(sheet.ossos);
@@ -143,25 +150,14 @@ export function assemble({
 
   // ------------------------------------------------------------ arma
   const weapon = sheet.armas?.[WEAPON];
-  /** Um ponto da arma como foi modelada: `cima` é o rumo da lâmina, `frente` o do cano. */
-  const onWeapon = (along: number, aside: number, ahead = 0) => {
-    const { cima, frente } = given(weapon);
-    const up = new Vector3(...cima);
-    const side = new Vector3(1, 0, 0).addScaledVector(up, -up.x).normalize();
-    return at(WEAPON)
-      .addScaledVector(up, along)
-      .addScaledVector(side, aside)
-      .addScaledVector(new Vector3(...frente), ahead);
-  };
-  const { edge, barrel } = (weapon && edges) ?? {};
-  const blade = edge?.map(([along, aside]) => onWeapon(along, aside));
-  const muzzle = barrel && {
-    from: onWeapon(barrel[0], 0, barrel[1]),
-    to: onWeapon(barrel[0], 0, barrel[1] + 1),
+  const blade = edges.blade?.map((spot) => new Vector3(...spot));
+  const muzzle = edges.muzzle && {
+    from: new Vector3(...edges.muzzle.from),
+    to: new Vector3(...edges.muzzle.to),
   };
   const tips = (weapon?.pontas ?? []).map((tip) => new Vector3(...tip));
   /** Se a ponta da arma passaria do chão, ela gira na mão até encostar nele. */
-  const landWeapon = () => {
+  const landWeapon = (planted: boolean) => {
     if (tips.length === 0) return;
     const place = matrix(WEAPON);
     const fist = at(WEAPON).applyMatrix4(place);
@@ -169,6 +165,15 @@ export function assemble({
       tips
         .map((tip) => tip.clone().applyMatrix4(place))
         .reduce((low, tip) => (tip.y < low.y ? tip : low));
+    if (planted && weapon) {
+      // A mão corre pela haste até a ponta de baixo encostar no chão.
+      const along = new Vector3(...weapon.cima).transformDirection(place);
+      if (along.y > 0.5) {
+        along.multiplyScalar((FLOOR + 0.005 - lowest().y) / along.y);
+        place.premultiply(new Matrix4().makeTranslation(along.x, along.y, along.z));
+        return;
+      }
+    }
     for (let round = 0; round < 3; round += 1) {
       const way = lowest();
       if (way.y > FLOOR) return;
@@ -184,6 +189,27 @@ export function assemble({
         .premultiply(new Matrix4().makeTranslation(-fist.x, -fist.y, -fist.z))
         .premultiply(new Matrix4().makeRotationFromQuaternion(turn))
         .premultiply(new Matrix4().makeTranslation(fist));
+    }
+  };
+
+  // ------------------------------------------------------------ asas
+  let beat = 0;
+  const [outward, spread] = [new Quaternion(), new Quaternion()];
+  /** As asas respiram no descanso e batem com força quando o corpo age. */
+  const flap = ({ turns }: Moment['frame'], seconds: number, acting: boolean) => {
+    const chest = turns.get('spine01');
+    if (!chest || wings.length === 0) return;
+    beat += seconds * (acting ? 9 : 1.7);
+    for (const { bones, side } of wings) {
+      const turn = chest.clone();
+      bones.forEach((bone, i) => {
+        const wave = Math.sin(beat - i * 0.7);
+        const size = (acting ? 0.42 : 0.09) * (i ? 0.7 : 1);
+        turn
+          .multiply(outward.setFromAxisAngle(UP, side * (wave * size + (acting ? 0.1 : 0))))
+          .multiply(spread.setFromAxisAngle(AHEAD, side * wave * size * 0.45));
+        turns.set(bone, turn.clone());
+      });
     }
   };
 
@@ -203,9 +229,11 @@ export function assemble({
     /** Os ossos, para quem posa a figura por outro caminho (as fotos). */
     rig,
     /** Leva o corpo, o cabelo, o pano e o rosto ao instante pedido. `still`: já assentado, sem movimento. */
-    move({ frame, grips, face, wind }: Moment, angle: number, seconds: number, still = false) {
+    move(moment: Moment, angle: number, seconds: number, still = false) {
+      const { frame, grips, face, wind, planted, acting } = moment;
+      flap(frame, seconds, acting);
       rig.play(frame, angle, seconds, [0, 0], grips);
-      landWeapon();
+      landWeapon(planted);
       air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(wind);
       if (still) this.settle(angle);
       else springs.step(seconds, air, angle);

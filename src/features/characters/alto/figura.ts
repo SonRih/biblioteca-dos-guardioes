@@ -1,4 +1,4 @@
-import { type MeshStandardMaterial, SkinnedMesh, TextureLoader } from 'three';
+import { type MeshStandardMaterial, SkinnedMesh, TextureLoader, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import type { FigureName } from '../../../domain/characters/catalog';
@@ -6,6 +6,7 @@ import type { ClipLibrary } from './clipes';
 import type { Light } from './luz';
 import { TEMPERS } from './molas';
 import { assemble, type Edges, type Part, type Sheet } from './montagem';
+import { ROLES } from './papeis';
 
 /** De onde vêm os arquivos de cada figura. */
 export interface FigureSource {
@@ -16,7 +17,9 @@ export interface FigureSource {
 
 /** Quem é mais alto que os outros entra um pouco menor, para caber no mesmo quadro. */
 export const FIGURE_SIZE: Partial<Record<FigureName, number>> = { alvorada: 0.93, vazio: 0.84 };
-const EDGES: Partial<Record<FigureName, Edges>> = {
+type Pair = readonly [number, number];
+/** Na arma, a partir do punho: [ao longo dela, para o lado]. O fio da lâmina, ou a boca do cano. */
+const EDGES: Partial<Record<FigureName, { edge?: readonly [Pair, Pair]; barrel?: Pair }>> = {
   alvorada: {
     edge: [
       [0.55, 0],
@@ -31,6 +34,28 @@ const EDGES: Partial<Record<FigureName, Edges>> = {
   },
   rastreadora: { barrel: [0.115, 0.66] },
 };
+const WEAPON = 'arma.R';
+/** Os pontos da arma no lugar em que ela foi modelada: `cima` é o rumo da lâmina, `frente` o do cano. */
+function edgesOf(name: FigureName, { ossos, armas }: Sheet): Edges {
+  const { edge, barrel } = EDGES[name] ?? {};
+  const weapon = armas?.[WEAPON];
+  const fist = ossos.find(({ n }) => n === WEAPON)?.at;
+  if (!weapon || !fist) return {};
+  const up = new Vector3(...weapon.cima);
+  const side = new Vector3(1, 0, 0).addScaledVector(up, -up.x).normalize();
+  const spot = (along: number, aside: number, ahead = 0) =>
+    new Vector3(...fist)
+      .addScaledVector(up, along)
+      .addScaledVector(side, aside)
+      .addScaledVector(new Vector3(...weapon.frente), ahead)
+      .toArray() as [number, number, number];
+  return {
+    ...(edge && { blade: [spot(...edge[0]), spot(...edge[1])] }),
+    ...(barrel && {
+      muzzle: { from: spot(barrel[0], 0, barrel[1]), to: spot(barrel[0], 0, barrel[1] + 1) },
+    }),
+  };
+}
 export const loader = new GLTFLoader();
 // A política de segurança do site não deixa ler a textura com `fetch`: ela entra como imagem comum.
 loader.register((parser) => {
@@ -59,9 +84,9 @@ export async function openFigure(name: FigureName, source: FigureSource, light: 
     sheet,
     library,
     parts,
-    role: name,
+    role: ROLES[name],
     temper: TEMPERS[name],
-    edges: EDGES[name],
+    edges: edgesOf(name, sheet),
     light,
   });
 }

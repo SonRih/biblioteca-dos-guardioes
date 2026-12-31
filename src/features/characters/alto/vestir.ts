@@ -14,7 +14,8 @@ import { type BodyName, createWarp, shapeOf } from './corpos';
 import { given } from './dado';
 import { loader } from './figura';
 import type { Light } from './luz';
-import { assemble, type Part, type Sheet } from './montagem';
+import { assemble, type Edges, type Part, type Sheet, type Wing } from './montagem';
+import { type HandSheet, roleFor } from './papeis';
 import { type Cap, press, tucksAway } from './touca';
 import type { SpringSheet, Temper } from './molas';
 
@@ -48,6 +49,10 @@ export interface PieceSheet {
   /** Por parte: quais pontos do corpo ficam escondidos. */
   cobre?: Record<string, string>;
   armas?: Partial<Record<string, Weapon>>;
+  /** O que ela é na mão, e onde ficam o fio da lâmina e a boca do cano. */
+  mao?: HandSheet & { fio?: [Three, Three]; boca?: { de: Three; ate: Three } };
+  /** Asas: os ossos de cada uma, da raiz à ponta. */
+  asas?: { ossos: string[]; lado: 1 | -1 }[];
   /** Chapéu, faixa ou fone: até onde o cabelo cabe. */
   touca?: Cap;
   /** Calça e calçado: de onde até onde vai, para um entrar no outro. */
@@ -314,6 +319,9 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
   }
 
   const armas: Partial<Record<string, Weapon>> = {};
+  const hands: HandSheet[] = [];
+  const edges: Edges = {};
+  const wings: Wing[] = [];
   const paints: [string, string][] = Object.entries(dress.paints);
   paints.push(['sobrancelha', dress.paints.cabelo]);
   worn.forEach(({ sheet, meshes, own, wears }, order) => {
@@ -322,8 +330,10 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const parent = index.get(`${tag}/${p}`) ?? find(p);
       const lead = given(owner[parent]);
       const spot = n.startsWith('mecha') ? fit(at) : at;
-      index.set(`${tag}/${n}`, bones.length);
-      bones.push({ n: `${tag}/${n}`, p: parent, at: warp.spot(spot, lead).toArray() as Three });
+      // O osso da arma é um só por mão, e quem mira o conhece pelo nome.
+      const name = n.startsWith('arma.') ? n : `${tag}/${n}`;
+      index.set(name, bones.length);
+      bones.push({ n: name, p: parent, at: warp.spot(spot, lead).toArray() as Three });
       owner.push(lead);
     }
     const joint = (name: string) => index.get(`${tag}/${name}`) ?? find(name);
@@ -348,7 +358,21 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       });
       if (skirt) for (const knot of knots) hung.add(knot);
     }
-    Object.assign(armas, sheet.armas);
+    const moved = (spot: Three, side = 'R') =>
+      warp.spot(spot, find(`wrist.${side}`)).toArray() as Three;
+    for (const [weapon, { frente, cima, pontas }] of Object.entries(sheet.armas ?? {}) as [
+      string,
+      Weapon,
+    ][])
+      armas[weapon] = { frente, cima, pontas: pontas.map((spot) => moved(spot, weapon.slice(-1))) };
+    if (sheet.mao) hands.push(sheet.mao);
+    if (sheet.mao?.lado === 'R') {
+      const { fio, boca } = sheet.mao;
+      if (fio) edges.blade = [moved(fio[0]), moved(fio[1])];
+      if (boca) edges.muzzle = { from: moved(boca.de), to: moved(boca.ate) };
+    }
+    for (const { ossos, lado } of sheet.asas ?? [])
+      wings.push({ bones: ossos.map((bone) => `${tag}/${bone}`), side: lado });
     for (const [zone, { cor }] of Object.entries(sheet.zonas ?? {}))
       paints.push([`${tag}/${zone}`, own.paints?.[zone] ?? cor]);
     for (const mesh of meshes) {
@@ -412,7 +436,16 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     alto: warp.spot([0, base.alto, 0], head).y,
     olho: warp.spot([0, base.olho, 0], head).y,
   };
-  const figure = assemble({ sheet, library, parts, role: 'guardiao-m', temper: SOFT, light });
+  const figure = assemble({
+    sheet,
+    library,
+    parts,
+    role: roleFor(hands),
+    temper: SOFT,
+    edges,
+    wings,
+    light,
+  });
   for (const [zone, color] of paints) figure.tint(zone, color);
   return figure;
 }
