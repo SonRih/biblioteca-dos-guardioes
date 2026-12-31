@@ -1,5 +1,5 @@
 import type { ClosedSkin, Showpiece } from '../../domain/characters/catalog';
-import { closedSkin, figureOf, showpiece, type CharacterLook } from '../../domain/characters/look';
+import { closedSkin, showpiece, type CharacterLook } from '../../domain/characters/look';
 import type { Flow } from '../../shared/fx/flow';
 import type { ParticleName } from '../../shared/fx/particles';
 
@@ -13,20 +13,26 @@ interface AuraStyle {
   particles: readonly { kind: ParticleName; amount: number; size: number }[];
 }
 
-/** Efeito escolhido ou, sem um, o da lendária, skin de festa ou personagem pronto (ADR-106, 107 e 120). */
-export type AuraKind = NonNullable<CharacterLook['aura']> | Showpiece | ClosedSkin;
+/** Skins de herói e vilão que têm efeito próprio, vestidas por inteiro. */
+const OWN = ['mareante', 'carmesim', 'veu'] as const;
+/** Efeito escolhido ou, sem um, o da lendária, skin de festa, herói ou vilão (ADR-106, 107 e 120). */
+export type AuraKind =
+  NonNullable<CharacterLook['aura']> | Showpiece | ClosedSkin | (typeof OWN)[number];
 /** Quanto do efeito aparece: só um clarão, com poucas partículas, ou inteiro. */
 export type AuraGrade = 'rara' | 'epica' | 'lendaria';
 
 /**
- * O efeito que acompanha esta aparência. Os personagens de acabamento alto ficam só com a luz e poucas partículas: nada
- * passa na frente do modelo, e os golpes já soltam os próprios efeitos (ADR-121).
+ * O efeito que acompanha esta aparência. Os personagens prontos ficam só com a luz e poucas partículas: nada passa na
+ * frente do modelo, e os golpes já soltam os próprios efeitos (ADR-121).
  */
 export function auraOf(look: CharacterLook): { kind: AuraKind; grade: AuraGrade } | null {
-  const own = look.aura ?? showpiece(look);
+  const own =
+    look.aura ??
+    showpiece(look) ??
+    (look.outfit === look.hat ? OWN.find((name) => name === look.outfit) : undefined);
   if (own) return { kind: own, grade: 'lendaria' };
   const closed = closedSkin(look);
-  return closed && { kind: closed, grade: figureOf(look) ? 'epica' : 'lendaria' };
+  return closed && { kind: closed, grade: 'epica' };
 }
 
 export const AURA_STYLES: Record<AuraKind, AuraStyle> = {

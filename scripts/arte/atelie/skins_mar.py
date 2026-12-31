@@ -828,6 +828,7 @@ def tambor():
         x.cobre = False
     _ = corpo_
     h = calca("c", (0.018, 0.060, 0.070, 0.030), 1.60, 1.88, 0.12, "tela")[0]
+    cobre_(j[0].obj, h[0].obj, 0.014, 3)  # a barra do colete fica por fora da calça larga
     q = pe(0.012, 0.92, 0, 0)
     recorta(q, lambda x: np.maximum(x[:, 2] - 0.90, 0.32 - x[:, 2]))
     h.append(Peca(q, "k", trama="tiras", parte="pes", dobra=0.3, teto=1500))

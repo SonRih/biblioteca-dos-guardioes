@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 import estante from '../../shared/arte/estante.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
 import forja from '../../shared/arte/nivel-forja.webp';
-import { DEFAULT_LOOK, STARTER_LOOK, type CharacterLook } from '../../domain/characters/look';
-import { wearSkin, type SkinPiece } from '../../domain/wardrobe/wardrobe';
+import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
+import { skinModel } from '../../domain/wardrobe/models';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { Pedestal } from '../characters/Pedestal';
@@ -45,14 +45,13 @@ const REASONS = [
   },
 ];
 
-const skin = (piece: SkinPiece) => wearSkin(DEFAULT_LOOK, piece);
 /** Guardiões da casa: o que é de todos no meio, e quatro de missão em volta. */
 const GUARDIANS: { name: string; color: string; look: CharacterLook; wide?: boolean }[] = [
-  { name: 'Guardião da Alvorada', color: '#ffc766', look: skin('alvorada'), wide: true },
-  { name: 'Punho do Relâmpago', color: '#4fe0ff', look: skin('relampago') },
-  { name: 'Guardião', color: '#f0a63a', look: STARTER_LOOK },
-  { name: 'Rastreadora', color: '#60e2ce', look: skin('rastreadora') },
-  { name: 'Rei Faminto', color: '#d8404a', look: skin('vazio'), wide: true },
+  { name: 'Guardião da Alvorada', color: '#ffc766', look: skinModel('alvorada'), wide: true },
+  { name: 'Punho do Relâmpago', color: '#4fe0ff', look: skinModel('relampago') },
+  { name: 'Guardião', color: '#f0a63a', look: DEFAULT_LOOK },
+  { name: 'Rastreadora', color: '#60e2ce', look: skinModel('rastreadora') },
+  { name: 'Rei Faminto', color: '#d8404a', look: skinModel('vazio'), wide: true },
 ];
 
 const PROMISES = [

@@ -1,6 +1,6 @@
 import { Matrix3, Vector3 } from 'three';
 
-import type { BoneData } from '../motor/corpo';
+import type { BoneData } from './corpo';
 import { given } from './dado';
 
 /**

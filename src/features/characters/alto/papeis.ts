@@ -1,4 +1,4 @@
-import type { FigureName } from '../../../domain/characters/catalog';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
 import { ACTS, type Gesture, lean, rise, type Role, type Step, swell } from './atos';
 import type { Aim } from './clipes';
 
@@ -71,9 +71,7 @@ const NEWCOMER: Role = {
   },
 };
 
-export const ROLES: Record<FigureName, Role> = {
-  'guardiao-m': NEWCOMER,
-  'guardiao-f': NEWCOMER,
+export const ROLES: Record<ClosedSkin, Role> = {
   relampago: {
     grips: '',
     idle: { clip: 'Punch_Jab', until: 0, speed: 0 },

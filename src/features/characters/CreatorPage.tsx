@@ -4,30 +4,23 @@ import { Link, useNavigate } from 'react-router';
 import {
   AURAS,
   BODIES,
-  OUTFIT_COLORS,
   LEGENDS,
+  OUTFIT_COLORS,
   PETS,
-  SKIN_LEFT_HANDS,
-  SKIN_OUTFITS,
-  SKIN_RIGHT_HANDS,
   SKINS,
-  STYLES,
   type Style,
 } from '../../domain/characters/catalog';
 import {
   closedSkin,
   DEFAULT_LOOK,
-  figureOf,
   fullLegend,
-  collectionStep,
-  showpiece,
   PRESETS,
   randomLook,
   type CharacterLook,
 } from '../../domain/characters/look';
+import { skinModel } from '../../domain/wardrobe/models';
 import {
   displayLook,
-  displaySkin,
   lockedPieces,
   standOpen,
   wearSkin,
@@ -38,16 +31,14 @@ import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { FormError } from '../../shared/ui/FormError';
 import { useWardrobe } from '../progress/use-progress';
-import { CharacterFigure } from './CharacterFigure';
-import { Choice, GRID } from './Choice';
-import { choose, CREATOR_TABS, isWhole, wearing, type Slot } from './creator-tabs';
-import { paints } from './draw';
-import { EntranceFx } from './Entrance';
-import { Pedestal } from './Pedestal';
-import { LEGEND_STANDS, standOf } from './stands';
-import { StagePicker } from './StagePicker';
+import { Choice, GRID, PieceChoice } from './Choice';
+import { Swatches } from './ColorZones';
+import { CreatorStage, STAGE_MODES, type StageMode } from './CreatorStage';
+import { CREATOR_TABS, wearing } from './creator-tabs';
 import { SavedLooks, type Saved } from './SavedLooks';
-import { TurnStage } from './TurnButton';
+import { SlotPanel, SlotTabs, StyleFilter } from './SlotPanel';
+import { StagePicker } from './StagePicker';
+import { LEGEND_STANDS } from './stands';
 
 /** Desfazer e refazer: cada escolha é um passo, e nada é salvo até a pessoa mandar. */
 function useHistory(initial: CharacterLook) {
@@ -87,240 +78,9 @@ function useHistory(initial: CharacterLook) {
   };
 }
 
-function Swatches({
-  title,
-  palette,
-  value,
-  none,
-  onChange,
-}: {
-  title: string;
-  palette: readonly { value: string; label: string }[];
-  value: string | null;
-  none?: string | undefined;
-  onChange: (value: string | null) => void;
-}) {
-  return (
-    <div role="group" aria-label={title} className="flex flex-wrap items-center gap-2">
-      {none && (
-        <button
-          type="button"
-          aria-pressed={value === null}
-          onClick={() => {
-            onChange(null);
-          }}
-          className={cn(
-            'h-9 rounded-full border px-3 text-sm',
-            value === null ? 'border-accent text-accent' : 'border-white/25 hover:border-white/60',
-          )}
-        >
-          {none}
-        </button>
-      )}
-      {palette.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          aria-label={`${title}: ${option.label}`}
-          title={option.label}
-          onClick={() => {
-            onChange(option.value);
-          }}
-          className={cn(
-            'size-9 rounded-full border border-white/25 transition-transform hover:scale-110',
-            value === option.value && 'outline-2 outline-offset-2 outline-accent',
-          )}
-          style={{ backgroundColor: option.value }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function StyleFilter({
-  value,
-  onChange,
-}: {
-  value: Style | null;
-  onChange: (value: Style | null) => void;
-}) {
-  const all: [Style | null, string][] = [
-    [null, 'Todos'],
-    ...(Object.entries(STYLES) as [Style, string][]),
-  ];
-  return (
-    <div role="group" aria-label="Estilo" className="flex flex-wrap gap-2">
-      {all.map(([key, label]) => (
-        <button
-          key={label}
-          type="button"
-          aria-pressed={value === key}
-          onClick={() => {
-            onChange(key);
-          }}
-          className={cn(
-            'h-9 rounded-full border px-3 text-sm',
-            value === key
-              ? 'border-accent bg-accent/15 text-accent'
-              : 'border-white/20 hover:border-white/50',
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** As opções de uma parte do personagem, com a cor logo acima quando a peça tem cor. */
-function SlotPanel({
-  slot,
-  look,
-  owned,
-  set,
-}: {
-  slot: Slot;
-  look: CharacterLook;
-  owned: ReadonlySet<string>;
-  set: (update: (look: CharacterLook) => CharacterLook) => void;
-}) {
-  const [style, setStyle] = useState<Style | null>(null);
-  const { color } = slot;
-  const painted = color && paints(look, color.key);
-  // Num modelo inteiro só a cor muda; a roupa continua aqui, para trocar de modelo.
-  const fixed = isWhole(look) && slot.key !== 'outfit';
-  if (fixed && !painted) return null;
-  const styled = slot.options.some((option) => option.style);
-  const free = slot.options.filter(
-    (option) => !(SKIN_PARTS[slot.key]?.has(option.value) ?? false) || owned.has(option.value),
-  );
-  const options = [
-    ...(slot.none && !style ? [{ value: null, label: slot.none }] : []),
-    ...free.filter((option) => !style || option.style === style),
-  ];
-  return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 font-display text-lg">{fixed ? color?.title : slot.title}</legend>
-      {styled && <StyleFilter value={style} onChange={setStyle} />}
-      {painted && (
-        <Swatches
-          title={color.title}
-          palette={color.palette}
-          value={look[color.key]}
-          none={color.none}
-          onChange={(value) => {
-            set((current) => ({ ...current, [color.key]: value }));
-          }}
-        />
-      )}
-      {!fixed && (
-        <div className={GRID}>
-          {options.map((option) => (
-            <Choice
-              key={option.value ?? 'nenhum'}
-              label={option.label}
-              selected={look[slot.key] === option.value}
-              zoom={slot.zoom}
-              look={{ ...choose(look, slot, option.value), ...slot.clear }}
-              onSelect={() => {
-                set((current) => {
-                  const next = choose(current, slot, option.value);
-                  return closedSkin(current) && next.outfit !== current.outfit
-                    ? { ...next, hat: null }
-                    : next;
-                });
-              }}
-            />
-          ))}
-        </div>
-      )}
-    </fieldset>
-  );
-}
-
 /** Mascote e efeito acompanham a pessoa: trocar de modelo não os tira. */
 const extras = ({ pet, petColor, aura }: CharacterLook) => ({ pet, petColor, aura });
 const NO_EXTRAS = extras(DEFAULT_LOOK);
-
-const named = (options: readonly { value: string }[]) =>
-  new Set<string>(options.map(({ value }) => value));
-/** O que, em cada parte, vem de uma skin: só aparece para quem a ganhou. */
-const SKIN_PARTS: Partial<Record<keyof CharacterLook, ReadonlySet<string>>> = {
-  outfit: named(SKIN_OUTFITS),
-  hat: named(SKIN_OUTFITS),
-  left: named(SKIN_LEFT_HANDS),
-  right: named(SKIN_RIGHT_HANDS),
-};
-
-type View = 'corpo' | 'girar' | 'rosto' | 'miniatura';
-const VIEWS: Record<View, string> = {
-  corpo: 'Corpo',
-  girar: '3D',
-  rosto: 'Rosto',
-  miniatura: 'Miniaturas',
-};
-
-/** O personagem no pedestal, de corpo inteiro, de perto ou nos tamanhos em que aparece no app. */
-function Stage({ look, view, name }: { look: CharacterLook; view: View; name: string }) {
-  if (view === 'miniatura') {
-    return (
-      <div className="flex size-full items-center justify-center gap-6 sm:gap-10">
-        {[
-          ['Salão', 'h-44 w-36 sm:h-64 sm:w-52'],
-          ['Lista', 'size-20 sm:size-28'],
-          ['Menu', 'size-11 sm:size-14'],
-        ].map(([label, size]) => (
-          <figure key={label} className="flex flex-col items-center gap-2 text-sm text-muted">
-            <span
-              className={cn('relative block overflow-hidden rounded-2xl bg-white/[0.06]', size)}
-            >
-              <CharacterFigure
-                look={look}
-                pose={label === 'Salão' ? 'pe' : 'rosto'}
-                className={cn(
-                  'absolute left-1/2 max-w-none -translate-x-1/2',
-                  label === 'Salão' ? 'bottom-[2%] w-[100%]' : '-top-[6%] w-[128%]',
-                )}
-              />
-            </span>
-            <figcaption>{label}</figcaption>
-          </figure>
-        ))}
-      </div>
-    );
-  }
-  if (view === 'girar') {
-    return (
-      <div className="flex size-full items-start justify-center overflow-hidden pt-[3%]">
-        <div className="aspect-[4/5] h-[78%]">
-          <TurnStage look={look} aside />
-          <span className="sr-only">{name}</span>
-        </div>
-      </div>
-    );
-  }
-  if (view === 'rosto') {
-    return (
-      <div className="flex size-full items-end justify-center overflow-hidden">
-        <div className="fade-in aspect-square h-[88%] shrink-0">
-          <CharacterFigure look={look} pose="rosto" className="relative size-full" />
-          <span className="sr-only">{name}</span>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="flex size-full items-center justify-center overflow-hidden">
-      <div className="relative aspect-[4/5] h-[90%] -translate-y-[4%]">
-        <Pedestal glow stand={standOf(look)} />
-        <CharacterFigure look={look} className="relative size-full" />
-        {(showpiece(look) ?? collectionStep(look)) && <EntranceFx key={look.outfit} look={look} />}
-        <span className="sr-only">{name}</span>
-      </div>
-    </div>
-  );
-}
 
 const NAMES = new Intl.ListFormat('pt-BR');
 const NOTHING = { value: null, label: 'Nenhum', rarity: null, locked: false };
@@ -336,10 +96,11 @@ const TABS = [
   { id: 'skins', label: 'Skins' },
 ];
 
-/** O Guardião primeiro: é a base nova, com corpo e cores para mudar (ADR-121). */
+/** O Guardião e a Guardiã primeiro: são o ponto de partida de todo mundo. */
+const STARTERS = new Set(['guardiao', 'guardia']);
 const MODELS = [
-  ...PRESETS.filter(({ look }) => figureOf(look)),
-  ...PRESETS.filter(({ look }) => !figureOf(look)),
+  ...PRESETS.filter(({ key }) => STARTERS.has(key)),
+  ...PRESETS.filter(({ key }) => !STARTERS.has(key)),
 ];
 
 function Models({
@@ -363,7 +124,6 @@ function Models({
             key={preset.key}
             label={preset.label}
             look={preset.look}
-            zoom="corpo"
             selected={JSON.stringify(preset.look) === JSON.stringify({ ...look, ...NO_EXTRAS })}
             onSelect={() => {
               set((current) => ({ ...preset.look, ...extras(current) }));
@@ -455,7 +215,8 @@ export function Creator({
 }) {
   const { look, set, undo, redo, canUndo, canRedo } = useHistory(initial);
   const [tab, setTab] = useState('modelos');
-  const [view, setView] = useState<View>('corpo');
+  const [part, setPart] = useState<string | null>(null);
+  const [mode, setMode] = useState<StageMode>('perto');
   const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const wardrobe = useWardrobe().data;
@@ -481,7 +242,9 @@ export function Creator({
     document.title = `${title} — Biblioteca dos Guardiões`;
   }, [title]);
 
-  const slots = CREATOR_TABS.find((item) => item.id === tab)?.slots;
+  const slots = CREATOR_TABS.find((item) => item.id === tab)?.slots ?? [];
+  const slot = slots.find(({ key }) => key === part) ?? slots[0];
+  const closed = closedSkin(look);
   let panel: ReactNode;
   if (tab === 'modelos') {
     panel = <Models look={look} set={set} />;
@@ -507,7 +270,6 @@ export function Creator({
                 key={value}
                 label={label}
                 look={{ ...displayLook(look), body: value }}
-                zoom="corpo"
                 selected={look.body === value}
                 onSelect={() => {
                   set((current) => ({ ...current, body: value }));
@@ -553,17 +315,12 @@ export function Creator({
         <div className={GRID}>
           {[{ ...NOTHING, color: look.petColor }, ...pets].map(
             ({ value, label, color, rarity, locked: missing }) => (
-              <Choice
+              <PieceChoice
                 key={value ?? 'nenhum'}
                 label={label}
                 rarity={rarity}
                 locked={missing}
-                look={{
-                  ...look,
-                  pet: value,
-                  petColor: look.pet === value ? look.petColor : color,
-                }}
-                zoom={value ? 'mascote' : 'corpo'}
+                file={value && `mascote-${value}`}
                 selected={look.pet === value}
                 onSelect={() => {
                   set((current) =>
@@ -588,7 +345,6 @@ export function Creator({
               rarity={rarity}
               locked={missing}
               look={{ ...look, aura: value }}
-              zoom="corpo"
               effects
               selected={look.aura === value}
               onSelect={() => {
@@ -628,8 +384,7 @@ export function Creator({
               label={skin.name}
               locked={!skin.unlockedAt}
               rarity={skin.rarity}
-              look={displaySkin(look, skin.piece)}
-              zoom="corpo"
+              look={skinModel(skin.piece)}
               selected={look.outfit === skin.piece && look.hat === skin.piece}
               onSelect={() => {
                 set((current) => wearSkin(current, skin.piece));
@@ -639,10 +394,19 @@ export function Creator({
         </div>
       </fieldset>
     );
-  } else {
-    panel = slots?.map((slot) => (
-      <SlotPanel key={slot.key} slot={slot} look={look} owned={owned} set={set} />
-    ));
+  } else if (slot && (!closed || slot.key === 'outfit')) {
+    panel = (
+      <div className="flex flex-col gap-5">
+        <SlotTabs
+          slots={closed ? [slot] : slots}
+          open={slot}
+          onOpen={({ key }) => {
+            setPart(key);
+          }}
+        />
+        <SlotPanel key={slot.key} slot={slot} look={look} owned={owned} set={set} />
+      </div>
+    );
   }
 
   const TOOL =
@@ -712,8 +476,8 @@ export function Creator({
             );
           })}
         </div>
-        <div className="relative order-1 h-[38dvh] shrink-0 side:order-2 side:h-auto">
-          <Stage look={look} view={view} name={title} />
+        <div className="relative order-1 h-[42dvh] shrink-0 overflow-hidden side:order-2 side:h-auto">
+          <CreatorStage look={look} mode={mode} focus={slot?.view ?? 'corpo'} name={title} />
           <div className="absolute inset-x-3 top-3 flex justify-between gap-2 lg:inset-x-6 lg:top-5">
             <div className="flex gap-2">
               <button type="button" className={TOOL} disabled={!canUndo} onClick={undo}>
@@ -744,17 +508,17 @@ export function Creator({
               aria-label="Como ver"
               className="flex rounded-lg border border-white/20 bg-black/75 p-0.5 backdrop-blur-sm"
             >
-              {(Object.entries(VIEWS) as [View, string][]).map(([key, label]) => (
+              {(Object.entries(STAGE_MODES) as [StageMode, string][]).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  aria-pressed={view === key}
+                  aria-pressed={mode === key}
                   onClick={() => {
-                    setView(key);
+                    setMode(key);
                   }}
                   className={cn(
                     'h-10 rounded-md px-3 text-sm',
-                    view === key ? 'bg-white/15 text-text' : 'text-muted hover:text-text',
+                    mode === key ? 'bg-white/15 text-text' : 'text-muted hover:text-text',
                   )}
                 >
                   {label}
@@ -774,12 +538,11 @@ export function Creator({
           </div>
         </div>
         <div className="order-3 flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4 side:border-l side:border-white/10 lg:p-6">
-          {isWhole(look) && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-3 text-sm">
+          {closed && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-3 text-sm">
               <p>
-                {closedSkin(look)
-                  ? 'Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta quando você tirar a skin.'
-                  : 'O Guardião vem inteiro. Escolha o corpo e as cores de pele, olhos, cabelo e moletom. Para trocar cada peça, monte por partes.'}
+                Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta
+                quando você tirar a skin.
               </p>
               <button
                 type="button"
@@ -788,12 +551,12 @@ export function Creator({
                   set((current) => ({
                     ...current,
                     outfit: DEFAULT_LOOK.outfit,
-                    outfitColor: DEFAULT_LOOK.outfitColor,
                     hat: null,
+                    paints: {},
                   }));
                 }}
               >
-                {closedSkin(look) ? 'Tirar a skin' : 'Montar por partes'}
+                Tirar a skin
               </button>
             </div>
           )}

@@ -1,7 +1,7 @@
 import { type MeshStandardMaterial, SkinnedMesh, TextureLoader, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import type { FigureName } from '../../../domain/characters/catalog';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
 import type { ClipLibrary } from './clipes';
 import type { Light } from './luz';
 import { TEMPERS } from './molas';
@@ -10,16 +10,16 @@ import { ROLES } from './papeis';
 
 /** De onde vêm os arquivos de cada figura. */
 export interface FigureSource {
-  sheet: (figure: FigureName) => Promise<Sheet>;
-  model: (figure: FigureName) => Promise<ArrayBuffer>;
+  sheet: (figure: ClosedSkin) => Promise<Sheet>;
+  model: (figure: ClosedSkin) => Promise<ArrayBuffer>;
   clips: () => Promise<ClipLibrary>;
 }
 
 /** Quem é mais alto que os outros entra um pouco menor, para caber no mesmo quadro. */
-export const FIGURE_SIZE: Partial<Record<FigureName, number>> = { alvorada: 0.93, vazio: 0.84 };
+export const FIGURE_SIZE: Partial<Record<ClosedSkin, number>> = { alvorada: 0.93, vazio: 0.84 };
 type Pair = readonly [number, number];
 /** Na arma, a partir do punho: [ao longo dela, para o lado]. O fio da lâmina, ou a boca do cano. */
-const EDGES: Partial<Record<FigureName, { edge?: readonly [Pair, Pair]; barrel?: Pair }>> = {
+const EDGES: Partial<Record<ClosedSkin, { edge?: readonly [Pair, Pair]; barrel?: Pair }>> = {
   alvorada: {
     edge: [
       [0.55, 0],
@@ -36,7 +36,7 @@ const EDGES: Partial<Record<FigureName, { edge?: readonly [Pair, Pair]; barrel?:
 };
 const WEAPON = 'arma.R';
 /** Os pontos da arma no lugar em que ela foi modelada: `cima` é o rumo da lâmina, `frente` o do cano. */
-function edgesOf(name: FigureName, { ossos, armas }: Sheet): Edges {
+function edgesOf(name: ClosedSkin, { ossos, armas }: Sheet): Edges {
   const { edge, barrel } = EDGES[name] ?? {};
   const weapon = armas?.[WEAPON];
   const fist = ossos.find(({ n }) => n === WEAPON)?.at;
@@ -63,7 +63,7 @@ loader.register((parser) => {
   return { name: 'texturas' };
 });
 
-export async function openFigure(name: FigureName, source: FigureSource, light: Light) {
+export async function openFigure(name: ClosedSkin, source: FigureSource, light: Light) {
   const [sheet, file, library] = await Promise.all([
     source.sheet(name),
     source.model(name),

@@ -15,7 +15,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-import type { FigureName } from '../../../domain/characters/catalog';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
 
 /**
  * A luz e as superfícies dos personagens de acabamento alto (ADR-121): cada material do modelo é uma classe com conta
@@ -38,14 +38,14 @@ const FINISHES = [
   'vidro',
 ];
 /** A luz de cada um: quente de um lado, fria do outro, e a cor do rastro da arma. */
-const TONES: Record<FigureName, { warm: string; cool: string; trail: string }> = {
+const TONES: Record<ClosedSkin, { warm: string; cool: string; trail: string }> = {
   alvorada: { warm: '#ffd9a0', cool: '#9cc4ff', trail: '#ffc766' },
   vazio: { warm: '#e8c79a', cool: '#9fb4a8', trail: '#8fae9b' },
   relampago: { warm: '#ffc08a', cool: '#8fd0e0', trail: '#58c8ea' },
   rastreadora: { warm: '#fff0c0', cool: '#a8d8ff', trail: '#ffffff' },
-  'guardiao-m': { warm: '#ffe0b8', cool: '#b4ccff', trail: '#58c8ea' },
-  'guardiao-f': { warm: '#ffe0b8', cool: '#b4ccff', trail: '#58c8ea' },
 };
+/** E a de quem é vestido por peças. */
+const PLAIN = { warm: '#ffe0b8', cool: '#b4ccff' };
 const SUN = new Vector3(-0.62, 0.62, 0.52).normalize();
 
 /** O sol com sombra e as cores que todos os materiais dividem. */
@@ -77,12 +77,12 @@ export function createLight(renderer: WebGLRenderer) {
   return {
     sun,
     uniforms,
-    /** Acerta a luz para quem entrou em cena e devolve a cor do rastro. */
-    suit(figure: FigureName) {
-      const { warm, cool, trail } = TONES[figure];
+    /** Acerta a luz para quem entrou em cena e devolve a cor do rastro; sem nome, a de quem é vestido por peças. */
+    suit(figure: ClosedSkin | null): string | null {
+      const { warm, cool } = figure ? TONES[figure] : PLAIN;
       uniforms.uQuente.value.set(warm);
       uniforms.uFrio.value.set(cool);
-      return trail;
+      return figure && TONES[figure].trail;
     },
   };
 }

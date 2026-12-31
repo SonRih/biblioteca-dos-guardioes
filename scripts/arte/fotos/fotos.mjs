@@ -1,82 +1,106 @@
 /* global window */
-// Fotografa as peças com o motor do app, no Chrome sem janela.
-//   node scripts/arte/fotos/fotos.mjs <pasta dos .glb> <saída> <pe|vitoria|rosto|esq|dir>[-f] [nomes…]
-// Precisa de esbuild e @playwright/test. Continua de onde parou: pula o que já existe em <saída>.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Tira as fotos que vão com o app, com o motor dele, no Chrome sem janela (ADR-122).
+//   CHROME=<caminho> node scripts/arte/fotos/fotos.mjs <pasta de rascunho> [gente|pecas] [nomes…]
+// Precisa de esbuild e @playwright/test. Depois: python3 scripts/arte/fotos/guarda.py <pasta de rascunho>
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 import { chromium } from '@playwright/test';
-import { build } from 'esbuild';
 
+const { build } = await import(process.env.ESBUILD ?? 'esbuild');
 const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '../../..');
+const characters = join(root, 'src/features/characters');
+const [out, what = 'tudo', ...only] = process.argv.slice(2);
 
-export async function openStudio(models) {
-  const { outputFiles } = await build({
-    entryPoints: [join(here, 'estudio.ts')],
-    bundle: true,
-    format: 'esm',
-    write: false,
-    nodePaths: [join(here, '../../../node_modules')],
-  });
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME,
-    args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+const { outputFiles } = await build({
+  entryPoints: [join(here, 'fotos.ts')],
+  bundle: true,
+  format: 'esm',
+  write: false,
+  nodePaths: [join(root, 'node_modules')],
+  // Os endereços das peças são do app; aqui os arquivos vêm do disco.
+  define: { 'import.meta.glob': 'semArquivos' },
+  banner: { js: 'const semArquivos = () => ({});' },
+  loader: { '.webp': 'empty' },
+});
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: [
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--disable-background-networking',
+    '--disable-component-update',
+    '--no-first-run',
+  ],
+});
+/** Uma página nova de tempos em tempos: a memória da anterior volta inteira. */
+async function open() {
   const page = await browser.newPage();
+  page.setDefaultTimeout(0);
   page.on('pageerror', (error) => console.log('ERRO', error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') console.log(message.text().slice(0, 600));
   });
-  await page.exposeFunction('peca', (name) => {
-    const file = join(models, `${name}.glb`);
-    return existsSync(file) ? readFileSync(file).toString('base64') : null;
+  await page.exposeFunction('arquivo', (name) => {
+    const data = readFileSync(join(characters, name));
+    return (name.endsWith('.bin') ? gunzipSync(data) : data).toString('base64');
   });
-  await page.exposeFunction('ossos', () => readFileSync(join(models, 'esqueleto.json'), 'utf8'));
   await page.setContent('<body></body>');
   await page.addScriptTag({ type: 'module', content: outputFiles[0].text });
-  await page.waitForFunction(() => 'foto' in window);
-  return { browser, page };
+  await page.waitForFunction(() => 'peca' in window);
+  return page;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [models, out, folder, ...names] = process.argv.slice(2);
-  const [shot, female] = folder.split('-');
-  const body = female ? 'f' : 'm';
-  mkdirSync(out, { recursive: true });
-  const list = readdirSync(models)
-    .filter((file) => file.endsWith('.glb'))
-    .map((file) => file.slice(0, -4))
-    .filter(
-      (name) => names.length === 0 || names.some((start) => new RegExp(`^(${start})`).test(name)),
-    );
-  const manifest = join(out, `${folder}.json`);
-  const tints = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : {};
-  let studio = null;
-  let count = 0;
-  for (const name of list) {
-    const file = join(out, `${folder}@${name}.png`);
-    if (existsSync(file)) continue;
-    // Uma página nova de tempos em tempos devolve a memória.
-    if (count % 60 === 0) {
-      await studio?.browser.close();
-      studio = await openStudio(models);
-    }
-    count += 1;
-    const result = await studio.page.evaluate(
-      ([a, b, c]) => window.foto(a, b, c),
-      [shot, body, name],
-    );
-    if (!result) continue;
-    if (result.mask)
-      writeFileSync(join(out, `${folder}@${name}.m.png`), Buffer.from(result.mask, 'base64'));
-    for (const [turn, data] of Object.entries(result.lamps)) {
-      writeFileSync(join(out, `${folder}@luz-${name}-${turn}.png`), Buffer.from(data, 'base64'));
-    }
-    writeFileSync(file, Buffer.from(result.art, 'base64'));
-    tints[name] = result.tint;
-    writeFileSync(manifest, JSON.stringify(tints));
-  }
-  await studio?.browser.close();
-  console.log(`${folder}: ${count} fotos`);
+const jobs = [];
+let page = await open();
+const wanted = (name) =>
+  only.length === 0 || only.some((item) => name === item || name.split('/').pop() === item || (item.endsWith('-') && name.startsWith(item)));
+if (what !== 'pecas')
+  for (const name of (await page.evaluate(() => window.gente())).filter(wanted))
+    for (const pose of name.startsWith('skins/') ? ['pe'] : ['pe', 'rosto', 'esq', 'dir'])
+      jobs.push([`${name}-${pose}`, 'pessoa', name, pose]);
+if (what !== 'gente') {
+  const files = readdirSync(join(characters, 'alto/pecas')).map((file) => file.replace(/\.bin$/, ''));
+  const info = JSON.parse(readFileSync(join(characters, 'alto/pecas/pecas.json')));
+  const parts = { calca: 'baixo', calcado: 'pes', luvas: 'maos' };
+  const catalog = readFileSync(join(root, 'src/domain/characters/catalog.ts')).toString();
+  /** Os valores de uma lista do catálogo. */
+  const values = (name) =>
+    [...catalog.split(`export const ${name} = [`)[1].split('] as const')[0].matchAll(/value: '([^']+)'/g)].map(([, value]) => value);
+  const names = [
+    ...files.filter((name) => info[name] && !name.startsWith('boca-')),
+    ...Object.entries(parts).flatMap(([folder, part]) =>
+      files.filter((name) => info[name]?.partes?.includes(part)).map((name) => name.replace('roupa', folder)),
+    ),
+    ...values('EYES').map((value) => `olhos-${value}`),
+    ...values('BROWS').map((value) => `sobrancelha-${value}`),
+    ...values('MOUTHS').map((value) => `boca-${value}`),
+    ...values('MARKS').map((value) => `marca-${value}`),
+    'barba-rala',
+    ...values('PETS').map((value) => `mascote-${value}`),
+  ];
+  for (const name of names.filter(wanted)) jobs.push([`pecas/${name}`, 'peca', name]);
 }
+for (const folder of ['modelos', 'skins', 'pecas']) mkdirSync(join(out, folder), { recursive: true });
+let done = 0;
+for (const [file, call, ...rest] of jobs) {
+  try {
+    const data = await page.evaluate(([name, args]) => window[name](...args), [call, rest]);
+    writeFileSync(join(out, `${file}.png`), Buffer.from(data, 'base64'));
+  } catch (error) {
+    console.log('FALHOU', file, error.message.slice(0, 300));
+  }
+  done += 1;
+  if (done % 25 === 0) {
+    console.log(done, 'de', jobs.length);
+    await page.close();
+    page = await open();
+  }
+}
+await browser.close();
+console.log('PRONTO', done);

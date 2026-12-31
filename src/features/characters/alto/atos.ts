@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 
-import type { Frame } from '../motor/corpo';
+import type { Frame } from './corpo';
 import { copyFrame, mixFrames, type Aim, type Clips } from './clipes';
 
 /**

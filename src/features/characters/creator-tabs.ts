@@ -1,8 +1,8 @@
 import {
-  CLOSED_SKINS,
   BACKS,
   BEARDS,
   BROWS,
+  CLOSED_SKINS,
   EARS,
   EYE_COLORS,
   EYES,
@@ -25,40 +25,55 @@ import {
   WRISTS,
   type Style,
 } from '../../domain/characters/catalog';
-import { closedSkin, figureOf, withHand, type CharacterLook } from '../../domain/characters/look';
+import {
+  closedSkin,
+  PAINT_SLOTS,
+  putOn,
+  type CharacterLook,
+  type PieceSlot,
+} from '../../domain/characters/look';
+import type { View } from './alto/camera';
+import { OUTFIT_PARTS, pieceInfo } from './alto/traje';
 
-/** Onde a miniatura olha: o corpo todo ou a parte que a peça muda. */
-export type Zoom = 'corpo' | 'cabeca' | 'rosto' | 'peito' | 'punho' | 'mascote';
+interface Option {
+  value: string;
+  label: string;
+  style?: Style;
+}
+interface Paint {
+  key: 'eyeColor' | 'markColor' | 'hairColor' | 'beardColor';
+  title: string;
+  palette: readonly { value: string; label: string }[];
+  /** Rótulo de "sem cor própria". */
+  none?: string;
+}
 
-/** Uma parte do personagem: o que dá para escolher, em que cor, e como a escolha entra na aparência. */
+/** Uma parte do personagem: o que dá para escolher, a foto de cada opção e para onde a câmera olha. */
 export interface Slot {
   key: keyof CharacterLook;
   title: string;
-  options: readonly { value: string; label: string; style?: Style }[];
-  zoom: Zoom;
+  options: readonly Option[];
+  view: View;
   /** Rótulo de "nenhum"; sem ele, a parte é obrigatória. */
   none?: string;
-  color?: {
-    key: keyof CharacterLook;
-    title: string;
-    palette: readonly { value: string; label: string }[];
-    /** Rótulo de "sem cor própria". */
-    none?: string;
-  };
-  /** Outras mudanças que a escolha pede. */
-  apply?: (look: CharacterLook, value: string | null) => CharacterLook;
-  /** O que esconder na miniatura para a peça aparecer. */
-  clear?: Partial<CharacterLook>;
+  /** Rótulo de "o que veio com a roupa", nas partes que ela já traz. */
+  own?: string;
+  /** Rosto, cabelo e barba têm uma cor só; as peças vestidas têm uma por zona. */
+  color?: Paint;
+  /** O nome do arquivo da foto desta opção. */
+  photo: (value: string) => string;
 }
 
 /** Peça de personagem pronto não se mistura com outras (ADR-120). */
-const loose = ({ value }: { value: string }) =>
-  !(CLOSED_SKINS as readonly string[]).includes(value);
-
-const paint = (key: keyof CharacterLook, title: string) => ({ key, title, palette: OUTFIT_COLORS });
-
-const hand = (side: 'left' | 'right') => (look: CharacterLook, value: string | null) =>
-  withHand(look, side, value as CharacterLook[typeof side]);
+const loose = ({ value }: Option) => !(CLOSED_SKINS as readonly string[]).includes(value);
+const GARMENTS: readonly Option[] = [...OUTFITS, ...SKIN_OUTFITS.filter(loose)];
+/** As roupas que têm esta parte para emprestar. */
+const lending = (part: string) =>
+  GARMENTS.filter(({ value }) => pieceInfo(`roupa-${value}`).partes?.includes(part));
+const named = (folder: string) => (value: string) => `${folder}-${value}`;
+/** A foto de um item de mão: algumas skins têm um diferente em cada mão. */
+const otherHand = (value: string) =>
+  SKIN_RIGHT_HANDS.some((item) => item.value === value) ? `mao-${value}-esq` : `mao-${value}`;
 
 /** As abas na ordem em que se monta alguém: rosto, cabelo, roupa e os detalhes. */
 export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly Slot[] }[] = [
@@ -70,25 +85,25 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
         key: 'eyes',
         title: 'Olhos',
         options: EYES,
-        zoom: 'rosto',
+        view: 'rosto',
         color: { key: 'eyeColor', title: 'Cor dos olhos', palette: EYE_COLORS },
-        clear: { glasses: null },
+        photo: named('olhos'),
       },
       {
         key: 'brows',
         title: 'Sobrancelhas',
         options: BROWS,
-        zoom: 'rosto',
-        clear: { glasses: null },
+        view: 'rosto',
+        photo: named('sobrancelha'),
       },
-      { key: 'mouth', title: 'Boca', options: MOUTHS, zoom: 'rosto', clear: { mask: null } },
+      { key: 'mouth', title: 'Boca', options: MOUTHS, view: 'rosto', photo: named('boca') },
       {
         key: 'mark',
-        title: 'Bochechas e marcas',
+        title: 'Marcas',
         options: MARKS,
-        zoom: 'rosto',
-        color: paint('markColor', 'Cor da pintura'),
-        clear: { mask: null, glasses: null },
+        view: 'rosto',
+        color: { key: 'markColor', title: 'Cor da pintura', palette: OUTFIT_COLORS },
+        photo: named('marca'),
       },
     ],
   },
@@ -98,20 +113,32 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
     slots: [
       {
         key: 'hair',
-        title: 'Corte',
+        title: 'Cabelo',
         options: HAIRS,
-        zoom: 'cabeca',
+        view: 'cabeca',
         none: 'Careca',
         color: { key: 'hairColor', title: 'Cor do cabelo', palette: HAIR_COLORS },
-        clear: { hat: null },
+        photo: named('cabelo'),
       },
+    ],
+  },
+  {
+    id: 'barba',
+    label: 'Barba',
+    slots: [
       {
         key: 'beard',
         title: 'Barba',
         options: BEARDS,
-        zoom: 'rosto',
+        view: 'rosto',
         none: 'Sem barba',
-        clear: { mask: null },
+        color: {
+          key: 'beardColor',
+          title: 'Cor da barba',
+          palette: HAIR_COLORS,
+          none: 'A do cabelo',
+        },
+        photo: named('barba'),
       },
     ],
   },
@@ -119,12 +146,30 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
     id: 'roupa',
     label: 'Roupa',
     slots: [
+      { key: 'outfit', title: 'Traje', options: GARMENTS, view: 'corpo', photo: named('roupa') },
       {
-        key: 'outfit',
-        title: 'Roupa',
-        options: [...OUTFITS, ...SKIN_OUTFITS.filter(loose)],
-        zoom: 'corpo',
-        color: paint('outfitColor', 'Cor da roupa'),
+        key: 'legs',
+        title: 'Calça',
+        options: lending(OUTFIT_PARTS.legs),
+        view: 'pernas',
+        own: 'A do traje',
+        photo: named('calca'),
+      },
+      {
+        key: 'feet',
+        title: 'Calçado',
+        options: lending(OUTFIT_PARTS.feet),
+        view: 'pes',
+        own: 'O do traje',
+        photo: named('calcado'),
+      },
+      {
+        key: 'gloves',
+        title: 'Luvas',
+        options: [{ value: 'nada', label: 'Sem luvas' }, ...lending(OUTFIT_PARTS.gloves)],
+        view: 'maos',
+        own: 'As do traje',
+        photo: named('luvas'),
       },
     ],
   },
@@ -136,9 +181,9 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
         key: 'hat',
         title: 'Na cabeça',
         options: [...HATS, ...SKIN_HATS.filter(loose)],
-        zoom: 'cabeca',
+        view: 'cabeca',
         none: 'Nada',
-        color: { ...paint('hatColor', 'Cor do chapéu'), none: 'A da roupa' },
+        photo: named('chapeu'),
       },
     ],
   },
@@ -150,42 +195,41 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
         key: 'glasses',
         title: 'Óculos',
         options: GLASSES,
-        zoom: 'rosto',
+        view: 'rosto',
         none: 'Sem óculos',
-        color: paint('glassesColor', 'Cor dos óculos'),
+        photo: named('oculos'),
       },
       {
         key: 'mask',
         title: 'Máscara',
         options: MASKS,
-        zoom: 'rosto',
+        view: 'rosto',
         none: 'Sem máscara',
-        color: paint('maskColor', 'Cor da máscara'),
+        photo: named('mascara'),
       },
       {
         key: 'ear',
         title: 'Orelhas',
         options: EARS,
-        zoom: 'cabeca',
+        view: 'rosto',
         none: 'Nada',
-        color: paint('earColor', 'Cor dos brincos'),
-        clear: { hat: null },
+        photo: named('brinco'),
       },
       {
         key: 'neck',
         title: 'Pescoço',
         options: NECKS,
-        zoom: 'peito',
+        view: 'tronco',
         none: 'Nada',
-        color: paint('neckColor', 'Cor'),
+        photo: named('colar'),
       },
       {
         key: 'wrist',
         title: 'Pulso',
         options: WRISTS,
-        zoom: 'punho',
+        view: 'maos',
         none: 'Nada',
-        color: paint('wristColor', 'Cor'),
+        photo: named('pulso'),
       },
     ],
   },
@@ -195,21 +239,19 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
     slots: [
       {
         key: 'left',
-        title: 'Uma mão',
+        title: 'Mão direita',
         options: [...LEFT_HANDS, ...SKIN_LEFT_HANDS],
-        zoom: 'corpo',
+        view: 'corpo',
         none: 'Nada',
-        color: paint('leftColor', 'Cor'),
-        apply: hand('left'),
+        photo: named('mao'),
       },
       {
         key: 'right',
-        title: 'Outra mão',
+        title: 'Mão esquerda',
         options: [...RIGHT_HANDS, ...SKIN_RIGHT_HANDS],
-        zoom: 'corpo',
+        view: 'corpo',
         none: 'Nada',
-        color: paint('rightColor', 'Cor'),
-        apply: hand('right'),
+        photo: otherHand,
       },
     ],
   },
@@ -221,30 +263,32 @@ export const CREATOR_TABS: readonly { id: string; label: string; slots: readonly
         key: 'back',
         title: 'Nas costas',
         options: BACKS,
-        zoom: 'corpo',
-        none: 'Nada',
-        color: paint('backColor', 'Cor'),
+        view: 'corpo',
+        none: 'O do traje',
+        photo: named('costas'),
       },
     ],
   },
 ];
 
-/** A aparência com a escolha feita. */
-export function choose(look: CharacterLook, slot: Slot, value: string | null): CharacterLook {
-  return slot.apply ? slot.apply(look, value) : { ...look, [slot.key]: value };
-}
+/** As partes que são peças vestidas, com uma cor por zona. */
+export const pieceSlot = (key: keyof CharacterLook): PieceSlot | null =>
+  key in PAINT_SLOTS ? (key as PieceSlot) : null;
 
-/** Personagem pronto ou modelo inteiro: rosto, cabelo e peças são os dele, e as escolhas da pessoa ficam guardadas. */
-export const isWhole = (look: CharacterLook) =>
-  closedSkin(look) !== null || figureOf(look) !== null;
+/** A aparência com a escolha feita: a peça nova chega nas cores dela. */
+export function choose(look: CharacterLook, slot: Slot, value: string | null): CharacterLook {
+  const piece = pieceSlot(slot.key);
+  return piece
+    ? putOn(look, piece, value as CharacterLook[typeof piece])
+    : { ...look, [slot.key]: value };
+}
 
 /** O nome do que está vestido numa aba, para a lista ao lado do personagem. */
 export function wearing(look: CharacterLook, slots: readonly Slot[]): string {
-  if (isWhole(look) && !slots.some(({ key }) => key === 'outfit')) return 'Do modelo';
+  if (closedSkin(look) && !slots.some(({ key }) => key === 'outfit')) return 'Do personagem';
   const names = slots.flatMap(({ key, options }) => {
     const label = options.find((option) => option.value === look[key])?.label;
-    return label ? [label] : [];
+    return label && label !== 'Do traje' ? [label] : [];
   });
-  // As duas mãos com o que vem na roupa dizem isso uma vez só.
-  return [...new Set(names)].slice(0, 2).join(', ') || (isWhole(look) ? 'Do modelo' : 'Nada');
+  return names.slice(0, 2).join(', ') || 'Nada';
 }

@@ -1,0 +1,233 @@
+import { Group, type Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+
+import type { ClosedSkin } from '../../../domain/characters/catalog';
+import type { CharacterLook } from '../../../domain/characters/look';
+import { type CharacterPose, POSE_SIZES } from '../pictures';
+import type { Act } from './atos';
+import { frameStanding } from './camera';
+import { given } from './dado';
+import { type Costume, MODEL_FILES, type ModelSource, openCostume } from './figurino';
+import { createLight, finishMaterial, type Light } from './luz';
+import { openPet } from './mascote';
+import type { Figure } from './montagem';
+import { type BodySheet, openPiece, type PieceSheet, type PieceSource } from './pecas';
+import { cheer, sit, twist } from './poses';
+
+/**
+ * O estúdio das fotos (ADR-122): o mesmo corpo, a mesma luz e a mesma câmera do palco, então a imagem dá lugar ao 3D sem pulo.
+ * Uma foto por vez, numa tela que ninguém vê e que é devolvida quando não há mais pedidos.
+ */
+
+/** O recorte de cada lugar do sofá na imagem do quarto (2000 × 760), em fração. */
+const SEATS = { esq: [0.155, 0.515], dir: [0.42, 0.78] } as const;
+/** Fotografa maior e encolhe: a borda sai macia. */
+const SHARP = 2;
+/** O ângulo em que o palco começa. */
+export const FRONT = 0.16;
+/** Neste instante, parados, todos olham para a frente e ninguém pisca. */
+const CALM = 36.5;
+const FPS = 60;
+
+/** O gesto de vitória dos personagens inteiros: o golpe e o segundo em que ele fica melhor parado. */
+const WINS: Record<ClosedSkin, { act: Act; at: number }> = {
+  relampago: { act: 'terceiro', at: 0.9 },
+  alvorada: { act: 'terceiro', at: 2.4 },
+  vazio: { act: 'segundo', at: 0.55 },
+  rastreadora: { act: 'segundo', at: 0.5 },
+};
+/** Parada, a foice sairia da foto: aqui ela gira no próprio cabo e vira a lâmina para quem olha. */
+const SCYTHE = 1.15;
+/** Quanto cabe na foto do rosto: quem tem juba, galhada ou chapéu alto precisa de mais. */
+const FACES: Partial<Record<ClosedSkin, number>> = { relampago: 1.3, vazio: 1.35 };
+const [BARE, HATTED] = [1.12, 1.3];
+
+/** Roda do repouso até o instante pedido, quadro a quadro, como no palco. */
+function play(figure: Figure, act: Act | null, at: number) {
+  const step = (time: number, fresh = false) => {
+    const moment = figure.actor.at(CALM + time);
+    figure.move(moment, FRONT + moment.yaw, fresh ? 0 : 1 / FPS, fresh);
+  };
+  step(-0.5, true);
+  for (let i = 1; i <= FPS / 2; i += 1) step(i / FPS - 0.5);
+  if (act) figure.actor.play(act, CALM);
+  for (let i = 1; i <= Math.round(at * FPS); i += 1) step(i / FPS);
+}
+
+/** O controle na mão de fora: a peça é da mão esquerda, e na outra entra espelhada. */
+async function hold(
+  figure: Figure,
+  { side, wrist }: { side: 'L' | 'R'; wrist: Matrix4 },
+  source: PieceSource,
+  light: Light,
+) {
+  const [{ sheet, meshes }, body] = await Promise.all([
+    openPiece<PieceSheet>(source, 'mao-controle'),
+    openPiece<BodySheet>(source, 'corpo'),
+  ]);
+  const hand = (bones: readonly { n: string; at: readonly number[] }[]) =>
+    given(bones.find(({ n }) => n === 'wrist.L')).at as [number, number, number];
+  const shift = new Vector3(...hand(figure.sheet.ossos)).sub(
+    new Vector3(...hand(body.sheet.ossos)),
+  );
+  return meshes.map(({ geometry, material }) => {
+    const paint = finishMaterial(material, light, new Vector3(), true);
+    const { zona } = material.userData as { zona: string };
+    paint.color.set(given(sheet.zonas?.[zona]).cor);
+    const pad = new Mesh(geometry, paint);
+    pad.matrixAutoUpdate = false;
+    pad.matrix.copy(wrist);
+    if (side === 'R') pad.matrix.scale(new Vector3(-1, 1, 1));
+    pad.matrix.multiply(pad.matrix.clone().makeTranslation(shift.x, shift.y, shift.z));
+    pad.castShadow = true;
+    pad.receiveShadow = true;
+    return pad;
+  });
+}
+
+function frame(
+  camera: PerspectiveCamera,
+  floor: Group,
+  pose: CharacterPose,
+  { closed, figure, size }: Costume,
+  hatted: boolean,
+) {
+  const { width, height } = POSE_SIZES[pose];
+  floor.scale.setScalar(size);
+  floor.position.set(0, 0, 0);
+  camera.clearViewOffset();
+  if (pose === 'esq' || pose === 'dir') {
+    camera.aspect = 2000 / 760;
+    camera.fov = (2 * Math.atan((18 / 39) * (760 / 2000)) * 180) / Math.PI;
+    camera.zoom = 1;
+    camera.position.set(0.3, 3.1, 13.5);
+    camera.lookAt(0.3, 1.86, 0);
+    const [from, to] = SEATS[pose];
+    camera.setViewOffset(2000, 760, from * 2000, 0, (to - from) * 2000, 760 * 0.96);
+    floor.scale.setScalar(size * 1.2);
+    floor.position.set(pose === 'esq' ? -0.99 : 0.99, 0, 0.02);
+  } else {
+    frameStanding(camera, width / height);
+    if (pose === 'rosto') {
+      const { x, y } = figure.eyes(new Vector3()).multiplyScalar(size);
+      camera.fov = 4.35 * (closed ? (FACES[closed] ?? 1) : hatted ? HATTED : BARE);
+      const high = hatted && !closed ? y + 0.05 : y;
+      camera.position.set(x, high - 0.03, 13.2);
+      camera.lookAt(x, high - 0.12, 0);
+    }
+  }
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+}
+
+export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
+  const canvas = document.createElement('canvas');
+  const renderer = new WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setPixelRatio(1);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(17.4, 0.8, 1, 40);
+  const light = createLight(renderer);
+  const floor = new Group();
+  scene.add(light.sun, light.sun.target, floor);
+  const print = document.createElement('canvas');
+
+  return {
+    /** Fotografa a aparência nesta pose e devolve o papel com ela, de fundo vazio. */
+    async shoot(look: CharacterLook, pose: CharacterPose): Promise<HTMLCanvasElement> {
+      const seated = pose === 'esq' || pose === 'dir';
+      const costume = await openCostume(
+        seated ? { ...look, left: null, right: null } : look,
+        light,
+        source,
+      );
+      const { closed, figure } = costume;
+      light.suit(closed);
+      floor.add(...figure.meshes);
+      const extra: Mesh[] = [];
+      const library = await source.pieces.clips();
+      if (pose === 'esq' || pose === 'dir')
+        extra.push(...(await hold(figure, sit(figure, pose, library), source.pieces, light)));
+      else if (pose === 'vitoria' && !closed) cheer(figure, library);
+      else {
+        const win = pose === 'vitoria' && closed ? WINS[closed] : null;
+        play(figure, win?.act ?? null, win?.at ?? 0);
+        if (closed === 'vazio' && !win) twist(figure, SCYTHE);
+      }
+      const pet =
+        look.pet && !seated && pose !== 'rosto'
+          ? await openPet(look.pet, light).catch(() => null)
+          : null;
+      if (pet) {
+        pet.tint(look.petColor);
+        pet.group.rotation.y = FRONT;
+        floor.add(pet.group);
+      }
+      if (extra.length > 0) floor.add(...extra);
+      frame(camera, floor, pose, costume, look.hat !== null);
+      const { width, height } = POSE_SIZES[pose];
+      renderer.setSize(width * SHARP, height * SHARP, false);
+      renderer.render(scene, camera);
+      figure.dispose();
+      pet?.dispose();
+      for (const pad of extra) {
+        pad.removeFromParent();
+        (pad.material as { dispose: () => void }).dispose();
+      }
+      print.width = width;
+      print.height = height;
+      const paper = given(print.getContext('2d'));
+      paper.imageSmoothingQuality = 'high';
+      paper.drawImage(canvas, 0, 0, width, height);
+      return print;
+    },
+    dispose() {
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+type Studio = ReturnType<typeof createPhotoStudio>;
+let studio: Studio | null = null;
+let line: Promise<unknown> = Promise.resolve();
+let waiting = 0;
+/** Quanto o estúdio espera por outro pedido antes de devolver a memória. */
+const CLOSING = 15_000;
+let closing = 0;
+
+const developed = (paper: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) => {
+    paper.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('a foto do personagem não saiu'));
+      },
+      'image/webp',
+      0.9,
+    );
+  });
+
+/** Uma foto por vez: o aparelho desenha outras coisas enquanto isso. */
+export function takePicture(look: CharacterLook, pose: CharacterPose): Promise<Blob> {
+  waiting += 1;
+  window.clearTimeout(closing);
+  const photo = line.then(async () => {
+    try {
+      studio ??= createPhotoStudio();
+      return await developed(await studio.shoot(look, pose));
+    } finally {
+      waiting -= 1;
+      if (waiting === 0)
+        closing = window.setTimeout(() => {
+          studio?.dispose();
+          studio = null;
+        }, CLOSING);
+    }
+  });
+  line = photo.catch(() => null);
+  return photo;
+}

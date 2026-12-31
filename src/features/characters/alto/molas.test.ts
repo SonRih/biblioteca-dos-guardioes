@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { createRig } from '../motor/corpo';
+import { createRig } from './corpo';
 import { loadPacked } from '../packed';
 import { ACTS, createActor, type Act } from './atos';
 import { ROLES } from './papeis';

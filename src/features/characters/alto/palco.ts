@@ -1,25 +1,43 @@
 import { Group, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
-import type { FigureName } from '../../../domain/characters/catalog';
-import { FIGURE_PAINTS, figureOf } from '../../../domain/characters/look';
-import { frameStanding } from '../motor/estudio';
-import type { Stage3D } from '../scene3d';
-import { FIGURE_FILES } from './arquivos';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
+import type { CharacterLook } from '../../../domain/characters/look';
 import { ACTS, type Act } from './atos';
+import { createFraming, type View } from './camera';
 import { createBursts } from './efeitos';
-import { FIGURE_SIZE, openFigure } from './figura';
+import { type Costume, openCostume, trailOf } from './figurino';
 import { createLight } from './luz';
 import { openPet, type Pet } from './mascote';
-import type { Figure } from './montagem';
+import { actsOf } from './papeis';
 
 /** Escudo e garra ocupam o lugar do mascote: com eles, ele fica um pouco mais para fora e para a frente. */
-const PET_SPOT: Partial<Record<FigureName, [number, number, number]>> = {
+const PET_SPOT: Partial<Record<ClosedSkin, [number, number, number]>> = {
   alvorada: [0.2, 0, 0.45],
   vazio: [0.25, 0, 0.35],
 };
 
-/** O palco dos personagens de acabamento alto (ADR-121), com o mesmo contrato do palco comum. */
-export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
+export interface Move {
+  act: Act;
+  label: string;
+}
+export interface Stage3D {
+  /** Veste a aparência e devolve os movimentos que ela sabe fazer. */
+  wear: (look: CharacterLook) => Promise<readonly Move[] | null>;
+  /** Gira para este ângulo, em radianos; zero é de frente. */
+  turn: (angle: number) => void;
+  /** Um instante da vida do personagem. */
+  live: (seconds: number) => void;
+  play: (act: Act, seconds: number) => void;
+  /** Aproxima da parte que a pessoa está mexendo. */
+  look: (view: View, still: boolean) => void;
+  /** O aparelho não acompanha: sai a sombra e o contorno. */
+  lighten: () => void;
+  resize: (width: number, height: number) => void;
+  dispose: () => void;
+}
+
+/** O palco dos personagens (ADR-121 e ADR-122): um corpo, a luz, a câmera e os efeitos dos golpes. */
+export function createStage(canvas: HTMLCanvasElement): Stage3D {
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -29,11 +47,12 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(17.4, 0.8, 1, 40);
+  const framing = createFraming(camera);
   const light = createLight(renderer);
   const floor = new Group();
   scene.add(light.sun, light.sun.target, floor);
   const bursts = createBursts(floor);
-  let worn: { name: FigureName; figure: Figure } | null = null;
+  let worn: Costume | null = null;
   let pet: Pet | null = null;
   let order = 0;
   let angle = 0;
@@ -47,16 +66,17 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
 
   const draw = () => {
     if (gone || !worn) return;
-    const { figure } = worn;
+    const { figure, closed } = worn;
     const moment = figure.actor.at(now);
     const passed = Math.max(now - before, 0);
     before = now;
+    framing.step(passed);
     figure.move(moment, angle + moment.yaw, passed, fresh);
     fresh = false;
     figure.emit(moment, now, bursts);
     bursts.at(now);
     if (pet) {
-      const [x, y, z] = PET_SPOT[worn.name] ?? [0, 0, 0];
+      const [x, y, z] = (closed && PET_SPOT[closed]) ?? [0, 0, 0];
       pet.group.rotation.y = angle;
       pet.group.position
         .set(x, y + Math.sin(now * 1.7) * 0.03, z)
@@ -68,21 +88,19 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
 
   return {
     async wear(look) {
-      const name = figureOf(look);
-      if (!name) throw new Error('este personagem usa o palco comum');
       order += 1;
       const mine = order;
-      const [figure, friend] = await Promise.all([
-        worn?.name === name ? worn.figure : openFigure(name, FIGURE_FILES, light),
+      const [costume, friend] = await Promise.all([
+        worn?.suits(look) ? worn : openCostume(look, light),
         // Sem o mascote, o personagem aparece do mesmo jeito.
         look.pet === (pet?.name ?? null) || !look.pet
           ? null
           : openPet(look.pet, light).catch(() => null),
       ]);
       if (mine !== order || gone) {
-        if (figure !== worn?.figure) figure.dispose();
+        if (costume !== worn) costume.figure.dispose();
         friend?.dispose();
-        return;
+        return null;
       }
       if (friend || !look.pet) {
         pet?.dispose();
@@ -90,19 +108,20 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
         if (pet) scene.add(pet.group);
       }
       pet?.tint(look.petColor);
-      if (figure !== worn?.figure) {
-        worn?.figure.dispose();
+      if (costume !== worn) {
+        worn?.figure.dispose(true);
         bursts.clear();
-        bursts.dye(light.suit(name));
+        const { figure, size, closed } = costume;
+        light.suit(closed);
         for (const line of figure.lines) line.visible = !lighter;
         floor.add(...figure.meshes);
-        floor.scale.setScalar(FIGURE_SIZE[name] ?? 1);
-        worn = { name, figure };
+        floor.scale.setScalar(size);
+        worn = costume;
         fresh = true;
       }
-      if (look.outfit === 'guardiao')
-        for (const [part, key] of FIGURE_PAINTS) figure.tint(part, look[key]);
+      bursts.dye(light.suit(costume.closed) ?? trailOf(look));
       draw();
+      return actsOf(costume.figure.role);
     },
     turn(next) {
       angle = next;
@@ -113,11 +132,15 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
       lived = performance.now();
       draw();
     },
-    play(move, seconds) {
-      if (!(ACTS as readonly string[]).includes(move)) return;
+    play(act, seconds) {
+      if (!ACTS.includes(act)) return;
       now = seconds;
-      worn?.figure.actor.play(move as Act, seconds);
+      worn?.figure.actor.play(act, seconds);
       draw();
+    },
+    look(view, still) {
+      framing.look(view, still);
+      if (still) draw();
     },
     lighten() {
       lighter = true;
@@ -128,8 +151,7 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
     },
     resize(width, height) {
       renderer.setSize(width, height, false);
-      frameStanding(camera, width / height);
-      camera.updateMatrixWorld(true);
+      framing.resize(width / height);
       draw();
     },
     dispose() {

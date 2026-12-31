@@ -873,8 +873,8 @@ def jarl():
     P_, N, F = nos_ombros(al, (0.120, 0.158, 0.196, 0.234, 0.268), (22, 26, 30, 34, 36))
     r = np.random.default_rng(3)
     p.append(Peca(funde(junta([esfera(x + n * 0.016, r.uniform(0.034, 0.046), 8, 6) for x, n in zip(P_, N)]), 0.013, 2), "p", "pano", plana=True, tom=lambda co: 0.92 + 0.14 * ruido(co, 26, 2), pesos=lambda co: C.pesos(co, 8, 0.04), teto=4200, sombra=0.5))
-    k = r.normal(0, 0.012, P_.shape)
-    p.append(pelagem(P_ + N * 0.036 + k, N, F, 0.095, 0.0125, 3, "p", solta=0.34, tons=("#e6e6e6", "#f6f6f6", "#ffffff")))
+    k = np.arange(len(P_)) >= 48 + 30  # só as fileiras de baixo soltam tufos: em cima o manto é fofo e limpo
+    p.append(pelagem(P_[k] + N[k] * 0.030 + r.normal(0, 0.010, P_[k].shape), N[k], F[k], 0.100, 0.0130, 3, "p", solta=0.30, tons=("#ececec", "#f8f8f8", "#ffffff")))
     for s in (1, -1):
         e, w = ombro(s, 0.152), peso_ombro(s)
         L_ = []

@@ -1,7 +1,7 @@
 /**
- * Catálogo do Criador de Guardiões (ADR-096): o que existe para vestir, por parte do personagem. O
- * nome em `value` é estável: é o que fica guardado e o nome do desenho em `features/characters/arte`.
- * Peça nova = um desenho e uma linha aqui.
+ * Catálogo do Criador de Guardiões (ADR-096 e ADR-122): o que existe para vestir, por parte do personagem.
+ * O nome em `value` é estável: é o que fica guardado e o nome da peça em `features/characters/alto/pecas`.
+ * Peça nova = um modelo e uma linha aqui.
  */
 export type Style = 'fantasia' | 'casual' | 'executivo' | 'esporte' | 'futuro' | 'anime';
 export const STYLES: Record<Style, string> = {
@@ -210,6 +210,8 @@ export const HAIRS = [
   { value: 'corvo', label: 'Corvo' },
   { value: 'ventania', label: 'Ventania' },
   { value: 'navalha', label: 'Navalha' },
+  { value: 'viking', label: 'Moicano trançado' },
+  { value: 'juba', label: 'Juba' },
 ] as const;
 
 export const BEARDS = [
@@ -364,6 +366,10 @@ export const SKIN_OUTFITS = [
   { value: 'veu', label: 'Soberana do Véu' },
   { value: 'vazio', label: 'Rei Faminto' },
   { value: 'rastreadora', label: 'Rastreadora' },
+  { value: 'jarl', label: 'Couro e cota da nevasca' },
+  { value: 'neandertal', label: 'Pele de um ombro só' },
+  { value: 'selvagem', label: 'Couro, folhas e onça' },
+  { value: 'presas', label: 'Armadura de tiranossauro' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -420,6 +426,10 @@ export const SKIN_HATS = [
   { value: 'veu', label: 'Coroa do véu' },
   { value: 'vazio', label: 'Galhada do rei' },
   { value: 'rastreadora', label: 'Fone da rastreadora' },
+  { value: 'jarl', label: 'Elmo de gelo' },
+  { value: 'neandertal', label: 'Coroa de dentes' },
+  { value: 'selvagem', label: 'Cocar do dente-de-sabre' },
+  { value: 'presas', label: 'Crânio de tiranossauro' },
 ] as const;
 
 export const GLASSES = [
@@ -496,7 +506,7 @@ export const BACKS = [
   { value: 'jato', label: 'Mochila a jato' },
 ] as const;
 
-/** `traje` = o que já vem com a roupa (a espada do cavaleiro, o controle do moletom). */
+/** `traje` = o que já vem com a roupa (a espada do cavaleiro, o controle do moletom): está em `KITS`. */
 export const LEFT_HANDS = [
   { value: 'traje', label: 'Do traje' },
   { value: 'espada', label: 'Espada' },
@@ -570,6 +580,16 @@ export const SKIN_LEFT_HANDS = [
   { value: 'estelar', label: 'Lança do casco' },
   { value: 'tempestade', label: 'Cajado do raio' },
   { value: 'trovao', label: 'Machado cerimonial' },
+  { value: 'frevo', label: 'Sombrinha de frevo' },
+  { value: 'papelao', label: 'Espada de papelão' },
+  { value: 'abobora', label: 'Lanterna de abóbora' },
+  { value: 'mareante', label: 'Lâmina da maré' },
+  { value: 'carmesim', label: 'Lâmina carmesim' },
+  { value: 'veu', label: 'Cetro das luas' },
+  { value: 'jarl', label: 'Machado de gelo' },
+  { value: 'neandertal', label: 'Clava de pedra' },
+  { value: 'selvagem', label: 'Lança de osso' },
+  { value: 'presas', label: 'Mandíbula' },
 ] as const;
 
 export const SKIN_RIGHT_HANDS = [
@@ -584,7 +604,83 @@ export const SKIN_RIGHT_HANDS = [
   { value: 'estelar', label: 'Pedaço de estrela' },
   { value: 'tempestade', label: 'Nuvem de bolso' },
   { value: 'trovao', label: 'Trompa do trovão' },
+  { value: 'neandertal', label: 'Tocha' },
 ] as const;
+
+const SKIN_HANDS: ReadonlySet<string> = new Set(
+  [...SKIN_LEFT_HANDS, ...SKIN_RIGHT_HANDS].map(({ value }) => value),
+);
+/** A skin que traz este item de mão; nulo quando ele é livre. */
+export function handSkin(value: string | null): string | null {
+  if (value === null || !SKIN_HANDS.has(value)) return null;
+  return value === 'abobora' ? 'lanterna' : value;
+}
+
+/** O que cada roupa já traz nas mãos. Só as que trazem algo. */
+export const KITS: Partial<
+  Record<
+    Value<typeof OUTFITS> | Value<typeof SKIN_OUTFITS>,
+    {
+      left?: Value<typeof LEFT_HANDS> | Value<typeof SKIN_LEFT_HANDS>;
+      right?: Value<typeof RIGHT_HANDS> | Value<typeof SKIN_RIGHT_HANDS>;
+    }
+  >
+> = {
+  moletom: { right: 'controle' },
+  jaleco: { right: 'pocao' },
+  cavaleiro: { left: 'espada', right: 'escudo' },
+  paladino: { left: 'martelo', right: 'escudo' },
+  mago: { left: 'cajado' },
+  arqueiro: { left: 'arco' },
+  viking: { left: 'machado', right: 'broquel' },
+  barbaro: { left: 'montante' },
+  rei: { left: 'cetro' },
+  pirata: { left: 'sabre' },
+  samurai: { left: 'katana' },
+  ninja: { left: 'adaga', right: 'estrela' },
+  sombra: { left: 'adaga' },
+  explorador: { left: 'lanterna' },
+  druida: { left: 'cajado' },
+  exo: { left: 'canhao' },
+  arcade: { right: 'controle' },
+  cristal: { left: 'cristal' },
+  dragao: { left: 'montante' },
+  cacador: { left: 'arco' },
+  solar: { left: 'espada' },
+  crepusculo: { left: 'alabarda' },
+  valquiria: { left: 'lanca', right: 'broquel' },
+  cometa: { left: 'lanca' },
+  ferreiro: { left: 'martelo' },
+  alquimia: { right: 'pocao' },
+  ceifador: { left: 'foice' },
+  capita: { left: 'capita' },
+  navegador: { left: 'navegador', right: 'navegador' },
+  corsario: { left: 'corsario' },
+  cacadora: { left: 'cacadora', right: 'cacadora' },
+  fantasma: { left: 'fantasma', right: 'fantasma' },
+  brasa: { left: 'brasa' },
+  tambor: { left: 'tambor', right: 'tambor' },
+  monge: { left: 'monge', right: 'monge' },
+  plasma: { left: 'plasma' },
+  ronin: { left: 'ronin' },
+  estelar: { left: 'estelar', right: 'estelar' },
+  runas: { left: 'runas', right: 'runas' },
+  cartografo: { left: 'cartografo', right: 'cartografo' },
+  tempestade: { left: 'tempestade', right: 'tempestade' },
+  jade: { right: 'jade' },
+  aurora: { left: 'aurora' },
+  trovao: { left: 'trovao', right: 'trovao' },
+  frevo: { left: 'frevo' },
+  papelao: { left: 'papelao' },
+  lanterna: { left: 'abobora' },
+  mareante: { left: 'mareante' },
+  carmesim: { left: 'carmesim' },
+  veu: { left: 'veu' },
+  jarl: { left: 'jarl' },
+  neandertal: { left: 'neandertal', right: 'neandertal' },
+  selvagem: { left: 'selvagem' },
+  presas: { left: 'presas' },
+};
 
 /** Lendárias que crescem com a jornada (ADR-106): têm estágios, algo que flutua e pedestal próprio. */
 export const LEGENDS = [
@@ -636,25 +732,6 @@ export const PETS = [
   { value: 'corvo', label: 'Corvo do Eclipse', color: '#3a2f52' },
 ] as const;
 
-/** Personagens prontos (ADR-120), que não se misturam com outras peças. */
-export const CLOSED_SKINS = [
-  'mareante',
-  'relampago',
-  'alvorada',
-  'carmesim',
-  'veu',
-  'vazio',
-  'rastreadora',
-] as const;
+/** Personagens prontos (ADR-120 e ADR-121): um modelo inteiro, que não se mistura com outras peças. */
+export const CLOSED_SKINS = ['relampago', 'alvorada', 'vazio', 'rastreadora'] as const;
 export type ClosedSkin = (typeof CLOSED_SKINS)[number];
-
-/** Quem já tem o acabamento alto (ADR-121): modelo próprio, em vez de peças. A base tem os dois corpos. */
-export const FIGURES = [
-  'relampago',
-  'alvorada',
-  'vazio',
-  'rastreadora',
-  'guardiao-m',
-  'guardiao-f',
-] as const;
-export type FigureName = (typeof FIGURES)[number];

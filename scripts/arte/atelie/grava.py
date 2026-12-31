@@ -303,7 +303,7 @@ class Glb:
         self.acessos.append({"bufferView": self.parte(a.tobytes(), alvo, a.shape[1] * a.itemsize if alvo == 34962 else None), "componentType": code, "normalized": norm, "count": len(a), "type": kind, **mais})
         return len(self.acessos) - 1
 
-    def imagem(self, im, q=86):
+    def imagem(self, im, q=80):
         o = io.BytesIO()
         im.save(o, "WEBP", quality=q, method=6)
         self.imgs.append({"bufferView": self.parte(o.getvalue()), "mimeType": "image/webp"})
@@ -433,7 +433,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
     # a cor clara demais não cabe na imagem: ela guarda 1/1,22 e o app devolve
     tex = g.imagem(Image.fromarray((np.clip(img / 1.22, 0, 1) * 255 + 0.5).astype(np.uint8))) if com else None
     tem_masc = {i for i in com if pecas[i].estampa is not None or any(len(f) > 3 and f[3] for f in pecas[i].beira)}
-    tex2 = g.imagem(Image.fromarray((np.clip(masc, 0, 1) * 255 + 0.5).astype(np.uint8)), 80) if tem_masc else None
+    tex2 = g.imagem(Image.fromarray((np.clip(masc, 0, 1) * 255 + 0.5).astype(np.uint8)), 72) if tem_masc else None
     usados, proprios, panos, correntes = [], [], [], []
     mais = dict(mais or {})
     if "ossoArma" in mais:

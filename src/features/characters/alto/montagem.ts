@@ -14,7 +14,7 @@ import {
   type Vector4,
 } from 'three';
 
-import { type BoneData, createRig } from '../motor/corpo';
+import { type BoneData, createRig } from './corpo';
 import { createActor, type Moment, type Role } from './atos';
 import { type ClipLibrary, createClips, type Weapon } from './clipes';
 import { given } from './dado';
@@ -54,6 +54,8 @@ export interface Part {
   sink?: Vector2;
   /** Tem pano que cai em volta das pernas. */
   skirt?: boolean;
+  /** Voa em volta da pessoa: não faz sombra nela. */
+  airy?: boolean;
 }
 
 /** Na arma da mão direita, como foi modelada: as duas pontas do fio da lâmina, ou de onde e para onde sai o tiro. */
@@ -65,6 +67,11 @@ export interface Edges {
 export interface Wing {
   bones: readonly string[];
   side: 1 | -1;
+}
+/** O que voa em volta: voltas por segundo em torno da pessoa, quanto sobe, voltas em torno de si e de onde começa. */
+export interface Float {
+  bone: string;
+  rhythm: readonly [turn: number, rise: number, spin: number, phase: number];
 }
 const FLOOR = 0.02;
 /** Passos até o cabelo e o pano pararem no lugar. */
@@ -82,6 +89,7 @@ export function assemble({
   temper,
   edges = {},
   wings = [],
+  floats = [],
   mood = {},
   light,
 }: {
@@ -92,6 +100,7 @@ export function assemble({
   temper: Temper;
   edges?: Edges;
   wings?: readonly Wing[];
+  floats?: readonly Float[];
   /** Quanto vale cada expressão neste rosto: a boca séria não sorri, o olho fechado não pisca. */
   mood?: Partial<Record<string, number>>;
   light: Light;
@@ -108,7 +117,7 @@ export function assemble({
     if (channel) channels.set(channel, [...(channels.get(channel) ?? []), paint]);
   };
   for (const { geometry, material: from, morphs, dyed = false, ...part } of parts) {
-    const { zone, zone2, lining, sink, skirt } = part;
+    const { zone, zone2, lining, sink, skirt, airy } = part;
     const layer = { ...(sink && { sink }), ...(skirt && { legs: springs.legs }) };
     const { ordem, canal } = from.userData as { ordem?: number; canal?: string };
     for (const texture of [from.map, from.normalMap, from.aoMap, from.emissiveMap])
@@ -142,8 +151,9 @@ export function assemble({
     };
     const mesh = add(finishMaterial(from, light, middle, dyed, layer));
     mesh.receiveShadow = true;
-    mesh.castShadow = !from.transparent && from.name !== 'olho' && from.name !== 'traco';
-    if (mesh.castShadow) lines.push(add(outlineMaterial(from, dyed, layer)));
+    const solid = !from.transparent && from.name !== 'olho' && from.name !== 'traco';
+    mesh.castShadow = solid && !airy;
+    if (solid) lines.push(add(outlineMaterial(from, dyed, layer)));
   }
 
   const index = new Map(sheet.ossos.map(({ n }, i) => [n, i]));
@@ -216,6 +226,28 @@ export function assemble({
     }
   };
 
+  // ------------------------------------------------------------ o que voa em volta
+  const hovering = floats.map(({ bone, rhythm }) => ({
+    at: at(bone),
+    place: matrix(bone),
+    rhythm,
+  }));
+  let drift = 0;
+  const step = new Matrix4();
+  /** Cada coisa gira em torno da pessoa e de si mesma, e sobe e desce no tempo dela. */
+  const hover = (angle: number, seconds: number) => {
+    drift += seconds;
+    for (const { at: from, place, rhythm } of hovering) {
+      const [turn, rise, spin, phase] = rhythm;
+      const [round, lift] = [2 * Math.PI, Math.sin((drift * 0.22 + phase) * 2 * Math.PI) * rise];
+      place
+        .makeRotationY(angle + drift * turn * round)
+        .multiply(step.makeTranslation(from.x, from.y + lift, from.z))
+        .multiply(step.makeRotationY((drift * spin + phase * 0.12) * round))
+        .multiply(step.makeTranslation(-from.x, -from.y, -from.z));
+    }
+  };
+
   const air = new Vector3();
   const actor = createActor(role, createClips(library, sheet.ossos, sheet.armas));
   const nails = (sheet.unhas ?? []).map((tip, i) => ({
@@ -229,14 +261,17 @@ export function assemble({
     lines,
     sheet,
     actor,
+    /** A pose parada e os gestos dela. */
+    role,
     /** Os ossos, para quem posa a figura por outro caminho (as fotos). */
     rig,
     /** Leva o corpo, o cabelo, o pano e o rosto ao instante pedido. `still`: já assentado, sem movimento. */
     move(moment: Moment, angle: number, seconds: number, still = false) {
       const { frame, grips, face, wind, planted, acting } = moment;
       flap(frame, seconds, acting);
-      rig.play(frame, angle, seconds, [0, 0], grips);
+      rig.play(frame, angle, grips);
       landWeapon(planted);
+      hover(angle, seconds);
       air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(wind);
       if (still) this.settle(angle);
       else springs.step(seconds, air, angle);
@@ -286,13 +321,15 @@ export function assemble({
     tint(channel: string, color: string) {
       for (const paint of channels.get(channel) ?? []) paint(color);
     },
-    dispose() {
+    /** `keep`: as pinturas continuam na placa de vídeo, porque a próxima montagem usa quase todas. */
+    dispose(keep = false) {
       for (const mesh of meshes) {
         mesh.removeFromParent();
         mesh.geometry.dispose();
         const material = mesh.material as Material & Partial<MeshLambertMaterial>;
-        for (const texture of [material.map, material.normalMap, material.aoMap])
-          texture?.dispose();
+        if (!keep)
+          for (const texture of [material.map, material.normalMap, material.aoMap])
+            texture?.dispose();
         material.dispose();
       }
     },

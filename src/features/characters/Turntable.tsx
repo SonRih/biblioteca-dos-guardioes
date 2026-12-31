@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { figureOf, type CharacterLook } from '../../domain/characters/look';
+import type { CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
-import { actsOf, ROLES } from './alto/papeis';
-import { createHighStage } from './alto/palco';
+import type { View } from './alto/camera';
+import { createStage, type Move, type Stage3D } from './alto/palco';
 import { Aura } from './Aura';
 import { auraOf } from './aura-styles';
 import { CharacterFigure } from './CharacterFigure';
-import { MOVES } from './motor/movimentos';
-import { createStage, type Stage3D } from './scene3d';
 
 /** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
 const FRONT = 0.16;
@@ -26,19 +24,11 @@ const DRAG = 0.011;
 const BUTTON =
   'pointer-events-auto inline-flex h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-lg border border-white/25 bg-black/60 px-3 text-sm font-medium backdrop-blur-sm hover:border-white/70 disabled:opacity-40';
 
-/** Intervalo entre dois desenhos: em meio passo para poupar bateria, ou inteiro para os golpes gravados. */
-const HALF_PACE = 32;
+/** Intervalo entre dois desenhos: inteiro, e pela metade no aparelho que não acompanha. */
 const FULL_PACE = 12;
+const HALF_PACE = 32;
 /** Quanto dura, no máximo, um movimento pedido, com a volta ao repouso. */
 const ACT_TIME = 6000;
-
-/** Os movimentos que a pessoa pode pedir (ADR-118 e ADR-121). */
-const movesOf = (look: CharacterLook) => {
-  const figure = figureOf(look);
-  return figure
-    ? actsOf(ROLES[figure]).map(({ act, label }) => ({ name: act, label }))
-    : Object.entries(MOVES).map(([name, { label }]) => ({ name, label }));
-};
 
 /** Está de costas quando a volta passou de um quarto para qualquer lado. */
 const isBack = (angle: number) => Math.cos(angle) < 0;
@@ -133,7 +123,7 @@ function createSpin(stage: Stage3D, onSide: (back: boolean) => void) {
 
 /**
  * O personagem em 3D (ADR-104): arrastar gira, e os botões levam às costas ou um passo para cada
- * lado. Até as peças chegarem, ou num aparelho sem 3D, fica o desenho de sempre.
+ * lado. Até as peças chegarem, ou num aparelho sem 3D, fica a foto.
  */
 export default function Turntable({
   look,
@@ -141,6 +131,7 @@ export default function Turntable({
   aside = false,
   auto = false,
   moves = false,
+  view = 'corpo',
   className,
 }: {
   look: CharacterLook;
@@ -152,19 +143,16 @@ export default function Turntable({
   auto?: boolean;
   /** Mostra os movimentos para tocar (ADR-118). */
   moves?: boolean;
+  /** A parte que a câmera mostra de perto (ADR-122). */
+  view?: View;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage3D | null>(null);
   const spin = useRef<ReturnType<typeof createSpin> | null>(null);
   const greeted = useRef(!greet);
-  // Peças montadas ou modelo inteiro: cada um tem o seu palco (ADR-121).
-  const engine = figureOf(look) ? 'alto' : 'comum';
-  const [opened, setOpened] = useState<{
-    engine: typeof engine;
-    state: 'pronto' | 'sem-3d';
-  } | null>(null);
-  const state = opened?.engine === engine ? opened.state : 'abrindo';
+  const [state, setState] = useState<'abrindo' | 'pronto' | 'sem-3d'>('abrindo');
+  const [acts, setActs] = useState<readonly Move[]>([]);
   const [back, setBack] = useState(false);
 
   useEffect(() => {
@@ -175,7 +163,7 @@ export default function Turntable({
     canvas.className = 'absolute inset-0 size-full';
     let created: Stage3D;
     try {
-      created = engine === 'alto' ? createHighStage(canvas) : createStage(canvas);
+      created = createStage(canvas);
     } catch {
       return undefined; // quem veste, logo abaixo, avisa que não há 3D
     }
@@ -198,7 +186,7 @@ export default function Turntable({
       stage.current = null;
       spin.current = null;
     };
-  }, [engine]);
+  }, []);
 
   // Trocar só o efeito em volta não mexe no boneco.
   const key = JSON.stringify({ ...look, aura: null, stand: null });
@@ -208,23 +196,29 @@ export default function Turntable({
       stage.current?.wear(JSON.parse(key) as CharacterLook) ??
       Promise.reject(new Error('aparelho sem 3D'));
     dressed.then(
-      () => {
-        if (!current) return;
-        setOpened({ engine, state: 'pronto' });
+      (known) => {
+        if (!current || !known) return;
+        setState('pronto');
+        setActs(known);
         if (!greeted.current) {
           greeted.current = true;
           if (motionAllowed()) spin.current?.go(FRONT + FULL);
         }
       },
       () => {
-        if (current)
-          setOpened((now) => (now?.engine === engine ? now : { engine, state: 'sem-3d' }));
+        // Já aberto, uma peça que não chegou deixa a anterior no lugar.
+        if (current) setState((now) => (now === 'abrindo' ? 'sem-3d' : now));
       },
     );
     return () => {
       current = false;
     };
-  }, [engine, key]);
+  }, [key]);
+
+  useEffect(() => {
+    if (state !== 'pronto') return;
+    stage.current?.look(view, !motionAllowed());
+  }, [state, view]);
 
   // Respira e balança sozinho, só na tela. O aparelho que não acompanha fica com o boneco parado, que
   // ainda gira com o dedo e acorda para tocar um movimento.
@@ -240,7 +234,7 @@ export default function Turntable({
     let tired = false;
     let awake = 0;
     let lighter = false;
-    let rest = engine === 'alto' ? FULL_PACE : HALF_PACE;
+    let rest = FULL_PACE;
     // Não acompanhou: primeiro sai a sombra e o contorno; depois, metade dos desenhos; por fim, fica parado.
     const pace = pacer(() => {
       if (!lighter) {
@@ -274,7 +268,7 @@ export default function Turntable({
       cancelAnimationFrame(frame);
       wake.current = null;
     };
-  }, [alive, engine]);
+  }, [alive]);
 
   // Fora da tela não gira: o navegador já para sozinho quando a aba está escondida.
   const [paused, setPaused] = useState(false);
@@ -345,13 +339,13 @@ export default function Turntable({
               : 'inset-x-0 top-0 flex-wrap justify-center',
           )}
         >
-          {movesOf(look).map(({ name, label }) => (
+          {acts.map(({ act, label }) => (
             <button
-              key={name}
+              key={act}
               type="button"
               className={cn(BUTTON, 'h-9 min-w-0 px-2.5')}
               onClick={() => {
-                stage.current?.play(name, performance.now() / 1000);
+                stage.current?.play(act, performance.now() / 1000);
                 wake.current?.();
               }}
             >

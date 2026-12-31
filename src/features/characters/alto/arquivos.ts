@@ -1,15 +1,19 @@
-import type { FigureName } from '../../../domain/characters/catalog';
-import { loadPacked } from '../packed';
+import { type Texture, TextureLoader } from 'three';
+
+import type { ClosedSkin } from '../../../domain/characters/catalog';
+import { loadPacked, openPacked } from '../packed';
 import type { ClipLibrary } from './clipes';
 import { given } from './dado';
 import type { FigureSource } from './figura';
 import type { Sheet } from './montagem';
+import type { PieceSource } from './pecas';
+import strandArt from './pecas/fio.webp';
 
 /**
- * Os modelos de acabamento alto (`scripts/arte/alta`), comprimidos com gzip como as outras peças. Cada um só desce quando
- * alguém o vê girar; os movimentos descem uma vez, para todos.
+ * Os modelos inteiros (`scripts/arte/alta`) e as peças montáveis (`scripts/arte/atelie`), comprimidos com gzip. Cada arquivo
+ * só desce quando alguém o vê; os movimentos descem uma vez, para todos.
  */
-const FILES = import.meta.glob<string>('./modelos/*.{bin,json}', {
+const FILES = import.meta.glob<string>(['./modelos/*.{bin,json}', './pecas/*.bin'], {
   eager: true,
   query: '?url&no-inline',
   import: 'default',
@@ -17,8 +21,9 @@ const FILES = import.meta.glob<string>('./modelos/*.{bin,json}', {
 const url = (file: string) => given(FILES[`./modelos/${file}`]);
 const text = async (file: string) => new TextDecoder().decode(await loadPacked(url(file)));
 
-const sheets = new Map<FigureName, Promise<Sheet>>();
+const sheets = new Map<ClosedSkin, Promise<Sheet>>();
 let clips: Promise<ClipLibrary> | null = null;
+let strand: Promise<Texture> | null = null;
 
 export const FIGURE_FILES: FigureSource = {
   sheet(figure) {
@@ -40,5 +45,21 @@ export const FIGURE_FILES: FigureSource = {
       clips = null;
     });
     return clips;
+  },
+};
+
+export const PIECE_FILES: PieceSource = {
+  // Sem guardar o arquivo: quem abre a peça já guarda o que saiu dele.
+  file: (name) => openPacked(given(FILES[`./pecas/${name}.bin`])),
+  clips: () => FIGURE_FILES.clips(),
+  strand() {
+    strand ??= new TextureLoader().loadAsync(strandArt).then((texture) => {
+      texture.flipY = false;
+      return texture;
+    });
+    strand.catch(() => {
+      strand = null;
+    });
+    return strand;
   },
 };

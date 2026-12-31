@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, type Skeleton, Vector3, Vector4 } from 'three';
 
-import type { FigureName } from '../../../domain/characters/catalog';
-import type { BoneData } from '../motor/corpo';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
+import type { BoneData } from './corpo';
 import { given } from './dado';
 
 /**
@@ -44,13 +44,11 @@ export interface Temper {
   /** Quanto a mecha pode se afastar do penteado (1 é o normal). */
   spread: number;
 }
-export const TEMPERS: Record<FigureName, Temper> = {
+export const TEMPERS: Record<ClosedSkin, Temper> = {
   alvorada: { stiff: 0.11, heavy: 0.22, drag: 0.14, spread: 0.65 },
   vazio: { stiff: 0.05, heavy: 0.5, drag: 0.14, spread: 0.75 },
   relampago: { stiff: 0.15, heavy: 0.05, drag: 0.14, spread: 0.6 },
   rastreadora: { stiff: 0.08, heavy: 0.3, drag: 0.12, spread: 0.7 },
-  'guardiao-m': { stiff: 0.16, heavy: 0.2, drag: 0.16, spread: 0.5 },
-  'guardiao-f': { stiff: 0.06, heavy: 0.55, drag: 0.14, spread: 0.8 },
 };
 
 /** Forças e velocidades são por sexagésimo de segundo; cada passo anda uma parte disso, na taxa que a tela tiver. */

@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-import type { BoneData, Frame } from '../motor/corpo';
+import type { BoneData, Frame } from './corpo';
 import { given } from './dado';
 
 /** Movimentos gravados por animador (Quaternius, CC0), passados para o esqueleto de cada personagem (ADR-121). */

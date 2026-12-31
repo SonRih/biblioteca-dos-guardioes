@@ -89,7 +89,6 @@ export function SavedLooks({
                 <Choice
                   label={item.name}
                   look={item.look}
-                  zoom="corpo"
                   selected={same}
                   onSelect={() => {
                     onUse(item.look);
