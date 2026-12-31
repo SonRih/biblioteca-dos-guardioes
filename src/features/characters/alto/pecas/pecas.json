@@ -1,0 +1,9527 @@
+{
+ "barba-ancora": {},
+ "barba-bigodao": {},
+ "barba-bigode": {},
+ "barba-cavanhaque": {},
+ "barba-cerrada": {},
+ "barba-costeleta": {},
+ "barba-curta": {},
+ "barba-fino": {},
+ "barba-lenhador": {},
+ "barba-longa": {},
+ "barba-mosca": {},
+ "barba-suicas": {},
+ "barba-trancada": {},
+ "boca-bola": {
+  "zonas": {
+   "a": [
+    "Chiclete",
+    "#ff8fb8"
+   ]
+  }
+ },
+ "boca-janela": {
+  "zonas": {
+   "a": [
+    "Vão",
+    "#4a1a20"
+   ]
+  }
+ },
+ "boca-lingua": {
+  "zonas": {
+   "a": [
+    "Língua",
+    "#e0707c"
+   ]
+  }
+ },
+ "boca-ouro": {
+  "zonas": {
+   "a": [
+    "Dente",
+    "#d9a93f"
+   ]
+  }
+ },
+ "brinco-alargador": {
+  "zonas": {
+   "a": [
+    "Alargadores",
+    "#23232b"
+   ],
+   "g": [
+    "Meio",
+    "#36e0d0"
+   ]
+  }
+ },
+ "brinco-argola": {
+  "zonas": {
+   "a": [
+    "Argolas",
+    "#d9a93f"
+   ]
+  }
+ },
+ "brinco-brilhante": {
+  "zonas": {
+   "g": [
+    "Pedra",
+    "#dff0ff"
+   ],
+   "a": [
+    "Metal",
+    "#c9ced8"
+   ]
+  }
+ },
+ "brinco-correntinha": {
+  "zonas": {
+   "a": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "g": [
+    "Pedra",
+    "#c8394a"
+   ]
+  }
+ },
+ "brinco-elfo": {
+  "zonas": {
+   "a": [
+    "Orelhas",
+    "#f3cfb4"
+   ]
+  }
+ },
+ "brinco-gota": {
+  "zonas": {
+   "g": [
+    "Gotas",
+    "#6f5af0"
+   ],
+   "a": [
+    "Metal",
+    "#d9a93f"
+   ]
+  }
+ },
+ "brinco-pena": {
+  "zonas": {
+   "a": [
+    "Penas",
+    "#3f8f8a"
+   ],
+   "b": [
+    "Contas",
+    "#d9a93f"
+   ]
+  }
+ },
+ "brinco-perola": {
+  "zonas": {
+   "p": [
+    "Pérolas",
+    "#f4eee4"
+   ],
+   "a": [
+    "Metal",
+    "#d9a93f"
+   ]
+  }
+ },
+ "brinco-piercing": {
+  "zonas": {
+   "a": [
+    "Metal",
+    "#c9ced8"
+   ]
+  }
+ },
+ "cabelo-bagunca": {},
+ "cabelo-black": {},
+ "cabelo-boxeadora": {},
+ "cabelo-cacheado": {},
+ "cabelo-chanel": {},
+ "cabelo-coque": {},
+ "cabelo-cortina": {},
+ "cabelo-corvo": {},
+ "cabelo-curto": {},
+ "cabelo-dread": {},
+ "cabelo-espetado": {},
+ "cabelo-franja": {},
+ "cabelo-jogado": {},
+ "cabelo-juba": {},
+ "cabelo-longo": {},
+ "cabelo-maria": {},
+ "cabelo-moicano": {},
+ "cabelo-mullet": {},
+ "cabelo-nago": {},
+ "cabelo-navalha": {},
+ "cabelo-ondulado": {},
+ "cabelo-pixie": {},
+ "cabelo-quadrado": {},
+ "cabelo-rabo": {},
+ "cabelo-raspado": {},
+ "cabelo-samurai": {},
+ "cabelo-selvagem": {},
+ "cabelo-social": {},
+ "cabelo-topete": {},
+ "cabelo-tranca": {},
+ "cabelo-trancinhas": {},
+ "cabelo-undercut": {},
+ "cabelo-ventania": {},
+ "cabelo-viking": {},
+ "chapeu-alquimia": {
+  "zonas": {
+   "a": [
+    "Chapéu",
+    "#6a48b0"
+   ],
+   "b": [
+    "Fita",
+    "#e8c060"
+   ],
+   "r": [
+    "Cogumelo",
+    "#d8453a"
+   ],
+   "w": [
+    "Pintas e pés",
+    "#f4ead6"
+   ],
+   "g": [
+    "Cogumelo aceso",
+    "#5fe07a"
+   ],
+   "l": [
+    "Musgo",
+    "#5f8a3c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-amarrada": {
+  "zonas": {
+   "a": [
+    "Bandana",
+    "#d23b2c"
+   ],
+   "b": [
+    "Bolinhas",
+    "#eeeae2"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-antenas": {
+  "zonas": {
+   "a": [
+    "Arco",
+    "#23232b"
+   ],
+   "g": [
+    "Pontas",
+    "#f0e050"
+   ],
+   "m": [
+    "Hastes",
+    "#c9ced8"
+   ]
+  }
+ },
+ "chapeu-arcade": {
+  "zonas": {
+   "m": [
+    "Coroa",
+    "#ffc93a"
+   ],
+   "n": [
+    "Pixels",
+    "#4af0e0"
+   ],
+   "k": [
+    "Pixels de baixo",
+    "#e0457b"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-arraial": {
+  "zonas": {
+   "a": [
+    "Palha",
+    "#e6bd6a"
+   ],
+   "b": [
+    "Fita",
+    "#d8372f"
+   ],
+   "y": [
+    "Bandeirinha amarela",
+    "#ffc92e"
+   ],
+   "u": [
+    "Bandeirinha azul",
+    "#3f8fe0"
+   ],
+   "g": [
+    "Bandeirinha verde",
+    "#3faa5a"
+   ],
+   "l": [
+    "Barbante",
+    "#e8d8b0"
+   ],
+   "f": [
+    "Flor",
+    "#fbf3e2"
+   ],
+   "m": [
+    "Miolo",
+    "#f0a63a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-astronauta": {
+  "zonas": {
+   "a": [
+    "Capacete",
+    "#eeeae2"
+   ],
+   "b": [
+    "Aro",
+    "#8f98a8"
+   ],
+   "v": [
+    "Visor",
+    "#ffd9a0"
+   ],
+   "g": [
+    "Luz",
+    "#6fe0ff"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-aureola": {
+  "zonas": {
+   "g": [
+    "Luz",
+    "#ffd76a"
+   ]
+  }
+ },
+ "chapeu-aurora": {
+  "zonas": {
+   "a": [
+    "Vidro rosado",
+    "#ff9a7a"
+   ],
+   "k": [
+    "Vidro dourado",
+    "#ffd27a"
+   ],
+   "q": [
+    "Vidro lilás",
+    "#c9a4ff"
+   ],
+   "b": [
+    "Ouro",
+    "#c9963a"
+   ],
+   "n": [
+    "Luz do dia",
+    "#fff0b8"
+   ],
+   "d": [
+    "Forro",
+    "#3a2f5a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-bandana": {
+  "zonas": {
+   "a": [
+    "Bandana",
+    "#a3202c"
+   ],
+   "b": [
+    "Estampa",
+    "#f2e6d8"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-boina": {
+  "zonas": {
+   "a": [
+    "Boina",
+    "#5a4a3c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-bone": {
+  "zonas": {
+   "a": [
+    "Copa",
+    "#2b3350"
+   ],
+   "b": [
+    "Aba",
+    "#f0932b"
+   ],
+   "g": [
+    "Emblema",
+    "#f0932b"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-brasa": {
+  "zonas": {
+   "a": [
+    "Faixa",
+    "#c8321c"
+   ],
+   "g": [
+    "Chamas",
+    "#ff8a2a"
+   ],
+   "k": [
+    "Ponta da chama",
+    "#ffd76a"
+   ],
+   "m": [
+    "Placa",
+    "#d9a93f"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-cabra": {
+  "zonas": {
+   "w": [
+    "Lã",
+    "#f6efe2"
+   ],
+   "o": [
+    "Chifres",
+    "#c9a878"
+   ],
+   "b": [
+    "Ouro",
+    "#e8b84a"
+   ],
+   "a": [
+    "Seda",
+    "#b5241c"
+   ],
+   "p": [
+    "Orelhas",
+    "#e8c8b0"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-cacador": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#7a6450"
+   ],
+   "b": [
+    "Focinho",
+    "#c9b79a"
+   ],
+   "e": [
+    "Pontas",
+    "#3a2c22"
+   ],
+   "f": [
+    "Forro",
+    "#4a2f20"
+   ],
+   "o": [
+    "Presas",
+    "#f2e8cf"
+   ],
+   "g": [
+    "Olhos",
+    "#e8a92c"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-cacadora": {
+  "zonas": {
+   "a": [
+    "Chapéu",
+    "#2a2026"
+   ],
+   "b": [
+    "Fita",
+    "#6a1f30"
+   ],
+   "m": [
+    "Prata",
+    "#c9ced8"
+   ],
+   "p": [
+    "Pena",
+    "#1b151a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-capacete": {
+  "zonas": {
+   "a": [
+    "Capacete",
+    "#d23b2c"
+   ],
+   "b": [
+    "Faixas",
+    "#eeeae2"
+   ],
+   "v": [
+    "Viseira",
+    "#23304a"
+   ],
+   "d": [
+    "Forro",
+    "#23232b"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-capita": {
+  "zonas": {
+   "a": [
+    "Feltro",
+    "#12606b"
+   ],
+   "b": [
+    "Galão",
+    "#e0b45a"
+   ],
+   "w": [
+    "Concha",
+    "#ffd2b8"
+   ],
+   "g": [
+    "Pérola",
+    "#fff4e8"
+   ],
+   "p": [
+    "Pluma",
+    "#e8604a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-capuz": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#3f5a46"
+   ],
+   "b": [
+    "Barra",
+    "#c9b070"
+   ],
+   "f": [
+    "Forro",
+    "#23322a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-carmesim": {
+  "zonas": {
+   "p": [
+    "Metal escuro",
+    "#2a2226"
+   ],
+   "g": [
+    "Pedra",
+    "#ff2a3a"
+   ],
+   "m": [
+    "Prata",
+    "#8f8a94"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-cartografo": {
+  "zonas": {
+   "a": [
+    "Barrete",
+    "#1f2c66"
+   ],
+   "b": [
+    "Ouro",
+    "#e8c060"
+   ],
+   "n": [
+    "Estrela",
+    "#cfe4ff"
+   ],
+   "f": [
+    "Forro",
+    "#5a3a9a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-cartola": {
+  "zonas": {
+   "a": [
+    "Cartola",
+    "#1d1b22"
+   ],
+   "b": [
+    "Fita",
+    "#8c1f28"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-ceifador": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#1b1828"
+   ],
+   "b": [
+    "Filetes",
+    "#7a5fd0"
+   ],
+   "f": [
+    "Sombra",
+    "#07060b"
+   ],
+   "n": [
+    "Olhos",
+    "#b48aff"
+   ],
+   "o": [
+    "Osso",
+    "#d8d2c4"
+   ]
+  },
+  "touca": "fecha",
+  "rosto": false
+ },
+ "chapeu-chifres": {
+  "zonas": {
+   "o": [
+    "Chifres",
+    "#d8c8a8"
+   ],
+   "m": [
+    "Aros",
+    "#d9a93f"
+   ]
+  }
+ },
+ "chapeu-ciborgue": {
+  "zonas": {
+   "b": [
+    "Cromo",
+    "#b8c0cc"
+   ],
+   "e": [
+    "Mecânica",
+    "#3a3f4a"
+   ],
+   "g": [
+    "Olho",
+    "#ff5a2a"
+   ]
+  }
+ },
+ "chapeu-cometa": {
+  "zonas": {
+   "a": [
+    "Elmo",
+    "#eef2fa"
+   ],
+   "b": [
+    "Recortes",
+    "#2f4fc8"
+   ],
+   "n": [
+    "Rastro",
+    "#5fd8ff"
+   ],
+   "k": [
+    "Estrela",
+    "#ffd76a"
+   ],
+   "d": [
+    "Forro",
+    "#131a3a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-coroa": {
+  "zonas": {
+   "m": [
+    "Ouro",
+    "#d9a93f"
+   ],
+   "v": [
+    "Veludo",
+    "#8c1f28"
+   ],
+   "g": [
+    "Pedras",
+    "#58c8ea"
+   ],
+   "p": [
+    "Arminho",
+    "#f2efe8"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-corsario": {
+  "zonas": {
+   "a": [
+    "Aro",
+    "#c9a24a"
+   ],
+   "g": [
+    "Coral",
+    "#ff6f6a"
+   ],
+   "n": [
+    "Luz do abismo",
+    "#5ffff0"
+   ],
+   "w": [
+    "Pérolas",
+    "#fff4e8"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-cowboy": {
+  "zonas": {
+   "a": [
+    "Feltro",
+    "#6b4426"
+   ],
+   "b": [
+    "Fita",
+    "#3a2417"
+   ],
+   "m": [
+    "Fivela",
+    "#d9a93f"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-crepusculo": {
+  "zonas": {
+   "a": [
+    "Elmo",
+    "#2f2a4a"
+   ],
+   "b": [
+    "Lua",
+    "#c9a4ff"
+   ],
+   "g": [
+    "Pedra",
+    "#ff9a5a"
+   ],
+   "p": [
+    "Pluma",
+    "#7a3fa8"
+   ],
+   "d": [
+    "Forro",
+    "#1f1a24"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-cristal": {
+  "zonas": {
+   "m": [
+    "Aro",
+    "#dfe8f6"
+   ],
+   "g": [
+    "Cristal",
+    "#58b8ff"
+   ],
+   "k": [
+    "Cristal claro",
+    "#c4f0ff"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-cyber": {
+  "zonas": {
+   "v": [
+    "Visor",
+    "#ff3f8f"
+   ],
+   "a": [
+    "Armação",
+    "#c4ccd8"
+   ],
+   "e": [
+    "Mecânica",
+    "#23232f"
+   ],
+   "k": [
+    "Luz",
+    "#3ae8ff"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-detetive": {
+  "zonas": {
+   "a": [
+    "Feltro",
+    "#a88458"
+   ],
+   "b": [
+    "Fita",
+    "#3a2417"
+   ],
+   "p": [
+    "Pena",
+    "#8c1f28"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-dragao": {
+  "zonas": {
+   "a": [
+    "Escamas",
+    "#a3202c"
+   ],
+   "b": [
+    "Filetes",
+    "#d9a93f"
+   ],
+   "o": [
+    "Chifres",
+    "#efe0c0"
+   ],
+   "g": [
+    "Olhos",
+    "#ffb02e"
+   ],
+   "d": [
+    "Forro",
+    "#2a1512"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-elmo": {
+  "zonas": {
+   "a": [
+    "Aço",
+    "#9aa3b3"
+   ],
+   "b": [
+    "Filetes",
+    "#d9a93f"
+   ],
+   "p": [
+    "Pluma",
+    "#a3202c"
+   ],
+   "d": [
+    "Forro",
+    "#3a2417"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-estelar": {
+  "zonas": {
+   "a": [
+    "Capacete",
+    "#e9edf6"
+   ],
+   "b": [
+    "Aro",
+    "#8f9ab4"
+   ],
+   "o": [
+    "Emendas de ouro",
+    "#ffc85a"
+   ],
+   "v": [
+    "Visor",
+    "#8fd0ff"
+   ],
+   "n": [
+    "Luz da estrela",
+    "#6fd8ff"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-faixa": {
+  "zonas": {
+   "a": [
+    "Faixa",
+    "#23366e"
+   ],
+   "m": [
+    "Placa",
+    "#9aa3b3"
+   ],
+   "g": [
+    "Símbolo",
+    "#23232b"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-fantasma": {
+  "zonas": {
+   "a": [
+    "Porcelana",
+    "#f6f4f0"
+   ],
+   "b": [
+    "Pintura",
+    "#5a7fd8"
+   ],
+   "n": [
+    "Olhos",
+    "#9fd8ff"
+   ],
+   "k": [
+    "Fitas",
+    "#5a7fd8"
+   ],
+   "e": [
+    "Fundo dos olhos",
+    "#1b2036"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-farrapo": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#5a5348"
+   ],
+   "b": [
+    "Cachecol",
+    "#7a3a2a"
+   ],
+   "f": [
+    "Forro",
+    "#2f2a26"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-felpudo": {
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#3f5a7a"
+   ],
+   "p": [
+    "Pelo",
+    "#e6dccb"
+   ],
+   "f": [
+    "Forro",
+    "#23304a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-ferreiro": {
+  "zonas": {
+   "r": [
+    "Rocha",
+    "#3a3436"
+   ],
+   "g": [
+    "Lava",
+    "#ff6a1f"
+   ],
+   "b": [
+    "Ferro",
+    "#7a7f8a"
+   ],
+   "f": [
+    "Fumaça",
+    "#8a8288"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-flores": {
+  "zonas": {
+   "a": [
+    "Rosas",
+    "#e0708f"
+   ],
+   "b": [
+    "Margaridas",
+    "#f7f1e4"
+   ],
+   "c": [
+    "Violetas",
+    "#9a7fe0"
+   ],
+   "m": [
+    "Miolo",
+    "#f0b040"
+   ],
+   "l": [
+    "Folhas",
+    "#5f9a4a"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-fone": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#23272f"
+   ],
+   "b": [
+    "Luz",
+    "#f0a63a"
+   ],
+   "c": [
+    "Almofada",
+    "#3a3f4a"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-frevo": {
+  "zonas": {
+   "r": [
+    "Vermelho",
+    "#e2322a"
+   ],
+   "y": [
+    "Amarelo",
+    "#ffc92e"
+   ],
+   "g": [
+    "Verde",
+    "#2f9e4a"
+   ],
+   "u": [
+    "Azul",
+    "#2f6fe0"
+   ],
+   "m": [
+    "Metal",
+    "#e8c060"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-gato": {
+  "zonas": {
+   "a": [
+    "Orelhas",
+    "#2a2430"
+   ],
+   "b": [
+    "Dentro",
+    "#e79aa8"
+   ],
+   "c": [
+    "Arco",
+    "#23232b"
+   ]
+  }
+ },
+ "chapeu-gatuno": {
+  "zonas": {
+   "a": [
+    "Cartola",
+    "#1b2a33"
+   ],
+   "b": [
+    "Fita",
+    "#1fa37a"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "p": [
+    "Orelhas",
+    "#17131c"
+   ],
+   "q": [
+    "Dentro da orelha",
+    "#c9787a"
+   ],
+   "k": [
+    "Máscara",
+    "#17131c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-gemas": {
+  "zonas": {
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ],
+   "g": [
+    "Cristais",
+    "#8a5af0"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-gorro": {
+  "zonas": {
+   "a": [
+    "Gorro",
+    "#3f6fa8"
+   ],
+   "b": [
+    "Dobra",
+    "#e9e6df"
+   ],
+   "p": [
+    "Pompom",
+    "#f2efe8"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-jade": {
+  "zonas": {
+   "a": [
+    "Jade",
+    "#3f9f78"
+   ],
+   "b": [
+    "Ouro",
+    "#e0b45a"
+   ],
+   "k": [
+    "Jade claro",
+    "#a8e6c4"
+   ],
+   "g": [
+    "Olhos",
+    "#ffd76a"
+   ],
+   "c": [
+    "Seda",
+    "#e08a3a"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-jarl": {
+  "zonas": {
+   "a": [
+    "Aço frio",
+    "#8fa3b8"
+   ],
+   "b": [
+    "Prata",
+    "#dbe6f2"
+   ],
+   "g": [
+    "Gelo",
+    "#8fe4ff"
+   ],
+   "k": [
+    "Gelo claro",
+    "#dff8ff"
+   ],
+   "p": [
+    "Pele de urso",
+    "#f2f4f6"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-kabuto": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#23242c"
+   ],
+   "b": [
+    "Ouro",
+    "#d9a93f"
+   ],
+   "c": [
+    "Cordões",
+    "#a3202c"
+   ],
+   "l": [
+    "Lâminas",
+    "#23242c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-laco": {
+  "zonas": {
+   "a": [
+    "Laço",
+    "#e0457b"
+   ],
+   "b": [
+    "Nó",
+    "#e0457b"
+   ]
+  }
+ },
+ "chapeu-lanterna": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#3a1f5a"
+   ],
+   "b": [
+    "Filetes",
+    "#ff8a2a"
+   ],
+   "o": [
+    "Abóbora",
+    "#ff7f1f"
+   ],
+   "g": [
+    "Luz",
+    "#ffd23a"
+   ],
+   "t": [
+    "Cabinho e folhas",
+    "#4f7a2a"
+   ],
+   "f": [
+    "Forro",
+    "#1a1424"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-lenco": {
+  "zonas": {
+   "a": [
+    "Lenço",
+    "#c9583f"
+   ],
+   "b": [
+    "Flores",
+    "#f7dc8a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-lobisomem": {
+  "zonas": {
+   "a": [
+    "Pelo",
+    "#6a5a4c"
+   ],
+   "b": [
+    "Pelo claro",
+    "#b8a68e"
+   ],
+   "e": [
+    "Nariz e contorno",
+    "#1d1816"
+   ],
+   "g": [
+    "Olhos",
+    "#ffb52e"
+   ],
+   "v": [
+    "Língua",
+    "#b0404a"
+   ],
+   "o": [
+    "Presas",
+    "#f2e8cf"
+   ]
+  },
+  "touca": "fecha",
+  "rosto": false
+ },
+ "chapeu-louros": {
+  "zonas": {
+   "a": [
+    "Folhas",
+    "#d9a93f"
+   ],
+   "b": [
+    "Frutos",
+    "#c9583f"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-lua": {
+  "zonas": {
+   "m": [
+    "Prata",
+    "#c9ced8"
+   ],
+   "g": [
+    "Lua e pedras",
+    "#b9d8ff"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-mago": {
+  "zonas": {
+   "a": [
+    "Chapéu",
+    "#4a2f8c"
+   ],
+   "b": [
+    "Estrelas",
+    "#d9a93f"
+   ],
+   "d": [
+    "Faixa",
+    "#5a3a26"
+   ],
+   "m": [
+    "Fivela",
+    "#d9a93f"
+   ],
+   "f": [
+    "Forro",
+    "#2a1a5a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-mareante": {
+  "zonas": {
+   "m": [
+    "Prata",
+    "#c9d6e8"
+   ],
+   "n": [
+    "Água",
+    "#4fc3ff"
+   ],
+   "g": [
+    "Pérola",
+    "#f6fbff"
+   ],
+   "w": [
+    "Concha",
+    "#dfe8f4"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-monge": {
+  "zonas": {
+   "m": [
+    "Aro",
+    "#e8b04a"
+   ],
+   "g": [
+    "Sol",
+    "#ffd23a"
+   ],
+   "h": [
+    "Fita",
+    "#8c1f28"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-natal": {
+  "zonas": {
+   "a": [
+    "Gorro",
+    "#c8282c"
+   ],
+   "w": [
+    "Pelo branco",
+    "#fbfaf6"
+   ],
+   "o": [
+    "Galhada",
+    "#a87a4a"
+   ],
+   "g": [
+    "Luzinhas",
+    "#ffd76a"
+   ],
+   "l": [
+    "Azevinho",
+    "#1f6f4a"
+   ],
+   "r": [
+    "Frutinhas",
+    "#ff5a4a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-navegador": {
+  "zonas": {
+   "a": [
+    "Gorro",
+    "#8a5a30"
+   ],
+   "b": [
+    "Pele",
+    "#efe4cc"
+   ],
+   "m": [
+    "Latão",
+    "#d9a93f"
+   ],
+   "w": [
+    "Mostrador",
+    "#fbf3dc"
+   ],
+   "n": [
+    "Agulha",
+    "#3fd8c0"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20"
+   ],
+   "v": [
+    "Lentes",
+    "#9fe0ea"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-neandertal": {
+  "zonas": {
+   "o": [
+    "Ossos",
+    "#efe2c4"
+   ],
+   "v": [
+    "Tira de couro",
+    "#5a3a24"
+   ],
+   "p": [
+    "Penas",
+    "#a3402a"
+   ],
+   "k": [
+    "Penas escuras",
+    "#3a2c24"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-neon": {
+  "zonas": {
+   "a": [
+    "Capacete",
+    "#eceef4"
+   ],
+   "b": [
+    "Recortes",
+    "#23263a"
+   ],
+   "v": [
+    "Viseira",
+    "#15172a"
+   ],
+   "n": [
+    "Neon",
+    "#2fe6ff"
+   ],
+   "k": [
+    "Neon 2",
+    "#ff3fa0"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-palha": {
+  "zonas": {
+   "a": [
+    "Palha",
+    "#e0b866"
+   ],
+   "b": [
+    "Fita",
+    "#a3202c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-panama": {
+  "zonas": {
+   "a": [
+    "Palha",
+    "#eee2c4"
+   ],
+   "b": [
+    "Fita",
+    "#23232b"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-papelao": {
+  "zonas": {
+   "p": [
+    "Papelão",
+    "#c9985a"
+   ],
+   "k": [
+    "Papelão claro",
+    "#e0b67a"
+   ],
+   "g": [
+    "Canetinha",
+    "#2f5fd8"
+   ],
+   "r": [
+    "Giz de cera",
+    "#e2443a"
+   ],
+   "w": [
+    "Fita",
+    "#efe8d8"
+   ],
+   "y": [
+    "Pluma de papel",
+    "#ffc92e"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-pescador": {
+  "zonas": {
+   "a": [
+    "Chapéu",
+    "#6b7a4a"
+   ],
+   "b": [
+    "Pesponto",
+    "#c9b070"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-pirata": {
+  "zonas": {
+   "a": [
+    "Feltro",
+    "#1d1b22"
+   ],
+   "b": [
+    "Galão",
+    "#d9a93f"
+   ],
+   "w": [
+    "Caveira",
+    "#eeeae2"
+   ],
+   "p": [
+    "Pluma",
+    "#a3202c"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-pirataria": {
+  "zonas": {
+   "a": [
+    "Lenço",
+    "#23366e"
+   ],
+   "b": [
+    "Bolinhas",
+    "#eeeae2"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-plasma": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#c9c2b4"
+   ],
+   "b": [
+    "Encaixes",
+    "#3a3530"
+   ],
+   "n": [
+    "Lente",
+    "#5dffb0"
+   ],
+   "r": [
+    "Marca",
+    "#d2582a"
+   ],
+   "c": [
+    "Pano",
+    "#9a7550"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-presas": {
+  "zonas": {
+   "o": [
+    "Crânio",
+    "#efe2c4"
+   ],
+   "q": [
+    "Dentes",
+    "#fbf3dc"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffa62e"
+   ],
+   "p": [
+    "Pele de mamute",
+    "#7a5236"
+   ],
+   "d": [
+    "Forro",
+    "#2f2018"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-raposa": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#d9743a"
+   ],
+   "b": [
+    "Claro",
+    "#f2e6d8"
+   ],
+   "e": [
+    "Pontas",
+    "#3a2420"
+   ],
+   "f": [
+    "Forro",
+    "#7a3a20"
+   ],
+   "g": [
+    "Olhos",
+    "#23180f"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-relojoeira": {
+  "zonas": {
+   "a": [
+    "Chapéu",
+    "#1f7f78"
+   ],
+   "b": [
+    "Latão",
+    "#d9a93f"
+   ],
+   "w": [
+    "Mostrador",
+    "#fbf3dc"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417"
+   ],
+   "p": [
+    "Pena",
+    "#c8693a"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-robo": {
+  "zonas": {
+   "a": [
+    "Cabeça",
+    "#3f6fe0"
+   ],
+   "b": [
+    "Faixas",
+    "#ffc93a"
+   ],
+   "k": [
+    "Moldura",
+    "#23262f"
+   ],
+   "g": [
+    "Tela",
+    "#16213a"
+   ],
+   "n": [
+    "Imagem",
+    "#5dffb0"
+   ],
+   "m": [
+    "Metal",
+    "#aab2c0"
+   ],
+   "r": [
+    "Luz da antena",
+    "#ff4f5e"
+   ]
+  },
+  "touca": "fecha",
+  "rosto": false
+ },
+ "chapeu-ronin": {
+  "zonas": {
+   "v": [
+    "Vidro",
+    "#6a5ae0"
+   ],
+   "n": [
+    "Neon",
+    "#ff4fa8"
+   ],
+   "k": [
+    "Neon 2",
+    "#4fe8ff"
+   ],
+   "a": [
+    "Armação",
+    "#15132a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-runas": {
+  "zonas": {
+   "m": [
+    "Aro",
+    "#b98a3f"
+   ],
+   "p": [
+    "Pedras",
+    "#7a7f78"
+   ],
+   "n": [
+    "Runas",
+    "#6fffc8"
+   ],
+   "l": [
+    "Folhas",
+    "#6f8f3f"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-selvagem": {
+  "zonas": {
+   "o": [
+    "Crânio",
+    "#efe4c8"
+   ],
+   "f": [
+    "Penas",
+    "#d2412a"
+   ],
+   "b": [
+    "Penas azuis",
+    "#1f8fb0"
+   ],
+   "k": [
+    "Penas claras",
+    "#ffc93a"
+   ],
+   "v": [
+    "Tira",
+    "#4a3a22"
+   ],
+   "n": [
+    "Fundo dos olhos",
+    "#2a1a12"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-solar": {
+  "zonas": {
+   "a": [
+    "Elmo",
+    "#e8b04a"
+   ],
+   "b": [
+    "Filetes",
+    "#fff1c4"
+   ],
+   "g": [
+    "Sol",
+    "#ff8a2a"
+   ],
+   "d": [
+    "Forro",
+    "#5a2f1c"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-tambor": {
+  "zonas": {
+   "a": [
+    "Faixa",
+    "#f2ead8"
+   ],
+   "b": [
+    "Vermelho",
+    "#b5241c"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-tempestade": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#3f5f9a"
+   ],
+   "b": [
+    "Aro de cobre",
+    "#c9824a"
+   ],
+   "n": [
+    "Raio",
+    "#8fe8ff"
+   ],
+   "f": [
+    "Forro",
+    "#1f2a4a"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-tempo": {
+  "zonas": {
+   "a": [
+    "Cartola",
+    "#3f2a78"
+   ],
+   "h": [
+    "Fita",
+    "#7a2f4a"
+   ],
+   "b": [
+    "Latão",
+    "#d9a93f"
+   ],
+   "w": [
+    "Mostrador",
+    "#fbf3dc"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417"
+   ],
+   "v": [
+    "Lentes",
+    "#5fe8d8"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-testeira": {
+  "zonas": {
+   "a": [
+    "Testeira",
+    "#eeeae2"
+   ],
+   "b": [
+    "Listra",
+    "#d23b2c"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-tiara": {
+  "zonas": {
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "g": [
+    "Pedras",
+    "#58c8ea"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-toca": {
+  "zonas": {
+   "a": [
+    "Capuz",
+    "#b79ae8"
+   ],
+   "w": [
+    "Dentro da orelha",
+    "#ffc0d4"
+   ],
+   "e": [
+    "Laço",
+    "#ff8ab0"
+   ],
+   "f": [
+    "Forro",
+    "#fdf6f0"
+   ]
+  },
+  "touca": "fecha"
+ },
+ "chapeu-trovao": {
+  "zonas": {
+   "b": [
+    "Aro de bronze",
+    "#c98a4a"
+   ],
+   "o": [
+    "Galhada",
+    "#e6d8b8"
+   ],
+   "n": [
+    "Trovão",
+    "#8fe0ff"
+   ],
+   "p": [
+    "Pele",
+    "#b8a890"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-valquiria": {
+  "zonas": {
+   "a": [
+    "Elmo",
+    "#dfe6f2"
+   ],
+   "b": [
+    "Ouro",
+    "#e0b45a"
+   ],
+   "p": [
+    "Penas",
+    "#f6f8ff"
+   ],
+   "g": [
+    "Safira",
+    "#4fb4ff"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-vampiro": {
+  "zonas": {
+   "a": [
+    "Asas",
+    "#1d1822"
+   ],
+   "b": [
+    "Armação",
+    "#c9a24a"
+   ],
+   "g": [
+    "Rubi",
+    "#ff3040"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-ventos": {
+  "zonas": {
+   "a": [
+    "Gorro",
+    "#c8281f"
+   ],
+   "n": [
+    "Vento",
+    "#d8f4ea"
+   ],
+   "l": [
+    "Folhas",
+    "#5f8a35"
+   ],
+   "o": [
+    "Folhas de outono",
+    "#d9822a"
+   ],
+   "b": [
+    "Barra",
+    "#8a5a2a"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-veu": {
+  "zonas": {
+   "m": [
+    "Prata",
+    "#c9bfe0"
+   ],
+   "g": [
+    "Ametistas",
+    "#c08aff"
+   ],
+   "v": [
+    "Véu",
+    "#8a6fd8"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "chapeu-viking": {
+  "zonas": {
+   "a": [
+    "Aço",
+    "#8f98a8"
+   ],
+   "b": [
+    "Bronze",
+    "#b98a3f"
+   ],
+   "o": [
+    "Chifres",
+    "#e0d2b0"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "chapeu-viradinho": {
+  "zonas": {
+   "a": [
+    "Copa",
+    "#b5302a"
+   ],
+   "b": [
+    "Aba",
+    "#23232b"
+   ],
+   "m": [
+    "Fecho",
+    "#c9ced8"
+   ]
+  },
+  "touca": "chapeu"
+ },
+ "colar-borboleta": {
+  "zonas": {
+   "a": [
+    "Gravata",
+    "#23232b"
+   ],
+   "b": [
+    "Nó",
+    "#23232b"
+   ]
+  }
+ },
+ "colar-cachecol": {
+  "zonas": {
+   "a": [
+    "Cachecol",
+    "#c9583f"
+   ],
+   "b": [
+    "Listras",
+    "#efe6d6"
+   ]
+  }
+ },
+ "colar-corrente": {
+  "zonas": {
+   "a": [
+    "Corrente",
+    "#d9a93f"
+   ]
+  }
+ },
+ "colar-cracha": {
+  "zonas": {
+   "a": [
+    "Cordão",
+    "#2f7fb0"
+   ],
+   "b": [
+    "Cartão",
+    "#eeeae2"
+   ],
+   "c": [
+    "Foto e linhas",
+    "#2f7fb0"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ]
+  }
+ },
+ "colar-dupla": {
+  "zonas": {
+   "a": [
+    "Correntes",
+    "#c9ced8"
+   ],
+   "g": [
+    "Pingente",
+    "#c8394a"
+   ]
+  }
+ },
+ "colar-elos": {
+  "zonas": {
+   "a": [
+    "Corrente",
+    "#d9a93f"
+   ]
+  }
+ },
+ "colar-gargantilha": {
+  "zonas": {
+   "a": [
+    "Fita",
+    "#23232b"
+   ],
+   "g": [
+    "Pedra",
+    "#58c8ea"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ]
+  }
+ },
+ "colar-gravata": {
+  "zonas": {
+   "a": [
+    "Gravata",
+    "#a3202c"
+   ],
+   "b": [
+    "Listras",
+    "#e9e6df"
+   ]
+  }
+ },
+ "colar-lenco": {
+  "zonas": {
+   "a": [
+    "Lenço",
+    "#d23b2c"
+   ],
+   "b": [
+    "Estampa",
+    "#eeeae2"
+   ]
+  }
+ },
+ "colar-medalha": {
+  "zonas": {
+   "a": [
+    "Fita",
+    "#2f5fd0"
+   ],
+   "b": [
+    "Listra",
+    "#eeeae2"
+   ],
+   "m": [
+    "Medalha",
+    "#d9a93f"
+   ]
+  }
+ },
+ "colar-perolas": {
+  "zonas": {
+   "a": [
+    "Pérolas",
+    "#f4eee4"
+   ]
+  }
+ },
+ "colar-pingente": {
+  "zonas": {
+   "a": [
+    "Corrente",
+    "#c9ced8"
+   ],
+   "g": [
+    "Pedra",
+    "#58c8ea"
+   ]
+  }
+ },
+ "colar-plaquetas": {
+  "zonas": {
+   "a": [
+    "Metal",
+    "#c9ced8"
+   ]
+  }
+ },
+ "costas-aljava": {
+  "zonas": {
+   "a": [
+    "Aljava",
+    "#5a3a26"
+   ],
+   "b": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "p": [
+    "Penas",
+    "#c9583f"
+   ],
+   "h": [
+    "Hastes",
+    "#d8b98a"
+   ]
+  }
+ },
+ "costas-asas": {
+  "zonas": {
+   "a": [
+    "Penas",
+    "#f2efe8"
+   ],
+   "b": [
+    "Penas longas",
+    "#dfe6f2"
+   ]
+  }
+ },
+ "costas-capa": {
+  "zonas": {
+   "a": [
+    "Capa",
+    "#a3202c"
+   ],
+   "f": [
+    "Forro",
+    "#3a0f16"
+   ],
+   "b": [
+    "Barra",
+    "#d9a93f"
+   ],
+   "m": [
+    "Fecho",
+    "#d9a93f"
+   ]
+  }
+ },
+ "costas-jato": {
+  "zonas": {
+   "a": [
+    "Tanques",
+    "#e9e6e0"
+   ],
+   "b": [
+    "Encaixes",
+    "#3a3f4a"
+   ],
+   "c": [
+    "Faixas",
+    "#d23b2c"
+   ],
+   "g": [
+    "Fogo",
+    "#6fe0ff"
+   ],
+   "d": [
+    "Alças",
+    "#23232b"
+   ]
+  }
+ },
+ "costas-laminas": {
+  "zonas": {
+   "a": [
+    "Bainhas",
+    "#2a2430"
+   ],
+   "b": [
+    "Metal",
+    "#c9ced8"
+   ],
+   "c": [
+    "Punhos",
+    "#8c1f28"
+   ],
+   "d": [
+    "Correias",
+    "#5a3a26"
+   ]
+  }
+ },
+ "costas-mochila": {
+  "zonas": {
+   "a": [
+    "Mochila",
+    "#3f6fa8"
+   ],
+   "b": [
+    "Bolso",
+    "#2f4f7a"
+   ],
+   "c": [
+    "Alças",
+    "#3a2417"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ]
+  }
+ },
+ "costas-morcego": {
+  "zonas": {
+   "a": [
+    "Membrana",
+    "#7a2a34"
+   ],
+   "b": [
+    "Braço e dedos",
+    "#3a1a24"
+   ],
+   "o": [
+    "Garras",
+    "#e0d2b0"
+   ]
+  }
+ },
+ "costas-violao": {
+  "zonas": {
+   "a": [
+    "Tampo",
+    "#d9a05a"
+   ],
+   "b": [
+    "Lateral e braço",
+    "#6b3f22"
+   ],
+   "k": [
+    "Boca e escala",
+    "#23180f"
+   ],
+   "c": [
+    "Correia",
+    "#a3202c"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ]
+  }
+ },
+ "mao-abobora": {
+  "zonas": {
+   "o": [
+    "Abóbora",
+    "#ff7f1f"
+   ],
+   "g": [
+    "Luz",
+    "#ffd23a"
+   ],
+   "t": [
+    "Cabinho",
+    "#4f7a2a"
+   ],
+   "a": [
+    "Ferro",
+    "#2a2230"
+   ]
+  }
+ },
+ "mao-adaga": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#c9d2de"
+   ],
+   "b": [
+    "Guarda",
+    "#d9a93f"
+   ],
+   "c": [
+    "Punho",
+    "#5a1f2a"
+   ],
+   "g": [
+    "Pedra",
+    "#c8394a"
+   ]
+  }
+ },
+ "mao-alabarda": {
+  "zonas": {
+   "a": [
+    "Lâminas",
+    "#aab4c4"
+   ],
+   "b": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "c": [
+    "Haste",
+    "#5a1f2a"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ]
+  }
+ },
+ "mao-arco": {
+  "zonas": {
+   "a": [
+    "Arco",
+    "#6b4426"
+   ],
+   "b": [
+    "Pontas",
+    "#d9a93f"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "g": [
+    "Corda",
+    "#e9e2d2"
+   ]
+  }
+ },
+ "mao-aurora": {
+  "zonas": {
+   "a": [
+    "Vidro rosado",
+    "#ff9a7a"
+   ],
+   "k": [
+    "Vidro dourado",
+    "#ffd27a"
+   ],
+   "q": [
+    "Vidro lilás",
+    "#c9a4ff"
+   ],
+   "b": [
+    "Ouro",
+    "#c9963a"
+   ],
+   "c": [
+    "Punho",
+    "#3a2f5a"
+   ],
+   "n": [
+    "Luz do dia",
+    "#fff0b8"
+   ]
+  }
+ },
+ "mao-besta": {
+  "zonas": {
+   "a": [
+    "Coronha",
+    "#6b4426"
+   ],
+   "b": [
+    "Metal",
+    "#8f98a8"
+   ],
+   "g": [
+    "Corda",
+    "#e9e2d2"
+   ],
+   "p": [
+    "Virote",
+    "#a3202c"
+   ]
+  }
+ },
+ "mao-brasa": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#3a3034"
+   ],
+   "g": [
+    "Brasa",
+    "#ff7a2a"
+   ],
+   "k": [
+    "Chama",
+    "#ffd76a"
+   ],
+   "b": [
+    "Guarda",
+    "#d9a93f"
+   ],
+   "c": [
+    "Cordão",
+    "#c8321c"
+   ],
+   "d": [
+    "Couro de raia",
+    "#2a1f1f"
+   ]
+  }
+ },
+ "mao-broquel": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#7a4a26"
+   ],
+   "b": [
+    "Ferro",
+    "#8f98a8"
+   ],
+   "c": [
+    "Avesso",
+    "#5a3a26"
+   ],
+   "e": [
+    "Pintura",
+    "#a3202c"
+   ]
+  }
+ },
+ "mao-cacadora": {
+  "zonas": {
+   "a": [
+    "Prata",
+    "#8f98a8"
+   ],
+   "g": [
+    "Chama",
+    "#ff5a7a"
+   ],
+   "v": [
+    "Vidro",
+    "#ffc0d0"
+   ],
+   "b": [
+    "Aros",
+    "#c9ced8"
+   ]
+  }
+ },
+ "mao-cacadora-esq": {
+  "zonas": {
+   "a": [
+    "Corpo",
+    "#33211a"
+   ],
+   "b": [
+    "Prata",
+    "#c9ced8"
+   ],
+   "g": [
+    "Corda",
+    "#e9e2d2"
+   ],
+   "p": [
+    "Virote",
+    "#6a1f30"
+   ]
+  }
+ },
+ "mao-cajado": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#6b4a2e"
+   ],
+   "b": [
+    "Aros",
+    "#d9a93f"
+   ],
+   "g": [
+    "Cristal",
+    "#5fd4ff"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ]
+  }
+ },
+ "mao-caneca": {
+  "zonas": {
+   "a": [
+    "Caneca",
+    "#e9e6df"
+   ],
+   "b": [
+    "Faixa",
+    "#f0932b"
+   ],
+   "c": [
+    "Café",
+    "#3a2417"
+   ]
+  }
+ },
+ "mao-canhao": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#e9e6e0"
+   ],
+   "b": [
+    "Encaixes",
+    "#3a3f4a"
+   ],
+   "c": [
+    "Faixa",
+    "#2f7fd0"
+   ],
+   "g": [
+    "Energia",
+    "#58e0ff"
+   ]
+  }
+ },
+ "mao-capita": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#d2dde6"
+   ],
+   "b": [
+    "Âncora",
+    "#e0b45a"
+   ],
+   "c": [
+    "Punho",
+    "#12606b"
+   ],
+   "g": [
+    "Pérola",
+    "#fff4e8"
+   ],
+   "p": [
+    "Franja",
+    "#e8604a"
+   ]
+  }
+ },
+ "mao-carmesim": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#2a2226"
+   ],
+   "g": [
+    "Sangue aceso",
+    "#ff2a3a"
+   ],
+   "b": [
+    "Guarda",
+    "#4a3a40"
+   ],
+   "c": [
+    "Punho",
+    "#7a0f18"
+   ],
+   "p": [
+    "Fita",
+    "#b0121f"
+   ]
+  }
+ },
+ "mao-cartografo": {
+  "zonas": {
+   "a": [
+    "Latão",
+    "#e8c060"
+   ],
+   "n": [
+    "Estrela",
+    "#cfe4ff"
+   ],
+   "c": [
+    "Cabo",
+    "#4a2f20"
+   ],
+   "b": [
+    "Azul",
+    "#1f2c66"
+   ]
+  }
+ },
+ "mao-cartografo-esq": {
+  "zonas": {
+   "p": [
+    "Pena",
+    "#cfe4ff"
+   ],
+   "n": [
+    "Tinta de luz",
+    "#7fb4ff"
+   ],
+   "b": [
+    "Bico",
+    "#e8c060"
+   ]
+  }
+ },
+ "mao-celular": {
+  "zonas": {
+   "a": [
+    "Aparelho",
+    "#23232b"
+   ],
+   "g": [
+    "Tela",
+    "#5fc4ff"
+   ],
+   "k": [
+    "Câmeras",
+    "#3a3f4a"
+   ]
+  }
+ },
+ "mao-cetro": {
+  "zonas": {
+   "a": [
+    "Haste",
+    "#d9a93f"
+   ],
+   "g": [
+    "Pedra",
+    "#c8394a"
+   ],
+   "d": [
+    "Punho",
+    "#4a1420"
+   ]
+  }
+ },
+ "mao-controle": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#2b2e3a"
+   ],
+   "b": [
+    "Botões",
+    "#e9e6df"
+   ],
+   "g": [
+    "Luzes",
+    "#f0a63a"
+   ]
+  }
+ },
+ "mao-corsario": {
+  "zonas": {
+   "a": [
+    "Ferro",
+    "#5f7078"
+   ],
+   "b": [
+    "Ouro velho",
+    "#c9a24a"
+   ],
+   "c": [
+    "Cabo",
+    "#3a2a24"
+   ],
+   "g": [
+    "Coral",
+    "#ff6f6a"
+   ],
+   "n": [
+    "Luz do abismo",
+    "#5ffff0"
+   ],
+   "m": [
+    "Corrente",
+    "#7a8a90"
+   ]
+  }
+ },
+ "mao-cristal": {
+  "zonas": {
+   "g": [
+    "Cristal",
+    "#5fd4ff"
+   ],
+   "b": [
+    "Guarda",
+    "#3a3f5a"
+   ],
+   "c": [
+    "Punho",
+    "#23232b"
+   ]
+  }
+ },
+ "mao-escudo": {
+  "zonas": {
+   "a": [
+    "Campo",
+    "#2f5fd0"
+   ],
+   "b": [
+    "Metal",
+    "#c9ced8"
+   ],
+   "e": [
+    "Emblema",
+    "#d9a93f"
+   ],
+   "c": [
+    "Avesso",
+    "#5a3a26"
+   ]
+  }
+ },
+ "mao-espada": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#c9d2de"
+   ],
+   "b": [
+    "Guarda",
+    "#d9a93f"
+   ],
+   "c": [
+    "Punho",
+    "#5a3a26"
+   ],
+   "g": [
+    "Pedra",
+    "#58c8ea"
+   ]
+  }
+ },
+ "mao-estelar": {
+  "zonas": {
+   "a": [
+    "Casco da nave",
+    "#8f9ab4"
+   ],
+   "o": [
+    "Emendas de ouro",
+    "#ffc85a"
+   ],
+   "n": [
+    "Luz da estrela",
+    "#6fd8ff"
+   ],
+   "c": [
+    "Haste",
+    "#2b3048"
+   ],
+   "d": [
+    "Punho",
+    "#1b2a5a"
+   ]
+  }
+ },
+ "mao-estelar-esq": {
+  "zonas": {
+   "n": [
+    "Estrela",
+    "#6fd8ff"
+   ],
+   "o": [
+    "Casca",
+    "#ffc85a"
+   ],
+   "v": [
+    "Brilho",
+    "#cfeeff"
+   ]
+  }
+ },
+ "mao-estrela": {
+  "zonas": {
+   "a": [
+    "Aço",
+    "#9aa3b3"
+   ],
+   "b": [
+    "Aro",
+    "#23232b"
+   ]
+  }
+ },
+ "mao-fantasma": {
+  "zonas": {
+   "a": [
+    "Lâminas",
+    "#dfe8f6"
+   ],
+   "n": [
+    "Alma",
+    "#9fd8ff"
+   ],
+   "c": [
+    "Punho",
+    "#3a4258"
+   ],
+   "m": [
+    "Corrente",
+    "#aeb8cc"
+   ]
+  }
+ },
+ "mao-fantasma-esq": {
+  "zonas": {
+   "n": [
+    "Lâmina de alma",
+    "#9fd8ff"
+   ],
+   "v": [
+    "Rastro",
+    "#cfe4ff"
+   ],
+   "c": [
+    "Punho",
+    "#3a4258"
+   ],
+   "m": [
+    "Guarda",
+    "#aeb8cc"
+   ]
+  }
+ },
+ "mao-foice": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#b9c2d0"
+   ],
+   "b": [
+    "Metal",
+    "#3a3f4a"
+   ],
+   "c": [
+    "Cabo",
+    "#3a2a24"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ]
+  }
+ },
+ "mao-frevo": {
+  "zonas": {
+   "r": [
+    "Vermelho",
+    "#e2322a"
+   ],
+   "y": [
+    "Amarelo",
+    "#ffc92e"
+   ],
+   "g": [
+    "Verde",
+    "#2f9e4a"
+   ],
+   "u": [
+    "Azul",
+    "#2f6fe0"
+   ],
+   "m": [
+    "Metal",
+    "#e8c060"
+   ]
+  }
+ },
+ "mao-guitarra": {
+  "zonas": {
+   "a": [
+    "Corpo",
+    "#c8322c"
+   ],
+   "b": [
+    "Escudo",
+    "#eeeae2"
+   ],
+   "c": [
+    "Braço",
+    "#5a3a22"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ],
+   "k": [
+    "Captadores",
+    "#23232b"
+   ]
+  }
+ },
+ "mao-jade-esq": {
+  "zonas": {
+   "a": [
+    "Jade",
+    "#3f9f78"
+   ],
+   "b": [
+    "Ouro",
+    "#e0b45a"
+   ],
+   "k": [
+    "Jade claro",
+    "#a8e6c4"
+   ],
+   "g": [
+    "Olhos",
+    "#ffd76a"
+   ],
+   "c": [
+    "Avesso",
+    "#3a2a1c"
+   ]
+  }
+ },
+ "mao-jarl": {
+  "zonas": {
+   "a": [
+    "Aço frio",
+    "#c4d2e0"
+   ],
+   "b": [
+    "Prata",
+    "#dbe6f2"
+   ],
+   "g": [
+    "Gelo",
+    "#8fe4ff"
+   ],
+   "k": [
+    "Gelo claro",
+    "#dff8ff"
+   ],
+   "c": [
+    "Cabo",
+    "#33485f"
+   ],
+   "d": [
+    "Couro",
+    "#1f2a38"
+   ]
+  }
+ },
+ "mao-katana": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#c9d2de"
+   ],
+   "b": [
+    "Guarda",
+    "#3a3338"
+   ],
+   "c": [
+    "Cordão",
+    "#23304a"
+   ],
+   "d": [
+    "Couro de raia",
+    "#e9e2d2"
+   ]
+  }
+ },
+ "mao-lanca": {
+  "zonas": {
+   "a": [
+    "Ponta",
+    "#c9d2de"
+   ],
+   "b": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "c": [
+    "Haste",
+    "#6b4426"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "p": [
+    "Fita",
+    "#a3202c"
+   ]
+  }
+ },
+ "mao-lanterna": {
+  "zonas": {
+   "a": [
+    "Ferro",
+    "#3a3338"
+   ],
+   "g": [
+    "Luz",
+    "#ffc45a"
+   ],
+   "v": [
+    "Vidro",
+    "#ffe2a8"
+   ]
+  }
+ },
+ "mao-leque": {
+  "zonas": {
+   "a": [
+    "Tecido",
+    "#a3202c"
+   ],
+   "b": [
+    "Varetas",
+    "#2a1d16"
+   ],
+   "g": [
+    "Ouro",
+    "#d9a93f"
+   ]
+  }
+ },
+ "mao-machado": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#aab4c4"
+   ],
+   "b": [
+    "Metal",
+    "#5a6070"
+   ],
+   "c": [
+    "Cabo",
+    "#6b4426"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ]
+  }
+ },
+ "mao-mangual": {
+  "zonas": {
+   "a": [
+    "Bola",
+    "#7a8294"
+   ],
+   "b": [
+    "Espinhos",
+    "#c9d2de"
+   ],
+   "c": [
+    "Cabo",
+    "#6b4426"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "m": [
+    "Corrente",
+    "#5a6070"
+   ]
+  }
+ },
+ "mao-mareante": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#e4f2ff"
+   ],
+   "n": [
+    "Água",
+    "#4fc3ff"
+   ],
+   "v": [
+    "Espuma",
+    "#cfeeff"
+   ],
+   "b": [
+    "Guarda",
+    "#c9d6e8"
+   ],
+   "c": [
+    "Cordão",
+    "#1b3f8c"
+   ]
+  }
+ },
+ "mao-martelo": {
+  "zonas": {
+   "a": [
+    "Cabeça",
+    "#8f98a8"
+   ],
+   "b": [
+    "Ouro",
+    "#d9a93f"
+   ],
+   "c": [
+    "Cabo",
+    "#6b4426"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "g": [
+    "Runas",
+    "#58c8ea"
+   ]
+  }
+ },
+ "mao-microfone": {
+  "zonas": {
+   "a": [
+    "Cabo",
+    "#23232b"
+   ],
+   "b": [
+    "Globo",
+    "#c9ced8"
+   ],
+   "c": [
+    "Anel",
+    "#d9a93f"
+   ]
+  }
+ },
+ "mao-monge": {
+  "zonas": {
+   "a": [
+    "Aro",
+    "#e8b04a"
+   ],
+   "g": [
+    "Luz",
+    "#ffd23a"
+   ],
+   "c": [
+    "Empunhadura",
+    "#8c1f28"
+   ]
+  }
+ },
+ "mao-monge-esq": {
+  "zonas": {
+   "a": [
+    "Aro",
+    "#e8b04a"
+   ],
+   "g": [
+    "Luz",
+    "#ffd23a"
+   ],
+   "c": [
+    "Empunhadura",
+    "#8c1f28"
+   ]
+  }
+ },
+ "mao-montante": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#9aa6b8"
+   ],
+   "b": [
+    "Guarda",
+    "#3a3f4a"
+   ],
+   "c": [
+    "Punho",
+    "#5a3a26"
+   ],
+   "g": [
+    "Runas",
+    "#ff7a3a"
+   ]
+  }
+ },
+ "mao-navegador": {
+  "zonas": {
+   "a": [
+    "Tubo",
+    "#8a5a30"
+   ],
+   "m": [
+    "Latão",
+    "#d9a93f"
+   ],
+   "v": [
+    "Lente",
+    "#9fe0ea"
+   ]
+  }
+ },
+ "mao-navegador-esq": {
+  "zonas": {
+   "w": [
+    "Pergaminho",
+    "#ecd9a8"
+   ],
+   "g": [
+    "Traço",
+    "#7a4a26"
+   ],
+   "n": [
+    "Rota viva",
+    "#3fd8c0"
+   ],
+   "m": [
+    "Latão",
+    "#d9a93f"
+   ]
+  }
+ },
+ "mao-neandertal": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#6b4a2c"
+   ],
+   "k": [
+    "Pedra",
+    "#6f6a66"
+   ],
+   "v": [
+    "Tendões",
+    "#5a3a24"
+   ],
+   "o": [
+    "Dentes",
+    "#efe2c4"
+   ]
+  }
+ },
+ "mao-neandertal-esq": {
+  "zonas": {
+   "a": [
+    "Galho",
+    "#5a3a24"
+   ],
+   "v": [
+    "Pano queimado",
+    "#2a201c"
+   ],
+   "g": [
+    "Fogo",
+    "#ff8a2a"
+   ],
+   "k": [
+    "Miolo do fogo",
+    "#ffe07a"
+   ]
+  }
+ },
+ "mao-orbe": {
+  "zonas": {
+   "g": [
+    "Orbe",
+    "#8a5af0"
+   ],
+   "b": [
+    "Aros",
+    "#d9a93f"
+   ],
+   "v": [
+    "Vidro",
+    "#c9b4ff"
+   ]
+  }
+ },
+ "mao-papelao": {
+  "zonas": {
+   "p": [
+    "Papelão",
+    "#c9985a"
+   ],
+   "k": [
+    "Papelão claro",
+    "#e0b67a"
+   ],
+   "g": [
+    "Canetinha",
+    "#2f5fd8"
+   ],
+   "w": [
+    "Fita",
+    "#efe8d8"
+   ],
+   "r": [
+    "Giz de cera",
+    "#e2443a"
+   ]
+  }
+ },
+ "mao-plasma": {
+  "zonas": {
+   "a": [
+    "Corpo",
+    "#4a4642"
+   ],
+   "b": [
+    "Placas",
+    "#c9c2b4"
+   ],
+   "n": [
+    "Plasma",
+    "#5dffb0"
+   ],
+   "c": [
+    "Punho",
+    "#3a2a20"
+   ],
+   "v": [
+    "Câmara",
+    "#b8ffe0"
+   ]
+  }
+ },
+ "mao-pocao": {
+  "zonas": {
+   "g": [
+    "Líquido",
+    "#5fd07a"
+   ],
+   "v": [
+    "Vidro",
+    "#dff0f4"
+   ],
+   "c": [
+    "Rolha",
+    "#a8764a"
+   ],
+   "b": [
+    "Cordão",
+    "#d9a93f"
+   ]
+  }
+ },
+ "mao-portatil": {
+  "zonas": {
+   "a": [
+    "Casco",
+    "#1fa39a"
+   ],
+   "b": [
+    "Botões",
+    "#e9e6df"
+   ],
+   "g": [
+    "Tela",
+    "#a8e06a"
+   ],
+   "k": [
+    "Moldura",
+    "#23232b"
+   ]
+  }
+ },
+ "mao-presas": {
+  "zonas": {
+   "o": [
+    "Fêmur",
+    "#efe2c4"
+   ],
+   "q": [
+    "Dentes",
+    "#fbf3dc"
+   ],
+   "v": [
+    "Tendões",
+    "#8c2f1f"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffa62e"
+   ],
+   "d": [
+    "Couro",
+    "#4a3020"
+   ]
+  }
+ },
+ "mao-ronin": {
+  "zonas": {
+   "n": [
+    "Lâmina de cima",
+    "#ff4fa8"
+   ],
+   "k": [
+    "Lâmina de baixo",
+    "#4fe8ff"
+   ],
+   "a": [
+    "Cabo",
+    "#2a2f45"
+   ],
+   "b": [
+    "Metal",
+    "#8f98b8"
+   ],
+   "v": [
+    "Halo",
+    "#c9b4ff"
+   ]
+  }
+ },
+ "mao-runas": {
+  "zonas": {
+   "g": [
+    "Cristal",
+    "#6fffc8"
+   ],
+   "b": [
+    "Encaixe",
+    "#b98a3f"
+   ],
+   "c": [
+    "Cabo",
+    "#5a3f28"
+   ]
+  }
+ },
+ "mao-runas-esq": {
+  "zonas": {
+   "p": [
+    "Pedra",
+    "#7a7f78"
+   ],
+   "n": [
+    "Runas",
+    "#6fffc8"
+   ],
+   "m": [
+    "Moldura",
+    "#b98a3f"
+   ]
+  }
+ },
+ "mao-sabre": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#c9d2de"
+   ],
+   "b": [
+    "Guarda",
+    "#d9a93f"
+   ],
+   "c": [
+    "Punho",
+    "#23232b"
+   ],
+   "p": [
+    "Franja",
+    "#a3202c"
+   ]
+  }
+ },
+ "mao-selvagem": {
+  "zonas": {
+   "a": [
+    "Haste",
+    "#6b4a2c"
+   ],
+   "o": [
+    "Ponta de osso",
+    "#efe4c8"
+   ],
+   "v": [
+    "Cipó",
+    "#4a3a22"
+   ],
+   "f": [
+    "Penas",
+    "#d2412a"
+   ],
+   "b": [
+    "Penas azuis",
+    "#1f8fb0"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffb43a"
+   ]
+  }
+ },
+ "mao-tambor": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#c9925a"
+   ],
+   "b": [
+    "Fita",
+    "#b5241c"
+   ],
+   "g": [
+    "Aro aceso",
+    "#ffb45a"
+   ]
+  }
+ },
+ "mao-tambor-esq": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#c9925a"
+   ],
+   "b": [
+    "Fita",
+    "#b5241c"
+   ],
+   "g": [
+    "Aro aceso",
+    "#ffb45a"
+   ]
+  }
+ },
+ "mao-tempestade": {
+  "zonas": {
+   "a": [
+    "Haste",
+    "#3a2a2a"
+   ],
+   "b": [
+    "Cobre",
+    "#c9824a"
+   ],
+   "n": [
+    "Raio",
+    "#8fe8ff"
+   ],
+   "w": [
+    "Nuvem",
+    "#dfe6f4"
+   ],
+   "d": [
+    "Punho",
+    "#3f5f9a"
+   ]
+  }
+ },
+ "mao-tempestade-esq": {
+  "zonas": {
+   "w": [
+    "Nuvem",
+    "#dfe6f4"
+   ],
+   "n": [
+    "Raio",
+    "#8fe8ff"
+   ]
+  }
+ },
+ "mao-tridente": {
+  "zonas": {
+   "a": [
+    "Pontas",
+    "#9fd8c8"
+   ],
+   "b": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "c": [
+    "Haste",
+    "#2f5f6a"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "g": [
+    "Pérola",
+    "#dff6ff"
+   ]
+  }
+ },
+ "mao-trofeu": {
+  "zonas": {
+   "a": [
+    "Taça",
+    "#d9a93f"
+   ],
+   "b": [
+    "Base",
+    "#3a2417"
+   ],
+   "g": [
+    "Placa",
+    "#eeeae2"
+   ]
+  }
+ },
+ "mao-trovao": {
+  "zonas": {
+   "a": [
+    "Lâmina",
+    "#aab4c4"
+   ],
+   "b": [
+    "Bronze",
+    "#c98a4a"
+   ],
+   "n": [
+    "Trovão",
+    "#8fe0ff"
+   ],
+   "c": [
+    "Cabo",
+    "#4a3428"
+   ],
+   "d": [
+    "Punho",
+    "#2a1d16"
+   ],
+   "p": [
+    "Pele",
+    "#b8a890"
+   ]
+  }
+ },
+ "mao-trovao-esq": {
+  "zonas": {
+   "o": [
+    "Chifre",
+    "#e6d8b8"
+   ],
+   "b": [
+    "Bronze",
+    "#c98a4a"
+   ],
+   "n": [
+    "Trovão",
+    "#8fe0ff"
+   ],
+   "c": [
+    "Correia",
+    "#4a3428"
+   ]
+  }
+ },
+ "mao-varinha": {
+  "zonas": {
+   "a": [
+    "Madeira",
+    "#4a2f20"
+   ],
+   "b": [
+    "Aro",
+    "#d9a93f"
+   ],
+   "g": [
+    "Ponta",
+    "#ffe27a"
+   ]
+  }
+ },
+ "mao-veu": {
+  "zonas": {
+   "a": [
+    "Haste",
+    "#3a2f5a"
+   ],
+   "m": [
+    "Prata",
+    "#c9bfe0"
+   ],
+   "g": [
+    "Ametista",
+    "#c08aff"
+   ],
+   "v": [
+    "Véu",
+    "#8a6fd8"
+   ]
+  }
+ },
+ "mascara-bandoleiro": {
+  "zonas": {
+   "a": [
+    "Lenço",
+    "#a3202c"
+   ],
+   "b": [
+    "Estampa",
+    "#eeeae2"
+   ]
+  }
+ },
+ "mascara-ninja": {
+  "zonas": {
+   "a": [
+    "Máscara",
+    "#23304a"
+   ]
+  }
+ },
+ "mascara-oni": {
+  "zonas": {
+   "a": [
+    "Laca",
+    "#a3202c"
+   ],
+   "b": [
+    "Dentes",
+    "#f2e6d0"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "p": [
+    "Bigode",
+    "#2a2226"
+   ]
+  }
+ },
+ "mascara-respirador": {
+  "zonas": {
+   "a": [
+    "Borracha",
+    "#3a3f46"
+   ],
+   "b": [
+    "Filtros",
+    "#b9a24a"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8"
+   ],
+   "g": [
+    "Luz",
+    "#7ff0a0"
+   ]
+  }
+ },
+ "mascara-tecido": {
+  "zonas": {
+   "a": [
+    "Máscara",
+    "#dfe8f0"
+   ],
+   "b": [
+    "Elástico",
+    "#eeeae2"
+   ]
+  }
+ },
+ "oculos-aventureiro": {
+  "zonas": {
+   "a": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "m": [
+    "Metal",
+    "#b98a3f"
+   ],
+   "l": [
+    "Lentes",
+    "#e8a23a"
+   ]
+  },
+  "touca": "faixa"
+ },
+ "oculos-aviador": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#d9a93f"
+   ],
+   "l": [
+    "Lentes",
+    "#7a5a34"
+   ]
+  }
+ },
+ "oculos-coracao": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#e0457b"
+   ],
+   "l": [
+    "Lentes",
+    "#f07aa0"
+   ]
+  }
+ },
+ "oculos-escuro": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#1d1d24"
+   ],
+   "l": [
+    "Lentes",
+    "#23232b"
+   ]
+  }
+ },
+ "oculos-esportivo": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#eeeae2"
+   ],
+   "l": [
+    "Lente",
+    "#d2467a"
+   ]
+  }
+ },
+ "oculos-gatinho": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#a3202c"
+   ],
+   "l": [
+    "Lentes",
+    "#4a3040"
+   ]
+  }
+ },
+ "oculos-leitura": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#7a4a26"
+   ],
+   "l": [
+    "Lentes",
+    "#cfe0ee"
+   ]
+  }
+ },
+ "oculos-monoculo": {
+  "zonas": {
+   "a": [
+    "Aro",
+    "#d9a93f"
+   ],
+   "l": [
+    "Lente",
+    "#cfe0ee"
+   ]
+  }
+ },
+ "oculos-pixel": {
+  "zonas": {
+   "a": [
+    "Óculos",
+    "#15151a"
+   ],
+   "b": [
+    "Brilho",
+    "#eeeae2"
+   ]
+  }
+ },
+ "oculos-quadrado": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#23232b"
+   ],
+   "l": [
+    "Lentes",
+    "#cfe0ee"
+   ]
+  }
+ },
+ "oculos-redondo": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#d9a93f"
+   ],
+   "l": [
+    "Lentes",
+    "#cfe0ee"
+   ]
+  }
+ },
+ "oculos-tapaolho": {
+  "zonas": {
+   "a": [
+    "Tapa-olho",
+    "#1d1b22"
+   ],
+   "b": [
+    "Costura",
+    "#5a5058"
+   ]
+  }
+ },
+ "oculos-viseira": {
+  "zonas": {
+   "a": [
+    "Armação",
+    "#23232b"
+   ],
+   "g": [
+    "Luz",
+    "#36e0d0"
+   ]
+  }
+ },
+ "pulso-bracelete": {
+  "zonas": {
+   "a": [
+    "Metal",
+    "#d9a93f"
+   ],
+   "g": [
+    "Pedra",
+    "#58c8ea"
+   ]
+  }
+ },
+ "pulso-couro": {
+  "zonas": {
+   "a": [
+    "Couro",
+    "#5a3a26"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f"
+   ]
+  }
+ },
+ "pulso-cronografo": {
+  "zonas": {
+   "a": [
+    "Pulseira",
+    "#c9ced8"
+   ],
+   "b": [
+    "Caixa e ponteiros",
+    "#c9ced8"
+   ],
+   "c": [
+    "Mostrador",
+    "#23304a"
+   ]
+  }
+ },
+ "pulso-elos": {
+  "zonas": {
+   "a": [
+    "Corrente",
+    "#d9a93f"
+   ]
+  }
+ },
+ "pulso-inteligente": {
+  "zonas": {
+   "a": [
+    "Pulseira",
+    "#23232b"
+   ],
+   "b": [
+    "Caixa",
+    "#3a3f4a"
+   ],
+   "c": [
+    "Tela",
+    "#36e0d0"
+   ]
+  }
+ },
+ "pulso-munhequeira": {
+  "zonas": {
+   "a": [
+    "Munhequeira",
+    "#eeeae2"
+   ],
+   "b": [
+    "Listra",
+    "#d23b2c"
+   ]
+  }
+ },
+ "pulso-pulseiras": {
+  "zonas": {
+   "a": [
+    "Primeira",
+    "#d23b2c"
+   ],
+   "b": [
+    "Segunda",
+    "#d9a93f"
+   ],
+   "c": [
+    "Terceira",
+    "#1fa39a"
+   ]
+  }
+ },
+ "pulso-relogio": {
+  "zonas": {
+   "a": [
+    "Pulseira",
+    "#3a2417"
+   ],
+   "b": [
+    "Caixa e ponteiros",
+    "#d9a93f"
+   ],
+   "c": [
+    "Mostrador",
+    "#f2ede2"
+   ]
+  }
+ },
+ "roupa-agasalho": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Agasalho",
+    "#23366e",
+    "cima"
+   ],
+   "b": [
+    "Listras",
+    "#f2efe8",
+    "baixo cima"
+   ],
+   "c": [
+    "Calça",
+    "#23366e",
+    "baixo"
+   ],
+   "h": [
+    "Camiseta",
+    "#f2efe8",
+    ""
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ],
+   "m": [
+    "Zíper",
+    "#c9ccd4",
+    "cima"
+   ]
+  }
+ },
+ "roupa-alquimia": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#6a48b0",
+    "cima"
+   ],
+   "b": [
+    "Bordado",
+    "#e8c060",
+    "cima pes"
+   ],
+   "f": [
+    "Forro",
+    "#2f8a7a",
+    "cima"
+   ],
+   "h": [
+    "Túnica",
+    "#efe6d2",
+    "cima"
+   ],
+   "g": [
+    "Poção verde",
+    "#5fe07a",
+    "cima"
+   ],
+   "k": [
+    "Poção rosa",
+    "#ff6fb0",
+    "cima"
+   ],
+   "n": [
+    "Poção azul",
+    "#5fc8ff",
+    "cima"
+   ],
+   "v": [
+    "Vidro",
+    "#e6f4f8",
+    "cima"
+   ],
+   "e": [
+    "Cachecol",
+    "#c8493a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a3448",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#5a3a24",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima"
+   ]
+  }
+ },
+ "roupa-arcade": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaqueta",
+    "#6a3fc8",
+    "cima"
+   ],
+   "b": [
+    "Mangas",
+    "#1f1b2e",
+    "baixo cima maos"
+   ],
+   "g": [
+    "Desenhos",
+    "#ffd23a",
+    "cima"
+   ],
+   "n": [
+    "Neon",
+    "#4af0e0",
+    "baixo cima"
+   ],
+   "h": [
+    "Camiseta",
+    "#efeaf6",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#e0457b",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23263a",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#efeaf6",
+    "pes"
+   ],
+   "k": [
+    "Detalhes do tênis",
+    "#e0457b",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#4af0e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#efeaf6",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#4af0e0",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8",
+    "baixo cima"
+   ]
+  }
+ },
+ "roupa-arqueiro": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Túnica",
+    "#3f7a46",
+    "cima"
+   ],
+   "b": [
+    "Bordado",
+    "#d9c07a",
+    "cima"
+   ],
+   "h": [
+    "Colete de couro",
+    "#6b4226",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#4a4232",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima maos pes"
+   ],
+   "e": [
+    "Capa e capuz",
+    "#2a4a32",
+    "cima costas"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-arraial": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Xadrez",
+    "#d8372f",
+    "baixo cima flutua"
+   ],
+   "b": [
+    "Listras",
+    "#23304a",
+    "baixo cima"
+   ],
+   "r": [
+    "Remendo",
+    "#ffc92e",
+    "baixo cima"
+   ],
+   "h": [
+    "Camiseta",
+    "#fbf3e2",
+    ""
+   ],
+   "e": [
+    "Lenço",
+    "#ffc92e",
+    "cima"
+   ],
+   "p": [
+    "Pintinhas",
+    "#d8372f",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3f5f94",
+    "baixo"
+   ],
+   "y": [
+    "Bandeirinha amarela",
+    "#ffc92e",
+    "cima flutua"
+   ],
+   "u": [
+    "Bandeirinha azul",
+    "#3f8fe0",
+    "cima flutua"
+   ],
+   "g": [
+    "Bandeirinha verde",
+    "#3faa5a",
+    "cima flutua"
+   ],
+   "d": [
+    "Couro",
+    "#6b3f22",
+    "baixo maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "l": [
+    "Barbante",
+    "#e8d8b0",
+    "cima pes"
+   ],
+   "m": [
+    "Metal",
+    "#e8b84a",
+    "baixo cima"
+   ],
+   "v": [
+    "Fogueira",
+    "#ff8a2a",
+    "flutua"
+   ]
+  }
+ },
+ "roupa-astronauta": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Traje",
+    "#eef0f4",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Listras",
+    "#f0932b",
+    "baixo cima"
+   ],
+   "e": [
+    "Juntas",
+    "#8f96a8",
+    "baixo cima pes"
+   ],
+   "d": [
+    "Placas",
+    "#d8dce6",
+    "baixo cima maos pes"
+   ],
+   "m": [
+    "Metal",
+    "#aab2c0",
+    "baixo cima maos"
+   ],
+   "g": [
+    "Luzes",
+    "#6fe0ff",
+    "cima"
+   ],
+   "h": [
+    "Mangueiras",
+    "#3a3f4e",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#3a3f4e",
+    "pes"
+   ]
+  }
+ },
+ "roupa-aurora": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Vidro rosado",
+    "#ff9a7a",
+    "baixo cima costas maos pes"
+   ],
+   "k": [
+    "Vidro dourado",
+    "#ffd27a",
+    "cima"
+   ],
+   "q": [
+    "Vidro lilás",
+    "#c9a4ff",
+    "cima"
+   ],
+   "b": [
+    "Chumbo e ouro",
+    "#c9963a",
+    "baixo cima maos pes"
+   ],
+   "n": [
+    "Luz do dia",
+    "#fff0b8",
+    "cima"
+   ],
+   "e": [
+    "Túnica",
+    "#3a2f5a",
+    "baixo cima"
+   ],
+   "c": [
+    "Pano",
+    "#f7ead8",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#ff9a7a",
+    "cima costas"
+   ],
+   "d": [
+    "Couro",
+    "#3a2a2a",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1b1418",
+    "pes"
+   ]
+  }
+ },
+ "roupa-barbaro": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "d": [
+    "Couro",
+    "#5a3420",
+    "baixo cima pes"
+   ],
+   "p": [
+    "Pele",
+    "#6b4a30",
+    "baixo cima pes"
+   ],
+   "a": [
+    "Pano",
+    "#a8501f",
+    "baixo cima"
+   ],
+   "b": [
+    "Metal",
+    "#8f8a80",
+    "cima"
+   ],
+   "o": [
+    "Osso",
+    "#e0d2b0",
+    "baixo cima"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ]
+  }
+ },
+ "roupa-basquete": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Uniforme",
+    "#7a4fd0",
+    "cima"
+   ],
+   "b": [
+    "Número e listras",
+    "#f0b040",
+    "baixo cima"
+   ],
+   "c": [
+    "Bermuda",
+    "#7a4fd0",
+    "baixo"
+   ],
+   "k": [
+    "Munhequeira",
+    "#f0b040",
+    "maos"
+   ],
+   "n": [
+    "Meia",
+    "#f2efe8",
+    "pes"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ]
+  }
+ },
+ "roupa-brasa": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Quimono",
+    "#2a2024",
+    "cima"
+   ],
+   "b": [
+    "Gola",
+    "#c8321c",
+    "cima"
+   ],
+   "g": [
+    "Brasa",
+    "#ff7a2a",
+    "baixo cima"
+   ],
+   "e": [
+    "Faixa",
+    "#c8321c",
+    "cima"
+   ],
+   "v": [
+    "Cordas",
+    "#f2c46a",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#5a1f1a",
+    "baixo"
+   ],
+   "f": [
+    "Forro",
+    "#7a1f14",
+    "cima"
+   ],
+   "k": [
+    "Ataduras",
+    "#e9e0cc",
+    "cima maos"
+   ],
+   "p": [
+    "Placa",
+    "#3a2a2c",
+    "cima"
+   ],
+   "n": [
+    "Meia",
+    "#2a2024",
+    "pes"
+   ],
+   "w": [
+    "Sandália",
+    "#8a6236",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    ""
+   ]
+  }
+ },
+ "roupa-cabra": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Seda",
+    "#b5241c",
+    "cima"
+   ],
+   "b": [
+    "Ouro",
+    "#e8b84a",
+    "cima flutua pes"
+   ],
+   "w": [
+    "Lã",
+    "#f6efe2",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a1412",
+    "cima"
+   ],
+   "h": [
+    "Túnica de baixo",
+    "#f6efe2",
+    ""
+   ],
+   "e": [
+    "Faixa",
+    "#1f6a5a",
+    "cima"
+   ],
+   "v": [
+    "Lanternas",
+    "#ff6a3a",
+    "flutua"
+   ],
+   "p": [
+    "Franjas",
+    "#e8b84a",
+    "flutua"
+   ],
+   "c": [
+    "Calça",
+    "#5a1412",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#2a1a16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#f6efe2",
+    "pes"
+   ],
+   "m": [
+    "Guizos",
+    "#e8b84a",
+    "cima"
+   ]
+  }
+ },
+ "roupa-cacador": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Couro",
+    "#6a4326",
+    "cima"
+   ],
+   "h": [
+    "Couro escuro",
+    "#3a2417",
+    "baixo cima maos"
+   ],
+   "p": [
+    "Pele",
+    "#8a6f54",
+    "cima pes"
+   ],
+   "k": [
+    "Camisa",
+    "#c9b48c",
+    "cima"
+   ],
+   "o": [
+    "Garras e presas",
+    "#efe4c8",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#4a2f20",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3f3a2c",
+    "baixo"
+   ],
+   "v": [
+    "Faixas",
+    "#a3402c",
+    "cima pes"
+   ],
+   "d": [
+    "Bota",
+    "#2f1f16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#1a120d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#a89a78",
+    "baixo cima"
+   ]
+  }
+ },
+ "roupa-cacadora": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#6a1f30",
+    "cima pes"
+   ],
+   "b": [
+    "Prata",
+    "#c9ced8",
+    "baixo cima"
+   ],
+   "f": [
+    "Forro",
+    "#1b151a",
+    "cima"
+   ],
+   "h": [
+    "Colete",
+    "#2a2228",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#e9e2d8",
+    "cima"
+   ],
+   "e": [
+    "Lenço",
+    "#1b151a",
+    "cima"
+   ],
+   "g": [
+    "Água benta",
+    "#8fd8ff",
+    "cima"
+   ],
+   "v": [
+    "Vidro",
+    "#e6f4f8",
+    "cima"
+   ],
+   "o": [
+    "Estacas",
+    "#8a6240",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#231d22",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#33211a",
+    "baixo cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#120c0a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-camiseta": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Camiseta",
+    "#2b3350",
+    "cima"
+   ],
+   "g": [
+    "Gola e estampa",
+    "#f0932b",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#5a5546",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ccd4",
+    ""
+   ],
+   "z": [
+    "Cinto",
+    "#3a2417",
+    ""
+   ]
+  }
+ },
+ "roupa-capita": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaca",
+    "#12606b",
+    "cima"
+   ],
+   "b": [
+    "Galões",
+    "#e0b45a",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#ff8a6a",
+    "cima"
+   ],
+   "h": [
+    "Colete",
+    "#f2e6d0",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#fbf7ee",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#e8604a",
+    "cima"
+   ],
+   "g": [
+    "Pérolas",
+    "#fff4e8",
+    "cima"
+   ],
+   "w": [
+    "Conchas",
+    "#ffd2b8",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23303a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#5a3524",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#e0b45a",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-carmesim": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#1b1518",
+    "cima"
+   ],
+   "b": [
+    "Vermelho",
+    "#b0121f",
+    "cima pes"
+   ],
+   "p": [
+    "Placas",
+    "#2a2226",
+    "baixo cima maos pes"
+   ],
+   "g": [
+    "Brilho",
+    "#ff2a3a",
+    "baixo cima"
+   ],
+   "h": [
+    "Colete",
+    "#3a1418",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#8c0f1a",
+    "cima"
+   ],
+   "e": [
+    "Cachecol",
+    "#b0121f",
+    "cima costas"
+   ],
+   "k": [
+    "Malha",
+    "#17131a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#17131a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#1f1718",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0c090a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f8a94",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-cartografo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Túnica",
+    "#1f2c66",
+    "cima"
+   ],
+   "b": [
+    "Ouro",
+    "#e8c060",
+    "cima"
+   ],
+   "n": [
+    "Estrelas",
+    "#cfe4ff",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a3a9a",
+    "cima"
+   ],
+   "h": [
+    "Gola",
+    "#f2ecd8",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#5a3a9a",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#1b1f3a",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#4a2f20",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#e8c060",
+    "cima"
+   ]
+  }
+ },
+ "roupa-cavaleiro": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#aab2c0",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Filetes",
+    "#c9a24a",
+    "baixo cima maos pes"
+   ],
+   "c": [
+    "Pano",
+    "#a3202c",
+    "cima"
+   ],
+   "e": [
+    "Cota de malha",
+    "#7a8294",
+    "baixo cima"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima"
+   ]
+  }
+ },
+ "roupa-ceifador": {
+  "partes": [
+   "baixo",
+   "cima",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#1b1828",
+    "cima"
+   ],
+   "b": [
+    "Filetes",
+    "#7a5fd0",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#3a2f6a",
+    "cima"
+   ],
+   "o": [
+    "Ossos",
+    "#d8d2c4",
+    "cima maos"
+   ],
+   "n": [
+    "Eclipse",
+    "#b48aff",
+    "cima dois tres"
+   ],
+   "k": [
+    "Coroa do sol",
+    "#ffb45a",
+    "tres"
+   ],
+   "e": [
+    "Fundo",
+    "#0d0b14",
+    "baixo tres"
+   ],
+   "d": [
+    "Couro",
+    "#17131d",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0a080d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f86a8",
+    "cima dois pes"
+   ]
+  }
+ },
+ "roupa-ciborgue": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaqueta",
+    "#8c2f26",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#3a1a18",
+    "cima"
+   ],
+   "h": [
+    "Regata",
+    "#d8d2c6",
+    "cima"
+   ],
+   "b": [
+    "Cromo",
+    "#b8c0cc",
+    "baixo cima maos pes"
+   ],
+   "e": [
+    "Mecânica",
+    "#3a3f4a",
+    "baixo cima"
+   ],
+   "g": [
+    "Energia",
+    "#ff7a2a",
+    "baixo cima"
+   ],
+   "c": [
+    "Calça",
+    "#2b2c36",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#1f1a1c",
+    "baixo cima maos pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#d8d2c6",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0f0d10",
+    "pes"
+   ],
+   "m": [
+    "Tachas",
+    "#c9ced8",
+    "baixo cima pes"
+   ]
+  }
+ },
+ "roupa-colegial": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Corpo",
+    "#2b3350",
+    "cima"
+   ],
+   "b": [
+    "Mangas",
+    "#f2efe8",
+    "cima"
+   ],
+   "g": [
+    "Punhos e letra",
+    "#f0932b",
+    "cima"
+   ],
+   "h": [
+    "Camiseta",
+    "#e9e6df",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a4a78",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#c9ccd4",
+    "cima"
+   ]
+  }
+ },
+ "roupa-colete": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Colete",
+    "#4a4f66",
+    "cima"
+   ],
+   "e": [
+    "Costas do colete",
+    "#23242c",
+    "cima"
+   ],
+   "b": [
+    "Camisa",
+    "#f2efe8",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#8c1f28",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a3f4e",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#2a1d16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#15100d",
+    "pes"
+   ],
+   "n": [
+    "Meia",
+    "#23272f",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#d9a93f",
+    "cima"
+   ]
+  }
+ },
+ "roupa-cometa": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#eef2fa",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Recortes",
+    "#2f4fc8",
+    "baixo cima maos pes"
+   ],
+   "n": [
+    "Rastro",
+    "#5fd8ff",
+    "cima costas pes"
+   ],
+   "k": [
+    "Estrelas",
+    "#ffd76a",
+    "cima costas"
+   ],
+   "e": [
+    "Traje",
+    "#131a3a",
+    "baixo cima"
+   ],
+   "f": [
+    "Avesso do manto",
+    "#3a5ff0",
+    "cima costas"
+   ],
+   "c": [
+    "Manto",
+    "#1a2456",
+    "cima costas"
+   ],
+   "d": [
+    "Couro",
+    "#131a3a",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0c1024",
+    "pes"
+   ]
+  }
+ },
+ "roupa-corsario": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#1f6f7a",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Ouro velho",
+    "#c9a24a",
+    "baixo cima costas maos pes"
+   ],
+   "g": [
+    "Coral",
+    "#ff6f6a",
+    "cima"
+   ],
+   "n": [
+    "Luz do abismo",
+    "#5ffff0",
+    "cima dois tres"
+   ],
+   "c": [
+    "Casaco",
+    "#15343f",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#2f9aa0",
+    "cima costas"
+   ],
+   "e": [
+    "Pele do mar",
+    "#123038",
+    "baixo cima"
+   ],
+   "t": [
+    "Tentáculos",
+    "#7a3f8a",
+    "cima tres"
+   ],
+   "w": [
+    "Cracas",
+    "#dfe0d0",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#1b2a30",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0c1418",
+    "pes"
+   ]
+  }
+ },
+ "roupa-crepusculo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#2f2a4a",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Filetes",
+    "#c9a4ff",
+    "baixo cima costas maos pes"
+   ],
+   "g": [
+    "Lua",
+    "#ff9a5a",
+    "cima"
+   ],
+   "c": [
+    "Pano",
+    "#7a3fa8",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#d2584a",
+    "cima costas"
+   ],
+   "e": [
+    "Malha",
+    "#1b1830",
+    "baixo cima"
+   ],
+   "d": [
+    "Couro",
+    "#1f1a24",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#120f17",
+    "pes"
+   ]
+  }
+ },
+ "roupa-cristal": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "g": [
+    "Cristal",
+    "#58b8ff",
+    "baixo cima"
+   ],
+   "k": [
+    "Cristal claro",
+    "#c4f0ff",
+    "cima"
+   ],
+   "a": [
+    "Placas",
+    "#2a3f8c",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Filetes",
+    "#dfe8f6",
+    "baixo cima costas maos pes"
+   ],
+   "e": [
+    "Traje",
+    "#1b2340",
+    "baixo cima costas"
+   ],
+   "c": [
+    "Pano",
+    "#3a5fc8",
+    "cima costas"
+   ],
+   "d": [
+    "Couro",
+    "#1b2036",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#10131f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-cyber": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Cromo",
+    "#c4ccd8",
+    "baixo cima maos"
+   ],
+   "b": [
+    "Jaqueta",
+    "#1c1b26",
+    "baixo cima"
+   ],
+   "n": [
+    "Neon",
+    "#ff3f8f",
+    "baixo cima"
+   ],
+   "k": [
+    "Neon 2",
+    "#3ae8ff",
+    "baixo cima"
+   ],
+   "h": [
+    "Malha",
+    "#2a2a3a",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a2f9a",
+    "cima"
+   ],
+   "e": [
+    "Mecânica",
+    "#4a5060",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#20222e",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#17171f",
+    "baixo maos pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ff3f8f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0d0d12",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f98a8",
+    "baixo pes"
+   ]
+  }
+ },
+ "roupa-detetive": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Sobretudo",
+    "#b8966a",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a2f2a",
+    "cima"
+   ],
+   "h": [
+    "Camisa",
+    "#eceae4",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#8c1f28",
+    "cima"
+   ],
+   "b": [
+    "Colete",
+    "#4a4036",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a3a44",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417",
+    "cima maos pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#17110d",
+    "pes"
+   ]
+  }
+ },
+ "roupa-dragao": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Escamas",
+    "#a3202c",
+    "baixo cima costas maos pes"
+   ],
+   "b": [
+    "Filetes",
+    "#d9a93f",
+    "baixo cima maos pes"
+   ],
+   "k": [
+    "Ventre",
+    "#e0b878",
+    "cima"
+   ],
+   "e": [
+    "Malha",
+    "#3a1418",
+    "baixo cima"
+   ],
+   "o": [
+    "Chifres",
+    "#efe0c0",
+    "baixo cima costas pes"
+   ],
+   "w": [
+    "Membrana",
+    "#d2542a",
+    "costas"
+   ],
+   "g": [
+    "Olhos",
+    "#ffb02e",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#2a1512",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1a0e0c",
+    "pes"
+   ]
+  }
+ },
+ "roupa-druida": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#5a5a34",
+    "cima"
+   ],
+   "b": [
+    "Bordado",
+    "#c9b070",
+    "cima"
+   ],
+   "l": [
+    "Folhas",
+    "#4f8a3c",
+    "cima"
+   ],
+   "k": [
+    "Folhas claras",
+    "#9dbf4a",
+    "cima"
+   ],
+   "d": [
+    "Casca e cipó",
+    "#5a3f28",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#4a4232",
+    "baixo"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffb040",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#a87f3a",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-estelar": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Traje",
+    "#e9edf6",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Recortes",
+    "#2a4a9a",
+    "baixo cima maos"
+   ],
+   "o": [
+    "Emendas de ouro",
+    "#ffc85a",
+    "baixo cima costas maos tres"
+   ],
+   "n": [
+    "Luz da estrela",
+    "#6fd8ff",
+    "cima dois tres"
+   ],
+   "e": [
+    "Juntas",
+    "#2b3048",
+    "cima pes"
+   ],
+   "p": [
+    "Placas do casco",
+    "#8f9ab4",
+    "baixo cima pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8",
+    ""
+   ],
+   "f": [
+    "Avesso da capa",
+    "#ffc85a",
+    "costas"
+   ],
+   "c": [
+    "Capa",
+    "#1b2a5a",
+    "costas"
+   ],
+   "s": [
+    "Sola",
+    "#1b2036",
+    "pes"
+   ]
+  }
+ },
+ "roupa-exo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Carcaça",
+    "#e4e8f0",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Detalhes",
+    "#f0932b",
+    "baixo cima pes"
+   ],
+   "e": [
+    "Fibra",
+    "#23262f",
+    "baixo cima maos"
+   ],
+   "n": [
+    "Energia",
+    "#4ad8ff",
+    "cima pes"
+   ],
+   "m": [
+    "Mecânica",
+    "#7a8294",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#23262f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-explorador": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaqueta",
+    "#b08a54",
+    "cima"
+   ],
+   "b": [
+    "Camisa",
+    "#efe6d6",
+    "cima"
+   ],
+   "h": [
+    "Lenço",
+    "#a3402c",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#6a5a3f",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#5a3420",
+    "baixo cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#d8c39a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "baixo cima"
+   ]
+  }
+ },
+ "roupa-fantasma": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Roupa",
+    "#dfe4ee",
+    "baixo cima pes"
+   ],
+   "b": [
+    "Detalhes",
+    "#5a7fd8",
+    "cima pes"
+   ],
+   "f": [
+    "Faixas",
+    "#aeb8cc",
+    "cima pes"
+   ],
+   "e": [
+    "Malha",
+    "#3a4258",
+    "cima"
+   ],
+   "n": [
+    "Alma",
+    "#9fd8ff",
+    "cima costas"
+   ],
+   "v": [
+    "Véu",
+    "#cfe4ff",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#3a4258",
+    "maos"
+   ],
+   "s": [
+    "Sola",
+    "#23283a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ced8",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-ferreiro": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Avental",
+    "#6a3d24",
+    "cima"
+   ],
+   "h": [
+    "Camisa",
+    "#c9b48c",
+    "cima"
+   ],
+   "r": [
+    "Rocha",
+    "#3a3436",
+    "cima"
+   ],
+   "g": [
+    "Lava",
+    "#ff6a1f",
+    "cima"
+   ],
+   "b": [
+    "Ferro",
+    "#7a7f8a",
+    "baixo cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#3f3a3a",
+    "baixo"
+   ],
+   "d": [
+    "Couro escuro",
+    "#2f1d14",
+    "baixo cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#17110d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c98a4a",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-frevo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "pes"
+  ],
+  "zonas": {
+   "r": [
+    "Vermelho",
+    "#e2322a",
+    "baixo cima flutua pes"
+   ],
+   "y": [
+    "Amarelo",
+    "#ffc92e",
+    "baixo cima flutua"
+   ],
+   "g": [
+    "Verde",
+    "#2f9e4a",
+    "cima flutua"
+   ],
+   "u": [
+    "Azul",
+    "#2f6fe0",
+    "cima flutua pes"
+   ],
+   "k": [
+    "Blusa",
+    "#fbf7ee",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#2f6fe0",
+    "baixo"
+   ],
+   "m": [
+    "Metal",
+    "#e8c060",
+    "flutua"
+   ],
+   "d": [
+    "Tênis",
+    "#fbf7ee",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#e2322a",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#ffc92e",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#fbf7ee",
+    "pes"
+   ]
+  }
+ },
+ "roupa-futebol": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Camisa",
+    "#2f8f4a",
+    "cima"
+   ],
+   "b": [
+    "Detalhes",
+    "#f7dc3a",
+    "baixo cima pes"
+   ],
+   "c": [
+    "Calção",
+    "#2f5fd0",
+    "baixo"
+   ],
+   "n": [
+    "Meião",
+    "#f2efe8",
+    "pes"
+   ],
+   "d": [
+    "Chuteira",
+    "#1d1d24",
+    "pes"
+   ],
+   "e": [
+    "Detalhe da chuteira",
+    "#f0932b",
+    "pes"
+   ],
+   "s": [
+    "Travas",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#f0932b",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ]
+  }
+ },
+ "roupa-gatuno": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Fraque",
+    "#1b2a33",
+    "cima costas"
+   ],
+   "b": [
+    "Filetes",
+    "#d9a93f",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#1fa37a",
+    "baixo cima costas"
+   ],
+   "h": [
+    "Colete",
+    "#1fa37a",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#f4f2ec",
+    "cima maos"
+   ],
+   "g": [
+    "Esmeralda",
+    "#4fffb0",
+    "cima"
+   ],
+   "e": [
+    "Gravata",
+    "#17131c",
+    "cima"
+   ],
+   "p": [
+    "Cauda",
+    "#17131c",
+    "baixo"
+   ],
+   "c": [
+    "Calça",
+    "#1b2129",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#120f15",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0b090d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima"
+   ]
+  }
+ },
+ "roupa-guardiao": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Moletom",
+    "#4a5468",
+    "cima"
+   ],
+   "b": [
+    "Mangas e forro",
+    "#23272f",
+    "cima"
+   ],
+   "k": [
+    "Cordão",
+    "#f0a63a",
+    "cima"
+   ],
+   "o": [
+    "Emblema",
+    "#f0a63a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#2f3a55",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ccd4",
+    "cima"
+   ]
+  }
+ },
+ "roupa-jade": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jade",
+    "#3f9f78",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Ouro",
+    "#e0b45a",
+    "baixo cima costas maos pes"
+   ],
+   "k": [
+    "Jade claro",
+    "#a8e6c4",
+    "cima"
+   ],
+   "c": [
+    "Seda",
+    "#e08a3a",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#7a3a1a",
+    "cima costas"
+   ],
+   "e": [
+    "Túnica",
+    "#1f3f38",
+    "baixo cima"
+   ],
+   "g": [
+    "Olhos do leão",
+    "#ffd76a",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#3a2a1c",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1a120c",
+    "pes"
+   ]
+  }
+ },
+ "roupa-jaleco": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaleco",
+    "#f2efe8",
+    "cima"
+   ],
+   "b": [
+    "Camisa",
+    "#1fa39a",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#23404a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a3f4e",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#3a2417",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#15100d",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#8f96a8",
+    "cima"
+   ],
+   "n": [
+    "Meia",
+    "#23272f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-jaqueta": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaqueta",
+    "#1f1c22",
+    "cima"
+   ],
+   "b": [
+    "Camiseta",
+    "#8c1f28",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23242c",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#1b1719",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0f0d0e",
+    "pes"
+   ],
+   "m": [
+    "Zíper e fivelas",
+    "#c9ccd4",
+    "cima pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#0f0d0e",
+    "pes"
+   ]
+  }
+ },
+ "roupa-jarl": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "e": [
+    "Cota de malha",
+    "#8fa3b8",
+    "baixo cima"
+   ],
+   "a": [
+    "Couro",
+    "#33485f",
+    "cima"
+   ],
+   "b": [
+    "Prata",
+    "#dbe6f2",
+    "baixo cima costas"
+   ],
+   "p": [
+    "Pele de urso",
+    "#f2f4f6",
+    "cima costas pes"
+   ],
+   "g": [
+    "Gelo",
+    "#8fe4ff",
+    "cima"
+   ],
+   "k": [
+    "Gelo claro",
+    "#dff8ff",
+    "cima"
+   ],
+   "c": [
+    "Capa",
+    "#23405f",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#16283f",
+    "cima costas"
+   ],
+   "h": [
+    "Calça",
+    "#2a3644",
+    "baixo"
+   ],
+   "d": [
+    "Couro escuro",
+    "#1f2a38",
+    "baixo cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0f161f",
+    "pes"
+   ],
+   "m": [
+    "Fivelas",
+    "#b9c4d0",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-kimono": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Quimono",
+    "#23366e",
+    "cima"
+   ],
+   "b": [
+    "Gola",
+    "#f2efe8",
+    "cima"
+   ],
+   "g": [
+    "Estampa",
+    "#e8b04a",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#a3202c",
+    "cima"
+   ],
+   "v": [
+    "Cordas",
+    "#e8b04a",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#2a2a36",
+    "baixo"
+   ],
+   "f": [
+    "Forro",
+    "#a3202c",
+    "cima"
+   ],
+   "n": [
+    "Meia",
+    "#f2efe8",
+    "pes"
+   ],
+   "w": [
+    "Tamanco",
+    "#5a3a24",
+    "pes"
+   ]
+  }
+ },
+ "roupa-lanterna": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaca",
+    "#3a1f5a",
+    "cima"
+   ],
+   "b": [
+    "Filetes",
+    "#ff8a2a",
+    "cima pes"
+   ],
+   "f": [
+    "Forro",
+    "#ff8a2a",
+    "cima"
+   ],
+   "h": [
+    "Colete",
+    "#1f1a2a",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#efe6d8",
+    "cima"
+   ],
+   "o": [
+    "Abóbora",
+    "#ff7f1f",
+    "cima flutua"
+   ],
+   "g": [
+    "Luz",
+    "#ffd23a",
+    "cima flutua"
+   ],
+   "t": [
+    "Cabinho",
+    "#4f7a2a",
+    "cima flutua"
+   ],
+   "w": [
+    "Fantasminhas",
+    "#e6f0ff",
+    "flutua"
+   ],
+   "e": [
+    "Olhos",
+    "#1a1424",
+    "flutua"
+   ],
+   "c": [
+    "Calça",
+    "#1f1a2a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#2a1a24",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0f0a12",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-lobisomem": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Camisa",
+    "#a3302a",
+    "cima"
+   ],
+   "b": [
+    "Xadrez",
+    "#1d1a1c",
+    "cima"
+   ],
+   "p": [
+    "Pelo",
+    "#6a5a4c",
+    "baixo cima maos pes"
+   ],
+   "q": [
+    "Pelo claro",
+    "#b8a68e",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#34465f",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417",
+    "baixo"
+   ],
+   "o": [
+    "Garras",
+    "#2a2320",
+    "maos pes"
+   ],
+   "m": [
+    "Metal",
+    "#a89a78",
+    "baixo cima"
+   ]
+  }
+ },
+ "roupa-macacao": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jeans",
+    "#3f5a8c",
+    "baixo"
+   ],
+   "h": [
+    "Camiseta",
+    "#f2efe8",
+    "cima pes"
+   ],
+   "i": [
+    "Listras",
+    "#d23b2c",
+    "cima"
+   ],
+   "m": [
+    "Fivelas",
+    "#d9a93f",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ]
+  }
+ },
+ "roupa-mago": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#4a2f8c",
+    "cima"
+   ],
+   "b": [
+    "Bordado",
+    "#d9a93f",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#1f2a5a",
+    "cima"
+   ],
+   "h": [
+    "Ombros",
+    "#2a1a5a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23242c",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima pes"
+   ],
+   "g": [
+    "Cristais",
+    "#7fe0ff",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-mareante": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#1b3f8c",
+    "cima"
+   ],
+   "b": [
+    "Espuma",
+    "#f2f7ff",
+    "cima costas pes"
+   ],
+   "p": [
+    "Placas",
+    "#dfe8f4",
+    "baixo cima pes"
+   ],
+   "n": [
+    "Água",
+    "#4fc3ff",
+    "baixo cima costas pes"
+   ],
+   "h": [
+    "Malha",
+    "#16203f",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#4fc3ff",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#f2f7ff",
+    "cima"
+   ],
+   "v": [
+    "Cordão",
+    "#4fc3ff",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#16203f",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#1b2a55",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0c1226",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9d6e8",
+    ""
+   ]
+  }
+ },
+ "roupa-moletom": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Moletom",
+    "#f0932b",
+    "cima"
+   ],
+   "b": [
+    "Faixa",
+    "#f2efe8",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#2b2e3a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a3f4e",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ],
+   "m": [
+    "Zíper",
+    "#c9ccd4",
+    "cima"
+   ]
+  }
+ },
+ "roupa-monge": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Túnica",
+    "#d9691c",
+    "cima"
+   ],
+   "b": [
+    "Barra",
+    "#f6d27a",
+    "cima"
+   ],
+   "h": [
+    "Faixa do corpo",
+    "#8c1f28",
+    "cima"
+   ],
+   "g": [
+    "Sol",
+    "#ffd23a",
+    "cima costas dois tres"
+   ],
+   "o": [
+    "Contas",
+    "#6b3a22",
+    "cima"
+   ],
+   "k": [
+    "Ataduras",
+    "#f2e8d0",
+    "cima maos pes"
+   ],
+   "c": [
+    "Calça",
+    "#f2e0b0",
+    "baixo"
+   ],
+   "f": [
+    "Forro",
+    "#7a2a12",
+    "cima"
+   ],
+   "m": [
+    "Ouro",
+    "#e8b04a",
+    "cima costas dois tres"
+   ],
+   "n": [
+    "Meia",
+    "#f2e8d0",
+    "pes"
+   ],
+   "w": [
+    "Sandália",
+    "#8a6236",
+    "pes"
+   ],
+   "v": [
+    "Cordas",
+    "#8c1f28",
+    "pes"
+   ]
+  }
+ },
+ "roupa-natal": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#1f6f4a",
+    "cima flutua"
+   ],
+   "b": [
+    "Bordado",
+    "#f2dca0",
+    "cima"
+   ],
+   "w": [
+    "Pelo branco",
+    "#fbfaf6",
+    "cima flutua pes"
+   ],
+   "r": [
+    "Vermelho",
+    "#c8282c",
+    "cima flutua maos"
+   ],
+   "f": [
+    "Forro",
+    "#8c1c22",
+    "cima"
+   ],
+   "k": [
+    "Blusa",
+    "#fbfaf6",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a2a2a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#5a3420",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1b1310",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#e8b84a",
+    "cima flutua pes"
+   ],
+   "g": [
+    "Luzinhas",
+    "#ffd76a",
+    ""
+   ]
+  }
+ },
+ "roupa-navegador": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Colete de couro",
+    "#8a5a30",
+    "cima pes"
+   ],
+   "k": [
+    "Camisa",
+    "#efe4cc",
+    "cima"
+   ],
+   "h": [
+    "Listras",
+    "#2f5f7a",
+    "cima"
+   ],
+   "w": [
+    "Capa de mapa",
+    "#ecd9a8",
+    "cima costas"
+   ],
+   "g": [
+    "Traço do mapa",
+    "#7a4a26",
+    "costas"
+   ],
+   "n": [
+    "Rota viva",
+    "#3fd8c0",
+    "cima costas"
+   ],
+   "e": [
+    "Lenço",
+    "#c8493a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3f4a52",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Latão",
+    "#d9a93f",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-neandertal": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "p": [
+    "Pele",
+    "#7a5a3c",
+    "cima"
+   ],
+   "q": [
+    "Pele clara",
+    "#b8946a",
+    "baixo cima pes"
+   ],
+   "d": [
+    "Couro cru",
+    "#8a5f3a",
+    "baixo cima pes"
+   ],
+   "o": [
+    "Ossos e dentes",
+    "#efe2c4",
+    "baixo cima"
+   ],
+   "v": [
+    "Tendões",
+    "#5a3a24",
+    "baixo cima pes"
+   ],
+   "k": [
+    "Pedra",
+    "#6f6a66",
+    "cima"
+   ],
+   "g": [
+    "Brasa",
+    "#ff8a2a",
+    ""
+   ],
+   "r": [
+    "Pintura",
+    "#a3402a",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#3a281c",
+    "pes"
+   ]
+  }
+ },
+ "roupa-neon": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Macacão",
+    "#eceef4",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Recortes",
+    "#23263a",
+    "baixo cima pes"
+   ],
+   "n": [
+    "Neon",
+    "#2fe6ff",
+    "baixo cima maos pes"
+   ],
+   "k": [
+    "Neon 2",
+    "#ff3fa0",
+    "baixo cima"
+   ],
+   "e": [
+    "Fibra",
+    "#15172a",
+    "maos"
+   ],
+   "m": [
+    "Metal",
+    "#8f98a8",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#15172a",
+    "pes"
+   ]
+  }
+ },
+ "roupa-ninja": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Roupa",
+    "#2b2e3a",
+    "baixo cima pes"
+   ],
+   "b": [
+    "Detalhes",
+    "#a3202c",
+    "cima"
+   ],
+   "e": [
+    "Malha",
+    "#5a6072",
+    "cima"
+   ],
+   "f": [
+    "Faixas",
+    "#3f4454",
+    "cima pes"
+   ],
+   "d": [
+    "Couro",
+    "#1f1a1c",
+    "baixo cima maos"
+   ],
+   "h": [
+    "Cachecol",
+    "#a3202c",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#15161c",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#aab2c0",
+    "baixo cima maos"
+   ]
+  }
+ },
+ "roupa-paladino": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#eef0f4",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Ouro",
+    "#d9a93f",
+    "baixo cima costas maos pes"
+   ],
+   "c": [
+    "Pano",
+    "#2f5fd0",
+    "cima costas"
+   ],
+   "e": [
+    "Malha",
+    "#3a4258",
+    "baixo cima costas"
+   ],
+   "g": [
+    "Gemas",
+    "#6fc8ff",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#3a2a22",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    ""
+   ]
+  }
+ },
+ "roupa-papelao": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "flutua",
+   "pes"
+  ],
+  "zonas": {
+   "p": [
+    "Papelão",
+    "#c9985a",
+    "baixo cima"
+   ],
+   "k": [
+    "Papelão claro",
+    "#e0b67a",
+    "baixo cima flutua"
+   ],
+   "g": [
+    "Canetinha",
+    "#2f5fd8",
+    "baixo cima"
+   ],
+   "r": [
+    "Giz de cera",
+    "#e2443a",
+    "cima pes"
+   ],
+   "w": [
+    "Fita",
+    "#efe8d8",
+    "cima costas flutua"
+   ],
+   "a": [
+    "Blusa",
+    "#4a9ae0",
+    "cima pes"
+   ],
+   "h": [
+    "Listras",
+    "#fbf7ee",
+    "cima"
+   ],
+   "e": [
+    "Capa de toalha",
+    "#e2443a",
+    "costas"
+   ],
+   "c": [
+    "Calça",
+    "#3a4a6a",
+    "baixo"
+   ],
+   "d": [
+    "Tênis",
+    "#fbf7ee",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffc92e",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e2443a",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#fbf7ee",
+    "pes"
+   ],
+   "y": [
+    "Estrela",
+    "#ffc92e",
+    "cima flutua"
+   ]
+  }
+ },
+ "roupa-piloto": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Macacão",
+    "#d23b2c",
+    "baixo cima"
+   ],
+   "b": [
+    "Faixas",
+    "#f2efe8",
+    "baixo cima"
+   ],
+   "g": [
+    "Gola e cinto",
+    "#1d1d24",
+    "cima pes"
+   ],
+   "d": [
+    "Bota",
+    "#f2efe8",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#1d1d24",
+    "pes"
+   ],
+   "v": [
+    "Luvas",
+    "#1d1d24",
+    "maos"
+   ],
+   "p": [
+    "Placas",
+    "#f2efe8",
+    "baixo cima maos"
+   ],
+   "m": [
+    "Metal",
+    "#c9ccd4",
+    "cima"
+   ],
+   "l": [
+    "Cadarço",
+    "#1d1d24",
+    "pes"
+   ]
+  }
+ },
+ "roupa-pirata": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaca",
+    "#23406e",
+    "cima"
+   ],
+   "b": [
+    "Galões",
+    "#d9a93f",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#7a1f2c",
+    "cima"
+   ],
+   "h": [
+    "Camisa",
+    "#efe6d6",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#a3202c",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a2f2a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-plasma": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Poncho",
+    "#9a7550",
+    "cima pes"
+   ],
+   "b": [
+    "Listras do poncho",
+    "#3a2f2a",
+    "cima"
+   ],
+   "p": [
+    "Placas",
+    "#c9c2b4",
+    "baixo cima pes"
+   ],
+   "r": [
+    "Marca",
+    "#d2582a",
+    "cima"
+   ],
+   "e": [
+    "Traje",
+    "#33312f",
+    "cima"
+   ],
+   "n": [
+    "Plasma",
+    "#5dffb0",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a4634",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#4a4238",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2a20",
+    "baixo cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1a1410",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f8a80",
+    "baixo cima pes"
+   ]
+  }
+ },
+ "roupa-presas": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "o": [
+    "Ossos",
+    "#efe2c4",
+    "baixo cima pes"
+   ],
+   "q": [
+    "Ossos velhos",
+    "#b89f78",
+    "baixo cima maos pes"
+   ],
+   "d": [
+    "Couro",
+    "#4a3020",
+    "maos"
+   ],
+   "e": [
+    "Escamas",
+    "#4a5a3a",
+    "baixo cima"
+   ],
+   "p": [
+    "Pele de mamute",
+    "#7a5236",
+    "cima"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffa62e",
+    "cima"
+   ],
+   "v": [
+    "Tendões",
+    "#8c2f1f",
+    "cima"
+   ],
+   "c": [
+    "Couro escuro",
+    "#2f2018",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f150f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-regata": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Regata",
+    "#e0457b",
+    "cima"
+   ],
+   "b": [
+    "Detalhes",
+    "#f2efe8",
+    "cima"
+   ],
+   "c": [
+    "Bermuda",
+    "#23242c",
+    "baixo"
+   ],
+   "k": [
+    "Legging",
+    "#3a3f4e",
+    "baixo"
+   ],
+   "n": [
+    "Meia",
+    "#f2efe8",
+    "pes"
+   ],
+   "d": [
+    "Tênis",
+    "#e9e6e0",
+    "pes"
+   ],
+   "e": [
+    "Detalhe do tênis",
+    "#23272f",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#e9e6e0",
+    "pes"
+   ],
+   "t": [
+    "Entressola",
+    "#ffffff",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#ffffff",
+    "pes"
+   ]
+  }
+ },
+ "roupa-rei": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Gibão",
+    "#7a1f2c",
+    "cima"
+   ],
+   "b": [
+    "Ouro",
+    "#d9a93f",
+    "cima pes"
+   ],
+   "p": [
+    "Arminho",
+    "#f2efe8",
+    "cima maos"
+   ],
+   "f": [
+    "Forro da capa",
+    "#3a0f16",
+    "cima costas"
+   ],
+   "h": [
+    "Capa",
+    "#a3202c",
+    "costas"
+   ],
+   "c": [
+    "Calça",
+    "#23242c",
+    "baixo"
+   ],
+   "g": [
+    "Gemas",
+    "#5ad0a0",
+    "cima"
+   ],
+   "d": [
+    "Bota",
+    "#2a1a16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    ""
+   ]
+  }
+ },
+ "roupa-relojoeira": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Vestido",
+    "#1f7f78",
+    "cima"
+   ],
+   "b": [
+    "Latão",
+    "#d9a93f",
+    "cima"
+   ],
+   "h": [
+    "Blusa",
+    "#f2ead8",
+    "cima"
+   ],
+   "e": [
+    "Espartilho",
+    "#5a3a2a",
+    "cima maos"
+   ],
+   "k": [
+    "Anáguas",
+    "#f2ead8",
+    "cima"
+   ],
+   "w": [
+    "Mostradores",
+    "#fbf3dc",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#c8693a",
+    "cima"
+   ],
+   "c": [
+    "Meia",
+    "#2f2a3a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#d9a93f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-robo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Gabinete",
+    "#3f6fe0",
+    "baixo cima maos"
+   ],
+   "b": [
+    "Faixas",
+    "#ffc93a",
+    "baixo cima pes"
+   ],
+   "k": [
+    "Borracha",
+    "#23262f",
+    "baixo cima pes"
+   ],
+   "m": [
+    "Metal",
+    "#aab2c0",
+    "baixo cima"
+   ],
+   "g": [
+    "Tela",
+    "#16213a",
+    "cima"
+   ],
+   "n": [
+    "Imagem da tela",
+    "#5dffb0",
+    "cima"
+   ],
+   "r": [
+    "Botões",
+    "#ff4f5e",
+    "cima"
+   ],
+   "w": [
+    "Luvas e botas",
+    "#eceef4",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#23262f",
+    "pes"
+   ]
+  }
+ },
+ "roupa-ronin": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Quimono",
+    "#2a2456",
+    "cima"
+   ],
+   "b": [
+    "Gola",
+    "#15132a",
+    "cima"
+   ],
+   "n": [
+    "Neon",
+    "#ff4fa8",
+    "baixo cima"
+   ],
+   "k": [
+    "Neon 2",
+    "#4fe8ff",
+    "cima pes"
+   ],
+   "p": [
+    "Placas",
+    "#3a3f5a",
+    "cima pes"
+   ],
+   "e": [
+    "Faixa",
+    "#15132a",
+    "cima"
+   ],
+   "v": [
+    "Cordas",
+    "#ff4fa8",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#4fe8ff",
+    "cima"
+   ],
+   "h": [
+    "Malha",
+    "#1b1a30",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#1b1a30",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#15132a",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0a0914",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f98b8",
+    "pes"
+   ]
+  }
+ },
+ "roupa-runas": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#4f6b38",
+    "cima"
+   ],
+   "b": [
+    "Bordado",
+    "#c9b070",
+    "cima"
+   ],
+   "p": [
+    "Pedras",
+    "#7a7f78",
+    "cima"
+   ],
+   "n": [
+    "Runas",
+    "#6fffc8",
+    "cima"
+   ],
+   "h": [
+    "Túnica",
+    "#d9cfae",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#2f3f28",
+    "cima"
+   ],
+   "l": [
+    "Musgo",
+    "#6f8f3f",
+    "cima"
+   ],
+   "d": [
+    "Couro",
+    "#5a3f28",
+    "cima maos pes"
+   ],
+   "c": [
+    "Calça",
+    "#4a4232",
+    "baixo"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#b98a3f",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-samurai": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Armadura",
+    "#a3202c",
+    "baixo cima pes"
+   ],
+   "b": [
+    "Cordões",
+    "#e8c060",
+    "cima"
+   ],
+   "h": [
+    "Roupa",
+    "#23242c",
+    "cima maos pes"
+   ],
+   "c": [
+    "Calça",
+    "#2b3350",
+    "baixo"
+   ],
+   "e": [
+    "Faixa",
+    "#e9e6df",
+    "cima"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "baixo cima"
+   ],
+   "n": [
+    "Meia",
+    "#e9e6df",
+    "pes"
+   ],
+   "w": [
+    "Sandália",
+    "#b08a4a",
+    "pes"
+   ],
+   "v": [
+    "Cordas",
+    "#23242c",
+    "cima pes"
+   ],
+   "f": [
+    "Forro",
+    "#3a0f16",
+    ""
+   ]
+  }
+ },
+ "roupa-selvagem": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "d": [
+    "Couro",
+    "#6a4426",
+    "baixo cima pes"
+   ],
+   "l": [
+    "Folhas",
+    "#4f8a3a",
+    "baixo cima"
+   ],
+   "k": [
+    "Folhas claras",
+    "#a8c850",
+    "baixo cima"
+   ],
+   "p": [
+    "Onça",
+    "#d9983f",
+    "baixo cima pes"
+   ],
+   "n": [
+    "Pintas",
+    "#3a2216",
+    "baixo cima"
+   ],
+   "o": [
+    "Ossos",
+    "#efe4c8",
+    "cima"
+   ],
+   "f": [
+    "Penas",
+    "#d2412a",
+    "cima pes"
+   ],
+   "b": [
+    "Penas azuis",
+    "#1f8fb0",
+    "cima pes"
+   ],
+   "r": [
+    "Pintura",
+    "#f2ead8",
+    "cima"
+   ],
+   "v": [
+    "Cipó",
+    "#4a3a22",
+    "baixo cima pes"
+   ],
+   "g": [
+    "Âmbar",
+    "#ffb43a",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#3a281c",
+    "pes"
+   ]
+  }
+ },
+ "roupa-social": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "b": [
+    "Camisa",
+    "#dfe6f2",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#23366e",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#2b2e3a",
+    "baixo"
+   ],
+   "z": [
+    "Cinto",
+    "#2a1d16",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#2a1d16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#15100d",
+    "pes"
+   ],
+   "n": [
+    "Meia",
+    "#23272f",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9ccd4",
+    "baixo cima"
+   ]
+  }
+ },
+ "roupa-solar": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Placas",
+    "#e8b04a",
+    "baixo cima costas maos pes"
+   ],
+   "b": [
+    "Filetes",
+    "#fff1c4",
+    "baixo cima maos pes"
+   ],
+   "g": [
+    "Sol",
+    "#ff8a2a",
+    "cima costas"
+   ],
+   "c": [
+    "Pano",
+    "#c8321c",
+    "cima costas"
+   ],
+   "e": [
+    "Túnica",
+    "#f4ead2",
+    "baixo cima"
+   ],
+   "f": [
+    "Forro",
+    "#7a1f14",
+    "costas"
+   ],
+   "d": [
+    "Couro",
+    "#5a2f1c",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#2a1710",
+    "pes"
+   ]
+  }
+ },
+ "roupa-sombra": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#22202a",
+    "cima"
+   ],
+   "b": [
+    "Filetes",
+    "#6a4fc0",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#3a2f6a",
+    "cima"
+   ],
+   "h": [
+    "Colete",
+    "#3a3644",
+    "baixo cima pes"
+   ],
+   "d": [
+    "Couro",
+    "#15131a",
+    "cima maos pes"
+   ],
+   "c": [
+    "Calça",
+    "#1b1a22",
+    "baixo"
+   ],
+   "g": [
+    "Pedras",
+    "#a07bff",
+    ""
+   ],
+   "s": [
+    "Sola",
+    "#0f0e13",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#9aa1b0",
+    "baixo cima pes"
+   ]
+  }
+ },
+ "roupa-tailleur": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Blazer",
+    "#7a2436",
+    "cima"
+   ],
+   "l": [
+    "Lapela",
+    "#4a1420",
+    "cima"
+   ],
+   "b": [
+    "Blusa",
+    "#f2efe8",
+    "cima"
+   ],
+   "g": [
+    "Laço",
+    "#f2efe8",
+    ""
+   ],
+   "c": [
+    "Saia",
+    "#7a2436",
+    "baixo"
+   ],
+   "k": [
+    "Meia-calça",
+    "#2a2230",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#2a1016",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#8c1f28",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#d9a93f",
+    "cima"
+   ]
+  }
+ },
+ "roupa-tambor": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Colete",
+    "#b5241c",
+    "cima costas"
+   ],
+   "b": [
+    "Barra",
+    "#f2ead8",
+    "cima"
+   ],
+   "g": [
+    "Emblema",
+    "#f2ead8",
+    ""
+   ],
+   "f": [
+    "Forro",
+    "#23242c",
+    "cima costas"
+   ],
+   "k": [
+    "Ataduras",
+    "#f2ead8",
+    "cima maos pes"
+   ],
+   "e": [
+    "Corda",
+    "#e8cf8a",
+    "cima"
+   ],
+   "p": [
+    "Tambores",
+    "#7a2a1c",
+    "costas"
+   ],
+   "w": [
+    "Pele do tambor",
+    "#f6ecd2",
+    "costas"
+   ],
+   "v": [
+    "Correias",
+    "#3a2417",
+    "pes"
+   ],
+   "c": [
+    "Calça",
+    "#23242c",
+    "baixo"
+   ],
+   "n": [
+    "Meia",
+    "#f2ead8",
+    "pes"
+   ],
+   "q": [
+    "Sandália",
+    "#b08a4a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "costas"
+   ]
+  }
+ },
+ "roupa-techwear": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Jaqueta",
+    "#1f222c",
+    "cima"
+   ],
+   "b": [
+    "Recortes",
+    "#3a3f4e",
+    "baixo cima"
+   ],
+   "n": [
+    "Neon",
+    "#3af0d8",
+    "baixo cima"
+   ],
+   "h": [
+    "Blusa",
+    "#15161c",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#1b1d26",
+    "baixo"
+   ],
+   "f": [
+    "Fitas",
+    "#0f1016",
+    "baixo cima maos"
+   ],
+   "d": [
+    "Bota",
+    "#1b1d26",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0c0d12",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#3af0d8",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#8f96a8",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-tempestade": {
+  "partes": [
+   "baixo",
+   "cima",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#3f5f9a",
+    "cima pes"
+   ],
+   "b": [
+    "Cobre",
+    "#c9824a",
+    "cima"
+   ],
+   "n": [
+    "Raio",
+    "#8fe8ff",
+    "cima dois tres"
+   ],
+   "w": [
+    "Nuvens",
+    "#dfe6f4",
+    "cima tres"
+   ],
+   "f": [
+    "Forro",
+    "#1f2a4a",
+    "cima"
+   ],
+   "h": [
+    "Túnica",
+    "#1f2a4a",
+    "cima"
+   ],
+   "e": [
+    "Faixa",
+    "#c9824a",
+    ""
+   ],
+   "c": [
+    "Calça",
+    "#1b2036",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2a2a",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#17121a",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9824a",
+    "pes"
+   ]
+  }
+ },
+ "roupa-tempo": {
+  "partes": [
+   "baixo",
+   "cima",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaco",
+    "#3f2a78",
+    "cima"
+   ],
+   "b": [
+    "Latão",
+    "#d9a93f",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#1fa39a",
+    "cima"
+   ],
+   "h": [
+    "Colete",
+    "#7a2f4a",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#f2ece0",
+    "cima"
+   ],
+   "w": [
+    "Mostradores",
+    "#fbf3dc",
+    "cima"
+   ],
+   "g": [
+    "Areia do tempo",
+    "#5fe8d8",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23232f",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#3a2417",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#17110d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima pes"
+   ]
+  }
+ },
+ "roupa-terno": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Terno",
+    "#23304f",
+    "cima"
+   ],
+   "b": [
+    "Camisa",
+    "#f2efe8",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#8c1f28",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#23304f",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#2a1d16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#15100d",
+    "pes"
+   ],
+   "n": [
+    "Meia",
+    "#23272f",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#15161c",
+    "cima"
+   ]
+  }
+ },
+ "roupa-toca": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Macacão",
+    "#b79ae8",
+    "baixo cima"
+   ],
+   "w": [
+    "Barriga e mangas",
+    "#fdf6f0",
+    "cima flutua maos pes"
+   ],
+   "p": [
+    "Bolinhas",
+    "#f7c8dc",
+    ""
+   ],
+   "e": [
+    "Laço",
+    "#ff8ab0",
+    "cima flutua"
+   ],
+   "o": [
+    "Ovo dourado",
+    "#ffd05a",
+    "cima flutua"
+   ],
+   "y": [
+    "Ovo amarelo",
+    "#ffe08a",
+    "cima flutua"
+   ],
+   "g": [
+    "Ovo verde",
+    "#9ddc9a",
+    "cima flutua"
+   ],
+   "u": [
+    "Ovo azul",
+    "#9ac8f0",
+    "cima flutua"
+   ],
+   "c": [
+    "Cesta",
+    "#c98f50",
+    "cima"
+   ],
+   "d": [
+    "Patas",
+    "#fdf6f0",
+    "pes"
+   ],
+   "s": [
+    "Almofada da pata",
+    "#ff9ab8",
+    "pes"
+   ],
+   "k": [
+    "Pompom",
+    "#fdf6f0",
+    "baixo"
+   ]
+  }
+ },
+ "roupa-trespassado": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Paletó",
+    "#5a4a3c",
+    "cima"
+   ],
+   "l": [
+    "Lapela",
+    "#3a2e26",
+    "cima"
+   ],
+   "b": [
+    "Camisa",
+    "#e9e6df",
+    "cima"
+   ],
+   "g": [
+    "Gravata",
+    "#23404a",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#5a4a3c",
+    "baixo"
+   ],
+   "r": [
+    "Risca de giz",
+    "#b9a88c",
+    "baixo cima"
+   ],
+   "d": [
+    "Sapato",
+    "#2a1d16",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#15100d",
+    "pes"
+   ],
+   "n": [
+    "Meia",
+    "#23272f",
+    "pes"
+   ],
+   "m": [
+    "Botões",
+    "#d9a93f",
+    "cima"
+   ]
+  }
+ },
+ "roupa-trovao": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "dois",
+   "maos",
+   "pes",
+   "tres"
+  ],
+  "zonas": {
+   "a": [
+    "Couro",
+    "#4a3428",
+    "baixo cima pes"
+   ],
+   "b": [
+    "Bronze",
+    "#c98a4a",
+    "baixo cima"
+   ],
+   "e": [
+    "Malha",
+    "#2f3a4a",
+    "cima"
+   ],
+   "n": [
+    "Trovão",
+    "#8fe0ff",
+    "cima costas dois tres"
+   ],
+   "c": [
+    "Pano",
+    "#2a4f86",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#1b2a45",
+    "cima costas"
+   ],
+   "p": [
+    "Pele",
+    "#b8a890",
+    "cima pes"
+   ],
+   "o": [
+    "Chifre",
+    "#e6d8b8",
+    "dois"
+   ],
+   "h": [
+    "Calça",
+    "#33302f",
+    "baixo"
+   ],
+   "d": [
+    "Couro escuro",
+    "#2a1d16",
+    "cima maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#17100c",
+    "pes"
+   ]
+  }
+ },
+ "roupa-valquiria": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Couraça",
+    "#dfe6f2",
+    "baixo cima maos pes"
+   ],
+   "b": [
+    "Ouro",
+    "#e0b45a",
+    "baixo cima maos pes"
+   ],
+   "g": [
+    "Safiras",
+    "#4fb4ff",
+    "cima"
+   ],
+   "p": [
+    "Penas",
+    "#f6f8ff",
+    "cima costas pes"
+   ],
+   "q": [
+    "Pontas",
+    "#7fb8ea",
+    "cima costas"
+   ],
+   "c": [
+    "Pano",
+    "#3f7fc8",
+    "cima"
+   ],
+   "e": [
+    "Malha",
+    "#23335a",
+    "baixo cima"
+   ],
+   "d": [
+    "Couro",
+    "#3a4a6a",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#1b2236",
+    "pes"
+   ]
+  }
+ },
+ "roupa-vampiro": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaca",
+    "#1d1822",
+    "cima"
+   ],
+   "b": [
+    "Filetes",
+    "#c9a24a",
+    "cima costas"
+   ],
+   "f": [
+    "Forro e capa por dentro",
+    "#a3121f",
+    "cima costas"
+   ],
+   "h": [
+    "Colete",
+    "#7a1220",
+    "cima"
+   ],
+   "k": [
+    "Camisa",
+    "#f0ece6",
+    "cima maos"
+   ],
+   "g": [
+    "Rubi",
+    "#ff3040",
+    "cima"
+   ],
+   "w": [
+    "Capa",
+    "#17131c",
+    "cima costas"
+   ],
+   "c": [
+    "Calça",
+    "#1b1720",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#120f15",
+    "maos pes"
+   ],
+   "s": [
+    "Sola",
+    "#0b090d",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima"
+   ]
+  }
+ },
+ "roupa-ventos": {
+  "partes": [
+   "baixo",
+   "cima",
+   "flutua",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Manto",
+    "#a3301f",
+    "cima"
+   ],
+   "l": [
+    "Folhas",
+    "#5f8a35",
+    "cima flutua"
+   ],
+   "k": [
+    "Folhas claras",
+    "#a8c04a",
+    "cima flutua"
+   ],
+   "o": [
+    "Folhas de outono",
+    "#d9822a",
+    "cima flutua"
+   ],
+   "n": [
+    "Vento",
+    "#d8f4ea",
+    "flutua"
+   ],
+   "h": [
+    "Túnica",
+    "#e8d8b0",
+    "cima"
+   ],
+   "b": [
+    "Trançado",
+    "#8a5a2a",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a1f16",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#5a4a32",
+    "baixo"
+   ],
+   "d": [
+    "Cipó e couro",
+    "#4a3220",
+    "cima maos pes"
+   ],
+   "g": [
+    "Garrafa",
+    "#9ff0dc",
+    "cima"
+   ],
+   "v": [
+    "Vidro",
+    "#e0f4f0",
+    "cima"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c98a4a",
+    "pes"
+   ]
+  }
+ },
+ "roupa-vestido": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Vestido",
+    "#8c2f5a",
+    "cima"
+   ],
+   "b": [
+    "Gola e barra",
+    "#f2e6d8",
+    "cima"
+   ],
+   "o": [
+    "Cinto",
+    "#d9a93f",
+    "cima"
+   ],
+   "k": [
+    "Meia-calça",
+    "#2a2230",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#3a2026",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#1b1114",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#d9a93f",
+    "cima"
+   ]
+  }
+ },
+ "roupa-veu": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Vestes",
+    "#2a1a4a",
+    "cima"
+   ],
+   "b": [
+    "Prata",
+    "#c9bfe0",
+    "cima maos pes"
+   ],
+   "v": [
+    "Véu",
+    "#8a6fd8",
+    "cima costas"
+   ],
+   "p": [
+    "Placas",
+    "#3a2f5a",
+    "cima"
+   ],
+   "g": [
+    "Ametistas",
+    "#c08aff",
+    "cima"
+   ],
+   "f": [
+    "Forro",
+    "#5a2f8c",
+    "cima"
+   ],
+   "h": [
+    "Corpete",
+    "#1b1430",
+    "maos"
+   ],
+   "k": [
+    "Renda",
+    "#c9bfe0",
+    ""
+   ],
+   "c": [
+    "Meia",
+    "#1b1430",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#1b1430",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0d0a18",
+    "pes"
+   ]
+  }
+ },
+ "roupa-viking": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Túnica",
+    "#2f5f7a",
+    "cima"
+   ],
+   "b": [
+    "Trançado",
+    "#d9a93f",
+    "cima"
+   ],
+   "e": [
+    "Cota de malha",
+    "#7a8294",
+    "cima"
+   ],
+   "p": [
+    "Pele",
+    "#8a6a4a",
+    "cima pes"
+   ],
+   "c": [
+    "Calça",
+    "#4a4238",
+    "baixo"
+   ],
+   "f": [
+    "Faixas da perna",
+    "#8a7a5a",
+    "baixo"
+   ],
+   "d": [
+    "Couro",
+    "#4a2f20",
+    "cima pes"
+   ],
+   "s": [
+    "Sola",
+    "#1f1612",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#c9a24a",
+    "cima"
+   ]
+  }
+ },
+ "roupa-xadrez": {
+  "partes": [
+   "baixo",
+   "cima",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Xadrez",
+    "#a83232",
+    "cima"
+   ],
+   "b": [
+    "Listras",
+    "#23242c",
+    "cima"
+   ],
+   "h": [
+    "Camiseta",
+    "#e9e6df",
+    "cima"
+   ],
+   "c": [
+    "Calça",
+    "#3a4a78",
+    "baixo"
+   ],
+   "d": [
+    "Bota",
+    "#7a4a26",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#d8c39a",
+    "pes"
+   ],
+   "l": [
+    "Cadarço",
+    "#e0b050",
+    "pes"
+   ],
+   "z": [
+    "Cinto",
+    "#4a2f20",
+    ""
+   ],
+   "m": [
+    "Metal",
+    "#c9ccd4",
+    "cima"
+   ]
+  }
+ }
+}

@@ -1,7 +1,7 @@
-import { Matrix4, Quaternion, type Skeleton, Vector3 } from 'three';
+import { Matrix4, Quaternion, type Skeleton, Vector3, Vector4 } from 'three';
 
-import type { FigureName } from '../../../domain/characters/catalog';
-import type { BoneData } from '../motor/corpo';
+import type { ClosedSkin } from '../../../domain/characters/catalog';
+import type { BoneData } from './corpo';
 import { given } from './dado';
 
 /**
@@ -26,9 +26,12 @@ export interface SpringSheet {
     arrasto: number;
     peso: number;
     raio: number;
+    /** `saia` dá a volta no quadril; sem isto, é capa e fica nas costas. */
+    tipo?: 'capa' | 'saia';
+    fechada?: boolean;
   }[];
-  /** Cápsulas: cada ponta segue a média dos ossos dados. */
-  colisores: { n: string; a: Anchor; b: Anchor; r: number }[];
+  /** Cápsulas: cada ponta segue a média dos ossos dados. O raio pode mudar de uma ponta para a outra. */
+  colisores: { n: string; a: Anchor; b: Anchor; r: number | [number, number] }[];
 }
 /** O temperamento do cabelo de cada um. */
 export interface Temper {
@@ -41,13 +44,11 @@ export interface Temper {
   /** Quanto a mecha pode se afastar do penteado (1 é o normal). */
   spread: number;
 }
-export const TEMPERS: Record<FigureName, Temper> = {
+export const TEMPERS: Record<ClosedSkin, Temper> = {
   alvorada: { stiff: 0.11, heavy: 0.22, drag: 0.14, spread: 0.65 },
   vazio: { stiff: 0.05, heavy: 0.5, drag: 0.14, spread: 0.75 },
   relampago: { stiff: 0.15, heavy: 0.05, drag: 0.14, spread: 0.6 },
   rastreadora: { stiff: 0.08, heavy: 0.3, drag: 0.12, spread: 0.7 },
-  'guardiao-m': { stiff: 0.16, heavy: 0.2, drag: 0.16, spread: 0.5 },
-  'guardiao-f': { stiff: 0.06, heavy: 0.55, drag: 0.14, spread: 0.8 },
 };
 
 /** Forças e velocidades são por sexagésimo de segundo; cada passo anda uma parte disso, na taxa que a tela tiver. */
@@ -73,6 +74,13 @@ const LIMITS = {
   fold: [0.86, 0.35],
   width: [0.72, 0.35],
 } as const;
+/** Numa passada larga, a saia precisa ceder na volta: sem isto a perna fura o pano. */
+const GIVE: Partial<Record<keyof typeof LIMITS, number>> = {
+  warp: 1.1,
+  weft: 1.8,
+  bias: 1.6,
+  fold: 1.8,
+};
 const ONE = new Vector3(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
 const STILL = new Quaternion();
@@ -84,7 +92,7 @@ interface Spot {
 }
 interface Body {
   name: string;
-  radius: number;
+  radius: [number, number];
   /** As duas pontas: no quadro anterior, neste, e no passo que está sendo dado. */
   ends: { spots: Spot[]; was: Vector3; is: Vector3; now: Vector3 }[];
 }
@@ -93,8 +101,8 @@ interface Point {
   /** Quanto anda por sexagésimo de segundo. */
   speed: Vector3;
   rest: Vector3;
-  /** Até onde cada volume empurra este ponto: nunca além de onde ele já nasce. */
-  reach: { body: Body; radius: number }[];
+  /** Quanto além de cada volume este ponto fica: nunca mais do que onde ele já nasce. */
+  reach: { body: Body; spare: number }[];
 }
 
 export function createSprings(
@@ -124,7 +132,7 @@ export function createSprings(
   };
   const bodies: Body[] = sheet.colisores.map(({ n, a, b, r }) => ({
     name: n,
-    radius: r,
+    radius: typeof r === 'number' ? [r, r] : r,
     ends: [a, b].map((ends) => ({
       spots: ends.map(([bone, spot]) => ({
         matrix: joint(bone).matrix,
@@ -135,14 +143,15 @@ export function createSprings(
       now: v(),
     })),
   }));
-  /** Distância de `p` ao eixo da cápsula; deixa em `t2` a direção para fora. */
-  const distance = (p: Vector3, from: Vector3, to: Vector3) => {
+  /** Quanto falta para `p` sair da cápsula (negativo: está dentro); deixa em `t2` a direção para fora. */
+  const beyond = (p: Vector3, from: Vector3, to: Vector3, [r0, r1]: [number, number]) => {
     t2.copy(to).sub(from);
     const k = Math.min(Math.max(t3.copy(p).sub(from).dot(t2) / (t2.lengthSq() || 1), 0), 1);
     t2.multiplyScalar(k).add(from).sub(p).negate();
-    return t2.length();
+    return t2.length() - r0 * (1 - k) - r1 * k;
   };
-  const far = (p: Vector3, { ends: [a, b] }: Body) => distance(p, given(a).now, given(b).now);
+  const far = (p: Vector3, { ends: [a, b], radius }: Body) =>
+    beyond(p, given(a).now, given(b).now, radius);
 
   // ------------------------------------------------------------ pontos que se movem
   const points: Point[] = [];
@@ -159,10 +168,10 @@ export function createSprings(
         .filter(({ name }) => !free.test(name))
         .map((body) => {
           const [a, b] = spots(body);
-          const own = distance(rest, given(a), given(b)) - 0.003;
-          return { body, radius: Math.min(body.radius + margin, own) };
+          const own = beyond(rest, given(a), given(b), body.radius) - 0.003;
+          return { body, spare: Math.min(margin, own) };
         })
-        .filter(({ radius }) => radius > 0),
+        .filter(({ body: { radius }, spare }) => spare > -Math.min(...radius)),
     };
     points.push(point);
     return point;
@@ -172,9 +181,10 @@ export function createSprings(
     if (p.y < ground) p.y = ground;
   };
   const push = ({ p, reach }: Point) => {
-    for (const { body, radius } of reach) {
-      const away = far(p, body);
-      if (away < radius && away > 1e-5) p.addScaledVector(t2, (radius - away) / away);
+    for (const { body, spare } of reach) {
+      const lack = spare - far(p, body);
+      const away = t2.length();
+      if (lack > 0 && away > 1e-5) p.addScaledVector(t2, lack / away);
     }
     land(p);
   };
@@ -230,7 +240,7 @@ export function createSprings(
         const end = given(ends[i]);
         return {
           own,
-          point: createPoint(end, 0.012, /antebraco|coxa|canela|entre/),
+          point: createPoint(end, 0.012, /antebraco|coxa|canela|pe\.|entre/),
           arm: end.clone().sub(own.at),
           size: own.at.distanceTo(end),
           stiff: ribbon ? 0.012 : Math.min(temper.stiff * firm * 0.8 ** i, 0.5),
@@ -253,6 +263,10 @@ export function createSprings(
   const hips = holder(named('root'));
   const cloths = sheet.panos.map((cloth) => {
     const { linhas: rows, colunas: cols } = cloth;
+    const skirt = cloth.tipo === 'saia';
+    const ring = skirt && cloth.fechada === true;
+    const next = (col: number, step: number) =>
+      ring ? (col + step + cols) % cols : Math.min(Math.max(col + step, 0), cols - 1);
     const parent = holder(joint(cloth.pai));
     const knots = cloth.ossos.map((bone, k) => {
       const own = joint(bone);
@@ -266,9 +280,19 @@ export function createSprings(
         own,
         row: Math.floor(k / cols),
         col: k % cols,
-        point: createPoint(own.at, cloth.raio, /cabeca|pescoco|antebraco/),
+        point: createPoint(
+          own.at,
+          cloth.raio,
+          skirt ? /cabeca|pescoco|braco/ : /cabeca|pescoco|antebraco/,
+        ),
         turn: new Quaternion(),
         low,
+        /** Na saia: para que lado este ponto fica, e a que distância do eixo do corpo. */
+        out: v()
+          .set(own.at.x, 0, own.at.z - hips.own.at.z)
+          .normalize(),
+        wide: Math.hypot(own.at.x, own.at.z - hips.own.at.z),
+        drop: own.at.y - hips.own.at.y,
         /** Quanto este ponto pode vir para a frente, no eixo do corpo. */
         limit: limit(parent.own.at, 0.03) * (1 - low) + limit(hips.own.at, 0.06) * low,
       };
@@ -290,20 +314,22 @@ export function createSprings(
     for (let i = 0; i < rows; i += 1)
       for (let j = 0; j < cols; j += 1) {
         if (i + 1 < rows) tie([i, j], [i + 1, j], 'warp');
-        if (j + 1 < cols) tie([i, j], [i, j + 1], 'weft');
-        if (i + 1 < rows && j + 1 < cols) {
-          tie([i, j], [i + 1, j + 1], 'bias');
-          tie([i, j + 1], [i + 1, j], 'bias');
+        const [one, two] = [next(j, 1), ring ? next(j, 2) : j + 2];
+        if (one !== j) tie([i, j], [i, one], 'weft');
+        if (i + 1 < rows && one !== j) {
+          tie([i, j], [i + 1, one], 'bias');
+          tie([i, one], [i + 1, j], 'bias');
         }
         if (i + 2 < rows) tie([i, j], [i + 2, j], 'fold');
-        if (j + 2 < cols) tie([i, j], [i, j + 2], 'fold');
+        if (two < cols) tie([i, j], [i, two], 'fold');
+        if (skirt) continue;
         // A largura inteira: a capa pode fechar um pouco, não virar corda.
         if (j === 0) tie([i, 0], [i, cols - 1], 'width');
         if (j === 1) tie([i, 1], [i, cols - 2], 'width');
       }
     const around = knots.map(({ row, col }) => ({
-      left: knot(row, Math.max(col - 1, 0)),
-      right: knot(row, Math.min(col + 1, cols - 1)),
+      left: knot(row, next(col, -1)),
+      right: knot(row, next(col, 1)),
       up: knot(Math.max(row - 1, 0), col),
       down: knot(Math.min(row + 1, rows - 1), col),
     }));
@@ -319,7 +345,12 @@ export function createSprings(
     knots.forEach(({ turn }, k) => facing(given(around[k]), 'rest', turn).invert());
 
     /** O meio do corpo na altura deste nó e para onde ele está virado ali. */
-    const ahead = ({ low }: Knot, way: Vector3, spot: Vector3) => {
+    const ahead = ({ low, out, drop }: Knot, way: Vector3, spot: Vector3) => {
+      if (skirt) {
+        // Na saia, "para a frente" é para dentro: cada ponto só pode ficar do lado em que nasceu.
+        spot.set(0, drop, 0).applyQuaternion(hips.now.turn).add(hips.now.spot);
+        return way.copy(out).negate().applyQuaternion(hips.now.turn);
+      }
       spot.copy(parent.now.spot).lerp(hips.now.spot, low);
       way
         .set(0, 0, 1)
@@ -330,25 +361,35 @@ export function createSprings(
         .normalize();
     };
     const core = v();
+    /** Tira um ponto de dentro de um volume, sempre para o lado de `t4` para trás. */
+    const leave = (p: Vector3, body: Body, spare: number) => {
+      const lack = spare - far(p, body);
+      if (lack <= 0) return;
+      const away = t2.length();
+      const radius = away + lack;
+      const front = t2.dot(t4);
+      // Do lado das costas sai pelo caminho mais curto; do outro, volta para trás.
+      if (front <= 0 && away > 1e-5) p.addScaledVector(t2, (radius - away) / away);
+      else p.addScaledVector(t4, -front - Math.sqrt(front * front + radius * radius - away * away));
+    };
     /** Para fora do corpo, sempre pelas costas, e nunca além do meio dele. */
     const guard = (item: Knot) => {
       const { p, reach } = item.point;
-      ahead(item, t4, core);
-      for (const { body, radius } of reach) {
-        const away = far(p, body);
-        if (away >= radius) continue;
-        const front = t2.dot(t4);
-        // Do lado das costas sai pelo caminho mais curto; do outro, volta para trás.
-        if (front <= 0 && away > 1e-5) p.addScaledVector(t2, (radius - away) / away);
-        else
-          p.addScaledVector(t4, -front - Math.sqrt(front * front + radius * radius - away * away));
+      for (const { body, spare } of reach) {
+        // Perna que sobe leva o pano junto: a frente da coxa passa a ser para cima.
+        const limb = skirt && /^(coxa|canela|pe)\./.test(body.name) && body.ends[0]?.spots[0];
+        if (limb) t4.copy(item.out).negate().transformDirection(limb.matrix);
+        else ahead(item, t4, core);
+        leave(p, body, spare);
       }
-      const over = t2.copy(p).sub(core).dot(t4) - item.limit;
+      ahead(item, t4, core);
+      const over = t2.copy(p).sub(core).dot(t4) - (skirt ? -item.wide * 0.5 : item.limit);
       if (over > 0) p.addScaledVector(t4, -over);
       land(p);
     };
     return {
       ...cloth,
+      skirt,
       parent,
       knots,
       ties,
@@ -424,7 +465,7 @@ export function createSprings(
 
   function stepCloths(mode: 'reset' | 'step', beat = 0) {
     const force = beat * beat;
-    for (const { knots, ties, gaps, guard, parent, rigidez, arrasto, peso } of cloths) {
+    for (const { knots, ties, gaps, guard, parent, rigidez, arrasto, peso, skirt } of cloths) {
       knots.forEach(({ point, row, own }, k) => {
         const { p, speed, rest } = point;
         if (mode === 'reset' || row === 0) {
@@ -439,7 +480,7 @@ export function createSprings(
         p.addScaledVector(t3.copy(t1).sub(p), (rigidez / row) * force);
         p.y -= GRAVITY * peso * force;
         p.addScaledVector(wind, gust(k) * Math.min(row / 3, 1) * force);
-        p.z += Math.sin(time * 1.1 + k * 0.6) * 0.0004 * row * force;
+        if (!skirt) p.z += Math.sin(time * 1.1 + k * 0.6) * 0.0004 * row * force;
       });
       if (mode === 'reset') continue;
       const free = knots.filter(({ row }) => row > 0);
@@ -450,24 +491,25 @@ export function createSprings(
           const long = t1.length() || 1e-6;
           // Esticar não pode; encolher, só um pouco: é o que faz a prega.
           const [least, pull] = LIMITS[kind];
-          const goal = Math.max(Math.min(long, size), size * least);
+          const most = skirt ? (GIVE[kind] ?? 1) : 1;
+          const goal = Math.max(Math.min(long, size * most), size * least);
           if (goal === long) continue;
           t1.multiplyScalar(((long - goal) / long) * pull);
           if (!holdA) a.p.addScaledVector(t1, holdB ? 1 : 0.5);
           if (!holdB) b.p.addScaledVector(t1, holdA ? -1 : -0.5);
         }
-        if (round % 3 === 1) free.forEach(guard);
+        if (skirt || round % 3 === 1) free.forEach(guard);
       }
       // O meio de cada vão também não atravessa: a perna não passa entre dois pontos.
-      for (const { a, b } of gaps) {
+      for (const { a, b } of skirt ? [] : gaps) {
         t4.copy(a.p).add(b.p).multiplyScalar(0.5);
-        for (const { body, radius } of a.reach) {
+        for (const { body, spare } of a.reach) {
           const other = b.reach.find((item) => item.body === body);
           if (!other) continue;
-          const room = Math.min(radius, other.radius);
-          const away = far(t4, body);
-          if (away >= room || away < 1e-5) continue;
-          t2.multiplyScalar((room - away) / away);
+          const lack = Math.min(spare, other.spare) - far(t4, body);
+          const away = t2.length();
+          if (lack <= 0 || away < 1e-5) continue;
+          t2.multiplyScalar(lack / away);
           a.p.add(t2);
           b.p.add(t2);
           t4.add(t2);
@@ -537,9 +579,22 @@ export function createSprings(
     }
   };
 
+  /** As pernas, para a saia desviar delas também entre um nó e outro: as pontas de cada volume, com a grossura. */
+  const limbs = bodies.filter(({ name }) => /^(coxa|canela|pe)\./.test(name));
+  const legs = limbs.flatMap(({ radius }) => radius.map((r) => new Vector4(0, 0, 0, r)));
+  const showLegs = () => {
+    limbs.forEach(({ ends }, i) => {
+      ends.forEach(({ now: { x, y, z } }, k) => {
+        const end = given(legs[i * 2 + k]);
+        end.set(x, y, z, end.w);
+      });
+    });
+  };
+
   let fresh = true;
   let facing = 0;
   return {
+    legs,
     /** Volta tudo ao repouso no próximo instante (troca de personagem, salto no tempo). `on`: onde o pano se apoia. */
     reset(on = FLOOR) {
       fresh = true;
@@ -574,15 +629,18 @@ export function createSprings(
         }
       }
       for (const cloth of cloths) cloth.show();
+      showLegs();
     },
     /** Para os testes: quanto o ponto mais à frente dos panos passa do meio do corpo (negativo: está atrás). */
     ahead() {
       const [way, spot] = [v(), v()];
-      const reach = cloths.flatMap(({ knots, ahead }) =>
-        knots
-          .filter(({ row }) => row > 0)
-          .map((item) => ahead(item, way, spot).dot(t2.copy(item.point.p).sub(spot))),
-      );
+      const reach = cloths
+        .filter(({ skirt }) => !skirt)
+        .flatMap(({ knots, ahead }) =>
+          knots
+            .filter(({ row }) => row > 0)
+            .map((item) => ahead(item, way, spot).dot(t2.copy(item.point.p).sub(spot))),
+        );
       return Math.max(-Infinity, ...reach);
     },
   };

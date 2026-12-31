@@ -24,6 +24,7 @@ import {
   type WardrobeSkin,
   waitingFor,
 } from '../../domain/wardrobe/wardrobe';
+import { skinModel } from '../../domain/wardrobe/models';
 import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { formatInstantDate } from '../../shared/format';
@@ -103,7 +104,8 @@ function SkinCard({
   const wearing = worn && look.stage === stage;
   const dressed = { ...wearSkin(look, skin.piece), stage };
   // Na vitrine, só a skin; o efeito e o mascote aparecem quando ela está vestida (ADR-119).
-  const shown = wearing ? dressed : { ...displaySkin(look, skin.piece), stage };
+  // Na vitrine, a foto de quem apresenta a skin; em 3D, ela aparece em quem vai usar.
+  const shown = wearing ? dressed : { ...skinModel(skin.piece), stage };
   let action: ReactNode;
   if (owned && !stageOpen(stage, skin.finished)) {
     action = <p className="text-sm text-muted">Você está vendo como ela vai ficar.</p>;
@@ -228,7 +230,11 @@ function SkinCard({
               Ver a entrada
             </Button>
           )}
-          <TurnButton look={shown} name={skin.name} className="flex-1 whitespace-nowrap" />
+          <TurnButton
+            look={wearing ? dressed : { ...displaySkin(look, skin.piece), stage }}
+            name={skin.name}
+            className="flex-1 whitespace-nowrap"
+          />
         </div>
       </div>
     </li>
@@ -269,7 +275,7 @@ function TurnPrize({ prize, look }: { prize: GameEvent['prizes'][number]; look: 
 function Prize({ prize, look }: { prize: GameEvent['prizes'][number]; look: CharacterLook }) {
   const piece = skinPiece(prize.assetRef);
   if (piece) {
-    return <CharacterFigure look={displaySkin(look, piece)} className="h-44 w-auto" />;
+    return <CharacterFigure look={skinModel(piece)} className="h-44 w-auto" />;
   }
   if (roomDecor(prize.assetRef)) {
     return <RoomPreview look={look} decor={prize.assetRef} className="h-44" />;

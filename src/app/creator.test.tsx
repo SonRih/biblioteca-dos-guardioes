@@ -44,26 +44,37 @@ describe('Criador de Guardiões (ADR-096)', () => {
     });
   });
 
-  it('o Guardião vem inteiro: mudam o corpo e as cores; por partes, voltam as peças (ADR-121)', async () => {
+  it('cada parte da roupa troca sozinha, e cada peça tem as cores dela (ADR-122)', async () => {
     const { user, companions } = setup();
     const parts = within(await screen.findByRole('group', { name: 'Partes do personagem' }));
     const open = (name: RegExp) => user.click(parts.getByRole('button', { name }));
     await open(/^Corpo/);
     await user.click(button('Feminino'));
-    await open(/^Cabelo/);
-    expect(screen.getByText(/O Guardião vem inteiro/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Moicano' })).not.toBeInTheDocument();
-    await user.click(button('Cor do cabelo: Preto'));
+    await open(/^Roupa/);
 
-    await user.click(button('Montar por partes'));
-    expect(screen.queryByText(/O Guardião vem inteiro/)).not.toBeInTheDocument();
-    expect(button('Moicano')).toBeVisible();
-    await user.click(button('Desfazer'));
+    const colors = within(screen.getByRole('region', { name: 'Cores de Guardião' }));
+    await user.click(colors.getByRole('button', { name: 'Cor: Cordão' }));
+    await user.click(colors.getByRole('button', { name: 'Cordão: Vermelho' }));
+    expect(colors.getByRole('button', { name: 'Cores originais' })).toBeVisible();
+
+    await user.click(button('Calça'));
+    await user.click(button('Armadura'));
+    // Skin que a pessoa não tem não empresta peça.
+    expect(screen.queryByRole('button', { name: 'Armadura solar' })).not.toBeInTheDocument();
+    await user.click(button('Luvas'));
+    await user.click(button('Sem luvas'));
 
     await user.click(button('Salvar'));
     expect(companions.setLook).toHaveBeenCalledWith(
       null,
-      expect.objectContaining({ outfit: 'guardiao', body: 'f', hairColor: '#231510' }),
+      expect.objectContaining({
+        outfit: 'guardiao',
+        body: 'f',
+        legs: 'cavaleiro',
+        feet: null,
+        gloves: 'nada',
+        paints: { 'roupa.k': '#d23b2c' },
+      }),
     );
   });
 

@@ -11,10 +11,10 @@ create function pg_temp.skin(p_asset text) returns jsonb language sql as
 select is(
   (select count(*)::int from (
     select string_agg(rarity::text, '>' order by sort_order) as o from public.rewards where collection is not null group by collection
-  ) x where x.o = 'RARE>EPIC>LEGENDARY'), 8, 'as oito coleções têm uma de cada');
+  ) x where x.o = 'RARE>EPIC>LEGENDARY'), 9, 'as nove coleções têm uma de cada');
 select is(
   (select count(*)::int from public.rewards r join public.rewards p on p.id = r.requires_reward_id
-   where p.collection = r.collection and p.sort_order < r.sort_order), 16, 'épica e lendária pedem a anterior da mesma coleção');
+   where p.collection = r.collection and p.sort_order < r.sort_order), 18, 'épica e lendária pedem a anterior da mesma coleção');
 select is((select count(*)::int from public.rewards where requires_reward_id is not null and collection is null), 0, 'fora das coleções, nada pede outra');
 select is(
   (select count(*)::int from public.rewards r where r.rarity = 'EPIC' and r.collection is not null

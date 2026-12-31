@@ -26,7 +26,8 @@ describe('landing e logo (Fase 11.1B)', () => {
   it('mostra os Guardiões com o nome de cada um, e as artes são decorativas', async () => {
     const { container } = renderLanding();
     expect(await screen.findByRole('heading', { name: 'Monte o seu Guardião' })).toBeVisible();
-    expect(container.querySelectorAll('[data-boneco]')).toHaveLength(5);
+    // Cinco nos pedestais e dois no sofá.
+    expect(container.querySelectorAll('[data-boneco]')).toHaveLength(7);
     expect(screen.getByText('Rei Faminto')).toBeVisible();
     const images = [...container.querySelectorAll('img')];
     expect(images.length).toBeGreaterThan(0);

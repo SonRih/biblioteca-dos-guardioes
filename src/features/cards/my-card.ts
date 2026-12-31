@@ -12,7 +12,8 @@ import {
   type CardGame,
   type Context,
 } from '../../shared/share/canvas';
-import { drawCharacter, POSE_SIZES } from '../characters/draw';
+import { readyPhoto } from '../characters/photos';
+import { picture } from '../characters/pictures';
 
 /** Formatos que as redes pedem, em pixels. */
 export const FORMATS = {
@@ -91,11 +92,12 @@ function background(ctx: Context, scene: Scene, art: HTMLImageElement | null) {
   ctx.fillRect(0, 0, width, height);
 }
 
-async function character(look: CharacterLook): Promise<HTMLCanvasElement | null> {
-  const canvas = document.createElement('canvas');
-  canvas.width = POSE_SIZES.pe.width;
-  canvas.height = POSE_SIZES.pe.height;
-  return (await drawCharacter(canvas, look, 'pe', () => true)) ? canvas : null;
+async function character(look: CharacterLook): Promise<HTMLImageElement | null> {
+  try {
+    return await loadImage(readyPhoto(look, 'pe') ?? (await picture(look, 'pe')));
+  } catch {
+    return null; // aparelho sem 3D: o cartão sai sem o personagem
+  }
 }
 
 /** Monta num canvas à parte: trocar de opção rápido não mistura dois cartões. */

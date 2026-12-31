@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { Legend } from '../characters/catalog';
+import { handSkin, type Legend } from '../characters/catalog';
 import { fullLegend, type CharacterLook } from '../characters/look';
 
 /**
@@ -235,7 +235,7 @@ export function openGift(wardrobe: Wardrobe | undefined): GameEvent | null {
   return wardrobe?.events.find((event) => event.kind === 'GIFT' && event.open) ?? null;
 }
 
-/** O que cada skin veste e a cor com que ela nasce (a pessoa troca depois). */
+/** A cor que representa cada skin: a do clarão da entrada e a do pedestal. */
 const SKIN_COLORS = {
   arcade: '#7a4fd0',
   neon: '#e9e6df',
@@ -290,40 +290,36 @@ const SKIN_COLORS = {
   veu: '#4a2a7a',
   vazio: '#8c1f28',
   rastreadora: '#1fa39a',
+  jarl: '#5fb8dc',
+  neandertal: '#b8743a',
+  selvagem: '#5f9a3a',
+  presas: '#d9a04a',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
-
-/** Pelo ou metal da cabeça que não segue a cor da roupa. */
-const HAT_COLORS: Partial<Record<SkinPiece, string>> = { lobisomem: '#8a5a34' };
-/** Já trazem asas ou cauda: o que estava nas costas sai. */
-const WINGED = new Set<SkinPiece>([
-  'dragao',
-  'valquiria',
-  'cometa',
-  'tambor',
-  'estelar',
-  'aurora',
-  'corsario',
-  'ceifador',
-]);
 
 export function skinPiece(assetRef: string | null): SkinPiece | null {
   const name = assetRef?.replace(/^skin-/, '') ?? '';
   return name in SKIN_COLORS ? (name as SkinPiece) : null;
 }
 
-/** O mesmo rosto e cabelo, vestindo a skin inteira, com o que ela traz nas mãos. */
+/** A cor de quem está vestido: a da skin, a que a pessoa pintou ou a do app. */
+export const lookColor = ({ outfit, paints }: Pick<CharacterLook, 'outfit' | 'paints'>): string =>
+  paints['roupa.a'] ?? (outfit in SKIN_COLORS ? SKIN_COLORS[outfit as SkinPiece] : '#f0a63a');
+
+/** O mesmo rosto e cabelo, vestindo a skin inteira, nas cores dela e com o que ela traz nas mãos e nas costas. */
 export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
   return {
     ...look,
     outfit: piece,
+    legs: null,
+    feet: null,
+    gloves: null,
     hat: piece,
-    outfitColor: SKIN_COLORS[piece],
-    hatColor: HAT_COLORS[piece] ?? null,
+    back: null,
     left: 'traje',
     right: 'traje',
+    paints: {},
     stage: null,
-    back: look.back === 'capa' || WINGED.has(piece) ? null : look.back,
   };
 }
 
@@ -337,6 +333,7 @@ export const COLLECTIONS = [
   { key: 'CYBER', label: 'Guerra Estelar e Cyber', stand: 'estelar' },
   { key: 'RUNAS', label: 'Misticismo e Runas', stand: 'tempestade' },
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
+  { key: 'ERA', label: 'Era Perdida', stand: null },
 ] as const satisfies readonly { key: string; label: string; stand: Legend | null }[];
 
 /** Uma linha sobre cada skin das coleções, das festas e dos ofícios. */
@@ -379,6 +376,10 @@ export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   relojoeira: 'Dá corda até no tempo dos outros',
   gatuno: 'Devolve tudo, menos os aplausos',
   tempo: 'Já esteve aqui amanhã',
+  jarl: 'O inverno anda atrás dele',
+  neandertal: 'Descobriu o fogo e não devolveu',
+  selvagem: 'A mata inteira responde ao assobio',
+  presas: 'Venceu o último dos grandes e vestiu os ossos',
 };
 
 /** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */
@@ -410,12 +411,16 @@ export function lockedPieces(
   }
   return [
     ...extra,
-    ...skins.filter(
-      ({ piece, collection }) =>
-        look.outfit === piece ||
-        look.hat === piece ||
-        // Peça livre pode ter o nome de uma skin antiga; as das coleções não se repetem.
-        (collection !== null && (look.left === piece || look.right === piece)),
+    ...skins.filter(({ piece }) =>
+      [
+        look.outfit,
+        look.legs,
+        look.feet,
+        look.gloves,
+        look.hat,
+        handSkin(look.left),
+        handSkin(look.right),
+      ].includes(piece),
     ),
     ...pieces.filter(({ assetRef }) =>
       [`mascote-${look.pet ?? ''}`, `aura-${look.aura ?? ''}`].includes(assetRef),

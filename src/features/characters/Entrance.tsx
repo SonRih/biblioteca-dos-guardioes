@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 
 import type { Legend } from '../../domain/characters/catalog';
 import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import { lookColor } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { Burst, Particles } from '../../shared/fx/Effects';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { CharacterFigure } from './CharacterFigure';
-import type { CharacterPose } from './draw';
+import type { CharacterPose } from './pictures';
 import { entrancePiece, useEntrancePiece } from './entrance-pieces';
 
 /** Como cada coleção revela a rara e a épica: a lendária tem a entrada só dela (ADR-116). */
@@ -58,7 +59,7 @@ export function EntranceFx({ look }: { look: CharacterLook }) {
       className="entrada pointer-events-none absolute -inset-x-[14%] -inset-y-[4%] overflow-hidden"
       style={
         {
-          '--cor': look.outfitColor,
+          '--cor': lookColor(look),
           ...(piece && { '--peca': `url(${piece.art})` }),
         } as React.CSSProperties
       }

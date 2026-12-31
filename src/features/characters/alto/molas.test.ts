@@ -1,12 +1,13 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { createRig } from '../motor/corpo';
+import { createRig } from './corpo';
 import { loadPacked } from '../packed';
 import { ACTS, createActor, type Act } from './atos';
+import { ROLES } from './papeis';
 import { createClips, type ClipLibrary } from './clipes';
 import { given } from './dado';
-import type { Sheet } from './figura';
+import type { Sheet } from './montagem';
 import { createSprings, TEMPERS } from './molas';
 
 const sheets = import.meta.glob<Sheet>('./modelos/*.json', { eager: true, import: 'default' });
@@ -25,14 +26,14 @@ function stage(name: Caped, turn: (time: number) => number = () => 0.2) {
   const sheet = given(sheets[`./modelos/${name}.json`]);
   const rig = createRig(sheet.ossos);
   const springs = createSprings(rig.skeleton, sheet.ossos, sheet.molas, TEMPERS[name]);
-  const actor = createActor(name, createClips(library, sheet.ossos, sheet.armas));
+  const actor = createActor(ROLES[name], createClips(library, sheet.ossos, sheet.armas));
   const air = new Vector3();
   let time = 9;
   const step = (seconds: number) => {
     time += seconds;
     const moment = actor.at(time);
     const angle = turn(time - 10) + moment.yaw;
-    rig.play(moment.frame, angle, seconds, [0, 0], moment.grips);
+    rig.play(moment.frame, angle, moment.grips);
     air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(moment.wind);
     springs.step(seconds, air, angle);
     return springs.ahead();

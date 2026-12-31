@@ -384,10 +384,6 @@ def monta():
         k = J[f"lowerleg01.{tag(s)}"]
         out.append(veste(chifre([k + [0, -0.14, 0.0], k + [s * 0.01, -0.24, 0.08], k + [s * 0.02, -0.24, 0.24]], 0.032, 16, 5), OSSO, "osso", presa=f"lowerleg01.{tag(s)}"))
         out += bota(s, TREVA, "couro", "#0e0c0d", FERRO, "ferro", None, cano=0.80, bico=0.03, largo=0.86)
-        fr = Pe(s, 0.028, 0.09)
-        for w in (-0.45, 0.0, 0.45):  # três garras no bico
-            q = fr.planta(0.96, w if w else 1e-6) + [0, 0, 0.055]
-            out.append(veste(chifre([q, q + fr.frente * 0.07 + [0, 0, 0.022], q + fr.frente * 0.13 - [0, 0, 0.040]], 0.019, 12), OSSO, "osso", presa=f"foot.{tag(s)}"))
     # manto de tiras, aberto como asas velhas
     out.append(capa(2.50, 0.10, 0.44, 1.02, TREVA, 0.95, sobra=0.06, semente=4, atras=0.30, ondas=7))
     out.append(capa(2.47, 0.55, 0.40, 0.84, VINHO, 0.85, sobra=0.05, semente=13, atras=0.255, ondas=6))

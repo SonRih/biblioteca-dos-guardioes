@@ -11,8 +11,8 @@ import sys
 import numpy as np
 
 QUERO = {
-    1: ["Punch_Jab", "Punch_Cross", "Pistol_Idle_Loop", "Pistol_Shoot", "Pistol_Reload", "Roll", "Idle_Loop", "Spell_Simple_Enter", "Spell_Simple_Idle_Loop", "Spell_Simple_Exit", "Idle_Torch_Loop", "Jog_Fwd_Loop", "Jump_Start", "Jump_Loop", "Jump_Land", "Dance_Loop"],
-    2: ["Idle_Shield_Loop", "Shield_OneShot", "Sword_Regular_Combo", "Sword_Heavy_Combo", "Zombie_Scratch", "Melee_Hook", "Melee_Hook_Rec", "NinjaJump_Start", "NinjaJump_Idle_Loop", "NinjaJump_Land", "Idle_FoldArms_Loop"],
+    1: ["Punch_Jab", "Punch_Cross", "Pistol_Idle_Loop", "Pistol_Shoot", "Pistol_Reload", "Roll", "Idle_Loop", "Spell_Simple_Enter", "Spell_Simple_Idle_Loop", "Spell_Simple_Exit", "Idle_Torch_Loop", "Jog_Fwd_Loop", "Jump_Start", "Jump_Loop", "Jump_Land", "Dance_Loop", "Sword_Idle", "Sword_Attack", "Spell_Simple_Shoot", "Walk_Loop", "Sprint_Loop", "Idle_Talking_Loop", "Driving_Loop", "Sitting_Idle_Loop", "Interact"],
+    2: ["Idle_Shield_Loop", "Shield_OneShot", "Sword_Regular_Combo", "Sword_Heavy_Combo", "Zombie_Scratch", "Melee_Hook", "Melee_Hook_Rec", "NinjaJump_Start", "NinjaJump_Idle_Loop", "NinjaJump_Land", "Idle_FoldArms_Loop", "Sword_Block", "Sword_Dash", "Idle_Lantern_Loop", "Idle_TalkingPhone_Loop", "OverhandThrow", "TreeChopping_Loop", "Consume", "Yes", "Shield_Dash", "Zombie_Idle_Loop", "Chest_Open"],
 }
 LADO = ["clavicle", "upperarm", "lowerarm", "hand", "thigh", "calf", "foot"] + [f"{d}_0{i}" for d in ("thumb", "index", "middle", "ring", "pinky") for i in (1, 2, 3)]
 OSSOS = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head"] + [f"{o}_{s}" for s in "lr" for o in LADO]

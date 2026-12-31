@@ -1,6 +1,5 @@
 /**
- * O modelo 3D de cada peça (`scripts/arte/modelo.py`): glTF binário comprimido com gzip. Como as
- * imagens, cada personagem baixa só as próprias peças, e só quando alguém pede para girar.
+ * Os mascotes em 3D (`scripts/arte/mascotes.py`): glTF binário comprimido com gzip, baixado só por quem tem um.
  */
 export const MODELS = import.meta.glob<string>('./modelos/*.bin', {
   eager: true,

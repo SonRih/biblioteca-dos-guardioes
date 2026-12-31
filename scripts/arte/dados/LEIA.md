@@ -4,4 +4,4 @@ adulto feminino e um masculino, com ombros mais estreitos, pernas 10% mais longa
 rosto da base.
 
 `verts_m`, `head_m`, `tail_m` e os `_f` são as formas masculina (atlética) e feminina do mesmo projeto, também CC0, com a
-mesma malha e o queixo na mesma altura: a peça modelada no corpo neutro se ajusta aos dois (`scripts/arte/esqueleto.py`).
+mesma malha e o queixo na mesma altura: a peça modelada no corpo neutro se ajusta aos dois (`scripts/arte/atelie/corpo.py`).

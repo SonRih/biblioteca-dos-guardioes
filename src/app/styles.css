@@ -737,95 +737,6 @@ p > a.text-accent {
   animation-delay: -1.3s;
 }
 
-/* Lendárias (ADR-106): o que flutua se move em volta do meio do boneco. */
-@keyframes lenda-volta {
-  to {
-    rotate: 1turn;
-  }
-}
-@keyframes lenda-balanco {
-  from {
-    rotate: -7deg;
-  }
-  to {
-    rotate: 7deg;
-  }
-}
-@keyframes lenda-mare {
-  from {
-    transform: translateY(1.6%) scaleX(0.97);
-  }
-  to {
-    transform: translateY(-1.6%) scaleX(1.03);
-  }
-}
-@keyframes lenda-vento {
-  from {
-    transform: translateX(-2.4%);
-  }
-  to {
-    transform: translateX(2.4%);
-  }
-}
-@keyframes lenda-faisca {
-  0%,
-  40%,
-  46%,
-  78%,
-  100% {
-    opacity: 1;
-  }
-  43%,
-  82% {
-    opacity: 0.15;
-  }
-  60% {
-    opacity: 0.55;
-  }
-}
-.lenda-solta {
-  transform-origin: 50% 45%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lenda-corsario {
-    animation: lenda-mare 2.6s ease-in-out infinite alternate;
-  }
-  .lenda-ceifador {
-    animation: lenda-balanco 3s ease-in-out infinite alternate;
-  }
-  .lenda-monge {
-    animation: lenda-volta 48s linear infinite;
-  }
-  .lenda-estelar {
-    animation: lenda-volta 40s linear infinite reverse;
-  }
-  .lenda-tempestade {
-    animation: lenda-vento 3s ease-in-out infinite alternate;
-  }
-  .lenda-trovao {
-    animation: lenda-faisca 4.2s linear infinite;
-  }
-  /* As de festa (ADR-107): o que tem lado de cima balança; o que é redondo gira. */
-  .lenda-natal {
-    animation: lenda-volta 56s linear infinite;
-  }
-  .lenda-frevo {
-    animation: lenda-volta 20s linear infinite;
-  }
-  .lenda-papelao {
-    animation: lenda-volta 44s linear infinite;
-  }
-  .lenda-ventos {
-    animation: lenda-mare 2.4s ease-in-out infinite alternate;
-  }
-  .lenda-cabra,
-  .lenda-toca,
-  .lenda-arraial,
-  .lenda-lanterna {
-    animation: lenda-balanco 3.6s ease-in-out infinite alternate;
-  }
-}
-
 /* Entradas: até dois segundos, uma vez. As três faixas de `.entrada` mudam de papel em cada uma. */
 .entrada {
   mask:
@@ -1541,7 +1452,7 @@ p > a.text-accent {
 }
 
 /*
- * Personagem vivo (ADR-116). Em destaque, respira; capa e cabelo comprido balançam presos no alto. Fora da
+ * Personagem vivo (ADR-116). Em destaque, a foto respira. Fora da
  * tela (`data-parado`), tudo para.
  */
 @keyframes vivo-respira {
@@ -1552,27 +1463,13 @@ p > a.text-accent {
     transform: scale(0.997, 1.011) rotate(0.25deg);
   }
 }
-@keyframes vivo-balanca {
-  from {
-    transform: skewX(-1.1deg) scaleX(0.99);
-  }
-  to {
-    transform: skewX(1.3deg) scaleX(1.015);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .vivo {
     transform-origin: 50% 95%;
     animation: vivo-respira 2.1s ease-in-out infinite alternate;
   }
-  .vivo-tras {
-    transform-origin: 50% 30%;
-    animation: vivo-balanca 2.9s ease-in-out infinite alternate;
-  }
 }
-[data-parado] .vivo,
-[data-parado] .vivo-tras,
-[data-parado] .lenda-solta {
+[data-parado] .vivo {
   animation-play-state: paused;
 }
 

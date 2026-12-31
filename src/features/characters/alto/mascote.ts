@@ -13,18 +13,24 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import type { CharacterLook } from '../../../domain/characters/look';
 import { MODELS } from '../model-files';
-import { NEUTRAL } from '../motor/material';
 import { loadPacked } from '../packed';
+import { given } from './dado';
 import { finishMaterial, type Light } from './luz';
+
+const fromApp = (file: string) => loadPacked(given(MODELS[`./modelos/${file}.bin`]));
+/** O cinza em que as peças do mascote foram pintadas. */
+const NEUTRAL = '#ededed';
 
 /**
  * O mascote ao lado do personagem inteiro (ADR-121): a mesma peça do palco comum, com a luz deste. A cor de cada ponto vem
  * na malha, em raiz quadrada, e o quarto valor diz quanto dele segue a cor escolhida.
  */
-export async function openPet(name: NonNullable<CharacterLook['pet']>, light: Light) {
-  const file = MODELS[`./modelos/mascote-${name}.bin`];
-  if (!file) return null;
-  const { scene } = await new GLTFLoader().parseAsync(await loadPacked(file), '');
+export async function openPet(
+  name: NonNullable<CharacterLook['pet']>,
+  light: Light,
+  read: (file: string) => Promise<ArrayBuffer> = fromApp,
+) {
+  const { scene } = await new GLTFLoader().parseAsync(await read(`mascote-${name}`), '');
   scene.updateMatrixWorld(true);
   const group = new Group();
   const paints: ((color: Color) => void)[] = [];
@@ -58,6 +64,7 @@ export async function openPet(name: NonNullable<CharacterLook['pet']>, light: Li
     const mesh = new Mesh(geometry, material);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(item.matrixWorld);
+    mesh.matrixWorldNeedsUpdate = true;
     mesh.castShadow = !lamp;
     mesh.receiveShadow = !lamp;
     group.add(mesh);
@@ -76,4 +83,4 @@ export async function openPet(name: NonNullable<CharacterLook['pet']>, light: Li
     },
   };
 }
-export type Pet = NonNullable<Awaited<ReturnType<typeof openPet>>>;
+export type Pet = Awaited<ReturnType<typeof openPet>>;

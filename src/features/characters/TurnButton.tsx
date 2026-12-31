@@ -1,8 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
 
 import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import { cn } from '../../shared/cn';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
+import type { View } from './alto/camera';
 import { CharacterFigure } from './CharacterFigure';
 import { EntranceFx } from './Entrance';
 import { Pedestal } from './Pedestal';
@@ -23,15 +25,28 @@ function Unreachable({ look }: { look: CharacterLook }) {
   );
 }
 
-/** O personagem em 3D no pedestal, com o desenho de sempre enquanto a parte 3D chega. */
-export function TurnStage({ look, aside = false }: { look: CharacterLook; aside?: boolean }) {
+/** O personagem em 3D no pedestal, com a foto enquanto a parte 3D chega. */
+export function TurnStage({
+  look,
+  aside = false,
+  view = 'corpo',
+}: {
+  look: CharacterLook;
+  aside?: boolean;
+  /** A parte que a câmera mostra de perto; o pedestal só aparece no corpo inteiro. */
+  view?: View;
+}) {
   return (
     <div className="relative size-full">
-      <Pedestal glow stand={standOf(look)} />
+      <Pedestal
+        glow
+        stand={standOf(look)}
+        className={cn('transition-opacity duration-300', view !== 'corpo' && 'opacity-0')}
+      />
       <Suspense
         fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}
       >
-        <Turntable look={look} greet moves aside={aside} className="size-full" />
+        <Turntable look={look} greet moves aside={aside} view={view} className="size-full" />
       </Suspense>
       {(showpiece(look) ?? collectionStep(look)) && <EntranceFx key={look.outfit} look={look} />}
     </div>

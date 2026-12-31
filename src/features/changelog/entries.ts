@@ -21,6 +21,36 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-31',
+    title: 'Todos os personagens no estilo novo, e montados por peças',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Todas as skins foram refeitas no estilo do Guardião da Alvorada, em 3D. O boneco antigo saiu do app.',
+      },
+      {
+        kind: 'novo',
+        text: 'Monte por partes: tronco, calça, calçado e luvas podem vir de roupas diferentes. Rosto, cabelo, barba, chapéu, costas e o que vai em cada mão também são livres.',
+      },
+      {
+        kind: 'novo',
+        text: 'Uma cor para cada pedaço da peça: cordão, mangas, forro, metal… Escolha na paleta ou use qualquer cor.',
+      },
+      {
+        kind: 'novo',
+        text: 'Era Perdida, a coleção pré-histórica: Neandertal, Filha da Mata e Caçadora de Tiranos. E o Jarl da Nevasca, viking lendário. As missões estão no Guarda-roupa.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Em Meu personagem, o boneco do centro já é 3D e a câmera chega perto da parte que você está mexendo.',
+      },
+      {
+        kind: 'correcao',
+        text: 'As garras do Rei Faminto não atravessam mais a bota.',
+      },
+    ],
+  },
+  {
     date: '2026-12-30',
     title: 'Personagens refeitos do zero e um Guardião para começar',
     changes: [
