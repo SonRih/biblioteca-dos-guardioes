@@ -74,7 +74,7 @@ def tabi(zona="n", palha="w", corda="v", geta=False):
     return out
 
 
-def lamelar(zona="a", cordao="b", z0=1.94, z1=2.40, n=7, off=0.034, classe="placa"):
+def lamelar(zona="a", cordao="b", z0=1.94, z1=2.40, n=7, off=0.034, classe="placa", alvo=None):
     """Couraça de lâminas amarradas."""
     out, h = [], (z1 - z0) / n
     for i in range(n):
@@ -84,7 +84,7 @@ def lamelar(zona="a", cordao="b", z0=1.94, z1=2.40, n=7, off=0.034, classe="plac
             if tras and i == n - 1:
                 continue
             c = [(-largo, z), (largo, z), (largo, z + h * 1.12), (-largo, z + h * 1.12)]
-            p = tronco(c, zona, classe, tras, 0, None, off + 0.004 * (i % 2) - i * 0.0006, esp=0.014, bojo=0.004, passo=0.020, teto=700)
+            p = tronco(c, zona, classe, tras, 0, None, off + 0.004 * (i % 2) - i * 0.0006, alvo, esp=0.014, bojo=0.004, passo=0.020, teto=700, alisa_=10)
             for q in p:
                 q.estampa = lambda x, m, t, z=z: passo(0.55, 0.75, np.sin(t[:, 1] * 105)) * passo(z + h * 0.20, z + h * 0.24, x[:, 2]) * passo(z + h * 0.92, z + h * 0.88, x[:, 2])  # noqa: E731, B023
                 q.zona2 = cordao
@@ -105,9 +105,10 @@ def laminas_penduradas(alvo, n=6, z=1.86, comp=0.34, fileiras=4, zona="a", corda
 
 @peca("roupa-samurai", {"a": ("Armadura", "#a3202c"), "b": ("Cordões", "#e8c060"), "h": ("Roupa", "#23242c"), "c": ("Calça", "#2b3350"), "e": ("Faixa", "#e9e6df"), "m": ("Metal", OURO), "n": ("Meia", "#e9e6df"), "w": ("Sandália", "#b08a4a"), "v": ("Cordas", "#23242c"), "f": ("Forro", "#3a0f16")}, cano=0.33, **BARRA(1.4, True), cos=1.90, **SOBRE)
 def samurai():
-    p, al, o = transpassado("h", "e", 0.018, 1.95, 0.05)
-    p += lamelar("a", "b")
-    am = Alvo(*[q.obj for q in p[3:]])
+    p, tr = camisa("h", manga=1.95, barra_=1.74, folga=0.014, sobra=0.03, gola=(2.47, 2.555), costura=False)
+    al, o = Alvo(tr), copia(p[0].obj)
+    p += gola_pe(o, "e", 0.050, 0.020, 0.014)
+    p += lamelar("a", "b", alvo=al, off=0.022)
     for s in (1, -1):  # alças e grandes placas de ombro
         p += _alca_placa(s, "a", "m")
         P = []
@@ -120,7 +121,6 @@ def samurai():
         p += q
         p += membro("antebraco", s, espelho([(0, 0.06), (1.2, 0.10), (1.4, 0.90), (0, 1.0)]), "a", "placa", fio=0.004, fio_zona="m", off=0.020, esp=0.012, passo=0.014)
     p += laminas_penduradas(al, 7, 1.87, 0.34) + obi(al, "e", "v", 1.90, 0.085, False)
-    _ = am
     c = calca("c", (0.016, 0.050, 0.060, 0.020), 1.45, 1.90, 0.12, "tela")[0]
     for s in (1, -1):
         for i in range(5):
@@ -253,8 +253,10 @@ def explorador():
             s = "L" if q[:, 0].mean() > 0 else "R"
             j.append(Peca(canelado(q, J[f"lowerarm01.{s}"] - J[f"wrist.{s}"], 0.060, 1.10, 0.014, 48, 5), "a", trama="sarja", dobra=0.4, teto=600))
     b, bt = camisa("b", manga=0.3, barra_=1.72, folga=0.016, sobra=0.05, costura=False)
+    gola_ = copia(b[0].obj)
     b = por_baixo(b, j)
-    j += cachecol(copia(t), "h", 0.5, cauda=False, grosso=0.030) + laco(Alvo(bt), 0.02, 2.40, "h", 0.055, "cima", "spine01", 0.12)
+    al = Alvo(t, bt)
+    j += cachecol(gola_, "h", 0.5, cauda=False, grosso=0.030) + laco(Alvo(bt), 0.0, 2.415, "h", 0.060, "cima", "spine01", 0.15)
     j += correia(al, (-0.80, 1.78), (0.80, 2.46), "d", 0.042, metal="m") + correia(al, (math.pi - 0.75, 2.46), (math.pi + 0.72, 1.78), "d", 0.042)
     w = np.array([-0.84, 0.10, 0])  # a bolsa de lado
     p = np.array([-0.315, 0.05, 1.66])
@@ -315,6 +317,13 @@ def techwear():
 from roupas_dia import _alca  # noqa: E402
 
 
+def _da_perna(alvo, meio, w):
+    """Do meio da perna para fora: a outra perna não conta."""
+    d = w / np.linalg.norm(w)
+    q, n = alvo.raio(meio, d, 0.3)
+    return (q, n if n @ d > 0 else -n) if q is not None else (meio + w, d)
+
+
 @peca("roupa-astronauta", {"a": ("Traje", "#eef0f4"), "b": ("Listras", "#f0932b"), "e": ("Juntas", "#8f96a8"), "d": ("Placas", "#d8dce6"), "m": ("Metal", "#aab2c0"), "g": ("Luzes", "#6fe0ff"), "h": ("Mangueiras", "#3a3f4e"), "s": ("Sola", "#3a3f4e")}, cano=0.52, **BARRA(1.9), cos=1.84, **{"aba": {"altura": 1.80, "dentro": False}})
 def astronauta():
     anel_ = lambda x, t0, k=0.03: passo(k, k * 0.8, np.abs(x - t0))  # noqa: E731
@@ -329,7 +338,7 @@ def astronauta():
     for s in (1, -1):  # mangueiras
         c = curva([q + b[:, 0] * s * 0.085 + n * 0.030 - b[:, 1] * 0.05, q + b[:, 0] * s * 0.150 + n * 0.045 - b[:, 1] * 0.13, np.array([s * 0.255, -0.05, 1.96]), np.array([s * 0.215, 0.17, 2.05])], 30)
         p.append(Peca(tubo(c, 0.017 * (1 + 0.10 * np.sin(np.linspace(0, 60, 30))), 8), "h", "couro", plana=True, teto=460, pesos="spine03"))
-        p += ombreira(s, [([(-0.85, -0.75), (0.85, -0.75), (1.0, 0), (0.7, 0.75), (-0.7, 0.75), (-1.0, 0)], 0.052, 0.026)], "d", "placa", 0.007, "m", 0.155)
+        p += ombreira(s, [([(-0.85, -0.75), (0.85, -0.75), (1.0, 0), (0.7, 0.75), (-0.7, 0.75), (-1.0, 0)], 0.052, 0.026)], "d", "placa", 0.007, "m", 0.140)
         for t in (0.98, 1.88):
             a, d, _ = eixo_braco("L" if s > 0 else "R")
             base = J["lowerarm01.L" if s > 0 else "lowerarm01.R"] if t < 1.5 else a - d * 0.03
@@ -341,7 +350,7 @@ def astronauta():
             k0, k1 = J["upperleg01.L" if s > 0 else "upperleg01.R"], J["lowerleg01.L" if s > 0 else "lowerleg01.R"]
             f = J["foot.L" if s > 0 else "foot.R"]
             base = k0 + (k1 - k0) * v if v < 1 else k1 + (f - k1) * (v - 1)
-            P = [Alvo(cc).perto(base + w) for w in _roda((0, 0, 1), 0.15, 28)]
+            P = [(x, w) for x, w in (_da_perna(Alvo(cc), base, w) for w in _roda((0, 0, 1), 0.16, 28))]
             c.append(Peca(tubo([x + w * 0.004 for x, w in P], 0.019, 8, volta=True), "e", "fibra", "baixo", plana=True, teto=460))
         c += joelheira(s, REDONDA, "d", "placa", 0.128, 0.006, "m")
     b_ = bota("a", "s", 0.52, folga=0.036, trama="tela", vira=(0.05, "e"), biqueira="d", salto=0.012, larga=1.4)

@@ -9,6 +9,7 @@ import {
   NoColorSpace,
   PCFShadowMap,
   RepeatWrapping,
+  Vector2,
   Vector3,
   Vector4,
   type WebGLRenderer,
@@ -34,6 +35,7 @@ const FINISHES = [
   'olho',
   'luz',
   'mecha',
+  'vidro',
 ];
 /** A luz de cada um: quente de um lado, fria do outro, e a cor do rastro da arma. */
 const TONES: Record<FigureName, { warm: string; cool: string; trail: string }> = {
@@ -113,6 +115,9 @@ float brilho(vec3 n, vec3 h, float p, float a, float b) { return smoothstep(a, b
 vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm) {
 #if CLASSE == 9
   return tinta;
+#elif CLASSE == 11
+  // lente e viseira: o que está atrás aparece, e a luz do estúdio passa por cima
+  return tinta * mix(vec3(0.55, 0.55, 0.68), vec3(1.0), sombra) + estudio(reflect(-v, n), 0.06) * (0.10 + 0.75 * pow(1.0 - max(dot(n, v), 0.0), 3.0));
 #elif CLASSE == 8
   return tinta * mix(vec3(0.66, 0.62, 0.74), vec3(1.05), 0.35 + 0.65 * sombra);
 #elif CLASSE == 7
@@ -220,15 +225,68 @@ if (!gl_FrontFacing) tinta = mix(tinta, uForro.rgb, uForro.a);
 #ifdef USE_MAP
   tinta *= texture2D(map, vMapUv).rgb * ${PAINT_GAIN.toFixed(3)};
 #endif
-tinta *= pow(vColor.g * 1.22, 2.2);
+#if CLASSE == 11
+  diffuseColor.a = vColor.g * 1.22;
+#else
+  tinta *= pow(vColor.g * 1.22, 2.2);
+#endif
 diffuseColor.rgb = tinta;`;
+
+/**
+ * Roupa em camadas: o que está por baixo recua um pouco só na conta de quem aparece na frente, e assim uma dobra não fura
+ * a de cima. O quanto vem gravado na peça; `uFundo` soma o que depende do que a pessoa vestiu.
+ */
+const SINK = `
+float fundo = uFundo.x;
+#ifdef USE_COLOR_ALPHA
+  fundo += (1.0 - color.a) * 0.08 * uFundo.y;
+#endif
+vec4 atras = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - fundo, 1.0);
+gl_Position.z = atras.z / atras.w * gl_Position.w;`;
+/** O cabelo comprido fica por cima da capa e da gola; o que está na cabeça não muda de lugar. */
+const LONG_HAIR = `
+vec4 frente = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + 0.045 * smoothstep(2.62, 2.46, position.y), 1.0);
+gl_Position.z = frente.z / frente.w * gl_Position.w;`;
+/** A saia desvia das pernas ponto a ponto: o pano calculado só cuida dos nós. */
+const AROUND_LEGS = `
+#include <skinning_vertex>
+for (int i = 0; i < 12; i += 2) {
+  vec3 perna = uPernas[i + 1].xyz - uPernas[i].xyz;
+  float k = clamp(dot(transformed - uPernas[i].xyz, perna) / dot(perna, perna), 0.0, 1.0);
+  vec3 fora = transformed - uPernas[i].xyz - perna * k;
+  float longe = max(length(fora), 1e-4);
+  float raio = mix(uPernas[i].w, uPernas[i + 1].w, k);
+  float h = clamp(0.5 + 0.5 * (longe - raio) / 0.03, 0.0, 1.0);
+  transformed += fora / longe * (mix(raio, longe, h) + 0.03 * h * (1.0 - h) - longe) * saia;
+}`;
+/** O que muda em cada malha, além da cor. */
+export interface Layer {
+  /** Quanto a malha inteira recua, e quantas vezes vale o recuo gravado em cada ponto dela. */
+  sink?: Vector2;
+  /** As pernas, em pano que cai em volta delas. */
+  legs?: Vector4[];
+}
+const LEVEL = new Vector2(0, 1);
+const layered = (vertex: string, legs: boolean) =>
+  vertex
+    .replace(
+      '#include <common>',
+      `#include <common>\nuniform vec2 uFundo;${legs ? '\nuniform vec4 uPernas[12];\nattribute float saia;' : ''}`,
+    )
+    .replace('#include <skinning_vertex>', legs ? AROUND_LEGS : '#include <skinning_vertex>');
 
 const LOCK = 'mecha';
 const worn = (from: MeshStandardMaterial) => ({
   value: (from.userData.rasgo as number | undefined) ?? 1,
 });
 
-export function finishMaterial(from: MeshStandardMaterial, light: Light, head: Vector3, dyed = false) {
+export function finishMaterial(
+  from: MeshStandardMaterial,
+  light: Light,
+  head: Vector3,
+  dyed = false,
+  { sink = LEVEL, legs }: Layer = {},
+) {
   const finish = FINISHES.indexOf(from.name);
   const lock = from.name === LOCK;
   const uCor2 = { value: new Color() };
@@ -252,10 +310,17 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
     from.map.wrapS = RepeatWrapping;
     from.map.needsUpdate = true;
   }
-  const uniforms = { uCabeca: { value: head }, uRasgo: worn(from), uCor2, uForro };
+  const uniforms = {
+    uCabeca: { value: head },
+    uRasgo: worn(from),
+    uCor2,
+    uForro,
+    uFundo: { value: sink },
+    ...(legs && { uPernas: { value: legs } }),
+  };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, light.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
+    shader.vertexShader = layered(shader.vertexShader, Boolean(legs))
       .replace(
         '#include <common>',
         `#include <common>\nvarying vec3 vLiso; uniform vec3 uCabeca;
@@ -269,7 +334,8 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
           vLiso = normalize(normalMatrix * (skinMatrix * vec4(redondo, 0.0)).xyz);
           ${lock ? 'vFio = normalize(normalMatrix * (skinMatrix * vec4(_fio, 0.0)).xyz);' : ''}
         #endif`,
-      );
+      )
+      .replace('#include <project_vertex>', `#include <project_vertex>${lock ? LONG_HAIR : SINK}`);
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -295,51 +361,64 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
           vec3 ate = uClaraoDe + vViewPosition;
           outgoingLight += diffuseColor.rgb * vec3(1.5, 0.95, 0.45) * uClarao * smoothstep(-0.1, 0.5, dot(normal, normalize(ate))) / (0.5 + 2.2 * dot(ate, ate));
         }
+        #if CLASSE == 11
+          diffuseColor.a = clamp(diffuseColor.a + 0.65 * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) + 0.35 * dot(outgoingLight, vec3(0.33)), 0.0, 1.0);
+        #endif
         #ifdef USE_EMISSIVEMAP
           outgoingLight += texture2D(emissiveMap, vEmissiveMapUv).rgb * 1.6;
         #endif
         #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => `alto-${String(finish)}-${String(dyed)}`;
+  material.customProgramCacheKey = () =>
+    `alto-${String(finish)}-${String(dyed)}-${String(Boolean(legs))}`;
   material.userData.cor2 = uCor2.value;
   material.userData.forro = uForro.value;
   return material;
 }
 
 /** Contorno fino, na cor escurecida da própria peça. */
-export function outlineMaterial(from: MeshStandardMaterial, dyed = false) {
+export function outlineMaterial(
+  from: MeshStandardMaterial,
+  dyed = false,
+  { sink = LEVEL, legs }: Layer = {},
+) {
   const lock = from.name === LOCK;
   const width = lock || from.name === 'pele' ? '0.00022' : '0.00040';
   const material = new MeshBasicMaterial({
     side: BackSide,
     color: from.color,
     map: from.map,
-    vertexColors: lock,
+    vertexColors: from.vertexColors,
     alphaToCoverage: lock,
   });
   const uRasgo = worn(from);
   if (dyed) material.userData.ganho = PAINT_GAIN;
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uRasgo = uRasgo;
+    Object.assign(shader.uniforms, {
+      uRasgo,
+      uFundo: { value: sink },
+      ...(legs && { uPernas: { value: legs } }),
+    });
     if (lock)
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uRasgo;')
-        .replace('#include <map_fragment>', STRAND)
-        .replace('#include <color_fragment>', '');
-    shader.vertexShader = shader.vertexShader.replace(
+        .replace('#include <map_fragment>', STRAND);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '');
+    shader.vertexShader = layered(shader.vertexShader, Boolean(legs)).replace(
       '#include <project_vertex>',
       `#include <project_vertex>
       vec3 fora = normalize(normalMatrix * (skinMatrix * vec4(normal, 0.0)).xyz);
       float lente = projectionMatrix[1][1] / 6.1;
       mvPosition.xyz += fora * ${width} * -mvPosition.z / max(lente, 1.0);
-      gl_Position = projectionMatrix * mvPosition;`,
+      gl_Position = projectionMatrix * mvPosition;${lock ? LONG_HAIR : SINK}`,
     );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       'outgoingLight = diffuseColor.rgb * vec3(0.16, 0.11, 0.14) + vec3(0.003, 0.002, 0.004);\n#include <opaque_fragment>',
     );
   };
-  material.customProgramCacheKey = () => `alto-contorno-${width}-${String(lock)}`;
+  material.customProgramCacheKey = () =>
+    `alto-contorno-${width}-${String(lock)}-${String(Boolean(legs))}`;
   return material;
 }

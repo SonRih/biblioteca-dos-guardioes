@@ -101,9 +101,15 @@ export function createWarp(bones: readonly BoneData[], shape: Shape) {
       .normalize();
     const k = long - wide;
     return new Matrix3().set(
-      wide + k * x * x, k * x * y, k * x * z,
-      k * y * x, wide + k * y * y, k * y * z,
-      k * z * x, k * z * y, wide + k * z * z,
+      wide + k * x * x,
+      k * x * y,
+      k * x * z,
+      k * y * x,
+      wide + k * y * y,
+      k * y * z,
+      k * z * x,
+      k * z * y,
+      wide + k * z * z,
     );
   };
   const straight = ([x, y, z]: Three) => new Matrix3().set(x, 0, 0, 0, y, 0, 0, 0, z);
@@ -143,7 +149,9 @@ export function createWarp(bones: readonly BoneData[], shape: Shape) {
     for (const { at, size, push, scale, mirror } of shape.bumps) {
       const side = mirror && x < 0 ? -1 : 1;
       const d =
-        ((x - at[0] * side) / size[0]) ** 2 + ((y - at[1]) / size[1]) ** 2 + ((z - at[2]) / size[2]) ** 2;
+        ((x - at[0] * side) / size[0]) ** 2 +
+        ((y - at[1]) / size[1]) ** 2 +
+        ((z - at[2]) / size[2]) ** 2;
       const k = Math.exp(-d) * share;
       if (k < 1e-3) continue;
       if (push) {
@@ -212,7 +220,11 @@ export function createWarp(bones: readonly BoneData[], shape: Shape) {
         sum.set(0, 0, 0);
         for (let k = 0; k < 4; k += 1) {
           const w = given(weights[i * 4 + k]) * scale;
-          if (w) sum.addScaledVector(a.copy(p).applyMatrix3(given(inverses[given(joints[i * 4 + k])])), w);
+          if (w)
+            sum.addScaledVector(
+              a.copy(p).applyMatrix3(given(inverses[given(joints[i * 4 + k])])),
+              w,
+            );
         }
         sum.normalize().toArray(ways, i * 3);
       }

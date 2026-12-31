@@ -80,15 +80,28 @@ def perna_de_placa(s, zona="a", fio_zona="b", classe="metal", fio=0.006, coxa=Tr
     return out
 
 
-def bota_de_placa(zona="a", fio_zona="b", couro="d", sola_="s", classe="metal", cano=0.80, fio=0.005):
-    """Bota de couro com escarpes de placa no peito do pé."""
-    out = bota(couro, sola_, cano, 0.014, 0.015, salto=0.015, costura=False, sobra=0.0, dobra=0.3)
-    al = Alvo(out[0].obj)
-    for s in (1, -1):
-        j = J["foot.L" if s > 0 else "foot.R"]
-        for i, (y, larg) in enumerate(((-0.165, 0.062), (-0.125, 0.078), (-0.080, 0.082), (-0.035, 0.080))):
-            cast = lambda u, v, y=y: (np.array([j[0] + u, y - v * 0.7 - 0.25, 0.10 + v * 0.7 + 0.30]), np.array([0, 0.25, -0.30]) / 0.3905)  # noqa: E731, B023
-            out += _faz(al, cast, [(-larg, -0.036), (0, -0.052), (larg, -0.036), (larg, 0.022), (0, 0.030), (-larg, 0.022)], (1, 1), zona, classe, "pes", fio, fio_zona, pesos="foot.L" if s > 0 else "foot.R", off=0.012 + i * 0.004, esp=0.010, bojo=0.006, passo=0.013, alisa_=2)
+def bota_de_placa(zona="a", fio_zona="b", couro="d", sola_="s", classe="metal", cano=0.80, fio=0.005, bico=0.045, laminas=5):
+    """Escarpe: o pé inteiro em lâminas que se sobrepõem, da ponta ao tornozelo, sobre um cano de couro."""
+    alto = 0.33
+    out = bota(couro, sola_, cano, 0.014, 0.015, salto=0.015, costura=False, sobra=0.0, dobra=0.3)[:1]
+    recorta(out[0].obj, lambda p: alto - 0.06 - p[:, 2])
+    o = pe(0.020, alto, bico, 0.05)
+    recorta(o, lambda p: p[:, 2] - alto + 0.05 * np.clip(p[:, 1] / 0.10, -1, 1))
+    divide(o, 1)
+    co, no = pontos(o), normais(o)
+    # cada lâmina nasce por baixo da seguinte: um degrau raso que acompanha o peito do pé
+    t = (-co[:, 1] + 0.30 * (co[:, 2] - 0.10) + 0.03) / 0.047
+    dentro = (t > 0) & (t < laminas) & (co[:, 2] > 0.055)
+    co[dentro] += no[dentro] * (0.0085 * (t[dentro] - np.floor(t[dentro])))[:, None]
+    move(o, co)
+    linhas = [linha_em_volta(o, lambda p, k=k: np.where(p[:, 2] > 0.055, (-p[:, 1] + 0.30 * (p[:, 2] - 0.10) + 0.03) / 0.047 - k, 1.0)) for k in range(1, laminas + 1)]
+    trama_ = {"metal": "escova", "placa": "risco"}.get(classe)
+    out += _solas(o, sola_, 0.016, 0, [(0.0, SOLO + 0.012, 0.004, sola_)])
+    topo = [q for q in beiras(o) if q[:, 2].mean() > 0.2]
+    out.append(Peca(o, zona, classe, "pes", trama_, 0.3, costuras=[(sum(linhas, []), 0.0022, -0.45, 0)], beira=[(0, 0.004, 0.2)], teto=3600))
+    if fio_zona:
+        for q in topo:
+            out.append(Peca(tubo(np.r_[q, q[:1]], fio * 1.3, 6), fio_zona, "metal", "pes", plana=True, pesos="foot.L" if q[:, 0].mean() > 0 else "foot.R", teto=500))
     return out
 
 

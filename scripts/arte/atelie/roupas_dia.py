@@ -293,8 +293,7 @@ def paleto(zona="a", lap="a", camisa_="b", gravata="g", botoes="m", cruzado=Fals
     cai(o, 0.05, 20, 0.022)
     solta_barra(o, 0.050)
     divide(o, 1)
-    ombro_x = abs(J["upperarm01.L"][0]) + 0.006
-    t, m = reparte(o, lambda p: np.abs(p[:, 0]) - ombro_x - 0.10 * np.clip(2.42 - p[:, 2], -0.05, 0.16))
+    t, m = reparte(o, cava_de(0.006))
     tt, mm, al = copia(t), copia(m), Alvo(t)
     dardo = linha_em_volta(t, lambda p: np.where((p[:, 1] < 0) & (p[:, 2] < 2.20), np.abs(p[:, 0]) - 0.125 - 0.03 * np.clip(1.95 - p[:, 2], 0, 1), 1.0))
     k = dict(trama=trama, dobra=0.75, pesponto=[(0.010, 0.011)])
@@ -408,6 +407,7 @@ def regata():
     p = [Peca(o, "a", trama="tela", estampa=est, zona2="b", beira=[(0, 0.010, -0.15)], teto=4600)]
     k, _ = calca("k", (0.006, 0.007, 0.007, 0.007), 1.32, 1.84, 0, None, costura=False, dobra=0)
     c, _ = bermuda("c", 0.52, (0.014, 0.036, 0.044, 0.044))
+    cobre_(c[0].obj, k[0].obj, 0.010)
     return p + k + c + tenis_(cano=0.26) + meias("n", 0.40)
 
 

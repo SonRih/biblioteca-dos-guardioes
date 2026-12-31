@@ -110,6 +110,90 @@ def linha_em(p, linhas, alcance):
     return d, anda[k]
 
 
+# ---------------------------------------------------------------- vinco pintado
+#: onde o pano repuxa: (peça do corpo, começo, meio, fim, largura, força), em (quanto andou, volta em radianos; 0 é a frente)
+VINCOS = {
+    "perna": [
+        ((0.70, 2.7), (0.74, 1.7), (0.71, 0.55), 0.020, 1.0),
+        ((0.73, 2.5), (0.81, 1.8), (0.83, 0.95), 0.016, 0.8),
+        ((0.64, 2.6), (0.60, 1.9), (0.62, 1.05), 0.016, 0.8),
+        ((0.69, -2.7), (0.74, -1.8), (0.73, -0.75), 0.018, 0.9),
+        ((0.63, -2.5), (0.58, -1.9), (0.59, -1.2), 0.014, 0.6),
+        ((0.02, -0.9), (0.09, -0.3), (0.11, 0.55), 0.018, 1.0),
+        ((0.06, -1.2), (0.17, -0.7), (0.23, 0.05), 0.016, 0.8),
+        ((0.13, -1.5), (0.28, -1.2), (0.38, -0.8), 0.014, 0.6),
+        ((1.29, 2.2), (1.33, 1.1), (1.30, 0.1), 0.014, 0.8),
+        ((1.36, -2.3), (1.41, -1.0), (1.37, 0.2), 0.015, 0.8),
+        ((1.24, -1.8), (1.27, -1.1), (1.25, -0.4), 0.011, 0.5),
+    ],
+    "braco": [
+        ((0.37, -2.9), (0.41, -1.7), (0.38, -0.6), 0.015, 1.0),
+        ((0.40, 2.7), (0.45, 1.6), (0.44, 0.6), 0.013, 0.8),
+        ((0.33, 2.5), (0.30, 1.6), (0.32, 0.8), 0.012, 0.7),
+        ((0.44, -2.4), (0.50, -1.5), (0.51, -0.7), 0.011, 0.6),
+        ((0.02, 2.4), (0.09, 1.8), (0.16, 1.5), 0.014, 0.9),
+        ((0.05, -2.6), (0.12, -1.9), (0.20, -1.6), 0.013, 0.7),
+        ((0.68, 1.8), (0.71, 0.9), (0.69, 0.0), 0.010, 0.6),
+        ((0.72, -2.0), (0.75, -1.0), (0.73, -0.1), 0.010, 0.6),
+    ],
+    # no tronco: (altura, volta); espelhado dos dois lados
+    "tronco": [
+        ((2.30, 1.10), (2.22, 0.80), (2.18, 0.42), 0.015, 0.9),
+        ((2.25, 1.30), (2.12, 1.05), (2.04, 0.75), 0.014, 0.8),
+        ((2.02, 1.55), (1.97, 1.15), (1.99, 0.70), 0.012, 0.7),
+        ((1.95, 1.60), (1.91, 1.10), (1.90, 0.55), 0.011, 0.5),
+        ((2.30, 1.95), (2.20, 2.25), (2.12, 2.60), 0.014, 0.8),
+        ((2.02, 1.70), (1.96, 2.15), (1.98, 2.65), 0.012, 0.7),
+        ((2.41, 0.95), (2.38, 0.60), (2.39, 0.30), 0.011, 0.5),
+    ],
+}
+_RAIO = {"perna": 0.12, "braco": 0.09, "tronco": 0.24}
+
+
+def _vincos_prontos():
+    out = {}
+    rnd = np.random.default_rng(11)
+    for onde, lista in VINCOS.items():
+        for lado in (1, -1):
+            pts = []
+            for de, meio, ate, larg, forca in lista:
+                a, b, c = (np.array(q) * [1, lado if onde == "tronco" else 1] + rnd.normal(0, 1, 2) * [0.012, 0.10] for q in (de, meio, ate))
+                u = np.linspace(0, 1, 40)[:, None]
+                q = (1 - u) ** 2 * a + 2 * u * (1 - u) * b + u**2 * c
+                q[:, 1] *= _RAIO[onde]
+                d = np.gradient(q, axis=0)
+                n = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1, keepdims=True)
+                n *= np.sign(n[:, :1] + 1e-9)  # a quina viva fica embaixo; o esfumado sobe
+                w = larg * (0.12 + np.sin(np.pi * np.clip(u[:, 0] * 0.94 + 0.03, 0, 1)) ** 0.8)
+                pts.append(np.c_[q, n, w, np.full(len(q), forca * rnd.uniform(0.8, 1.1))])
+            out[onde, lado] = np.concatenate(pts)
+    return out
+
+
+VINCO = _vincos_prontos()
+
+
+def vincos(t, onde, lado):
+    """O quanto cada ponto escurece e clareia pelos vincos pintados. `t`: coordenadas de costureira."""
+    escuro, claro = np.zeros(len(t), np.float32), np.zeros(len(t), np.float32)
+    for parte in _RAIO:
+        for s in (1, -1):
+            m = (onde == parte) & (lado == s)
+            if not m.any():
+                continue
+            q = VINCO[parte, s]
+            d, k = cKDTree(q[:, :2]).query(t[m], 5, distance_upper_bound=0.05)
+            for j in range(5):
+                ok = np.isfinite(d[:, j])
+                z = q[np.minimum(k[:, j], len(q) - 1)]
+                x = ((t[m] - z[:, :2]) * z[:, 2:4]).sum(1) / z[:, 4]  # -1 a 1 através do vinco
+                de_lado = np.abs(((t[m] - z[:, :2]) * z[:, [3, 2]] * [1, -1]).sum(1)) / 0.012
+                f = z[:, 5] * passo(1.4, 0.6, de_lado) * ok
+                escuro[m] = np.maximum(escuro[m], f * passo(-1.25, -0.05, x) * passo(0.62, 0.40, x))
+                claro[m] = np.maximum(claro[m], f * passo(0.42, 0.62, x) * passo(1.5, 0.8, x))
+    return escuro, claro
+
+
 # ---------------------------------------------------------------- o jeito de cada material
 #: quanto a dobra escurece, quanto a crista clareia, mancha larga, desgaste na quina
 JEITO = {
@@ -121,6 +205,7 @@ JEITO = {
     "fibra": (0.26, 0.10, 0.02, 0.0),
     "pele": (0.0, 0.0, 0.0, 0.0),
     "luz": (0.0, 0.0, 0.0, 0.0),
+    "vidro": (0.0, 0.0, 0.0, 0.0),
 }
 
 
@@ -129,7 +214,7 @@ def trama(nome, p, t, uv):
     if nome is None:
         return 0
     if nome == "tela":
-        return 0.030 * np.sign(np.sin(t[:, 0] * 620) * np.sin(t[:, 1] * 620))
+        return 0.016 * np.sign(np.sin(t[:, 0] * 620) * np.sin(t[:, 1] * 620))
     if nome == "sarja":
         return 0.045 * np.sin((t[:, 0] + t[:, 1]) * 520)
     if nome == "jeans":
@@ -178,15 +263,19 @@ def trama(nome, p, t, uv):
     raise KeyError(nome)
 
 
-def pinta(peca, p, no, rel, uv, tec, contorno):
+def pinta(peca, p, no, rel, uv, tec, contorno, vinca=None):
     """Devolve o claro/escuro (n, 3) e a máscara da segunda cor (n,)."""
     vale, crista, mancha, gasto = JEITO[peca.classe]
     v = np.ones(len(p))
     fino, largo = rel[:, 0], rel[:, 1]
     f = peca.dobra
     # as dobras saem em manchas de contorno firme, como pintadas à mão
-    v -= vale * f * (0.55 * passo(0.0010, 0.0034, -largo) + 0.45 * passo(0.0004, 0.0016, -fino))
+    mole = peca.classe == "pano"  # no pano, a malha só dá o volume grande: a dobra fina é pintada, para não virar mancha
+    v -= vale * f * (0.55 * passo(0.0016 if mole else 0.0010, 0.0046 if mole else 0.0034, -largo) + (0.0 if mole else 0.45) * passo(0.0004, 0.0016, -fino))
     v -= vale * f * 0.35 * passo(0.0044, 0.0070, -largo)
+    if mole and f and vinca is not None:
+        fundo, crista_ = vincos(tec, *vinca)
+        v += min(f, 1.0) * (crista_ * 0.10 - fundo * 0.30)
     v += crista * f * (0.6 * passo(0.0016, 0.0048, largo) + 0.4 * passo(0.0005, 0.0016, fino))
     # luz de cima, macia: o que olha para baixo fecha um pouco
     v += 0.05 * no[:, 2] * min(f, 1)

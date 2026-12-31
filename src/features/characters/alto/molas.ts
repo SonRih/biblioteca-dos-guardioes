@@ -1,4 +1,4 @@
-import { Matrix4, Quaternion, type Skeleton, Vector3 } from 'three';
+import { Matrix4, Quaternion, type Skeleton, Vector3, Vector4 } from 'three';
 
 import type { FigureName } from '../../../domain/characters/catalog';
 import type { BoneData } from '../motor/corpo';
@@ -30,8 +30,8 @@ export interface SpringSheet {
     tipo?: 'capa' | 'saia';
     fechada?: boolean;
   }[];
-  /** Cápsulas: cada ponta segue a média dos ossos dados. */
-  colisores: { n: string; a: Anchor; b: Anchor; r: number }[];
+  /** Cápsulas: cada ponta segue a média dos ossos dados. O raio pode mudar de uma ponta para a outra. */
+  colisores: { n: string; a: Anchor; b: Anchor; r: number | [number, number] }[];
 }
 /** O temperamento do cabelo de cada um. */
 export interface Temper {
@@ -94,7 +94,7 @@ interface Spot {
 }
 interface Body {
   name: string;
-  radius: number;
+  radius: [number, number];
   /** As duas pontas: no quadro anterior, neste, e no passo que está sendo dado. */
   ends: { spots: Spot[]; was: Vector3; is: Vector3; now: Vector3 }[];
 }
@@ -103,8 +103,8 @@ interface Point {
   /** Quanto anda por sexagésimo de segundo. */
   speed: Vector3;
   rest: Vector3;
-  /** Até onde cada volume empurra este ponto: nunca além de onde ele já nasce. */
-  reach: { body: Body; radius: number }[];
+  /** Quanto além de cada volume este ponto fica: nunca mais do que onde ele já nasce. */
+  reach: { body: Body; spare: number }[];
 }
 
 export function createSprings(
@@ -134,7 +134,7 @@ export function createSprings(
   };
   const bodies: Body[] = sheet.colisores.map(({ n, a, b, r }) => ({
     name: n,
-    radius: r,
+    radius: typeof r === 'number' ? [r, r] : r,
     ends: [a, b].map((ends) => ({
       spots: ends.map(([bone, spot]) => ({
         matrix: joint(bone).matrix,
@@ -145,14 +145,15 @@ export function createSprings(
       now: v(),
     })),
   }));
-  /** Distância de `p` ao eixo da cápsula; deixa em `t2` a direção para fora. */
-  const distance = (p: Vector3, from: Vector3, to: Vector3) => {
+  /** Quanto falta para `p` sair da cápsula (negativo: está dentro); deixa em `t2` a direção para fora. */
+  const beyond = (p: Vector3, from: Vector3, to: Vector3, [r0, r1]: [number, number]) => {
     t2.copy(to).sub(from);
     const k = Math.min(Math.max(t3.copy(p).sub(from).dot(t2) / (t2.lengthSq() || 1), 0), 1);
     t2.multiplyScalar(k).add(from).sub(p).negate();
-    return t2.length();
+    return t2.length() - r0 * (1 - k) - r1 * k;
   };
-  const far = (p: Vector3, { ends: [a, b] }: Body) => distance(p, given(a).now, given(b).now);
+  const far = (p: Vector3, { ends: [a, b], radius }: Body) =>
+    beyond(p, given(a).now, given(b).now, radius);
 
   // ------------------------------------------------------------ pontos que se movem
   const points: Point[] = [];
@@ -169,10 +170,10 @@ export function createSprings(
         .filter(({ name }) => !free.test(name))
         .map((body) => {
           const [a, b] = spots(body);
-          const own = distance(rest, given(a), given(b)) - 0.003;
-          return { body, radius: Math.min(body.radius + margin, own) };
+          const own = beyond(rest, given(a), given(b), body.radius) - 0.003;
+          return { body, spare: Math.min(margin, own) };
         })
-        .filter(({ radius }) => radius > 0),
+        .filter(({ body: { radius }, spare }) => spare > -Math.min(...radius)),
     };
     points.push(point);
     return point;
@@ -182,9 +183,10 @@ export function createSprings(
     if (p.y < ground) p.y = ground;
   };
   const push = ({ p, reach }: Point) => {
-    for (const { body, radius } of reach) {
-      const away = far(p, body);
-      if (away < radius && away > 1e-5) p.addScaledVector(t2, (radius - away) / away);
+    for (const { body, spare } of reach) {
+      const lack = spare - far(p, body);
+      const away = t2.length();
+      if (lack > 0 && away > 1e-5) p.addScaledVector(t2, lack / away);
     }
     land(p);
   };
@@ -240,7 +242,7 @@ export function createSprings(
         const end = given(ends[i]);
         return {
           own,
-          point: createPoint(end, 0.012, /antebraco|coxa|canela|entre/),
+          point: createPoint(end, 0.012, /antebraco|coxa|canela|pe\.|entre/),
           arm: end.clone().sub(own.at),
           size: own.at.distanceTo(end),
           stiff: ribbon ? 0.012 : Math.min(temper.stiff * firm * 0.8 ** i, 0.5),
@@ -288,7 +290,9 @@ export function createSprings(
         turn: new Quaternion(),
         low,
         /** Na saia: para que lado este ponto fica, e a que distância do eixo do corpo. */
-        out: v().set(own.at.x, 0, own.at.z - hips.own.at.z).normalize(),
+        out: v()
+          .set(own.at.x, 0, own.at.z - hips.own.at.z)
+          .normalize(),
         wide: Math.hypot(own.at.x, own.at.z - hips.own.at.z),
         drop: own.at.y - hips.own.at.y,
         /** Quanto este ponto pode vir para a frente, no eixo do corpo. */
@@ -360,9 +364,11 @@ export function createSprings(
     };
     const core = v();
     /** Tira um ponto de dentro de um volume, sempre para o lado de `t4` para trás. */
-    const leave = (p: Vector3, body: Body, radius: number) => {
-      const away = far(p, body);
-      if (away >= radius) return;
+    const leave = (p: Vector3, body: Body, spare: number) => {
+      const lack = spare - far(p, body);
+      if (lack <= 0) return;
+      const away = t2.length();
+      const radius = away + lack;
       const front = t2.dot(t4);
       // Do lado das costas sai pelo caminho mais curto; do outro, volta para trás.
       if (front <= 0 && away > 1e-5) p.addScaledVector(t2, (radius - away) / away);
@@ -371,12 +377,12 @@ export function createSprings(
     /** Para fora do corpo, sempre pelas costas, e nunca além do meio dele. */
     const guard = (item: Knot) => {
       const { p, reach } = item.point;
-      for (const { body, radius } of reach) {
+      for (const { body, spare } of reach) {
         // Perna que sobe leva o pano junto: a frente da coxa passa a ser para cima.
-        const limb = skirt && /^(coxa|canela)/.test(body.name) && body.ends[0]?.spots[0];
+        const limb = skirt && /^(coxa|canela|pe)\./.test(body.name) && body.ends[0]?.spots[0];
         if (limb) t4.copy(item.out).negate().transformDirection(limb.matrix);
         else ahead(item, t4, core);
-        leave(p, body, radius);
+        leave(p, body, spare);
       }
       ahead(item, t4, core);
       const over = t2.copy(p).sub(core).dot(t4) - (skirt ? -item.wide * 0.5 : item.limit);
@@ -499,13 +505,13 @@ export function createSprings(
       // O meio de cada vão também não atravessa: a perna não passa entre dois pontos.
       for (const { a, b } of skirt ? [] : gaps) {
         t4.copy(a.p).add(b.p).multiplyScalar(0.5);
-        for (const { body, radius } of a.reach) {
+        for (const { body, spare } of a.reach) {
           const other = b.reach.find((item) => item.body === body);
           if (!other) continue;
-          const room = Math.min(radius, other.radius);
-          const away = far(t4, body);
-          if (away >= room || away < 1e-5) continue;
-          t2.multiplyScalar((room - away) / away);
+          const lack = Math.min(spare, other.spare) - far(t4, body);
+          const away = t2.length();
+          if (lack <= 0 || away < 1e-5) continue;
+          t2.multiplyScalar(lack / away);
           a.p.add(t2);
           b.p.add(t2);
           t4.add(t2);
@@ -575,9 +581,22 @@ export function createSprings(
     }
   };
 
+  /** As pernas, para a saia desviar delas também entre um nó e outro: as pontas de cada volume, com a grossura. */
+  const limbs = bodies.filter(({ name }) => /^(coxa|canela|pe)\./.test(name));
+  const legs = limbs.flatMap(({ radius }) => radius.map((r) => new Vector4(0, 0, 0, r)));
+  const showLegs = () => {
+    limbs.forEach(({ ends }, i) => {
+      ends.forEach(({ now: { x, y, z } }, k) => {
+        const end = given(legs[i * 2 + k]);
+        end.set(x, y, z, end.w);
+      });
+    });
+  };
+
   let fresh = true;
   let facing = 0;
   return {
+    legs,
     /** Volta tudo ao repouso no próximo instante (troca de personagem, salto no tempo). `on`: onde o pano se apoia. */
     reset(on = FLOOR) {
       fresh = true;
@@ -612,15 +631,18 @@ export function createSprings(
         }
       }
       for (const cloth of cloths) cloth.show();
+      showLegs();
     },
     /** Para os testes: quanto o ponto mais à frente dos panos passa do meio do corpo (negativo: está atrás). */
     ahead() {
       const [way, spot] = [v(), v()];
-      const reach = cloths.filter(({ skirt }) => !skirt).flatMap(({ knots, ahead }) =>
-        knots
-          .filter(({ row }) => row > 0)
-          .map((item) => ahead(item, way, spot).dot(t2.copy(item.point.p).sub(spot))),
-      );
+      const reach = cloths
+        .filter(({ skirt }) => !skirt)
+        .flatMap(({ knots, ahead }) =>
+          knots
+            .filter(({ row }) => row > 0)
+            .map((item) => ahead(item, way, spot).dot(t2.copy(item.point.p).sub(spot))),
+        );
       return Math.max(-Infinity, ...reach);
     },
   };

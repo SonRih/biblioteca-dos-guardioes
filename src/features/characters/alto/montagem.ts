@@ -9,6 +9,7 @@ import {
   type MeshStandardMaterial,
   Quaternion,
   SkinnedMesh,
+  type Vector2,
   Vector3,
   type Vector4,
 } from 'three';
@@ -50,6 +51,10 @@ export interface Part {
   zone2?: string;
   /** A cor do avesso. */
   lining?: string;
+  /** Quanto recua por estar debaixo de outra peça, e quantas vezes vale o que cada ponto já recua. */
+  sink?: Vector2;
+  /** Tem pano que cai em volta das pernas. */
+  skirt?: boolean;
 }
 
 export type Pair = [number, number];
@@ -92,7 +97,9 @@ export function assemble({
   const listen = (channel: string | undefined, paint: (color: string) => void) => {
     if (channel) channels.set(channel, [...(channels.get(channel) ?? []), paint]);
   };
-  for (const { geometry, material: from, morphs, dyed = false, zone, zone2, lining } of parts) {
+  for (const { geometry, material: from, morphs, dyed = false, ...part } of parts) {
+    const { zone, zone2, lining, sink, skirt } = part;
+    const layer = { ...(sink && { sink }), ...(skirt && { legs: springs.legs }) };
     const { ordem, canal } = from.userData as { ordem?: number; canal?: string };
     for (const texture of [from.map, from.normalMap, from.aoMap, from.emissiveMap])
       if (texture) texture.anisotropy = 8;
@@ -123,10 +130,10 @@ export function assemble({
       }
       return mesh;
     };
-    const mesh = add(finishMaterial(from, light, middle, dyed));
+    const mesh = add(finishMaterial(from, light, middle, dyed, layer));
     mesh.receiveShadow = true;
     mesh.castShadow = !from.transparent && from.name !== 'olho' && from.name !== 'traco';
-    if (mesh.castShadow) lines.push(add(outlineMaterial(from, dyed)));
+    if (mesh.castShadow) lines.push(add(outlineMaterial(from, dyed, layer)));
   }
 
   const index = new Map(sheet.ossos.map(({ n }, i) => [n, i]));

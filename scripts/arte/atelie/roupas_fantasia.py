@@ -84,7 +84,7 @@ def mago():
     estrela = lambda q, n, t: _ceu(q, 0.55)  # noqa: E731
     p += saia(al, 1.83, 0.24, 0.17, 18, 7, 8, 0.022, vao=0.16, zona="a", forro="f", beira=barra_, zona2="b", estampa=estrela)
     # mantelete com runas
-    q = mantelete(0.42, 0.052, "h", beira=barra_, zona2="b", forro="f", corte=lambda a: 1 + 0.05 * np.cos(a * 8))
+    q = mantelete(0.42, 0.052, "h", beira=barra_, zona2="b", forro="f", corte=lambda a: 1 + 0.05 * np.cos(a * 8), sobre=p[0].obj)
     p += q + gola_pe(oo, "h", 0.105, 0.040, 0.030, beira=[(0.010, 0.022, 0, 1)])
     p[-1].zona2 = "b"
     p += medalhao(Alvo(q[0].obj), 0, 2.32, 0.038, "m", "g")
@@ -121,6 +121,7 @@ def arqueiro():
     v = corpo_pano(0.040, 1.84, 0, 1, 5)
     recorta(v, lambda q: np.abs(q[:, 0]) - 0.200 + 0.30 * np.clip(2.36 - q[:, 2], -0.1, 0.10))
     recorta(v, decote(2.38, 2.53, 0.165, 0.10))
+    cobre_(v, p[0].obj)
     divide(v, 1)
     av = Alvo(v)
     p.append(Peca(v, "h", "couro", trama="couro", dobra=0.6, pesponto=[(0.012, 0.014)], beira=[(0, 0.005, -0.3)], teto=3600))
@@ -142,7 +143,7 @@ def viking():
     p, tr = camisa("a", manga=1.0, barra_=1.80, folga=0.020, sobra=0.06)
     al = Alvo(tr)
     p += saia(al, 1.84, 1.17, 0.13, 14, 5, 6, 0.018, vao=0.14, zona="a", estampa=no_, zona2="b", beira=[(0.006, 0.014, 0, 1)])
-    m = corpo_pano(0.036, 1.66, 0.50, 1, 3)
+    m = corpo_pano(0.036, 1.82, 0.50, 1, 3)
     recorta(m, decote(2.44, 2.54, 0.165))
     simula(m, 0.02, lambda q: 1.0 if q[2] > 2.3 else 0, 14)
     divide(m, 1)
@@ -160,7 +161,8 @@ def viking():
         Q = [ab.perto(x) for x in P]
         p.append(pelagem([x[0] + x[1] * 0.012 for x in Q], [x[1] for x in Q], d * 1.0, 0.075, 0.020, 2, "p", cai=0.2))
     c, _ = calca("c", (0.012, 0.030, 0.034, 0.016), 1.95, 1.90, 0.10, "sarja")
-    q = pernas_pano(0.020, 0.95, 1.97)
+    q = pernas_pano(0.030, 0.93, 1.97)
+    cobre_(q, c[0].obj, 0.008)
     divide(q, 1)
     c.append(Peca(q, "f", trama="tiras", parte="baixo", dobra=0.4, teto=2600))
     b = bota("d", "s", 0.42, costura=False, cadarco="d")
@@ -180,7 +182,7 @@ def _roda(eixo, raio, n):
 
 def tanga(alvo, zona="d", pele_="p", z0=1.86, z1=1.36, n=16, comp=0.12):
     """Saia de couro rasgada com pele na cintura."""
-    s = saia(alvo, z0, z1, 0.08, 14, 5, 5, 0.014, zona=zona, classe="couro", trama="couro", corte=rasgado(0.80, 0.22, 5), nome="tanga", parte="baixo", pesponto=False, beira=[(0, 0.006, -0.3)], topo=0.022)
+    s = saia(alvo, z0, z1, 0.08, 14, 5, 5, 0.014, zona=zona, classe="couro", trama="couro", corte=rasgado(0.84, 0.15, 5), nome="tanga", parte="baixo", pesponto=False, beira=[(0, 0.006, -0.3)], topo=0.022)
     P, N = pontos_em_volta(Alvo(s[0].obj), z0 - 0.02, 30)
     P2, N2 = pontos_em_volta(Alvo(s[0].obj), z0 - 0.055, 30)
     return s + [pelagem(np.r_[P, P2] + np.r_[N, N2] * 0.006, np.r_[N, N2], (0, 0, -1), comp, 0.024, 2, pele_, "baixo", pesos="root")]
@@ -299,10 +301,12 @@ def pirata():
         if abs(q[:, 0].mean()) > 0.5:
             s = "L" if q[:, 0].mean() > 0 else "R"
             j.append(Peca(canelado(q, J[f"lowerarm01.{s}"] - J[f"wrist.{s}"], 0.115, 1.22, 0.012, 48, 5), "f", trama="tela", dobra=0.3, beira=galao, zona2="b", teto=800))
-    b, bt = camisa("h", manga=1.98, barra_=1.70, folga=0.018, sobra=0.06, gola=(2.42, 2.55), v=0.16)
+    b, bt = camisa("h", manga=1.98, barra_=1.82, folga=0.018, sobra=0.06, gola=(2.42, 2.55), v=0.16)
     ab = Alvo(bt)
     b += punhos(copia(b[0].obj), "h", 0.050, 1.05, 0.016, "tela") + colarinho(copia(b[0].obj), "h", 0.05, 0.02, 0.06, 0.05)
     b = por_baixo(b, j)
+    for q in b:  # nas costas a casaca cobre tudo
+        recorta(q.obj, lambda x: np.where(x[:, 2] < 2.56, x[:, 1] - 0.03, -1.0) * (np.abs(x[:, 0]) < 0.3))
     f = cinta(ab, "e", None, 1.84, 0.120, "cima", fivela_=False, classe="pano", grossa=0.018) + laco(ab, 0.150, 1.82, "e", 0.075, "cima", None, 0.36) + correia(ab, (0.75, 1.90), (-0.60, 2.38), "d", 0.055, metal="m")
     c, _ = calca("c", (0.012, 0.034, 0.038, 0.014), 1.98, 1.90, 0.10, "sarja")
     return j + b + f + c + bota("d", "s", 0.78, vira=(0.13, "d"), salto=0.030, fivelas=(0.30,), larga=1.6)

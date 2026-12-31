@@ -17,7 +17,9 @@ def longe_no_braco(p):
     for lado, s in (("L", 1), ("R", -1)):
         a, b, c = J[f"upperarm01.{lado}"], J[f"lowerarm01.{lado}"], J[f"wrist.{lado}"]
         u, v = b - a, c - b
-        m = p[:, 0] * s > 0.20
+        # do lado de dentro, a mais de um palmo do eixo do braço já é o tronco
+        dentro = np.array([u[2] * s, 0, -u[0] * s]) / np.hypot(u[0], u[2])
+        m = (p[:, 0] * s > 0.20) & ((p - a) @ dentro < 0.135)
         q = p[m]
         t0, t1 = (q - a) @ u / (u @ u), (q - b) @ v / (v @ v)
         # no cotovelo, a divisa é o plano do meio
@@ -86,9 +88,26 @@ def solta_barra(o, folga=0.046, ate=1.93):
     co = pontos(o)
     for i in np.where((co[:, 2] < ate) & (np.abs(co[:, 0]) < 0.36))[0]:
         at, n, _, d = C.miolo.find_nearest(Vector(co[i]))
+        if n is not None and abs(n[2]) < 0.9:  # para os lados: a barra não sobe nem desce
+            n = Vector((n[0], n[1], 0)).normalized()
         f = folga * float(np.interp(co[i, 2], (ate - 0.12, ate), (1, 0.3)))
         if at is not None and (Vector(co[i]) - at).dot(n) < f and d < 0.2:
             co[i] = at + n * f
+    move(o, co)
+    return alisa_onde(o, lambda p: passo(ate + 0.02, ate - 0.10, p[:, 2]) * (np.abs(p[:, 0]) < 0.36), 6)
+
+
+def alisa_onde(o, quanto, voltas=6):
+    """Amacia só uma região, sem mexer nas beiras. `quanto(p)`: de 0 a 1."""
+    co, tri = pontos(o), triangulos(o)
+    m = vizinhos(tri, len(co))
+    preso = np.zeros(len(co), bool)
+    t = cKDTree(co)
+    for q in beiras(o):
+        preso[t.query(q)[1]] = True
+    w = (np.asarray(quanto(co), float) * ~preso)[:, None]
+    for _ in range(voltas):
+        co = co + w * 0.6 * (m @ co - co)
     return move(o, co)
 
 
@@ -104,14 +123,13 @@ def canelado(linha, rumo, alto=0.06, aperta=0.86, gordo=0.016, n=72, voltas=5, d
     p = anel(linha, n)
     rumo = np.asarray(rumo, float) / np.linalg.norm(rumo)
     c = p.mean(0)
-    p = p - np.outer((p - c) @ rumo, rumo) * 0.6  # a beira fica reta
-    fora = p - c
-    fora -= np.outer(fora @ rumo, rumo)
+    torta = np.outer((p - c) @ rumo, rumo)  # nasce na beira como ela é, e chega reta embaixo
+    fora = p - c - torta
     un = fora / np.linalg.norm(fora, axis=1, keepdims=True)
     out = [p - rumo * 0.006 - un * 0.004]
     for t in np.linspace(0, 1, voltas):
         k = 1 + (aperta - 1) * passo(0, 0.7, t)
-        out.append(c + fora * k + un * gordo * math.sin(math.pi * (0.12 + 0.76 * t)) + rumo * alto * t)
+        out.append(c + torta * (1 - passo(0, 0.9, t)) + fora * k + un * gordo * math.sin(math.pi * (0.12 + 0.76 * t)) + rumo * alto * t)
     if dentro:
         out.append(c + fora * aperta * 0.93 + rumo * (alto - 0.006))
         out.append(c + fora * aperta * 0.90 + rumo * alto * 0.4)

@@ -91,6 +91,24 @@ class Grade:
         return (fino[i, 3] * w).sum(1), (b * w).sum(1) % K if self.fechada else (b * w).sum(1)
 
 
+@dataclass
+class Corda:
+    """O que pende de um ponto só e balança: ponta de faixa, fita, pingente, cauda. `pontos`: do preso ao solto."""
+
+    pontos: np.ndarray
+    pai: str = "head"
+    nome: str = "fita"
+    juntas: int = 4
+
+    def __post_init__(self):
+        self.linha = refaz(np.asarray(self.pontos, float), self.juntas + 1)
+
+    def onde(self, co):
+        """Em que elo cada ponto está, com fração."""
+        fino = refaz(self.linha, self.juntas * 12 + 1)
+        return cKDTree(fino).query(co)[1] / 12
+
+
 # ---------------------------------------------------------------- folha de textura
 def _so(obj):
     bpy.ops.object.select_all(action="DESELECT")
@@ -176,6 +194,13 @@ def tecido(co):
     return out
 
 
+def onde_no_corpo(co):
+    """De que parte do corpo é cada ponto do pano (tronco, braço, perna) e de que lado."""
+    k = C.arvore.query(co)[1]
+    onde = np.where(C.braco[k] + C.mao[k] > 0.5, "braco", np.where(C.perna[k] + C.pe[k] > 0.6, "perna", "tronco"))
+    return onde, np.where(co[:, 0] > 0, 1, -1)
+
+
 # ---------------------------------------------------------------- sombra de contato
 def sombra(co, no, solidos, raios=28, alcance=0.22):
     r, a = np.sqrt((np.arange(raios) + 0.5) / raios), np.arange(raios) * 2.39996
@@ -195,6 +220,35 @@ def sombra(co, no, solidos, raios=28, alcance=0.22):
             if perto is not None:
                 hit += 1 - perto / alcance
         out[i] = 1 - hit / raios
+    return out
+
+
+# ---------------------------------------------------------------- camadas
+def camadas(denso, dados, alcance=0.045):
+    """Quantas peças passam por cima de cada ponto: é o quanto ele recua, para uma dobra não furar a de cima."""
+    vs, fs, dono, at = [], [], [], 0
+    for i, (co, _, tri, _, _) in enumerate(denso):
+        vs.append(co)
+        fs.append(tri + at)
+        dono.append(np.full(len(tri), i))
+        at += len(co)
+    dono = np.concatenate(dono)
+    arv = BVHTree.FromPolygons([tuple(v) for v in np.concatenate(vs)], [tuple(map(int, f)) for f in np.concatenate(fs)])
+    out = []
+    for i, (co, no, _, _) in enumerate(dados):
+        n = np.zeros(len(co))
+        for k, (p, d) in enumerate(zip(co, no)):
+            vistas, andou, d = {i}, 0.0, Vector(d)
+            q = Vector(p) - d * 0.006
+            while andou < alcance:
+                hit, _, f, longe = arv.ray_cast(q, d, alcance - andou)
+                if hit is None:
+                    break
+                vistas.add(int(dono[f]))
+                andou += longe + 1e-4
+                q = hit + d * 1e-4
+            n[k] = len(vistas) - 1
+        out.append(n)
     return out
 
 
@@ -346,7 +400,8 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             g /= g.sum(1, keepdims=True)
             rel, nn = (drel[k] * g[..., None]).sum(1), (dno[k] * g[..., None]).sum(1)
             nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9
-            rgb, m = pinta(p, q, nn, rel, uv, tecido(q) if p.trama or p.estampa or p.pinta else np.zeros((len(q), 2)), bordas)
+            vinca = onde_no_corpo(q) if p.classe == "pano" and p.dobra and p.grade is None else None
+            rgb, m = pinta(p, q, nn, rel, uv, tecido(q) if p.trama or p.estampa or p.pinta or vinca else np.zeros((len(q), 2)), bordas, vinca)
             img[y, x], masc[y, x], cheio[y, x] = rgb, m, True
         dados.append((co, no, vs, uv))
     if com:
@@ -361,7 +416,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
     tex = g.imagem(Image.fromarray((np.clip(img / 1.22, 0, 1) * 255 + 0.5).astype(np.uint8))) if com else None
     tem_masc = {i for i in com if pecas[i].estampa is not None or any(len(f) > 3 and f[3] for f in pecas[i].beira)}
     tex2 = g.imagem(Image.fromarray((np.clip(masc, 0, 1) * 255 + 0.5).astype(np.uint8)), 80) if tem_masc else None
-    usados, proprios, panos = [], [], []
+    usados, proprios, panos, correntes = [], [], [], []
 
     def osso(n):
         if n not in usados:
@@ -369,12 +424,28 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         return usados.index(n)
 
     grupos, total = {}, 0
+    debaixo = camadas(denso, dados)
     for i, (p, (co, no, vs, uv)) in enumerate(zip(pecas, dados)):
         tri0 = vs.reshape(-1, 3)
         W = pesos_de(p, co, tri0)
         J4, W4 = quatro(W)
         nomes = [C.ossos[k] for k in range(len(C.ossos))]
-        if p.grade is not None:
+        if isinstance(p.grade, Corda):
+            gr = p.grade
+            n = gr.juntas
+            ids = [f"{gr.nome}.{k}" for k in range(n)]
+            if not any(x["ossos"] == ids for x in correntes):
+                for k, q in enumerate(gr.linha[:-1]):
+                    proprios.append({"n": ids[k], "p": ids[k - 1] if k else gr.pai, "at": np.round(yup(q), 5).tolist()})
+                correntes.append({"ossos": ids, "ponta": np.round(yup(gr.linha[-1]), 5).tolist(), "pai": gr.pai, "tipo": "fita"})
+            a = np.clip(gr.onde(co) - 0.5, 0, n - 1 - 1e-6)
+            ia, fa = a.astype(int), a - a.astype(int)
+            cheia = np.zeros((len(co), len(C.ossos) + n))
+            np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + ia), 1 - fa)
+            np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + np.minimum(ia + 1, n - 1)), fa)
+            J4, W4 = quatro(cheia)
+            nomes = nomes + ids
+        elif p.grade is not None:
             gr = p.grade
             L, K = gr.pontos.shape[:2]
             if not any(x["nome"] == gr.nome for x in panos):
@@ -399,7 +470,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             nomes = nomes + [f"{gr.nome}{r}.{c_}" for r in range(L) for c_ in range(K)]
         J4 = np.array([osso(nomes[k]) for k in J4.ravel()]).reshape(J4.shape)
         J4 = np.where(W4 > 0, J4, 0)
-        ao = sombra(co, no, [*arv[p.parte], C.bvh] if p.pesos is None or p.pesos in C.i else arv[p.parte]) if p.classe != "luz" else np.ones(len(co))
+        ao = sombra(co, no, [*arv[p.parte], C.bvh] if p.pesos is None or p.pesos in C.i else arv[p.parte]) if p.classe not in ("luz", "vidro") else np.ones(len(co))
         # quina viva onde a dobra é forte: normal por canto
         cn = np.empty(len(p.obj.data.loops) * 3, np.float32)
         p.obj.data.corner_normals.foreach_get("vector", cn)
@@ -409,10 +480,12 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         _, um, volta = np.unique(chave, axis=0, return_index=True, return_inverse=True)
         v = vs[um]
         total += len(tri0)
+        # o que recua vai no quarto canal: 1 é a peça de fora, e cada camada por cima tira 2 cm de 8
+        fundo = 1 - np.clip(debaixo[i] * 0.25, 0, 0.65) * (p.parte in ("cima", "baixo", "pes", "maos", "costas"))
         tom = np.full(len(co), 1.0) if p.tom is None else np.asarray(p.tom(co) if callable(p.tom) else p.tom, float)
         k = (p.parte, p.classe, p.zona, p.zona2 if i in tem_masc else None, p.forro, p.so)
         q = grupos.setdefault(k, {"co": [], "no": [], "uv": [], "J": [], "W": [], "cor": [], "tri": [], "n": 0})
-        for c_, x in (("co", co[v]), ("no", cn.reshape(-1, 3)[loops][um]), ("uv", uv[um]), ("J", J4[v]), ("W", W4[v]), ("cor", np.c_[ao[v], tom[v] / 1.22, ao[v], np.ones(len(v))]), ("tri", volta.reshape(-1, 3) + q["n"])):
+        for c_, x in (("co", co[v]), ("no", cn.reshape(-1, 3)[loops][um]), ("uv", uv[um]), ("J", J4[v]), ("W", W4[v]), ("cor", np.c_[ao[v], tom[v] / 1.22, ao[v], fundo[v]]), ("tri", volta.reshape(-1, 3) + q["n"])):
             q[c_].append(x)
         q["n"] += len(v)
     if len(usados) > 255:
@@ -420,7 +493,10 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
     for (parte, classe, zona, zona2, forro, so), q in grupos.items():
         q = {k: np.concatenate(v) for k, v in q.items() if k != "n"}
         mat = {"name": classe, "doubleSided": True, "extras": {"parte": parte, "zona": zona} | ({"zona2": zona2} if zona2 else {}) | ({"forro": forro} if forro else {}) | ({"so": so} if so else {}), "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.6, "baseColorFactor": [*np.round(linear(zonas[zona][1]), 4).tolist(), 1]}}
-        if tex is not None:
+        if classe == "vidro":  # o quanto se vê através vem no tom de cada ponto
+            mat["alphaMode"] = "BLEND"
+            mat["extras"]["ordem"] = 6
+        if tex is not None and classe != "vidro":
             mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": tex}
         if zona2:
             mat["occlusionTexture"] = {"index": tex2}
@@ -445,16 +521,19 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         if not sel:
             continue
         no, hit = CORPO_NO, np.zeros(len(C.v), bool)
-        for longe, quais in ((0.20, [i for i in sel if pecas[i].grade is None]), (0.50, [i for i in sel if pecas[i].grade is not None and pecas[i].grade.tipo == "saia" and pecas[i].grade.fechada])):
+        m = vizinhos(C.tri, len(C.v))
+        solta = [i for i in sel if pecas[i].grade is None and pecas[i].parte not in ("mao", "costas")]
+        dura = {i for i in solta if pecas[i].classe in ("metal", "placa", "osso", "couro")}
+        # na beira do pano a pele continua: some só quem tem a vizinhança toda coberta. Placa não estica, dispensa a folga
+        for longe, quais, folga in ((0.20, [i for i in solta if i not in dura], 1), (0.20, sorted(dura), 0), (0.50, [i for i in sel if isinstance(pecas[i].grade, Grade) and pecas[i].grade.tipo == "saia" and pecas[i].grade.fechada], 2)):
             if quais:
                 t = BVHTree.FromPolygons([tuple(v) for v in np.concatenate([denso[i][0] for i in quais])], [tuple(map(int, f)) for f in np.concatenate([denso[i][2] + s for i, s in zip(quais, np.cumsum([0] + [len(denso[i][0]) for i in quais]))])])
-                hit |= np.array([t.ray_cast(Vector(a - n * 0.02), Vector(n), longe)[0] is not None for a, n in zip(C.v, no)])
-        # na beira da roupa a pele continua: some só quem tem a vizinhança toda coberta
-        m = vizinhos(C.tri, len(C.v))
-        for _ in range(2):
-            hit = hit & (np.asarray(m @ hit.astype(float)).ravel() > 0.999)
+                novo = np.array([t.ray_cast(Vector(a - n * 0.02), Vector(n), longe)[0] is not None for a, n in zip(C.v, no)])
+                for _ in range(folga):
+                    novo = novo & (np.asarray(m @ novo.astype(float)).ravel() > 0.999)
+                hit |= novo
         cobre[q] = base64.b64encode(np.packbits(hit, bitorder="little").tobytes()).decode()
-    ficha = {"ossos": usados, "proprios": proprios, "panos": panos, "zonas": {k: {"nome": n, "cor": c} for k, (n, c) in zonas.items()}, "cobre": cobre} | (mais or {})
+    ficha = {"ossos": usados, "proprios": proprios, "panos": panos, "correntes": correntes, "zonas": {k: {"nome": n, "cor": c} for k, (n, c) in zonas.items()}, "cobre": cobre} | (mais or {})
     size = g.grava(SAIDA / f"{nome}.glb", ficha)
     if com and os.environ.get("VER"):
         Image.fromarray((np.clip(img / 1.22, 0, 1) * 255).astype(np.uint8)).save(SAIDA / f"{nome}.png")
@@ -473,14 +552,16 @@ def peca(nome, zonas, lado=1024, **mais):
 
     def marca_(f):
         FEITAS[nome] = lambda: (limpa(), grava(nome, f(), zonas, lado, mais))
+        FEITAS[nome].arquivo = f.__module__
         return f
 
     return marca_
 
 
 def roda(nomes):
-    for n in nomes or FEITAS:
-        achou = [k for k in FEITAS if k == n or k.split("-", 1)[-1] == n]
+    """Sem nomes, faz todas as peças do arquivo chamado; `oculos-` faz todas as que começam assim."""
+    for n in nomes or [k for k, f in FEITAS.items() if f.arquivo == "__main__"]:
+        achou = [k for k in FEITAS if k == n or k.split("-", 1)[-1] == n or (n.endswith("-") and k.startswith(n))]
         for k in achou:
             try:
                 FEITAS[k]()

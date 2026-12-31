@@ -38,6 +38,8 @@ interface Step {
   /** Segundos para vir do movimento anterior. */
   ease?: number;
   mirror?: boolean;
+  /** Quanto fica da abertura das pernas: o clipe para de pernas afastadas. */
+  stand?: number;
   aims?: Partial<Record<'arma.R' | 'arma.L', Aim>>;
 }
 type Span = readonly [number, number];
@@ -145,7 +147,7 @@ const loop = (clip: string, times: number): Step[] =>
 
 const NEWCOMER: Role = {
   grips: '',
-  idle: { clip: 'Idle_Loop' },
+  idle: { clip: 'Idle_Loop', stand: 0.42 },
   hands: 0.3,
   alive(frame, time) {
     const turn = time % 9;
@@ -422,8 +424,9 @@ export function createActor(figure: FigureName, clips: Clips) {
 
   const lengthOf = ({ from = 0, until, speed = 1, clip }: Step) =>
     ((until ?? clips.length(clip)) - from) / speed;
-  const read = ({ clip, from = 0, speed = 1, aims = {}, mirror }: Step, time: number) => {
-    const frame = clips.read(clip, from + time * speed, mirror);
+  const read = ({ clip, from = 0, speed = 1, aims = {}, mirror, stand }: Step, time: number) => {
+    let frame = clips.read(clip, from + time * speed, mirror);
+    if (stand !== undefined) frame = clips.stand(frame, stand);
     for (const [weapon, aim] of Object.entries(aims)) clips.aim(frame, weapon, aim);
     return frame;
   };

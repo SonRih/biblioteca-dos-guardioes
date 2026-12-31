@@ -82,9 +82,11 @@ def nos_dois(f, *a, **k):
     return [p for s in (1, -1) for p in f(s, *a, **k)]
 
 
-def ombro(s, raio=0.150, sobe=0.0, fora=0.012, rumo=(0.75, -0.12, 0.62)):
+def ombro(s, raio=0.150, sobe=0.0, fora=0.0, rumo=(0.70, -0.10, 0.70)):
     j = J["upperarm01.L" if s > 0 else "upperarm01.R"]
-    return Esfera(j + np.array([s * fora, 0, sobe]), (raio, raio * 1.02, raio), (s * rumo[0], rumo[1], rumo[2]))
+    # quanto maior a ombreira, mais para dentro fica o centro dela: a beira de cima encosta no trapézio
+    dentro = max(raio - 0.095, 0) * 0.75
+    return Esfera(j + np.array([s * (fora - dentro), 0.005, sobe - dentro * 0.9]), (raio, raio * 1.02, raio), (s * rumo[0], rumo[1], rumo[2]))
 
 
 def ombreira(s, camadas, zona="a", classe="metal", fio=0.007, fio_zona="b", raio=0.150, zonas=None, **k):
@@ -393,6 +395,7 @@ def rebites(alvo, spots, cast, zona="m", raio=0.009, parte="cima", pesos=None, o
 
 def gema(p, n, raio=0.022, zona="g", engaste="b", parte="cima", lados_=8, pesos=None, classe="luz", alto=0.7):
     """Pedra lapidada num engaste de metal."""
+    p, n = np.asarray(p, float), np.asarray(n, float) / np.linalg.norm(n)
     b = para(n)
     o = torno([(raio * 0.35, raio * alto), (raio * 0.92, raio * alto * 0.42), (raio, 0)], lados_)
     move(o, pontos(o) @ b.T + p + n * 0.004)

@@ -214,7 +214,8 @@ class Corpo:
         soma = np.cumsum([0] + [len(d[f"{p}_co"]) for p in partes])
         tri = np.concatenate([d[f"{p}_tri"] + n for p, n in zip(partes, soma)])
         _, um, volta = np.unique(np.round(co, 3), axis=0, return_index=True, return_inverse=True)
-        self.v, self.W, tri = co[um], W[um], volta.ravel()[tri]
+        self.v, tri = co[um], volta.ravel()[tri]
+        self.W = self.articula(self.v, W[um])
         tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
         self.tri = tri
         self.arvore = cKDTree(self.v)
@@ -266,7 +267,29 @@ class Corpo:
         d, k = self.arvore.query(co, n)
         w = 1 / (d + macio) ** 2
         w /= w.sum(1, keepdims=True)
-        return (self.W[k] * w[..., None]).sum(1)
+        return self.articula(co, (self.W[k] * w[..., None]).sum(1))
+
+    def articula(self, co, W):
+        """Joelho e cotovelo dobram numa faixa larga e por igual: sem isto o pano faz um degrau na junta."""
+        W = W.copy()
+        for alto, baixo, junta_, ponta, faixa in (("upperleg", "lowerleg", "lowerleg01", "foot", 0.095), ("upperarm", "lowerarm", "lowerarm01", "wrist", 0.070)):
+            for s in "LR":
+                a, b = ([self.i[f"{n}0{k}.{s}"] for k in (1, 2)] for n in (alto, baixo))
+                total = W[:, a + b].sum(1)
+                m = total > 1e-4
+                if not m.any():
+                    continue
+                d1, d2 = self.j[junta_ + "." + s] - self.j[f"{alto}01.{s}"], self.j[f"{ponta}.{s}"] - self.j[junta_ + "." + s]
+                d = d1 / np.linalg.norm(d1) + d2 / np.linalg.norm(d2)
+                x = np.clip(((co[m] - self.j[junta_ + "." + s]) @ (d / np.linalg.norm(d)) + faixa) / (2 * faixa), 0, 1)
+                x = x * x * (3 - 2 * x)
+                for ids, parte in ((a, 1 - x), (b, x)):
+                    tem = W[np.ix_(m, ids)]
+                    soma = tem.sum(1, keepdims=True)
+                    # quem não tinha nada deste lado passa a andar com o osso principal
+                    fatia = np.where(soma > 1e-6, tem / np.maximum(soma, 1e-6), np.array([1.0, 0.0]))
+                    W[np.ix_(m, ids)] = fatia * (parte * total[m])[:, None]
+        return W
 
 
 C = Corpo()
@@ -681,6 +704,18 @@ def aneis(linhas, fecha=False):
     if fecha:
         faces.append(tuple(range((m - 1) * n, m * n)))
     return objeto(np.concatenate(linhas), faces, "aneis")
+
+
+def na_grade(Q, val):
+    """Leva um valor dos pontos de uma grade para qualquer ponto do pano, sem degrau."""
+    t, val = cKDTree(np.asarray(Q).reshape(-1, 3)), np.asarray(val, float).ravel()
+
+    def f(p):
+        d, k = t.query(p, 4)
+        w = 1 / (d + 1e-5) ** 2
+        return (val[k] * w).sum(1) / w.sum(1)
+
+    return f
 
 
 def folha_de(linhas):

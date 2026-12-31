@@ -283,6 +283,32 @@ export function createClips(
       turns.set(which, given(turns.get(holder.n)).clone().slerp(goal, force));
     },
     relax,
+    /** Aproxima os pés, sem tirá-los do chão: `share` é quanto fica da distância entre cada um e o quadril. */
+    stand(frame: Frame, share: number): Frame {
+      const { turns, hip } = frame;
+      let rise = 0;
+      for (const tag of ['L', 'R'] as const) {
+        const [thigh, shin] = [
+          given(turns.get(`upperleg01.${tag}`)),
+          given(turns.get(`lowerleg01.${tag}`)),
+        ];
+        const knee = way(at(`upperleg01.${tag}`), at(`lowerleg01.${tag}`)).applyQuaternion(thigh);
+        const leg = way(at(`lowerleg01.${tag}`), at(`foot.${tag}`))
+          .applyQuaternion(shin)
+          .add(knee);
+        const long = leg.length();
+        const goal = new Vector3(leg.x * share, 0, leg.z * share);
+        goal.y = -Math.sqrt(Math.max(long * long - goal.lengthSq(), 0));
+        const turn = new Quaternion().setFromUnitVectors(
+          leg.clone().normalize(),
+          goal.clone().normalize(),
+        );
+        thigh.premultiply(turn);
+        shin.premultiply(turn);
+        rise += (leg.y - goal.y) / 2;
+      }
+      return { turns, hip: [hip[0] * share, hip[1] + rise, hip[2] * share] };
+    },
     /** Os dedos de unha comprida não seguem o clipe: fechados como mão humana, a unha furaria a palma. */
     claw(frame: Frame, tag: Side, grip: (finger: number) => number) {
       const { turns } = frame;

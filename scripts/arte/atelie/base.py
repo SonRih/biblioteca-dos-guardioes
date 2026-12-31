@@ -73,8 +73,13 @@ for k, (classe, tex, zona, alfa, ordem) in PECAS.items():
         ao = sombra(co, no, [C.bvh], 40, 0.18)
         # em cor: a pele fecha em vermelho, não em cinza
         f = np.clip((ao - 0.10) / 0.75, 0, 1)[:, None]
-        cor = np.c_[np.array([0.66, 0.42, 0.42]) * (1 - f) + f, np.ones(len(co))]
-        extra = {"_ID": (C.arvore.query(co)[1].astype(np.uint16).reshape(-1, 1), "SCALAR", 5123, False)}
+        perto = C.arvore.query(co)[1]
+        # a pele recua por baixo da roupa: 2 cm no tronco e no braço, 5 na perna; mão e rosto, nada
+        livre = np.clip(C.mao + C.cabeca + C.pescoco, 0, 1)[perto]
+        perna = np.clip(C.perna + C.pe, 0, 1)[perto]
+        fundo = (0.020 * (1 - perna) + 0.050 * perna) * (1 - livre) / 0.08
+        cor = np.c_[np.array([0.66, 0.42, 0.42]) * (1 - f) + f, 1 - fundo]
+        extra = {"_ID": (perto.astype(np.uint16).reshape(-1, 1), "SCALAR", 5123, False)}
     else:
         cor, extra = None, None
     mat = {"name": classe, "doubleSided": True, "extras": {"parte": k} | ({"zona": zona} if zona else {}) | ({"ordem": ordem} if ordem else {}), "pbrMetallicRoughness": {"baseColorTexture": {"index": textura(tex)}, "metallicFactor": 0, "roughnessFactor": 0.6}}
@@ -114,6 +119,9 @@ for s, q in (("m", 0.0), ("e", 0.52), ("d", -0.52)):
 for s in "LR":
     volume(f"coxa.{s}", at(f"upperleg01.{s}"), at(f"lowerleg01.{s}"), f"upperleg01.{s}", f"upperleg01.{s}", (f"upperleg01.{s}", f"upperleg02.{s}", "pelvis"), 80, None, True)
     volume(f"canela.{s}", at(f"lowerleg01.{s}"), at(f"foot.{s}"), f"lowerleg01.{s}", f"lowerleg01.{s}", (f"lowerleg01.{s}", f"lowerleg02.{s}", f"foot.{s}"), 80, None, True)
+    ponta = C.v[(C.pe > 0.5) & (C.v[:, 0] * (1 if s == "L" else -1) > 0)]
+    ponta = np.array([ponta[ponta[:, 1] < ponta[:, 1].min() + 0.05][:, 0].mean(), ponta[:, 1].min() + 0.06, 0.07])
+    volume(f"pe.{s}", at(f"foot.{s}") - [0, 0, 0.10], ponta, f"foot.{s}", f"foot.{s}", (f"foot.{s}",), 75, None, False, 0.01)
     volume(f"braco.{s}", at(f"upperarm01.{s}"), at(f"lowerarm01.{s}"), f"upperarm01.{s}", f"upperarm01.{s}", (f"upperarm01.{s}", f"upperarm02.{s}"), 70, None, False)
     volume(f"antebraco.{s}", at(f"lowerarm01.{s}"), at(f"wrist.{s}"), f"lowerarm01.{s}", f"lowerarm01.{s}", (f"lowerarm01.{s}", f"lowerarm02.{s}"), 70, None, False)
 raio = float(np.mean([c["r"] for c in colisores if c["n"].startswith("coxa")]))

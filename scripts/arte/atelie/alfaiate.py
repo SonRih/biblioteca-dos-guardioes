@@ -122,6 +122,12 @@ def gola_paleto(o, zona="a", alto=0.045, parte="cima", classe="pano"):
 
 
 # ---------------------------------------------------------------- tronco
+def cava_de(folga=0.0):
+    """A divisa entre tronco (negativo) e manga. Abaixo da axila, a aba que abre no quadril continua sendo tronco."""
+    x = abs(J["upperarm01.L"][0]) + folga
+    return lambda p: np.where((p[:, 2] < 2.08) & (np.abs(p[:, 0]) < 0.42), -1.0, np.abs(p[:, 0]) - x - 0.10 * np.clip(2.42 - p[:, 2], -0.05, 0.16))
+
+
 def camisa(zona="a", mangas=None, manga=0.62, barra_=1.66, folga=0.026, sobra=0.075, gola=(2.475, 2.555), v=0.0, trama="tela", dentro=False, classe="pano", estampa=None, zona2=None, pesponto=True, dobra=1.0, risca=0.0, quadros=22, costura=True, raio=0.17):
     """Tronco com ou sem mangas. `mangas`: zona própria para elas. Devolve (peças, o pano do tronco)."""
     o = corpo_pano(folga, barra_, manga)
@@ -131,8 +137,7 @@ def camisa(zona="a", mangas=None, manga=0.62, barra_=1.66, folga=0.026, sobra=0.
         solta_barra(o)
     divide(o, 1)
     alvo = so_tronco(o)
-    ombro_x = abs(J["upperarm01.L"][0]) + 0.004
-    cava = lambda p: np.abs(p[:, 0]) - ombro_x - 0.10 * np.clip(2.42 - p[:, 2], -0.05, 0.16)  # noqa: E731
+    cava = cava_de(0.004)
     ponto = [(0.020, 0.013)] if pesponto else []
     k = dict(classe=classe, trama=trama, dobra=dobra, pesponto=ponto, estampa=estampa, zona2=zona2, risca=risca)
     if mangas and manga > 0:
@@ -193,9 +198,7 @@ def jaqueta(zona="a", mangas=None, frente=0.055, barra_=1.74, manga=1.93, folga=
     if barra_ < 1.80:
         solta_barra(o, 0.052)
     divide(o, 1)
-    ombro_x = abs(J["upperarm01.L"][0]) + 0.010
-    cava = lambda p: np.abs(p[:, 0]) - ombro_x - 0.10 * np.clip(2.42 - p[:, 2], -0.05, 0.16)  # noqa: E731
-    t, m = reparte(o, cava)
+    t, m = reparte(o, cava_de(0.010))
     alvo, alvo_m = copia(t), copia(m)
     k = dict(classe=classe, trama=trama, dobra=dobra, pesponto=[(0.014, 0.014)])
     out = [Peca(t, zona, teto=5200, beira=[(0, 0.003, -0.2)], **k), Peca(m, mangas or zona, teto=4600, beira=[(0, 0.003, -0.2)], **k)]
@@ -239,8 +242,7 @@ def moletom(zona="a", mangas="b", capuz_=True, forro="b", folga=0.044, zona_punh
     cai(o, 0.12, 26, 0.022)
     solta_barra(o, 0.052)
     divide(o, 1)
-    ombro_x = abs(J["upperarm01.L"][0]) + 0.004
-    t, m = reparte(o, lambda p: np.abs(p[:, 0]) - ombro_x - 0.10 * np.clip(2.42 - p[:, 2], -0.05, 0.16))
+    t, m = reparte(o, cava_de(0.004))
     alvo, tt, mm = Alvo(t), copia(t), copia(m)
     z = zona_punho or zona
     out = [Peca(t, zona, trama="tela", teto=5200, beira=[(0, 0.003, -0.2)]), Peca(m, mangas, trama="tela", teto=4400, beira=[(0, 0.003, -0.2)])]
@@ -260,7 +262,10 @@ def calca(zona="c", folga=(0.012, 0.022, 0.026, 0.028), barra_=1.93, cos=1.885, 
     """Calça. `folga`: no cós, na coxa, no joelho e na barra. Devolve (peças, o pano)."""
     f = lambda p: float(np.interp(p[2], (0.2, 1.0, 1.65, 1.9), folga[::-1]))  # noqa: E731
     o = pernas_pano(f, cos, barra_)
-    cai(o, sobra, quadros, 0.02)
+    # pouca sobra e quase sem peso: com mais, o pano escorrega e faz um degrau no joelho. O vinco fino é pintado
+    cai(o, sobra * 0.35, quadros, 0.02, peso=0.12)
+    joelho = J["lowerleg01.L"][2]
+    alisa_onde(o, lambda p: passo(0.17, 0.05, np.abs(p[:, 2] - joelho)), 14)
     divide(o, 1)
     alvo = copia(o)
     linhas = []
@@ -319,11 +324,8 @@ def saia(alvo, z0=1.82, z1=0.95, abre=0.10, K=14, L=6, pregas=9, funda=0.018, va
     Q = pontos(obj).reshape(linhas_, cols, 3)
     grade = Grade(Q[::n, ::m].copy(), "saia", pai, fechada, solta, rigidez, peso, 0.055, nome)
     if corte:
-        par = Q.reshape(-1, 3)
-        tr = cKDTree(par)
-        tt = np.repeat(np.linspace(0, 1, linhas_), cols)
-        aa = np.tile(a, linhas_)
-        recorta(obj, lambda p: (lambda k: tt[k] - corte(aa[k], tt[k]))(tr.query(p)[1]))
+        tt, aa = np.repeat(np.linspace(0, 1, linhas_), cols), np.tile(a, linhas_)
+        recorta(obj, na_grade(Q, tt - corte(aa, tt)))
     divide(obj, 1)
     k = dict(classe=classe, parte=parte, trama=trama, dobra=dobra, beira=beira or [], pesponto=[(0.016, 0.014)] if pesponto else [], grade=grade, degrade=degrade or (z1, z1 + (z0 - z1) * 0.8, 0.10), estampa=estampa, zona2=zona2, risca=risca)
     return [Peca(obj, zona, teto=teto, forro=forro, **k)]
@@ -358,16 +360,15 @@ def capa(z0=2.52, z1=0.42, larg0=0.205, larg1=0.52, zona="a", forro=None, K=7, L
     Q = pontos(obj).reshape(linhas_, cols, 3)
     grade = Grade(Q[::n, ::m].copy(), "capa", "spine01", False, 0.10, 0.014, 1.0, 0.035, nome)
     if corte:
-        tr = cKDTree(Q.reshape(-1, 3))
         tt, uu = np.repeat(np.linspace(0, 1, linhas_), cols), np.tile(u, linhas_)
-        recorta(obj, lambda p: (lambda k: tt[k] - corte(uu[k], tt[k]))(tr.query(p)[1]))
+        recorta(obj, na_grade(Q, tt - corte(uu, tt)))
     divide(obj, 1)
     k = dict(classe=classe, parte=parte, trama=trama, dobra=dobra, beira=beira or [], grade=grade, degrade=(z1, z1 + 1.3, 0.12), estampa=estampa, zona2=zona2, cobre=False, risca=risca)
     return [Peca(obj, zona, teto=teto, forro=forro, **k)]
 
 
-def mantelete(raio=0.40, folga=0.050, zona="a", classe="pano", trama="tela", beira=None, zona2=None, forro=None, corte=None, gola=(2.47, 2.56), abre=0.0, sobra=0.03, parte="cima", manga=0.75, estampa=None, dobra=0.7, teto=3600, z0=1.95):
-    """Capinha curta que cai do pescoço por cima dos ombros."""
+def mantelete(raio=0.40, folga=0.050, zona="a", classe="pano", trama="tela", beira=None, zona2=None, forro=None, corte=None, gola=(2.47, 2.56), abre=0.0, sobra=0.03, parte="cima", manga=0.75, estampa=None, dobra=0.7, teto=3600, z0=1.95, sobre=None):
+    """Capinha curta que cai do pescoço por cima dos ombros. `sobre`: a roupa que ela não pode deixar aparecer."""
     o = corpo_pano(lambda p: folga * (0.45 + 1.3 * min(np.linalg.norm(p - [0, 0.02, 2.50]) / 0.4, 1)), z0, manga, 1, 9)
     c = np.array([0, 0.02, 2.50])
     longe = lambda p: np.linalg.norm((p - c) * [0.92, 1.05, 1.0], axis=1)  # noqa: E731
@@ -376,15 +377,31 @@ def mantelete(raio=0.40, folga=0.050, zona="a", classe="pano", trama="tela", bei
         recorta(o, aberta(lambda z: np.full_like(z, abre)))
     recorta(o, lambda p: longe(p) - (raio if corte is None else raio * corte(np.arctan2(p[:, 0], -(p[:, 1] - 0.02)))))
     cai(o, sobra, 14, 0.02)
+    if sobre is not None:
+        cobre_(o, sobre)
     divide(o, 1)
     return [Peca(o, zona, classe, parte, trama, dobra, beira=beira or [], zona2=zona2, forro=forro, estampa=estampa, pesponto=[] if beira else [(0.014, 0.014)], teto=teto)]
 
 
 def rasgado(fundo=0.80, forca=0.16, n=7, semente=3):
-    """Barra em farrapos, para `corte`."""
-    rnd = np.random.default_rng(semente)
-    a = rnd.uniform(0, 6, 4)
-    return lambda u, t: fundo + forca * (0.5 * np.sin(n * u + a[0]) + 0.3 * np.sin(2.3 * n * u + a[1]) + 0.25 * np.abs(np.sin(4.1 * n * u + a[2])))
+    """Barra em farrapos, para `corte`: pontas compridas e desiguais, com rasgos em V entre elas."""
+    a = np.random.default_rng(semente).uniform(0, 6, 4)
+    dente = lambda x: 2 / math.pi * np.arcsin(np.sin(x) * 0.985)  # noqa: E731
+    return lambda u, t: fundo + forca * (0.45 * np.sin(0.7 * n * u + a[0]) + 0.40 * dente(1.9 * n * u + a[1]) + 0.35 * dente(3.7 * n * u + a[2]) - 0.35 * np.clip(dente(1.2 * n * u + a[3]) - 0.55, 0, 1) * 2)
+
+
+def cobre_(fora, dentro, folga=0.014, voltas=2):
+    """Empurra a peça de fora até ela cobrir a de dentro, e amacia o que empurrou."""
+    antes = pontos(fora)
+    for _ in range(voltas):
+        afasta(fora, dentro, folga, 0.10)
+        co = pontos(fora)
+        mexeu = np.linalg.norm(co - antes, axis=1) > 0.001
+        m = vizinhos(triangulos(fora), len(co))
+        perto_ = np.asarray(m @ mexeu.astype(float)).ravel() > 0
+        co[perto_] = 0.5 * co[perto_] + 0.5 * (m @ co)[perto_]
+        move(fora, co)
+    return afasta(fora, dentro, folga * 0.8, 0.10)
 
 
 def por_baixo(dentro, fora, alcance=0.12, voltas=3):

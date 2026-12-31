@@ -4,6 +4,7 @@ import {
   Mesh,
   type MeshStandardMaterial,
   type Texture,
+  Vector2,
   Vector3,
 } from 'three';
 
@@ -14,6 +15,7 @@ import { given } from './dado';
 import { loader } from './figura';
 import type { Light } from './luz';
 import { assemble, type Part, type Sheet } from './montagem';
+import { type Cap, press, tucksAway } from './touca';
 import type { SpringSheet, Temper } from './molas';
 
 /**
@@ -46,7 +48,7 @@ export interface PieceSheet {
   /** Por parte: quais pontos do corpo ficam escondidos. */
   cobre?: Record<string, string>;
   armas?: Partial<Record<string, Weapon>>;
-  /** Chapéu: até onde o cabelo cabe. */
+  /** Chapéu, faixa ou fone: até onde o cabelo cabe. */
   touca?: Cap;
   /** Calça e calçado: de onde até onde vai, para um entrar no outro. */
   cano?: number;
@@ -54,13 +56,6 @@ export interface PieceSheet {
   /** Onde a calça fecha na cintura, e onde a parte de cima acaba: por dentro ou por fora dela. */
   cos?: number;
   aba?: { altura: number; dentro: boolean };
-}
-interface Cap {
-  /** O cabelo acima deste plano (`normal · p > altura`) se ajeita dentro do elipsoide. */
-  normal: Three;
-  altura: number;
-  centro: Three;
-  raio: Three;
 }
 export interface BodySheet {
   ossos: BoneData[];
@@ -94,7 +89,12 @@ export interface PieceSource {
 
 interface Piece<S> {
   sheet: S;
-  meshes: { name: string; geometry: BufferGeometry; material: MeshStandardMaterial; morphs?: Record<string, number> }[];
+  meshes: {
+    name: string;
+    geometry: BufferGeometry;
+    material: MeshStandardMaterial;
+    morphs?: Record<string, number>;
+  }[];
 }
 const opened = new WeakMap<PieceSource, Map<string, Promise<Piece<unknown>>>>();
 
@@ -126,10 +126,22 @@ function openPiece<S>(source: PieceSource, name: string): Promise<Piece<S>> {
   return piece as Promise<Piece<S>>;
 }
 
+/** Um triângulo só some quando os três pontos somem. */
+const every = (test: (i: number) => boolean) => (a: number, b: number, c: number) =>
+  test(a) && test(b) && test(c);
 const bits = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const has = (set: Uint8Array, i: number) => ((given(set[i >> 3]) >> (i & 7)) & 1) === 1;
 
 const SOFT: Temper = { stiff: 0.12, heavy: 0.28, drag: 0.15, spread: 0.6 };
+/** Quanto a calça e o sapato recuam quando há saia por cima, e uma peça quando a outra a cobre na cintura. */
+const UNDER = { skirt: 0.05, waist: 0.012, boot: 0.03, cape: -0.035, ornament: -0.03 };
+/** A que distância da perna a saia fica. */
+const SKIRT_ROOM = 0.018;
+const LIMBS = [
+  ['coxa', /^upperleg/],
+  ['canela', /^lowerleg/],
+  ['pe', /^foot/],
+] as const;
 
 export async function openDressed(dress: Dress, source: PieceSource, light: Light) {
   const [body, library, strand, ...pieces] = await Promise.all([
@@ -147,12 +159,17 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
   /** De quem é a proporção de cada osso: os das peças seguem o do corpo em que nascem. */
   const owner = bones.map((_, i) => i);
   const find = (name: string) => given(index.get(name));
-  const cap = pieces.map(({ sheet }) => sheet.touca).find(Boolean);
+  const caps = pieces.flatMap(({ sheet }) => sheet.touca ?? []);
+  const fit = (at: Three) => caps.reduce((spot, cap) => press(cap, spot), at);
 
   // ------------------------------------------------------------ o que fica escondido
   const worn = pieces.map((piece, i) => {
     const { parts } = given(dress.pieces[i]);
-    return { ...piece, own: given(dress.pieces[i]), wears: (part: string) => !parts || parts.includes(part) };
+    return {
+      ...piece,
+      own: given(dress.pieces[i]),
+      wears: (part: string) => !parts || parts.includes(part),
+    };
   });
   const hidden = worn.flatMap(({ sheet, wears }) =>
     Object.entries(sheet.cobre ?? {}).flatMap(([part, set]) => (wears(part) ? [bits(set)] : [])),
@@ -163,7 +180,11 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
   /** Calça justa entra na bota; calça larga cai por cima dela. A blusa entra na calça, ou a cobre. */
   const tucked = (part: string, y: number) => {
     if (top?.aba && legs?.cos !== undefined) {
-      if (top.aba.dentro ? part === 'cima' && y < legs.cos - 0.02 : part === 'baixo' && y > top.aba.altura + 0.05)
+      if (
+        top.aba.dentro
+          ? part === 'cima' && y < legs.cos - 0.02
+          : part === 'baixo' && y > top.aba.altura + 0.05
+      )
         return true;
     }
     if (!shoe?.cano || !legs?.barra || shoe.cano <= legs.barra.altura) return false;
@@ -172,7 +193,40 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       : part === 'baixo' && y < shoe.cano - 0.05;
   };
 
+  const skirts = worn.some(
+    ({ sheet, meshes, wears }) =>
+      sheet.panos?.some(({ tipo }) => tipo === 'saia') &&
+      meshes.some(({ material }) => wears((material.userData as { parte?: string }).parte ?? '')),
+  );
+  /** Quanto cada parte recua por causa das outras que a pessoa vestiu. */
+  const sinks = (part: string) => {
+    if (part === 'pescoco' || part === 'pulso') return UNDER.ornament;
+    let sum = part === 'costas' ? UNDER.cape : 0;
+    if (skirts && (part === 'baixo' || part === 'pes')) sum += UNDER.skirt;
+    if (top?.aba && part === (top.aba.dentro ? 'cima' : 'baixo')) sum += UNDER.waist;
+    if (shoe?.cano && legs?.barra) {
+      const into = !legs.barra.larga && shoe.cano > legs.barra.altura;
+      if (part === (into ? 'baixo' : 'pes')) sum += UNDER.boot;
+    }
+    return sum;
+  };
+
+  const springs: SpringSheet = {
+    correntes: [],
+    panos: [],
+    colisores: base.colisores.map(({ n, a, b, r }) => {
+      const place = (ends: [string, Three][]) =>
+        ends.map(([bone, at]): [number, Three] => [
+          find(bone),
+          warp.spot(at, find(bone)).toArray() as Three,
+        ]);
+      return { n, a: place(a), b: place(b), r: r * warp.girth(find(given(a[0])[0])) };
+    }),
+  };
+
   const parts: Part[] = [];
+  /** Os nós de saia, entre todos os ossos. */
+  const hung = new Set<number>();
   const add = (
     mesh: Piece<unknown>['meshes'][number],
     joint: (local: number) => number,
@@ -198,12 +252,25 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
         share[i * 4 + k] = w;
       }
     geometry.setAttribute('skinIndex', new BufferAttribute(skin, 4));
+    if (more.skirt) {
+      const hang = Float32Array.from({ length: locals.count }, (_, i) => {
+        let sum = 0;
+        for (let k = 0; k < 4; k += 1)
+          if (hung.has(given(skin[i * 4 + k]))) sum += given(share[i * 4 + k]);
+        return sum;
+      });
+      geometry.setAttribute('saia', new BufferAttribute(hang, 1));
+    }
     const at = from.getAttribute('position');
-    const spots = Float32Array.from({ length: at.count * 3 }, (_, i) => at.getComponent(Math.floor(i / 3), i % 3));
+    const spots = Float32Array.from({ length: at.count * 3 }, (_, i) =>
+      at.getComponent(Math.floor(i / 3), i % 3),
+    );
     shape?.(spots);
     if (!warp.plain) {
       const no = from.getAttribute('normal');
-      const ways = Float32Array.from({ length: no.count * 3 }, (_, i) => no.getComponent(Math.floor(i / 3), i % 3));
+      const ways = Float32Array.from({ length: no.count * 3 }, (_, i) =>
+        no.getComponent(Math.floor(i / 3), i % 3),
+      );
       warp.move(spots, ways, lead, share, 1);
       geometry.setAttribute('normal', new BufferAttribute(ways, 3));
     }
@@ -222,7 +289,12 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       geometry.morphAttributes = from.morphAttributes;
       geometry.morphTargetsRelative = true;
     }
-    parts.push({ geometry, material: mesh.material, ...(mesh.morphs && { morphs: mesh.morphs }), ...more });
+    parts.push({
+      geometry,
+      material: mesh.material,
+      ...(mesh.morphs && { morphs: mesh.morphs }),
+      ...more,
+    });
   };
 
   for (const mesh of body.meshes) {
@@ -232,12 +304,15 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     add(
       mesh,
       (local) => local,
-      ids && mesh.name.startsWith('corpo') ? (a, b, c) => covered(a) && covered(b) && covered(c) : null,
-      zona ? { zone: zona } : {},
+      ids && mesh.name.startsWith('corpo') ? every(covered) : null,
+      // A pele da perna fica sempre atrás da calça, por mais que ela recue.
+      {
+        ...(zona && { zone: zona }),
+        sink: new Vector2(0, Math.max(1, sinks('baixo') / 0.05 + 0.4)),
+      },
     );
   }
 
-  const springs: SpringSheet = { correntes: [], panos: [], colisores: [] };
   const armas: Partial<Record<string, Weapon>> = {};
   const paints: [string, string][] = Object.entries(dress.paints);
   paints.push(['sobrancelha', dress.paints.cabelo]);
@@ -246,7 +321,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     for (const { n, p, at } of sheet.proprios ?? []) {
       const parent = index.get(`${tag}/${p}`) ?? find(p);
       const lead = given(owner[parent]);
-      const spot = cap && n.startsWith('mecha') ? squeeze(cap, at) : at;
+      const spot = n.startsWith('mecha') ? fit(at) : at;
       index.set(`${tag}/${n}`, bones.length);
       bones.push({ n: `${tag}/${n}`, p: parent, at: warp.spot(spot, lead).toArray() as Three });
       owner.push(lead);
@@ -257,13 +332,22 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const lead = given(owner[joint(pai)]);
       springs.correntes.push({
         ossos: ossos.map(joint),
-        ponta: warp.spot(cap && !tipo ? squeeze(cap, ponta) : ponta, lead).toArray() as Three,
+        ponta: warp.spot(tipo ? ponta : fit(ponta), lead).toArray() as Three,
         pai: joint(pai),
         ...(tipo && { tipo }),
       });
     }
-    for (const { ossos, pai, ...cloth } of sheet.panos ?? [])
-      springs.panos.push({ ...cloth, ossos: ossos.map(joint), pai: joint(pai) });
+    for (const { ossos, pai, ...cloth } of sheet.panos ?? []) {
+      const skirt = cloth.tipo === 'saia';
+      const knots = ossos.map(joint);
+      springs.panos.push({
+        ...cloth,
+        ossos: knots,
+        pai: joint(pai),
+        ...(skirt && { raio: SKIRT_ROOM }),
+      });
+      if (skirt) for (const knot of knots) hung.add(knot);
+    }
     Object.assign(armas, sheet.armas);
     for (const [zone, { cor }] of Object.entries(sheet.zonas ?? {}))
       paints.push([`${tag}/${zone}`, own.paints?.[zone] ?? cor]);
@@ -283,22 +367,33 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const lock = mesh.material.name === 'mecha';
       const at = mesh.geometry.getAttribute('position');
       const inside = (i: number) => tucked(parte, at.getY(i));
+      const shut = caps.filter(({ fecha }) => fecha);
+      const away = (i: number) =>
+        shut.some((cap) => tucksAway(cap, [at.getX(i), at.getY(i), at.getZ(i)]));
       if (lock) mesh.material.map = strand;
       const hair = lock && zona === undefined;
       add(
         mesh,
         (local) => given(locals[local]),
-        ['pes', 'baixo', 'cima'].includes(parte) ? (a, b, c) => inside(a) && inside(b) && inside(c) : null,
+        hair
+          ? shut.length > 0
+            ? every(away)
+            : null
+          : ['pes', 'baixo', 'cima'].includes(parte)
+            ? every(inside)
+            : null,
         {
           dyed: !lock,
           zone: hair ? 'cabelo' : `${tag}/${String(zona)}`,
           ...(zona2 && { zone2: `${tag}/${zona2}` }),
           ...(forro && { lining: `${tag}/${forro}` }),
+          sink: new Vector2(sinks(parte), 1),
+          skirt: locals.some((bone) => hung.has(bone)) && hangs(mesh.geometry, locals, hung),
         },
-        cap && hair
+        caps.length > 0 && hair
           ? (spots) => {
               for (let i = 0; i < spots.length; i += 3) {
-                const p = squeeze(cap, [given(spots[i]), given(spots[i + 1]), given(spots[i + 2])]);
+                const p = fit([given(spots[i]), given(spots[i + 1]), given(spots[i + 2])]);
                 spots.set(p, i);
               }
             }
@@ -306,11 +401,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       );
     }
   });
-  for (const { n, a, b, r } of base.colisores) {
-    const place = (ends: [string, Three][]) =>
-      ends.map(([bone, at]): [number, Three] => [find(bone), warp.spot(at, find(bone)).toArray() as Three]);
-    springs.colisores.push({ n, a: place(a), b: place(b), r: r * warp.girth(find(given(a[0])[0])) });
-  }
+  if (skirts) thicken(springs.colisores, parts, bones);
 
   const head = find('head');
   const sheet: Sheet = {
@@ -326,16 +417,51 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
   return figure;
 }
 
-/** O cabelo que passaria do chapéu se ajeita dentro dele. */
-function squeeze({ normal, altura, centro, raio }: Cap, at: Three): Three {
-  const p = new Vector3(...at);
-  const over = p.dot(new Vector3(...normal)) - altura;
-  if (over <= 0) return at;
-  const d = p.clone().sub(new Vector3(...centro));
-  const size = new Vector3(d.x / raio[0], d.y / raio[1], d.z / raio[2]).length();
-  if (size <= 1) return at;
-  const k = Math.min(over / 0.05, 1);
-  return p
-    .lerp(d.multiplyScalar(0.97 / size).add(new Vector3(...centro)), k)
-    .toArray() as Three;
+/** Se alguma parte desta malha anda com os nós de uma saia. */
+function hangs(geometry: BufferGeometry, locals: readonly number[], hung: ReadonlySet<number>) {
+  const [skin, share] = [geometry.getAttribute('skinIndex'), geometry.getAttribute('skinWeight')];
+  for (let i = 0; i < skin.count; i += 1)
+    for (let k = 0; k < 4; k += 1)
+      if (share.getComponent(i, k) && hung.has(given(locals[skin.getComponent(i, k)]))) return true;
+  return false;
+}
+
+/** A grossura das pernas com o que a pessoa vestiu, em cima e embaixo de cada volume: é dela que a saia desvia. */
+function thicken(
+  volumes: SpringSheet['colisores'],
+  parts: readonly Part[],
+  bones: readonly BoneData[],
+) {
+  const p = new Vector3();
+  for (const volume of volumes) {
+    const limb = LIMBS.find(([name]) => volume.n.startsWith(name));
+    if (!limb) continue;
+    const side = volume.n.slice(-2);
+    const [from, to] = [volume.a, volume.b].map((ends) => new Vector3(...given(ends[0])[1]));
+    const way = given(to).clone().sub(given(from));
+    const found: [number[], number[]] = [[], []];
+    for (const { geometry, skirt } of parts) {
+      if (skirt) continue;
+      const [spots, skin, share] = (['position', 'skinIndex', 'skinWeight'] as const).map((name) =>
+        geometry.getAttribute(name),
+      ) as [BufferAttribute, BufferAttribute, BufferAttribute];
+      for (const i of new Set(given(geometry.index).array)) {
+        let most = 0;
+        for (let k = 1; k < 4; k += 1)
+          if (share.getComponent(i, k) > share.getComponent(i, most)) most = k;
+        const { n } = given(bones[skin.getComponent(i, most)]);
+        if (!limb[1].test(n) || !n.endsWith(side)) continue;
+        p.fromBufferAttribute(spots, i).sub(given(from));
+        const k = p.dot(way) / way.lengthSq();
+        if (k < 0.12 || k > 1) continue;
+        found[k < 0.55 ? 0 : 1].push(p.addScaledVector(way, -k).length());
+      }
+    }
+    const thick = found.map((list) => {
+      list.sort((a, b) => a - b);
+      return list[Math.floor(list.length * 0.96)];
+    });
+    const [r0, r1] = thick;
+    if (r0 !== undefined && r1 !== undefined) volume.r = [r0, r1];
+  }
 }
