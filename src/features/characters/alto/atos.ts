@@ -201,7 +201,7 @@ const ROLES: Record<FigureName, Role> = {
     blink: 4.1,
     acts: {
       golpe: {
-        label: 'Sequência de socos',
+        label: 'Socos',
         // jab, jab, direto, gancho baixo e volta à guarda
         steps: [
           { clip: 'Punch_Jab', until: 0.42, speed: 1.35, ease: 0.06 },
@@ -237,7 +237,7 @@ const ROLES: Record<FigureName, Role> = {
         }),
       },
       terceiro: {
-        label: 'Cruzar os braços',
+        label: 'Provocar',
         steps: [{ clip: 'Idle_FoldArms_Loop', until: 2.45, ease: 0.4 }],
         face: (time) => ({ sorriso: 0.8 * rise(0.2, 0.6, time), desdem: 0.5 }),
       },
@@ -254,7 +254,7 @@ const ROLES: Record<FigureName, Role> = {
     blink: 4.7,
     acts: {
       golpe: {
-        label: 'Combo de espada',
+        label: 'Espada',
         steps: [
           {
             clip: 'Sword_Regular_Combo',
@@ -269,7 +269,7 @@ const ROLES: Record<FigureName, Role> = {
         yaw: -0.5,
       },
       segundo: {
-        label: 'Empurrar com o escudo',
+        label: 'Escudo',
         steps: [
           { clip: 'Idle_Shield_Loop', until: 0.7, ease: 0.2, aims: { 'arma.L': GUARD } },
           { clip: 'Shield_OneShot', ease: 0.12, aims: { 'arma.L': GUARD } },
@@ -279,7 +279,7 @@ const ROLES: Record<FigureName, Role> = {
         yaw: -0.25,
       },
       terceiro: {
-        label: 'Combo pesado',
+        label: 'Golpe pesado',
         steps: [
           { clip: 'Sword_Heavy_Combo', speed: 1.05, ease: 0.2, aims: { 'arma.L': LOOSE_GUARD } },
         ],
@@ -317,7 +317,7 @@ const ROLES: Record<FigureName, Role> = {
         yaw: -0.5,
       },
       segundo: {
-        label: 'Atacar com a garra',
+        label: 'Garra',
         steps: [
           {
             clip: 'Zombie_Scratch',
@@ -380,7 +380,7 @@ const ROLES: Record<FigureName, Role> = {
         face: () => ({ desdem: 0.5 }),
       },
       terceiro: {
-        label: 'Rolar e atirar',
+        label: 'Rolar',
         steps: [
           { clip: 'Roll', speed: 1.15, ease: 0.12 },
           gun('Pistol_Idle_Loop', AHEAD, { until: 0.2, ease: 0.2 }),

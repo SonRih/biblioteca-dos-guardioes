@@ -1,5 +1,11 @@
-import { FESTIVE_SKINS, LEGENDS, SKIN_HATS, SKIN_OUTFITS } from '../../domain/characters/catalog';
-import { DEFAULT_LOOK, characterLayers } from '../../domain/characters/look';
+import {
+  FESTIVE_SKINS,
+  FIGURES,
+  LEGENDS,
+  SKIN_HATS,
+  SKIN_OUTFITS,
+} from '../../domain/characters/catalog';
+import { DEFAULT_LOOK, FIGURE_PAINTS, characterLayers } from '../../domain/characters/look';
 import { describe, expect, it } from 'vitest';
 
 import { entrancePiece } from './entrance-pieces';
@@ -14,6 +20,8 @@ import peF from './arte/pe-f.json';
 import vitoria from './arte/vitoria.json';
 
 const POSES: Record<string, Record<string, string>> = { pe, esq, dir };
+/** Personagens inteiros (ADR-121): uma imagem só, sem roupa nem cabeça à parte. */
+const WHOLE = new Set<string>(FIGURES.map((name) => name.replace(/-[mf]$/, '')));
 const PREFIX: Record<string, string> = {
   eyes: 'olhos',
   brows: 'sobrancelha',
@@ -34,7 +42,12 @@ describe('Catálogo e desenhos', () => {
     const missing = CREATOR_TABS.flatMap(({ slots }) => slots).flatMap(({ key, options }) =>
       Object.entries(POSES).flatMap(([pose, art]) =>
         options.flatMap(({ value }) => {
-          const name = key === 'hair' ? `cabelo-${value}-base` : `${PREFIX[key] ?? ''}-${value}`;
+          const name =
+            key === 'hair'
+              ? `cabelo-${value}-base`
+              : key === 'outfit' && WHOLE.has(value)
+                ? `figura-${value}`
+                : `${PREFIX[key] ?? ''}-${value}`;
           return key !== 'hair' && !PREFIX[key] ? [] : name in art ? [] : [`${pose}/${name}`];
         }),
       ),
@@ -56,8 +69,8 @@ describe('Catálogo e desenhos', () => {
 
   it('toda skin tem roupa e cabeça nas três poses, e toda lendária tem os estágios', () => {
     const names = [
-      ...SKIN_OUTFITS.map(({ value }) => `roupa-${value}`),
-      ...SKIN_HATS.map(({ value }) => `chapeu-${value}`),
+      ...SKIN_OUTFITS.filter(({ value }) => !WHOLE.has(value)).map(({ value }) => `roupa-${value}`),
+      ...SKIN_HATS.filter(({ value }) => !WHOLE.has(value)).map(({ value }) => `chapeu-${value}`),
     ];
     const missing = Object.entries(POSES).flatMap(([pose, art]) =>
       names.filter((name) => !(name in art)).map((name) => `${pose}/${name}`),
@@ -80,8 +93,30 @@ describe('Catálogo e desenhos', () => {
     const names = Object.keys(models).map((path) => path.slice('./modelos/'.length, -4));
     // O controle do sofá é um para cada lugar.
     expect(names.filter((name) => !name.startsWith('controle-')).sort()).toEqual(
-      Object.keys(pe).sort(),
+      Object.keys(pe)
+        .filter((name) => !name.startsWith('figura-'))
+        .sort(),
     );
+  });
+
+  it('todo personagem inteiro tem imagem em toda pose, e modelo e ficha em 3D (ADR-121)', () => {
+    const models = import.meta.glob('./alto/modelos/*', { query: '?url&no-inline' });
+    const images = import.meta.glob('./arte/*/figura-*.webp', { query: '?url&no-inline' });
+    const missing = FIGURES.flatMap((figure) => {
+      const [name = '', body] = figure.split('-');
+      const parts = body ? ['', ...FIGURE_PAINTS.map(([part]) => `.${part}`)] : [''];
+      return [
+        ...['pe', 'vitoria', 'rosto', 'esq', 'dir'].flatMap((pose) =>
+          parts.map(
+            (part) => `./arte/${pose}${body === 'f' ? '-f' : ''}/figura-${name}${part}.webp`,
+          ),
+        ),
+        `./alto/modelos/${figure}.bin`,
+        `./alto/modelos/${figure}.json`,
+      ].filter((file) => !(file in images) && !(file in models));
+    });
+    expect(missing).toEqual([]);
+    expect(Object.keys(models)).toHaveLength(FIGURES.length * 2 + 1);
   });
 
   it('na pose de vitória, tudo o que passa pelos braços tem desenho próprio', () => {

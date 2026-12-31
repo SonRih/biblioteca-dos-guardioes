@@ -92,9 +92,9 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     const sofa = [...container.querySelectorAll('[data-amizade] [data-boneco]')].map((figure) =>
       figure.getAttribute('data-boneco'),
     );
-    // O padrão do jogador é o moletom; o amigo começa com um dos modelos.
+    // O padrão do jogador é o Guardião; o amigo começa com um dos modelos.
     expect(sofa).toHaveLength(2);
-    expect(sofa[0]).toBe('moletom');
+    expect(sofa[0]).toBe('guardiao');
     expect(screen.getByRole('link', { name: 'Personalizar Gih' })).toHaveAttribute(
       'href',
       '/companheiros/c-gih/personagem',

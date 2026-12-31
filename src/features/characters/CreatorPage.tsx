@@ -17,6 +17,7 @@ import {
 import {
   closedSkin,
   DEFAULT_LOOK,
+  figureOf,
   fullLegend,
   collectionStep,
   showpiece,
@@ -39,7 +40,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { useWardrobe } from '../progress/use-progress';
 import { CharacterFigure } from './CharacterFigure';
 import { Choice, GRID } from './Choice';
-import { choose, CREATOR_TABS, wearing, type Slot } from './creator-tabs';
+import { choose, CREATOR_TABS, isWhole, wearing, type Slot } from './creator-tabs';
 import { paints } from './draw';
 import { EntranceFx } from './Entrance';
 import { Pedestal } from './Pedestal';
@@ -185,6 +186,11 @@ function SlotPanel({
   set: (update: (look: CharacterLook) => CharacterLook) => void;
 }) {
   const [style, setStyle] = useState<Style | null>(null);
+  const { color } = slot;
+  const painted = color && paints(look, color.key);
+  // Num modelo inteiro só a cor muda; a roupa continua aqui, para trocar de modelo.
+  const fixed = isWhole(look) && slot.key !== 'outfit';
+  if (fixed && !painted) return null;
   const styled = slot.options.some((option) => option.style);
   const free = slot.options.filter(
     (option) => !(SKIN_PARTS[slot.key]?.has(option.value) ?? false) || owned.has(option.value),
@@ -193,12 +199,11 @@ function SlotPanel({
     ...(slot.none && !style ? [{ value: null, label: slot.none }] : []),
     ...free.filter((option) => !style || option.style === style),
   ];
-  const { color } = slot;
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 font-display text-lg">{slot.title}</legend>
+      <legend className="mb-3 font-display text-lg">{fixed ? color?.title : slot.title}</legend>
       {styled && <StyleFilter value={style} onChange={setStyle} />}
-      {color && paints(look, color.key) && (
+      {painted && (
         <Swatches
           title={color.title}
           palette={color.palette}
@@ -209,25 +214,27 @@ function SlotPanel({
           }}
         />
       )}
-      <div className={GRID}>
-        {options.map((option) => (
-          <Choice
-            key={option.value ?? 'nenhum'}
-            label={option.label}
-            selected={look[slot.key] === option.value}
-            zoom={slot.zoom}
-            look={{ ...choose(look, slot, option.value), ...slot.clear }}
-            onSelect={() => {
-              set((current) => {
-                const next = choose(current, slot, option.value);
-                return closedSkin(current) && next.outfit !== current.outfit
-                  ? { ...next, hat: null }
-                  : next;
-              });
-            }}
-          />
-        ))}
-      </div>
+      {!fixed && (
+        <div className={GRID}>
+          {options.map((option) => (
+            <Choice
+              key={option.value ?? 'nenhum'}
+              label={option.label}
+              selected={look[slot.key] === option.value}
+              zoom={slot.zoom}
+              look={{ ...choose(look, slot, option.value), ...slot.clear }}
+              onSelect={() => {
+                set((current) => {
+                  const next = choose(current, slot, option.value);
+                  return closedSkin(current) && next.outfit !== current.outfit
+                    ? { ...next, hat: null }
+                    : next;
+                });
+              }}
+            />
+          ))}
+        </div>
+      )}
     </fieldset>
   );
 }
@@ -329,6 +336,12 @@ const TABS = [
   { id: 'skins', label: 'Skins' },
 ];
 
+/** O Guardião primeiro: é a base nova, com corpo e cores para mudar (ADR-121). */
+const MODELS = [
+  ...PRESETS.filter(({ look }) => figureOf(look)),
+  ...PRESETS.filter(({ look }) => !figureOf(look)),
+];
+
 function Models({
   look,
   set,
@@ -345,7 +358,7 @@ function Models({
       </p>
       <StyleFilter value={style} onChange={setStyle} />
       <div className={GRID}>
-        {PRESETS.filter((preset) => !style || preset.style === style).map((preset) => (
+        {MODELS.filter((preset) => !style || preset.style === style).map((preset) => (
           <Choice
             key={preset.key}
             label={preset.label}
@@ -761,11 +774,12 @@ export function Creator({
           </div>
         </div>
         <div className="order-3 flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4 side:border-l side:border-white/10 lg:p-6">
-          {closedSkin(look) && (
+          {isWhole(look) && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-white/[0.05] px-4 py-3 text-sm">
               <p>
-                Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta
-                quando você tirar a skin.
+                {closedSkin(look)
+                  ? 'Personagem pronto: o rosto, o cabelo e a roupa são dele. O seu fica guardado e volta quando você tirar a skin.'
+                  : 'O Guardião vem inteiro. Escolha o corpo e as cores de pele, olhos, cabelo e moletom. Para trocar cada peça, monte por partes.'}
               </p>
               <button
                 type="button"
@@ -779,7 +793,7 @@ export function Creator({
                   }));
                 }}
               >
-                Tirar a skin
+                {closedSkin(look) ? 'Tirar a skin' : 'Montar por partes'}
               </button>
             </div>
           )}

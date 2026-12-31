@@ -24,7 +24,7 @@ const FULL = Math.PI * 2;
 const DRAG = 0.011;
 
 const BUTTON =
-  'pointer-events-auto inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-white/25 bg-black/60 px-3 text-sm font-medium backdrop-blur-sm hover:border-white/70 disabled:opacity-40';
+  'pointer-events-auto inline-flex h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-lg border border-white/25 bg-black/60 px-3 text-sm font-medium backdrop-blur-sm hover:border-white/70 disabled:opacity-40';
 
 /** Intervalo entre dois desenhos: em meio passo para poupar bateria, ou inteiro para os golpes gravados. */
 const HALF_PACE = 32;

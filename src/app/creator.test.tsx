@@ -29,7 +29,7 @@ describe('Criador de Guardiões (ADR-096)', () => {
     await user.click(button('Pirata'));
     expect(worn(container)).toBe('pirata');
     await user.click(button('Desfazer'));
-    expect(worn(container)).toBe('moletom');
+    expect(worn(container)).toBe('guardiao');
     await user.click(button('Refazer'));
     expect(worn(container)).toBe('pirata');
     expect(companions.setLook).not.toHaveBeenCalled();
@@ -42,6 +42,29 @@ describe('Criador de Guardiões (ADR-096)', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/companheiros');
     });
+  });
+
+  it('o Guardião vem inteiro: mudam o corpo e as cores; por partes, voltam as peças (ADR-121)', async () => {
+    const { user, companions } = setup();
+    const parts = within(await screen.findByRole('group', { name: 'Partes do personagem' }));
+    const open = (name: RegExp) => user.click(parts.getByRole('button', { name }));
+    await open(/^Corpo/);
+    await user.click(button('Feminino'));
+    await open(/^Cabelo/);
+    expect(screen.getByText(/O Guardião vem inteiro/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Moicano' })).not.toBeInTheDocument();
+    await user.click(button('Cor do cabelo: Preto'));
+
+    await user.click(button('Montar por partes'));
+    expect(screen.queryByText(/O Guardião vem inteiro/)).not.toBeInTheDocument();
+    expect(button('Moicano')).toBeVisible();
+    await user.click(button('Desfazer'));
+
+    await user.click(button('Salvar'));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'guardiao', body: 'f', hairColor: '#231510' }),
+    );
   });
 
   it('sair com mudanças pergunta antes; sem mudanças, volta direto', async () => {
@@ -98,7 +121,7 @@ describe('Criador de Guardiões (ADR-096)', () => {
     expect(companions.saveVersion).toHaveBeenCalledWith(
       null,
       'Casual',
-      expect.objectContaining({ outfit: 'moletom' }),
+      expect.objectContaining({ outfit: 'guardiao' }),
     );
     expect(screen.getByLabelText('Nome do visual')).toHaveValue('');
 
@@ -106,7 +129,7 @@ describe('Criador de Guardiões (ADR-096)', () => {
     await user.click(button('Executivo'));
     await user.click(button('Meus visuais'));
     await user.click(button('Casual'));
-    expect(worn(container)).toBe('moletom');
+    expect(worn(container)).toBe('guardiao');
 
     await user.click(button('Desfazer'));
     await user.click(button('Atualizar Casual com o visual atual'));

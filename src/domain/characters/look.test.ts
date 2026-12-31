@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { OUTFITS, SKINS } from './catalog';
+import { FIGURES, OUTFITS, SKINS } from './catalog';
 import {
   characterLayers,
   closedSkin,
   DEFAULT_LOOK,
+  figureOf,
   parseLook,
   PRESETS,
   randomLook,
@@ -138,27 +139,73 @@ describe('Personagem pronto (ADR-120)', () => {
   it('vestido por inteiro, mostra o rosto e as peças dele, e mantém o efeito e o mascote de quem usa', () => {
     const worn = {
       ...mine,
-      outfit: 'vazio' as const,
-      hat: 'vazio' as const,
+      outfit: 'carmesim' as const,
+      hat: 'carmesim' as const,
       aura: 'chamas' as const,
     };
-    expect(closedSkin(worn)).toBe('vazio');
-    expect(shownLook(worn)).toMatchObject({ body: 'm', hair: null, back: 'capa', aura: 'chamas' });
+    expect(closedSkin(worn)).toBe('carmesim');
+    expect(shownLook(worn)).toMatchObject({ body: 'm', hair: 'corvo', back: null, aura: 'chamas' });
     const names = characterLayers(worn, false).map(({ name }) => name);
-    expect(names).toContain('chapeu-vazio');
-    expect(names.filter((name) => name.startsWith('cabelo-') || name === 'costas-morcego')).toEqual(
-      [],
-    );
+    expect(names).toContain('chapeu-carmesim');
+    expect(names).not.toContain('costas-morcego');
+    expect(names).not.toContain('cabelo-longo-base');
   });
 
   it('sem a cabeça dele, ou com outra roupa, vale o que a pessoa montou', () => {
     expect(shownLook(mine)).toBe(mine);
-    expect(closedSkin({ outfit: 'vazio', hat: null })).toBeNull();
+    expect(closedSkin({ outfit: 'carmesim', hat: null })).toBeNull();
   });
 
   it('o corpo só vai para o servidor quando não é o de sempre', () => {
     expect(storedLook(mine)).toHaveProperty('body', 'f');
     expect(storedLook(DEFAULT_LOOK)).not.toHaveProperty('body');
     expect(parseLook({ body: 'x' })?.body).toBe('m');
+  });
+});
+
+describe('Acabamento alto (ADR-121)', () => {
+  const mine = {
+    ...DEFAULT_LOOK,
+    body: 'f' as const,
+    hair: 'longo' as const,
+    pet: 'gato' as const,
+  };
+
+  it('o personagem inteiro é uma imagem só, com ou sem a cabeça dele, e o mascote vai junto', () => {
+    for (const hat of ['vazio', 'bone', null] as const) {
+      const worn = { ...mine, outfit: 'vazio' as const, hat };
+      expect(figureOf(worn)).toBe('vazio');
+      expect(characterLayers(worn, true).map(({ name }) => name)).toEqual([
+        'figura-vazio',
+        'mascote-gato',
+      ]);
+    }
+  });
+
+  it('o Guardião segue o corpo e as quatro cores de quem monta; o resto fica guardado', () => {
+    const worn = {
+      ...mine,
+      outfit: 'guardiao' as const,
+      outfitColor: '#8c1f28',
+      hat: 'bone' as const,
+    };
+    expect(figureOf(worn)).toBe('guardiao-f');
+    expect(figureOf({ ...worn, body: 'm' })).toBe('guardiao-m');
+    const [figure] = characterLayers(worn, false);
+    expect(figure).toEqual({
+      name: 'figura-guardiao',
+      color: null,
+      dyes: [
+        { part: 'pele', color: worn.skin },
+        { part: 'olhos', color: worn.eyeColor },
+        { part: 'cabelo', color: worn.hairColor },
+        { part: 'blusa', color: '#8c1f28' },
+      ],
+    });
+  });
+
+  it('quem usa peças não vira modelo inteiro', () => {
+    expect(figureOf(DEFAULT_LOOK)).toBeNull();
+    expect(new Set(FIGURES).size).toBe(FIGURES.length);
   });
 });

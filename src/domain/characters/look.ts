@@ -92,7 +92,7 @@ export interface CharacterLook {
   stand: Legend | null;
 }
 
-/** O personagem de quem ainda não mexeu em nada: o do sofá, com moletom âmbar e headset. */
+/** O ponto de partida de tudo o que é montado com peças: moletom âmbar e headset. */
 export const DEFAULT_LOOK: CharacterLook = {
   body: 'm',
   skin: '#e0a077',
@@ -130,6 +130,18 @@ export const DEFAULT_LOOK: CharacterLook = {
   aura: null,
   stage: null,
   stand: null,
+};
+
+/** O personagem de quem ainda não mexeu em nada: o Guardião, com corpo e cores para escolher (ADR-121). */
+export const STARTER_LOOK: CharacterLook = {
+  ...DEFAULT_LOOK,
+  skin: '#f6c7a4',
+  eyeColor: '#2f7fd0',
+  mark: 'limpo',
+  hairColor: '#3a2216',
+  outfit: 'guardiao',
+  outfitColor: '#4a4f66',
+  hat: null,
 };
 
 /** Um visual guardado para trocar com um toque (ADR-096). */
@@ -546,6 +558,12 @@ export const PRESETS: readonly CharacterPreset[] = [
     leftColor: '#5a8cff',
     right: null,
   }),
+  preset('guardiao', 'guardiao', 'Guardião', 'Toda jornada começa aqui', 'anime', STARTER_LOOK),
+  preset('guardia', 'guardia', 'Guardiã', 'Toda jornada começa aqui', 'anime', {
+    ...STARTER_LOOK,
+    body: 'f',
+    hairColor: '#7a3326',
+  }),
 ];
 
 const one = <T extends readonly { value: string }[]>(options: T) =>
@@ -883,12 +901,13 @@ const CAST: Record<ClosedSkin, Partial<CharacterLook>> = {
   rastreadora: { body: 'f', outfitColor: '#1fa39a' },
 };
 
-/** O personagem pronto vestido por inteiro. */
+/** O personagem pronto vestido por inteiro. O de acabamento alto não tem peças: a roupa sozinha já é ele. */
 export function closedSkin({
   outfit,
   hat,
 }: Pick<CharacterLook, 'outfit' | 'hat'>): ClosedSkin | null {
-  return outfit === hat ? (CLOSED_SKINS.find((name) => name === outfit) ?? null) : null;
+  const name = CLOSED_SKINS.find((item) => item === outfit) ?? null;
+  return outfit === hat || FIGURES.some((figure) => figure === name) ? name : null;
 }
 
 /** O modelo inteiro que esta aparência usa (ADR-121); nulo quando ela é montada com peças. */

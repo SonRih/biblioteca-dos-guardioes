@@ -66,7 +66,7 @@ export function buildServiceWorker(template: string, files: { path: string; cont
   // sem a pessoa abrir as telas. Cada arquivo entra no cache quando é usado pela primeira vez.
   const precache = sorted
     .map((file) => `/${file.path}`)
-    .filter((path) => path !== '/sw.js' && !/\.(webp|png|bin)$|\/Turntable-/.test(path));
+    .filter((path) => path !== '/sw.js' && !/\.(webp|png|bin|json)$|\/Turntable-/.test(path));
   return template
     .replace('__VERSION__', hash.digest('hex').slice(0, 12))
     .replace('__PRECACHE__', JSON.stringify(precache));

@@ -25,7 +25,7 @@ import {
   WRISTS,
   type Style,
 } from '../../domain/characters/catalog';
-import { withHand, type CharacterLook } from '../../domain/characters/look';
+import { closedSkin, figureOf, withHand, type CharacterLook } from '../../domain/characters/look';
 
 /** Onde a miniatura olha: o corpo todo ou a parte que a peça muda. */
 export type Zoom = 'corpo' | 'cabeca' | 'rosto' | 'peito' | 'punho' | 'mascote';
@@ -234,12 +234,17 @@ export function choose(look: CharacterLook, slot: Slot, value: string | null): C
   return slot.apply ? slot.apply(look, value) : { ...look, [slot.key]: value };
 }
 
+/** Personagem pronto ou modelo inteiro: rosto, cabelo e peças são os dele, e as escolhas da pessoa ficam guardadas. */
+export const isWhole = (look: CharacterLook) =>
+  closedSkin(look) !== null || figureOf(look) !== null;
+
 /** O nome do que está vestido numa aba, para a lista ao lado do personagem. */
 export function wearing(look: CharacterLook, slots: readonly Slot[]): string {
+  if (isWhole(look) && !slots.some(({ key }) => key === 'outfit')) return 'Do modelo';
   const names = slots.flatMap(({ key, options }) => {
     const label = options.find((option) => option.value === look[key])?.label;
     return label ? [label] : [];
   });
   // As duas mãos com o que vem na roupa dizem isso uma vez só.
-  return [...new Set(names)].slice(0, 2).join(', ') || 'Nada';
+  return [...new Set(names)].slice(0, 2).join(', ') || (isWhole(look) ? 'Do modelo' : 'Nada');
 }

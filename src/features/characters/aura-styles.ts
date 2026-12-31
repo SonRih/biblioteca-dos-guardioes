@@ -320,6 +320,6 @@ export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
     glow: '176 40 48',
     floor: '226 205 170',
     flows: [],
-    particles: [{ kind: 'nevoa', amount: 0.8, size: 1 }],
+    particles: [{ kind: 'fagulha', amount: 0.6, size: 1 }],
   },
 };
