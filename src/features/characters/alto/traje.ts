@@ -113,9 +113,9 @@ export type Outfitting = { closed: ClosedSkin } | { closed: null; dress: Dress }
 export function dressOf(look: CharacterLook): Outfitting {
   const closed = closedSkin(look);
   if (closed) return { closed };
-  const hat = look.hat && pieceInfo(`chapeu-${look.hat}`);
-  const faceless = hat !== null && hat.rosto === false;
-  const covered = hat !== null && (hat.touca === 'chapeu' || hat.touca === 'fecha');
+  const hat = look.hat ? pieceInfo(`chapeu-${look.hat}`) : null;
+  const faceless = hat?.rosto === false;
+  const covered = hat?.touca === 'chapeu' || hat?.touca === 'fecha';
   const pieces: Worn[] = [];
   const put = (slot: PieceSlot, parts?: readonly string[], base: Record<string, string> = {}) => {
     const file = fileOf(look, slot);
