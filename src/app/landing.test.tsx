@@ -27,7 +27,7 @@ describe('landing e logo (Fase 11.1B)', () => {
     const { container } = renderLanding();
     expect(await screen.findByRole('heading', { name: 'Monte o seu Guardião' })).toBeVisible();
     expect(container.querySelectorAll('[data-boneco]')).toHaveLength(5);
-    expect(screen.getByText('Valquíria Celeste')).toBeVisible();
+    expect(screen.getByText('Rei Faminto')).toBeVisible();
     const images = [...container.querySelectorAll('img')];
     expect(images.length).toBeGreaterThan(0);
     expect(images.every((image) => image.alt === '')).toBe(true);

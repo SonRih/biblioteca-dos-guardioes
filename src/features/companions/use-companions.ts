@@ -5,7 +5,7 @@ import {
   isCompanionFailure,
   type CompanionInput,
 } from '../../domain/companions/types';
-import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
+import { STARTER_LOOK, type CharacterLook } from '../../domain/characters/look';
 import { heroRoom } from '../../domain/companions/display';
 import type { HeroDisplay } from '../../domain/ports/companions-port';
 import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
@@ -27,7 +27,7 @@ export function useCompanions() {
 
 /** O personagem do próprio jogador (ADR-092). */
 export function useMyLook(): CharacterLook {
-  return useAccount().data?.settings.look ?? DEFAULT_LOOK;
+  return useAccount().data?.settings.look ?? STARTER_LOOK;
 }
 
 /** Os visuais guardados do próprio jogador (ADR-096). */

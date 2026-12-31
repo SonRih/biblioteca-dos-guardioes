@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  closedSkin,
-  collectionStep,
-  showpiece,
-  type CharacterLook,
-} from '../../domain/characters/look';
+import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Lights } from '../../shared/fx/Effects';
 import { Aura } from './Aura';
+import { auraOf } from './aura-styles';
 import { useCloudColor } from './cloud';
 import {
   drawCharacter,
@@ -137,7 +133,7 @@ export function CharacterFigure({
   usePausedAway(frame, alive);
   // Na lendária e na skin de festa, também o que flutua e o fundo.
   const show = alive ? showpiece(look) : null;
-  const aura = look.aura ?? show ?? closedSkin(look);
+  const aura = alive ? auraOf(look) : null;
   const step = alive && !look.aura ? collectionStep(look) : null;
   const layer = { look, pose, scale, near };
   const behind = alive && hasBack(look);
@@ -166,7 +162,7 @@ export function CharacterFigure({
         )}
       </span>
       {/* Sentado no quarto, sem efeito: ele nasce do chão, sob os pés de quem está em pé (ADR-119). */}
-      {alive && aura && <Aura kind={aura} />}
+      {aura && <Aura {...aura} />}
       {step && <Aura kind={step.legend} grade={step.epic ? 'epica' : 'rara'} />}
     </span>
   );

@@ -1,12 +1,14 @@
 """Leva a arte para o app (Python com Pillow, fora do Blender).
 
   python3 scripts/arte/exportar.py personagem <pasta das fotos de fotos.mjs> <pe|pe-f|vitoria|…>
+  python3 scripts/arte/exportar.py figuras <pasta das fotos de figuras.mjs>
   python3 scripts/arte/exportar.py modelos <pasta dos GLB de esqueleto.py>
   python3 scripts/arte/exportar.py imagem <arquivo.png> <destino.webp> [largura] [qualidade]
 
 `personagem` junta as peças novas às que já existem em `src/features/characters/arte` e atualiza o
-manifesto de cores. As camadas `luz-*` (ADR-095) vão só como imagem: não entram no desenho. `modelos` compacta as peças
-em 3D (ADR-104), que o app abre com o descompressor do próprio navegador.
+manifesto de cores. As camadas `luz-*` (ADR-095) vão só como imagem: não entram no desenho. `figuras` acrescenta os
+personagens de acabamento alto (ADR-121). `modelos` compacta as peças em 3D (ADR-104), que o app abre com o descompressor do
+próprio navegador.
 """
 
 import gzip
@@ -28,7 +30,7 @@ def visivel(image):
 
 
 def personagem(source, folders):
-    """Refaz a pasta inteira: o que não veio nas fotos sai."""
+    """Refaz a pasta inteira: a peça que não veio nas fotos sai. Os personagens inteiros (`figuras`) ficam."""
     for folder in folders:
         target = ARTE / folder
         target.mkdir(exist_ok=True)
@@ -53,8 +55,36 @@ def personagem(source, folders):
                 mask.save(target / f"{name}.m.webp", quality=70, method=4)
                 kept.add(f"{name}.m.webp")
         for file in target.glob("*.webp"):
-            if file.name not in kept:
+            if file.name not in kept and not file.name.startswith("figura-"):
                 file.unlink()
+        old = json.loads((ARTE / f"{folder}.json").read_text())
+        manifest |= {name: tint for name, tint in old.items() if name.startswith("figura-")}
+        (ARTE / f"{folder}.json").write_text(json.dumps(dict(sorted(manifest.items())), indent=2) + "\n")
+
+
+def figuras(source):
+    """Cada personagem é uma imagem só. No Guardião, uma máscara por cor: quanto daquele ponto muda quando a cor muda."""
+    for file in sorted(source.glob("*@*.png")):
+        pose, name, *part = file.stem.split("@")
+        if part:
+            continue
+        base, _, body = name.partition("-")
+        folder = pose + ("-f" if body == "f" else "")
+        image = Image.open(file).convert("RGBA")
+        size = (image.width // 2, image.height // 2)  # a foto sai no dobro
+        image.resize(size, Image.LANCZOS).save(ARTE / folder / f"figura-{base}.webp", quality=88, method=6)
+        light = np.asarray(image, np.float32)
+        dyes = sorted(source.glob(f"{pose}@{name}@*.png"))
+        for dye in dyes:
+            dark = np.asarray(Image.open(dye).convert("RGBA"), np.float32)
+            # 0 = a cor não entra; 1 = entra inteira. Brilho e contorno não mudam, e ficam de fora sozinhos.
+            share = 1 - (dark[..., :3].sum(2) + 1) / (light[..., :3].sum(2) + 1)
+            alpha = Image.fromarray((np.clip(share, 0, 1) * light[..., 3]).astype(np.uint8)).resize(size, Image.LANCZOS)
+            mask = Image.new("RGBA", size, (255, 255, 255, 0))
+            mask.putalpha(alpha)
+            mask.save(ARTE / folder / f"figura-{base}.{dye.stem.split('@')[2]}.webp", quality=70, method=6)
+        manifest = json.loads((ARTE / f"{folder}.json").read_text())
+        manifest[f"figura-{base}"] = "partes" if dyes else "nada"
         (ARTE / f"{folder}.json").write_text(json.dumps(dict(sorted(manifest.items())), indent=2) + "\n")
 
 
@@ -113,6 +143,8 @@ if __name__ == "__main__":
     mode, *args = sys.argv[1:]
     if mode == "personagem":
         personagem(Path(args[0]), args[1:])
+    elif mode == "figuras":
+        figuras(Path(args[0]))
     elif mode == "modelos":
         modelos(Path(args[0]))
     else:

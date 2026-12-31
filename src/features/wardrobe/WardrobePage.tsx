@@ -2,7 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { AURAS } from '../../domain/characters/catalog';
-import { collectionStep, showpiece, type CharacterLook } from '../../domain/characters/look';
+import {
+  collectionStep,
+  fullLegend,
+  showpiece,
+  type CharacterLook,
+} from '../../domain/characters/look';
 import {
   claimable,
   COLLECTIONS,
@@ -88,7 +93,8 @@ function SkinCard({
   const live = useLiveEffects();
   const owned = skin.unlockedAt !== null;
   const worn = look.outfit === skin.piece && look.hat === skin.piece;
-  const legend = skin.collection !== null && skin.legendary;
+  // Só a lendária feita de peças tem estágios; o personagem pronto já vem completo (ADR-120).
+  const legend = fullLegend({ outfit: skin.piece, hat: skin.piece }) !== null;
   // Skin de festa também se apresenta (ADR-107): cartão largo e entrada própria.
   const show = showpiece(wearSkin(look, skin.piece)) !== null;
   const wide = skin.legendary || show;

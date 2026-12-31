@@ -1,5 +1,5 @@
 import type { ClosedSkin, Showpiece } from '../../domain/characters/catalog';
-import type { CharacterLook } from '../../domain/characters/look';
+import { closedSkin, figureOf, showpiece, type CharacterLook } from '../../domain/characters/look';
 import type { Flow } from '../../shared/fx/flow';
 import type { ParticleName } from '../../shared/fx/particles';
 
@@ -15,6 +15,19 @@ interface AuraStyle {
 
 /** Efeito escolhido ou, sem um, o da lendária, skin de festa ou personagem pronto (ADR-106, 107 e 120). */
 export type AuraKind = NonNullable<CharacterLook['aura']> | Showpiece | ClosedSkin;
+/** Quanto do efeito aparece: só um clarão, com poucas partículas, ou inteiro. */
+export type AuraGrade = 'rara' | 'epica' | 'lendaria';
+
+/**
+ * O efeito que acompanha esta aparência. Os personagens de acabamento alto ficam só com a luz e poucas partículas: nada
+ * passa na frente do modelo, e os golpes já soltam os próprios efeitos (ADR-121).
+ */
+export function auraOf(look: CharacterLook): { kind: AuraKind; grade: AuraGrade } | null {
+  const own = look.aura ?? showpiece(look);
+  if (own) return { kind: own, grade: 'lendaria' };
+  const closed = closedSkin(look);
+  return closed && { kind: closed, grade: figureOf(look) ? 'epica' : 'lendaria' };
+}
 
 export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
   cabra: {
@@ -268,22 +281,20 @@ export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
   relampago: {
     glow: '79 224 255',
     floor: '190 244 255',
-    flows: [
-      { kind: 'raio', colors: ['#0f5f8a', '#3fd8ff', '#e2fbff'], behind: true },
-      { kind: 'raio', colors: ['#0f5f8a', '#3fd8ff', '#e2fbff'], behind: false },
-    ],
-    particles: [{ kind: 'fagulha', amount: 0.4, size: 0.8 }],
+    flows: [],
+    particles: [{ kind: 'raio', amount: 0.6, size: 0.9 }],
   },
   alvorada: {
     glow: '255 200 80',
     floor: '255 236 170',
-    flows: [
-      { kind: 'energia', colors: ['#b86a00', '#ffc23a', '#fff6c8'], behind: true, power: 0.8 },
-      { kind: 'energia', colors: ['#b86a00', '#ffc23a', '#fff6c8'], behind: false, power: 0.8 },
-      { kind: 'simbolo', colors: ['#8a5a00', '#ffc23a', '#fff6c8'], behind: true },
-      { kind: 'simbolo', colors: ['#8a5a00', '#ffc23a', '#fff6c8'], behind: false },
-    ],
+    flows: [],
     particles: [{ kind: 'fagulha', amount: 1, size: 1 }],
+  },
+  rastreadora: {
+    glow: '96 226 206',
+    floor: '200 150 255',
+    flows: [],
+    particles: [{ kind: 'brilho', amount: 0.8, size: 0.8 }],
   },
   carmesim: {
     glow: '220 30 50',
@@ -306,13 +317,9 @@ export const AURA_STYLES: Record<AuraKind, AuraStyle> = {
     particles: [],
   },
   vazio: {
-    glow: '70 120 255',
-    floor: '150 190 255',
-    flows: [
-      { kind: 'sombra', colors: ['#060a24', '#2f62ff', '#a9c8ff'], behind: true },
-      { kind: 'sombra', colors: ['#060a24', '#2f62ff', '#a9c8ff'], behind: false },
-      { kind: 'raio', colors: ['#123a9a', '#3f7cff', '#cfe0ff'], behind: true, power: 0.7 },
-    ],
-    particles: [],
+    glow: '176 40 48',
+    floor: '226 205 170',
+    flows: [],
+    particles: [{ kind: 'fagulha', amount: 0.6, size: 1 }],
   },
 };

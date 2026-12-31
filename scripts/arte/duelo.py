@@ -1,4 +1,5 @@
-"""Heróis e Vilões (ADR-120): seis personagens originais, de visual fechado, feitos para o esqueleto da ADR-118.
+"""Heróis e Vilões (ADR-120): personagens originais, de visual fechado, feitos para o esqueleto da ADR-118. Os que já
+passaram para o acabamento alto (ADR-121) saíram daqui: estão em `alta/`.
 
 Mesma divisão de `skins.py`: roupa, o que vai nas mãos e a cabeça. Rosto, cabelo e corpo de cada um ficam no app
 (`CLOSED_SKINS`). Nenhum lembra personagem conhecido: o que há de comum com o anime é o traço.
@@ -10,14 +11,12 @@ import numpy as np
 
 import figura as F
 import moldes as M
-from armadura import armadura, chapa, cano, marca, raio_do_corpo, tintas, tronco_em
+from armadura import chapa, cano, marca, raio_do_corpo, tronco_em
 from base import *  # noqa: F403
 from figura import nova
 from herois import GOLD, STEEL
 
-HEROIS = ("mareante", "relampago", "alvorada")
-VILOES = ("carmesim", "veu", "vazio")
-KINDS = (*HEROIS, *VILOES)
+KINDS = ("mareante", "carmesim", "veu")
 
 
 def faixa(points, wide, material, osso=None, thick=0.012, turn=None):
@@ -92,39 +91,6 @@ def outfit(P, kind, pose):
             chapa(cano(o, e, (0, -1, 0.3), lambda t, a, r=r: r(min(max(t, 0.05), 0.8), a) + 0.012 + 0.055 * max(0, t) ** 2, 0, 359, -0.10, 0.98), c, foam, "", f"upperarm02.{tag}", 26, 8, 0.010, 0.0, 0.0085)
             ataduras(tag, mat("#e8edf4", 0.8))
         gloves = mat("#1b2743", 0.6)
-    elif kind == "relampago":  # lutador: colete aberto de gola alta, braços enfaixados, calça presa na bota
-        band, bolt = mat("#efe9dc", 0.85), mat("#7fe9ff", 0.2, glow=3)
-        M.trousers(mat("#23232d", 0.8), mat("#15151b", 0.45, coat=0.3), pose)
-        for side in (-1, 1):
-            hip, knee = b.j[f"upperleg01.{'L' if side > 0 else 'R'}"], b.j[f"lowerleg01.{'L' if side > 0 else 'R'}"]
-            mid = (hip + knee) / 2
-            marca(F.wrap([(M.height(0.68), 0.030), (knee[2] + 0.06, 0.085), (knee[2] - 0.12, 0.070), (knee[2] - 0.19, 0.020)], mat("#2b2b38", 0.85), mask=f"perna{side}", center=(float(mid[0] + side * 0.01), float(mid[1])), fold=0.026, count=7, seed=side * 2, thick=0.010), "")
-        for k in range(5):  # faixas na cintura
-            z = M.height(0.80) + 0.040 * k
-            marca(F.wrap([(z + 0.022, 0.012), (z - 0.022, 0.013 + 0.003 * (k % 2))], band, mask="tronco", thick=0.008), "")
-        for s in (-1, 1):
-            a = (24, 180) if s > 0 else (180, 336)
-            chapa(tronco_em(b, *a, lambda u: M.height(0.86) - 0.03 * math.sin(math.pi * u), lambda u, s=s: M.height(1.47) - 0.17 * max(0, 1 - 7 * (u if s > 0 else 1 - u)), 0.030, 0.006), c, bolt, "", None, 34, 16, 0.013, 0.004, 0.0065)
-            pts = [F.on_body(M.height(z), s * x, 0.055, mask="tronco") for x, z in ((0.20, 1.36), (0.13, 1.24), (0.21, 1.18), (0.12, 1.02))]
-            marca(F.cord(pts, 0.008, bolt), "", "spine02")
-        gola_alta(c, bolt, 0.19, 0.085, 46)
-        M.belt("#101014", STEEL, 0.79)
-        faixa([F.on_body(M.height(0.80), -0.14, 0.07), F.on_body(M.height(0.62), -0.17, 0.13), F.on_body(M.height(0.46), -0.15, 0.16), F.on_body(M.height(0.30), -0.20, 0.19)], 0.085, c)
-        for tag in "LR":
-            ataduras(tag, band, 0.0, 0.98, 8)
-            o, e = b.j[f"upperarm01.{tag}"], b.j[f"lowerarm01.{tag}"]
-            s = 1 if tag == "L" else -1
-            mask = (b.arm > 0.6) & (b.fore < 0.4) & (np.sign(b.rest[:, 0]) == s)
-            r = raio_do_corpo(b, mask, o, e, (0, -1, 0.3), 0.010)
-            chapa(cano(o, e, (0, -1, 0.3), r, 0, 359, 0.52, 0.64), mat("#101014", 0.5), bolt, "", f"upperarm02.{tag}", 24, 3, 0.012, 0.003, 0.005)
-        gloves = mat("#15151b", 0.5)
-    elif kind == "alvorada":  # armadura clara com ouro e capa
-        t = tintas(P)
-        t["aco"], t["escuro"] = mat("#f1f3f8", 0.22, 0.72, coat=0.5), mat("#b8923f", 0.28, 1)
-        t["pedra"] = mat("#ffe58a", 0.08, glow=3)
-        t["malha"] = mat("#2a2d3c", 0.75)
-        armadura(P, t)
-        gloves = mat("#2a2d3c", 0.55)
     elif kind == "carmesim":  # espadachim exilado: casaco longo rasgado, forro vermelho e cintos
         red, coal = P.tint(0.7), mat("#131218", 0.58)
         M.torso(mat("#1f1d26", 0.75), None, None, pose, 0.0)
@@ -178,16 +144,6 @@ def outfit(P, kind, pose):
             r = raio_do_corpo(b, mask, e, w, (0, -1, 0.4), 0.02)
             chapa(cano(e, w, (0, -1, 0.4), lambda t, a, r=r: r(min(t, 0.9), a) + 0.085 * max(0, t - 0.4) ** 1.5, 0, 359, 0.36, 1.10), plum, edge, "", f"lowerarm01.{tag}", 26, 7, 0.010, 0.0, 0.0065)
         gloves = night
-    elif kind == "vazio":  # general: placas de obsidiana rachadas, com luz por dentro
-        fenda, borda = mat(P.NEUTRAL, 0.21, glow=3), P.tint(0.30, 0.9)
-        fenda["tinge"] = 1
-        t = {
-            "aco": mat("#363848", 0.27, 0.70, coat=0.6), "escuro": mat("#20212c", 0.32, 0.7, coat=0.4), "ouro": borda,
-            "esmalte": mat("#262536", 0.2, 0.6, coat=0.8), "pano": mat("#1a1724", 0.8), "malha": mat("#0c0c11", 0.7), "couro": mat("#0b0b0f", 0.5),
-            "papel": fenda, "pedra": fenda, "livro": False, "espinhos": True,
-        }
-        armadura(P, t)
-        gloves = t["aco"]
     return gloves
 
 
@@ -217,16 +173,6 @@ def weapon(P, kind):
         lamina(left + Vector((-0.02, 0, 0.18)), 1.50, 0.075, steel, mat("#6fd6ff", 0.2, glow=2.2), -8, -0.14)
         lathe([(0.02, -0.02), (0.13, -0.02), (0.13, 0.02), (0.02, 0.02)], gold, left + Vector((-0.02, 0, 0.17)), (0, -8, 0), subsurf=0)
         grip(-0.34, 0.16, P.tint(0.6))
-    elif kind == "relampago":
-        pass
-    elif kind == "alvorada":
-        lamina(left + Vector((0, 0, 0.24)), 1.62, 0.17, steel, mat("#ffdf7a", 0.2, glow=2.4), -8, 0.0, 0.18)
-        box(left + Vector((0, 0, 0.20)), (0.56, 0.10, 0.09), gold, (0, -8, 0))
-        for s in (-1, 1):
-            tube([left + Vector((s * 0.24, 0, 0.22)), left + Vector((s * 0.36, 0, 0.32)), left + Vector((s * 0.33, 0, 0.46))], [0.045, 0.034, 0.006], gold)
-        ball(left + Vector((0, -0.05, 0.21)), (0.05, 0.04, 0.05), mat("#fff0b0", 0.1, glow=3))
-        grip(-0.26, 0.16, dark, 0.05)
-        ball(left + Vector((0.03, 0, -0.32)), 0.075, gold)
     elif kind == "carmesim":
         lamina(left + Vector((-0.02, 0, 0.20)), 1.86, 0.088, mat("#1b1920", 0.22, 0.9), mat("#ff2f3c", 0.2, glow=2.8), -9, -0.24)
         lathe([(0.02, -0.02), (0.14, -0.02), (0.14, 0.02), (0.02, 0.02)], mat("#5a1218", 0.3, 0.9), left + Vector((-0.02, 0, 0.18)), (0, -9, 0), subsurf=0)
@@ -241,41 +187,14 @@ def weapon(P, kind):
         for i in range(5):
             a = i * 2 * math.pi / 5
             ball(top + Vector((math.cos(a) * 0.20, 0, math.sin(a) * 0.20)), 0.024, glow_)
-    elif kind == "vazio":  # montante de obsidiana, com a luz correndo no meio
-        fenda = mat(P.NEUTRAL, 0.21, glow=3)
-        fenda["tinge"] = 1
-        obs = mat("#2c2d3b", 0.2, 0.75, coat=0.7)
-        teeth = [(-0.13, 0), (-0.16, 0.3), (-0.12, 0.36), (-0.17, 0.72), (-0.13, 0.78), (-0.16, 1.2), (-0.10, 1.3), (0.0, 1.92), (0.12, 1.32), (0.17, 1.0), (0.12, 0.94), (0.17, 0.56), (0.12, 0.5), (0.15, 0)]
-        at = left + Vector((0, 0, 0.26))
-        plate(teeth, 0.045, obs, at, (0, -8, 0), 0.016)
-        for y in (-0.032, 0.032):
-            tube([at + Vector(p) for p in ((0.0, y, 0.10), (-0.03, y, 0.34), (0.0, y, 0.50), (-0.075, y, 0.78), (-0.06, y, 1.02), (-0.13, y, 1.26), (-0.17, y, 1.62))], [0.006, 0.020, 0.013, 0.022, 0.012, 0.016, 0.002], fenda, caps=False, bezier=False)
-            for a, b_ in (((-0.03, 0.34), (0.055, 0.44)), ((-0.075, 0.78), (-0.17, 0.86)), ((-0.06, 1.02), (0.03, 1.12))):
-                tube([at + Vector((a[0], y, a[1])), at + Vector((b_[0], y, b_[1]))], [0.012, 0.002], fenda, caps=False, bezier=False)
-        tube([left + Vector((-0.36, 0, 0.36)), left + Vector((-0.18, 0, 0.20)), left + Vector((0, 0, 0.24)), left + Vector((0.18, 0, 0.20)), left + Vector((0.36, 0, 0.30))], [0.006, 0.05, 0.065, 0.05, 0.006], mat("#4b4d5c", 0.3, 0.95))
-        grip(-0.40, 0.2, mat("#0b0b0f", 0.5), 0.05)
 
 
 def headwear(P, kind, pose):
-    """O que marca cada um na cabeça. O General usa elmo fechado."""
+    """O que marca cada um na cabeça."""
     if kind == "mareante":  # presilha de onda
         gem = mat("#8fdcff", 0.12, glow=1.6)
         for k, a in enumerate((74, 84, 94)):
             nova(tube([tuple(F.at_head(F.around(a + d, 0.70 + 0.07 * k + 0.05 * math.sin(d / 9), 0.115))) for d in (-14, -7, 0, 7, 14)], [0.004, 0.014, 0.018, 0.012, 0.003], gem, caps=False))
-    elif kind == "relampago":  # faixa na testa, com as pontas soltas
-        band = P.tint(0.7)
-        F.veil(band, lambda a: 0.665, lambda a: 0.605, 179, 0.062)
-        knot = F.at_head(F.around(178, 0.63, 0.08))
-        for s in (-1, 1):
-            faixa([knot, knot + [s * 0.10, 0.12, -0.03], knot + [s * 0.22, 0.20, -0.16], knot + [s * 0.26, 0.24, -0.36]], 0.075, band, turn=(0, 0, 1))
-    elif kind == "alvorada":  # diadema com asas
-        gold = mat(GOLD, 0.2, 1)
-        F.strap([(a, 0.63 + 0.04 * math.cos(math.radians(a))) for a in range(-110, 111, 10)], 0.018, gold, 0.075)
-        nova(ball(tuple(F.at_head(F.around(0, 0.675, 0.095))), (0.024, 0.016, 0.034), mat("#ffe58a", 0.08, glow=3)))
-        for s in (-1, 1):
-            for k in range(4):
-                a = F.around(s * (70 + 5 * k), 0.60 - 0.02 * k, 0.09)
-                nova(tube([tuple(F.at_head(a)), tuple(F.at_head(a + [s * 0.10, 0.10, 0.10 - 0.05 * k])), tuple(F.at_head(a + [s * (0.17 - 0.02 * k), 0.30 - 0.03 * k, 0.26 - 0.10 * k]))], [0.024, 0.030, 0.003], gold, caps=False))
     elif kind == "carmesim":  # brinco de aro e uma mecha presa por fio vermelho
         red = mat("#ff3a46", 0.25, glow=1.2)
         ear = F.at_head((0.392, 0.0, 0.285))
@@ -290,29 +209,3 @@ def headwear(P, kind, pose):
             nova(tube([tuple(F.at_head(p)), tuple(F.at_head(p + [math.sin(q) * 0.05, -math.cos(q) * 0.05, h * 0.5])), tuple(F.at_head(p + [math.sin(q) * 0.02, 0.02, h]))], [0.026, 0.018, 0.002], night, caps=False))
             if abs(a) < 30:
                 nova(ball(tuple(F.at_head(p + [math.sin(q) * 0.035, -math.cos(q) * 0.035, 0.03])), (0.014, 0.010, 0.020), glow_))
-    elif kind == "vazio":  # elmo fechado: uma fenda de luz e chifres que viram para trás
-        obs, fio = mat("#363848", 0.25, 0.70, coat=0.6), P.tint(0.30, 0.9)
-        fenda = mat(P.NEUTRAL, 0.21, glow=3.4)
-        fenda["tinge"] = 1
-
-        def casco(u, v):
-            a, t = 360 * u, 0.02 + 0.97 * v
-            p = F.around(a, max(t, 0.06), 0.050 + 0.018 * max(0, math.cos(math.radians(a))))
-            return F.at_head((p[0], p[1], t)), np.array([math.sin(math.radians(a)), -math.cos(math.radians(a)), 0.2])
-
-        marca(chapa_simples(casco, obs, 48, 26), "")
-        for s in (-1, 1):  # viseira em duas placas, com a fenda entre elas
-            chapa(lambda u, v, s=s: (F.at_head(F.around(s * (3 + 74 * u), 0.43 + (0.30 - 0.14 * u) * v + 0.03 * u, 0.078 + 0.03 * (1 - u))), np.array([s * math.sin(math.radians(74 * u)), -math.cos(math.radians(74 * u)), 0.25])), obs, fio, "", None, 16, 7, 0.012, 0.006, 0.0055)
-            chapa(lambda u, v, s=s: (F.at_head(F.around(s * (3 + 74 * u), 0.0 + (0.335 + 0.07 * u) * v + 0.05 * u * (1 - v), 0.082 + 0.05 * (1 - u) * (1 - 0.4 * v))), np.array([s * math.sin(math.radians(74 * u)), -math.cos(math.radians(74 * u)), 0.0])), obs, fio, "", None, 16, 9, 0.012, 0.006, 0.0055)
-            nova(tube([tuple(F.at_head(F.around(s * a, 0.375 + 0.0011 * a, 0.066))) for a in (6, 16, 28, 40, 52)], [0.004, 0.020, 0.024, 0.018, 0.003], fenda, caps=False))
-            p = F.around(s * 62, 0.80, 0.05)
-            nova(tube([tuple(F.at_head(p)), tuple(F.at_head(p + [s * 0.20, -0.02, 0.10])), tuple(F.at_head(p + [s * 0.34, 0.14, 0.28])), tuple(F.at_head(p + [s * 0.28, 0.34, 0.56]))], [0.075, 0.066, 0.042, 0.003], obs, caps=False))
-            p = F.around(s * 84, 0.62, 0.05)
-            nova(tube([tuple(F.at_head(p)), tuple(F.at_head(p + [s * 0.14, 0.04, 0.0])), tuple(F.at_head(p + [s * 0.24, 0.20, 0.06]))], [0.046, 0.034, 0.002], obs, caps=False))
-        nova(tube([tuple(F.at_head(F.around(0, t, 0.085))) for t in (0.66, 0.80, 0.92)] + [tuple(F.at_head((0, 0.10, 1.10))), tuple(F.at_head((0, 0.42, 0.98)))], [0.006, 0.030, 0.040, 0.036, 0.004], fio, caps=False))
-
-
-def chapa_simples(ponto, material, n, m):
-    verts = [ponto(i / n, k / m)[0] for k in range(m + 1) for i in range(n + 1)]
-    w = n + 1
-    return F.mesh(verts, [(k * w + i, k * w + i + 1, (k + 1) * w + i + 1, (k + 1) * w + i) for k in range(m) for i in range(n)], material, "casco")

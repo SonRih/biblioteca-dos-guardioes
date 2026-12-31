@@ -10,6 +10,12 @@ export interface BoneData {
   abre?: readonly [number, number, number, number];
 }
 
+/** Um instante de movimento gravado: o giro de cada osso no mundo (a clavícula, em relação ao peito). */
+export interface Frame {
+  turns: Map<string, Quaternion>;
+  hip: readonly [number, number, number];
+}
+
 interface Joint {
   name: string;
   parent: Joint | null;
@@ -39,6 +45,14 @@ export interface Rig {
   skeleton: Skeleton;
   /** Monta o corpo inteiro a partir dos alvos de um movimento. */
   pose: (pose: Pose, yaw: number, seconds: number, wind: readonly [number, number]) => void;
+  /** Move o corpo por um instante de movimento gravado. `grips`: lados em que a mão fica fechada na arma. */
+  play: (
+    clip: Frame,
+    yaw: number,
+    seconds: number,
+    wind: readonly [number, number],
+    grips?: string,
+  ) => void;
   /** Para o tecido e o cabelo no lugar, sem balanço: para fotos. */
   settle: (pose: Pose, yaw: number) => void;
 }
@@ -78,6 +92,8 @@ export function createRig(data: readonly BoneData[]): Rig {
       .filter(({ name }) => name.startsWith(tag))
       .map((joint): Link => ({ joint, way: DOWN.clone(), pull: v(), before: null })),
   );
+  /** Armas e escudo com osso próprio, quando a figura tem. */
+  const held = joints.filter(({ name }) => name.startsWith('arma.'));
   const euler = new Euler();
   const matrix = new Matrix4();
   const spin = (x: number, y: number, z: number) =>
@@ -206,7 +222,55 @@ export function createRig(data: readonly BoneData[]): Rig {
       );
       end.turn.copy(facing).multiply(spin(foot.pitch, side * foot.yaw, 0));
     }
+    for (const joint of held) follow(joint);
     return facing;
+  }
+
+  const FOLLOWS: Record<string, string> = {
+    'upperarm02.L': 'upperarm01.L',
+    'upperarm02.R': 'upperarm01.R',
+    'upperleg02.L': 'upperleg01.L',
+    'upperleg02.R': 'upperleg01.R',
+    'lowerleg02.L': 'lowerleg01.L',
+    'lowerleg02.R': 'lowerleg01.R',
+    'pelvis.L': 'root',
+    'pelvis.R': 'root',
+    'shoulder01.L': 'clavicle.L',
+    'shoulder01.R': 'clavicle.R',
+  };
+  /** Cada osso recebe o giro gravado; os que não têm par seguem o vizinho. */
+  function record(clip: Frame, facing: Quaternion, grips: string) {
+    root.spot.set(clip.hip[0], root.at.y + clip.hip[1], clip.hip[2]).applyQuaternion(facing);
+    for (const joint of joints) {
+      const { name, parent } = joint;
+      // Cordas, mechas e panos têm física própria.
+      if (/^(capa|cabelo|mecha|pano|fita)/.test(name)) continue;
+      const side = name.slice(-1);
+      place(joint);
+      const lead = FOLLOWS[name];
+      const goal = clip.turns.get(name);
+      if (lead) joint.turn.copy(get(lead).turn);
+      else if (name.startsWith('lowerarm02')) {
+        // O antebraço acompanha metade da torção do pulso.
+        const fore = get(`lowerarm01.${side}`);
+        const hand = get(`wrist.${side}`);
+        const axis = hand.at.clone().sub(fore.at).normalize();
+        const twist = fore.turn.clone().invert().multiply(facing);
+        const wrist = clip.turns.get(hand.name);
+        if (wrist) twist.multiply(wrist);
+        const along = axis.dot(v(twist.x, twist.y, twist.z));
+        twist.set(axis.x * along, axis.y * along, axis.z * along, twist.w).normalize();
+        if (twist.w < 0) twist.set(-twist.x, -twist.y, -twist.z, -twist.w);
+        joint.turn.copy(fore.turn).multiply(new Quaternion().slerp(twist, 0.5));
+      } else if ((name.startsWith('finger') && grips.includes(side)) || !goal) {
+        const hold = name.startsWith('finger') ? get(`wrist.${side}`) : parent;
+        if (hold) joint.turn.copy(hold.turn);
+      } else joint.turn.copy(name.startsWith('clavicle') ? chest.turn : facing).multiply(goal);
+    }
+    // Ninguém afunda no chão.
+    const feet = [get('foot.L'), get('foot.R')];
+    const under = Math.max(0, ...feet.map(({ at, spot }) => at.y * 0.94 - spot.y));
+    if (under > 0) for (const joint of joints) joint.spot.y += under;
   }
 
   /** Capa e cabelo comprido: uma corda com peso, que chega atrasada e não entra no corpo. */
@@ -241,6 +305,22 @@ export function createRig(data: readonly BoneData[]): Rig {
           way.copy(inside.normalize()).applyQuaternion(facing);
           pull.multiplyScalar(0.7);
         }
+        const next = rope[index + 1]?.joint;
+        // A última corda da capa vai até a barra; a do cabelo termina logo.
+        const long = next
+          ? joint.at.distanceTo(next.at)
+          : joint.name.startsWith('capa')
+            ? joint.at.y * 0.95
+            : 0.3;
+        const lowest = (0.05 - joint.spot.y) / long;
+        if (way.y < lowest) {
+          // Encosta e se deita para trás, em vez de atravessar o chão.
+          const flat = Math.sqrt(Math.max(1 - Math.min(lowest, 0) ** 2, 0));
+          const away = v(way.x, 0, way.z);
+          if (away.lengthSq() < 1e-4) away.set(0, 0, -1).applyQuaternion(facing);
+          away.normalize().multiplyScalar(flat);
+          way.set(away.x, Math.min(lowest, 0), away.z).normalize();
+        }
         joint.turn.setFromUnitVectors(DOWN, way.clone().applyQuaternion(back)).premultiply(facing);
       });
     }
@@ -259,6 +339,14 @@ export function createRig(data: readonly BoneData[]): Rig {
     skeleton,
     pose(pose, yaw, seconds, wind) {
       sway(solve(pose, yaw), seconds, wind);
+      write();
+    },
+    play(clip, yaw, seconds, wind, grips = '') {
+      const facing = new Quaternion().setFromAxisAngle(UP, yaw);
+      record(clip, facing, grips);
+      // Capa e cabelo se orientam pelo peito, que gira muito mais que o pé.
+      const front = v(0, 0, 1).applyQuaternion(chest.turn);
+      sway(new Quaternion().setFromAxisAngle(UP, Math.atan2(front.x, front.z)), seconds, wind);
       write();
     },
     settle(pose, yaw) {

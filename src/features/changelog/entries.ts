@@ -21,6 +21,32 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-30',
+    title: 'Personagens refeitos do zero e um Guardião para começar',
+    changes: [
+      {
+        kind: 'novo',
+        text: 'Guardião da Alvorada, Punho do Relâmpago e Rei Faminto (antes, General do Vazio) têm corpo, rosto, cabelo, roupa e arma novos. Gire em 3D e toque nos golpes de cada um.',
+      },
+      {
+        kind: 'novo',
+        text: 'Rastreadora: uma skin épica nova no Guarda-roupa. Zere três jogos de tiro e registre dez sessões para ganhar.',
+      },
+      {
+        kind: 'novo',
+        text: 'Guardião: um modelo livre para todos, em Meu personagem → Modelos. Escolha o corpo e as cores de pele, olhos, cabelo e moletom.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Nesses personagens, o cabelo e a capa têm peso e acompanham o corpo, e a capa fica sempre nas costas, mesmo nos golpes mais bruscos.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Girar em 3D abre numa janela bem maior no computador.',
+      },
+    ],
+  },
+  {
     date: '2026-12-29',
     title: 'Personagens de anime, heróis, vilões e efeitos novos',
     changes: [
