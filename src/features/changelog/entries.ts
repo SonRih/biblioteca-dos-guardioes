@@ -33,6 +33,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         text: 'Ver a sala inteira: no Salão ou na página do herói, abra em tela cheia, visite as cinco e escolha qual usar entre as que já são de vocês.',
       },
       {
+        kind: 'melhoria',
+        text: 'A página de cada herói abre com a sala de vocês dois, e em monitor largo o quadro do Salão fica maior.',
+      },
+      {
         kind: 'novo',
         text: 'Os mascotes moram na sala: o seu e o do seu herói ficam no chão, do tamanho que têm hoje, ou voando atrás do sofá.',
       },

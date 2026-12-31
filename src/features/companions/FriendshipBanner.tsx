@@ -1,45 +1,45 @@
-import type { CharacterLook } from '../../domain/characters/look';
+import { heroRoom } from '../../domain/companions/display';
+import type { Companion } from '../../domain/companions/types';
 import { cn } from '../../shared/cn';
+import { useWardrobe } from '../progress/use-progress';
+import { heroLook } from './figures';
 import { RoomScene } from './RoomScene';
-import { roomArt } from './rooms';
+import { partyArt, roomArt } from './rooms';
+import { useCompanions, useMyLook } from './use-companions';
 
 /**
  * Banner da amizade (pedido do dono, 23 a 25/12): a sala dos dois, que muda de lugar a cada nível de parceria (ADR-126), com o
- * personagem do jogador e o do amigo em destaque no sofá.
+ * personagem do jogador e o do herói no sofá. Fica atrás do que estiver no quadro: em cima no celular, à direita no computador.
  */
-export function FriendshipBanner({
-  level: index,
-  ...scene
-}: {
-  /** A sala em exibição (`heroRoom`). */
-  level: number;
-  mine: CharacterLook;
-  friend: CharacterLook;
-  /** O enfeite da festa de agora (`partyArt`). */
-  party?: string | null;
-  /** O que a pessoa pôs na sala (`sala-…`, ADR-095). */
-  decor?: string | null;
-}) {
+export function FriendshipBanner({ hero }: { hero: Companion }) {
+  const heroes = useCompanions().data ?? [];
+  const mine = useMyLook();
+  const wardrobe = useWardrobe().data;
+  const decor = wardrobe?.decor ?? null;
+  const level = heroRoom(hero);
   return (
     <div
       aria-hidden="true"
-      data-amizade={index}
+      data-amizade={level}
       className="pointer-events-none relative -z-10 overflow-hidden xl:absolute xl:inset-0"
     >
       {/* A mesma cena, bem desfocada, enche o resto do cartão em telas largas. */}
       <img
-        src={roomArt(index).room}
+        src={roomArt(level).room}
         alt=""
         className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-3xl max-xl:hidden"
       />
-      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-96 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:-right-52 min-[112.5rem]:right-0">
+      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:right-0 xl:h-full xl:w-auto xl:translate-x-[26%] xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:translate-x-[16%] min-[112.5rem]:translate-x-0">
         <RoomScene
-          level={index}
-          {...scene}
+          level={level}
+          mine={mine}
+          friend={heroLook(hero, heroes)}
+          party={partyArt(wardrobe?.events)}
+          decor={decor}
           // No celular a sala é cortada dos lados; com decoração, o corte deixa o lado dela à vista.
           className={cn(
             'absolute top-0 h-full -translate-x-1/2 sm:left-1/2',
-            scene.decor ? 'left-[56%]' : 'left-[46.75%]',
+            decor ? 'left-[56%]' : 'left-[46.75%]',
           )}
         />
       </div>

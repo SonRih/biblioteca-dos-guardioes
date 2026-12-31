@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { heroRoom, titleName } from '../../domain/companions/display';
+import { titleName } from '../../domain/companions/display';
 import { partnershipRank } from '../../domain/companions/partnership';
 import {
   companionKey,
@@ -21,11 +21,9 @@ import { TurnButton } from '../characters/TurnButton';
 import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { HeroCharacterButton, MyCharacterButton } from './CharacterButtons';
-import { useWardrobe } from '../progress/use-progress';
 import { heroLook } from './figures';
 import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
-import { partyArt } from './rooms';
 import { featuredHero } from './featured';
 import { nextRoom } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
@@ -35,7 +33,6 @@ import {
   useCompanionCompletions,
   useCompanionOverview,
   useCompanions,
-  useMyLook,
 } from './use-companions';
 
 type Order = 'nivel' | 'recente' | 'nome';
@@ -91,8 +88,6 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
   const live = useLiveEffects();
   const { pin } = useCompanionActions();
   const heroes = useCompanions();
-  const mine = useMyLook();
-  const wardrobe = useWardrobe().data;
   const next = nextRoom(hero.gamesCount);
   const [touring, setTouring] = useState(false);
   return (
@@ -103,13 +98,7 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
       className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[clamp(22rem,31.9vw-7.6rem,46rem)] xl:items-center"
     >
       {/* Banner da amizade: a sala dos dois cresce com o nível de parceria (24/12). */}
-      <FriendshipBanner
-        level={heroRoom(hero)}
-        mine={mine}
-        friend={heroLook(hero, heroes.data ?? [])}
-        party={partyArt(wardrobe?.events)}
-        decor={wardrobe?.decor ?? null}
-      />
+      <FriendshipBanner hero={hero} />
       <div className="group relative flex w-full flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left min-[150rem]:gap-10 min-[150rem]:pl-14">
         <CompanionPortrait
           pedestal={partnershipRank(hero.gamesCount)}
@@ -117,7 +106,7 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
           turning
           className="max-w-52 shrink-0 sm:max-w-64 2xl:max-w-72 min-[150rem]:max-w-md"
         />
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start xl:max-w-[18.5rem]">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
             <span aria-hidden="true">★</span>{' '}
             {chosen ? 'Em exibição' : hero.pinned ? 'Destaque escolhido' : 'Mais jogos juntos'}
@@ -150,7 +139,7 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
             )}
           </dl>
           <GamesTogether hero={hero} />
-          <div className="flex flex-wrap justify-center gap-2 sm:justify-start xl:max-w-[18.5rem]">
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <Link
               to={`/companheiros/${hero.id}`}
               className="inline-flex h-10 items-center rounded-lg border border-accent px-4 font-medium text-accent hover:bg-accent/10"

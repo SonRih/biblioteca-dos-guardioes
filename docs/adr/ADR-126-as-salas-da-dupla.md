@@ -22,7 +22,8 @@ não acompanhou os personagens novos.
 5. **Os mascotes moram na sala.** O de cada um aparece do lado do dono, no tamanho e com o traje do nível dele: sentado ou deitado
    no chão, na frente do sofá, ou voando atrás dele, para a asa não passar no rosto de ninguém. É uma pose nova do estúdio de fotos
    (`chao`), tirada com a câmera da sala.
-6. **O destaque cresce com a tela.** Em monitor largo, o quadro do Salão fica mais alto, para a sala ocupar o espaço que sobrava.
+6. **O quadro do herói cresce com a tela.** Em monitor largo, o do Salão e o da página do herói ficam mais altos, para a sala ocupar o
+   espaço que sobrava.
 7. **Ver a sala inteira.** No Salão e na página do herói, abre em tela cheia, com as cinco: as que já são da dupla, para usar, e as
    próximas, para saber como ficam. No celular, o dedo leva para os lados.
 8. **Tudo desenho próprio.** Os quadros da parede e o que se vê pelas janelas são artes do app. As estantes têm jogos de frente,
