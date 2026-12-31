@@ -1,6 +1,6 @@
 /* global window */
 // Tira as fotos que vão com o app, com o motor dele, no Chrome sem janela (ADR-122).
-//   CHROME=<caminho> node scripts/arte/fotos/fotos.mjs <pasta de rascunho> [gente|pecas] [nomes…]
+//   CHROME=<caminho> node scripts/arte/fotos/fotos.mjs <pasta de rascunho> [gente|pecas|cenas] [nomes…]
 // Precisa de esbuild e @playwright/test. Depois: python3 scripts/arte/fotos/guarda.py <pasta de rascunho>
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -59,23 +59,43 @@ async function open() {
 const jobs = [];
 let page = await open();
 const wanted = (name) =>
-  only.length === 0 || only.some((item) => name === item || name.split('/').pop() === item || (item.endsWith('-') && name.startsWith(item)));
-if (what !== 'pecas')
+  only.length === 0 ||
+  only.some(
+    (item) =>
+      name === item ||
+      name.split('/').pop() === item ||
+      (item.endsWith('-') && name.startsWith(item)),
+  );
+// Quem aparece nas cenas de `cenas.py`, virado para o meio dela.
+const CAST = { cavaleiro: 0.72, arqueira: 0.36, mago: -0.36, samurai: -0.72 };
+if (what === 'cenas')
+  for (const [name, yaw] of Object.entries(CAST))
+    jobs.push([`cenas/${name}`, 'cena', `modelos/${name}`, yaw]);
+if (what === 'gente' || what === 'tudo')
   for (const name of (await page.evaluate(() => window.gente())).filter(wanted))
     for (const pose of name.startsWith('skins/') ? ['pe'] : ['pe', 'rosto', 'esq', 'dir'])
       jobs.push([`${name}-${pose}`, 'pessoa', name, pose]);
-if (what !== 'gente') {
-  const files = readdirSync(join(characters, 'alto/pecas')).map((file) => file.replace(/\.bin$/, ''));
+if (what === 'pecas' || what === 'tudo') {
+  const files = readdirSync(join(characters, 'alto/pecas')).map((file) =>
+    file.replace(/\.bin$/, ''),
+  );
   const info = JSON.parse(readFileSync(join(characters, 'alto/pecas/pecas.json')));
   const parts = { calca: 'baixo', calcado: 'pes', luvas: 'maos' };
   const catalog = readFileSync(join(root, 'src/domain/characters/catalog.ts')).toString();
   /** Os valores de uma lista do catálogo. */
   const values = (name) =>
-    [...catalog.split(`export const ${name} = [`)[1].split('] as const')[0].matchAll(/value: '([^']+)'/g)].map(([, value]) => value);
+    [
+      ...catalog
+        .split(`export const ${name} = [`)[1]
+        .split('] as const')[0]
+        .matchAll(/value: '([^']+)'/g),
+    ].map(([, value]) => value);
   const names = [
     ...files.filter((name) => info[name] && !name.startsWith('boca-')),
     ...Object.entries(parts).flatMap(([folder, part]) =>
-      files.filter((name) => info[name]?.partes?.includes(part)).map((name) => name.replace('roupa', folder)),
+      files
+        .filter((name) => info[name]?.partes?.includes(part))
+        .map((name) => name.replace('roupa', folder)),
     ),
     ...values('EYES').map((value) => `olhos-${value}`),
     ...values('BROWS').map((value) => `sobrancelha-${value}`),
@@ -86,7 +106,8 @@ if (what !== 'gente') {
   ];
   for (const name of names.filter(wanted)) jobs.push([`pecas/${name}`, 'peca', name]);
 }
-for (const folder of ['modelos', 'skins', 'pecas']) mkdirSync(join(out, folder), { recursive: true });
+for (const folder of ['modelos', 'skins', 'pecas', 'cenas'])
+  mkdirSync(join(out, folder), { recursive: true });
 let done = 0;
 for (const [file, call, ...rest] of jobs) {
   try {

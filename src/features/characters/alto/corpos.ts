@@ -95,10 +95,7 @@ export function createWarp(bones: readonly BoneData[], shape: Shape) {
     const end = kid(n);
     if (end === undefined || end === '') return new Matrix3().identity().multiplyScalar(wide);
     const start = given(from[given(index.get(n.replace('02.', '01.')))]);
-    const { x, y, z } = given(from[end as number])
-      .clone()
-      .sub(start)
-      .normalize();
+    const { x, y, z } = given(from[end]).clone().sub(start).normalize();
     const k = long - wide;
     return new Matrix3().set(
       wide + k * x * x,
@@ -172,7 +169,7 @@ export function createWarp(bones: readonly BoneData[], shape: Shape) {
     /** Onde fica cada osso do corpo novo. */
     bones: bones.map((bone, i) => ({
       ...bone,
-      at: given(to[i]).clone().multiplyScalar(shape.height).toArray() as [number, number, number],
+      at: given(to[i]).clone().multiplyScalar(shape.height).toArray(),
     })),
     /** Um ponto que anda com um osso só (o começo de uma mecha, um nó de pano). */
     spot(at: Three, bone: number) {

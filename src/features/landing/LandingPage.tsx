@@ -4,12 +4,12 @@ import { Link } from 'react-router';
 import estante from '../../shared/arte/estante.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
 import forja from '../../shared/arte/nivel-forja.webp';
-import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../domain/characters/look';
 import { skinModel } from '../../domain/wardrobe/models';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { Pedestal } from '../characters/Pedestal';
-import parceria from './arte/parceria.webp';
+import { RoomScene } from '../companions/RoomScene';
 import { Chest } from '../retrospective/Chest';
 import { SiteLayout } from './SiteLayout';
 
@@ -44,6 +44,9 @@ const REASONS = [
     text: 'Seus números sempre à mão, um personagem que evolui com você e uma retrospectiva no fim do ano.',
   },
 ];
+
+const presetLook = (key: string) =>
+  PRESETS.find((preset) => preset.key === key)?.look ?? DEFAULT_LOOK;
 
 /** Guardiões da casa: o que é de todos no meio, e quatro de missão em volta. */
 const GUARDIANS: { name: string; color: string; look: CharacterLook; wide?: boolean }[] = [
@@ -210,14 +213,14 @@ export function LandingPage() {
         title="Quem zerou com você também faz parte da história"
         flip
         art={
-          <img
-            src={parceria}
-            alt=""
-            width={1600}
-            height={608}
-            loading="lazy"
-            className="aspect-[2/1] w-full rounded-3xl object-cover"
-          />
+          <div className="relative aspect-[2/1] overflow-hidden rounded-3xl">
+            <RoomScene
+              level={4}
+              mine={presetLook('viking')}
+              friend={presetLook('guardia')}
+              className="absolute left-1/2 top-0 h-full -translate-x-1/2"
+            />
+          </div>
         }
       >
         <p>

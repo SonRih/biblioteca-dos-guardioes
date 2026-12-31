@@ -3,7 +3,7 @@
 Uso: python scripts/arte/amizade.py <pasta> [largura] [amostras] [níveis…]
 Nível 1: tapete e abajur. 2: sofá, lanche e luzinhas. 3: capas, troféus e quadro.
 4: fliperama e coroas. 5: janela com aurora e a sala inteira em ouro.
-No site, a sala sai em camadas por `personagem.py sala`, com os personagens montados por cima (ADR-092).
+No site, a sala fica em camadas, com os personagens por cima (ADR-092).
 """
 
 import math

@@ -35,6 +35,14 @@ import {
 import type { View } from './alto/camera';
 import { OUTFIT_PARTS, pieceInfo } from './alto/traje';
 
+/** Como ver: a câmera segue a parte que se mexe, fica no corpo inteiro, ou mostra os tamanhos usados no app. */
+export type StageMode = 'perto' | 'corpo' | 'miniatura';
+export const STAGE_MODES: Record<StageMode, string> = {
+  perto: 'De perto',
+  corpo: 'Corpo inteiro',
+  miniatura: 'Miniaturas',
+};
+
 interface Option {
   value: string;
   label: string;

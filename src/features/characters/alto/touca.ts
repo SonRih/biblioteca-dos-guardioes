@@ -43,7 +43,7 @@ export function press({ normal, altura, centro, raio, cinta, rumo }: Cap, at: Th
     if (far <= 1) return at;
     const near = rumo ? 1 - fade(-0.03, 0.07, d.dot(new Vector3(...rumo))) : 1;
     const k = cinta === undefined ? 1 : near * fade(cinta, cinta + LOOSEN, Math.abs(over));
-    return p.lerp(d.multiplyScalar(0.98 / far).add(middle), k).toArray() as Three;
+    return p.lerp(d.multiplyScalar(0.98 / far).add(middle), k).toArray();
   }
   // Abaixo da beira, a mecha sai rente à cabeça e abre devagar: sem isto a franja atravessa a aba.
   const k = fade(BELOW, FREE, -over);
@@ -54,7 +54,7 @@ export function press({ normal, altura, centro, raio, cinta, rumo }: Cap, at: Th
   const far = size(side) / Math.sqrt(Math.max(1 - size(axis) ** 2, 0.05));
   const most = 1 + FLARE * -over;
   if (far <= most) return at;
-  return p.addScaledVector(side, (most / far - 1) * k).toArray() as Three;
+  return p.addScaledVector(side, (most / far - 1) * k).toArray();
 }
 
 /** Se este ponto do cabelo (no lugar de origem) fica escondido por um capuz ou capacete. */

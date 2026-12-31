@@ -550,7 +550,9 @@ def controle():
 def portatil():
     y0 = 0.125
     out = [L(caixa((0, y0, 0), (0.036, 0.185, 0.330), None, 0.014, 3), "a", "placa", teto=300), L(caixa((-0.0175, y0, 0), (0.004, 0.140, 0.190), None, 0.004, 2), "k", "placa", teto=120), L(caixa((-0.0195, y0, 0), (0.003, 0.118, 0.166), None, 0.002, 1), "g", "luz", teto=60)]
-    out.append(L(junta([caixa((-0.0205, y0 + dy, z), (0.002, 0.012, 0.012), None, 0) for dy, z in ((-0.02, 0.05), (-0.02, 0.038), (-0.02, 0.026), (-0.008, 0.038), (0.030, -0.045), (0.018, -0.045))]), "k", "placa", teto=100))
+    # na tela, uma torre no alto do campo e o sol
+    blocos = [(k, 4) for k in range(-6, 7)] + [(k, 3) for k in range(1, 6)] + [(k, j) for k in (2, 3, 4) for j in (2, 1, 0)] + [(2, -1), (4, -1), (-4, -2), (-3, -2), (-4, -3), (-3, -3)]
+    out.append(L(junta([caixa((-0.0205, y0 + 0.0118 * j, 0.0118 * k), (0.002, 0.0112, 0.0112), None, 0) for k, j in blocos]), "k", "placa", teto=700))
     out.append(L(junta([caixa((-0.019, y0 - 0.010, 0.130), (0.010, w, h), None, 0.001, 1) for w, h in ((0.012, 0.040), (0.040, 0.012))]), "b", "placa", teto=80))
     return out + [L(junta([esfera((-0.019, y0 + 0.012 * k, -0.130 + 0.016 * k), (0.007, 0.0115, 0.0115), 10, 8) for k in (1, -1)]), "b", "placa", teto=200)]
 

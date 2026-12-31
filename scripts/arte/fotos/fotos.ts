@@ -4,7 +4,6 @@
  */
 import {
   Box3,
-  type Camera,
   Group,
   Matrix4,
   Mesh,
@@ -43,6 +42,8 @@ declare global {
     gente: () => string[];
     pessoa: (name: string, pose: CharacterPose) => Promise<string>;
     peca: (name: string) => Promise<string>;
+    /** Uma pessoa virada para onde a cena de um banner pede, maior. */
+    cena: (name: string, yaw: number) => Promise<string>;
   }
 }
 
@@ -97,8 +98,8 @@ light.suit(null);
 const print = document.createElement('canvas');
 
 /** Uma foto do que está em cena, de `high` de altura no meio e `near` vezes mais perto. */
-function shoot(high: number, near: number, across = 0, tall = 1, view: Camera = camera) {
-  const [width, height] = [SIZE, Math.round(SIZE * tall)];
+function shoot(high: number, near: number, across = 0, tall = 1, width = SIZE) {
+  const height = Math.round(width * tall);
   renderer.setSize(width * SHARP, height * SHARP, false);
   frameStanding(camera, width / height);
   camera.zoom = near;
@@ -106,7 +107,7 @@ function shoot(high: number, near: number, across = 0, tall = 1, view: Camera = 
   camera.lookAt(across, high, 0);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
-  renderer.render(scene, view);
+  renderer.render(scene, camera);
   print.width = width;
   print.height = height;
   const paper = given(print.getContext('2d'));
@@ -135,6 +136,8 @@ async function onBody(
   figure.dispose();
   return photo;
 }
+window.cena = (name, yaw) =>
+  onBody(given(people.get(name)), yaw, () => shoot(1.52, 1.08, 0, 1.25, 640));
 /** Só estas partes da roupa. */
 const only =
   (parts: readonly string[]) =>
@@ -145,13 +148,49 @@ const only =
       .map((piece) => ({ ...piece, parts })),
   });
 
-/** O que se segura deitado. */
-const FLAT = new Set(['mao-controle', 'mao-portatil']);
+/** Coisas chatas: o lado largo fica de frente. O número gira na tela, e o sinal escolhe a face. */
+const FLAT: Partial<Record<string, [turn: number, face: 1 | -1]>> = {
+  'mao-controle': [Math.PI, -1],
+  'mao-portatil': [0, -1],
+  'mao-celular': [Math.PI / 2, 1],
+  'mao-estrela': [0.3, 1],
+  'mao-monge': [0, 1],
+  'mao-monge-esq': [0, 1],
+  'mao-runas-esq': [Math.PI / 2, -1],
+};
+/** Giro em volta do próprio eixo, para mostrar a alça ou a cara. */
+const SPIN: Partial<Record<string, number>> = { 'mao-caneca': 1.5, 'mao-abobora': 2.7 };
+
+/** Os três eixos da forma, do mais comprido ao mais fino. */
+function axesOf(points: Vector3[]) {
+  const middle = points.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(points.length);
+  const spread = (axis: Vector3) =>
+    points.reduce((sum, p) => sum + p.clone().sub(middle).dot(axis) ** 2, 0);
+  /** Procura, em todas as direções perpendiculares a `not`, a que tem mais (ou menos) espalhamento. */
+  const seek = (better: (a: number, b: number) => boolean, not?: Vector3) => {
+    let best = new Vector3(0, 1, 0);
+    let value: number | null = null;
+    for (let i = 0; i < 900; i += 1) {
+      const y = 1 - (2 * i + 1) / 900;
+      const r = Math.sqrt(1 - y * y);
+      const axis = new Vector3(Math.cos(i * 2.39996) * r, y, Math.sin(i * 2.39996) * r);
+      if (not) axis.addScaledVector(not, -axis.dot(not)).normalize();
+      const now = spread(axis);
+      if (value === null || better(now, value)) [best, value] = [axis, now];
+    }
+    return best;
+  };
+  const thin = seek((x, y) => x < y);
+  const long = seek((x, y) => x > y, thin);
+  return { thin, long };
+}
+
 /** O que se segura, sozinho: a haste em diagonal, com o lado mais largo para quem olha. */
 async function held(file: string) {
   const { sheet, meshes } = await openPiece<PieceSheet>(source.pieces, file);
   const [weapon] = Object.values(sheet.armas ?? {});
   const group = new Group();
+  const points: Vector3[] = [];
   for (const { geometry, material } of meshes) {
     const { zona } = material.userData as { zona?: string };
     const paint = finishMaterial(material, light, new Vector3(), material.name !== 'mecha');
@@ -160,36 +199,50 @@ async function held(file: string) {
     mesh.castShadow = !material.transparent;
     mesh.receiveShadow = true;
     group.add(mesh);
+    const at = geometry.getAttribute('position');
+    for (let i = 0; i < at.count; i += 7) points.push(new Vector3().fromBufferAttribute(at, i));
   }
+  const [X, Y, Z] = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+  const spin = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
+  const flat = FLAT[file];
   if (weapon) {
     const [front, up] = [new Vector3(...weapon.frente), new Vector3(...weapon.cima)];
-    const kind = sheet.mao?.tipo;
-    const facing = kind === 'escudo' || kind === 'objeto' || kind === 'leve';
-    const side = new Vector3().crossVectors(up, front).normalize();
-    const from = new Matrix4().makeBasis(
-      facing ? side : front,
-      up,
-      facing ? front : side.clone().negate(),
-    );
-    const turn = new Quaternion()
-      .setFromRotationMatrix(from)
-      .invert()
-      .premultiply(
-        new Quaternion().setFromAxisAngle(
-          new Vector3(0, 0, 1),
-          FLAT.has(file) ? -Math.PI / 2 : file === 'mao-guitarra' ? -0.5 : facing ? 0 : -Math.PI / 5,
-        ),
+    if (flat) {
+      const { thin, long } = axesOf(points);
+      const view = thin.clone().multiplyScalar(Math.sign(thin.dot(front) || 1) * flat[1]);
+      const from = new Matrix4().makeBasis(long, new Vector3().crossVectors(view, long), view);
+      group.quaternion
+        .setFromRotationMatrix(from)
+        .invert()
+        .premultiply(spin(Z, flat[0]))
+        .premultiply(spin(Y, -0.3))
+        .premultiply(spin(X, 0.25));
+    } else {
+      const kind = sheet.mao?.tipo;
+      const facing = kind === 'escudo' || kind === 'objeto' || kind === 'leve';
+      const side = new Vector3().crossVectors(up, front).normalize();
+      const from = new Matrix4().makeBasis(
+        facing ? side : front,
+        up,
+        facing ? front : side.clone().negate(),
       );
-    if (facing)
-      turn.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), kind === 'escudo' ? 0.35 : -0.45));
-    group.quaternion.copy(turn);
+      group.quaternion.setFromRotationMatrix(from).invert();
+      if (facing)
+        group.quaternion.premultiply(
+          spin(Y, (kind === 'escudo' ? 0.35 : -0.45) + (SPIN[file] ?? 0)),
+        );
+      else group.quaternion.premultiply(spin(Z, file === 'mao-guitarra' ? -0.5 : -Math.PI / 5));
+    }
   }
   group.updateMatrixWorld(true);
   const box = new Box3().setFromObject(group, true);
   const [middle, size] = [box.getCenter(new Vector3()), box.getSize(new Vector3())];
   const scale = 2.0 / Math.max(size.x, size.y, 0.05);
   group.scale.setScalar(scale);
-  group.position.copy(middle).multiplyScalar(-scale).add(new Vector3(0, 1.8, 0));
+  group.position
+    .copy(middle)
+    .multiplyScalar(-scale)
+    .add(new Vector3(0, 1.8, 0));
   floor.add(group);
   const photo = shoot(1.8, 1.72);
   group.removeFromParent();
@@ -206,7 +259,10 @@ const SHIRT: Partial<CharacterLook> = {
   outfit: 'camiseta',
   paints: { 'roupa.a': '#9aa1b0', 'roupa.g': '#9aa1b0' },
 };
-const face = (high = 2.7, near = 4.3, across = 0) => () => shoot(high, near, across);
+const face =
+  (high = 2.7, near = 4.3, across = 0) =>
+  () =>
+    shoot(high, near, across);
 
 const [PIECE_ART, HAND_ART] = [/^([a-z]+)-(.+)$/, /^mao-/];
 window.peca = async (name) => {
@@ -223,7 +279,7 @@ window.peca = async (name) => {
     case 'marca':
       return onBody({ ...OPEN, mark: is }, 0.1, face(2.64, 6.4));
     case 'cabelo':
-      return onBody({ ...PLAIN, hair: is }, 0.5, face(2.7, 3.1));
+      return onBody({ ...PLAIN, hair: is }, 0.5, face(2.62, 3.5));
     case 'barba':
       return onBody({ ...PLAIN, beard: is }, 0.35, face(2.58, 4.4));
     case 'chapeu':

@@ -306,6 +306,8 @@ export default function Turntable({
           // Mais larga que o boneco: asa e lança passam da caixa quando ele vira.
           'absolute inset-y-0 -inset-x-[30%] touch-pan-y select-none',
           ready ? 'cursor-grab active:cursor-grabbing' : 'opacity-0',
+          // De perto, o corpo passa da borda de baixo: ele some aos poucos, sem corte.
+          view !== 'corpo' && '[mask-image:linear-gradient(black_80%,transparent)]',
         )}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

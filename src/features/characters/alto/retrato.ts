@@ -78,6 +78,7 @@ async function hold(
     pad.matrix.copy(wrist);
     if (side === 'R') pad.matrix.scale(new Vector3(-1, 1, 1));
     pad.matrix.multiply(pad.matrix.clone().makeTranslation(shift.x, shift.y, shift.z));
+    pad.matrixWorldNeedsUpdate = true;
     pad.castShadow = true;
     pad.receiveShadow = true;
     return pad;

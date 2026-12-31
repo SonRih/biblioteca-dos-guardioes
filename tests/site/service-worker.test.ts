@@ -63,7 +63,7 @@ describe('service worker do app shell (ADR-059)', () => {
   });
 
   it('pré-cache: artes e 3D ficam de fora, só entram quando usados', () => {
-    const heavy = ['assets/roupa-abc.bin', 'assets/Turntable-abc.js', 'assets/arte-abc.webp'];
+    const heavy = ['assets/roupa-abc.bin', 'assets/motor-3d-abc.js', 'assets/arte-abc.webp'];
     const source = buildServiceWorker(TEMPLATE, [
       ...FILES,
       ...heavy.map((path) => ({ path, content: Buffer.from('x') })),

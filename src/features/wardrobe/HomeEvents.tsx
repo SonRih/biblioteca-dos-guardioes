@@ -1,29 +1,14 @@
 import { Link } from 'react-router';
 
-import {
-  questLabel,
-  questTitle,
-  skinPiece,
-  displaySkin,
-  type GameEvent,
-} from '../../domain/wardrobe/wardrobe';
-import type { CharacterLook } from '../../domain/characters/look';
+import { skinModel } from '../../domain/wardrobe/models';
+import { questLabel, questTitle, skinPiece, type GameEvent } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
-import { useMyLook } from '../companions/use-companions';
 import { useUserClock } from '../journey/use-journey';
 import { useWardrobe } from '../progress/use-progress';
 import { eventInfo, eventWhen, questEvents } from './event';
 
-function EventCard({
-  event,
-  look,
-  wide,
-}: {
-  event: GameEvent;
-  look: CharacterLook;
-  wide: boolean;
-}) {
+function EventCard({ event, wide }: { event: GameEvent; wide: boolean }) {
   const { today } = useUserClock();
   const ready = event.open && event.done >= event.needs;
   const skin = event.prizes.map((prize) => skinPiece(prize.assetRef)).find(Boolean);
@@ -78,7 +63,7 @@ function EventCard({
             wide && 'lg:mr-[12%] lg:w-52',
           )}
         >
-          <CharacterFigure look={displaySkin(look, skin)} className="w-full" />
+          <CharacterFigure look={skinModel(skin)} className="w-full" />
         </span>
       )}
     </Link>
@@ -90,7 +75,6 @@ function EventCard({
  * missões à vista. Quem decide o que já foi anunciado é o servidor.
  */
 export function HomeEvents() {
-  const look = useMyLook();
   const events = questEvents(useWardrobe().data?.events ?? []).filter(
     (event) => event.picked === null,
   );
@@ -103,7 +87,7 @@ export function HomeEvents() {
       className={cn('grid gap-4', events.length > 1 && 'xl:grid-cols-2')}
     >
       {events.map((event) => (
-        <EventCard key={event.key} event={event} look={look} wide={events.length === 1} />
+        <EventCard key={event.key} event={event} wide={events.length === 1} />
       ))}
     </section>
   );

@@ -1,23 +1,17 @@
 import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../domain/characters/look';
 import { skinModel, SKIN_PIECES } from '../../domain/wardrobe/models';
+import { FILES } from './photo-files';
 import type { CharacterPose } from './pictures';
 
 /**
  * As fotos que já vêm com o app (ADR-122), tiradas pelo mesmo motor (`scripts/arte/fotos`): os modelos prontos, cada skin em quem
  * a apresenta e cada peça sozinha. As telas abrem na hora, também num aparelho sem 3D.
  */
-const FILES = import.meta.glob<string>('./fotos/**/*.webp', {
-  eager: true,
-  query: '?url&no-inline',
-  import: 'default',
-});
 const photo = (name: string) => FILES[`./fotos/${name}.webp`] ?? null;
 
 /** A mesma aparência escrita sempre do mesmo jeito; efeito e pedestal não aparecem na foto. */
 function canon(look: CharacterLook): string {
-  const { aura, stand, petColor, ...rest } = look;
-  void aura;
-  void stand;
+  const { petColor, ...rest } = { ...look, aura: null, stand: null };
   const paints = Object.entries(rest.paints).sort(([a], [b]) => a.localeCompare(b));
   const all = { ...rest, paints, pet: rest.pet && [rest.pet, petColor] };
   return JSON.stringify(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));

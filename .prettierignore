@@ -14,5 +14,6 @@ README.md
 CLAUDE.md
 PROMPT-INICIAL-CLAUDE.md
 
-# Fichas dos modelos 3D, geradas por scripts/arte/alta
+# Fichas dos modelos e das peças em 3D, geradas por scripts/arte
 src/features/characters/alto/modelos/
+src/features/characters/alto/pecas/

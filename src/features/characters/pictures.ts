@@ -27,9 +27,7 @@ const KEEP = 160;
 
 /** Só o que aparece na foto: efeito e pedestal ficam fora dela. */
 function keyOf(look: CharacterLook, pose: CharacterPose): string {
-  const { aura, stand, petColor, ...rest } = look;
-  void aura;
-  void stand;
+  const { petColor, ...rest } = { ...look, aura: null, stand: null };
   const cloud = look.outfit === 'tempestade' ? cloudColor() : null;
   return JSON.stringify([pose, rest, look.pet && petColor, cloud]);
 }

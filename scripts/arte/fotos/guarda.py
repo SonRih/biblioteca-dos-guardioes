@@ -8,7 +8,7 @@ from PIL import Image
 entra = Path(sys.argv[1])
 sai = Path(__file__).resolve().parents[3] / "src/features/characters/fotos"
 total = 0
-for foto in sorted(entra.rglob("*.png")):
+for foto in sorted(f for pasta in ("modelos", "skins", "pecas") for f in (entra / pasta).glob("*.png")):
     destino = sai / foto.relative_to(entra).with_suffix(".webp")
     destino.parent.mkdir(parents=True, exist_ok=True)
     peca = destino.parent.name == "pecas"

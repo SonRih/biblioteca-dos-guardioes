@@ -48,7 +48,7 @@ function edgesOf(name: ClosedSkin, { ossos, armas }: Sheet): Edges {
       .addScaledVector(up, along)
       .addScaledVector(side, aside)
       .addScaledVector(new Vector3(...weapon.frente), ahead)
-      .toArray() as [number, number, number];
+      .toArray();
   return {
     ...(edge && { blade: [spot(...edge[0]), spot(...edge[1])] }),
     ...(barrel && {

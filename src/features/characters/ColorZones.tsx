@@ -123,6 +123,7 @@ export function ColorZones({
           <button
             key={zone}
             type="button"
+            aria-label={`Cor: ${label}`}
             aria-expanded={zone === open}
             aria-controls={panel}
             onClick={() => {

@@ -19,7 +19,7 @@ import sala4 from './arte/sala-4.webp';
 import sala5 from './arte/sala-5.webp';
 
 /**
- * A sala vem em duas camadas (`scripts/arte/personagem.py`): o fundo, já com a sombra de quem senta,
+ * A sala vem em duas camadas (`scripts/arte/amizade.py`): o fundo, já com a sombra de quem senta,
  * e o que fica na frente dos pés. A decoração (ADR-095) entra entre as duas.
  */
 const ROOMS = [

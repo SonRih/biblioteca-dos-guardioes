@@ -333,6 +333,7 @@ export const COLLECTIONS = [
   { key: 'CYBER', label: 'Guerra Estelar e Cyber', stand: 'estelar' },
   { key: 'RUNAS', label: 'Misticismo e Runas', stand: 'tempestade' },
   { key: 'MITOS', label: 'Mitos e Lendas', stand: 'trovao' },
+  { key: 'ERA', label: 'Era Perdida', stand: null },
 ] as const satisfies readonly { key: string; label: string; stand: Legend | null }[];
 
 /** Uma linha sobre cada skin das coleções, das festas e dos ofícios. */

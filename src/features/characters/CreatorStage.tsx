@@ -2,15 +2,8 @@ import type { CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import type { View } from './alto/camera';
 import { CharacterFigure } from './CharacterFigure';
+import type { StageMode } from './creator-tabs';
 import { TurnStage } from './TurnButton';
-
-/** Como ver: a câmera segue a parte que se mexe, fica no corpo inteiro, ou mostra os tamanhos usados no app. */
-export type StageMode = 'perto' | 'corpo' | 'miniatura';
-export const STAGE_MODES: Record<StageMode, string> = {
-  perto: 'De perto',
-  corpo: 'Corpo inteiro',
-  miniatura: 'Miniaturas',
-};
 
 /** O personagem em 3D no centro do criador, ou nos tamanhos em que aparece no app. */
 export function CreatorStage({

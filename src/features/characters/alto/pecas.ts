@@ -129,7 +129,10 @@ function measure(geometry: BufferGeometry, scale: number) {
 /** Abre um arquivo uma vez só; trocar de cor ou de corpo não baixa nem lê de novo. */
 export function openPiece<S>(source: PieceSource, name: string): Promise<Piece<S>> {
   let files = opened.get(source);
-  if (!files) opened.set(source, (files = new Map()));
+  if (!files) {
+    files = new Map<string, Promise<Piece<unknown>>>();
+    opened.set(source, files);
+  }
   let piece = files.get(name);
   if (!piece) {
     piece = source.file(name).then(async (data) => {

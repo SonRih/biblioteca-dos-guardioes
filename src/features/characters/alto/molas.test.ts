@@ -33,7 +33,7 @@ function stage(name: Caped, turn: (time: number) => number = () => 0.2) {
     time += seconds;
     const moment = actor.at(time);
     const angle = turn(time - 10) + moment.yaw;
-    rig.play(moment.frame, angle, seconds, [0, 0], moment.grips);
+    rig.play(moment.frame, angle, moment.grips);
     air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(moment.wind);
     springs.step(seconds, air, angle);
     return springs.ahead();

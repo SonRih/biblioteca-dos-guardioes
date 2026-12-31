@@ -74,6 +74,11 @@ export interface Float {
   rhythm: readonly [turn: number, rise: number, spin: number, phase: number];
 }
 const FLOOR = 0.02;
+/** Voltas por segundo a partir das quais a coisa voa em volta da pessoa; abaixo disso ela só balança. */
+const FLIES = 0.06;
+/** Quanto ela balança para cada lado, em radianos, e quanto desce ao cruzar a frente. */
+const SWING = 0.2;
+const DIP = 1.05;
 /** Passos até o cabelo e o pano pararem no lugar. */
 const SETTLE = 90;
 const WEAPON = 'arma.R';
@@ -234,16 +239,26 @@ export function assemble({
   }));
   let drift = 0;
   const step = new Matrix4();
-  /** Cada coisa gira em torno da pessoa e de si mesma, e sobe e desce no tempo dela. */
+  /**
+   * O que é lento balança no lugar dele, sem nunca passar na frente do rosto; o que voa de verdade dá a volta inteira e
+   * desce quando cruza a frente.
+   */
   const hover = (angle: number, seconds: number) => {
     drift += seconds;
     for (const { at: from, place, rhythm } of hovering) {
       const [turn, rise, spin, phase] = rhythm;
-      const [round, lift] = [2 * Math.PI, Math.sin((drift * 0.22 + phase) * 2 * Math.PI) * rise];
+      const round = 2 * Math.PI;
+      const flies = turn > FLIES;
+      const way = flies
+        ? drift * turn * round
+        : SWING * Math.sin((drift * turn * 1.5 + phase) * round);
+      const ahead = Math.max(0, Math.cos(way + Math.atan2(from.x, from.z)));
+      const lift =
+        Math.sin((drift * 0.22 + phase) * round) * rise - (flies ? DIP * ahead * ahead : 0);
       place
-        .makeRotationY(angle + drift * turn * round)
+        .makeRotationY(angle + way)
         .multiply(step.makeTranslation(from.x, from.y + lift, from.z))
-        .multiply(step.makeRotationY((drift * spin + phase * 0.12) * round))
+        .multiply(step.makeRotationY(flies ? 0 : (drift * spin + phase * 0.12) * round))
         .multiply(step.makeTranslation(-from.x, -from.y, -from.z));
     }
   };

@@ -64,6 +64,7 @@ export async function openPet(
     const mesh = new Mesh(geometry, material);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(item.matrixWorld);
+    mesh.matrixWorldNeedsUpdate = true;
     mesh.castShadow = !lamp;
     mesh.receiveShadow = !lamp;
     group.add(mesh);

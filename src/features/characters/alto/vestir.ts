@@ -123,7 +123,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const place = (ends: [string, Three][]) =>
         ends.map(([bone, at]): [number, Three] => [
           find(bone),
-          warp.spot(at, find(bone)).toArray() as Three,
+          warp.spot(at, find(bone)).toArray(),
         ]);
       return { n, a: place(a), b: place(b), r: r * warp.girth(find(given(a[0])[0])) };
     }),
@@ -303,7 +303,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const name = n.startsWith('arma.') ? n : `${tag}/${n}`;
       index.set(name, bones.length);
       if (ritmo) floats.push({ bone: name, rhythm: ritmo });
-      bones.push({ n: name, p: parent, at: warp.spot(spot, lead).toArray() as Three });
+      bones.push({ n: name, p: parent, at: warp.spot(spot, lead).toArray() });
       owner.push(lead);
     }
     const joint = (name: string) => index.get(`${tag}/${name}`) ?? find(name);
@@ -312,7 +312,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       const lead = given(owner[joint(pai)]);
       springs.correntes.push({
         ossos: ossos.map(joint),
-        ponta: warp.spot(tipo ? ponta : fit(ponta), lead).toArray() as Three,
+        ponta: warp.spot(tipo ? ponta : fit(ponta), lead).toArray(),
         pai: joint(pai),
         ...(tipo && { tipo }),
       });
@@ -328,8 +328,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
       });
       if (skirt) for (const knot of knots) hung.add(knot);
     }
-    const moved = (spot: Three, side = 'R') =>
-      warp.spot(spot, find(`wrist.${side}`)).toArray() as Three;
+    const moved = (spot: Three, side = 'R') => warp.spot(spot, find(`wrist.${side}`)).toArray();
     for (const [weapon, { frente, cima, pontas }] of Object.entries(sheet.armas ?? {}) as [
       string,
       Weapon,
@@ -400,7 +399,7 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     ossos: bones,
     armas,
     molas: springs,
-    cabeca: warp.spot(base.cabeca, head).toArray() as Three,
+    cabeca: warp.spot(base.cabeca, head).toArray(),
     alto: warp.spot([0, base.alto, 0], head).y,
     olho: warp.spot([0, base.olho, 0], head).y,
   };
