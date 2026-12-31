@@ -10,6 +10,7 @@ import {
   PCFShadowMap,
   RepeatWrapping,
   Vector3,
+  Vector4,
   type WebGLRenderer,
 } from 'three';
 
@@ -205,14 +206,34 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
 #endif
 }`;
 
+/** Quanto cada material espalha a luz, nas peças que não trazem isso pintado. */
+const ROUGH: Partial<Record<string, number>> = { metal: 0.3, placa: 0.34, couro: 0.5, osso: 0.6 };
+/** A pintura das peças guarda claros até 1,22: em luz linear, isto devolve o branco ao lugar. */
+const PAINT_GAIN = 1.567;
+/** Peça montável: a cor de cada zona entra sobre a pintura neutra, e a máscara traz a segunda cor. */
+const DYED = `
+vec3 tinta = diffuse;
+#ifdef USE_AOMAP
+  tinta = mix(tinta, uCor2, texture2D(aoMap, vAoMapUv).r);
+#endif
+if (!gl_FrontFacing) tinta = mix(tinta, uForro.rgb, uForro.a);
+#ifdef USE_MAP
+  tinta *= texture2D(map, vMapUv).rgb * ${PAINT_GAIN.toFixed(3)};
+#endif
+tinta *= pow(vColor.g * 1.22, 2.2);
+diffuseColor.rgb = tinta;`;
+
 const LOCK = 'mecha';
 const worn = (from: MeshStandardMaterial) => ({
   value: (from.userData.rasgo as number | undefined) ?? 1,
 });
 
-export function finishMaterial(from: MeshStandardMaterial, light: Light, head: Vector3) {
+export function finishMaterial(from: MeshStandardMaterial, light: Light, head: Vector3, dyed = false) {
   const finish = FINISHES.indexOf(from.name);
   const lock = from.name === LOCK;
+  const uCor2 = { value: new Color() };
+  /** O avesso: uma cor e quanto dela vale. */
+  const uForro = { value: new Vector4(0, 0, 0, 0) };
   const material = new MeshLambertMaterial({
     side: DoubleSide,
     color: from.color,
@@ -231,7 +252,7 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
     from.map.wrapS = RepeatWrapping;
     from.map.needsUpdate = true;
   }
-  const uniforms = { uCabeca: { value: head }, uRasgo: worn(from) };
+  const uniforms = { uCabeca: { value: head }, uRasgo: worn(from), uCor2, uForro };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, light.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -253,19 +274,22 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
       .replace(
         '#include <common>',
         `#include <common>\n#define CLASSE ${String(finish)}
-        varying vec3 vLiso; uniform vec3 uQuente, uFrio, uClaraoDe; uniform float uClarao;
+        varying vec3 vLiso; uniform vec3 uQuente, uFrio, uClaraoDe, uCor2; uniform vec4 uForro; uniform float uClarao;
         ${lock ? 'varying vec3 vFio; uniform float uRasgo;' : ''}`,
       )
       .replace('void main() {', `#include <shadowmask_pars_fragment>\n${SHADING}\nvoid main() {`)
-      .replace('#include <map_fragment>', lock ? STRAND : '#include <map_fragment>')
-      .replace('#include <color_fragment>', lock ? '' : '#include <color_fragment>')
+      .replace('#include <map_fragment>', lock ? STRAND : dyed ? DYED : '#include <map_fragment>')
+      .replace('#include <color_fragment>', lock || dyed ? '' : '#include <color_fragment>')
       .replace(
         '#include <opaque_fragment>',
         `vec3 orm = vec3(1.0, 0.5, 0.0);
-        #ifdef USE_AOMAP
-          orm = texture2D(aoMap, vAoMapUv).rgb;
-        #endif
-        ${lock ? 'orm = vec3(vColor.a, fio.g, fio.r);' : ''}
+        ${
+          lock
+            ? 'orm = vec3(vColor.a, fio.g, fio.r);'
+            : dyed
+              ? `orm = vec3(vColor.r, ${(ROUGH[from.name] ?? 0.7).toFixed(2)}, 0.0);`
+              : '#ifdef USE_AOMAP\norm = texture2D(aoMap, vAoMapUv).rgb;\n#endif'
+        }
         outgoingLight = pinta(diffuseColor.rgb, normal, normalize(vLiso), normalize(vViewPosition), directionalLights[0].direction, getShadowMask(), orm);
         if (uClarao > 0.0) {
           vec3 ate = uClaraoDe + vViewPosition;
@@ -277,12 +301,14 @@ export function finishMaterial(from: MeshStandardMaterial, light: Light, head: V
         #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => `alto-${String(finish)}`;
+  material.customProgramCacheKey = () => `alto-${String(finish)}-${String(dyed)}`;
+  material.userData.cor2 = uCor2.value;
+  material.userData.forro = uForro.value;
   return material;
 }
 
 /** Contorno fino, na cor escurecida da própria peça. */
-export function outlineMaterial(from: MeshStandardMaterial) {
+export function outlineMaterial(from: MeshStandardMaterial, dyed = false) {
   const lock = from.name === LOCK;
   const width = lock || from.name === 'pele' ? '0.00022' : '0.00040';
   const material = new MeshBasicMaterial({
@@ -293,6 +319,7 @@ export function outlineMaterial(from: MeshStandardMaterial) {
     alphaToCoverage: lock,
   });
   const uRasgo = worn(from);
+  if (dyed) material.userData.ganho = PAINT_GAIN;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uRasgo = uRasgo;
     if (lock)

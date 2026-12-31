@@ -25,13 +25,12 @@ import { type ClipLibrary, createClips } from '../../../src/features/characters/
 import { given } from '../../../src/features/characters/alto/dado';
 import { createBursts } from '../../../src/features/characters/alto/efeitos';
 import {
-  type Figure,
   FIGURE_SIZE,
   type FigureSource,
   openFigure,
-  type Sheet,
 } from '../../../src/features/characters/alto/figura';
 import { createLight, finishMaterial } from '../../../src/features/characters/alto/luz';
+import type { Figure, Sheet } from '../../../src/features/characters/alto/montagem';
 import { type BoneData, createRig } from '../../../src/features/characters/motor/corpo';
 import { type Bones, frameStanding } from '../../../src/features/characters/motor/estudio';
 import { sitting, VICTORY } from '../../../src/features/characters/motor/movimentos';

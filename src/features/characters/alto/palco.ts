@@ -7,9 +7,10 @@ import type { Stage3D } from '../scene3d';
 import { FIGURE_FILES } from './arquivos';
 import { ACTS, type Act } from './atos';
 import { createBursts } from './efeitos';
-import { type Figure, FIGURE_SIZE, openFigure } from './figura';
+import { FIGURE_SIZE, openFigure } from './figura';
 import { createLight } from './luz';
 import { openPet, type Pet } from './mascote';
+import type { Figure } from './montagem';
 
 /** Escudo e garra ocupam o lugar do mascote: com eles, ele fica um pouco mais para fora e para a frente. */
 const PET_SPOT: Partial<Record<FigureName, [number, number, number]>> = {

@@ -2,7 +2,8 @@ import type { FigureName } from '../../../domain/characters/catalog';
 import { loadPacked } from '../packed';
 import type { ClipLibrary } from './clipes';
 import { given } from './dado';
-import type { FigureSource, Sheet } from './figura';
+import type { FigureSource } from './figura';
+import type { Sheet } from './montagem';
 
 /**
  * Os modelos de acabamento alto (`scripts/arte/alta`), comprimidos com gzip como as outras peças. Cada um só desce quando

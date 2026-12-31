@@ -6,7 +6,7 @@ import { loadPacked } from '../packed';
 import { ACTS, createActor, type Act } from './atos';
 import { createClips, type ClipLibrary } from './clipes';
 import { given } from './dado';
-import type { Sheet } from './figura';
+import type { Sheet } from './montagem';
 import { createSprings, TEMPERS } from './molas';
 
 const sheets = import.meta.glob<Sheet>('./modelos/*.json', { eager: true, import: 'default' });
