@@ -2,8 +2,10 @@ import { Group, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 
 import { petOf, type CharacterLook } from '../../../domain/characters/look';
 import { type AuraPlace, SHADOW_SIZE, type Silhouette } from '../aura/caixa';
+import type { Grade } from '../aura/chegada';
 import { ACTS, type Act } from './atos';
 import { createFraming, isCloseUp, type View, WHOLE } from './camera';
+import { type Arrival, ARRIVAL_ACT, ARRIVAL_LENGTH, arrivalAt } from './chegada';
 import { createBursts } from './efeitos';
 import { type Costume, MODEL_FILES, openCostume, trailOf } from './figurino';
 import { createLight } from './luz';
@@ -29,6 +31,10 @@ export interface Stage3D {
   /** Um instante da vida do personagem. */
   live: (seconds: number) => void;
   play: (act: StageAct, seconds: number) => void;
+  /** Quem está em cena chega: em luz, do alto ou no escuro, conforme a raridade. */
+  enter: (grade: Grade, seconds: number) => void;
+  /** O instante da chegada; nulo quando ela já acabou. */
+  arrival: () => Arrival | null;
   /** Aproxima da parte que a pessoa está mexendo. */
   look: (view: View, still: boolean) => void;
   /** O aparelho não acompanha: sai a sombra e o contorno, e o pelo fica com menos camadas. */
@@ -81,6 +87,28 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   /** Quando o último instante vivo foi desenhado: enquanto eles vêm, girar não precisa de um desenho a mais. */
   let lived = -Infinity;
   const middle = new Vector3();
+  let entry: { grade: Grade; since: number; acted: boolean } | null = null;
+  let coming: Arrival | null = null;
+  /** Um passo da chegada, antes de desenhar. */
+  const arrive = (figure: Costume['figure']) => {
+    if (!entry) return;
+    const time = now - entry.since;
+    if (time > ARRIVAL_LENGTH[entry.grade]) {
+      entry = null;
+      coming = null;
+      framing.lead(null);
+      return;
+    }
+    coming = arrivalAt(entry.grade, time, framing.whole());
+    framing.lead(coming.shot);
+    const at = ARRIVAL_ACT[entry.grade];
+    if (at !== null && !entry.acted && time >= at) {
+      entry.acted = true;
+      // O golpe da lendária é o que deixa rastro; quem não tem, faz o primeiro.
+      const strong = ACTS.toReversed().find((act) => figure.role.acts[act].trail) ?? 'golpe';
+      figure.actor.play(entry.grade === 'epica' ? 'queda' : strong, entry.since + at);
+    }
+  };
   /** O contorno de quem está em cena, para o efeito nascer dele: só é copiado se alguém pedir. */
   let shadow: (Silhouette & { image: HTMLCanvasElement }) | null = null;
   let shadowed = 0;
@@ -104,10 +132,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     const { figure, size } = worn;
     const passed = Math.max(now - before, 0);
     before = now;
+    arrive(figure);
     const friend = together();
     const aside = friend?.stance().shift ?? 0;
     shift += (aside - shift) * (fresh ? 1 : 1 - Math.exp(-Math.min(passed, 0.1) * 7));
-    floor.position.set(-shift * Math.cos(angle), 0, shift * Math.sin(angle));
+    floor.position.set(-shift * Math.cos(angle), coming?.lift ?? 0, shift * Math.sin(angle));
     den.visible = friend !== null;
     if (pet) {
       if (pet.rides) framing.crowd({ ...WHOLE, ...pet.stance() }, false);
@@ -204,6 +233,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       else if (ACTS.includes(act)) worn?.figure.actor.play(act, seconds);
       draw();
     },
+    enter(grade, seconds) {
+      now = seconds;
+      // Montada, a pessoa já chega nas costas do bicho.
+      if (!worn || pet?.rides) return;
+      entry = { grade, since: seconds, acted: false };
+      fresh = true;
+      draw();
+    },
+    arrival: () => coming,
     look(next, still) {
       if (isCloseUp(next) !== isCloseUp(view)) fresh ||= pet?.rides ?? false;
       view = next;
@@ -245,6 +283,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
         }
         return shadow.stamp > 0 ? shadow : null;
       },
+      power: () => coming?.power ?? 1,
+      arrival: () => (entry ? { grade: entry.grade, seconds: now - entry.since } : null),
     },
     dispose() {
       gone = true;

@@ -1,3 +1,5 @@
+import type { Grade } from './chegada';
+
 /** A caixa do efeito em volta da moldura do personagem: quanto mais larga, mais alta e quanto sobe o meio. */
 export const BOX = { wide: 1.9, tall: 1.24, rise: 0.1 } as const;
 /** A mesma caixa, para a página. */
@@ -29,6 +31,10 @@ export interface Silhouette {
 export interface AuraPlace {
   view: () => Viewpoint;
   who: () => Silhouette | null;
+  /** Quanto do efeito aparece, de 0 a 1. */
+  power?: () => number;
+  /** A entrada em andamento e há quantos segundos ela começou. */
+  arrival?: () => { grade: Grade; seconds: number } | null;
 }
 /** Uma pessoa em pé, como na foto. */
 export const STANDING: Viewpoint = { turn: 0.16, high: 1.66, near: 1, across: 0, size: 1 };

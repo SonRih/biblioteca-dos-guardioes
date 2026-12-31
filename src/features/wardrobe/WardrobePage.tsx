@@ -2,12 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { AURAS } from '../../domain/characters/catalog';
-import {
-  collectionStep,
-  fullLegend,
-  showpiece,
-  type CharacterLook,
-} from '../../domain/characters/look';
+import { fullLegend, showpiece, type CharacterLook } from '../../domain/characters/look';
 import {
   claimable,
   COLLECTIONS,
@@ -26,14 +21,12 @@ import {
 } from '../../domain/wardrobe/wardrobe';
 import { skinModel } from '../../domain/wardrobe/models';
 import { cn } from '../../shared/cn';
-import { useLiveEffects } from '../../shared/fx/prefs';
 import { formatInstantDate } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { useToast } from '../../shared/ui/toast-context';
 import { avatarFrameArt } from '../account/components/avatar-borders';
 import { CharacterFigure } from '../characters/CharacterFigure';
-import { EnteringFigure } from '../characters/Entrance';
 import { LEGEND_STANDS } from '../characters/stands';
 import { StagePicker } from '../characters/StagePicker';
 import { TurnButton } from '../characters/TurnButton';
@@ -52,6 +45,8 @@ import { eventInfo, eventWhen, questEvents } from './event';
 import { PetCard } from './PetCard';
 import { Bar, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
+import { RARITY_FRAMES } from './rarity-frames';
+import { RarityGuide } from './RarityGuide';
 import { SkinReveal, type Revealed } from './SkinReveal';
 import { petIn, withPiece } from './wear';
 
@@ -92,7 +87,6 @@ function SkinCard({
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
-  const live = useLiveEffects();
   const owned = skin.unlockedAt !== null;
   const worn = look.outfit === skin.piece && look.hat === skin.piece;
   // Só a lendária feita de peças tem estágios; o personagem pronto já vem completo (ADR-120).
@@ -100,8 +94,8 @@ function SkinCard({
   // Skin de festa também se apresenta (ADR-107): cartão largo e entrada própria.
   const show = showpiece(wearSkin(look, skin.piece)) !== null;
   const wide = skin.legendary || show;
+  const frame = skin.rarity ? RARITY_FRAMES[skin.rarity] : undefined;
   const [stage, setStage] = useState(worn ? look.stage : null);
-  const [play, setPlay] = useState(0);
   const wearing = worn && look.stage === stage;
   const dressed = { ...wearSkin(look, skin.piece), stage };
   // Na vitrine, só a skin; o efeito e o mascote aparecem quando ela está vestida (ADR-119).
@@ -120,9 +114,6 @@ function SkinCard({
           setLook.mutate(
             { companionId: null, look: dressed },
             {
-              onSuccess: () => {
-                setPlay((times) => times + 1);
-              },
               onError: () => {
                 toast.show({ tone: 'error', title: 'Não foi possível vestir a skin.' });
               },
@@ -181,18 +172,16 @@ function SkinCard({
         'relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border p-3 sm:p-5',
         wide && 'sm:flex-row sm:items-center',
         show && !legend && 'col-span-2 4xl:col-span-1',
-        skin.legendary
-          ? 'border-gold/60 bg-[radial-gradient(circle_at_50%_28%,rgb(233_196_106/0.28),transparent_62%)]'
-          : skin.unique && owned
-            ? UNIQUE
-            : owned
-              ? 'border-accent/60 bg-[radial-gradient(circle_at_50%_30%,rgb(240_166_58/0.2),transparent_60%)]'
-              : 'border-border bg-surface',
+        frame?.border ?? 'border-border',
       )}
+      style={
+        frame && {
+          backgroundImage: `radial-gradient(circle at ${wide ? '26% 50%' : '50% 30%'}, ${frame.light}, transparent 62%)`,
+        }
+      }
     >
-      <EnteringFigure
+      <CharacterFigure
         look={shown}
-        play={play}
         className={cn(
           'mx-auto w-full',
           wide ? 'max-w-80 shrink-0 sm:w-[48%]' : 'max-w-68',
@@ -219,18 +208,6 @@ function SkinCard({
         <HowEarned item={skin} />
         {action}
         <div className="mt-auto flex flex-wrap gap-2">
-          {live && (show || collectionStep(shown)) && (
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label={`Ver a entrada de ${skin.name}`}
-              onClick={() => {
-                setPlay((times) => times + 1);
-              }}
-            >
-              Ver a entrada
-            </Button>
-          )}
           <TurnButton
             look={wearing ? dressed : { ...displaySkin(look, skin.piece), stage }}
             name={skin.name}
@@ -762,6 +739,7 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
         />
       )}
       <GiftInvite always />
+      <RarityGuide />
       {unique.length > 0 && (
         <Shelf
           id="titulo-edicao-unica"

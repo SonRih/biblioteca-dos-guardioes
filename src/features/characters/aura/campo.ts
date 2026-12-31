@@ -19,15 +19,16 @@ export interface Tuning {
 const FLOW = `
 in vec2 at; out vec4 color;
 ${SHADOW}
+// O ruído é lido sem escolher detalhe: dentro do laço, o aparelho teria de comparar vizinhos a cada passo.
 vec2 stream(vec2 p, float t) {
-  vec2 big = texture(noises, vec2(p.x * 0.16, p.y * 0.11 - t * 0.10 * P.x) * P.w).rg - 0.5;
-  vec2 low = texture(noises, vec2(p.x * 0.42 + 0.3, p.y * 0.27 - t * 0.28 * P.x) * P.w).gr - 0.5;
+  vec2 big = textureLod(noises, vec2(p.x * 0.16, p.y * 0.11 - t * 0.10 * P.x) * P.w, 0.0).rg - 0.5;
+  vec2 low = textureLod(noises, vec2(p.x * 0.42 + 0.3, p.y * 0.27 - t * 0.28 * P.x) * P.w, 0.0).gr - 0.5;
   return vec2((big.x * 2.0 + low.x * 1.3) * P.y - p.x * Q.w * smoothstep(0.0, 2.4, p.y), 1.0 + (big.y + low.y) * 0.7);
 }
 float spark(vec2 p, float when) {
   when *= P.x * 0.59;
-  float round_ = texture(noises, vec2(p.x * 0.5, when * 0.33 + p.y * 0.21) * P.w + seed * 0.37).b;
-  float grain = texture(noises, vec2(p.x * 0.9 + 0.5, when * 0.6 + p.y * 0.4) * P.w).r;
+  float round_ = textureLod(noises, vec2(p.x * 0.5, when * 0.33 + p.y * 0.21) * P.w + seed * 0.37, 0.0).b;
+  float grain = textureLod(noises, vec2(p.x * 0.9 + 0.5, when * 0.6 + p.y * 0.4) * P.w, 0.0).r;
   return smoothstep(0.22 - R.x, 0.78 - R.x * 0.3, round_ * 0.7 + grain * 0.5);
 }
 float ring(float x) { x /= Q.z; return -side * sqrt(max(0.0, 1.0 - x * x)) * Q.z * TILT; }

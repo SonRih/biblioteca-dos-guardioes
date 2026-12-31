@@ -60,7 +60,7 @@ describe('guarda-roupa (ADR-094)', () => {
     const { container, user } = setup();
     await screen.findByRole('heading', { name: 'Por nível' });
     await user.click(
-      card(container, 'neon').getByRole('button', { name: 'Girar Piloto Neon em 3D' }),
+      card(container, 'neon').getByRole('button', { name: 'Ver em cena: Piloto Neon' }),
     );
     const dialog = within(await screen.findByRole('dialog', { name: 'Piloto Neon' }));
     expect(await dialog.findByText('Não deu para abrir o 3D neste aparelho.')).toBeInTheDocument();

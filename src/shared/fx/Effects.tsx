@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 import { cn } from '../cn';
-import { runFlow, type Flow } from './flow';
 import { runBurst, runParticles, type ParticleName } from './particles';
 import { useLiveEffects } from './prefs';
 
@@ -31,24 +30,6 @@ export function Particles({
       aria-hidden="true"
       data-efeito={kind}
       className={cn('pointer-events-none absolute inset-0 size-full', className)}
-    />
-  );
-}
-
-/** Fogo, sombra, raio e os outros efeitos contínuos (ADR-119). Parado quando a pessoa desliga os efeitos. */
-export function FlowLayer({ flow, className }: { flow: Flow; className?: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useLiveEffects();
-  useEffect(() => {
-    if (!canvas.current) return undefined;
-    return runFlow(canvas.current, flow, { animate: live });
-  }, [flow, live]);
-  return (
-    <canvas
-      ref={canvas}
-      aria-hidden="true"
-      data-fluxo={flow.kind}
-      className={cn('pointer-events-none absolute', className)}
     />
   );
 }

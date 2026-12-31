@@ -1,6 +1,7 @@
 import type { AURAS, Value } from '../../domain/characters/catalog';
 import { closedSkin, type CharacterLook } from '../../domain/characters/look';
 import { lookColor, skinPiece, type SkinPiece } from '../../domain/wardrobe/wardrobe';
+import type { Grade } from './aura/chegada';
 import type { StyleName } from './aura/estilos';
 
 /** A cor de cada efeito livre, para a luz que aparece antes dele. */
@@ -29,18 +30,26 @@ const COLORS: Record<Value<typeof AURAS>, string> = {
   galaxia: '#8a5cff',
 };
 
-/** As épicas, as lendárias e as de festa têm efeito próprio, com o nome da skin. */
-export const OWN = [
+/** As épicas têm efeito próprio, com o nome da skin. */
+const EPIC = [
   ...(['cristal', 'ciborgue', 'vampiro', 'relojoeira', 'rastreadora', 'navegador'] as const),
   ...(['tambor', 'ronin', 'cartografo', 'aurora', 'fantasma', 'relampago', 'veu'] as const),
   'selvagem',
+] as const satisfies readonly (SkinPiece & StyleName)[];
+/** As lendárias e as de festa têm o efeito inteiro. */
+const GRAND = [
   ...(['dragao', 'solar', 'tempo', 'crepusculo', 'valquiria', 'cometa', 'jarl'] as const),
   ...(['corsario', 'monge', 'estelar', 'tempestade', 'trovao', 'ceifador'] as const),
   ...(['alvorada', 'vazio', 'presas'] as const),
   ...(['cabra', 'natal', 'frevo', 'toca', 'arraial', 'ventos', 'papelao', 'lanterna'] as const),
 ] as const satisfies readonly (SkinPiece & StyleName)[];
+export const OWN = [...EPIC, ...GRAND] as const;
 /** A incomum não acende nada. */
 const PLAIN: SkinPiece = 'arcade';
+
+/** A skin vestida por inteiro; nula em quem montou o próprio visual. */
+const wholeSkin = (look: CharacterLook): SkinPiece | null =>
+  look.hat === look.outfit || closedSkin(look) ? skinPiece(look.outfit) : null;
 
 /**
  * O que acompanha esta aparência (ADR-124): o efeito escolhido ou o da skin vestida por inteiro. A rara leva só a luz da cor dela;
@@ -48,7 +57,24 @@ const PLAIN: SkinPiece = 'arcade';
  */
 export function auraOf(look: CharacterLook): { name: StyleName | null; color: string } | null {
   if (look.aura) return { name: look.aura, color: COLORS[look.aura] };
-  const piece = look.hat === look.outfit || closedSkin(look) ? skinPiece(look.outfit) : null;
+  const piece = wholeSkin(look);
   if (!piece || piece === PLAIN) return null;
   return { name: OWN.find((name) => name === piece) ?? null, color: lookColor(look) };
+}
+
+/** Como esta aparência chega: cada raridade tem a sua entrada. */
+export function gradeOf(look: CharacterLook): Grade {
+  const piece = wholeSkin(look);
+  if (GRAND.some((name) => name === piece)) return 'lendaria';
+  return EPIC.some((name) => name === piece) ? 'epica' : 'rara';
+}
+
+const GOLD = '#f0a63a';
+/** A luz do pedestal: a cor de quem está em cima, sempre viva, mesmo quando a roupa é escura. */
+export function glowOf(look: CharacterLook): string {
+  const color = auraOf(look)?.color;
+  if (!color) return GOLD;
+  const parts = [1, 3, 5].map((from) => parseInt(color.slice(from, from + 2), 16));
+  const lift = 235 / Math.max(...parts, 1);
+  return `rgb(${parts.map((part) => String(Math.round(part * lift))).join(' ')})`;
 }

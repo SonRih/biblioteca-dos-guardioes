@@ -11,10 +11,7 @@ import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
-import { CharacterFigure } from '../characters/CharacterFigure';
-import { EnteringFigure, Opening } from '../characters/Entrance';
-import { Pedestal } from '../characters/Pedestal';
-import { standOf } from '../characters/stands';
+import { TurnStage } from '../characters/TurnButton';
 import { useCompanionActions } from '../companions/use-companions';
 import { RarityLabel } from './Rarity';
 
@@ -25,13 +22,9 @@ export interface Revealed {
   look: CharacterLook;
 }
 
-/** Quando a silhueta vira personagem, em milissegundos: o mesmo tempo está em `styles.css`. */
-const TURN = 1300;
-
 /**
- * A skin que acabou de ser conquistada (ADR-116): a luz baixa, as partículas da coleção chegam, a
- * silhueta sobe no pedestal e ganha cor com a entrada dela; só então vêm o nome e os botões. Com os
- * efeitos desligados, tudo já está lá.
+ * A skin que acabou de ser conquistada (ADR-116 e ADR-124): a luz baixa e ela chega em 3D, com a entrada da raridade dela; só então
+ * vêm o nome e os botões. Com os efeitos desligados, tudo já está lá.
  */
 export function SkinReveal({
   skin,
@@ -48,20 +41,9 @@ export function SkinReveal({
   const [lit, setLit] = useState(!live);
   const actions = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (lit) {
-      actions.current?.querySelector('button')?.focus({ preventScroll: true });
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      setLit(true);
-    }, TURN);
-    return () => {
-      window.clearTimeout(timer);
-    };
+    if (lit) actions.current?.querySelector('button')?.focus({ preventScroll: true });
   }, [lit]);
   const color = lookColor(skin.look);
-  const grand = skin.rarity === 'LEGENDARY' || skin.rarity === 'UNIQUE' || completed !== undefined;
-  const colors = [color, '#ffe2a0', '#ffffff'];
   return (
     <Dialog open stage title={skin.name} onClose={onClose}>
       <div
@@ -73,26 +55,14 @@ export function SkinReveal({
         style={{ '--cor': color, '--luz': color } as React.CSSProperties}
       >
         <div aria-hidden="true" className="revela-fundo absolute inset-0 -z-20" />
-        <div aria-hidden="true" className="relative aspect-[4/5] h-[min(52dvh,44rem)] lg:h-[74dvh]">
-          <Pedestal glow color={color} stand={standOf(skin.look)} />
-          <div className={cn('relative', !lit && 'revela-vulto')}>
-            {lit && live && (
-              // A silhueta espera atrás até a entrada terminar: o pedestal nunca fica vazio.
-              <CharacterFigure
-                look={skin.look}
-                pose="vitoria"
-                effects={false}
-                className="revela-sobra absolute inset-0"
-              />
-            )}
-            <EnteringFigure look={skin.look} play={lit && live ? 1 : 0} pose="vitoria" />
-          </div>
-          {/* Fitas só no que é raro de verdade: lendária, edição única ou coleção fechada. */}
-          {live && grand && (
-            <span className="absolute -inset-x-[45%] -inset-y-[12%]">
-              <Opening colors={colors} after={TURN + 700} />
-            </span>
-          )}
+        <div className="relative aspect-[4/5] h-[min(52dvh,44rem)] lg:h-[74dvh]">
+          <TurnStage
+            look={skin.look}
+            entrance={live}
+            onArrive={() => {
+              setLit(true);
+            }}
+          />
         </div>
         <div
           ref={actions}

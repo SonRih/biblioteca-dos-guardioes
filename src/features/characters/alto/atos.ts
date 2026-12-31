@@ -10,6 +10,8 @@ import { copyFrame, mixFrames, type Aim, type Clips } from './clipes';
 
 export type Act = 'golpe' | 'segundo' | 'terceiro';
 export const ACTS: readonly Act[] = ['golpe', 'segundo', 'terceiro'];
+/** `queda`: a aterrissagem de quem chega do alto, igual para todos. */
+type Move = Act | 'queda';
 /** Os nomes são os das expressões gravadas no modelo. */
 export type Face = Partial<Record<'piscar' | 'raiva' | 'sorriso' | 'grito' | 'desdem', number>>;
 export type Burst = 'tiro' | 'impacto-direito' | 'impacto-esquerdo' | 'poeira';
@@ -130,11 +132,24 @@ function stare({ turns }: Frame, k: number) {
   }
 }
 
+/** Fica no ar enquanto o corpo desce e cai agachado no fim. */
+const FALL: Gesture = {
+  label: 'Cair',
+  steps: [
+    { clip: 'NinjaJump_Idle_Loop', until: 0.42, ease: 0 },
+    { clip: 'NinjaJump_Land', ease: 0.05 },
+  ],
+  bursts: [[0.42, 'poeira']],
+  face: (time) => ({ raiva: 0.7, grito: swell(0.25, 0.4, 0.7, 1.0, time) }),
+  wind: 0.6,
+};
+
 const inside = (spans: readonly Span[] | undefined, time: number) =>
   spans?.some(([from, to]) => time >= from && time <= to) ?? false;
 
 export function createActor(role: Role, clips: Clips) {
-  let act: Act | null = null;
+  let act: Move | null = null;
+  const gestureOf = (move: Move) => (move === 'queda' ? FALL : role.acts[move]);
   let since = 0;
   /** Até que ponto do gesto os efeitos já saíram. */
   let checked = -1;
@@ -169,7 +184,7 @@ export function createActor(role: Role, clips: Clips) {
   };
 
   return {
-    play(next: Act, seconds: number) {
+    play(next: Move, seconds: number) {
       act = next;
       since = seconds;
       checked = -1;
@@ -177,7 +192,7 @@ export function createActor(role: Role, clips: Clips) {
     },
     at(seconds: number): Moment {
       const time = seconds - since;
-      let gesture = act ? role.acts[act] : null;
+      let gesture = act ? gestureOf(act) : null;
       const current = gesture ? stepAt(gesture.steps, time) : null;
       if (!current) {
         act = null;

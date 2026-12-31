@@ -36,6 +36,13 @@ export interface Style {
   /** Quanto a luz vaza em volta do que brilha. */
   bloom: number;
 }
+/** O que entra por cima do efeito de sempre: a força dele e as camadas de uma entrada, com o relógio delas. */
+export interface Extra {
+  power: number;
+  layers: readonly Layer[];
+  seconds: number;
+}
+const NOTHING: Extra = { power: 1, layers: [], seconds: 0 };
 
 const FAR = 13.2;
 /** Metade do que a câmera vê, na altura, onde a pessoa está. */
@@ -62,8 +69,22 @@ type Name = (typeof NAMES)[number];
 
 interface Program {
   program: WebGLProgram;
-  at: Record<Name, WebGLUniformLocation | null>;
+  /** Nulo enquanto o aparelho ainda monta o desenho. */
+  at: Record<Name, WebGLUniformLocation | null> | null;
 }
+/** `falta`: alguma camada ainda está sendo montada. `perdeu`: o aparelho tomou a tela de volta. */
+export type Outcome = 'pronto' | 'falta' | 'perdeu';
+/** As telas de trabalho de um tamanho. */
+interface Boards {
+  drawn: Board;
+  ink: WebGLRenderbuffer;
+  depth: WebGLRenderbuffer;
+  pass: WebGLFramebuffer;
+  small: [Board, Board];
+  tiny: [Board, Board];
+}
+/** Quantos tamanhos ficam prontos ao mesmo tempo. */
+const SIZES = 5;
 interface Board {
   frame: WebGLFramebuffer;
   texture: WebGLTexture;
@@ -123,7 +144,8 @@ void main() {
 const channels = (color: string) =>
   [1, 3, 5].map((from) => (parseInt(color.slice(from, from + 2), 16) / 255) ** 1);
 
-function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): WebGLProgram {
+/** Manda montar, sem esperar. */
+function launch(gl: WebGL2RenderingContext, vertex: string, fragment: string): WebGLProgram {
   const program = gl.createProgram();
   for (const [type, text] of [
     [gl.VERTEX_SHADER, vertex],
@@ -137,6 +159,9 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  return program;
+}
+function check(gl: WebGL2RenderingContext, program: WebGLProgram): WebGLProgram {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const logs = (gl.getAttachedShaders(program) ?? []).map((one) => gl.getShaderInfoLog(one));
     throw new Error(`efeito não montou: ${logs.join(' ')} ${gl.getProgramInfoLog(program) ?? ''}`);
@@ -182,7 +207,7 @@ export function createMotor() {
   const simple = (fragment: string) => {
     let program = plain.get(fragment);
     if (!program) {
-      program = compile(gl, FULL, fragment);
+      program = check(gl, launch(gl, FULL, fragment));
       plain.set(fragment, program);
     }
     gl.useProgram(program);
@@ -228,28 +253,30 @@ export function createMotor() {
     return texture;
   };
 
-  let size = [0, 0];
-  let boards: {
-    drawn: Board;
-    ink: WebGLRenderbuffer;
-    depth: WebGLRenderbuffer;
-    pass: WebGLFramebuffer;
-    small: [Board, Board];
-    tiny: [Board, Board];
-  } | null = null;
-  const drop = (board: Board) => {
-    gl.deleteTexture(board.texture);
-    gl.deleteFramebuffer(board.frame);
-  };
-  const fit = (width: number, height: number) => {
-    if (boards && size[0] === width && size[1] === height) return boards;
-    if (boards) {
-      [boards.drawn, ...boards.small, ...boards.tiny].forEach(drop);
-      gl.deleteRenderbuffer(boards.ink);
-      gl.deleteRenderbuffer(boards.depth);
-      gl.deleteFramebuffer(boards.pass);
+  const drop = ({ drawn, ink, depth, pass, small, tiny }: Boards) => {
+    for (const { texture, frame } of [drawn, ...small, ...tiny]) {
+      gl.deleteTexture(texture);
+      gl.deleteFramebuffer(frame);
     }
-    size = [width, height];
+    gl.deleteRenderbuffer(ink);
+    gl.deleteRenderbuffer(depth);
+    gl.deleteFramebuffer(pass);
+  };
+  const sizes = new Map<string, Boards>();
+  /** As telas deste tamanho; as que ninguém usa há mais tempo dão lugar às novas. */
+  const fit = (width: number, height: number): Boards => {
+    const key = `${String(width)}x${String(height)}`;
+    const kept = sizes.get(key);
+    if (kept) {
+      sizes.delete(key);
+      sizes.set(key, kept);
+      return kept;
+    }
+    const oldest = [...sizes].slice(0, Math.max(0, sizes.size - SIZES + 1));
+    for (const [name, boards] of oldest) {
+      drop(boards);
+      sizes.delete(name);
+    }
     const drawn = sheet(width, height);
     const [ink, depth, pass] = [
       gl.createRenderbuffer(),
@@ -267,22 +294,30 @@ export function createMotor() {
       const [w, h] = [Math.max(1, Math.round(width / by)), Math.max(1, Math.round(height / by))];
       return [sheet(w, h), sheet(w, h)];
     };
-    boards = { drawn, ink, depth, pass, small: pair(4), tiny: pair(16) };
-    return boards;
+    const made = { drawn, ink, depth, pass, small: pair(4), tiny: pair(16) };
+    sizes.set(key, made);
+    return made;
   };
 
-  const program = (layer: Layer): Program => {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  /** O desenho da camada; nulo enquanto o aparelho monta. */
+  const program = (layer: Layer): Required<Program> | null => {
     const key = layer.vertex + layer.fragment;
     let made = programs.get(key);
     if (!made) {
-      const compiled = compile(gl, HEADER + layer.vertex, HEADER + layer.fragment);
-      made = {
-        program: compiled,
-        at: Object.fromEntries(
-          NAMES.map((name) => [name, gl.getUniformLocation(compiled, name)]),
-        ) as Program['at'],
-      };
+      made = { program: launch(gl, HEADER + layer.vertex, HEADER + layer.fragment), at: null };
       programs.set(key, made);
+      if (parallel) return null;
+    }
+    if (!made.at) {
+      const done =
+        !parallel ||
+        (gl.getProgramParameter(made.program, parallel.COMPLETION_STATUS_KHR) as boolean);
+      if (!done) return null;
+      check(gl, made.program);
+      made.at = Object.fromEntries(
+        NAMES.map((name) => [name, gl.getUniformLocation(made.program, name)]),
+      ) as NonNullable<Program['at']>;
     }
     return made;
   };
@@ -315,8 +350,10 @@ export function createMotor() {
     seconds: number,
     view: Viewpoint,
     who: Silhouette | null,
+    extra: Extra,
     [width, height]: readonly [number, number],
-  ) => {
+  ): boolean => {
+    let waiting = false;
     const { drawn, pass, small, tiny } = fit(width, height);
     const half = HALF / view.near;
     const shadow = shadowOf(who);
@@ -326,21 +363,25 @@ export function createMotor() {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.DEPTH_TEST);
     plug(0, noise.texture);
     plug(1, shadow);
     const matrix = lens(view, half);
-    style.layers.forEach((layer, index) => {
+    const paintLayer = (layer: Layer, index: number, time: number) => {
       if (layer.only && layer.only !== way) return;
-      const { program: made, at } = program(layer);
-      gl.useProgram(made);
+      const made = program(layer);
+      if (!made?.at) {
+        waiting = true;
+        return;
+      }
+      const { at } = made;
+      gl.useProgram(made.program);
       plug(2, layer.art ? paints(layer.art) : null);
       gl.uniform1i(at.noises, 0);
       gl.uniform1i(at.mask, 1);
       gl.uniform1i(at.art, 2);
       gl.uniformMatrix4fv(at.cam, false, matrix);
-      gl.uniform1f(at.time, seconds);
+      gl.uniform1f(at.time, time);
       gl.uniform1f(at.turn, view.turn);
       gl.uniform1f(at.side, way);
       gl.uniform1f(at.seed, index);
@@ -382,6 +423,17 @@ export function createMotor() {
         gl.bindVertexArray(shape.array);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, shape.count, count);
       }
+    };
+    // Na entrada, o efeito de sempre vai aparecendo aos poucos, e as camadas dela vêm por cima, inteiras.
+    gl.blendColor(extra.power, extra.power, extra.power, extra.power);
+    gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE_MINUS_SRC_ALPHA);
+    if (extra.power > 0)
+      style.layers.forEach((layer, index) => {
+        paintLayer(layer, index, seconds);
+      });
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    extra.layers.forEach((layer, index) => {
+      paintLayer(layer, index, extra.seconds);
     });
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
@@ -429,10 +481,11 @@ export function createMotor() {
     gl.uniform1i(gl.getUniformLocation(finish, 'wide'), 2);
     gl.uniform1f(gl.getUniformLocation(finish, 'bloom'), style.bloom);
     cover();
+    return !waiting;
   };
 
   return {
-    /** Desenha um lado do efeito no canvas da página. `false`: o aparelho tomou a tela de volta. */
+    /** Desenha um lado do efeito no canvas da página. */
     draw(
       target: HTMLCanvasElement,
       style: Style,
@@ -440,15 +493,16 @@ export function createMotor() {
       seconds: number,
       view: Viewpoint,
       who: Silhouette | null,
-    ): boolean {
-      if (lost) return false;
+      extra: Extra = NOTHING,
+    ): Outcome {
+      if (lost) return 'perdeu';
       const [width, height] = [Math.min(target.width, MAX), Math.min(target.height, MAX)];
-      paint(style, way, seconds, view, who, [width, height]);
+      const whole = paint(style, way, seconds, view, who, extra, [width, height]);
       const paper = target.getContext('2d');
-      if (!paper) return false;
+      if (!paper) return 'perdeu';
       paper.clearRect(0, 0, target.width, target.height);
       paper.drawImage(canvas, 0, 0, width, height, 0, 0, target.width, target.height);
-      return true;
+      return whole ? 'pronto' : 'falta';
     },
   };
 }

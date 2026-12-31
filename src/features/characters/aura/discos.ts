@@ -36,7 +36,7 @@ export const waves = floor(
   float light = 0.0;
   for (int i = 0; i < 3; i++) {
     float t = fract(time * P.z + float(i) / 3.0), far = 0.18 + 0.82 * t;
-    float soft = texture(noises, vec2(atan(q.y, q.x) / TAU * 2.0, time * 0.1 + float(i))).r;
+    float soft = textureLod(noises, vec2(atan(q.y, q.x) / TAU * 2.0, time * 0.1 + float(i)), 0.0).r;
     light += smoothstep(P.w * (1.0 + t), 0.0, abs(r - far + (soft - 0.5) * 0.05)) * (1.0 - t) * (1.0 - t) * smoothstep(0.0, 0.1, t);
   }
   vec3 c = mix(mid, hot, light) * light;

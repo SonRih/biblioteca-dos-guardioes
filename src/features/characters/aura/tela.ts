@@ -1,6 +1,7 @@
 import type { AuraPlace } from './caixa';
+import { arrivalLayers, type Grade } from './chegada';
 import { STYLES, type StyleName } from './estilos';
-import { createMotor, type Motor } from './motor';
+import { type Colors, createMotor, type Layer, type Motor, type Style } from './motor';
 
 /**
  * Mantém vivos os efeitos que estão à vista (ADR-124). Um relógio só para todos: a cada quadro ele desenha quem está esperando há
@@ -31,6 +32,7 @@ const PACES = [30, 45, 80] as const;
 /** Quantos pontos da imagem para cada ponto da página, e o máximo de largura. */
 const SCALES = [1, 0.72, 0.5] as const;
 const WIDEST = 1000;
+const STEP = 32;
 let level = 0;
 let frame = 0;
 let before = 0;
@@ -60,7 +62,12 @@ function tick(now: number) {
   const until = performance.now() + BUDGET;
   for (const one of due) {
     one.last = now;
-    one.paint(now / 1000);
+    try {
+      one.paint(now / 1000);
+    } catch {
+      // Este aparelho não monta este efeito: fica a luz, e os outros seguem.
+      all.delete(one);
+    }
     if (performance.now() > until) break;
   }
 }
@@ -73,6 +80,21 @@ function wake() {
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', wake);
 
+/** Três tons a partir de uma cor: fundo, cor viva e quase branco. */
+function tones(color: string): Colors {
+  const parts = [1, 3, 5].map((from) => parseInt(color.slice(from, from + 2), 16));
+  const top = Math.max(...parts, 1);
+  const hex = (mix: (part: number) => number) =>
+    `#${parts.map((part) => Math.round(mix(part)).toString(16).padStart(2, '0')).join('')}`;
+  const bright = (part: number) => (part / top) * 255;
+  return [
+    hex((part) => bright(part) * 0.4),
+    hex((part) => bright(part) * 0.9 + 25),
+    hex((part) => 255 - (255 - bright(part)) * 0.28),
+  ];
+}
+const EMPTY: Style = { bloom: 0.8, layers: [] };
+
 /** Um instante bonito, para quem desligou os efeitos. */
 const STILL = 3;
 /** Quanto a imagem parada espera a silhueta chegar. */
@@ -81,20 +103,42 @@ const PATIENCE = 2500;
 /** Liga o efeito nas duas telas, a de trás e a da frente. Devolve como desligar. */
 export function runAura(
   [behind, front]: readonly [HTMLCanvasElement, HTMLCanvasElement],
-  name: StyleName,
+  { name, color }: { name: StyleName | null; color: string },
   place: AuraPlace,
-  { animate }: { animate: boolean },
+  { animate, onReady }: { animate: boolean; onReady: () => void },
 ): () => void {
-  const style = STYLES[name];
-  const paint = (seconds: number) => {
+  const style: Style = name ? STYLES[name] : EMPTY;
+  // A entrada usa as cores da luz que o efeito põe na borda do corpo; sem efeito, os tons da cor da skin.
+  const colors = style.layers.at(-1)?.colors ?? tones(color);
+  let scene: { grade: Grade; layers: readonly Layer[] } | null = null;
+  const extra = () => {
+    const arrival = place.arrival?.() ?? null;
+    if (arrival && scene?.grade !== arrival.grade)
+      scene = { grade: arrival.grade, layers: arrivalLayers(arrival.grade, colors) };
+    return {
+      power: place.power?.() ?? 1,
+      layers: arrival && scene ? scene.layers : [],
+      seconds: arrival?.seconds ?? 0,
+    };
+  };
+  let ready = false;
+  /** Desenha um instante; verdadeiro quando saiu inteiro. */
+  const paint = (seconds: number): boolean => {
     const made = engine();
-    if (!made || !behind.width) return;
-    const [view, who] = [place.view(), place.who()];
-    const fine =
-      made.draw(behind, style, -1, seconds, view, who) &&
-      made.draw(front, style, 1, seconds, view, who);
+    if (!made || !behind.width) return false;
+    const [view, who, more] = [place.view(), place.who(), extra()];
+    const outcomes = [
+      made.draw(behind, style, -1, seconds, view, who, more),
+      made.draw(front, style, 1, seconds, view, who, more),
+    ];
     // O aparelho tomou a tela de fora: a próxima vez monta outra.
-    if (!fine) motor = undefined;
+    if (outcomes.includes('perdeu')) motor = undefined;
+    const whole = outcomes.every((outcome) => outcome === 'pronto');
+    if (whole && !ready) {
+      ready = true;
+      onReady();
+    }
+    return whole;
   };
   const start = Math.random() * 40;
   const own: Running = {
@@ -109,8 +153,9 @@ export function runAura(
       const dense = Math.min(window.devicePixelRatio || 1, 1.5) * (SCALES[level] ?? 0.5);
       const scale = Math.min(dense, WIDEST / width);
       for (const canvas of [behind, front]) {
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
+        // Tamanhos redondos: cartões quase iguais dividem as mesmas telas de trabalho.
+        canvas.width = Math.ceil((width * scale) / STEP) * STEP;
+        canvas.height = Math.ceil((height * scale) / STEP) * STEP;
       }
       own.paint(performance.now() / 1000);
     },
@@ -119,9 +164,9 @@ export function runAura(
   if (!animate) {
     const since = performance.now();
     own.paint = () => {
-      paint(STILL);
+      const whole = paint(STILL);
       window.clearTimeout(waiting);
-      if (!place.who() && performance.now() - since < PATIENCE)
+      if ((!whole || !place.who()) && performance.now() - since < PATIENCE)
         waiting = window.setTimeout(() => {
           own.paint(0);
         }, 120);
