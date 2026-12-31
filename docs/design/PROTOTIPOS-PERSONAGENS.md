@@ -1,7 +1,8 @@
 # Quatro protótipos de personagem
 
-Primeira rodada de 30/12/2026, em resposta ao "Plano de elevação artística e técnica" do dono. O piloto anterior
-(`PILOTO-ACABAMENTO.md`) **não foi aprovado**. Nada daqui está no app: fica no ramo `piloto/acabamento`.
+Registro das rodadas de 30/12/2026, em resposta ao "Plano de elevação artística e técnica" do dono. O piloto anterior
+(`PILOTO-ACABAMENTO.md`) **não foi aprovado**. Os quatro e a skin base foram aprovados no mesmo dia e entraram no app: a seção 11
+diz como ficou, e a `ADR-121`, o que foi decidido. A página dos protótipos ficou no histórico do ramo `piloto/acabamento`.
 
 ## 1. Diagnóstico por área
 
@@ -32,7 +33,7 @@ Todos são criações nossas. Nenhum usa partículas, aura ou fogo: a única luz
 2. `pessoa.py` — pele pintada, olhos, cílios, sobrancelha, barba e cabelo por guias que sentem peso e não entram no corpo.
 3. `p_<nome>.py` — roupa, armadura e arma exclusivas; `arsenal.py`, `placas.py` e `oficina.py` são ferramentas comuns.
 4. `faz4.py` — simula o pano, pinta as texturas e grava um `.glb` comum, com esqueleto e expressões.
-5. `prototipos/quatro` — a página, sobre o mesmo motor de movimento do app (`features/characters/motor/corpo.ts`).
+5. A página, sobre o mesmo motor de movimento do app (`features/characters/motor/corpo.ts`).
 
 **Modularidade.** Compartilham esqueleto, ferramentas e formato. Roupa, cabelo e arma são exclusivos. Para o Criador, só
 corpo, rosto, cabelo e roupas comuns precisam ser combináveis; as skins lendárias seguem fechadas (ADR-120).
@@ -177,9 +178,33 @@ lista `HairSample_Male` e `HairSample_Female` como CC0, com direitos renunciados
 ## 10. Arquivos
 
 `scripts/arte/alta/`: `{gente,pessoa,faz4,armas,movimentos,p_heroi,p_vilao,p_lutador,p_agente}.py`, e desta rodada
-`{cranio,fios,fio_textura,cabeleira,encaixa,base,p_base}.py` e `aperta.mjs`. Página: `prototipos/quatro/`. No app só mudou
-`src/features/characters/motor/corpo.ts` (`play`, movimento gravado). Nada disso está em produção, sem migration e sem variável de
-ambiente. Os modelos prontos ficam na página, fora do repositório.
+`{cranio,fios,fio_textura,cabeleira,encaixa,base,p_base}.py` e `aperta.mjs`.
 
-Ordem para refazer um personagem: `faz4.py` → `armas.py` → `cabeleira.py` → `encaixa.py` → `aperta.mjs`. Para a base, `base.py` no
-lugar dos dois primeiros.
+Ordem para refazer um personagem: `faz4.py` → `armas.py` → `cabeleira.py` → `encaixa.py` → `aperta.mjs` → `fotos/figuras.mjs` →
+`exportar.py figuras`. Para a base, `base.py` no lugar dos dois primeiros.
+
+## 11. Entrada no app (30/12, 21h34)
+
+O dono aprovou ("tudo melhorou da água pro vinho"), apontou dois defeitos e mandou lançar.
+
+| Queixa | Causa | Correção |
+| --- | --- | --- |
+| Em golpe brusco, a capa passava para a frente e ficava presa, no herói e no vilão | O pano só era empurrado para fora do corpo pelo caminho mais curto: se atravessasse, saía pela frente | Cada ponto sai sempre pelas costas e tem um limite no eixo do corpo. Sem a trava, o teste mede até 1,8 de avanço; com ela, 0,02 (o tronco tem 0,25 para cada lado) |
+| Cabelo se mexendo demais | A mecha ficava parada no ar enquanto a cabeça andava | Ela já vai metade junto com a cabeça, com mola mais firme: a velocidade das pontas cai 51% em média (de 25% a 69%, conforme o gesto) |
+| (achado na revisão) Girar o boneco com o dedo balançava tudo | O giro do palco contava como movimento do corpo | O giro leva cabelo e capa junto |
+
+**Onde está:** motor em `src/features/characters/alto` (`palco`, `figura`, `atos`, `clipes`, `molas`, `luz`, `efeitos`, `arquivos`),
+modelos em `alto/modelos`, imagens em `arte/<pose>/figura-*`. `aperta.mjs` agora grava `.bin` com gzip, o formato que o app já abria,
+e não mais `EXT_meshopt_compression`: o tamanho é o mesmo e não precisa de leitor.
+
+| | Triângulos | No app |
+| --- | --- | --- |
+| Guardião, corpo masculino e feminino | 72 e 70 mil | 1,2 MB cada |
+| Guardião da Alvorada (Aurel) | 180 mil | 3,5 MB |
+| Rei Faminto (Morghul) | 170 mil | 3,2 MB |
+| Punho do Relâmpago (Raiden Kuro) | 205 mil | 3,8 MB |
+| Rastreadora (Íris Vektor) | 180 mil | 3,3 MB |
+
+**Conferido:** os golpes de cada um por imagem, giro, troca de skin, Salão, Guarda-roupa, Criador, tela de conquista e página inicial,
+em computador e celular (tela), com a política de segurança do site ligada. **Não conferido:** fluidez em placa de vídeo real nesta
+versão e qualquer medição em celular.

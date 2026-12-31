@@ -28,7 +28,9 @@ const BUTTON =
 
 /** Intervalo entre dois desenhos: em meio passo para poupar bateria, ou inteiro para os golpes gravados. */
 const HALF_PACE = 32;
-const FULL_PACE = 14;
+const FULL_PACE = 12;
+/** Quanto dura, no máximo, um movimento pedido, com a volta ao repouso. */
+const ACT_TIME = 6000;
 
 /** Os movimentos que a pessoa pode pedir (ADR-118 e ADR-121). */
 const movesOf = (look: CharacterLook) => {
@@ -225,9 +227,10 @@ export default function Turntable({
   }, [engine, key]);
 
   // Respira e balança sozinho, só na tela. O aparelho que não acompanha fica com o boneco parado, que
-  // ainda gira com o dedo.
+  // ainda gira com o dedo e acorda para tocar um movimento.
   const live = useLiveEffects();
   const alive = state === 'pronto' && live;
+  const wake = useRef<(() => void) | null>(null);
   useEffect(() => {
     const element = host.current;
     if (!alive || !element) return undefined;
@@ -235,6 +238,7 @@ export default function Turntable({
     let last = 0;
     let before = 0;
     let tired = false;
+    let awake = 0;
     let lighter = false;
     let rest = engine === 'alto' ? FULL_PACE : HALF_PACE;
     // Não acompanhou: primeiro sai a sombra e o contorno; depois, metade dos desenhos; por fim, fica parado.
@@ -246,7 +250,7 @@ export default function Turntable({
       else tired = true;
     });
     const step = (now: number) => {
-      if (tired) return;
+      if (tired && now > awake) return;
       frame = requestAnimationFrame(step);
       if (before) pace(now - before);
       before = now;
@@ -260,9 +264,15 @@ export default function Turntable({
       if (entry?.isIntersecting) frame = requestAnimationFrame(step);
     });
     watcher.observe(element);
+    wake.current = () => {
+      awake = performance.now() + ACT_TIME;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(step);
+    };
     return () => {
       watcher.disconnect();
       cancelAnimationFrame(frame);
+      wake.current = null;
     };
   }, [alive, engine]);
 
@@ -340,7 +350,10 @@ export default function Turntable({
               key={name}
               type="button"
               className={cn(BUTTON, 'h-9 min-w-0 px-2.5')}
-              onClick={() => stage.current?.play(name, performance.now() / 1000)}
+              onClick={() => {
+                stage.current?.play(name, performance.now() / 1000);
+                wake.current?.();
+              }}
             >
               {label}
             </button>

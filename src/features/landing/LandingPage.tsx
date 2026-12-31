@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import estante from '../../shared/arte/estante.webp';
 import biblioteca from '../../shared/arte/nivel-biblioteca.webp';
 import forja from '../../shared/arte/nivel-forja.webp';
-import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, STARTER_LOOK, type CharacterLook } from '../../domain/characters/look';
 import { wearSkin, type SkinPiece } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
@@ -45,35 +45,14 @@ const REASONS = [
   },
 ];
 
-const skin = (piece: SkinPiece, look: Partial<CharacterLook>) =>
-  wearSkin({ ...DEFAULT_LOOK, ...look }, piece);
-/** Guardiões da casa: três de missão e dois livres, para mostrar a variedade. */
+const skin = (piece: SkinPiece) => wearSkin(DEFAULT_LOOK, piece);
+/** Guardiões da casa: o que é de todos no meio, e quatro de missão em volta. */
 const GUARDIANS: { name: string; color: string; look: CharacterLook; wide?: boolean }[] = [
-  {
-    name: 'Lobisomem da Alcateia',
-    color: '#d2773b',
-    look: skin('lobisomem', { skin: '#cc8a5f' }),
-    wide: true,
-  },
-  { name: 'Conde da Meia-Noite', color: '#c4142f', look: skin('vampiro', { skin: '#c9c3d6' }) },
-  {
-    name: 'Valquíria Celeste',
-    color: '#5fc8ff',
-    look: skin('valquiria', {
-      skin: '#8a5232',
-      eyes: 'cilios',
-      mouth: 'sorriso',
-      hair: 'tranca',
-      hairColor: '#f0b040',
-    }),
-  },
-  { name: 'Robô de Fliperama', color: '#29f0d0', look: skin('robo', {}) },
-  {
-    name: 'Guardião moderno',
-    color: '#f0a63a',
-    look: PRESETS.find((preset) => preset.key === 'moderno')?.look ?? DEFAULT_LOOK,
-    wide: true,
-  },
+  { name: 'Guardião da Alvorada', color: '#ffc766', look: skin('alvorada'), wide: true },
+  { name: 'Punho do Relâmpago', color: '#4fe0ff', look: skin('relampago') },
+  { name: 'Guardião', color: '#f0a63a', look: STARTER_LOOK },
+  { name: 'Rastreadora', color: '#60e2ce', look: skin('rastreadora') },
+  { name: 'Rei Faminto', color: '#d8404a', look: skin('vazio'), wide: true },
 ];
 
 const PROMISES = [

@@ -86,6 +86,7 @@ export async function openFigure(name: FigureName, source: FigureSource, light: 
   const middle = new Vector3(...sheet.cabeca);
 
   const meshes: SkinnedMesh[] = [];
+  const lines: SkinnedMesh[] = [];
   const faces: { mesh: SkinnedMesh; targets: [string, number][] }[] = [];
   const channels = new Map<string, (MeshLambertMaterial | MeshBasicMaterial)[]>();
   scene.traverse((item) => {
@@ -116,7 +117,7 @@ export async function openFigure(name: FigureName, source: FigureSource, light: 
     const mesh = add(finishMaterial(from, light, middle));
     mesh.receiveShadow = true;
     mesh.castShadow = !from.transparent && from.name !== 'olho' && from.name !== 'traco';
-    if (mesh.castShadow) add(outlineMaterial(from));
+    if (mesh.castShadow) lines.push(add(outlineMaterial(from)));
   });
 
   const index = new Map(sheet.ossos.map(({ n }, i) => [n, i]));
@@ -179,6 +180,8 @@ export async function openFigure(name: FigureName, source: FigureSource, light: 
   }));
   return {
     meshes,
+    /** Os contornos, que saem primeiro no aparelho que não acompanha. */
+    lines,
     sheet,
     actor,
     /** Os ossos, para quem posa a figura por outro caminho (as fotos). */

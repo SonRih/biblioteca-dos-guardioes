@@ -1,7 +1,7 @@
 # Piloto de acabamento dos personagens: auditoria e comparação de motores
 
-Estudo de 30/12/2026, a partir da análise enviada pelo dono. Nada daqui está no app: fica no ramo `piloto/acabamento`,
-em `scripts/arte/alta` (modelos) e `prototipos/acabamento` (página). Proposta de decisão em `ADR-121`.
+Estudo de 30/12/2026, a partir da análise enviada pelo dono. **Não foi aprovado** e não está no app: os modelos e a página ficaram
+no histórico do ramo `piloto/acabamento`. O que valeu dele está na `ADR-121`.
 
 ## 1. O que limitava a qualidade
 

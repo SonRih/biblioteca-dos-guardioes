@@ -42,12 +42,12 @@ export interface Temper {
   spread: number;
 }
 export const TEMPERS: Record<FigureName, Temper> = {
-  alvorada: { stiff: 0.12, heavy: 0.22, drag: 0.16, spread: 0.62 },
-  vazio: { stiff: 0.055, heavy: 0.5, drag: 0.15, spread: 0.75 },
-  relampago: { stiff: 0.2, heavy: 0.05, drag: 0.18, spread: 0.5 },
-  rastreadora: { stiff: 0.11, heavy: 0.3, drag: 0.15, spread: 0.62 },
-  'guardiao-m': { stiff: 0.2, heavy: 0.2, drag: 0.2, spread: 0.45 },
-  'guardiao-f': { stiff: 0.07, heavy: 0.55, drag: 0.16, spread: 0.75 },
+  alvorada: { stiff: 0.11, heavy: 0.22, drag: 0.14, spread: 0.65 },
+  vazio: { stiff: 0.05, heavy: 0.5, drag: 0.14, spread: 0.75 },
+  relampago: { stiff: 0.15, heavy: 0.05, drag: 0.14, spread: 0.6 },
+  rastreadora: { stiff: 0.08, heavy: 0.3, drag: 0.12, spread: 0.7 },
+  'guardiao-m': { stiff: 0.16, heavy: 0.2, drag: 0.16, spread: 0.5 },
+  'guardiao-f': { stiff: 0.06, heavy: 0.55, drag: 0.14, spread: 0.8 },
 };
 
 /** Forças e velocidades são por sexagésimo de segundo; cada passo anda uma parte disso, na taxa que a tela tiver. */
@@ -60,7 +60,7 @@ const FLOOR = 0.035;
 /** Em aparelho lento o corpo anda aos saltos; o cabelo não pode sair voando. */
 const TOP_SPEED = { lock: 0.036, cloth: 0.1 };
 /** Quanto cabelo e capa já vão junto com o corpo, em vez de ficar para trás: é o que segura o balanço num golpe. */
-const TOGETHER = { lock: 0.6, cloth: 0.3 };
+const TOGETHER = { lock: 0.5, cloth: 0.3 };
 /** Girar o boneco com o dedo não é o corpo se mexendo: só esta parte do giro balança cabelo e capa. */
 const SPIN_SHARE = 0.12;
 /** Até quanto cada ligação do pano encolhe, e com que força ela corrige. */

@@ -32,6 +32,9 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
   let before = 0;
   let fresh = true;
   let gone = false;
+  let lighter = false;
+  /** Quando o último instante vivo foi desenhado: enquanto eles vêm, girar não precisa de um desenho a mais. */
+  let lived = -Infinity;
 
   const draw = () => {
     if (gone || !worn) return;
@@ -63,6 +66,7 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
         worn?.figure.dispose();
         bursts.clear();
         bursts.dye(light.suit(name));
+        for (const line of figure.lines) line.visible = !lighter;
         floor.add(...figure.meshes);
         floor.scale.setScalar(FIGURE_SIZE[name] ?? 1);
         worn = { name, figure };
@@ -74,10 +78,11 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
     },
     turn(next) {
       angle = next;
-      draw();
+      if (performance.now() - lived > 100) draw();
     },
     live(seconds) {
       now = seconds;
+      lived = performance.now();
       draw();
     },
     play(move, seconds) {
@@ -87,6 +92,8 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
       draw();
     },
     lighten() {
+      lighter = true;
+      for (const line of worn?.figure.lines ?? []) line.visible = false;
       light.sun.castShadow = false;
       renderer.setPixelRatio(1);
       draw();

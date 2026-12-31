@@ -124,6 +124,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [118](adr/ADR-118-esqueleto-unico-dos-personagens.md) | Esqueleto único, corpos masculino e feminino, movimentos por alvos e fotos 2D tiradas pelo motor do app | APROVADA | dono 29/12 |
 | [119](adr/ADR-119-efeitos-por-shader.md) | Efeitos contínuos por shader, com uma tela WebGL só; vitrines mostram a skin sem o efeito e o mascote de quem olha | APROVADA | dono 29/12 |
 | [120](adr/ADR-120-herois-e-viloes.md) | Heróis e Vilões: seis skins fechadas, com personagem, efeito e missões próprios | APROVADA | dono 29/12 |
-| [121](adr/ADR-121-acabamento-alto-dos-personagens.md) | Acabamento alto dos personagens: pano simulado, placas, mechas e textura pintada, no motor atual | PROPOSTA | piloto 30/12 |
+| [121](adr/ADR-121-acabamento-alto-dos-personagens.md) | Acabamento alto dos personagens: modelo inteiro com física de cabelo e capa, movimento gravado e o Guardião como base livre | APROVADA | dono 30/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).
