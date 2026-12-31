@@ -162,7 +162,9 @@ function refaz(arquivo) {
     );
     let tri = Uint32Array.from(lista(p.indices).a);
     antes += tri.length / 3;
-    tri = simplifica(tri, at, corpo || miuda);
+    // A pele dos mascotes já vem na conta certa.
+    const pele = ['pelo', 'olho'].includes(doc.materials?.[p.material]?.name);
+    tri = simplifica(tri, at, corpo || miuda || pele);
     if (tri.length === 0) continue;
     const n = at.POSITION.n;
     // corpo: a ordem dos pontos fica, porque as expressões e as máscaras contam com ela

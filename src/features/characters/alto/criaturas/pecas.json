@@ -1,0 +1,1258 @@
+{
+ "capivara": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#a06a3c"
+   ],
+   "b": [
+    "Focinho e dorso",
+    "#5f3a22"
+   ],
+   "c": [
+    "Barriga",
+    "#d0a06a"
+   ],
+   "o": [
+    "Olhos",
+    "#3a2416"
+   ],
+   "k": [
+    "Nariz e unhas",
+    "#2a1d18"
+   ],
+   "d": [
+    "Dentes",
+    "#f2dfb0"
+   ],
+   "r": [
+    "Boca",
+    "#b5605c"
+   ],
+   "l": [
+    "Tangerina",
+    "#ff8a1f"
+   ],
+   "v": [
+    "Folha",
+    "#4fa03a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "caramelo": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#d28a3c"
+   ],
+   "b": [
+    "Focinho e costas",
+    "#8a4f20"
+   ],
+   "c": [
+    "Peito e patas",
+    "#fff0da"
+   ],
+   "o": [
+    "Olhos",
+    "#7a4418"
+   ],
+   "k": [
+    "Nariz e unhas",
+    "#241a18"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#e0707a"
+   ],
+   "l": [
+    "Bandana",
+    "#1f8a5a"
+   ],
+   "g": [
+    "Estampa",
+    "#ffd23f"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "caranguejo": {
+  "zonas": {
+   "a": [
+    "Casca",
+    "#e0582a"
+   ],
+   "b": [
+    "Costas",
+    "#9c2f1c"
+   ],
+   "c": [
+    "Barriga e juntas",
+    "#ffe0b8"
+   ],
+   "o": [
+    "Olhos",
+    "#2a1c16"
+   ],
+   "k": [
+    "Pontas",
+    "#4a1c14"
+   ],
+   "g": [
+    "Latão",
+    "#d9a441"
+   ],
+   "f": [
+    "Luz da lanterna",
+    "#ffd75a"
+   ],
+   "v": [
+    "Vidro",
+    "#ffe9a8"
+   ],
+   "s": [
+    "Craca",
+    "#f3e8d8"
+   ]
+  }
+ },
+ "cervo": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#5c6f8f"
+   ],
+   "b": [
+    "Manto",
+    "#2f3a5a"
+   ],
+   "c": [
+    "Peito e pintas",
+    "#eaf6ff"
+   ],
+   "f": [
+    "Aurora",
+    "#5ff0c8"
+   ],
+   "o": [
+    "Olhos",
+    "#7ff5d8"
+   ],
+   "k": [
+    "Cascos e nariz",
+    "#1f2536"
+   ],
+   "g": [
+    "Galhada",
+    "#d9fff2"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "coelho": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#b9c0f0"
+   ],
+   "b": [
+    "Sombras do luar",
+    "#7f86cf"
+   ],
+   "c": [
+    "Barriga e cauda",
+    "#fbfbff"
+   ],
+   "f": [
+    "Lua",
+    "#ffe08a"
+   ],
+   "o": [
+    "Olhos",
+    "#5a7bff"
+   ],
+   "n": [
+    "Nariz",
+    "#f0a0b4"
+   ],
+   "k": [
+    "Unhas",
+    "#8a8fb8"
+   ],
+   "d": [
+    "Dentes e bigodes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#d5808c"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "coruja": {
+  "zonas": {
+   "a": [
+    "Plumagem",
+    "#f0ebe0"
+   ],
+   "b": [
+    "Pintas e testa",
+    "#b98a4e"
+   ],
+   "c": [
+    "Peito",
+    "#fffaf0"
+   ],
+   "o": [
+    "Olhos",
+    "#ffb52e"
+   ],
+   "k": [
+    "Bico e garras",
+    "#3a3230"
+   ],
+   "g": [
+    "Latão",
+    "#d9a441"
+   ],
+   "h": [
+    "Cobre",
+    "#b0602e"
+   ],
+   "l": [
+    "Pés",
+    "#c9954a"
+   ],
+   "p": [
+    "Penas",
+    "#e9e2d2"
+   ],
+   "q": [
+    "Ponta das penas",
+    "#a9793e"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "corvo": {
+  "zonas": {
+   "a": [
+    "Plumagem",
+    "#2b2440"
+   ],
+   "b": [
+    "Reflexo",
+    "#4a3a7a"
+   ],
+   "c": [
+    "Peito",
+    "#3a3052"
+   ],
+   "f": [
+    "Eclipse",
+    "#ffb347"
+   ],
+   "o": [
+    "Olhos",
+    "#ffb347"
+   ],
+   "k": [
+    "Bico e garras",
+    "#17141f"
+   ],
+   "l": [
+    "Pés",
+    "#2a2533"
+   ],
+   "p": [
+    "Penas",
+    "#332a4e"
+   ],
+   "q": [
+    "Ponta das penas",
+    "#6a4fb0"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "dragao": {
+  "zonas": {
+   "a": [
+    "Escamas",
+    "#2f8f56"
+   ],
+   "b": [
+    "Dorso e membrana",
+    "#145c46"
+   ],
+   "c": [
+    "Barriga",
+    "#f1dc9a"
+   ],
+   "f": [
+    "Fogo",
+    "#ff9a2e"
+   ],
+   "o": [
+    "Olhos",
+    "#ffb52e"
+   ],
+   "k": [
+    "Garras",
+    "#2b2622"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#b8433c"
+   ],
+   "g": [
+    "Chifres e espinhos",
+    "#e8d8b0"
+   ],
+   "m": [
+    "Asas",
+    "#1f7a5a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "fenix": {
+  "zonas": {
+   "a": [
+    "Plumagem",
+    "#d8321f"
+   ],
+   "b": [
+    "Costas",
+    "#8f1424"
+   ],
+   "c": [
+    "Peito",
+    "#ffb02e"
+   ],
+   "f": [
+    "Chama",
+    "#ffd75a"
+   ],
+   "o": [
+    "Olhos",
+    "#fff0a0"
+   ],
+   "k": [
+    "Bico e garras",
+    "#f0a030"
+   ],
+   "l": [
+    "Pés",
+    "#e08a24"
+   ],
+   "p": [
+    "Penas",
+    "#e8431f"
+   ],
+   "q": [
+    "Ponta das penas",
+    "#ffc23a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "gato": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#e8862c"
+   ],
+   "b": [
+    "Listras",
+    "#a8480f"
+   ],
+   "c": [
+    "Peito e patas",
+    "#fff4e4"
+   ],
+   "o": [
+    "Olhos",
+    "#55c46a"
+   ],
+   "n": [
+    "Nariz",
+    "#e88a90"
+   ],
+   "k": [
+    "Unhas e tapa-olho",
+    "#241f28"
+   ],
+   "d": [
+    "Dentes e bigodes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#d5606c"
+   ],
+   "h": [
+    "Chapéu",
+    "#2b2a3a"
+   ],
+   "g": [
+    "Galão e brinco",
+    "#f2c14e"
+   ],
+   "l": [
+    "Lenço",
+    "#b3282d"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "jabuti": {
+  "zonas": {
+   "a": [
+    "Pele",
+    "#7d8a52"
+   ],
+   "b": [
+    "Escamas escuras",
+    "#4a5434"
+   ],
+   "c": [
+    "Pescoço e barriga",
+    "#d9cf9a"
+   ],
+   "o": [
+    "Olhos",
+    "#5a3a1c"
+   ],
+   "k": [
+    "Unhas e bico",
+    "#5a4a34"
+   ],
+   "g": [
+    "Casco",
+    "#8a5a34"
+   ],
+   "h": [
+    "Desenho do casco",
+    "#d9a860"
+   ],
+   "v": [
+    "Grama",
+    "#6fae3a"
+   ],
+   "t": [
+    "Tronco",
+    "#7a5232"
+   ],
+   "p": [
+    "Copa da cerejeira",
+    "#ffb3cf"
+   ],
+   "w": [
+    "Pedras",
+    "#a9aeb8"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "lobo": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#93a8c9"
+   ],
+   "b": [
+    "Manto",
+    "#3d4d78"
+   ],
+   "c": [
+    "Peito e patas",
+    "#f3f6ff"
+   ],
+   "o": [
+    "Olhos",
+    "#ffc23a"
+   ],
+   "k": [
+    "Focinho e unhas",
+    "#2a2b38"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#c2525c"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "mamute": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#7a4a2c"
+   ],
+   "b": [
+    "Topete e saia",
+    "#4a2a1a"
+   ],
+   "c": [
+    "Pele e tromba",
+    "#a27a5e"
+   ],
+   "o": [
+    "Olhos",
+    "#e0a040"
+   ],
+   "k": [
+    "Unhas",
+    "#d8c4a0"
+   ],
+   "d": [
+    "Presas",
+    "#fbf0d8"
+   ],
+   "r": [
+    "Boca",
+    "#9a5a52"
+   ],
+   "n": [
+    "Dobras",
+    "#5a3a2c"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "morcego": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#7a52c8"
+   ],
+   "b": [
+    "Costas e orelhas",
+    "#3f2a78"
+   ],
+   "c": [
+    "Barriga",
+    "#c9b2f2"
+   ],
+   "o": [
+    "Olhos",
+    "#ffd23f"
+   ],
+   "k": [
+    "Garras e focinho",
+    "#2a1d42"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#e0708a"
+   ],
+   "m": [
+    "Asas",
+    "#4f3594"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "onca": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#e6a43c"
+   ],
+   "b": [
+    "Pintas",
+    "#1d1512"
+   ],
+   "c": [
+    "Peito e barriga",
+    "#fff3df"
+   ],
+   "o": [
+    "Olhos",
+    "#8fd05a"
+   ],
+   "n": [
+    "Nariz",
+    "#c9756f"
+   ],
+   "k": [
+    "Unhas",
+    "#1d1a20"
+   ],
+   "d": [
+    "Dentes e bigodes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#c2525c"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "pantera": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#2a2436"
+   ],
+   "b": [
+    "Runas",
+    "#a45cff"
+   ],
+   "c": [
+    "Peito",
+    "#3a3150"
+   ],
+   "f": [
+    "Brilho",
+    "#b266ff"
+   ],
+   "o": [
+    "Olhos",
+    "#d28bff"
+   ],
+   "n": [
+    "Nariz",
+    "#15121c"
+   ],
+   "k": [
+    "Unhas",
+    "#8d7bb8"
+   ],
+   "d": [
+    "Dentes e bigodes",
+    "#efe9ff"
+   ],
+   "r": [
+    "Boca",
+    "#8a3f9a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "pegaso": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#f2f0f7"
+   ],
+   "b": [
+    "Crina e cauda",
+    "#f0b94a"
+   ],
+   "c": [
+    "Focinho",
+    "#e9d5d3"
+   ],
+   "o": [
+    "Olhos",
+    "#3f8fe0"
+   ],
+   "k": [
+    "Cascos",
+    "#d9a441"
+   ],
+   "p": [
+    "Penas",
+    "#fbfaff"
+   ],
+   "q": [
+    "Ponta das penas",
+    "#8fb7f0"
+   ],
+   "n": [
+    "Narinas",
+    "#6b5560"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "raposa": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#e0621f"
+   ],
+   "b": [
+    "Meias e orelhas",
+    "#2c2024"
+   ],
+   "c": [
+    "Peito e máscara",
+    "#fff3e2"
+   ],
+   "o": [
+    "Olhos",
+    "#ffb12e"
+   ],
+   "k": [
+    "Focinho e unhas",
+    "#1f1a20"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#c2525c"
+   ],
+   "f": [
+    "Brasa",
+    "#ffa526"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "raptor": {
+  "zonas": {
+   "a": [
+    "Plumagem",
+    "#c65a2e"
+   ],
+   "b": [
+    "Listras e cauda",
+    "#2c2f4a"
+   ],
+   "c": [
+    "Barriga",
+    "#f3e3c3"
+   ],
+   "o": [
+    "Olhos",
+    "#ffd23f"
+   ],
+   "k": [
+    "Garras",
+    "#241f22"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#b8433c"
+   ],
+   "p": [
+    "Penas dos braços",
+    "#d8743a"
+   ],
+   "q": [
+    "Ponta das penas",
+    "#2f5f8a"
+   ],
+   "l": [
+    "Pernas",
+    "#d9a05a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "robo": {
+  "zonas": {
+   "a": [
+    "Carcaça",
+    "#e9eef6"
+   ],
+   "b": [
+    "Detalhes",
+    "#3f7bf0"
+   ],
+   "k": [
+    "Visor e juntas",
+    "#1a2032"
+   ],
+   "f": [
+    "Luzes",
+    "#4ff0ff"
+   ],
+   "g": [
+    "Metal",
+    "#a9b4c6"
+   ],
+   "h": [
+    "Jato",
+    "#ffb347"
+   ],
+   "v": [
+    "Vidro",
+    "#bfe9ff"
+   ]
+  }
+ },
+ "sabre": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#c08a52"
+   ],
+   "b": [
+    "Listras",
+    "#5a3420"
+   ],
+   "c": [
+    "Peito e focinho",
+    "#f6e6cc"
+   ],
+   "o": [
+    "Olhos",
+    "#ffc23a"
+   ],
+   "n": [
+    "Nariz",
+    "#5a2f2c"
+   ],
+   "k": [
+    "Unhas",
+    "#2a2020"
+   ],
+   "d": [
+    "Presas",
+    "#fbf0d8"
+   ],
+   "r": [
+    "Boca",
+    "#b5484f"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ },
+ "urso": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#e8f1f8"
+   ],
+   "b": [
+    "Manto de geada",
+    "#9fc4e0"
+   ],
+   "c": [
+    "Barriga",
+    "#ffffff"
+   ],
+   "o": [
+    "Olhos",
+    "#5fc8ff"
+   ],
+   "k": [
+    "Focinho e garras",
+    "#22262f"
+   ],
+   "d": [
+    "Dentes",
+    "#fffaf0"
+   ],
+   "r": [
+    "Boca",
+    "#b5484f"
+   ],
+   "g": [
+    "Gelo",
+    "#8fdcff"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff"
+   ]
+  }
+ }
+}

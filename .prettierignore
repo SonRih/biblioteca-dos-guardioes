@@ -17,3 +17,4 @@ PROMPT-INICIAL-CLAUDE.md
 # Fichas dos modelos e das peças em 3D, geradas por scripts/arte
 src/features/characters/alto/modelos/
 src/features/characters/alto/pecas/
+src/features/characters/alto/criaturas/

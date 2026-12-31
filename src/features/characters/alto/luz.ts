@@ -101,7 +101,8 @@ vec4 fio = texture2D(map, vMapUv);
   diffuseColor = vec4(diffuseColor.rgb * vColor.rgb * vColor.rgb, borda);
 }`;
 
-const SHADING = `
+/** A conta da luz de cada classe de material; o pelo dos mascotes usa a mesma. */
+export const SHADING = `
 vec3 estudio(vec3 r, float rough) {
   float k = mix(0.04, 0.50, rough);
   vec3 c = mix(vec3(0.035, 0.035, 0.05), vec3(0.42, 0.47, 0.60), smoothstep(-k * 0.6, k + 0.20, r.y));
@@ -139,8 +140,8 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
   vec3 h = normalize(l + v);
   float f = 1.0 - max(dot(n, v), 0.0);
   float ocl = (ao - 0.85) * 0.45;
-  #if CLASSE == 0 || CLASSE == 6
-    float claro = smoothstep(0.02, 0.24, ndl + ocl) * sombra;   // pano: passagem macia
+  #if CLASSE == 0 || CLASSE == 6 || CLASSE == 12
+    float claro = smoothstep(0.02, 0.24, ndl + ocl) * sombra;   // pano e pelo: passagem macia
   #elif CLASSE == 5
     float claro = smoothstep(0.02, 0.16, ndl + ocl) * mix(sombra, 1.0, 0.06);
   #elif CLASSE == 10
@@ -157,6 +158,8 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
     frio = vec3(0.50, 0.41, 0.42);
   #elif CLASSE == 10
     frio = vec3(0.46, 0.40, 0.52);
+  #elif CLASSE == 12
+    frio = vec3(0.50, 0.48, 0.60);
   #endif
   vec3 cor = tinta * mix(frio, vec3(0.94, 0.91, 0.87), claro) + tinta * cheio * 0.30;
   // luz de céu: o que olha para cima não fica morto na sombra
@@ -205,6 +208,8 @@ vec3 pinta(vec3 tinta, vec3 n, vec3 liso, vec3 v, vec3 l, float sombra, vec3 orm
     fio *= 0.45;
   #elif CLASSE == 0 || CLASSE == 6
     fio *= 0.65;
+  #elif CLASSE == 12
+    fio *= 0.40;
   #endif
   cor += fio * (uFrio * smoothstep(0.10, 0.65, n.x) * 0.70 + uQuente * smoothstep(0.10, 0.65, -n.x) * 0.35) * (0.22 + tinta * 0.9);
   return cor;
