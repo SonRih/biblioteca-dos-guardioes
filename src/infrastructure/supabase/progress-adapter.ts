@@ -126,6 +126,10 @@ export function createSupabaseProgressAdapter(client: AppSupabaseClient): Progre
       return festivalsSchema.parse(data);
     },
 
+    async chooseQuest(rewardId) {
+      await run(() => client.rpc('choose_quest', { p_reward_id: rewardId }));
+    },
+
     async claimSkin(rewardId) {
       await run(() => client.rpc('claim_skin', { p_reward_id: rewardId }));
     },

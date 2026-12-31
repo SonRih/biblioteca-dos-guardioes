@@ -46,7 +46,14 @@ const GAMEPAD =
 const PAINTS: Record<Art, (paper: Paper, size: number) => void> = {
   /** Vermelho: o campo; verde: o desenho e a borda. */
   escudo(paper, size) {
-    const field = paper.createRadialGradient(size / 2, size * 0.42, 0, size / 2, size / 2, size / 2);
+    const field = paper.createRadialGradient(
+      size / 2,
+      size * 0.42,
+      0,
+      size / 2,
+      size / 2,
+      size / 2,
+    );
     field.addColorStop(0, 'rgb(150,0,0)');
     field.addColorStop(1, 'rgb(20,0,0)');
     paper.fillStyle = field;

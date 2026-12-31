@@ -82,7 +82,7 @@ export function KeepsakeCard({
             <img src={art.box.body} alt="" className="absolute inset-0 size-full" />
             <img src={art.box.lid} alt="" className="absolute inset-0 size-full" />
           </span>
-          <span className="-mt-1.5 text-xs font-semibold">{art.year}</span>
+          <span className="-mt-1.5 text-xs font-semibold">{art.card.year}</span>
         </span>
         <p className="max-w-[70%] font-display text-xl leading-tight sm:text-2xl">Para {name}</p>
         {keepsake && (

@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { known } from '../known';
+import { PRIZE_TYPES, raritySchema, type EventPrize } from '../wardrobe/wardrobe';
+
 /**
  * Baú do ano (ADR-091): o servidor decide o estilo, as metas, o tamanho do baú e os prêmios; aqui
  * ficam só o contrato e os textos. Os campos novos têm padrão para a resposta anterior à migration.
@@ -7,14 +10,26 @@ import { z } from 'zod';
 export const giftItemSchema = z.object({
   id: z.string(),
   key: z.string(),
-  type: z.enum(['TITLE', 'AVATAR_BORDER', 'PROFILE_BANNER']),
+  type: z.enum(PRIZE_TYPES),
   name: z.string(),
   asset_ref: z.string().nullable(),
+  rarity: raritySchema.nullable().catch(null).default(null),
   /** Menor baú que traz este prêmio (1 a 4). */
   tier: z.number().int().default(1),
   owned: z.boolean().default(false),
 });
 export type GiftItem = z.infer<typeof giftItemSchema>;
+
+/** O prêmio do baú, como os dos outros presentes. */
+export const chestPrize = ({ id, type, name, asset_ref, rarity, owned }: GiftItem): EventPrize => ({
+  id,
+  type,
+  name,
+  assetRef: asset_ref,
+  rarity,
+  owned,
+  unique: true,
+});
 
 const goalSchema = z.object({
   key: z.string(),
@@ -40,8 +55,8 @@ export const yearGiftSchema = z.object({
   /** Quantas metas cada baú pede (posição 0 = madeira). */
   tier_goals: z.array(z.number().int()).default([]),
   goals: z.array(goalSchema).default([]),
-  items: z.array(giftItemSchema),
-  locked: z.array(giftItemSchema).default([]),
+  items: known(giftItemSchema),
+  locked: known(giftItemSchema).default([]),
 });
 export type YearGift = z.infer<typeof yearGiftSchema>;
 

@@ -47,7 +47,7 @@ select private.claim_year_gift_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 2026, 
 select is(
   (select count(*)::int from public.user_rewards ur join public.rewards r on r.id = ur.reward_id
     where ur.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and r.edition_year = 2026),
-  1, 'uma meta cumprida (50 h): 1 prêmio, sem duplicar ao repetir (ADR-091)');
+  2, 'uma meta cumprida (50 h): título e skin, sem duplicar ao repetir (ADR-091, ADR-125)');
 
 select private.unlock_rewards('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 select is(
@@ -63,7 +63,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}';
 select is(
   (select count(*)::int from jsonb_array_elements(public.my_rewards()) e where (e ->> 'edition_year')::int = 2026),
-  1, 'depois de resgatar, o prêmio aparece no catálogo');
+  1, 'depois de resgatar, o título aparece no catálogo');
 select lives_ok(
   $$ select public.equip_reward('TITLE', (select id from public.rewards where key = 'TITLE_RETRO_2026_GUARDIAO')) $$,
   'o título do presente pode ser equipado');

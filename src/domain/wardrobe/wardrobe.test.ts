@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { SKIN_OUTFITS } from '../characters/catalog';
 import { DEFAULT_LOOK, parseLook, randomLook, storedLook } from '../characters/look';
+import { questLabel, questSchema } from './quests';
 import {
+  currentMission,
   lockedPieces,
-  nearestGoals,
-  questLabel,
+  missions,
   skinPiece,
   standOpen,
   wardrobeSchema,
@@ -79,7 +80,26 @@ describe('guarda-roupa', () => {
     }
   });
 
-  it('o que está mais perto: pronto primeiro, depois o mais adiantado, sem prêmio de festa', () => {
+  it('as medidas novas também viram frase; a que esta versão não conhece não derruba a tela', () => {
+    expect(questLabel({ ...quest, metric: 'BACKLOG_GAMES' })).toBe(
+      'Zerar 1 jogo que esperava na biblioteca há um mês ou mais',
+    );
+    expect(questLabel({ ...quest, metric: 'BACKLOG_GAMES', target: 3 })).toBe(
+      'Zerar 3 jogos que esperavam na biblioteca há um mês ou mais',
+    );
+    // As quatro famílias de estratégia do catálogo são uma palavra só.
+    expect(
+      questLabel({
+        ...quest,
+        metric: 'GAMES',
+        target: 2,
+        genres: ['strategy', 'turn-based-strategy-tbs', 'simulator'],
+      }),
+    ).toBe('Zerar 2 jogos de estratégia ou simulação');
+    expect(questSchema.parse({ ...quest, metric: 'LUAS' }).metric).toBe('UNKNOWN');
+  });
+
+  it('missões: a escolhida de cada trilha, a pronta primeiro, sem prêmio de festa nem etapa bloqueada', () => {
     const skin = (name: string, extra: object) => ({
       id: name,
       key: name,
@@ -89,7 +109,18 @@ describe('guarda-roupa', () => {
       legendary: false,
       event_series: null,
       unlocked_at: null,
+      chosen: false,
       quests: [],
+      ...extra,
+    });
+    const piece = (name: string, type: string, extra: object) => ({
+      id: name,
+      type,
+      name,
+      asset_ref: name,
+      rarity: 'RARE',
+      unlocked_at: null,
+      chosen: false,
       ...extra,
     });
     const step = (value: number, target: number) => ({
@@ -99,24 +130,53 @@ describe('guarda-roupa', () => {
       target,
       done: value >= target,
     });
-    const goals = nearestGoals(
-      wardrobeSchema.parse({
-        level: 6,
-        skins: [
-          skin('nível', { unlock_level: 10 }),
-          skin('pronta', { quests: [step(5, 5)] }),
-          skin('começo', { quests: [step(1, 5)] }),
-          skin('duas etapas', { quests: [step(4, 5), step(2, 2)] }),
-          skin('festa', { event_series: 'PASCOA', quests: [step(9, 10)] }),
-          skin('minha', { unlocked_at: '2026-01-01', quests: [step(5, 5)] }),
-        ],
-        events: [],
-      }),
-      3,
-    );
-    expect(goals.map((goal) => goal.name)).toEqual(['pronta', 'duas etapas', 'nível']);
-    expect(goals[0]).toMatchObject({ ready: true, step: null });
-    expect(goals[1]?.step).toEqual({ label: 'Zerar 5 jogos', value: 4, target: 5 });
+    const wardrobe = wardrobeSchema.parse({
+      level: 6,
+      skins: [
+        skin('pronta', { quests: [step(5, 5)] }),
+        skin('escolhida', { chosen: true, quests: [step(1, 5)] }),
+        skin('bloqueada', { requires: 'pronta', quests: [step(0, 5)] }),
+        skin('festa', { event_series: 'PASCOA', quests: [step(9, 10)] }),
+        skin('minha', { unlocked_at: '2026-01-01', quests: [step(5, 5)] }),
+      ],
+      pieces: [piece('aura-chamas', 'CHARACTER_AURA', { quests: [step(0, 2)] })],
+      stands: [
+        piece('pedestal-gelo', 'CHARACTER_STAND', {
+          chosen: true,
+          quests: [step(1, 2), step(1, 1)],
+        }),
+        // De uma versão futura do banco: fica de fora, e o resto segue.
+        piece('algo', 'CHARACTER_HOLOGRAM', { quests: [] }),
+      ],
+      events: [],
+    });
+    const list = missions(wardrobe);
+    expect(list.map(({ name }) => name)).toEqual([
+      'pronta',
+      'pedestal-gelo',
+      'escolhida',
+      'aura-chamas',
+    ]);
+    expect(currentMission(list, 'SKIN')?.name).toBe('escolhida');
+    expect(currentMission(list, 'EXTRA')).toMatchObject({ name: 'pedestal-gelo', progress: 0.75 });
+    expect(currentMission(list, 'PET')).toBeNull();
+  });
+
+  it('servidor anterior à ADR-125: sem escolha, todas as missões contam', () => {
+    const piece = {
+      id: 'aura-chamas',
+      type: 'CHARACTER_AURA',
+      name: 'Chamas',
+      asset_ref: 'aura-chamas',
+      rarity: 'EPIC',
+      unlocked_at: null,
+      quests: [{ ...quest, metric: 'GAMES' }],
+    };
+    const old = { level: 1, skins: [], pieces: [piece], events: [] };
+    const before = wardrobeSchema.parse(old);
+    expect(before.choosing).toBe(false);
+    expect(currentMission(missions(before), 'EXTRA')?.name).toBe('Chamas');
+    expect(wardrobeSchema.parse({ ...old, stands: [] }).choosing).toBe(true);
   });
 
   it('ignora skin que esta versão não conhece', () => {
@@ -136,7 +196,6 @@ describe('guarda-roupa', () => {
         { ...row, asset_ref: 'skin-inedita' },
         { ...row, asset_ref: 'skin-solar' },
       ],
-      event: null,
     });
     expect(parsed.skins.map((skin) => skin.piece)).toEqual(['solar']);
     expect(skinPiece('banner-cabra')).toBeNull();

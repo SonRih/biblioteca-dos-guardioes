@@ -11,6 +11,7 @@ import { FestiveDecor, FestiveHat } from '../festive/FestiveDecor';
 import { SteamAutoSync } from '../integrations/SteamAutoSync';
 import { LevelBadge } from '../progress/components';
 import { useLevelUpNotice, useXpProgress } from '../progress/use-progress';
+import { useMissionNotice } from '../wardrobe/use-mission-notice';
 import { ConnectionIndicator } from '../sync/ConnectionIndicator';
 import { useGuardedSignOut } from '../sync/useGuardedSignOut';
 import { useRefreshOnSyncData } from '../sync/use-sync';
@@ -536,6 +537,7 @@ export function AppLayout() {
   const signOut = useGuardedSignOut();
   const desktop = useIsDesktop();
   useLevelUpNotice();
+  useMissionNotice();
   useRefreshOnSyncData();
   useOfflineSavedToast();
 

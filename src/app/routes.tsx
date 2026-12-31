@@ -221,7 +221,7 @@ const routes: RouteObject[] = [
         children: [
           // Presente em tela cheia (ADR-095).
           {
-            path: '/presente',
+            path: '/presente/:edicao?',
             lazy: page(
               () => import('../features/gifts/GiftPage'),
               (module) => module.GiftPage,

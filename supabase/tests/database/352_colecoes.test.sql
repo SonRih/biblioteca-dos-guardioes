@@ -12,7 +12,7 @@ create function pg_temp.skin(p_asset text) returns jsonb language sql as
 -- Catálogo ------------------------------------------------------------------------------------------------
 select is(
   (select string_agg(x.collection || '=' || x.n || '/' || x.lendarias, ',' order by x.collection)
-   from (select collection, count(*) as n, count(quest_from) as lendarias from public.rewards where collection is not null group by 1) x),
+   from (select collection, count(*) as n, count(*) filter (where rarity = 'LEGENDARY') as lendarias from public.rewards where collection is not null group by 1) x),
   'CYBER=3/1,ERA=3/1,HEROIS=3/1,MAR=3/1,MITOS=3/1,ORIENTE=3/1,RUNAS=3/1,SOMBRAS=3/1,VILOES=3/1', 'nove coleções de três, com uma lendária em cada');
 select is(
   (select count(*)::int from public.rewards r where r.by_quests and not exists (select 1 from public.quests q where q.reward_id = r.id)),

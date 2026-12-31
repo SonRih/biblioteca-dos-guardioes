@@ -63,15 +63,17 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 | `TITLE` | título exibido no perfil |
 | `AVATAR_BORDER` | borda/moldura da foto de perfil |
 | `PROFILE_BANNER` | banner de fundo do cabeçalho do perfil (Fase 13A): seis cenas próprias em 3D (`scripts/arte/banners.py`), desbloqueadas por nível (4, 8, 15, 25, 40 e 60) |
-| `CHARACTER_SKIN` | skin completa do personagem (ADR-094): nível 10, 20, 30 e 50, missão de gênero, lendária, evento ou presente. Quem ganhou usa também cada parte dela com outras roupas (ADR-122), menos nos quatro personagens inteiros |
-| `CHARACTER_AURA` | efeito em volta do personagem, com qualquer roupa (ADR-095) |
+| `CHARACTER_SKIN` | skin completa do personagem (ADR-094): missão escolhida (ADR-125), evento ou presente. Quem ganhou usa também cada parte dela com outras roupas (ADR-122), menos nos quatro personagens inteiros |
+| `CHARACTER_AURA` | efeito em volta do personagem, com qualquer roupa (ADR-095), por missão escolhida ou presente |
+| `CHARACTER_STAND` | pedestal debaixo do personagem, com qualquer roupa, por missão escolhida ou presente (ADR-125) |
 | `ROOM_DECOR` | decoração da sala do Salão, uma por vez, via `set_room_decor` (ADR-095) |
 | `KEEPSAKE` | cartão com um retrato da jornada no dia em que foi ganho (ADR-095) |
 | `CHARACTER_PET` | mascote ao lado do personagem, por missão, via `claim_skin` (ADR-097). Tem nível próprio, de 1 a 30, com o XP ganho enquanto está com a pessoa; o nível abre coleira (10), sela e montaria (20) e armadura (30) (ADR-123) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível, por tier de medalha, por missão, em evento ou em presente. **Edição única** é o que veio de uma festa que não se repete (ADR-095).
-- **Raridade** das skins (ADR-096, `rewards.rarity`): Incomum (nível 10), Rara (nível 20 e missões de gênero), Épica (nível 30), Lendária (nível 50 e missões lendárias), Edição única (evento) e Especial (o que tem história no app, ADR-123). Peça livre não tem selo.
+- **Raridade** (ADR-096, ADR-125, `rewards.rarity`): Incomum, Rara, Épica e Lendária dizem o tamanho da missão (dias, semanas, um mês ou dois, uma estação); Edição única é de evento e Especial é o que tem história no app (ADR-123). Peça livre não tem selo.
+- **Missão escolhida** (ADR-125): uma por trilha (skin; mascote; efeito ou pedestal), as três ao mesmo tempo. Só conta o que aconteceu e foi registrado com ela escolhida, sem importação. Trocar guarda o que já foi feito; não há prazo. O nível abre algumas missões (`min_level`) e não entrega skin.
 - Equipar (título, moldura, banner, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
 - O **banner** equipado mora em `profile_banners` e é visível conforme `achievements_visibility` (como a vitrine), e não pelo cartão do perfil.
 - Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.

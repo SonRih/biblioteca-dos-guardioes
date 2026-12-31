@@ -162,7 +162,7 @@ export function KeepsakeFace({ assetRef, className }: { assetRef: string; classN
         </span>
         <span className="flex items-baseline justify-between gap-2 text-[max(0.6875rem,5.8cqw)] leading-tight">
           <span className="game-card-ink font-semibold">Edição única</span>
-          <span className="text-white/80">{art.year}</span>
+          <span className="text-white/80">{art.card.year}</span>
         </span>
       </span>
     </CardShell>

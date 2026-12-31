@@ -39,7 +39,7 @@ select is(private.pet_level(1797, 2), 29, 'a um passo de crescer');
 select is(private.pet_level(1798, 2), 30, 'o incomum fica adulto com 1.798 de XP');
 select is(private.pet_level(4495, 5), 30, 'o lendário, com 4.495');
 select is(private.pet_level(999999, 2), 30, 'e ninguém passa do 30');
-select is((select count(*)::int from public.rewards where type = 'CHARACTER_PET'), 22, 'vinte e dois mascotes');
+select is((select count(*)::int from public.rewards where type = 'CHARACTER_PET'), 23, 'vinte e três mascotes');
 select is((select count(*)::int from public.rewards where type = 'CHARACTER_PET' and rarity is null), 0, 'todos com raridade');
 
 -- ------------------------------------------------------------ quem está junto é que cresce
@@ -104,7 +104,7 @@ reset role;
 insert into public.user_roles (user_id, role) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'TESTER');
 set local role authenticated;
 select public.lab_set_pet_level(20);
-select is((select count(*)::int from public.user_pets where level = 20), 22, 'que põe todos no nível pedido');
+select is((select count(*)::int from public.user_pets where level = 20), 23, 'que põe todos no nível pedido');
 reset role;
 
 select * from finish();

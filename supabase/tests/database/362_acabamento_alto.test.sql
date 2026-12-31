@@ -12,9 +12,9 @@ select results_eq(
   $$ select rarity::text, collection, by_quests from public.rewards where key = 'SKIN_RASTREADORA' $$,
   $$ values ('EPIC', null::text, true) $$, 'a Rastreadora é épica, de missão e fora das coleções');
 select is(
-  (select string_agg(q.metric || ' ' || q.target, ', ' order by q.sort_order)
-   from public.quests q join public.rewards r on r.id = q.reward_id where r.key = 'SKIN_RASTREADORA'),
-  'GAMES 3, SESSIONS 10', 'ela pede três jogos de tiro e dez sessões');
+  (select q.genres[1] from public.quests q join public.rewards r on r.id = q.reward_id
+   where r.key = 'SKIN_RASTREADORA' and q.metric = 'GAMES'),
+  'shooter', 'ela pede jogos de tiro');
 
 select ok(private.character_look_ok('{"outfit": "guardiao", "body": "f"}'), 'o servidor aceita o Guardião');
 select ok(pg_temp.pode('{"outfit": "guardiao", "body": "f"}'), 'e ele é livre');

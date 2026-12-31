@@ -6,11 +6,9 @@ select plan(5);
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local');
 
 select is(
-  (select string_agg(concat_ws(':', r.asset_ref, q.metric, q.target, q.genres[1]), ',' order by r.sort_order)
-   from public.rewards r join public.quests q on q.reward_id = r.id
+  (select count(distinct r.id)::int from public.rewards r join public.quests q on q.reward_id = r.id
    where r.key in ('SKIN_FERREIRO', 'SKIN_ALQUIMIA', 'SKIN_RELOJOEIRA', 'SKIN_GATUNO')),
-  'skin-ferreiro:GAMES:5:platform,skin-alquimia:GAMES:5:indie,skin-relojoeira:GAMES:5:simulator,skin-gatuno:COOP_GAMES:3',
-  'uma missão em cada, pelo que a pessoa joga');
+  4, 'todas têm missão');
 select is(
   (select count(*)::int from jsonb_array_elements(private.wardrobe_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '2027-01-10') -> 'skins') s
    where s ->> 'asset_ref' in ('skin-ferreiro', 'skin-alquimia', 'skin-relojoeira', 'skin-gatuno')

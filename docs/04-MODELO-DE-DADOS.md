@@ -85,7 +85,7 @@ Possuem `id`, `user_id`, `created_at`, `server_seq`, `origin`. O cliente não te
 | `data_request_type` | `EXPORT`, `DELETE_ACCOUNT` | 019 |
 | `data_request_status` | `PENDING`, `PROCESSING`, `DONE`, `FAILED` | 019 |
 | `achievement_tier` | `BRONZE`, `SILVER`, `GOLD` | 028 |
-| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE`, `PROFILE_BANNER`, `CHARACTER_SKIN`, `CHARACTER_AURA`, `ROOM_DECOR`, `KEEPSAKE` | 028, 13A, 094, 095 |
+| `reward_type` | `TITLE`, `AVATAR_BORDER`, `BADGE`, `PROFILE_BANNER`, `CHARACTER_SKIN`, `CHARACTER_AURA`, `ROOM_DECOR`, `KEEPSAKE`, `CHARACTER_PET`, `CHARACTER_STAND` | 028, 13A, 094, 095, 097, 125 |
 | `friendship_status` | `PENDING`, `ACCEPTED`, `DECLINED`, `BLOCKED` | 035 |
 | `activity_type` | `COMPLETION`, `REPLAY_COMPLETION`, `PLATFORM_ACHIEVEMENT`, `LEVEL_UP`, `GAME_ACHIEVEMENTS_DAILY`, `GAME_STARTED`, `GAME_ADDED`, `MOMENT`, `CAPTURE` | 035 |
 | `reaction_kind` | `LIKE` | 035 |
@@ -582,12 +582,13 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `user_levels` | `user_id` PK, `total_xp`, `level`, `updated_at` | → `profiles` **CASCADE**; cache reconstruível |
 | `user_level_ups` [E] | `level`, `xp_event_id`, `created_at` | → `profiles` **CASCADE**; `xp_event_id` → `xp_events` **CASCADE**; `UNIQUE(user_id, level)`: a primeira vez em cada nível (ADR-050 §5) |
 | `pet_periods` [E] | `reward_id` (o mascote), `started_at`, `ended_at` NULL | → `profiles` **CASCADE**; `reward_id` → `rewards` **RESTRICT**; `UNIQUE(user_id) WHERE ended_at IS NULL`: um mascote por vez (ADR-123). Escrito só por `set_character` |
+| `quest_periods` [E] | `reward_id`, `track` (`SKIN`, `PET` ou `EXTRA`), `started_at`, `ended_at` NULL | → `profiles` **CASCADE**; `reward_id` → `rewards` **RESTRICT**; `UNIQUE(user_id, track) WHERE ended_at IS NULL`: uma missão por trilha (ADR-125). Escrito só por `choose_quest` e `claim_skin`; o progresso é derivado dos fatos que entraram nesses períodos |
 | `user_pets` | PK `(user_id, reward_id)`, `xp`, `level` 1–30, `updated_at` | → `profiles` **CASCADE**; cache reconstruível por `private.refresh_pets`: soma de `xp_events` nos períodos (ADR-123). Mudar de nível atualiza `petLevel` em `character_look` |
 | `platform_achievements` | `id`, `key` UNIQUE, `category`, `name`, `description`, `icon`, `criteria_key`, `active` | |
 | `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
 | `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |
-| `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL, `edition_year` NULL, `edition_style` NULL, `edition_tier` NULL (presente do ano, ADR-087 e ADR-091), `by_quests`, `quest_from` NULL, `event_series` NULL (guarda-roupa, ADR-094) e `event_edition` NULL (só naquela edição; obrigatória em skin de evento, ADR-105) e `collection` NULL (ADR-106) | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; `(event_series, event_edition)` → `events(series, key)` **RESTRICT**; CHECK uma regra de desbloqueio |
-| `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs`, `kind` (`QUESTS` ou `GIFT`) | catálogo global; leitura de autenticados (ADR-094); presente não tem missão (`needs = 0`, ADR-095) |
+| `rewards` | `id`, `key` UNIQUE, `type reward_type`, `name`, `asset_ref`, `unlock_level` NULL, `unlock_achievement_id` NULL, `unlock_tier` NULL, `edition_year` NULL, `edition_style` NULL, `edition_tier` NULL (presente do ano, ADR-087 e ADR-091), `by_quests`, `min_level` NULL (nível que abre a missão, ADR-125), `event_series` NULL (guarda-roupa, ADR-094) e `event_edition` NULL (só naquela edição; obrigatória em skin de evento, ADR-105) e `collection` NULL (ADR-106) | `unlock_achievement_id` → `platform_achievements` **RESTRICT**; `(event_series, event_edition)` → `events(series, key)` **RESTRICT**; CHECK uma regra de desbloqueio |
+| `events` | `key` PK, `series`, `name`, `starts_on`, `ends_on`, `needs`, `kind` (`QUESTS`, `GIFT` ou `WELCOME`) | catálogo global; leitura de autenticados (ADR-094); presente não tem missão (`needs = 0`, ADR-095); boas-vindas não tem fim (ADR-125) |
 | `quests` | `key` PK, `reward_id` NULL, `event_series` NULL, `metric`, `genres` NULL, `target`, `sort_order` | `reward_id` → `rewards` **CASCADE**; CHECK um dono só; leitura de autenticados (ADR-094) |
 | `user_rewards` [E] | `reward_id`, `unlocked_at`, `evidence jsonb` NULL (retrato da jornada nas lembranças, ADR-095) | → `rewards` **RESTRICT**; `UNIQUE(user_id, reward_id)` |
 | `character_versions` [E] | `name` (1 a 24), `look`, `created_at`, `updated_at` | visuais salvos do próprio personagem (ADR-096), até 8; → `profiles` **CASCADE**; só o dono lê; escrita por `save_character_version` e `delete_character_version` |

@@ -1,6 +1,6 @@
 import type { AURAS, Value } from '../../domain/characters/catalog';
 import { closedSkin, type CharacterLook } from '../../domain/characters/look';
-import { lookColor, skinPiece, type SkinPiece } from '../../domain/wardrobe/wardrobe';
+import { lookColor, skinPiece, type Rarity, type SkinPiece } from '../../domain/wardrobe/wardrobe';
 import type { Grade } from './aura/chegada';
 import type { StyleName } from './aura/estilos';
 
@@ -70,6 +70,17 @@ export function gradeOf(look: CharacterLook): Grade {
   if (GRAND.some((name) => name === piece)) return 'lendaria';
   return EPIC.some((name) => name === piece) ? 'epica' : 'rara';
 }
+
+/** A entrada de uma recompensa que acabou de chegar, pela raridade dela. */
+const GRADES: Record<Rarity, Grade> = {
+  UNCOMMON: 'rara',
+  RARE: 'rara',
+  EPIC: 'epica',
+  SPECIAL: 'epica',
+  LEGENDARY: 'lendaria',
+  UNIQUE: 'lendaria',
+};
+export const gradeFor = (rarity: Rarity | null): Grade => (rarity ? GRADES[rarity] : 'epica');
 
 const GOLD = '#f0a63a';
 /** A luz do pedestal: a cor de quem está em cima, sempre viva, mesmo quando a roupa é escura. */

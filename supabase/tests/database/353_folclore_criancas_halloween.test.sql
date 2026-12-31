@@ -47,7 +47,8 @@ select is(
   0, 'nada do presente volta sozinho');
 
 select is(
-  (select count(*)::int from public.rewards where type = 'CHARACTER_SKIN' and event_edition is not null and rarity is distinct from 'UNIQUE'),
+  (select count(*)::int from public.rewards where type = 'CHARACTER_SKIN' and event_edition is not null
+    and event_series <> 'BOAS_VINDAS' and rarity is distinct from 'UNIQUE'),
   0, 'toda skin de festa aparece como edição única');
 
 select * from finish();

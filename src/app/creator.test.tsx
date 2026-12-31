@@ -185,6 +185,30 @@ describe('Criador de Guardiões (ADR-096)', () => {
     expect(screen.getByText(/Você está experimentando Dragão Esmeralda/)).toBeInTheDocument();
   });
 
+  it('pedestal: os de missão, com o selo, e os das coleções; só os da pessoa salvam (ADR-125)', async () => {
+    const closet = wardrobeFixture({ events: [] });
+    const { user, companions } = setup('/personagem?parte=pedestal', {
+      ...closet,
+      pieces: closet.pieces.map((piece) =>
+        piece.assetRef === 'pedestal-castelo'
+          ? { ...piece, unlockedAt: '2026-12-31T12:00:00Z' }
+          : piece,
+      ),
+    });
+    // O que vem de presente é surpresa até abrir.
+    const castle = await screen.findByRole('button', { name: /Torre do Castelo/ });
+    expect(screen.queryByRole('button', { name: /Vila de Neve/ })).not.toBeInTheDocument();
+    const [locked] = screen.getAllByRole('button', { name: /Falta completar a coleção/ });
+    if (locked) await user.click(locked);
+    expect(button('Salvar')).toBeDisabled();
+    await user.click(castle);
+    await user.click(button('Salvar'));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ stand: 'castelo' }),
+    );
+  });
+
   it('mascote (ADR-123): o nível abre traje e montaria, e espiar uma fase não muda o que se salva', async () => {
     const wolf = {
       id: 'mascote-lobo',
@@ -192,6 +216,8 @@ describe('Criador de Guardiões (ADR-096)', () => {
       name: 'Lobo das Nuvens',
       assetRef: 'mascote-lobo',
       rarity: 'UNCOMMON' as const,
+      minLevel: null,
+      chosen: false,
       unlockedAt: '2026-12-31T12:00:00Z',
       quests: [],
       growth: { level: 20, xp: 820, from: 798, to: 880 },

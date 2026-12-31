@@ -159,6 +159,8 @@ export default function Turntable({
   moves = false,
   view = 'corpo',
   arrival = null,
+  cue = '',
+  controls = true,
   onArrive,
   className,
 }: {
@@ -173,8 +175,12 @@ export default function Turntable({
   moves?: boolean;
   /** A parte que a câmera mostra de perto (ADR-122). */
   view?: View;
-  /** Chega com a entrada desta raridade, e um botão repete. */
+  /** Chega com a entrada desta raridade, e um botão repete. Quem troca de roupa no palco entra de novo com a nova. */
   arrival?: Grade | null;
+  /** Mudou: a entrada toca outra vez, mesmo que o corpo seja o mesmo (um efeito ou um pedestal novo). */
+  cue?: string;
+  /** Os botões de girar; sem eles, ainda dá para arrastar. */
+  controls?: boolean;
   /** Já dá para ver quem chegou; sem 3D ou sem efeitos, avisa logo. */
   onArrive?: (() => void) | undefined;
   className?: string;
@@ -184,6 +190,8 @@ export default function Turntable({
   const spin = useRef<ReturnType<typeof createSpin> | null>(null);
   const greeted = useRef(!greet || arrival !== null);
   const [state, setState] = useState<'abrindo' | 'pronto' | 'sem-3d'>('abrindo');
+  /** O que o corpo na tela está vestindo: as peças novas levam um instante para chegar. */
+  const [worn, setWorn] = useState('');
   const [acts, setActs] = useState<readonly Move[]>([]);
   const [back, setBack] = useState(false);
   const [place] = useState<AuraPlace>(() => ({
@@ -235,6 +243,7 @@ export default function Turntable({
       (known) => {
         if (!current || !known) return;
         setState('pronto');
+        setWorn(key);
         setActs(known);
         if (!greeted.current) {
           greeted.current = true;
@@ -243,7 +252,9 @@ export default function Turntable({
       },
       () => {
         // Já aberto, uma peça que não chegou deixa a anterior no lugar.
-        if (current) setState((now) => (now === 'abrindo' ? 'sem-3d' : now));
+        if (!current) return;
+        setState((now) => (now === 'abrindo' ? 'sem-3d' : now));
+        setWorn(key);
       },
     );
     return () => {
@@ -328,12 +339,15 @@ export default function Turntable({
       arrived.current?.();
       return undefined;
     }
+    if (worn !== key) return undefined;
     enter(arrival);
     const timer = window.setTimeout(() => arrived.current?.(), (IMPACT[arrival] + 0.7) * 1000);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [state, alive, arrival]);
+    // Só quando a roupa nova chega ao palco (`worn`), e não quando ela é pedida.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, alive, arrival, cue, worn]);
 
   // Fora da tela não gira: o navegador já para sozinho quando a aba está escondida.
   const [paused, setPaused] = useState(false);
@@ -448,7 +462,7 @@ export default function Turntable({
           aside && 'max-sm:inset-x-auto max-sm:left-full max-sm:flex-col',
         )}
       >
-        {state === 'sem-3d' ? (
+        {!controls ? null : state === 'sem-3d' ? (
           !auto && (
             <p className="rounded-lg bg-black/70 px-3 py-2 text-center text-sm">
               Não deu para abrir o 3D neste aparelho.

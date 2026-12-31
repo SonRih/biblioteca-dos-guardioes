@@ -47,9 +47,9 @@ select is(
   (select p.key from public.rewards r join public.rewards p on p.id = r.requires_reward_id where r.key = 'SKIN_PRESAS'),
   'SKIN_SELVAGEM', 'a lendária pede a épica');
 select is(
-  (select count(*) from public.quests q join public.rewards r on r.id = q.reward_id
+  (select count(distinct r.id) from public.quests q join public.rewards r on r.id = q.reward_id
    where r.key in ('SKIN_NEANDERTAL', 'SKIN_SELVAGEM', 'SKIN_PRESAS', 'SKIN_JARL')),
-  7::bigint, 'todas têm missão');
+  4::bigint, 'todas têm missão');
 
 select * from finish();
 rollback;

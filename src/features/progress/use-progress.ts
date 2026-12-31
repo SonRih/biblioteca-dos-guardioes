@@ -111,6 +111,29 @@ export function useFestivals() {
   });
 }
 
+/** Escolhe a missão (ADR-125): dali em diante, o que a pessoa registrar conta para ela. */
+export function useChooseQuest() {
+  const { progress } = useDependencies();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (reward: { id: string; name: string }) => progress.chooseQuest(reward.id),
+    onSuccess: (_result, { name }) => {
+      toast.show({
+        tone: 'success',
+        title: `Missão escolhida: ${name}.`,
+        description: 'O que você registrar a partir de agora conta para ela.',
+      });
+    },
+    onError: () => {
+      toast.show({
+        tone: 'error',
+        title: 'Não foi possível escolher esta missão.',
+        description: 'A anterior continua valendo.',
+      });
+    },
+  });
+}
+
 /**
  * Resgatar: o banco confere tudo; depois, guarda-roupa e prêmios são lidos de novo. `quiet` quando a
  * tela mostra a conquista de outro jeito.

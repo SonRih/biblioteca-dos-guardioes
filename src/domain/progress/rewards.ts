@@ -52,6 +52,8 @@ export const PROFILE_BANNERS = [
   'banner-folclore',
   'banner-brinquedos',
   'banner-halloween',
+  // A chegada dos Guardiões, no convite de boas-vindas (ADR-125): ainda não é prêmio.
+  'banner-chegada',
 ] as const;
 export type ProfileBannerArt = (typeof PROFILE_BANNERS)[number];
 

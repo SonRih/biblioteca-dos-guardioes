@@ -29,7 +29,9 @@ export interface ProgressPort {
   getWardrobe(): Promise<Wardrobe>;
   /** As festas dos próximos doze meses (ADR-100). */
   listFestivals(): Promise<Festival[]>;
-  /** Resgata a skin de uma missão completa. O banco confere cada etapa. */
+  /** Escolhe a missão de uma recompensa (ADR-125): toma o lugar da que estava na mesma trilha. */
+  chooseQuest(rewardId: string): Promise<void>;
+  /** Resgata a recompensa de uma missão completa. O banco confere cada etapa. */
   claimSkin(rewardId: string): Promise<void>;
   /** Escolhe o prêmio do baú do evento: um por edição. */
   claimEventPrize(eventKey: string, rewardId: string): Promise<void>;

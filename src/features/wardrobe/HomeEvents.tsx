@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 
 import { skinModel } from '../../domain/wardrobe/models';
-import { questLabel, questTitle, skinPiece, type GameEvent } from '../../domain/wardrobe/wardrobe';
+import { questLabel, questTitle } from '../../domain/wardrobe/quests';
+import { skinPiece, type GameEvent } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
 import { useUserClock } from '../journey/use-journey';

@@ -1,11 +1,12 @@
 import type { CardState } from '../../domain/cards/news';
-import type {
-  GameEvent,
-  Quest,
-  Wardrobe,
-  WardrobeItem,
-  WardrobePiece,
-  WardrobeSkin,
+import type { Quest } from '../../domain/wardrobe/quests';
+import {
+  pieceTrack,
+  type GameEvent,
+  type Wardrobe,
+  type WardrobeItem,
+  type WardrobePiece,
+  type WardrobeSkin,
 } from '../../domain/wardrobe/wardrobe';
 import { vi } from 'vitest';
 
@@ -66,11 +67,31 @@ export function reward(overrides: Partial<Reward> = {}): Reward {
 
 /** Progresso em memória; `set` simula o servidor creditando XP. */
 const SKIN_RULES = [
-  ['arcade', 'Rei do Fliperama', { unlockLevel: 10, rarity: 'UNCOMMON' }],
-  ['neon', 'Piloto Neon', { unlockLevel: 20, rarity: 'RARE' }],
-  ['cristal', 'Guardião de Cristal', { unlockLevel: 30, rarity: 'EPIC' }],
-  ['dragao', 'Cavaleiro Dragão', { unlockLevel: 50, rarity: 'LEGENDARY' }],
-  ['cacador', 'Caçador de Feras', { quests: [quest('GAMES', 5, 5, ['role-playing-rpg'])] }],
+  [
+    'arcade',
+    'Rei do Fliperama',
+    { minLevel: 10, rarity: 'UNCOMMON', quests: [quest('RETRO_GAMES', 1, 1)] },
+  ],
+  [
+    'neon',
+    'Piloto Neon',
+    { minLevel: 20, rarity: 'RARE', quests: [quest('GAMES', 0, 2, ['racing', 'sport'])] },
+  ],
+  [
+    'cristal',
+    'Guardião de Cristal',
+    { minLevel: 30, rarity: 'EPIC', quests: [quest('GENRES', 0, 4)] },
+  ],
+  [
+    'dragao',
+    'Cavaleiro Dragão',
+    { minLevel: 50, rarity: 'LEGENDARY', legendary: true, quests: [quest('FULL_GAMES', 0, 2)] },
+  ],
+  [
+    'cacador',
+    'Caçador de Feras',
+    { chosen: true, quests: [quest('GAMES', 2, 2, ['role-playing-rpg'])] },
+  ],
   ['detetive', 'Detetive da Névoa', { quests: [quest('GAMES', 2, 5, ['puzzle'])] }],
   ['cyber', 'Mercenário Cromado', { quests: [quest('GAMES', 3, 5, ['shooter'])] }],
   [
@@ -147,13 +168,15 @@ function pieceFixture(
     name,
     assetRef,
     rarity: 'RARE',
+    minLevel: null,
+    chosen: false,
     unlockedAt: null,
     quests: [only],
     growth: type === 'CHARACTER_PET' ? { level: 1, xp: 0, from: 0, to: 9 } : null,
   };
 }
 
-/** Guarda-roupa de exemplo: nível 12, uma missão pronta para resgatar e o evento aberto. */
+/** Guarda-roupa de exemplo: nível 12, a missão da skin e a do mascote prontas para resgatar, e o evento aberto. */
 export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
   return {
     level: 12,
@@ -162,7 +185,8 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       key: `SKIN_${piece.toUpperCase()}`,
       name,
       piece,
-      unlockLevel: null,
+      minLevel: null,
+      chosen: false,
       legendary: false,
       rarity: 'RARE',
       eventSeries: null,
@@ -175,8 +199,17 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
       ...(rule as object),
     })),
     items: [],
+    choosing: true,
     pieces: [
-      pieceFixture('CHARACTER_PET', 'mascote-lobo', 'Lobo das Nuvens', quest('COOP_GAMES', 2, 2)),
+      {
+        ...pieceFixture(
+          'CHARACTER_PET',
+          'mascote-lobo',
+          'Lobo das Nuvens',
+          quest('COOP_GAMES', 2, 2),
+        ),
+        chosen: true,
+      },
       pieceFixture(
         'CHARACTER_PET',
         'mascote-dragao',
@@ -184,6 +217,12 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
         quest('GAMES', 4, 10, ['role-playing-rpg']),
       ),
       pieceFixture('CHARACTER_AURA', 'aura-chamas', 'Chamas', quest('HIGH_RATED', 1, 5)),
+      pieceFixture(
+        'CHARACTER_STAND',
+        'pedestal-castelo',
+        'Torre do Castelo',
+        quest('FRANCHISE_GAMES', 0, 3),
+      ),
     ],
     decor: null,
     lastGenre: null,
@@ -240,6 +279,7 @@ function cabraEvent(): GameEvent {
         type: 'CHARACTER_SKIN',
         name: 'Guardião da Cabra',
         assetRef: 'skin-cabra',
+        rarity: 'UNIQUE',
         owned: false,
         unique: true,
       },
@@ -248,6 +288,7 @@ function cabraEvent(): GameEvent {
         type: 'PROFILE_BANNER',
         name: 'Banner Cabra Dourada',
         assetRef: 'banner-cabra',
+        rarity: null,
         owned: false,
         unique: false,
       },
@@ -256,6 +297,7 @@ function cabraEvent(): GameEvent {
         type: 'AVATAR_BORDER',
         name: 'Moldura da Cabra',
         assetRef: 'border-cabra',
+        rarity: null,
         owned: false,
         unique: false,
       },
@@ -281,7 +323,7 @@ export function giftEvent(overrides: Partial<GameEvent> = {}): GameEvent {
     kind: 'GIFT',
     name: 'Natal de 2026',
     startsOn: '2026-12-25',
-    endsOn: '2027-01-06',
+    endsOn: '2027-01-31',
     open: true,
     needs: 0,
     done: 0,
@@ -293,6 +335,7 @@ export function giftEvent(overrides: Partial<GameEvent> = {}): GameEvent {
       type,
       name,
       assetRef,
+      rarity: type.startsWith('CHARACTER_') ? ('UNIQUE' as const) : null,
       owned: false,
       unique: type === 'CHARACTER_SKIN',
     })),
@@ -312,7 +355,8 @@ export function openedGift(closet: Wardrobe): Wardrobe {
         key: 'SKIN_NATAL_2026',
         name: 'Guardião do Natal',
         piece: 'natal',
-        unlockLevel: null,
+        minLevel: null,
+        chosen: false,
         legendary: false,
         rarity: 'UNIQUE',
         eventSeries: 'NATAL_2026',
@@ -418,6 +462,22 @@ export function createFakeProgress(
     }),
     listFestivals: vi.fn(() => Promise.resolve(FESTIVALS)),
     getWardrobe: vi.fn(() => Promise.resolve(structuredClone(closet))),
+    // Como o banco: a escolhida toma o lugar da que estava na mesma trilha.
+    chooseQuest: vi.fn<ProgressPort['chooseQuest']>((id) => {
+      const track = closet.pieces.find((piece) => piece.id === id)?.type;
+      closet = {
+        ...closet,
+        skins: track
+          ? closet.skins
+          : closet.skins.map((skin) => ({ ...skin, chosen: skin.id === id })),
+        pieces: closet.pieces.map((piece) =>
+          track && pieceTrack(piece.type) === pieceTrack(track)
+            ? { ...piece, chosen: piece.id === id }
+            : piece,
+        ),
+      };
+      return Promise.resolve();
+    }),
     claimSkin: vi.fn<ProgressPort['claimSkin']>((id) => {
       own(id);
       return Promise.resolve();
@@ -441,8 +501,15 @@ export function createFakeProgress(
       };
       return Promise.resolve();
     }),
-    claimGift: vi.fn<ProgressPort['claimGift']>(() => {
-      closet = openedGift(closet);
+    claimGift: vi.fn<ProgressPort['claimGift']>((key) => {
+      const opened = openedGift(closet);
+      // Só o presente pedido se abre; o cartão, a skin e o resto do Natal só vêm com o dele.
+      closet = {
+        ...(key === 'NATAL_2026' ? opened : closet),
+        events: opened.events.map((event, index) =>
+          event.key === key ? event : (closet.events[index] ?? event),
+        ),
+      };
       return Promise.resolve();
     }),
     setRoomDecor: vi.fn<ProgressPort['setRoomDecor']>((id) => {

@@ -9,6 +9,7 @@ import explorador from '../../shared/arte/banner-explorador.webp';
 import guardiao from '../../shared/arte/banner-guardiao.webp';
 import cabra from '../../shared/arte/banner-cabra.webp';
 import carnaval from '../../shared/arte/banner-carnaval.webp';
+import chegada from '../../shared/arte/banner-chegada.webp';
 import brinquedos from '../../shared/arte/banner-brinquedos.webp';
 import folclore from '../../shared/arte/banner-folclore.webp';
 import halloween from '../../shared/arte/banner-halloween.webp';
@@ -100,6 +101,7 @@ const ARTS: Record<ProfileBannerArt, () => ReactNode> = {
   'banner-folclore': () => <LivePlace src={folclore} kind="fagulha" amount={0.35} />,
   'banner-brinquedos': () => <LivePlace src={brinquedos} kind="aviao" amount={0.5} />,
   'banner-halloween': () => <LivePlace src={halloween} kind="morcego" amount={0.8} />,
+  'banner-chegada': () => <LivePlace src={chegada} kind="fagulha" amount={0.35} />,
   'banner-natal': () => <SnowyPlace src={natal} lights={[natalLuz1, natalLuz2]} />,
 };
 

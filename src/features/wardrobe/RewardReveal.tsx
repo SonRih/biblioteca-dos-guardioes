@@ -1,37 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { CharacterLook } from '../../domain/characters/look';
-import {
-  lookColor,
-  SKIN_MOTTOS,
-  type Rarity,
-  type SkinPiece,
-} from '../../domain/wardrobe/wardrobe';
+import { lookColor, type Rarity } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
+import { gradeFor } from '../characters/auras';
 import { TurnStage } from '../characters/TurnButton';
 import { useCompanionActions } from '../companions/use-companions';
 import { RarityLabel } from './Rarity';
 
 export interface Revealed {
-  piece: SkinPiece;
   name: string;
   rarity: Rarity | null;
+  motto: string | null;
+  /** Como a pessoa fica com ela. */
   look: CharacterLook;
+  /** "Vestir agora", "Levar comigo". */
+  action: string;
+  /** Mascote: depois da entrada, a câmera chega perto dele. */
+  pet: boolean;
 }
 
 /**
- * A skin que acabou de ser conquistada (ADR-116 e ADR-124): a luz baixa e ela chega em 3D, com a entrada da raridade dela; só então
- * vêm o nome e os botões. Com os efeitos desligados, tudo já está lá.
+ * O que acabou de ser conquistado (ADR-116, ADR-124 e ADR-125): a luz baixa e a pessoa chega em 3D já com a peça, com a entrada da
+ * raridade dela; só então vêm o nome e os botões. Com os efeitos desligados, tudo já está lá.
  */
-export function SkinReveal({
-  skin,
+export function RewardReveal({
+  reward,
   completed,
   onClose,
 }: {
-  skin: Revealed;
+  reward: Revealed;
   /** Nome da coleção que esta skin acabou de completar. */
   completed?: string | undefined;
   onClose: () => void;
@@ -43,9 +44,9 @@ export function SkinReveal({
   useEffect(() => {
     if (lit) actions.current?.querySelector('button')?.focus({ preventScroll: true });
   }, [lit]);
-  const color = lookColor(skin.look);
+  const color = lookColor(reward.look);
   return (
-    <Dialog open stage title={skin.name} onClose={onClose}>
+    <Dialog open stage title={reward.name} onClose={onClose}>
       <div
         data-revelacao={lit ? 'pronta' : 'chegando'}
         className={cn(
@@ -57,8 +58,9 @@ export function SkinReveal({
         <div aria-hidden="true" className="revela-fundo absolute inset-0 -z-20" />
         <div className="relative aspect-[4/5] h-[min(52dvh,44rem)] lg:h-[74dvh]">
           <TurnStage
-            look={skin.look}
-            entrance={live}
+            look={reward.look}
+            view={reward.pet && lit ? 'mascote' : 'corpo'}
+            entrance={live ? gradeFor(reward.rarity) : null}
             onArrive={() => {
               setLit(true);
             }}
@@ -72,11 +74,11 @@ export function SkinReveal({
             lit && live && 'revela-texto',
           )}
         >
-          <RarityLabel rarity={skin.rarity} large />
+          <RarityLabel rarity={reward.rarity} large />
           <p className="font-display text-4xl leading-tight text-balance sm:text-5xl 2xl:text-6xl">
-            {skin.name}
+            {reward.name}
           </p>
-          {SKIN_MOTTOS[skin.piece] && <p className="text-lg">{SKIN_MOTTOS[skin.piece]}.</p>}
+          {reward.motto && <p className="text-lg">{reward.motto}.</p>}
           {completed && (
             <p className="text-gold">
               Coleção {completed} completa. O pedestal dela agora serve para qualquer roupa.
@@ -86,17 +88,17 @@ export function SkinReveal({
             <Button
               loading={setLook.isPending}
               onClick={() => {
-                setLook.mutate({ companionId: null, look: skin.look }, { onSuccess: onClose });
+                setLook.mutate({ companionId: null, look: reward.look }, { onSuccess: onClose });
               }}
             >
-              Vestir agora
+              {reward.action}
             </Button>
             <Button variant="secondary" onClick={onClose}>
               Depois
             </Button>
           </div>
           {setLook.isError && (
-            <p role="alert">Não foi possível vestir a skin. Ela já é sua: tente de novo.</p>
+            <p role="alert">Não deu para usar agora. Ela já é sua: tente de novo.</p>
           )}
         </div>
       </div>

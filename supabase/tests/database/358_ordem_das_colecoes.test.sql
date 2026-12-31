@@ -1,6 +1,6 @@
 -- ADR-112: Rara → Épica → Lendária, trava no resgate e retrato das missões.
 begin;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local');
 create function pg_temp.a() returns uuid language sql immutable as $$ select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid $$;
@@ -18,44 +18,51 @@ select is(
 select is((select count(*)::int from public.rewards where requires_reward_id is not null and collection is null), 0, 'fora das coleções, nada pede outra');
 select is(
   (select count(*)::int from public.rewards r where r.rarity = 'EPIC' and r.collection is not null
-    and (select count(*) from public.quests q where q.reward_id = r.id) <> 2), 0, 'cada épica tem duas missões');
+    and (select count(*) from public.quests q where q.reward_id = r.id) < 2), 0, 'cada épica pede duas coisas ou mais');
 
--- Oito jogos de aventura zerados, um por dia, em seis gêneros.
+-- A missão da Capitã escolhida em 1º de novembro; dezesseis jogos de aventura zerados, um por dia, e dez sessões.
 insert into public.games (id, title)
 select ('01920000-0000-7000-8000-0000003580' || lpad(n::text, 2, '0'))::uuid, 'Jogo ' || n from generate_series(1, 16) n;
 insert into public.game_genres (game_id, genre_id)
 select ('01920000-0000-7000-8000-0000003580' || lpad(n::text, 2, '0'))::uuid, (select id from public.genres where slug = 'adventure')
 from generate_series(1, 16) n;
-insert into public.game_genres (game_id, genre_id)
-select ('01920000-0000-7000-8000-0000003580' || lpad(x.n::text, 2, '0'))::uuid, x.id
-from (select id, row_number() over (order by slug) as n from public.genres where slug <> 'adventure') x where x.n <= 6;
 insert into public.user_games (id, user_id, game_id, status)
 select ('01920000-0000-7000-8000-0000358a00' || lpad(n::text, 2, '0'))::uuid, pg_temp.a(), ('01920000-0000-7000-8000-0000003580' || lpad(n::text, 2, '0'))::uuid, 'PLAYING'
 from generate_series(1, 16) n;
-insert into public.game_completions (id, user_id, user_game_id, date_precision, visibility, server_seq, created_at)
+insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, visibility, server_seq)
 select ('01920000-0000-7000-8000-0000358c00' || lpad(n::text, 2, '0'))::uuid, pg_temp.a(), ('01920000-0000-7000-8000-0000358a00' || lpad(n::text, 2, '0'))::uuid,
-  'UNKNOWN', 'PRIVATE', 0, timestamptz '2026-11-01 15:00Z' + n * interval '1 day'
+  date '2026-11-01' + n, 'DAY', 'PRIVATE', 0
 from generate_series(1, 16) n;
+insert into public.game_sessions (id, user_id, user_game_id, local_date, duration_seconds, server_seq)
+select ('01920000-0000-7000-8000-0000358e00' || lpad(n::text, 2, '0'))::uuid, pg_temp.a(), '01920000-0000-7000-8000-0000358a0001',
+  date '2026-11-01' + n, 5400, 0 from generate_series(1, 10) n;
 -- A data de criação é do servidor; aqui ela é espalhada para testar o dia de cada missão.
 set local session_replication_role = replica;
 update public.game_completions set created_at = timestamptz '2026-11-01 15:00Z' + right(id::text, 2)::int * interval '1 day';
+update public.game_sessions set created_at = timestamptz '2026-11-01 15:00Z' + right(id::text, 2)::int * interval '1 day';
 set local session_replication_role = origin;
+insert into public.quest_periods (user_id, reward_id, track, started_at)
+values (pg_temp.a(), pg_temp.id('SKIN_CAPITA'), 'SKIN', '2026-11-01 12:00Z');
 
-select ok((select bool_and((q ->> 'done')::boolean) from jsonb_array_elements(pg_temp.skin('skin-navegador') -> 'quests') q), 'missões da épica já cumpridas');
+select ok((select bool_and((q ->> 'done')::boolean) from jsonb_array_elements(pg_temp.skin('skin-capita') -> 'quests') q), 'missão da rara cumprida');
 select is(pg_temp.skin('skin-navegador') ->> 'requires', pg_temp.id('SKIN_CAPITA')::text, 'o guarda-roupa diz qual vem antes');
 select throws_ok(
+  format('select private.choose_quest_for(%L, %L)', pg_temp.a(), pg_temp.id('SKIN_NAVEGADOR')),
+  '42501', 'resgate antes a etapa anterior da coleção', 'a missão da épica só abre com a rara');
+select throws_ok(
   format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_NAVEGADOR')),
-  '42501', 'resgate antes a etapa anterior da coleção', 'mesmo cumprida, a épica espera a rara');
+  '42501', 'resgate antes a etapa anterior da coleção', 'nem se resgata a épica antes dela');
 select lives_ok(format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_CAPITA')), 'resgata a rara');
 select is(pg_temp.skin('skin-capita') -> 'quests' -> 0 ->> 'value', '16', 'o retrato guarda o resultado');
-select is(pg_temp.skin('skin-capita') -> 'quests' -> 0 ->> 'reached_on', '2026-11-06', 'e o dia em que a quinta entrou');
-select lives_ok(format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_NAVEGADOR')), 'agora a épica');
+select is(pg_temp.skin('skin-capita') -> 'quests' -> 0 ->> 'reached_on', '2026-11-03', 'e o dia em que o segundo jogo entrou');
+select is(pg_temp.skin('skin-capita') -> 'quests' -> 1 ->> 'reached_on', '2026-11-09', 'e a oitava sessão');
+select lives_ok(format('select private.choose_quest_for(%L, %L)', pg_temp.a(), pg_temp.id('SKIN_NAVEGADOR')), 'agora a missão da épica abre');
 select throws_ok(
-  format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_CORSARIO')),
-  '42501', 'ainda faltam etapas desta missão', 'a lendária abre, mas tem as missões dela');
+  format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_NAVEGADOR')),
+  '42501', 'ainda faltam etapas desta missão', 'e começa do zero');
 
-update public.quests set target = 99 where key = 'CAPITA_1';
-select is(pg_temp.skin('skin-capita') -> 'quests' -> 0 ->> 'target', '5', 'mudar a missão não muda o histórico');
+update public.quests set target = 99 where key = 'SKIN_CAPITA_1';
+select is(pg_temp.skin('skin-capita') -> 'quests' -> 0 ->> 'target', '2', 'mudar a missão não muda o histórico');
 select lives_ok(format('select private.claim_skin_at(%L, %L, current_date)', pg_temp.a(), pg_temp.id('SKIN_CAPITA')), 'resgatar de novo não faz nada');
 
 -- Quem ganhou antes da regra continua com a skin e segue da próxima.
@@ -63,15 +70,13 @@ insert into public.user_rewards (user_id, reward_id) values (pg_temp.a(), pg_tem
 select isnt(pg_temp.skin('skin-ronin') ->> 'unlocked_at', null, 'épica sem a rara continua sendo da pessoa');
 select is(pg_temp.skin('skin-ronin') -> 'quests', '[]'::jsonb, 'sem retrato, lista vazia');
 
-insert into public.game_sessions (id, user_id, user_game_id, local_date, duration_seconds, server_seq, created_at)
-select ('01920000-0000-7000-8000-00000358e00' || n)::uuid, pg_temp.a(), '01920000-0000-7000-8000-0000358a0001', current_date, 5400, 0,
-  timestamptz '2026-12-01 15:00Z' + n * interval '1 day' from generate_series(1, 4) n;
-set local session_replication_role = replica;
-update public.game_sessions set created_at = timestamptz '2026-12-01 15:00Z' + right(id::text, 1)::int * interval '1 day';
-set local session_replication_role = origin;
-select is(private.quest_value(pg_temp.a(), 'HOURS', null, null, current_date), 6, 'horas somadas');
-select is(private.quest_reached(pg_temp.a(), 'HOURS', null, null, current_date, 3), date '2026-12-03', 'horas: o dia em que a soma chegou lá');
-select is(has_function_privilege('authenticated', 'private.quest_items(uuid, text, text[], date, date)', 'execute'), false, 'contagem é interna');
+select results_eq(
+  $$ select value, reached_on from private.quest_progress(pg_temp.a(), 'HOURS', null, 3,
+       array['2026-11-01'::date], array[current_date], array[null::timestamptz], array[null::timestamptz]) $$,
+  $$ values (15, date '2026-11-03') $$, 'horas somadas, e o dia em que a soma chegou lá');
+select is(
+  has_function_privilege('authenticated', 'private.quest_items(uuid, text, text[], date, date, timestamptz, timestamptz)', 'execute'),
+  false, 'contagem é interna');
 
 select * from finish();
 rollback;
