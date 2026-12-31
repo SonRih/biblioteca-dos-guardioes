@@ -42,10 +42,11 @@ export function createFraming(camera: PerspectiveCamera) {
   let view: View = 'corpo';
   /** O corpo inteiro, com o mascote junto, e o mascote de perto: mudam com quem está em cena. */
   let whole: Shot = WHOLE;
-  let friend: Shot = WHOLE;
+  let friend: Shot | null = null;
   const now: Shot = { ...WHOLE };
   const middle = new Vector3();
-  const goal = () => (isCloseUp(view) ? VIEWS[view] : view === 'mascote' ? friend : whole);
+  const goal = () =>
+    isCloseUp(view) ? VIEWS[view] : view === 'mascote' ? (friend ?? whole) : whole;
   const place = () => {
     const { high, near, across } = now;
     // De longe, um pouco de cima; de perto, na altura do que se vê.
@@ -75,7 +76,8 @@ export function createFraming(camera: PerspectiveCamera) {
       whole = next;
       if (still) arrive();
     },
-    follow(next: Shot) {
+    /** Onde o mascote está agora; nulo quando ele cabe na imagem do corpo inteiro. */
+    follow(next: Shot | null) {
       friend = next;
     },
     step(seconds: number) {

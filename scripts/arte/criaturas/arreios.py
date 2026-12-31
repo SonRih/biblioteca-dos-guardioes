@@ -81,19 +81,17 @@ def alisa_linha(p, vezes=6):
 class Molde:
     """O corpo sem as mechas, um pouco maior: a forma em que tudo se assenta."""
 
-    def __init__(self, b, folga):
+    def __init__(self, b, folga, mechas=False):
         self.b, self.folga = b, folga
         e = Escultura(max(b.malha * 1.25, 0.014))
         e.v = [v for v in b.e.v if v.parte not in ("orelha", "ouvido", "chifre", "rabo", "topete", "saia", "penacho", "crina")]
-        e.campo(sem_mechas=True)
-        e.F = gaussian_filter(e.F, 1.4)
+        e.campo(sem_mechas=not mechas)
+        e.F = gaussian_filter(e.F, 2.6 if mechas else 1.4)
         self.e = e
         co, tri, _, _ = marching_cubes(e.F, folga, spacing=(e.malha,) * 3)
-        self.co, self.tri = reduz(co + e.o, tri, 9000)
-        G = np.stack(np.gradient(e.F, e.malha), 0)
-        self.no = un(np.stack([e.le(g, self.co) for g in G], 1))
-        self.G = G
-        self.inf = None
+        self.G = np.stack(np.gradient(e.F, e.malha), 0)
+        # a chapa larga sai da malha leve; a tira, da fina: um triângulo grande atravessaria a tira inteira e abriria um vão
+        self.larga, self.fina = ((c, t, self.normal(c)) for c, t in (reduz(co + e.o, tri, 9000), (co + e.o, tri)))
 
     def normal(self, p):
         return un(np.stack([self.e.le(g, p) for g in self.G], 1))
@@ -105,9 +103,10 @@ class Molde:
             out[v.osso] = out.get(v.osso, 0) + w[:, k]
         return out
 
-    def chapa(self, regiao, traje, zona="A", classe="metal", esp=0.012, friso=0.0075, zfriso="B", sobe=0.0, crista=None, tom=1.0, osso=None, teto=None, preso=None):
-        """`regiao(p, n)`: positivo onde há chapa. `preso`: gira toda com um osso só, sem dobrar."""
-        co, tri = recorta(self.co, self.tri, regiao(self.co, self.no))
+    def chapa(self, regiao, traje, zona="A", classe="metal", esp=0.012, friso=0.0075, zfriso="B", sobe=0.0, crista=None, tom=1.0, osso=None, teto=None, preso=None, tira=False):
+        """`regiao(p, n)`: positivo onde há chapa. `preso`: gira toda com um osso só, sem dobrar. `tira`: estreita, como uma correia."""
+        co, tri, no = self.fina if tira else self.larga
+        co, tri = recorta(co, tri, regiao(co, no))
         if len(tri) < 8:
             print("  sem chapa", traje, zona)
             return
@@ -157,8 +156,10 @@ class Molde:
         """Onde um raio que vem de fora encontra a pele."""
         t = np.linspace(longe, 0, 500)
         p = V(*de) + un(V(*rumo)) * t[:, None]
+        # longe do bicho não há medida: conta como fora
+        aqui = np.all((p > self.e.o) & (p < self.e.o + np.array(self.e.F.shape) * self.e.malha), axis=1)
         v = self.e.le(self.e.F, p) - self.folga
-        i = int(np.argmax(v < 0))
+        i = int(np.argmax((v < 0) & aqui))
         return p[i]
 
 
@@ -175,16 +176,16 @@ def pedra(b, m, p, r, traje, osso=None):
     b.duros.append((*globo(p + n * 0.012, (r, r * 0.62, r), 14, 9, e), "placa", "G", f, 1.1, True, 0.0, traje))
 
 
-def coleira(b, m, nome="coleira", onde=0.42, larg=0.030, medalha=True):
+def coleira(b, m, nome="coleira", onde=0.42, larg=0.030, medalha=True, solta=0.10):
     """Couro com fivela, e uma medalha na frente."""
     p0, p1 = b.at("pescoco1"), b.at("cabeca")
     e = un(p1 - p0)
     c = mistura(p0, p1, onde)
-    perto = np.linalg.norm(p1 - p0) * 1.6 + 0.10
-    m.chapa(lambda p, n: np.minimum(larg - np.abs((p - c) @ e), perto - np.linalg.norm(p - c, axis=1)), nome, "C", "couro", esp=0.010, friso=0.0045)
+    perto = np.linalg.norm(p1 - p0) * 1.6 + solta
+    m.chapa(lambda p, n: np.minimum(larg - np.abs((p - c) @ e), perto - np.linalg.norm(p - c, axis=1)), nome, "C", "couro", esp=0.010, friso=0.0045, tira=True)
     if medalha:
         f = un(V(0, 1, 0) - e * e[1])
-        q = m.raio(c, f)
+        q = m.raio(c, f, perto)
         alt = 0.030 + 0.25 * larg
         d = q + f * 0.024 - e * (larg + alt * 0.6)
         base = base_de(f, e)
@@ -228,7 +229,7 @@ def sela(b, m, s):
     b.duros.append((*tubo([p0, p0 + V(0, 0.010, 0.040), p0 + V(0, 0.004, 0.060)], [0.016, 0.014, 0.022], 10), "metal", "B", so, 1.0, True, 0.0, "sela"))
     b.duros.append((*globo(p0 + V(0, 0.004, 0.070), 0.023, 14, 9), "metal", "B", so, 1.0, True, 0.0, "sela"))
     # cilha por baixo e estribo dos lados
-    m.chapa(lambda p, n: np.minimum(0.024 - np.abs(p[:, 1] - f0 - 0.02), baixo + 0.09 - p[:, 2]), "sela", "D", "couro", esp=0.008, friso=0.0)
+    m.chapa(lambda p, n: np.minimum(0.024 - np.abs(p[:, 1] - f0 - 0.02), baixo + 0.09 - p[:, 2]), "sela", "D", "couro", esp=0.008, friso=0.0, tira=True)
     for lado in (1, -1):
         q0 = m.raio((0, f0 + 0.03, z0 - larg * 0.95), (lado, 0, 0)) + V(lado * 0.024, 0, 0)
         a = np.linspace(0, 2 * math.pi, 22)
@@ -248,7 +249,7 @@ def cabresto(b, m, traje, f0=None, arcao=None):
     ponta = max(pontas, key=lambda q: q @ un(fo - c))
     e = un(ponta - fo)
     q = mistura(fo, ponta, 0.42)
-    m.chapa(lambda p, n: np.minimum(0.0115 - np.abs((p - q) @ e), 0.12 - np.linalg.norm(p - q, axis=1)), traje, "D", "couro", esp=0.006, friso=0.0, preso="focinho")
+    m.chapa(lambda p, n: np.minimum(0.0115 - np.abs((p - q) @ e), 0.12 - np.linalg.norm(p - q, axis=1)), traje, "D", "couro", esp=0.006, friso=0.0, preso="focinho", tira=True)
     for lado in (1, -1):
         a0 = m.raio(q, (lado, 0, 0)) + V(lado * 0.010, 0, 0)
         a = np.linspace(0, 2 * math.pi, 16)
@@ -344,7 +345,7 @@ def veste(b, folga=0.016, tem=("coleira", "sela", "armadura"), s=None, **k):
     if "coleira" in tem:
         # em quem tem juba a coleira passa por cima dela
         juba = any(getattr(v, "mecha", False) and v.parte == "juba" for v in b.e.v)
-        coleira(b, Molde(b, folga + 0.050) if juba else m, **k.get("coleira", {}))
+        coleira(b, Molde(b, folga + 0.016, mechas=True) if juba else m, **{"solta": 0.20 if juba else 0.10} | k.get("coleira", {}))
         feitos.append("coleira")
     if "sela" in tem and s:
         sela(b, m, s)

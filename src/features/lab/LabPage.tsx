@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { PET_STAGES } from '../../domain/characters/pets';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
@@ -115,6 +116,7 @@ function Seed() {
 function Prizes() {
   const { lab } = useDependencies();
   const level = useLabAction((value: number) => lab.setLevel(value), 'Nível trocado.');
+  const pets = useLabAction((value: number) => lab.setPetLevel(value), 'Mascotes no nível pedido.');
   const unlock = useLabAction(() => lab.unlockAll(), 'Todos os prêmios liberados.');
   return (
     <SettingsSection
@@ -133,6 +135,21 @@ function Prizes() {
             }}
           >
             Nível {value}
+          </Button>
+        ))}
+      </div>
+      <div role="group" aria-label="Mascotes no nível" className="mt-5 flex flex-wrap gap-2">
+        {PET_STAGES.map(({ from, label }) => (
+          <Button
+            key={from}
+            variant="secondary"
+            size="sm"
+            disabled={pets.isPending}
+            onClick={() => {
+              pets.mutate(from);
+            }}
+          >
+            Mascotes: {label.toLowerCase()} ({from})
           </Button>
         ))}
       </div>

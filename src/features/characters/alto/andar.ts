@@ -298,7 +298,7 @@ export function createMotion(
           joint.local,
         );
       }
-      tails.forEach((tail, side) =>
+      tails.forEach((tail, side) => {
         tail.forEach((joint, i) => {
           const late = i * 0.55 + side * 0.8;
           const happy = 1 + 1.6 * (sit + hop + call * 0.4);
@@ -312,8 +312,8 @@ export function createMotion(
             0,
             joint.local,
           );
-        }),
-      );
+        });
+      });
       parts(now, walking, call, hop);
       spinning.forEach((joint, i) => spin(0, 0, now * (i % 2 ? -0.9 : 0.6), joint.local));
       flap(now, fly, running, rear + call * 0.8 + hop, ridden);

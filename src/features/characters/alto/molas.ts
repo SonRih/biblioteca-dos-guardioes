@@ -606,7 +606,7 @@ export function createSprings(
   return {
     legs,
     /** Onde está o bicho neste instante: cada volume dele, de uma ponta à outra, e a grossura. */
-    ride(volumes: readonly Volume[]) {
+    ride: (volumes: readonly Volume[]) => {
       volumes.forEach(({ from, to, wide }, i) => {
         let body = mount[i];
         if (!body) {

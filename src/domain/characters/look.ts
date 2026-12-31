@@ -46,6 +46,7 @@ import {
   petKind,
   PETS,
   RIDE_LEVEL,
+  stageOf,
   type Gear,
   type PetName,
 } from './pets';
@@ -623,22 +624,35 @@ export function parseLook(value: unknown): CharacterLook | null {
  * O que vai para o servidor. O que foi acrescentado depois só vai quando escolhido: um servidor anterior recusa
  * chaves que não conhece, e o personagem comum precisa continuar salvando.
  */
-export function storedLook({
-  body,
-  stage,
-  stand,
-  beardColor,
-  legs,
-  feet,
-  gloves,
-  gear,
-  ride,
-  petLevel: _,
-  paints: dyed,
-  ...look
-}: CharacterLook): Record<string, string | boolean | null | Record<string, string>> {
+export function storedLook(
+  look: CharacterLook,
+): Record<string, string | boolean | null | Record<string, string>> {
+  const { body, stage, stand, beardColor, legs, feet, gloves, paints: dyed } = look;
+  // O nível é do servidor; do mascote vai só o que ele já pode usar.
+  const pet = petOf(look);
   return {
-    ...look,
+    skin: look.skin,
+    eyes: look.eyes,
+    eyeColor: look.eyeColor,
+    brows: look.brows,
+    mouth: look.mouth,
+    mark: look.mark,
+    markColor: look.markColor,
+    hair: look.hair,
+    hairColor: look.hairColor,
+    beard: look.beard,
+    outfit: look.outfit,
+    hat: look.hat,
+    glasses: look.glasses,
+    mask: look.mask,
+    ear: look.ear,
+    neck: look.neck,
+    wrist: look.wrist,
+    back: look.back,
+    left: look.left,
+    right: look.right,
+    pet: look.pet,
+    aura: look.aura,
     ...(body === 'f' && { body }),
     ...(stage && { stage }),
     ...(stand && { stand }),
@@ -646,8 +660,8 @@ export function storedLook({
     ...(legs && { legs }),
     ...(feet && { feet }),
     ...(gloves && { gloves }),
-    ...(look.pet && gear && { gear }),
-    ...(look.pet && ride && { ride }),
+    ...(pet?.gear && { gear: pet.gear }),
+    ...(pet?.ride && { ride: true }),
     ...(Object.keys(dyed).length > 0 && { paints: { ...dyed } }),
   };
 }
@@ -757,6 +771,13 @@ export const unpaintPet = (look: CharacterLook): CharacterLook => ({
   ...look,
   paints: ofPet(look.paints, false),
 });
+
+/** Como o mascote fica numa fase dele, com o que ela abre; só para ver, porque o nível de verdade vem do uso. */
+export function atStage(look: CharacterLook, stage: number): CharacterLook {
+  if (!look.pet) return look;
+  const { level, gear, ride } = stageOf(look.pet, stage);
+  return { ...look, petLevel: level, gear, ride };
+}
 
 /** O que sai numa foto: sem efeito nem pedestal. `pets`: se o mascote aparece nela. */
 export function pictured(look: CharacterLook, pets: boolean): CharacterLook {

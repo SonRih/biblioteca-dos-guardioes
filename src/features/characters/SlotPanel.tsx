@@ -13,6 +13,7 @@ import { fileOf, zonesOf } from './alto/traje';
 import { GRID, PieceChoice } from './Choice';
 import { ColorZones, Swatches } from './ColorZones';
 import { choose, pieceSlot, type Slot } from './creator-tabs';
+import { piecePhoto } from './photos';
 
 type Update = (update: (look: CharacterLook) => CharacterLook) => void;
 
@@ -93,8 +94,13 @@ export function SlotPanel({
   const label = slot.options.find(({ value }) => value === look[slot.key])?.label ?? slot.title;
   const photoOf = (value: string | null) => {
     // "Do traje" mostra o que o traje traz nesta mão.
-    if (value === 'traje' && piece) return fileOf({ ...look, [piece]: 'traje' }, piece);
-    return value === null || value === 'nada' ? null : slot.photo(value);
+    const file =
+      value === 'traje' && piece
+        ? fileOf({ ...look, [piece]: 'traje' }, piece)
+        : value === null || value === 'nada'
+          ? null
+          : slot.photo(value);
+    return file && piecePhoto(file);
   };
   return (
     <fieldset className="flex flex-col gap-4">
@@ -131,7 +137,7 @@ export function SlotPanel({
         {options.map(({ value, label: name }) => (
           <PieceChoice
             key={value ?? 'nenhum'}
-            file={photoOf(value)}
+            photo={photoOf(value)}
             label={name}
             tall={slot.view === 'corpo' && slot.key === 'outfit'}
             selected={look[slot.key] === value}

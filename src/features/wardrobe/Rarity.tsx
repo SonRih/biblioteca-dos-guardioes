@@ -7,6 +7,7 @@ const COLORS: Record<Rarity, string> = {
   EPIC: 'text-violet-300',
   LEGENDARY: 'text-gold',
   UNIQUE: 'text-[#a9e0ff]',
+  SPECIAL: 'text-rose-300',
 };
 
 /** Selo de raridade de uma skin (ADR-096). O que é livre não leva selo. */

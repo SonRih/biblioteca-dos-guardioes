@@ -346,7 +346,7 @@ Companheiros de jornada do usuário (ADR-071). Privado do dono; escrita só por 
 | `linked_user_id` | uuid NULL | → `profiles` **SET NULL**; amigo do app; ≠ dono |
 | `photo_path` | text NULL | foto no bucket privado `companion-photos`, `{user_id}/companions/{uuid}.{jpg\|png\|webp}`, sempre na pasta do dono (Fase 14.4B, ADR-079) |
 | `title_key`, `room_level`, `pose` | text, smallint 1–5, text NULL | vitrine no Salão (ADR-099); nulo = padrão; escrita por `set_companion_display`, que confere o que foi conquistado |
-| `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 4.000 bytes, com uma cor por zona de cada peça em `paints` (ADR-122); nulo = modelo padrão |
+| `character_look` | jsonb NULL | personagem montado pelo dono (ADR-092); objeto com chaves conhecidas, `private.character_look_ok`, ≤ 4.000 bytes, com uma cor por zona de cada peça em `paints` (ADR-122); do mascote, `gear`, `ride` e `petLevel`, este escrito só pelo servidor (ADR-123); nulo = modelo padrão |
 
 `UNIQUE(user_id, name_key) WHERE deleted_at IS NULL`. RLS: só o dono lê; sem grant de escrita a `authenticated`. RPCs: `list_companions`, `companion_completions`, `save_companion`, `merge_companions`, `link_companion`, `delete_companion`, `set_companion_photo`, `set_character`, `companion_titles`, `set_companion_display`.
 
@@ -581,6 +581,8 @@ Escrita apenas por funções do servidor; cliente só lê.
 | `levels` | `level` PK, `xp_required` UNIQUE | |
 | `user_levels` | `user_id` PK, `total_xp`, `level`, `updated_at` | → `profiles` **CASCADE**; cache reconstruível |
 | `user_level_ups` [E] | `level`, `xp_event_id`, `created_at` | → `profiles` **CASCADE**; `xp_event_id` → `xp_events` **CASCADE**; `UNIQUE(user_id, level)`: a primeira vez em cada nível (ADR-050 §5) |
+| `pet_periods` [E] | `reward_id` (o mascote), `started_at`, `ended_at` NULL | → `profiles` **CASCADE**; `reward_id` → `rewards` **RESTRICT**; `UNIQUE(user_id) WHERE ended_at IS NULL`: um mascote por vez (ADR-123). Escrito só por `set_character` |
+| `user_pets` | PK `(user_id, reward_id)`, `xp`, `level` 1–30, `updated_at` | → `profiles` **CASCADE**; cache reconstruível por `private.refresh_pets`: soma de `xp_events` nos períodos (ADR-123). Mudar de nível atualiza `petLevel` em `character_look` |
 | `platform_achievements` | `id`, `key` UNIQUE, `category`, `name`, `description`, `icon`, `criteria_key`, `active` | |
 | `achievement_tiers` | `achievement_id`, `tier`, `threshold` | → `platform_achievements` **CASCADE**; PK `(achievement_id, tier)` |
 | `user_platform_achievements` [E] | `achievement_id`, `tier`, `unlocked_at`, `evidence jsonb` | → `platform_achievements` **RESTRICT**; `UNIQUE(user_id, achievement_id, tier)` |

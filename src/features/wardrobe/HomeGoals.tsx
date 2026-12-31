@@ -4,10 +4,11 @@ import { skinModel } from '../../domain/wardrobe/models';
 import { displayLook, nearestGoals } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { CharacterFigure } from '../characters/CharacterFigure';
+import { petPhoto } from '../characters/photos';
 import { useMyLook } from '../companions/use-companions';
 import { useWardrobe } from '../progress/use-progress';
 import { Bar } from './QuestList';
-import { withPiece } from './wear';
+import { petIn, withPiece } from './wear';
 
 /** O que está mais perto de ser ganho no Guarda-roupa, no corpo da própria pessoa (ADR-101). */
 export function HomeGoals() {
@@ -21,7 +22,7 @@ export function HomeGoals() {
     <section aria-labelledby="titulo-skins" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="titulo-skins" className="font-display text-xl">
-          Skins para conquistar
+          Para conquistar
         </h2>
         <Link to="/guarda-roupa" className="text-sm text-accent hover:underline tap">
           Ver Guarda-roupa
@@ -29,6 +30,8 @@ export function HomeGoals() {
       </div>
       <ul className="grid gap-4 md:grid-cols-3">
         {goals.map((goal) => {
+          const pet = petIn(goal.assetRef ?? '');
+          const photo = pet && petPhoto(pet);
           const worn = goal.skin
             ? skinModel(goal.skin)
             : withPiece(displayLook(look), goal.assetRef ?? '', true);
@@ -41,7 +44,17 @@ export function HomeGoals() {
                   goal.ready ? 'border-emerald-400/70' : 'border-border',
                 )}
               >
-                {worn && <CharacterFigure look={worn} className="w-28 shrink-0 xl:w-32" />}
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-28 shrink-0 xl:w-32"
+                  />
+                ) : (
+                  worn && <CharacterFigure look={worn} className="w-28 shrink-0 xl:w-32" />
+                )}
                 <span className="flex min-w-0 flex-1 flex-col gap-2 text-sm">
                   <span className="font-display text-lg leading-tight">{goal.name}</span>
                   {goal.step ? (

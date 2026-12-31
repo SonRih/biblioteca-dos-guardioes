@@ -1,13 +1,15 @@
-import { AURAS, PETS } from '../../domain/characters/catalog';
-import type { CharacterLook } from '../../domain/characters/look';
+import { AURAS } from '../../domain/characters/catalog';
+import { callPet, type CharacterLook } from '../../domain/characters/look';
+import { PETS, type PetName } from '../../domain/characters/pets';
 
-/** A aparência com o mascote ou o efeito desta peça; `null` se esta versão não a desenha. */
-export function withPiece(look: CharacterLook, assetRef: string, on: boolean) {
-  const pet = PETS.find(({ value }) => `mascote-${value}` === assetRef);
-  if (pet) {
-    const color = look.pet === pet.value ? look.petColor : pet.color;
-    return { ...look, pet: on ? pet.value : null, petColor: color };
-  }
+/** O mascote desta peça; nulo se for outra coisa ou se esta versão não o conhece. */
+export const petIn = (assetRef: string): PetName | null =>
+  PETS.find(({ value }) => `mascote-${value}` === assetRef)?.value ?? null;
+
+/** A aparência com o mascote (neste nível) ou o efeito desta peça; `null` se esta versão não a desenha. */
+export function withPiece(look: CharacterLook, assetRef: string, on: boolean, level = 1) {
+  const pet = petIn(assetRef);
+  if (pet) return callPet(look, on ? pet : null, level);
   const aura = AURAS.find(({ value }) => `aura-${value}` === assetRef)?.value;
   return aura ? { ...look, aura: on ? aura : null } : null;
 }

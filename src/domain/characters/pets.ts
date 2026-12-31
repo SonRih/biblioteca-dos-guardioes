@@ -211,9 +211,9 @@ export const PETS = [
 ] as const satisfies readonly PetKind[];
 export type PetName = (typeof PETS)[number]['value'];
 
-const KINDS = new Map<string, PetKind>(PETS.map((pet) => [pet.value, pet]));
+const KINDS = Object.fromEntries(PETS.map((pet) => [pet.value, pet])) as Record<PetName, PetKind>;
 /** O que se sabe de um mascote pelo nome. */
-export const petKind = (name: PetName): PetKind => KINDS.get(name) as PetKind;
+export const petKind = (name: PetName): PetKind => KINDS[name];
 
 /** Quanto as costas dele medem neste nível. */
 export function petSize(name: PetName, level: number): number {
@@ -226,3 +226,16 @@ export const gearsOf = (name: PetName): Gear[] => {
   const { mount, dresses } = petKind(name);
   return GEARS.filter((gear) => (gear === 'sela' ? mount : dresses));
 };
+
+/** O que cada fase abre: o traje dela e, para quem carrega gente, a montaria. */
+export function stageOf(
+  name: PetName,
+  stage: number,
+): { level: number; gear: Gear | null; ride: boolean } {
+  const { from: level } = PET_STAGES[stage] ?? PET_STAGES[0];
+  return {
+    level,
+    gear: gearsOf(name).findLast((gear) => GEAR_LEVELS[gear] <= level) ?? null,
+    ride: petKind(name).mount && level >= RIDE_LEVEL,
+  };
+}

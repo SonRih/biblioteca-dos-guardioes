@@ -32,6 +32,8 @@ export interface Stage3D {
 }
 
 const isPetAct = (act: StageAct): act is PetAct => (PET_ACTS as readonly string[]).includes(act);
+/** Até este tamanho, a câmera chega perto do mascote. */
+const CLOSE = 1.15;
 /** Entre uma nuvem de poeira e outra, no galope. */
 const DUST = 0.28;
 
@@ -90,11 +92,12 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       pet.step(now, passed, angle, floor.position);
       const tall = pet.size();
       pet.middle(middle);
-      framing.follow({
-        high: middle.y + tall * 0.72,
-        near: Math.min(Math.max(1.75 / tall, 1), 2.9),
-        across: middle.x,
-      });
+      // Pequeno, a câmera chega perto dele; grande ou com a pessoa montada, os dois já cabem na mesma imagem.
+      framing.follow(
+        pet.rides || tall > CLOSE
+          ? null
+          : { high: middle.y + tall * 0.72, near: Math.min(1.75 / tall, 2.9), across: middle.x },
+      );
     }
     framing.step(passed);
     const seat = friend?.seat(floor.position, size);

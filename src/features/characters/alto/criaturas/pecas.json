@@ -39,23 +39,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -99,15 +104,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -115,7 +123,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -191,23 +200,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -251,15 +265,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -267,7 +284,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -315,15 +333,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -331,7 +352,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -375,15 +397,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -391,7 +416,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -439,23 +465,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -499,15 +530,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -515,7 +549,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -567,15 +602,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -583,7 +621,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -635,15 +674,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -651,7 +693,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -687,23 +730,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -743,23 +791,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -799,15 +852,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -815,7 +871,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -855,23 +912,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -915,23 +977,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -971,23 +1038,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -1027,15 +1099,18 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira"
    ],
    "D": [
     "Correias",
@@ -1043,7 +1118,8 @@
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -1091,23 +1167,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -1179,23 +1260,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  },
@@ -1235,23 +1321,28 @@
    ],
    "A": [
     "Armadura",
-    "#c3ccda"
+    "#c3ccda",
+    "armadura"
    ],
    "B": [
     "Frisos",
-    "#e0ab45"
+    "#e0ab45",
+    "armadura coleira sela"
    ],
    "C": [
     "Pano e couro",
-    "#8f2434"
+    "#8f2434",
+    "coleira sela"
    ],
    "D": [
     "Correias",
-    "#5a3a26"
+    "#5a3a26",
+    "sela"
    ],
    "G": [
     "Pedra",
-    "#3fc8ff"
+    "#3fc8ff",
+    "armadura coleira"
    ]
   }
  }

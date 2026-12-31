@@ -49,10 +49,11 @@ import { KeepsakeCover } from '../gifts/KeepsakeCard';
 import { useClaimSkin, useSetRoomDecor, useWardrobe } from '../progress/use-progress';
 import { QueryBlock } from '../stats/parts';
 import { eventInfo, eventWhen, questEvents } from './event';
+import { PetCard } from './PetCard';
 import { Bar, QuestList } from './QuestList';
 import { RarityLabel } from './Rarity';
 import { SkinReveal, type Revealed } from './SkinReveal';
-import { withPiece } from './wear';
+import { petIn, withPiece } from './wear';
 
 /** Edição única (ADR-095): a festa dela aconteceu uma vez só. Azul de gelo com fio dourado. */
 const UNIQUE =
@@ -383,14 +384,14 @@ function ItemCard({
   );
 }
 
-/** Mascote ou efeito de missão (ADR-097): usar, resgatar ou o que falta. */
+/** Efeito de missão (ADR-097): usar, resgatar ou o que falta. */
 function PieceCard({ piece, look }: { piece: WardrobePiece; look: CharacterLook }) {
   const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
   const worn = withPiece(displayLook(look), piece.assetRef, true);
   if (!worn) return null;
-  const on = piece.type === 'CHARACTER_PET' ? worn.pet === look.pet : worn.aura === look.aura;
+  const on = worn.aura === look.aura;
   const owned = piece.unlockedAt !== null;
   let action: ReactNode;
   if (owned) {
@@ -744,6 +745,11 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
   }, [hash]);
   const unique = won(true);
   const yearly = won(false);
+  const auras = wardrobe.pieces.filter(({ type }) => type === 'CHARACTER_AURA');
+  const pets = wardrobe.pieces.flatMap((piece) => {
+    const name = petIn(piece.assetRef);
+    return name ? [{ piece, name }] : [];
+  });
   return (
     <>
       {revealed && (
@@ -807,28 +813,29 @@ function Closet({ wardrobe }: { wardrobe: Wardrobe }) {
       >
         {skins.filter((skin) => skin.legendary && !skin.collection).map(card)}
       </Shelf>
-      {(
-        [
-          ['CHARACTER_PET', 'mascotes', 'Mascotes', 'Um companheiro em miniatura ao seu lado.'],
-          [
-            'CHARACTER_AURA',
-            'efeitos',
-            'Efeitos',
-            'Ficam em volta do personagem, com qualquer roupa.',
-          ],
-        ] as const
-      ).map(([type, id, title, text]) => {
-        const shelf = wardrobe.pieces.filter((piece) => piece.type === type);
-        return (
-          shelf.length > 0 && (
-            <Shelf key={id} id={`titulo-${id}`} title={title} text={text}>
-              {shelf.map((piece) => (
-                <PieceCard key={piece.id} piece={piece} look={look} />
-              ))}
-            </Shelf>
-          )
-        );
-      })}
+      {pets.length > 0 && (
+        <Shelf
+          id="titulo-mascotes"
+          title="Mascotes"
+          text="Cada um tem o próprio nível, de 1 a 30, e cresce com o XP que você ganha com ele ao lado. Os maiores levam você nas costas."
+          wide
+        >
+          {pets.map(({ piece, name }) => (
+            <PetCard key={piece.id} piece={piece} name={name} look={look} />
+          ))}
+        </Shelf>
+      )}
+      {auras.length > 0 && (
+        <Shelf
+          id="titulo-efeitos"
+          title="Efeitos"
+          text="Ficam em volta do personagem, com qualquer roupa."
+        >
+          {auras.map((piece) => (
+            <PieceCard key={piece.id} piece={piece} look={look} />
+          ))}
+        </Shelf>
+      )}
     </>
   );
 }

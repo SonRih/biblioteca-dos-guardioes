@@ -2390,6 +2390,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      pet_periods: {
+        Row: {
+          ended_at: string | null;
+          id: string;
+          reward_id: string;
+          started_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ended_at?: string | null;
+          id?: string;
+          reward_id: string;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          ended_at?: string | null;
+          id?: string;
+          reward_id?: string;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pet_periods_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'pet_periods_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       platform_achievements: {
         Row: {
           active: boolean;
@@ -3545,6 +3585,46 @@ export type Database = {
           },
         ];
       };
+      user_pets: {
+        Row: {
+          level: number;
+          reward_id: string;
+          updated_at: string;
+          user_id: string;
+          xp: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          level?: number;
+          reward_id: string;
+          updated_at?: string;
+          user_id: string;
+          xp?: number;
+        };
+        Update: {
+          level?: number;
+          reward_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          xp?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_pets_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_pets_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_platform_achievements: {
         Row: {
           achievement_id: string;
@@ -4607,6 +4687,7 @@ export type Database = {
       lab_reset: { Args: { p_username: string }; Returns: undefined };
       lab_seed: { Args: { p_count: number }; Returns: number };
       lab_set_level: { Args: { p_level: number }; Returns: undefined };
+      lab_set_pet_level: { Args: { p_level: number }; Returns: undefined };
       lab_set_today: { Args: { p_today?: string }; Returns: undefined };
       lab_unlock_all: { Args: Record<PropertyKey, never>; Returns: number };
       library_missing_prices: {

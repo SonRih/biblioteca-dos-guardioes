@@ -1,27 +1,23 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
+import { AURAS, BODIES, LEGENDS, SKINS, type Style } from '../../domain/characters/catalog';
 import {
-  AURAS,
-  BODIES,
-  LEGENDS,
-  OUTFIT_COLORS,
-  PETS,
-  SKINS,
-  type Style,
-} from '../../domain/characters/catalog';
-import {
+  atStage,
   closedSkin,
   DEFAULT_LOOK,
   fullLegend,
+  keepPet,
   PRESETS,
   randomLook,
+  withoutPet,
   type CharacterLook,
 } from '../../domain/characters/look';
 import { skinModel } from '../../domain/wardrobe/models';
 import {
   displayLook,
   lockedPieces,
+  petLevelIn,
   standOpen,
   wearSkin,
   type Wardrobe,
@@ -31,10 +27,11 @@ import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { FormError } from '../../shared/ui/FormError';
 import { useWardrobe } from '../progress/use-progress';
-import { Choice, GRID, PieceChoice } from './Choice';
+import { Choice, GRID } from './Choice';
 import { Swatches } from './ColorZones';
 import { CreatorStage } from './CreatorStage';
 import { CREATOR_TABS, wearing, STAGE_MODES, type StageMode } from './creator-tabs';
+import { PetPanel } from './PetPanel';
 import { SavedLooks, type Saved } from './SavedLooks';
 import { SlotPanel, SlotTabs, StyleFilter } from './SlotPanel';
 import { StagePicker } from './StagePicker';
@@ -79,8 +76,10 @@ function useHistory(initial: CharacterLook) {
 }
 
 /** Mascote e efeito acompanham a pessoa: trocar de modelo não os tira. */
-const extras = ({ pet, petColor, aura }: CharacterLook) => ({ pet, petColor, aura });
-const NO_EXTRAS = extras(DEFAULT_LOOK);
+const dressed = (current: CharacterLook, model: CharacterLook): CharacterLook => ({
+  ...keepPet(current, model),
+  aura: current.aura,
+});
 
 const NAMES = new Intl.ListFormat('pt-BR');
 const NOTHING = { value: null, label: 'Nenhum', rarity: null, locked: false };
@@ -124,9 +123,11 @@ function Models({
             key={preset.key}
             label={preset.label}
             look={preset.look}
-            selected={JSON.stringify(preset.look) === JSON.stringify({ ...look, ...NO_EXTRAS })}
+            selected={
+              JSON.stringify(preset.look) === JSON.stringify({ ...withoutPet(look), aura: null })
+            }
             onSelect={() => {
-              set((current) => ({ ...preset.look, ...extras(current) }));
+              set((current) => dressed(current, preset.look));
             }}
           />
         ))}
@@ -214,8 +215,15 @@ export function Creator({
   onSave: (look: CharacterLook | null) => void;
 }) {
   const { look, set, undo, redo, canUndo, canRedo } = useHistory(initial);
-  const [tab, setTab] = useState('modelos');
+  // Quem vem do guarda-roupa já chega na parte pedida.
+  const [asked] = useSearchParams();
+  const [tab, setTab] = useState(() => {
+    const part = asked.get('parte');
+    return TABS.some(({ id }) => id === part) ? String(part) : 'modelos';
+  });
   const [part, setPart] = useState<string | null>(null);
+  /** A fase do mascote que está só sendo espiada: não muda o que vai ser salvo. */
+  const [stage, setStage] = useState<number | null>(null);
   const [mode, setMode] = useState<StageMode>('perto');
   const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
@@ -230,13 +238,12 @@ export function Creator({
       ? [{ value, label, rarity: piece?.rarity ?? null, locked: piece?.unlockedAt === null }]
       : [];
   });
-  const pets = PETS.flatMap(({ value, label, color }) => {
-    const piece = wardrobe?.pieces.find((item) => item.assetRef === `mascote-${value}`);
-    return piece
-      ? [{ value, label, color, rarity: piece.rarity, locked: piece.unlockedAt === null }]
-      : [];
-  });
   const changed = JSON.stringify(look) !== JSON.stringify(initial);
+  // No celular as partes rolam para o lado: quem chega direto numa delas a vê marcada.
+  const active = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    active.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, []);
 
   useEffect(() => {
     document.title = `${title} — Biblioteca dos Guardiões`;
@@ -249,9 +256,14 @@ export function Creator({
   if (tab === 'modelos') {
     panel = <Models look={look} set={set} />;
   } else if (tab === 'visuais' && saved) {
+    // O visual guardado não sabe quanto o mascote cresceu desde então.
+    const items = saved.items.map((item) => {
+      const { pet } = item.look;
+      return pet ? { ...item, look: { ...item.look, petLevel: petLevelIn(wardrobe, pet) } } : item;
+    });
     panel = (
       <SavedLooks
-        saved={saved}
+        saved={{ ...saved, items }}
         look={look}
         blocked={locked.length > 0}
         onUse={(chosen) => {
@@ -292,47 +304,7 @@ export function Creator({
       </div>
     );
   } else if (tab === 'mascote') {
-    panel = (
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 font-display text-lg">Mascote</legend>
-        <p className="mb-3 text-sm text-muted">
-          Um companheiro em miniatura. Dá para experimentar todos; para salvar, ganhe o seu no{' '}
-          <Link to="/guarda-roupa" className="text-accent">
-            guarda-roupa
-          </Link>
-          .
-        </p>
-        {look.pet && (
-          <Swatches
-            title="Cor do mascote"
-            palette={OUTFIT_COLORS}
-            value={look.petColor}
-            onChange={(petColor) => {
-              if (petColor) set((current) => ({ ...current, petColor }));
-            }}
-          />
-        )}
-        <div className={GRID}>
-          {[{ ...NOTHING, color: look.petColor }, ...pets].map(
-            ({ value, label, color, rarity, locked: missing }) => (
-              <PieceChoice
-                key={value ?? 'nenhum'}
-                label={label}
-                rarity={rarity}
-                locked={missing}
-                file={value && `mascote-${value}`}
-                selected={look.pet === value}
-                onSelect={() => {
-                  set((current) =>
-                    current.pet === value ? current : { ...current, pet: value, petColor: color },
-                  );
-                }}
-              />
-            ),
-          )}
-        </div>
-      </fieldset>
-    );
+    panel = <PetPanel look={look} wardrobe={wardrobe} stage={stage} onStage={setStage} set={set} />;
   } else if (tab === 'efeito') {
     panel = (
       <fieldset className="flex flex-col gap-3">
@@ -451,6 +423,7 @@ export function Creator({
             return (
               <button
                 key={item.id}
+                ref={tab === item.id ? active : undefined}
                 type="button"
                 aria-pressed={tab === item.id}
                 onClick={() => {
@@ -477,7 +450,12 @@ export function Creator({
           })}
         </div>
         <div className="relative order-1 h-[42dvh] shrink-0 overflow-hidden side:order-2 side:h-auto">
-          <CreatorStage look={look} mode={mode} focus={slot?.view ?? 'corpo'} name={title} />
+          <CreatorStage
+            look={tab === 'mascote' && stage !== null ? atStage(look, stage) : look}
+            mode={mode}
+            focus={tab === 'mascote' && look.pet ? 'mascote' : (slot?.view ?? 'corpo')}
+            name={title}
+          />
           <div className="absolute inset-x-3 top-3 flex justify-between gap-2 lg:inset-x-6 lg:top-5">
             <div className="flex gap-2">
               <button type="button" className={TOOL} disabled={!canUndo} onClick={undo}>
@@ -496,7 +474,7 @@ export function Creator({
               type="button"
               className={TOOL}
               onClick={() => {
-                set((current) => ({ ...randomLook(), ...extras(current) }));
+                set((current) => dressed(current, randomLook()));
               }}
             >
               Me surpreenda
@@ -548,12 +526,14 @@ export function Creator({
                 type="button"
                 className={TOOL}
                 onClick={() => {
-                  set((current) => ({
-                    ...current,
-                    outfit: DEFAULT_LOOK.outfit,
-                    hat: null,
-                    paints: {},
-                  }));
+                  set((current) =>
+                    keepPet(current, {
+                      ...current,
+                      outfit: DEFAULT_LOOK.outfit,
+                      hat: null,
+                      paints: {},
+                    }),
+                  );
                 }}
               >
                 Tirar a skin

@@ -13,6 +13,8 @@ export interface LabPort {
   getState(): Promise<LabState | null>;
   setToday(today: string | null): Promise<void>;
   setLevel(level: number): Promise<void>;
+  /** Põe todos os mascotes neste nível. */
+  setPetLevel(level: number): Promise<void>;
   unlockAll(): Promise<void>;
   /** Acrescenta jogos de exemplo; `onProgress` recebe quantos já entraram. */
   seed(count: number, onProgress: (done: number) => void): Promise<void>;

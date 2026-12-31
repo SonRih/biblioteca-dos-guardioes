@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import { companion, createFakeCompanions } from '../features/testing/fake-companions';
-import { createFakeProgress } from '../features/testing/fake-progress';
+import { createFakeProgress, wardrobeFixture } from '../features/testing/fake-progress';
 import { renderApp } from './test-utils';
 
-function setup(path = '/personagem') {
+function setup(path = '/personagem', wardrobe = wardrobeFixture({ events: [] })) {
   const { auth } = createFakeAuth(SESSION_A);
   const { companions } = createFakeCompanions([companion({ id: 'c-gih', name: 'Gih' })]);
-  const { progress } = createFakeProgress();
+  const { progress } = createFakeProgress(undefined, [], [], [], wardrobe);
   const view = renderApp(path, createFakeDependencies(auth, {}, { companions, progress }));
   return { ...view, companions, user: userEvent.setup() };
 }
@@ -177,11 +177,42 @@ describe('Criador de Guardiões (ADR-096)', () => {
     await user.click(button('Desfazer'));
 
     await user.click(button('Mascote'));
-    await user.click(await screen.findByRole('button', { name: /Mini Dragão/ }));
-    expect(screen.getByRole('group', { name: 'Cor do mascote' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Dragão Esmeralda/ }));
+    expect(screen.getByRole('region', { name: 'Cores de Dragão Esmeralda' })).toBeInTheDocument();
     await user.click(button('Modelos'));
     await user.click(button('Pirata'));
     expect(worn(container)).toBe('pirata');
-    expect(screen.getByText(/Você está experimentando Mini Dragão/)).toBeInTheDocument();
+    expect(screen.getByText(/Você está experimentando Dragão Esmeralda/)).toBeInTheDocument();
+  });
+
+  it('mascote (ADR-123): o nível abre traje e montaria, e espiar uma fase não muda o que se salva', async () => {
+    const wolf = {
+      id: 'mascote-lobo',
+      type: 'CHARACTER_PET' as const,
+      name: 'Lobo das Nuvens',
+      assetRef: 'mascote-lobo',
+      rarity: 'UNCOMMON' as const,
+      unlockedAt: '2026-12-31T12:00:00Z',
+      quests: [],
+      growth: { level: 20, xp: 820, from: 798, to: 880 },
+    };
+    const { user, companions } = setup(
+      '/personagem?parte=mascote',
+      wardrobeFixture({ events: [], pieces: [wolf] }),
+    );
+    await user.click(await screen.findByRole('button', { name: /Lobo das Nuvens/ }));
+    const gear = within(screen.getByRole('group', { name: 'Traje' }));
+    expect(gear.getByRole('button', { name: 'Coleira' })).toBeEnabled();
+    expect(gear.getByRole('button', { name: /Armadura nível 30/ })).toBeDisabled();
+    await user.click(gear.getByRole('button', { name: 'Sela' }));
+    await user.click(screen.getByRole('switch', { name: /Ir montado/ }));
+    // Espiar o adulto é só olhar.
+    await user.click(button('Ver no nível 30: Adulto'));
+    expect(button('Ver no nível 30: Adulto')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(button('Salvar'));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ pet: 'lobo', gear: 'sela', ride: true, petLevel: 20 }),
+    );
   });
 });

@@ -17,7 +17,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import { GEARS, type Gear } from '../../../domain/characters/pets';
+import { type Gear, GEARS, petAge, RIDE_LEVEL } from '../../../domain/characters/pets';
 import { given } from './dado';
 import { finishMaterial, type Light, outlineMaterial } from './luz';
 import { unpack } from './pacote';
@@ -73,6 +73,8 @@ export interface Joint {
 }
 
 const ONE: Young = [1, 1, 1, 1];
+/** Quando o mascote já carrega gente, o que brotou depois está inteiro. */
+const GROWN = petAge(RIDE_LEVEL);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Ossos com nome, tamanho por idade e contas de ir do pai para o filho. */
@@ -100,7 +102,8 @@ export function createFrame(sheet: CreatureSheet) {
   const young = (joint: Joint) => sheet.filhote[joint.kind] ?? ONE;
   const sprout = (joint: Joint, age: number) => {
     const from = sheet.brotam?.[joint.name];
-    return from === undefined ? 1 : Math.min(Math.max((age - from) / (1 - from), 0.001), 1);
+    if (from === undefined) return 1;
+    return Math.min(Math.max((age - from) / (Math.max(GROWN, from + 0.1) - from), 0.001), 1);
   };
   const grown = new Map<Joint, number>();
   const offset = new Vector3();
@@ -141,7 +144,7 @@ export function createFrame(sheet: CreatureSheet) {
       for (const joint of joints) joint.home.y -= low;
     },
     /** Põe um osso no lugar a partir do pai e do giro próprio dele. */
-    follow(joint: Joint) {
+    follow: (joint: Joint) => {
       const { parent } = joint;
       if (!parent) return;
       joint.spot.copy(joint.home).sub(parent.home).applyQuaternion(parent.turn).add(parent.spot);
@@ -311,12 +314,12 @@ export async function openCreature(
           listener(`#${dye.set(colors[zone] ?? cor).getHexString()}`);
     },
     /** Para o aparelho que não acompanha: menos camadas de pelo e nenhum contorno. */
-    lighten() {
+    lighten: () => {
       furs.forEach(thin);
       outlined = false;
       show();
     },
-    dispose() {
+    dispose: () => {
       for (const mesh of meshes) mesh.removeFromParent();
       for (const item of spent) item.dispose();
       frame.skeleton.dispose();
