@@ -4,9 +4,8 @@ import { Quaternion, Vector3 } from 'three';
 import type { Quadro } from '../../src/features/characters/motor/corpo';
 import { type Clipes, type Mira, misturaQuadro } from './clipes';
 
-export type Quem = 'heroi' | 'vilao' | 'lutador' | 'agente';
-/** `amostra` é o modelo de exemplo, com os movimentos do lutador. */
-export type Figurino = Quem | 'amostra';
+/** `base-m` e `base-f` são os dois corpos da skin base. */
+export type Quem = 'heroi' | 'vilao' | 'lutador' | 'agente' | 'base-m' | 'base-f';
 export type Ato = 'parado' | 'golpe' | 'segundo' | 'terceiro';
 export type Rosto = Partial<Record<'piscar' | 'raiva' | 'sorriso' | 'grito' | 'desdem', number>>;
 export type Efeito = 'tiro' | 'impactoD' | 'impactoE' | 'poeira';
@@ -20,6 +19,8 @@ export interface Cena {
   efeitos: Efeito[];
   /** Quanto o corpo vira para a câmera pegar o melhor ângulo do gesto. */
   vira: number;
+  /** Vento que bate de frente no cabelo e na capa. */
+  vento: number;
   agindo: boolean;
 }
 
@@ -48,6 +49,7 @@ interface Gesto {
   encara?: number;
   rosto?: (t: number) => Rosto;
   vira?: number;
+  vento?: number;
 }
 interface Papel {
   garra: string;
@@ -55,6 +57,10 @@ interface Papel {
   vida: (q: Quadro, t: number) => void;
   rosto: (t: number) => Rosto;
   pisca: number;
+  /** Vento de sempre, mesmo parado. */
+  brisa?: number;
+  /** Mãos soltas em repouso: quanto do fechar do clipe vale. */
+  maos?: number;
   /** Só para quem tem garra na mão esquerda. */
   aperto?: Aperto;
   gestos: Record<Exclude<Ato, 'parado'>, Gesto>;
@@ -133,6 +139,45 @@ const tiro = (entra = 0.03): Passo => ({
   mira: { 'arma.R': FRENTE },
 });
 
+/** Repete um clipe que fecha em si mesmo. */
+const roda = (clipe: string, vezes: number, vel = 1): Passo[] =>
+  Array.from({ length: vezes }, (_, i) => ({ clipe, vel, entra: i ? 0.03 : 0.25 }));
+const BASE: Papel = {
+  garra: '',
+  parado: { clipe: 'Idle_Loop' },
+  maos: 0.3,
+  vida(q, t) {
+    const c = t % 9;
+    const olha = sobe(3.0, 3.5, c) - sobe(5.6, 6.2, c);
+    inclina(q, 'tronco', 0.01 * sin(t * 1.4), 0.03 * sin(t * 0.5));
+    inclina(q, 'cabeca', -0.02, 0.1 - olha * 0.42, 0.03 * sin(t * 0.7));
+  },
+  rosto: (t) => ({ sorriso: 0.45 + 0.25 * sin(t * 0.5) }),
+  pisca: 3.6,
+  gestos: {
+    golpe: {
+      passos: roda('Jog_Fwd_Loop', 4),
+      vento: 0.75,
+      encara: 0.5,
+      rosto: () => ({ sorriso: 0.6 }),
+      vira: -0.7,
+    },
+    segundo: {
+      passos: [
+        { clipe: 'Jump_Start', vel: 1.15, entra: 0.15 },
+        { clipe: 'Jump_Loop', ate: 0.12, entra: 0.08 },
+        { clipe: 'Jump_Land', vel: 1.05, entra: 0.06 },
+      ],
+      efeitos: [[1.32, 'poeira']],
+      rosto: (t) => ({ grito: janela(0.4, 0.55, 1.1, 1.3, t), sorriso: 0.6 }),
+    },
+    terceiro: {
+      passos: roda('Dance_Loop', 5),
+      encara: 0.4,
+      rosto: () => ({ sorriso: 1 }),
+    },
+  },
+};
 const LUTADOR: Papel = {
   garra: '',
   parado: { clipe: 'Punch_Jab', ate: 0, vel: 0 },
@@ -191,9 +236,12 @@ const LUTADOR: Papel = {
 };
 
 const PAPEIS: Record<Quem, Papel> = {
+  'base-m': BASE,
+  'base-f': BASE,
   lutador: LUTADOR,
   heroi: {
     garra: 'RL',
+    brisa: 0.16,
     parado: { clipe: 'Idle_Loop', mira: { 'arma.L': FLANCO } },
     vida(q, t) {
       inclina(q, 'cabeca', 0, sin(t * 0.37) * 0.12);
@@ -232,6 +280,7 @@ const PAPEIS: Record<Quem, Papel> = {
   },
   vilao: {
     garra: 'R',
+    brisa: 0.1,
     parado: { clipe: 'Idle_Torch_Loop', vel: 0.45, mira: { 'arma.R': FINCADA } },
     vida(q, t) {
       // Curvado, mas de olho em quem olha; de tempos em tempos a cabeça estala para o lado.
@@ -340,8 +389,8 @@ const PAPEIS: Record<Quem, Papel> = {
 const duracao = ({ de = 0, ate, vel = 1, clipe }: Passo, clipes: Clipes) =>
   ((ate ?? clipes.dura(clipe)) - de) / vel;
 
-export function criaAtor(quem: Figurino, clipes: Clipes) {
-  const papel = PAPEIS[quem === 'amostra' ? 'lutador' : quem];
+export function criaAtor(quem: Quem, clipes: Clipes) {
+  const papel = PAPEIS[quem];
   let ato: Ato = 'parado';
   let desde = 0;
   let visto = 0;
@@ -351,6 +400,7 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
   let ultimo: Quadro | null = null;
   let vira = 0;
   let encarando = 0;
+  let vento = 0;
   let erguido = 0;
   let antes = 0;
   const dedos = [0, 0, 0, 0, 0, 0];
@@ -418,10 +468,13 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
       const passou = min(max(agora - antes, 0), 0.05);
       antes = agora;
       vira += ((gesto?.vira ?? 0) - vira) * (1 - Math.exp(-passou * 5));
+      vento += ((gesto?.vento ?? papel.brisa ?? 0) - vento) * (1 - Math.exp(-passou * 4));
       erguido += ((gesto?.ergue ?? 0) - erguido) * (1 - Math.exp(-passou * 7));
       if (erguido > 0.002) inclina(final, 'tronco', -erguido);
       encarando += ((gesto?.encara ?? 0) - encarando) * (1 - Math.exp(-passou * 7));
       encara(final, encarando);
+      if (papel.maos)
+        for (const lado of ['L', 'R'] as const) clipes.relaxa(final, lado, papel.maos);
       const aperto = papel.aperto;
       if (aperto) {
         const quer = (d: number) => gesto?.aperto?.(d, t) ?? aperto(d, agora);
@@ -441,6 +494,7 @@ export function criaAtor(quem: Figurino, clipes: Clipes) {
         arranha: !!gesto?.arranha?.some(([a, b]) => t >= a && t <= b),
         efeitos,
         vira: vira % (2 * PI),
+        vento,
         agindo: !!gesto,
       };
     },

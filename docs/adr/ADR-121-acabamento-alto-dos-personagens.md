@@ -18,16 +18,18 @@ Three.js WebGL, Three.js WebGPU e Babylon.js.
 4. Avaliar sempre com os efeitos desligados. Recolorir não conta como skin nova.
 5. Os movimentos vêm de biblioteca gravada por animador e licença livre (Universal Animation Library, CC0), passados osso a
    osso para cada corpo. Nada de gesto inventado por código. Arma e escudo têm osso próprio.
-6. **Em teste:** skins por gerador 3D a partir de desenho nosso (Meshy). Depende da comparação com o herói atual.
-7. **Direção aprovada pelo dono (30/12/2026):** o Criador parte de uma skin base em estilo anime, e as demais são skins por raridade.
-   A base não pode usar peças do VRoid Studio nem o AvatarSample_C, porque os termos proíbem criador de personagens. Candidato:
-   `HairSample_Male`, em domínio público (CC0).
-8. Converter por lote, começando pelas lendárias, e só depois da aprovação dos quatro protótipos.
+6. Sem ferramenta paga. O dono descartou o plano do Meshy (30/12/2026); a versão grátis fica de reserva.
+7. O Criador parte de uma skin base em estilo anime, e as demais são skins por raridade. A base vem de `HairSample_Male`, em
+   domínio público (CC0, confirmado na página oficial), trazida para o nosso esqueleto. Peças feitas na versão atual do VRoid
+   Studio não entram: os termos proíbem criador de personagens.
+8. Cabelo e tecido têm física própria (mola por mecha, grade para a capa), com colisão contra o corpo e o chão.
+9. Converter por lote, começando pelas lendárias, e só depois da aprovação dos quatro protótipos.
 
 ## Consequências
 
-- Os modelos ficam maiores (cerca de 6 MB por visual em 2048 px). É preciso uma versão leve para celular e decidir onde
-  guardar os arquivos, para o repositório não crescer sem limite.
+- Os modelos ficam maiores: de 1,3 a 4,9 MB, já comprimidos, e cerca de 3 MB na versão de celular. É preciso decidir onde guardar
+  os arquivos, para o repositório não crescer sem limite.
 - O Unreal 5.9 exporta para navegador desde 10/12/2026, em caráter experimental. Rever quando deixar de ser.
-- O leitor de modelos de fora (`@pixiv/three-vrm`, MIT) só entra no app se o item 7 for adiante.
+- Ler o modelo comprimido pede WebAssembly ou o leitor em JavaScript puro; a política de segurança do site (`script-src 'self'`)
+  não libera WebAssembly. Usar o leitor em JavaScript, sem afrouxar a política.
 - As imagens 2D continuam saindo do mesmo motor.

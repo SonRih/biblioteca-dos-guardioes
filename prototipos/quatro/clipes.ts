@@ -52,7 +52,7 @@ interface Guia {
   ajuste?: Quaternion;
 }
 /** Lê os movimentos e entrega o giro de cada osso do `mapa`, já na medida de quem usa. */
-function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, soltaClavicula: boolean) {
+function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, emT: boolean) {
   const lido = new Map<string, Int16Array>();
   const giros = (nome: string) => {
     let g = lido.get(nome);
@@ -90,12 +90,12 @@ function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, soltaCla
       const turns = new Map<string, Quaternion>();
       for (const { n, de: seu, ajuste } of mapa) {
         const de = espelho ? seu.replace(/_[lr]$/, (l) => (l === '_l' ? '_r' : '_l')) : seu;
-        const solta = soltaClavicula && de.startsWith('clavicle');
-        const pega = solta ? noPeito : giro;
+        const ombro = de.startsWith('clavicle');
+        const pega = ombro ? noPeito : giro;
         const q = pega(g, f0, de)
           .slerp(pega(g, f1, de), k)
           .normalize();
-        if (solta) q.multiply(calma.get(de)!);
+        if (ombro && !emT) q.multiply(calma.get(de)!);
         if (espelho) q.set(q.x, -q.y, -q.z, q.w);
         if (ajuste) q.multiply(ajuste);
         turns.set(n, q);
@@ -108,6 +108,7 @@ function leitor(bib: Biblioteca, mapa: readonly Guia[], escala: number, soltaCla
 export type Clipes = ReturnType<typeof leitor> & {
   aponta: (q: Quadro, qual: string, mira: Mira) => void;
   garra: (q: Quadro, lado: 'L' | 'R', aperto: (dedo: number) => number) => void;
+  relaxa: (q: Quadro, lado: 'L' | 'R', quanto: number) => void;
 };
 /** Quanto cada junta da garra sai de como foi modelada (meio aberta): escancarada e em punho. */
 const GARRA = [
@@ -115,51 +116,6 @@ const GARRA = [
   [-18, 28],
   [-14, 20],
 ] as const;
-
-/** Os nomes dos ossos no padrão VRM, para modelos feitos em outras ferramentas. */
-const VRM: Record<string, string> = {
-  hips: 'pelvis',
-  spine: 'spine_01',
-  chest: 'spine_02',
-  upperChest: 'spine_03',
-  neck: 'neck_01',
-  head: 'Head',
-};
-for (const [lado, s] of [
-  ['left', 'l'],
-  ['right', 'r'],
-] as const) {
-  Object.assign(VRM, {
-    [`${lado}Shoulder`]: `clavicle_${s}`,
-    [`${lado}UpperArm`]: `upperarm_${s}`,
-    [`${lado}LowerArm`]: `lowerarm_${s}`,
-    [`${lado}Hand`]: `hand_${s}`,
-    [`${lado}UpperLeg`]: `thigh_${s}`,
-    [`${lado}LowerLeg`]: `calf_${s}`,
-    [`${lado}Foot`]: `foot_${s}`,
-  });
-  for (const [dedo, nome] of [
-    ['Thumb', 'thumb'],
-    ['Index', 'index'],
-    ['Middle', 'middle'],
-    ['Ring', 'ring'],
-    ['Little', 'pinky'],
-  ] as const)
-    (dedo === 'Thumb'
-      ? ['Metacarpal', 'Proximal', 'Distal']
-      : ['Proximal', 'Intermediate', 'Distal']
-    ).forEach((parte, i) => (VRM[`${lado}${dedo}${parte}`] = `${nome}_0${i + 1}_${s}`));
-}
-export const criaClipesVrm = (bib: Biblioteca, perna: number): Clipes => ({
-  ...leitor(
-    bib,
-    Object.entries(VRM).map(([n, de]) => ({ n, de })),
-    perna / (bib.repouso['thigh_l']![1] - bib.repouso['foot_l']![1]),
-    false,
-  ),
-  aponta: () => undefined,
-  garra: () => undefined,
-});
 
 export function criaClipes(
   bib: Biblioteca,
@@ -186,6 +142,8 @@ export function criaClipes(
   liga('neck03', 'neck_01');
   liga('head', 'Head');
   const X = new Vector3(1, 0, 0);
+  /** Quem foi modelado de braços abertos, como os modelos de outras ferramentas. */
+  const emT = Math.abs(eu('wrist.L').y - eu('upperarm01.L').y) < 0.2;
   for (const [T, s, lado] of [
     ['L', 'l', 1],
     ['R', 'r', -1],
@@ -200,8 +158,9 @@ export function criaClipes(
       Vector3,
       Vector3,
     ];
-    const dobra = new Vector3().crossVectors(entre(om, co), entre(co, pu));
     const sDobra = new Vector3(0, -lado, 0);
+    // braço esticado não diz para que lado dobra: vale o do esqueleto dos clipes
+    const dobra = emT ? sDobra : new Vector3().crossVectors(entre(om, co), entre(co, pu));
     liga(`clavicle.${T}`, `clavicle_${s}`);
     liga(`upperarm01.${T}`, `upperarm_${s}`, par(entre(om, co), dobra, entre(sOm, sCo), sDobra));
     liga(`lowerarm01.${T}`, `lowerarm_${s}`, par(entre(co, pu), dobra, entre(sCo, sPu), sDobra));
@@ -270,6 +229,22 @@ export function criaClipes(
     (q.turns as Map<string, Quaternion>).set(qual, ajusta(mao, alvo, forca));
   }
 
+  /** Fecha os dedos de uma mão só até `quanto` do que o clipe pede. */
+  function relaxa(q: Quadro, lado: 'L' | 'R', quanto: number, dedos = [1, 2, 3, 4, 5]) {
+    const giros = q.turns as Map<string, Quaternion>;
+    for (const i of dedos) {
+      let antes = giros.get(`wrist.${lado}`)!;
+      let meu = antes;
+      for (const j of [1, 2, 3]) {
+        const nome = `finger${i}-${j}.${lado}`;
+        const dele = giros.get(nome)!;
+        const dobra = antes.clone().invert().multiply(dele);
+        meu = meu.clone().multiply(new Quaternion().slerp(dobra, quanto));
+        giros.set(nome, meu);
+        antes = dele;
+      }
+    }
+  }
   const rad = Math.PI / 180;
   /** Os dedos de unha comprida não seguem o clipe: fechados como mão humana, a unha furaria a palma. */
   function garra(q: Quadro, lado: 'L' | 'R', aperto: (dedo: number) => number) {
@@ -280,22 +255,10 @@ export function criaClipes(
     const palma = new Vector3()
       .crossVectors(entre(eu(`wrist.${lado}`), junta(3, 1)), eixo)
       .normalize();
-    for (let i = 1; i <= 5; i++) {
+    // O polegar guarda o jeito do clipe, só que menos fechado.
+    relaxa(q, lado, 0.25 + 0.5 * aperto(1), [1]);
+    for (let i = 2; i <= 5; i++) {
       const k = aperto(i);
-      if (i === 1) {
-        // O polegar guarda o jeito do clipe, só que menos fechado.
-        let antes = pulso;
-        let meu = pulso;
-        for (const j of [1, 2, 3]) {
-          const nome = `finger1-${j}.${lado}`;
-          const dele = giros.get(nome)!;
-          const dobra = antes.clone().invert().multiply(dele);
-          meu = meu.clone().multiply(new Quaternion().slerp(dobra, 0.25 + 0.5 * k));
-          giros.set(nome, meu);
-          antes = dele;
-        }
-        continue;
-      }
       const curva = new Vector3().crossVectors(
         entre(junta(i, 1), junta(i, 2)),
         entre(junta(i, 2), junta(i, 3)),
@@ -313,5 +276,5 @@ export function criaClipes(
     }
   }
 
-  return { ...leitor(bib, mapa, escala, true), aponta, garra };
+  return { ...leitor(bib, mapa, escala, emT), aponta, garra, relaxa };
 }

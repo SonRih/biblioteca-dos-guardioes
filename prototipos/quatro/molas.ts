@@ -125,7 +125,7 @@ export function criaMolas(
         comp: at[osso]!.distanceTo(fins[i]!),
         volta: Math.min(jeito.volta * firme * 0.8 ** i, 0.5),
         // Quanto cada elo pode fugir do anterior: sem isto a mecha dobra em laço.
-        abre: Math.cos(tipo === 'fita' ? 1.3 : Math.min(0.55 + 0.16 * i, 1.1) * jeito.abre),
+        abre: Math.cos(tipo === 'fita' ? 0.95 : Math.min(0.55 + 0.16 * i, 1.1) * jeito.abre),
       })),
     };
   });
@@ -182,6 +182,10 @@ export function criaMolas(
 
   // ------------------------------------------------------------ um passo de tempo
   let tempo = 0;
+  const vento = v();
+  /** O vento vem em rajadas, e não igual em todo lugar. */
+  const sopro = (k: number) =>
+    GRAVIDADE * (0.72 + 0.28 * Math.sin(tempo * 3.1 + k * 0.7) * Math.sin(tempo * 1.3 + k * 0.23));
   function passoDeCorrente(anda: boolean, solta: boolean) {
     for (const { pai, elos, fita } of correntes) {
       q1.setFromRotationMatrix(m[pai]!);
@@ -197,10 +201,13 @@ export function criaMolas(
           const k = fita ? 0.012 : volta;
           t2.copy(p)
             .sub(antes)
-            .multiplyScalar(1 - (fita ? 0.04 : jeito.freio));
+            .multiplyScalar(1 - (fita ? 0.09 : jeito.freio));
+          // em aparelho lento o corpo anda aos saltos; o cabelo não pode sair voando
+          if (t2.length() > 0.055) t2.setLength(0.055);
           antes.copy(p);
           p.add(t2).addScaledVector(t3.copy(quer).sub(p), k);
-          p.y -= GRAVIDADE * (fita ? 0.8 : jeito.peso);
+          p.y -= GRAVIDADE * (fita ? 1 : jeito.peso);
+          p.addScaledVector(vento, sopro(osso) * (fita ? 0.3 : 1));
           const brisa = Math.sin(tempo * 1.7 + osso * 1.3) * Math.sin(tempo * 0.63 + osso);
           p.x += brisa * 0.00035 * (i + 1);
           p.z -= Math.abs(brisa) * 0.0002 * (i + 1);
@@ -245,6 +252,7 @@ export function criaMolas(
         const linha = Math.floor(k / C);
         p.add(t2).addScaledVector(t3.copy(t1).sub(p), rigidez / linha);
         p.y -= GRAVIDADE * peso;
+        p.addScaledVector(vento, sopro(k) * Math.min(linha / 3, 1));
         p.z += Math.sin(tempo * 1.1 + k * 0.6) * 0.0004 * linha;
       });
       if (solta || !anda) continue;
@@ -296,8 +304,10 @@ export function criaMolas(
   return {
     /** Volta tudo ao repouso no próximo quadro (troca de personagem, salto no tempo). */
     solta: () => (nova = true),
-    anda(segundos: number) {
+    /** `ar` é o vento, em vezes o peso das coisas. */
+    anda(segundos: number, ar?: Vector3) {
       situa();
+      if (ar) vento.copy(ar);
       if (nova || segundos > 0.5) {
         passoDeCorrente(false, true);
         passoDePano(false, true);

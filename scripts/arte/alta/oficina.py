@@ -136,12 +136,13 @@ def junta(objs, name="peca"):
     return out
 
 
-def casca(mask, off, name="pano", levels=1, cut=None, alisa=0):
-    """Uma folha afastada do corpo, onde `mask` vale; `cut(p)` abre buracos."""
-    keep = [f for f in FACES if all(mask[i] for i in f)]
+def casca(mask, off, name="pano", levels=1, cut=None, alisa=0, de=None):
+    """Uma folha afastada do corpo (ou da malha `de`), onde `mask` vale; `cut(p)` abre buracos."""
+    verts, faces = de or (B.verts, FACES)
+    keep = [f for f in faces if all(mask[i] for i in f)]
     use = sorted({i for f in keep for i in f})
     at = {i: k for k, i in enumerate(use)}
-    obj = objeto(B.verts[use], [[at[i] for i in f] for f in keep], name)
+    obj = objeto(verts[use], [[at[i] for i in f] for f in keep], name)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     for _ in range(alisa):

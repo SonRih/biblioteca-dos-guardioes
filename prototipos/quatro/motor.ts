@@ -29,6 +29,7 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -36,13 +37,15 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 import { type BoneData, createRig } from '../../src/features/characters/motor/corpo';
-import { type Ato, type Ator, type Cena, criaAtor, type Figurino, type Quem } from './atos';
+import { type Ato, type Ator, type Cena, criaAtor, type Quem } from './atos';
 import { type Arma, type Biblioteca, criaClipes } from './clipes';
 import { criaEfeitos } from './efeitos';
 import { criaMolas, type FichaMolas, type Jeito } from './molas';
 import { FIO, PINTURA } from './pintura';
 
 export interface Ficha {
+  /** Só na skin base: a cor de partida de cada peça que a pessoa pode mudar. */
+  cores?: Record<string, string>;
   ossos: BoneData[];
   expressoes: string[];
   armas?: Record<string, Arma>;
@@ -58,7 +61,7 @@ export type Vista = 'corpo' | 'busto' | 'rosto';
 const SOL = new Vector3(-0.62, 0.62, 0.52).normalize();
 /** `rastro` é a cor do corte; `centro` e `folga` enquadram o corpo inteiro. */
 const AMBIENTE: Record<
-  Figurino,
+  Quem,
   { ceu: string; chao: string; quente: string; frio: string; rastro: string }
 > = {
   heroi: { ceu: '#56677e', chao: '#1b222e', quente: '#ffd9a0', frio: '#9cc4ff', rastro: '#ffc766' },
@@ -77,7 +80,14 @@ const AMBIENTE: Record<
     frio: '#a8d8ff',
     rastro: '#ffffff',
   },
-  amostra: {
+  'base-m': {
+    ceu: '#5d6472',
+    chao: '#1d1f27',
+    quente: '#ffe0b8',
+    frio: '#b4ccff',
+    rastro: '#58c8ea',
+  },
+  'base-f': {
     ceu: '#5d6472',
     chao: '#1d1f27',
     quente: '#ffe0b8',
@@ -91,9 +101,25 @@ const JEITO: Record<Quem, Jeito> = {
   vilao: { volta: 0.022, peso: 0.55, freio: 0.06, abre: 1.5 },
   lutador: { volta: 0.12, peso: 0.05, freio: 0.1, abre: 0.8 },
   agente: { volta: 0.06, peso: 0.3, freio: 0.08, abre: 1 },
+  'base-m': { volta: 0.12, peso: 0.2, freio: 0.12, abre: 0.8 },
+  'base-f': { volta: 0.035, peso: 0.55, freio: 0.09, abre: 1.2 },
 };
-const CENTRO: Record<Quem, number> = { heroi: 1.8, vilao: 1.95, lutador: 1.62, agente: 1.6 };
-const FOLGA: Record<Quem, number> = { heroi: 1.18, vilao: 1.42, lutador: 1.24, agente: 1.18 };
+const CENTRO: Record<Quem, number> = {
+  heroi: 1.8,
+  vilao: 1.95,
+  lutador: 1.62,
+  agente: 1.6,
+  'base-m': 1.56,
+  'base-f': 1.52,
+};
+const FOLGA: Record<Quem, number> = {
+  heroi: 1.18,
+  vilao: 1.42,
+  lutador: 1.24,
+  agente: 1.18,
+  'base-m': 1.2,
+  'base-f': 1.2,
+};
 const CHAO = 0.02;
 const CLASSES = [
   'pano',
@@ -102,7 +128,6 @@ const CLASSES = [
   'placa',
   'osso',
   'pele',
-  'cabelo',
   'fibra',
   'traco',
   'olho',
@@ -126,15 +151,18 @@ export interface Figura {
   /** A unha `i` (1 a 4) da garra esquerda, do nó (0) à ponta (1). */
   unha?: (i: number, k: number, p: Vector3) => Vector3;
   move: (cena: Cena, giro: number, passo: number, parado: boolean) => void;
+  /** Muda a cor de uma peça da skin base. */
+  tinge: (canal: string, cor: string) => void;
+  /** Com que cor cada peça chega. */
+  cores: Record<string, string>;
 }
 
 export function criaPalco(
   tela: HTMLCanvasElement,
   dados: {
     ficha: (q: Quem) => Promise<Ficha>;
-    glb: (q: Figurino) => Promise<ArrayBuffer>;
+    glb: (q: Quem) => Promise<ArrayBuffer>;
     movimentos: () => Promise<Biblioteca>;
-    amostra: () => Promise<typeof import('./amostra')>;
   },
 ) {
   const renderer = new WebGLRenderer({
@@ -224,6 +252,9 @@ export function criaPalco(
     const classe = CLASSES.indexOf(from.name);
     const m = new MeshLambertMaterial({
       side: DoubleSide,
+      color: from.color,
+      transparent: from.transparent,
+      depthWrite: !from.transparent,
       map: from.map,
       normalMap: from.normalMap,
       emissiveMap: from.emissiveMap,
@@ -245,7 +276,7 @@ export function criaPalco(
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying vec3 vLiso, vRepouso; uniform vec3 uCabeca;
+          `#include <common>\nvarying vec3 vLiso; uniform vec3 uCabeca;
           ${mecha ? 'attribute vec3 _fio; varying vec3 vFio;' : ''}`,
         )
         .replace(
@@ -255,13 +286,12 @@ export function criaPalco(
           #ifdef USE_SKINNING
             vLiso = normalize(normalMatrix * (skinMatrix * vec4(redondo, 0.0)).xyz);
             ${mecha ? 'vFio = normalize(normalMatrix * (skinMatrix * vec4(_fio, 0.0)).xyz);' : ''}
-          #endif
-          vRepouso = position - uCabeca;`,
+          #endif`,
         );
       s.fragmentShader = s.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\n#define CLASSE ${classe}\nvarying vec3 vLiso, vRepouso; uniform vec3 uQuente, uFrio, uClaraoDe; uniform float uClarao;
+          `#include <common>\n#define CLASSE ${classe}\nvarying vec3 vLiso; uniform vec3 uQuente, uFrio, uClaraoDe; uniform float uClarao;
           ${mecha ? 'varying vec3 vFio; uniform float uRasgo;' : ''}`,
         )
         .replace('void main() {', `#include <shadowmask_pars_fragment>\n${PINTURA}\nvoid main() {`)
@@ -293,6 +323,7 @@ export function criaPalco(
     const mecha = from.name === 'mecha';
     const m = new MeshBasicMaterial({
       side: BackSide,
+      color: from.color,
       map: from.map,
       vertexColors: mecha,
       alphaToCoverage: mecha,
@@ -322,32 +353,25 @@ export function criaPalco(
     return m;
   }
 
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register((leitor) => {
     leitor.textureLoader = new TextureLoader(leitor.options.manager);
     return { name: 'texturas' };
   });
-  const prontos = new Map<Figurino, Figura>();
+  const prontos = new Map<Quem, Figura>();
   const efeitos = criaEfeitos(cena);
   let atual: Figura | null = null;
   let movimentos: Promise<Biblioteca> | null = null;
 
-  async function abre(q: Figurino): Promise<Figura> {
+  async function abre(q: Quem): Promise<Figura> {
     movimentos ??= dados.movimentos();
-    if (q === 'amostra') {
-      const [{ abreAmostra }, buf, bib] = await Promise.all([
-        dados.amostra(),
-        dados.glb(q),
-        movimentos,
-      ]);
-      return abreAmostra(buf, bib);
-    }
     const [ficha, buf, bib] = await Promise.all([dados.ficha(q), dados.glb(q), movimentos]);
     const { scene } = await loader.parseAsync(buf, '');
     const rig = createRig(ficha.ossos);
     const molas = criaMolas(rig.skeleton, ficha.ossos, ficha.molas, JEITO[q]);
     const malhas: SkinnedMesh[] = [];
     const vivas: { malha: SkinnedMesh; onde: Record<string, number> }[] = [];
+    const canais = new Map<string, (MeshLambertMaterial | MeshBasicMaterial)[]>();
     scene.traverse((o) => {
       if (!(o instanceof SkinnedMesh)) return;
       const from = o.material as MeshStandardMaterial;
@@ -359,7 +383,10 @@ export function criaPalco(
         x.matrixAutoUpdate = false;
         x.bind(rig.skeleton, new Matrix4());
         x.frustumCulled = false;
+        x.renderOrder = (from.userData.ordem as number | undefined) ?? 0;
         malhas.push(x);
+        const canal = from.userData.canal as string | undefined;
+        if (canal) canais.set(canal, [...(canais.get(canal) ?? []), m]);
         if (o.morphTargetDictionary) {
           x.morphTargetDictionary = o.morphTargetDictionary;
           x.morphTargetInfluences = Object.values(o.morphTargetDictionary).map(() => 0);
@@ -370,8 +397,8 @@ export function criaPalco(
       const x = poe(material(from, ficha));
       const rosto = ['olho', 'traco'].includes(from.name);
       x.receiveShadow = true;
-      x.castShadow = !rosto;
-      if (!rosto) poe(linha(from, from.name === 'pele' || from.name === 'mecha'));
+      x.castShadow = !rosto && !from.transparent;
+      if (x.castShadow) poe(linha(from, from.name === 'pele' || from.name === 'mecha'));
     });
     const indice = new Map(ficha.ossos.map(({ n }, i) => [n, i]));
     const no = (osso: string, p: Vector3) =>
@@ -396,10 +423,10 @@ export function criaPalco(
             frente,
           ] as [Vector3, Vector3],
         },
-        lutador: {},
-      }[q];
+      }[q as 'heroi' | 'vilao' | 'agente'];
     }
     const cabeca = onde('head');
+    const ar = new Vector3();
     const pontas = (arma?.pontas ?? []).map((p) => new Vector3(...p));
     /** Se a ponta da arma passaria do chão, ela gira na mão até encostar nele. */
     const apoia = () => {
@@ -441,14 +468,19 @@ export function criaPalco(
             )
         : undefined,
       cabeca: (p) => no('head', p.set(cabeca.x, ficha.olho - 0.02, cabeca.z)),
-      move({ quadro, garra, rosto }, giro, passo, parado) {
+      move({ quadro, garra, rosto, vento }, giro, passo, parado) {
         rig.play(quadro, giro, passo, [0, 0], garra);
         apoia();
         if (parado) molas.solta();
-        for (let i = 0; i < (parado ? 90 : 1); i += 1) molas.anda(parado ? 1 / 60 : passo);
+        ar.set(-Math.sin(giro), 0, -Math.cos(giro)).multiplyScalar(vento);
+        for (let i = 0; i < (parado ? 90 : 1); i += 1) molas.anda(parado ? 1 / 60 : passo, ar);
         for (const { malha, onde: o } of vivas)
           for (const [n, i] of Object.entries(o))
             malha.morphTargetInfluences![i] = (rosto as Record<string, number>)[n] ?? 0;
+      },
+      cores: ficha.cores ?? {},
+      tinge(canal, cor) {
+        for (const m of canais.get(canal) ?? []) m.color.set(cor);
       },
     };
   }
@@ -460,7 +492,7 @@ export function criaPalco(
   composer.addPass(new OutputPass());
 
   let vista: Vista = 'corpo';
-  let quem: Figurino = 'heroi';
+  let quem: Quem = 'heroi';
   let antes = 0;
   let zoom = 1;
   let vira = 0;
@@ -514,7 +546,7 @@ export function criaPalco(
   return {
     renderer,
     camera,
-    async veste(q: Figurino) {
+    async veste(q: Quem) {
       let p = prontos.get(q);
       if (!p) {
         p = await abre(q);
@@ -546,6 +578,8 @@ export function criaPalco(
     toca(a: Ato, t: number) {
       atual?.ator.toca(a, t);
     },
+    tinge: (canal: string, cor: string) => atual?.tinge(canal, cor),
+    partida: (canal: string) => atual?.cores[canal],
     /** `desenha` falso só avança o movimento, sem gastar com a imagem. */
     quadro(t: number, giro: number, parado = false, desenha = true) {
       if (!atual) return;

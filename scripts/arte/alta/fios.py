@@ -1,8 +1,11 @@
 """Cabelo em fitas: cada tufo é um caminho com várias fitas que se juntam na ponta, e obedece a uma corrente de ossos."""
 
-from pessoa import *  # noqa: F403
-from pessoa import _perto, _ray
+from cranio import *  # noqa: F403
 from scipy.cluster.vq import kmeans2
+
+if PESSOA:  # um dos nossos; o cabelo da skin base diz qual é a cabeça
+    from pessoa import *  # noqa: F403
+    from pessoa import _ray
 
 SEGMENTOS = 12
 #: Corte da fita: arqueada por cima, quase chata por baixo. (lado, altura, u)
@@ -32,10 +35,10 @@ def refaz(p, n):
     return np.stack([np.interp(s, d, p[:, k]) for k in range(3)], 1)
 
 
-def quadro(p):
+def quadro(p, centro):
     """Direção, lado e para fora em cada ponto, sem torcer de repente."""
     tang = _un(np.gradient(p, axis=0))
-    fora = p - CENTRO
+    fora = p - centro
     fora[:, 2] *= 0.6
     fora = _un(fora - tang * (fora * tang).sum(1, keepdims=True))
     for i in range(1, len(p)):
@@ -47,7 +50,8 @@ def quadro(p):
 class Cabeleira:
     """Junta tufos e entrega malha, cor, sombra e correntes. Cores em linear."""
 
-    def __init__(self, raiz, base, ponta, semente=1, rasgo=0.72):
+    def __init__(self, raiz, base, ponta, semente=1, rasgo=0.72, cabeca=None):
+        self.cabeca = cabeca or MINHA
         self.cores = [_linear(c) for c in (raiz, base, ponta)]
         self.rnd = np.random.default_rng(semente)
         self.rasgo = rasgo
@@ -58,7 +62,7 @@ class Cabeleira:
         n = seg + 1
         p = refaz(p, n)
         t = np.linspace(0, 1, n)
-        tang, lado, fora = quadro(p)
+        tang, lado, fora = quadro(p, self.cabeca.centro)
         c, s = np.cos(torce * t)[:, None], np.sin(torce * t)[:, None]
         lado, fora = lado * c + fora * s, fora * c - lado * s
         w = larg * (0.62 + 0.38 * np.sin(np.minimum(t / cheio, 1) * math.pi / 2)) * (fim + (1 - fim) * np.clip(1 - np.maximum(t - cheio, 0) / (1 - cheio), 0, 1) ** 0.62)
@@ -97,7 +101,7 @@ class Cabeleira:
         self.tufos.append({"p": refaz(p, 40), "solto": solto, "peso": larg})
         r = self.rnd
         t = np.linspace(0, 1, 30)[:, None]
-        _, lado, fora = quadro(p)
+        _, lado, fora = quadro(p, self.cabeca.centro)
         k = dict(tufo=idx, cores=cores)
         if miolo:  # a fita do fundo: larga e escura, fecha os vãos
             self.fita(p - fora * larg * 0.10, larg * 0.88, grossa * 0.8, 0, cheio, fim, t1=1.0, escuro=0.34, **k)
@@ -119,20 +123,21 @@ class Cabeleira:
 
     def couro(self, linha, off=0.006):
         """A base rente à cabeça: `linha(az)` é a altura, em graus, em que o cabelo começa."""
-        ok = []
-        for p, k in zip(B.verts, CABECA):
-            d = p - CENTRO
+        cab, ok = self.cabeca, []
+        centro, tam = cab.centro, cab.tam
+        for p, k in zip(cab.verts, cab.nela):
+            d = p - centro
             ok.append(k and math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))) > linha(math.degrees(math.atan2(d[0], -d[1]))))
-        orelha = (np.abs(B.verts[:, 0]) > TAM * 0.262) & (B.verts[:, 2] < CENTRO[2] + 0.02)
-        obj = casca(np.array(ok) & ~orelha, off, "couro", 1)
+        orelha = (np.abs(cab.verts[:, 0]) > tam * 0.262) & (cab.verts[:, 2] < centro[2] + 0.02)
+        obj = casca(np.array(ok) & ~orelha, off, "couro", 1, de=(cab.verts, cab.faces))
         obj.data.calc_loop_triangles()
         co, no = pontos(obj), normais(obj)
         tri = np.array([t.vertices[:] for t in obj.data.loop_triangles])
         bpy.data.objects.remove(obj)
-        d = co - CENTRO
+        d = co - centro
         az = np.arctan2(d[:, 0], -d[:, 1])
         tras = np.array([0, 1.0, -0.35])
-        self.partes.append({"co": co, "no": no, "uv": np.c_[(az / (2 * math.pi)) % 1 * 0.98, 0.05 + 0.10 * np.clip(d[:, 2] / TAM + 0.5, 0, 1)], "fio": _un(tras - no * (no @ tras)[:, None]), "cor": np.repeat((self.cores[0] * 0.55 + self.cores[1] * 0.25)[None], len(co), 0), "t": np.zeros(len(co)), "tri": tri, "tufo": -1})
+        self.partes.append({"co": co, "no": no, "uv": np.c_[(az / (2 * math.pi)) % 1 * 0.98, 0.05 + 0.10 * np.clip(d[:, 2] / tam + 0.5, 0, 1)], "fio": _un(tras - no * (no @ tras)[:, None]), "cor": np.repeat((self.cores[0] * 0.55 + self.cores[1] * 0.25)[None], len(co), 0), "t": np.zeros(len(co)), "tri": tri, "tufo": -1})
 
     # ------------------------------------------------------------------
     def correntes(self, limite=22, juntas=4, livre=0.050):
@@ -140,8 +145,8 @@ class Cabeleira:
         soltos = [i for i, f in enumerate(self.tufos) if f["solto"]]
         for f in self.tufos:
             p = f["p"]
-            gap = np.array([(lambda h: 9 if h[0] is None else np.linalg.norm(q - np.array(h[0])))(_ray.find_nearest(Vector(q))) for q in p])
-            fora = np.where((gap > livre) | (p[:, 2] < QUEIXO + 0.05))[0]
+            gap = np.array([(lambda h: 9 if h[0] is None else np.linalg.norm(q - np.array(h[0])))(self.cabeca.raio.find_nearest(Vector(q))) for q in p])
+            fora = np.where((gap > livre) | (p[:, 2] < self.cabeca.queixo + 0.05))[0]
             f["t0"] = float(np.clip((fora[0] if len(fora) else 39) / 39, 0.10, 0.62))
         if not soltos:
             return []
@@ -187,7 +192,7 @@ class Cabeleira:
             junto[k] = np.concatenate([x[k] for x in self.partes])
         junto["tri"] = np.concatenate(tris)
         # sombra de contato: quanto do céu em volta está coberto por outras mechas
-        solido = BVHTree.FromPolygons([tuple(p) for p in np.r_[junto["co"], B.verts]], [tuple(map(int, t)) for t in np.r_[junto["tri"], np.array([(f[0], f[k], f[k + 1]) for f in FACES for k in range(1, len(f) - 1)]) + at]])
+        solido = BVHTree.FromPolygons([tuple(p) for p in np.r_[junto["co"], self.cabeca.verts]], [tuple(map(int, t)) for t in np.r_[junto["tri"], np.array([(f[0], f[k], f[k + 1]) for f in self.cabeca.faces for k in range(1, len(f) - 1)]) + at]])
         rnd = np.random.default_rng(2)
         r, a = np.sqrt(rnd.uniform(size=raios)), rnd.uniform(size=raios) * 2 * math.pi
         hemi = np.c_[r * np.cos(a), r * np.sin(a), np.sqrt(1 - r**2)]

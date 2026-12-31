@@ -160,6 +160,9 @@ for q, k in fitas:
     molas["correntes"].append({"ossos": [onde[f"fita.{j}"] for j in range(5)], "ponta": np.round(p[5], 5).tolist(), "pai": onde["head"], "tipo": "fita"})
     q["fita"] = (sel, topo, fundo)
 
+for c in ficha.pop("cordoes", []):  # cordões que o próprio modelo já traz
+    molas["correntes"].append({"ossos": [onde[n] for n in c["ossos"]], "ponta": c["ponta"], "pai": onde[c["pai"]], "tipo": "fita"})
+
 for q, k in tem_capa:
     extra = []
     if k.any():
@@ -327,6 +330,9 @@ for grupo in ("cabelo", "barba"):
     J[W == 0] = 0
     cor = np.c_[np.sqrt(np.clip(h("cor"), 0, 1)), h("ao")] * 255 + 0.5
     mat = {"name": "mecha", "doubleSided": True, "extras": {"rasgo": round(float(h("rasgo")), 3)}, "pbrMetallicRoughness": {"baseColorTexture": {"index": fio_id}, "metallicFactor": 0, "roughnessFactor": 0.5}}
+    if "cabelo" in ficha.get("cores", {}):  # skin base: a cor é escolhida na hora
+        mat["extras"]["canal"] = "cabelo"
+        mat["pbrMetallicRoughness"]["baseColorFactor"] = [round(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4, 4) for x in (int(ficha["cores"]["cabelo"][i : i + 2], 16) / 255 for i in (1, 3, 5))] + [1]
     morfos = {k[len("barba_x_") :]: yup(H[k]) for k in H.files if k.startswith("barba_x_")} if grupo == "barba" else None
     malha(grupo, mat, yup(h("co")), np.round(yup(h("no")) * 127), np.round(np.clip(h("uv"), 0, 1) * 65535), J, W, h("tri").ravel(), cor.clip(0, 255), np.round(yup(h("fio")) * 127), morfos)
     tris += len(h("tri"))

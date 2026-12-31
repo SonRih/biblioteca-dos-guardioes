@@ -119,52 +119,67 @@ Usa o mesmo motor e os mesmos movimentos do guerreiro, sem ajuste manual. Ou sej
 
 **Proposta.** Refazer o herói com o Meshy, na conta grátis, e comparar na mesma página. Só depois decidir o plano pago.
 
-## 8. Decisões do dono e próxima rodada
+## 8. Decisões do dono (30/12)
 
-**Estado: aguardando o sinal do dono.** Ele vai criar a conta na Meshy, ligar o conector e avisar. Só então a próxima atualização
-começa. Anotado em 30/12/2026, às 19h49.
+- **19h49:** os quatro "estão muito bons agora"; vilão excelente. Faltavam cabelo, garra do vilão e capa do herói. O modelo de
+  exemplo virou a referência de cabelo, rosto e roupa, e a ideia de uma **skin base** que a pessoa modifica, com as outras como
+  raras, épicas e lendárias. "Com essas melhorias, a gente pode já soltar para o site."
+- **20h14:** nada de mensalidade. O Meshy pago saiu do plano. A versão grátis dele fica de reserva: permite uso no site com
+  crédito, mas deixa os modelos públicos.
 
-### Aprovado
+## 9. Terceira rodada (30/12, noite)
 
-- Os quatro personagens "estão muito bons agora"; o visual do vilão está excelente.
-- Movimentos gravados: sequência de socos, salto com poeira no chão, braços cruzados com sorriso.
-- O cabelo da futurista está bom.
-- O modelo de exemplo virou a **referência de qualidade** para cabelo (movimento fluido e desenho definido), rosto e roupa.
+| Pedido | O que foi feito | Onde |
+| --- | --- | --- |
+| Cabelo com volume, brilho e movimento | Tufos de fitas com fio pintado; o brilho corre ao longo do fio e anda com a luz; até 22 correntes de ossos com mola por cabeça | `cranio.py`, `fios.py`, `cabeleira.py`, `molas.ts` |
+| Capa que não entra no corpo | Grade de 63 pontos ligados como pano, empurrada para fora dos volumes do corpo e do chão | `encaixa.py`, `molas.ts` |
+| Garra do vilão | Mão remodelada aberta, maior e de dedos compridos; ossos com nó, unhas em gancho, que não furam mais a palma. O ataque foi espelhado: quem golpeia é a garra, com quatro riscos | `p_vilao.py`, `clipes.ts` (`garra`), `efeitos.ts` |
+| Skin base | Moletom com o emblema, dois corpos, oito peças de cor livre, cabelo nosso | `base.py`, `p_base.py` |
 
-### A melhorar
+Também entrou: a arma gira na mão em vez de atravessar o chão, a cabeça encara o adversário durante o golpe, vento ao correr,
+mãos soltas em repouso e a faixa de pescoço do guerreiro.
 
-| Item | O que ele viu | Como resolver | Pronto quando |
+### Skin base e licença
+
+Parte de `HairSample_Male`, do VRoid Project (pixiv). A
+[página oficial](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use)
+lista `HairSample_Male` e `HairSample_Female` como CC0, com direitos renunciados e sem limite de uso; o próprio arquivo diz o mesmo
+(SHA-256 `7aeca142dabbc26ba0f5b9c998c8f3cb6df341287d67788427ac837223785a3f`). Consultada em 30/12/2026.
+
+- Ficaram do original: rosto, moletom, calça, sapato e mãos. São nossos: cabelo, proporções dos dois corpos, texturas neutras,
+  sombra de contato, emblema e cores.
+- O corpo feminino sai do mesmo modelo, com ombro, tronco e braço próprios. Os modelos femininos da família parecem jovens demais e
+  não foram usados.
+- Não misturar peças feitas na versão atual do VRoid Studio: os termos dela proíbem criador de personagens.
+- O AvatarSample_C e o leitor `@pixiv/three-vrm` saíram da página. Não há mais código para modelos de fora: a base entra no nosso
+  esqueleto e usa a mesma luz, a mesma física e os mesmos movimentos.
+
+### Peso
+
+| | Triângulos | Completo (2048) | Leve (1024) |
 | --- | --- | --- | --- |
-| Cabelo do herói | Parece pena, ou massinha | Mechas em fita com fio pintado, no lugar de volumes lisos | De perto, lê como cabelo, e não como peça |
-| Cabelo do vilão | Palitos presos que só seguem a cabeça | Volume por camadas, brilho e corrente de ossos por grupo de mechas | Balança com atraso e assenta depois do golpe |
-| Cabelo do guerreiro e da futurista | Bons, sem movimento próprio | Mesma corrente de ossos | Idem |
-| Garra do vilão | Melhorou, ainda ruim | Refazer dedos e lâminas; revisar parado, atacando e invocando | Nenhuma lâmina torta ou virada em nenhum gesto |
-| Capa do herói | Ainda entra no corpo | Colisão da capa com costas, pernas e escudo | Nenhum atravessamento nos três gestos, em 360 graus |
+| Skin base, corpo masculino | 72 mil | 1,3 MB | 1,2 MB |
+| Skin base, corpo feminino | 70 mil | 1,3 MB | 1,2 MB |
+| Aurel | 180 mil | 4,9 MB | 3,3 MB |
+| Morghul | 170 mil | 4,2 MB | 2,9 MB |
+| Raiden Kuro | 205 mil | 4,9 MB | 3,3 MB |
+| Íris Vektor | 180 mil | 4,4 MB | 2,9 MB |
 
-### Skin base
+`aperta.mjs` comprime a malha (`EXT_meshopt_compression`, leitor MIT que já vem no Three.js) e corta quase metade do arquivo.
 
-O dono quer um boneco inicial no estilo do modelo de exemplo, para as pessoas modificarem; os outros viram skins raras, épicas e
-lendárias.
+### Conferido e não conferido
 
-- O modelo de exemplo (AvatarSample_C) **não pode** ser essa base: a licença proíbe usá-lo em criador de personagens.
-- Candidato: `HairSample_Male`, da mesma ferramenta, em domínio público (CC0 gravado no próprio arquivo). Testado no nosso motor com
-  os movimentos do guerreiro, sem ajuste. SHA-256 `7aeca142dabbc26ba0f5b9c998c8f3cb6df341287d67788427ac837223785a3f`.
-- Antes de usar: confirmar a licença na página oficial deste modelo, criar rosto, cabelo e roupa nossos por cima, e fazer a base
-  feminina adulta. Não usar os modelos da mesma família que têm história de estudante.
+- Conferido por imagem, quadro a quadro: os três gestos de cada um, frente, lado e costas, troca de cor, tela de computador
+  (1280 × 720) e de celular (390 × 844).
+- **Não conferido:** fluidez em tempo real (sem placa de vídeo aqui) e qualquer medição em celular. Em aparelho muito lento o cabelo
+  pode exagerar o balanço; há um teto de velocidade para isso.
 
-### Ordem da próxima rodada
+## 10. Arquivos
 
-1. Herói pela Meshy, com a conta grátis, ao lado do atual, para o dono escolher.
-2. Cabelo com movimento nos quatro, garra e capa.
-3. Skin base, masculina e feminina.
-4. Página de avaliação atualizada e medição no celular, que ainda falta.
-5. Com o aval dele, levar ao site: aprovar o ADR-121, decidir onde guardar os modelos, criar as versões leves e converter por lote.
+`scripts/arte/alta/`: `{gente,pessoa,faz4,armas,movimentos,p_heroi,p_vilao,p_lutador,p_agente}.py`, e desta rodada
+`{cranio,fios,fio_textura,cabeleira,encaixa,base,p_base}.py` e `aperta.mjs`. Página: `prototipos/quatro/`. No app só mudou
+`src/features/characters/motor/corpo.ts` (`play`, movimento gravado). Nada disso está em produção, sem migration e sem variável de
+ambiente. Os modelos prontos ficam na página, fora do repositório.
 
-## 9. Arquivos
-
-Novos: `scripts/arte/alta/{gente,pessoa,faz4,armas,movimentos,p_heroi,p_vilao,p_lutador,p_agente}.py` e `prototipos/quatro/`.
-Alterados: `oficina.py`, `arsenal.py`, `placas.py`, `rua.py` e `acaba.py`, na mesma pasta, e `src/features/characters/motor/corpo.ts`,
-que ganhou `play` (movimento gravado) e a regra de o tecido não atravessar o chão. Nada disso está em produção.
-
-A página de avaliação usa `@pixiv/three-vrm` (MIT) só para ler o modelo de exemplo; o app não ganhou dependência. Nenhuma migration
-e nenhuma variável de ambiente. Os modelos prontos ficam na página, fora do repositório.
+Ordem para refazer um personagem: `faz4.py` → `armas.py` → `cabeleira.py` → `encaixa.py` → `aperta.mjs`. Para a base, `base.py` no
+lugar dos dois primeiros.

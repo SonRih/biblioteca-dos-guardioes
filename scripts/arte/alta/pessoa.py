@@ -1,5 +1,6 @@
 """O rosto de cada um: pele pintada, olhos com volume, cílios, sobrancelha, dentes, e cabelo penteado por guias."""
 
+from cranio import Cabeca
 from oficina import *  # noqa: F403
 from rua import veste
 
@@ -25,16 +26,9 @@ FUNDO = B.verts[(B.neck > 0.6) & (B.verts[:, 1] < _boca[1] + 0.02)][:, 2].min() 
 QUEIXO = _boca[2] - 0.095
 TAM = ALTO - QUEIXO  # do queixo ao alto
 CENTRO = np.array([0, (_t[:, 1].min() + _t[:, 1].max()) / 2 + 0.01, OLHO[1][2] + TAM * 0.10])
-_ray = BVHTree.FromPolygons([tuple(v) for v in B.verts], FACES)
+MINHA = Cabeca(B.verts, FACES, CABECA, CENTRO, TAM, QUEIXO)
+cranio, guia, desvia_de, _ray = MINHA.cranio, MINHA.guia, MINHA.desvia_de, MINHA.raio
 _perto = cKDTree(B.verts)
-
-
-def cranio(az, el):
-    """Ponto e direção na cabeça; az 0 é a frente e cresce para a esquerda dela; el 90 é o alto."""
-    a, e = math.radians(az), math.radians(el)
-    way = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)])
-    hit = _ray.ray_cast(Vector(CENTRO + way * 1.0), Vector(-way), 1.0)
-    return (np.array(hit[0]), np.array(hit[1])) if hit[0] else (CENTRO + way * 0.15, way)
 
 
 def expressa(obj):
@@ -315,49 +309,3 @@ def boca():
 # ---------------------------------------------------------------------------
 # Cabelo por guias: cada mecha nasce no couro, segue um fluxo, sente o peso e não entra no corpo.
 # ---------------------------------------------------------------------------
-
-_obst = [_ray]
-
-
-def desvia_de(obj):
-    """O cabelo também cai por cima desta peça."""
-    _obst.append(BVHTree.FromPolygons([tuple(p) for p in pontos(obj)], [tuple(p.vertices) for p in obj.data.polygons]))
-
-
-def guia(az, el, rumo, comp, peso=0.3, solta=0.02, onda=0.0, fase=0.0, passos=26, vento=(0, 0, 0), rente=0.010):
-    """O caminho de uma mecha: `rumo` é a direção de saída (x, y, z); `peso` puxa para baixo; negativo ergue."""
-    p, n = cranio(az, el)
-    d = np.asarray(rumo, float)
-    d = d - n * min(d @ n, 0)
-    d /= np.linalg.norm(d)
-    path = [p - n * 0.004]
-    step = comp / passos
-    q = p + n * rente
-    for i in range(passos):
-        t = i / passos
-        d = d + np.array([0, 0, -peso]) * (0.25 + t) * 0.30 + np.asarray(vento) * t * 0.12
-        d /= np.linalg.norm(d)
-        q = q + d * step
-        lift = rente + solta * min(t * 2.2, 1)
-        for tree in _obst:
-            at, m, _, _ = tree.find_nearest(Vector(q))
-            if at is None:
-                continue
-            m = np.array(m)
-            gap = (q - np.array(at)) @ m
-            if gap < lift and np.linalg.norm(q - np.array(at)) < 0.16:
-                q = np.array(at) + m * lift
-                d = d - m * min(d @ m, 0)
-                d /= np.linalg.norm(d) + 1e-9
-        path.append(q.copy())
-    path = np.array(path)
-    for _ in range(3):
-        path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
-    if onda:
-        t = np.linspace(0, 1, len(path))
-        tang = np.gradient(path, axis=0)
-        tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
-        side = np.cross(tang, path - CENTRO)
-        side /= np.linalg.norm(side, axis=1, keepdims=True) + 1e-9
-        path = path + side * (np.sin(t * 7 + fase) * onda * t)[:, None]
-    return path
