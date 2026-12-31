@@ -55,3 +55,35 @@ export function sitting(inner: 'left' | 'right'): Pose {
     rightFoot: foot(),
   };
 }
+
+/** O que quem vai montado faz: `run` de 0, parado, a 1, a galope; `cheer`, o braço erguido; `look`, para que lado olha. */
+export interface Rider {
+  time: number;
+  run: number;
+  beat: number;
+  cheer: number;
+  look: number;
+}
+const mixed = (a: Three, b: Three, k: number): Three => [
+  a[0] + (b[0] - a[0]) * k,
+  a[1] + (b[1] - a[1]) * k,
+  a[2] + (b[2] - a[2]) * k,
+];
+
+/** Montado num bicho (ADR-123): as mãos nas rédeas, e o tronco que se inclina na corrida e absorve o passo. */
+export function riding({ time, run, beat, cheer, look }: Rider): Pose {
+  const breath = Math.sin(time * 1.5) * 0.012;
+  const bob = Math.sin(beat * Math.PI * 2) * run;
+  const reins: Three = [-0.05, -0.66 + bob * 0.03, 0.56 - run * 0.02];
+  const raised: Three = [0.24, 0.86, 0.16];
+  return {
+    seated: false,
+    hips: { x: 0, y: bob * 0.03, z: 0, pitch: 0.02 + run * 0.12, yaw: 0, roll: 0 },
+    spine: [0.03 + breath + run * 0.16 + bob * 0.05, cheer * -0.12, 0],
+    head: [-0.02 - run * 0.2 - bob * 0.05, look, look * 0.12],
+    left: limb(reins, [1, -0.45, -0.55], [0.1, 0, 0]),
+    right: limb(mixed(reins, raised, cheer), mixed([1, -0.45, -0.55], [1, 0.1, 0.1], cheer)),
+    leftFoot: foot(),
+    rightFoot: foot(),
+  };
+}

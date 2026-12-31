@@ -3,6 +3,7 @@ import { type Texture, TextureLoader } from 'three';
 import type { ClosedSkin } from '../../../domain/characters/catalog';
 import { loadPacked, openPacked } from '../packed';
 import type { ClipLibrary } from './clipes';
+import type { CreatureSource } from './criatura';
 import { given } from './dado';
 import type { FigureSource } from './figura';
 import type { Sheet } from './montagem';
@@ -10,14 +11,13 @@ import type { PieceSource } from './pecas';
 import strandArt from './pecas/fio.webp';
 
 /**
- * Os modelos inteiros (`scripts/arte/alta`) e as peças montáveis (`scripts/arte/atelie`), comprimidos com gzip. Cada arquivo
- * só desce quando alguém o vê; os movimentos descem uma vez, para todos.
+ * Os modelos inteiros (`scripts/arte/alta`), as peças montáveis (`scripts/arte/atelie`) e os mascotes (`scripts/arte/criaturas`),
+ * comprimidos com gzip. Cada arquivo só desce quando alguém o vê; os movimentos descem uma vez, para todos.
  */
-const FILES = import.meta.glob<string>(['./modelos/*.{bin,json}', './pecas/*.bin'], {
-  eager: true,
-  query: '?url&no-inline',
-  import: 'default',
-});
+const FILES = import.meta.glob<string>(
+  ['./modelos/*.{bin,json}', './pecas/*.bin', './criaturas/*.bin'],
+  { eager: true, query: '?url&no-inline', import: 'default' },
+);
 const url = (file: string) => given(FILES[`./modelos/${file}`]);
 const text = async (file: string) => new TextDecoder().decode(await loadPacked(url(file)));
 
@@ -63,3 +63,6 @@ export const PIECE_FILES: PieceSource = {
     return strand;
   },
 };
+
+export const CREATURE_FILES: CreatureSource = (name) =>
+  openPacked(given(FILES[`./criaturas/${name}.bin`]));

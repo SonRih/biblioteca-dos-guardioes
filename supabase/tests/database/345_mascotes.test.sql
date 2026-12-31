@@ -27,8 +27,8 @@ select is(
   (select count(*)::int from public.quests q where q.genres is not null
     and exists (select 1 from unnest(q.genres) s where not exists (select 1 from public.genres g where g.slug = s))),
   0, 'os gêneros existem');
-select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'pieces'), 18,
-  'dez mascotes e oito efeitos, com ou sem dono');
+select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'pieces'), 30,
+  'vinte e dois mascotes e oito efeitos, com ou sem dono');
 select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'items'), 0,
   'peça que falta não aparece entre as que a pessoa tem');
 

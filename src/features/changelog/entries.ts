@@ -22,7 +22,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-31',
-    title: 'Todos os personagens no estilo novo, e montados por peças',
+    title: 'Personagens refeitos por peças, e mascotes que crescem com você',
     changes: [
       {
         kind: 'novo',
@@ -43,6 +43,26 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         kind: 'melhoria',
         text: 'Em Meu personagem, o boneco do centro já é 3D e a câmera chega perto da parte que você está mexendo.',
+      },
+      {
+        kind: 'novo',
+        text: 'Mascotes refeitos: agora têm pelo, pena ou escama, andam em volta de você, sentam, olham e se espreguiçam. São 22, com doze novos.',
+      },
+      {
+        kind: 'novo',
+        text: 'Cada mascote tem o próprio nível, de 1 a 30, e cresce com o XP que você ganha com ele ao lado. Começa filhote e fica adulto.',
+      },
+      {
+        kind: 'novo',
+        text: 'Montaria: do nível 20 em diante, onze deles levam você nas costas, do lobo ao cavalo alado. Dá para galopar, empinar e voar. A armadura chega no nível 30.',
+      },
+      {
+        kind: 'novo',
+        text: 'O Vira-lata Caramelo já pode ser seu: basta um jogo zerado. Está no Guarda-roupa.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'No Guarda-roupa, cada mascote mostra as quatro fases dele e o que cada uma abre. Em Meu personagem, escolha traje e a cor de cada parte.',
       },
       {
         kind: 'correcao',

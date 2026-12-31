@@ -1,7 +1,8 @@
-import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, pictured, PRESETS, type CharacterLook } from '../../domain/characters/look';
+import type { PetName } from '../../domain/characters/pets';
 import { skinModel, SKIN_PIECES } from '../../domain/wardrobe/models';
 import { FILES } from './photo-files';
-import type { CharacterPose } from './pictures';
+import { showsPet, type CharacterPose } from './pictures';
 
 /**
  * As fotos que já vêm com o app (ADR-122), tiradas pelo mesmo motor (`scripts/arte/fotos`): os modelos prontos, cada skin em quem
@@ -9,12 +10,10 @@ import type { CharacterPose } from './pictures';
  */
 const photo = (name: string) => FILES[`./fotos/${name}.webp`] ?? null;
 
-/** A mesma aparência escrita sempre do mesmo jeito; efeito e pedestal não aparecem na foto. */
+/** A mesma aparência escrita sempre do mesmo jeito. */
 function canon(look: CharacterLook): string {
-  const { petColor, ...rest } = { ...look, aura: null, stand: null };
-  const paints = Object.entries(rest.paints).sort(([a], [b]) => a.localeCompare(b));
-  const all = { ...rest, paints, pet: rest.pet && [rest.pet, petColor] };
-  return JSON.stringify(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));
+  const paints = Object.entries(look.paints).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify(Object.entries({ ...look, paints }).sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** Quem tem foto pronta: o nome do arquivo de cada aparência. */
@@ -27,7 +26,7 @@ const names = () =>
 
 /** A foto pronta desta aparência, se houver. */
 export function readyPhoto(look: CharacterLook, pose: CharacterPose): string | null {
-  const name = names().get(canon(look));
+  const name = names().get(canon(pictured(look, showsPet(pose))));
   return name ? photo(`${name}-${pose}`) : null;
 }
 
@@ -53,3 +52,7 @@ export const shadowPhoto = (look: CharacterLook, pose: CharacterPose) =>
 
 /** Uma peça sozinha, pelo nome do arquivo dela. */
 export const piecePhoto = (file: string) => photo(`pecas/${file}`);
+
+/** O mascote sozinho: adulto, ou numa das fases (0, filhote, a 3, adulto), com o traje que ela abre. */
+export const petPhoto = (name: PetName, stage?: number) =>
+  photo(`mascotes/${name}${stage === undefined ? '' : `-${String(stage + 1)}`}`);

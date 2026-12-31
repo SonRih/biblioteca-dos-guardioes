@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import { handSkin, type Legend } from '../characters/catalog';
-import { fullLegend, type CharacterLook } from '../characters/look';
+import { fullLegend, keepPet, withoutPet, type CharacterLook } from '../characters/look';
+import type { PetName } from '../characters/pets';
 
 /**
  * Guarda-roupa (ADR-094): skins completas por nível marcante, por missão e por evento. O servidor
@@ -82,16 +83,26 @@ const keepsakeSchema = z.object({
 /** O retrato da jornada guardado num cartão, no dia em que ele foi aberto. */
 export type Keepsake = z.infer<typeof keepsakeSchema>;
 
-/** Selos das peças conquistadas (ADR-096). Edição única é a da festa que não se repete. */
+/** Selos das peças conquistadas (ADR-096). Edição única é a da festa que não se repete; especial é a que tem história no app. */
 export const RARITIES = {
   UNCOMMON: 'Incomum',
   RARE: 'Rara',
   EPIC: 'Épica',
   LEGENDARY: 'Lendária',
   UNIQUE: 'Edição única',
+  SPECIAL: 'Especial',
 } as const;
 export type Rarity = keyof typeof RARITIES;
 const raritySchema = z.enum(Object.keys(RARITIES) as [Rarity, ...Rarity[]]);
+
+const growthSchema = z.object({
+  level: z.number(),
+  xp: z.number(),
+  from: z.number(),
+  to: z.number().nullable(),
+});
+/** O crescimento de um mascote (ADR-123): o XP dele, o que abriu este nível e o que abre o próximo (nulo no último). */
+export type Growth = z.infer<typeof growthSchema>;
 
 export const wardrobeSchema = z
   .object({
@@ -138,6 +149,7 @@ export const wardrobeSchema = z
           rarity: raritySchema.nullable().catch(null),
           unlocked_at: z.string().nullable(),
           quests: z.array(questSchema),
+          growth: growthSchema.nullable().catch(null).default(null),
         }),
       )
       .default([]),
@@ -196,6 +208,7 @@ export const wardrobeSchema = z
       rarity: piece.rarity,
       unlockedAt: piece.unlocked_at,
       quests: piece.quests,
+      growth: piece.growth,
     })),
     /** O que está no quarto do Salão (`sala-…`). */
     decor: row.decor,
@@ -229,6 +242,10 @@ export type WardrobeItem = Wardrobe['items'][number];
 export type WardrobePiece = Wardrobe['pieces'][number];
 export type GameEvent = Wardrobe['events'][number];
 export type EventPrize = GameEvent['prizes'][number];
+
+/** O nível de um mascote; quem ainda não veio começa do 1. */
+export const petLevelIn = (wardrobe: Pick<Wardrobe, 'pieces'> | undefined, name: PetName): number =>
+  wardrobe?.pieces.find(({ assetRef }) => assetRef === `mascote-${name}`)?.growth?.level ?? 1;
 
 /** O presente de agora, se houver. */
 export function openGift(wardrobe: Wardrobe | undefined): GameEvent | null {
@@ -308,7 +325,7 @@ export const lookColor = ({ outfit, paints }: Pick<CharacterLook, 'outfit' | 'pa
 
 /** O mesmo rosto e cabelo, vestindo a skin inteira, nas cores dela e com o que ela traz nas mãos e nas costas. */
 export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
-  return {
+  return keepPet(look, {
     ...look,
     outfit: piece,
     legs: null,
@@ -320,7 +337,7 @@ export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
     right: 'traje',
     paints: {},
     stage: null,
-  };
+  });
 }
 
 /** As coleções (ADR-106 e ADR-120), na ordem em que aparecem. Personagem pronto não dá pedestal. */
@@ -578,7 +595,6 @@ export function questLabel({ metric, target, genres }: Quest): string {
 /** O que é de quem veste, e não da skin: some nas vitrines (ADR-119). */
 const EXTRAS = {
   aura: null,
-  pet: null,
   back: null,
   mask: null,
   glasses: null,
@@ -589,12 +605,11 @@ const EXTRAS = {
 
 /** A skin na vitrine: só ela, sem o efeito, o mascote e as asas que a pessoa está usando. */
 export const displaySkin = (look: CharacterLook, piece: SkinPiece): CharacterLook =>
-  wearSkin({ ...look, ...EXTRAS }, piece);
+  wearSkin({ ...withoutPet(look), ...EXTRAS }, piece);
 
 /** Quem veste, sem o que atrapalha ver um efeito ou um mascote. */
 export const displayLook = (look: CharacterLook): CharacterLook => ({
-  ...look,
+  ...withoutPet(look),
   aura: null,
-  pet: null,
   back: null,
 });

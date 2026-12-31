@@ -3,11 +3,15 @@ import {
   closedSkin,
   fullLegend,
   PAINT_SLOTS,
+  petOf,
   showpiece,
   type CharacterLook,
+  type PetLook,
   type PieceSlot,
 } from '../../../domain/characters/look';
+import { petKind, type Gear } from '../../../domain/characters/pets';
 import { cloudColor } from '../cloud';
+import creatures from './criaturas/pecas.json';
 import type { Dress, Worn } from './pecas';
 import index from './pecas/pecas.json';
 import { MOUTH_SHAPES } from './rosto';
@@ -104,6 +108,25 @@ export function zonesOf(look: CharacterLook, slot: PieceSlot): PaintZone[] {
     if (where !== undefined && !where.split(' ').some((part) => parts.includes(part))) return [];
     const own = file === 'brinco-elfo' ? look.skin : color;
     return [{ zone, label, own, color: mine[zone] ?? own }];
+  });
+}
+
+const CREATURES = creatures as Readonly<Partial<Record<string, PieceInfo>>>;
+/** O que o mascote está vestindo: a armadura de quem carrega gente vem com a sela. */
+export const wornGear = ({ name, gear }: Pick<PetLook, 'name' | 'gear'>): readonly Gear[] =>
+  gear === 'armadura' && petKind(name).mount ? ['sela', 'armadura'] : gear ? [gear] : [];
+/** As cores que dá para trocar no mascote (ADR-123): as dele, e as do traje que ele veste. */
+export function petZones(look: CharacterLook): PaintZone[] {
+  const pet = petOf(look);
+  if (!pet) return [];
+  const worn = wornGear(pet);
+  return Object.entries(CREATURES[pet.name]?.zonas ?? {}).flatMap(([zone, [label, own, where]]) => {
+    if (!label || !own) return [];
+    // As maiúsculas são do traje.
+    const ofGear = zone !== zone.toLowerCase();
+    if (ofGear && !where?.split(' ').some((gear) => (worn as readonly string[]).includes(gear)))
+      return [];
+    return [{ zone, label, own, color: pet.colors[zone] ?? own }];
   });
 }
 

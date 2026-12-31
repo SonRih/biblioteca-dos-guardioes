@@ -13,6 +13,7 @@ export function createFakeLab(initial: LabState | null = null) {
     getState: vi.fn<LabPort['getState']>(() => Promise.resolve(state)),
     setToday: vi.fn<LabPort['setToday']>((today) => change({ today })),
     setLevel: vi.fn<LabPort['setLevel']>((level) => change({ level })),
+    setPetLevel: vi.fn<LabPort['setPetLevel']>(() => change({})),
     unlockAll: vi.fn<LabPort['unlockAll']>(() => change({ rewards: 60 })),
     seed: vi.fn<LabPort['seed']>((count, onProgress) => {
       onProgress(count);

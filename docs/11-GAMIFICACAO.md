@@ -42,6 +42,8 @@ Nunca `profile.xp += 10`.
 
 `levels(level, xp_required)`; `user_levels` é cache reconstruível. A curva é definida na fase de Gamificação, depois de mapear as fontes. A progressão deve ser acessível. **Curva (ADR-050):** `xp_required(L) = 10 × (L² − 1)`, níveis 1 a 100. `user_level_ups` guarda a primeira vez em cada nível.
 
+**Mascotes (ADR-123):** `xp_required(N) = ritmo × (N² − 1)`, níveis 1 a 30, com ritmo 2 (incomum), 3 (rara e especial), 4 (épica e única) ou 5 (lendária). O XP é o mesmo do ledger, contado nos períodos em que o mascote esteve com a pessoa.
+
 ## Medalhas da plataforma
 
 No estilo "**Anfitrião Bronze** — Trouxe 1 amigo": ícone, nome, tier, descrição curta.
@@ -65,11 +67,11 @@ Medalhas da plataforma são diferentes das **conquistas do jogo** (doc 07).
 | `CHARACTER_AURA` | efeito em volta do personagem, com qualquer roupa (ADR-095) |
 | `ROOM_DECOR` | decoração da sala do Salão, uma por vez, via `set_room_decor` (ADR-095) |
 | `KEEPSAKE` | cartão com um retrato da jornada no dia em que foi ganho (ADR-095) |
-| `CHARACTER_PET` | mascote ao lado do personagem, por missão, via `claim_skin` (ADR-097) |
+| `CHARACTER_PET` | mascote ao lado do personagem, por missão, via `claim_skin` (ADR-097). Tem nível próprio, de 1 a 30, com o XP ganho enquanto está com a pessoa; o nível abre coleira (10), sela e montaria (20) e armadura (30) (ADR-123) |
 | `BADGE` | medalha exibível na vitrine do perfil |
 
 - Desbloqueadas por nível, por tier de medalha, por missão, em evento ou em presente. **Edição única** é o que veio de uma festa que não se repete (ADR-095).
-- **Raridade** das skins (ADR-096, `rewards.rarity`): Incomum (nível 10), Rara (nível 20 e missões de gênero), Épica (nível 30), Lendária (nível 50 e missões lendárias) e Edição única (evento). Peça livre não tem selo.
+- **Raridade** das skins (ADR-096, `rewards.rarity`): Incomum (nível 10), Rara (nível 20 e missões de gênero), Épica (nível 30), Lendária (nível 50 e missões lendárias), Edição única (evento) e Especial (o que tem história no app, ADR-123). Peça livre não tem selo.
 - Equipar (título, moldura, banner, vitrine) somente via `equip_reward`, que valida o desbloqueio no banco.
 - O **banner** equipado mora em `profile_banners` e é visível conforme `achievements_visibility` (como a vitrine), e não pelo cartão do perfil.
 - Desbloqueios podem gerar atividade (doc 10), conforme as preferências do usuário.

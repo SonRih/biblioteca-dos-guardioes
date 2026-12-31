@@ -5,7 +5,6 @@ import type { Rarity } from '../../domain/wardrobe/wardrobe';
 import { cn } from '../../shared/cn';
 import { RarityLabel } from '../wardrobe/Rarity';
 import { CharacterFigure } from './CharacterFigure';
-import { piecePhoto } from './photos';
 
 export const GRID =
   'grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] sm:gap-2.5';
@@ -61,9 +60,9 @@ const Note = ({ rarity, locked }: { rarity: Rarity | null; locked: boolean }) =>
   </>
 );
 
-/** Uma peça sozinha, na foto que veio com o app; `file` nulo é o lugar vazio. */
+/** Uma peça sozinha, na foto que veio com o app; sem foto, é o lugar vazio. */
 export function PieceChoice({
-  file,
+  photo,
   label,
   selected,
   tall = false,
@@ -71,7 +70,7 @@ export function PieceChoice({
   rarity = null,
   onSelect,
 }: {
-  file: string | null;
+  photo: string | null;
   label: string;
   selected: boolean;
   tall?: boolean;
@@ -80,7 +79,6 @@ export function PieceChoice({
   rarity?: Rarity | null;
   onSelect: () => void;
 }) {
-  const photo = file && piecePhoto(file);
   return (
     <Tile
       label={label}

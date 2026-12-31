@@ -141,7 +141,16 @@ function pieceFixture(
   name: string,
   only: Quest,
 ): WardrobePiece {
-  return { id: assetRef, type, name, assetRef, rarity: 'RARE', unlockedAt: null, quests: [only] };
+  return {
+    id: assetRef,
+    type,
+    name,
+    assetRef,
+    rarity: 'RARE',
+    unlockedAt: null,
+    quests: [only],
+    growth: type === 'CHARACTER_PET' ? { level: 1, xp: 0, from: 0, to: 9 } : null,
+  };
 }
 
 /** Guarda-roupa de exemplo: nível 12, uma missão pronta para resgatar e o evento aberto. */
@@ -167,16 +176,11 @@ export function wardrobeFixture(overrides: Partial<Wardrobe> = {}): Wardrobe {
     })),
     items: [],
     pieces: [
-      pieceFixture(
-        'CHARACTER_PET',
-        'mascote-lobo',
-        'Lobinho das Nuvens',
-        quest('COOP_GAMES', 2, 2),
-      ),
+      pieceFixture('CHARACTER_PET', 'mascote-lobo', 'Lobo das Nuvens', quest('COOP_GAMES', 2, 2)),
       pieceFixture(
         'CHARACTER_PET',
         'mascote-dragao',
-        'Mini Dragão',
+        'Dragão Esmeralda',
         quest('GAMES', 4, 10, ['role-playing-rpg']),
       ),
       pieceFixture('CHARACTER_AURA', 'aura-chamas', 'Chamas', quest('HIGH_RATED', 1, 5)),

@@ -4,7 +4,6 @@ import {
   FESTIVE_SKINS,
   LEGENDS,
   OUTFITS,
-  PETS,
   SKIN_HATS,
   SKIN_OUTFITS,
 } from '../../../domain/characters/catalog';
@@ -19,7 +18,7 @@ import { CREATOR_TABS } from '../creator-tabs';
 import { entrancePiece } from '../entrance-pieces';
 import { standOf } from '../stands';
 import type { Dress } from './pecas';
-import { dressOf, fileOf, pieceInfo, zonesOf } from './traje';
+import { dressOf, fileOf, petZones, pieceInfo, zonesOf } from './traje';
 
 const PIECES = Object.keys(import.meta.glob('./pecas/*.bin', { query: '?url&no-inline' })).map(
   (path) => path.slice('./pecas/'.length, -4),
@@ -48,7 +47,6 @@ describe('Catálogo e peças (ADR-122)', () => {
         .filter((name) => !PHOTOS.has(name)),
     );
     expect(missing).toEqual([]);
-    for (const { value } of PETS) expect(PHOTOS.has(`pecas/mascote-${value}`)).toBe(true);
   });
 
   it('toda peça que uma aparência pede existe, com as cores que as telas mostram', () => {
@@ -185,5 +183,32 @@ describe('Da aparência para as peças (ADR-122)', () => {
 
   it('personagem pronto não se mistura com peças', () => {
     expect(dressOf({ ...DEFAULT_LOOK, outfit: 'vazio', hat: 'bone' })).toEqual({ closed: 'vazio' });
+  });
+});
+
+describe('Cores do mascote (ADR-123)', () => {
+  const labels = (look: Partial<CharacterLook>) =>
+    petZones({ ...DEFAULT_LOOK, pet: 'lobo', ...look }).map(({ label }) => label);
+  it('as do traje só aparecem com ele vestido', () => {
+    expect(petZones(DEFAULT_LOOK)).toEqual([]);
+    expect(labels({ petLevel: 30 })).toContain('Pelagem');
+    expect(labels({ petLevel: 30 })).not.toContain('Pano e couro');
+    expect(labels({ petLevel: 30, gear: 'coleira' })).toContain('Pano e couro');
+    expect(labels({ petLevel: 30, gear: 'coleira' })).not.toContain('Armadura');
+    // A armadura de quem carrega gente vem com a sela.
+    expect(labels({ petLevel: 30, gear: 'armadura' })).toEqual(
+      expect.arrayContaining(['Armadura', 'Correias', 'Pedra']),
+    );
+    // Sem nível, o traje não é vestido.
+    expect(labels({ petLevel: 9, gear: 'coleira' })).not.toContain('Pano e couro');
+  });
+  it('cada zona mostra a cor escolhida, ou a de nascença', () => {
+    const [first] = petZones({
+      ...DEFAULT_LOOK,
+      pet: 'lobo',
+      paints: { 'mascote.a': '#123456' },
+    });
+    expect(first).toMatchObject({ zone: 'a', color: '#123456' });
+    expect(first?.own).not.toBe('#123456');
   });
 });

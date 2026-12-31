@@ -1,6 +1,6 @@
 /* global window */
 // Tira as fotos que vão com o app, com o motor dele, no Chrome sem janela (ADR-122).
-//   CHROME=<caminho> node scripts/arte/fotos/fotos.mjs <pasta de rascunho> [gente|pecas|cenas] [nomes…]
+//   CHROME=<caminho> node scripts/arte/fotos/fotos.mjs <pasta de rascunho> [gente|pecas|mascotes|cenas] [nomes…]
 // Precisa de esbuild e @playwright/test. Depois: python3 scripts/arte/fotos/guarda.py <pasta de rascunho>
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -102,11 +102,20 @@ if (what === 'pecas' || what === 'tudo') {
     ...values('MOUTHS').map((value) => `boca-${value}`),
     ...values('MARKS').map((value) => `marca-${value}`),
     'barba-rala',
-    ...values('PETS').map((value) => `mascote-${value}`),
   ];
   for (const name of names.filter(wanted)) jobs.push([`pecas/${name}`, 'peca', name]);
 }
-for (const folder of ['modelos', 'skins', 'pecas', 'cenas'])
+// O mascote sozinho: adulto sem traje e cada fase, do filhote ao adulto de armadura.
+if (what === 'mascotes' || what === 'tudo')
+  for (const name of (await page.evaluate(() => window.bichos())).filter(wanted))
+    for (const stage of [null, 0, 1, 2, 3])
+      jobs.push([
+        `mascotes/${name}${stage === null ? '' : `-${stage + 1}`}`,
+        'mascote',
+        name,
+        stage,
+      ]);
+for (const folder of ['modelos', 'skins', 'pecas', 'mascotes', 'cenas'])
   mkdirSync(join(out, folder), { recursive: true });
 let done = 0;
 for (const [file, call, ...rest] of jobs) {

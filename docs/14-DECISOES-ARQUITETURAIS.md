@@ -126,5 +126,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [120](adr/ADR-120-herois-e-viloes.md) | Heróis e Vilões: seis skins fechadas, com personagem, efeito e missões próprios | APROVADA | dono 29/12 |
 | [121](adr/ADR-121-acabamento-alto-dos-personagens.md) | Acabamento alto dos personagens: modelo inteiro com física de cabelo e capa, movimento gravado e o Guardião como base livre | APROVADA | dono 30/12 |
 | [122](adr/ADR-122-personagem-por-pecas.md) | Personagem por peças num motor só: todas as skins refeitas, roupa em partes e uma cor por zona | APROVADA | dono 30/12 |
+| [123](adr/ADR-123-mascotes-que-crescem.md) | Mascotes que crescem: nível próprio com o XP ganho ao lado deles, pelo, movimento, traje e montaria | APROVADA | dono 30/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

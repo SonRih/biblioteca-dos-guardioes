@@ -96,6 +96,12 @@ interface Body {
   /** As duas pontas: no quadro anterior, neste, e no passo que está sendo dado. */
   ends: { spots: Spot[]; was: Vector3; is: Vector3; now: Vector3 }[];
 }
+/** Um volume que não é do corpo da pessoa: de onde a onde vai, no mundo, e o raio. */
+export interface Volume {
+  from: Vector3;
+  to: Vector3;
+  wide: number;
+}
 interface Point {
   p: Vector3;
   /** Quanto anda por sexagésimo de segundo. */
@@ -250,6 +256,10 @@ export function createSprings(
       }),
     };
   });
+
+  /** O corpo do bicho em que a pessoa vai montada (ADR-123): o pano se deita por cima e dos lados dele. */
+  const mount: Body[] = [];
+  const still = new Matrix4();
 
   interface Tie {
     a: Point;
@@ -595,6 +605,28 @@ export function createSprings(
   let facing = 0;
   return {
     legs,
+    /** Onde está o bicho neste instante: cada volume dele, de uma ponta à outra, e a grossura. */
+    ride: (volumes: readonly Volume[]) => {
+      volumes.forEach(({ from, to, wide }, i) => {
+        let body = mount[i];
+        if (!body) {
+          const end = () => ({
+            spots: [{ matrix: still, spot: v() }],
+            was: v(),
+            is: v(),
+            now: v(),
+          });
+          const made: Body = { name: 'montaria', radius: [wide, wide], ends: [end(), end()] };
+          mount.push(made);
+          bodies.push(made);
+          for (const { knots } of cloths)
+            for (const { point } of knots) point.reach.push({ body: made, spare: 0.03 });
+          body = made;
+        }
+        body.radius = [wide, wide];
+        [from, to].forEach((spot, k) => given(given(body.ends[k]).spots[0]).spot.copy(spot));
+      });
+    },
     /** Volta tudo ao repouso no próximo instante (troca de personagem, salto no tempo). `on`: onde o pano se apoia. */
     reset(on = FLOOR) {
       fresh = true;

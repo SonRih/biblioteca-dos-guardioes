@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { collectionStep, type CharacterLook } from '../../domain/characters/look';
+import { collectionStep, pictured, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Aura } from './Aura';
 import { auraOf } from './aura-styles';
 import { useCloudColor } from './cloud';
 import { nearestPhoto, readyPhoto, shadowPhoto } from './photos';
-import { picture, pictureNow, POSE_SIZES, type CharacterPose } from './pictures';
+import { picture, pictureNow, POSE_SIZES, showsPet, type CharacterPose } from './pictures';
 
 /** Uma vez perto da tela, continua valendo: rolar de volta não pede de novo. */
 function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): boolean {
@@ -55,7 +55,7 @@ const breathDelay = (outfit: string) =>
 function usePhoto(look: CharacterLook, pose: CharacterPose, wanted: boolean) {
   const cloud = useCloudColor();
   // A aparência é um objeto pequeno: comparar pelo conteúdo evita fotografar à toa.
-  const key = JSON.stringify([{ ...look, aura: null, stand: null }, pose, cloud]);
+  const key = JSON.stringify([pictured(look, showsPet(pose)), pose, cloud]);
   const ready = readyPhoto(look, pose) ?? pictureNow(look, pose);
   const [shown, setShown] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {

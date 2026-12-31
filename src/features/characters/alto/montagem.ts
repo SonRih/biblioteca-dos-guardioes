@@ -286,12 +286,18 @@ export function assemble({
       flap(frame, seconds, acting);
       rig.play(frame, angle, grips);
       landWeapon(planted);
+      this.loosen(angle, seconds, wind, still);
+      this.express(face);
+    },
+    /** Com o corpo já no lugar, o que é solto nele o segue: cabelo, pano e o que voa em volta. */
+    loosen(angle: number, seconds: number, wind: number, still: boolean) {
       hover(angle, seconds);
       air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(wind);
       if (still) this.settle(angle);
       else springs.step(seconds, air, angle);
-      this.express(face);
     },
+    /** Os volumes do bicho em que a pessoa vai montada: o pano se deita neles. */
+    straddle: springs.ride,
     /** Cabelo e pano caem no lugar de uma vez; sentado, o pano para na altura do assento. */
     settle(angle: number, seat?: number) {
       springs.reset(seat);

@@ -57,10 +57,12 @@ export function TurnStage({
 export function TurnButton({
   look,
   name,
+  label,
   className,
 }: {
   look: CharacterLook;
   name: string;
+  label?: string;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -70,12 +72,12 @@ export function TurnButton({
         variant="secondary"
         size="sm"
         className={className ?? ''}
-        aria-label={`Girar ${name} em 3D`}
+        aria-label={label ? `${label}: ${name}` : `Girar ${name} em 3D`}
         onClick={() => {
           setOpen(true);
         }}
       >
-        Girar em 3D
+        {label ?? 'Girar em 3D'}
       </Button>
       <Dialog
         open={open}

@@ -28,6 +28,9 @@ export function createSupabaseLabAdapter(client: AppSupabaseClient): LabPort {
     async setLevel(level) {
       await run(() => client.rpc('lab_set_level', { p_level: level }));
     },
+    async setPetLevel(level) {
+      await run(() => client.rpc('lab_set_pet_level', { p_level: level }));
+    },
     async unlockAll() {
       await run(() => client.rpc('lab_unlock_all'));
     },

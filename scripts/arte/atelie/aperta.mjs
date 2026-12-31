@@ -162,7 +162,9 @@ function refaz(arquivo) {
     );
     let tri = Uint32Array.from(lista(p.indices).a);
     antes += tri.length / 3;
-    tri = simplifica(tri, at, corpo || miuda);
+    // A pele dos mascotes já vem na conta certa.
+    const pele = ['pelo', 'olho'].includes(doc.materials?.[p.material]?.name);
+    tri = simplifica(tri, at, corpo || miuda || pele);
     if (tri.length === 0) continue;
     const n = at.POSITION.n;
     // corpo: a ordem dos pontos fica, porque as expressões e as máscaras contam com ela
@@ -272,6 +274,18 @@ for (const nome of readdirSync(entra).filter(
           .map(({ parte }) => parte),
       ),
     ].sort();
+  /** No mascote, os trajes em que uma cor aparece; vazio quando ela é do próprio bicho. */
+  const trajes = (k) => {
+    const donos = usos
+      .filter(({ zona, zona2, zona3, zona4, pele }) =>
+        [zona, zona2, zona3, zona4, pele].includes(k),
+      )
+      .map(({ so }) => so);
+    return donos.every((so) => ['coleira', 'sela', 'armadura'].includes(so))
+      ? [...new Set(donos)].sort()
+      : [];
+  };
+  const lugar = (k) => (roupa ? onde(k) : trajes(k));
   if (nome !== 'corpo.glb')
     fichas[nome.replace('.glb', '')] = {
       ...(roupa && { partes }),
@@ -280,7 +294,7 @@ for (const nome of readdirSync(entra).filter(
           zonas: Object.fromEntries(
             Object.entries(zonas).map(([k, z]) => [
               k,
-              [z.nome, z.cor, ...(roupa ? [onde(k).join(' ')] : [])],
+              [z.nome, z.cor, ...(roupa || lugar(k).length > 0 ? [lugar(k).join(' ')] : [])],
             ]),
           ),
         }),

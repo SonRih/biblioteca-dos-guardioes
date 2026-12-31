@@ -1,23 +1,18 @@
-import { Group, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { Group, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 
-import type { ClosedSkin } from '../../../domain/characters/catalog';
-import type { CharacterLook } from '../../../domain/characters/look';
+import { petOf, type CharacterLook } from '../../../domain/characters/look';
 import { ACTS, type Act } from './atos';
-import { createFraming, type View } from './camera';
+import { createFraming, isCloseUp, type View, WHOLE } from './camera';
 import { createBursts } from './efeitos';
-import { type Costume, openCostume, trailOf } from './figurino';
+import { type Costume, MODEL_FILES, openCostume, trailOf } from './figurino';
 import { createLight } from './luz';
-import { openPet, type Pet } from './mascote';
+import { openPet, type Pet, PET_ACTS, type PetAct } from './mascote';
 import { actsOf } from './papeis';
+import { createRider } from './poses';
 
-/** Escudo e garra ocupam o lugar do mascote: com eles, ele fica um pouco mais para fora e para a frente. */
-const PET_SPOT: Partial<Record<ClosedSkin, [number, number, number]>> = {
-  alvorada: [0.2, 0, 0.45],
-  vazio: [0.25, 0, 0.35],
-};
-
+export type StageAct = Act | PetAct;
 export interface Move {
-  act: Act;
+  act: StageAct;
   label: string;
 }
 export interface Stage3D {
@@ -27,16 +22,22 @@ export interface Stage3D {
   turn: (angle: number) => void;
   /** Um instante da vida do personagem. */
   live: (seconds: number) => void;
-  play: (act: Act, seconds: number) => void;
+  play: (act: StageAct, seconds: number) => void;
   /** Aproxima da parte que a pessoa está mexendo. */
   look: (view: View, still: boolean) => void;
-  /** O aparelho não acompanha: sai a sombra e o contorno. */
+  /** O aparelho não acompanha: sai a sombra e o contorno, e o pelo fica com menos camadas. */
   lighten: () => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 }
 
-/** O palco dos personagens (ADR-121 e ADR-122): um corpo, a luz, a câmera e os efeitos dos golpes. */
+const isPetAct = (act: StageAct): act is PetAct => (PET_ACTS as readonly string[]).includes(act);
+/** Até este tamanho, a câmera chega perto do mascote. */
+const CLOSE = 1.15;
+/** Entre uma nuvem de poeira e outra, no galope. */
+const DUST = 0.28;
+
+/** O palco dos personagens (ADR-121, ADR-122 e ADR-123): um corpo, o mascote dele, a luz, a câmera e os efeitos dos golpes. */
 export function createStage(canvas: HTMLCanvasElement): Stage3D {
   const renderer = new WebGLRenderer({
     canvas,
@@ -45,43 +46,75 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // No toque o aparelho é menor, e os fios do pelo também: metade das camadas basta.
+  const small = window.matchMedia('(pointer: coarse)').matches;
   const scene = new Scene();
   const camera = new PerspectiveCamera(17.4, 0.8, 1, 40);
   const framing = createFraming(camera);
   const light = createLight(renderer);
   const floor = new Group();
-  scene.add(light.sun, light.sun.target, floor);
+  const den = new Group();
+  scene.add(light.sun, light.sun.target, floor, den);
   const bursts = createBursts(floor);
   let worn: Costume | null = null;
+  let rider: ReturnType<typeof createRider> | null = null;
   let pet: Pet | null = null;
   let order = 0;
   let angle = 0;
   let now = 0;
   let before = 0;
+  let dusty = 0;
   let fresh = true;
   let gone = false;
   let lighter = false;
+  let view: View = 'corpo';
+  /** Quanto a pessoa sai do meio, para o mascote caber. */
+  let shift = 0;
   /** Quando o último instante vivo foi desenhado: enquanto eles vêm, girar não precisa de um desenho a mais. */
   let lived = -Infinity;
+  const middle = new Vector3();
+
+  /** De perto, só a pessoa; no corpo inteiro, os dois. */
+  const together = () => (pet && !isCloseUp(view) ? pet : null);
 
   const draw = () => {
     if (gone || !worn) return;
-    const { figure, closed } = worn;
-    const moment = figure.actor.at(now);
+    const { figure, size } = worn;
     const passed = Math.max(now - before, 0);
     before = now;
-    framing.step(passed);
-    figure.move(moment, angle + moment.yaw, passed, fresh);
-    fresh = false;
-    figure.emit(moment, now, bursts);
-    bursts.at(now);
+    const friend = together();
+    const aside = friend?.stance().shift ?? 0;
+    shift += (aside - shift) * (fresh ? 1 : 1 - Math.exp(-Math.min(passed, 0.1) * 7));
+    floor.position.set(-shift * Math.cos(angle), 0, shift * Math.sin(angle));
+    den.visible = friend !== null;
     if (pet) {
-      const [x, y, z] = (closed && PET_SPOT[closed]) ?? [0, 0, 0];
-      pet.group.rotation.y = angle;
-      pet.group.position
-        .set(x, y + Math.sin(now * 1.7) * 0.03, z)
-        .applyAxisAngle(pet.group.up, angle);
+      if (pet.rides) framing.crowd({ ...WHOLE, ...pet.stance() }, false);
+      pet.step(now, passed, angle, floor.position);
+      const tall = pet.size();
+      pet.middle(middle);
+      // Pequeno, a câmera chega perto dele; grande ou com a pessoa montada, os dois já cabem na mesma imagem.
+      framing.follow(
+        pet.rides || tall > CLOSE
+          ? null
+          : { high: middle.y + tall * 0.72, near: Math.min(1.75 / tall, 2.9), across: middle.x },
+      );
     }
+    framing.step(passed);
+    const seat = friend?.seat(floor.position, size);
+    if (friend && seat && rider) {
+      const pulse = friend.pulse();
+      rider(seat, { time: now, look: 0, ...pulse }, passed, fresh);
+      if (pulse.run > 0.6 && pulse.fly < 0.1 && now > dusty) {
+        dusty = now + DUST;
+        bursts.dust(now);
+      }
+    } else {
+      const moment = figure.actor.at(now);
+      figure.move(moment, angle + moment.yaw, passed, fresh);
+      figure.emit(moment, now, bursts);
+    }
+    fresh = false;
+    bursts.at(now);
     light.uniforms.uClarao.value = bursts.flash(now, light.uniforms.uClaraoDe.value, camera);
     renderer.render(scene, camera);
   };
@@ -90,38 +123,48 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     async wear(look) {
       order += 1;
       const mine = order;
-      const [costume, friend] = await Promise.all([
+      const wanted = petOf(look);
+      const [costume, friend, library] = await Promise.all([
         worn?.suits(look) ? worn : openCostume(look, light),
         // Sem o mascote, o personagem aparece do mesmo jeito.
-        look.pet === (pet?.name ?? null) || !look.pet
+        !wanted || wanted.name === pet?.name
           ? null
-          : openPet(look.pet, light).catch(() => null),
+          : openPet(wanted, light, MODEL_FILES.creatures, { few: small || lighter }).catch(
+              () => null,
+            ),
+        MODEL_FILES.pieces.clips(),
       ]);
       if (mine !== order || gone) {
         if (costume !== worn) costume.figure.dispose();
         friend?.dispose();
         return null;
       }
-      if (friend || !look.pet) {
+      const mounted = pet?.rides ?? false;
+      if (friend || !wanted) {
         pet?.dispose();
         pet = friend;
-        if (pet) scene.add(pet.group);
+        if (pet) den.add(...pet.meshes);
       }
-      pet?.tint(look.petColor);
+      if (wanted) pet?.wear(wanted);
       if (costume !== worn) {
         worn?.figure.dispose(true);
         bursts.clear();
         const { figure, size, closed } = costume;
         light.suit(closed);
-        for (const line of figure.lines) line.visible = !lighter;
         floor.add(...figure.meshes);
         floor.scale.setScalar(size);
+        rider = createRider(figure, library);
         worn = costume;
         fresh = true;
       }
+      // Montar ou desmontar é um salto: cabelo e pano começam assentados.
+      if (mounted !== (pet?.rides ?? false)) fresh = true;
+      for (const line of costume.figure.lines) line.visible = !lighter;
+      if (lighter) pet?.lighten();
+      framing.crowd({ ...WHOLE, ...pet?.stance() }, fresh);
       bursts.dye(light.suit(costume.closed) ?? trailOf(look));
       draw();
-      return actsOf(costume.figure.role);
+      return pet?.rides ? pet.acts() : [...actsOf(costume.figure.role), ...(pet?.acts() ?? [])];
     },
     turn(next) {
       angle = next;
@@ -133,18 +176,21 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       draw();
     },
     play(act, seconds) {
-      if (!ACTS.includes(act)) return;
       now = seconds;
-      worn?.figure.actor.play(act, seconds);
+      if (isPetAct(act)) pet?.play(act, seconds);
+      else if (ACTS.includes(act)) worn?.figure.actor.play(act, seconds);
       draw();
     },
-    look(view, still) {
-      framing.look(view, still);
+    look(next, still) {
+      if (isCloseUp(next) !== isCloseUp(view)) fresh ||= pet?.rides ?? false;
+      view = next;
+      framing.look(next, still);
       if (still) draw();
     },
     lighten() {
       lighter = true;
       for (const line of worn?.figure.lines ?? []) line.visible = false;
+      pet?.lighten();
       light.sun.castShadow = false;
       renderer.setPixelRatio(1);
       draw();

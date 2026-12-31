@@ -15,15 +15,24 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import { PETS } from '../../../src/domain/characters/catalog';
 import { DEFAULT_LOOK, PRESETS, type CharacterLook } from '../../../src/domain/characters/look';
+import {
+  gearsOf,
+  PET_STAGES,
+  PET_TOP,
+  petAge,
+  PETS,
+  petSize,
+  type PetName,
+} from '../../../src/domain/characters/pets';
 import { skinModel, SKIN_PIECES } from '../../../src/domain/wardrobe/models';
+import { createMotion } from '../../../src/features/characters/alto/andar';
 import { frameStanding } from '../../../src/features/characters/alto/camera';
 import type { ClipLibrary } from '../../../src/features/characters/alto/clipes';
+import { openCreature } from '../../../src/features/characters/alto/criatura';
 import { given } from '../../../src/features/characters/alto/dado';
 import type { ModelSource } from '../../../src/features/characters/alto/figurino';
 import { createLight, finishMaterial } from '../../../src/features/characters/alto/luz';
-import { openPet } from '../../../src/features/characters/alto/mascote';
 import type { Sheet } from '../../../src/features/characters/alto/montagem';
 import {
   type Dress,
@@ -42,6 +51,9 @@ declare global {
     gente: () => string[];
     pessoa: (name: string, pose: CharacterPose) => Promise<string>;
     peca: (name: string) => Promise<string>;
+    bichos: () => PetName[];
+    /** O mascote sozinho, numa fase, ou adulto e sem traje. */
+    mascote: (name: PetName, stage: number | null) => Promise<string>;
     /** Uma pessoa virada para onde a cena de um banner pede, maior. */
     cena: (name: string, yaw: number) => Promise<string>;
   }
@@ -66,6 +78,7 @@ const source: ModelSource = {
     clips: () => Promise.resolve(library),
     strand: () => Promise.resolve(strand),
   },
+  creatures: (name) => bytes(`alto/criaturas/${name}.bin`),
 };
 
 // ------------------------------------------------------------ gente
@@ -304,21 +317,63 @@ window.peca = async (name) => {
       return onBody({ ...PLAIN, outfit: is }, 0.45, () => shoot(0.36, 3.5, 0.02), only(['pes']));
     case 'luvas':
       return onBody({ ...PLAIN, outfit: is }, -0.5, () => wrists(), only(['maos']));
-    case 'mascote': {
-      const pet = given(await openPet(is, light, (file) => bytes(`modelos/${file}.bin`)));
-      pet.tint(given(PETS.find((item) => item.value === value)).color);
-      pet.group.rotation.y = 0.2;
-      floor.add(pet.group);
-      const box = new Box3().setFromObject(pet.group, true);
-      const middle = box.getCenter(new Vector3());
-      const size = box.getSize(new Vector3());
-      const photo = shoot(middle.y, 3.45 / Math.max(size.x, size.y), middle.x);
-      pet.dispose();
-      return photo;
-    }
     default:
       throw new Error(`não sei fotografar ${name}`);
   }
 };
 /** De perto, no pulso esquerdo. */
 const wrists = () => shoot(1.52, 6.2, 0.47);
+
+// ------------------------------------------------------------ mascotes
+/** O retângulo que a foto ocupa, em fração dela. */
+function inked() {
+  const { width, height } = print;
+  const { data } = given(print.getContext('2d')).getImageData(0, 0, width, height);
+  const box = { left: 1, right: 0, top: 1, bottom: 0 };
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1)
+      if (given(data[(y * width + x) * 4 + 3]) > 40) {
+        box.left = Math.min(box.left, x / width);
+        box.right = Math.max(box.right, (x + 1) / width);
+        box.top = Math.min(box.top, y / height);
+        box.bottom = Math.max(box.bottom, (y + 1) / height);
+      }
+  return box;
+}
+/** No guarda-roupa o mascote aparece grande. */
+const PET_SIZE = 400;
+/** Quanto a câmera do palco vê de alto, sem se aproximar. */
+const SEEN = 2 * 13.2 * Math.tan((17.4 * Math.PI) / 360);
+window.bichos = () => PETS.map(({ value }) => value);
+window.mascote = async (name, stage) => {
+  const { from: level } = stage === null ? { from: PET_TOP } : given(PET_STAGES[stage]);
+  const gear = (['coleira', 'sela', 'armadura'] as const)
+    .slice(0, stage ?? 0)
+    .findLast((item) => gearsOf(name).includes(item));
+  const pet = await openCreature(name, light, source.creatures);
+  pet.grow(petAge(level));
+  pet.dress(gear ?? null);
+  pet.paint({});
+  const motion = createMotion(pet.frame, pet.sheet);
+  const flies = pet.sheet.tipo === 'voa';
+  for (let i = 0; i <= 30; i += 1)
+    motion.step(CALM + i / 60, i ? 1 / 60 : 0, {
+      go: 0,
+      fly: flies || pet.sheet.tipo === 'flutua' ? 1 : 0,
+      look: [-0.25, 0.04],
+    });
+  const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), flies ? 0.42 : 0.62);
+  pet.frame.write(new Matrix4().compose(new Vector3(), turn, new Vector3(1, 1, 1)));
+  floor.add(...pet.meshes);
+  // Uma foto para medir e outra que enche o quadro; mais novo, ele sai menor, com os pés na mesma linha.
+  const [high, near] = [0.9, 1];
+  shoot(high, near);
+  const { left, right, top, bottom } = inked();
+  const grown = (petSize(name, level) / petSize(name, PET_TOP)) ** 0.45;
+  const fill = (0.93 * grown) / Math.max(right - left, bottom - top);
+  const across = ((left + right) / 2 - 0.5) * SEEN;
+  const foot = high + (0.5 - bottom) * SEEN;
+  const photo = shoot(foot + (0.465 / fill) * SEEN, fill, across, 1, PET_SIZE);
+  pet.dispose();
+  return photo;
+};

@@ -1,4 +1,4 @@
-import type { CharacterLook } from '../../domain/characters/look';
+import { pictured, type CharacterLook } from '../../domain/characters/look';
 import { cloudColor } from './cloud';
 
 /**
@@ -19,17 +19,18 @@ export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }
   dir: { width: 720, height: 730 },
 };
 
+/** De perto ou no sofá, só a pessoa. */
+export const showsPet = (pose: CharacterPose) => pose === 'pe' || pose === 'vitoria';
+
 /** Muda quando o motor passa a desenhar diferente: as fotos guardadas antes deixam de valer. */
-const ENGINE = 1;
+const ENGINE = 2;
 const SHELF = 'retratos';
 /** Quantas fotos ficam no aparelho; as mais antigas saem. */
 const KEEP = 160;
 
-/** Só o que aparece na foto: efeito e pedestal ficam fora dela. */
 function keyOf(look: CharacterLook, pose: CharacterPose): string {
-  const { petColor, ...rest } = { ...look, aura: null, stand: null };
   const cloud = look.outfit === 'tempestade' ? cloudColor() : null;
-  return JSON.stringify([pose, rest, look.pet && petColor, cloud]);
+  return JSON.stringify([pose, pictured(look, showsPet(pose)), cloud]);
 }
 
 async function digest(text: string): Promise<string> {
@@ -41,12 +42,25 @@ async function digest(text: string): Promise<string> {
 
 /** O aparelho pode negar o armazenamento (janela anônima): a foto então vale só enquanto a página está aberta. */
 async function shelf(): Promise<Cache | null> {
+  const mine = `${SHELF}-${String(ENGINE)}`;
   try {
-    return await caches.open(`${SHELF}-${String(ENGINE)}`);
+    tidied ??= caches
+      .keys()
+      .then((all) =>
+        Promise.all(
+          all
+            .filter((name) => name.startsWith(`${SHELF}-`) && name !== mine)
+            .map((old) => caches.delete(old)),
+        ),
+      )
+      .catch(() => null);
+    return await caches.open(mine);
   } catch {
     return null;
   }
 }
+/** As fotos do motor anterior saem uma vez por visita. */
+let tidied: Promise<unknown> | null = null;
 
 async function develop(look: CharacterLook, pose: CharacterPose, key: string): Promise<string> {
   const album = await shelf();

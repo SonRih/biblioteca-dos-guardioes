@@ -157,7 +157,7 @@ describe('guarda-roupa (ADR-094)', () => {
     const party = within(await screen.findByRole('region', { name: 'Festas' })).getByRole('link');
     expect(party).toHaveTextContent('Ano Novo Chinês: Ano da Cabra');
     expect(party).toHaveTextContent('Abrir o baú');
-    const goals = within(screen.getByRole('region', { name: 'Skins para conquistar' }));
+    const goals = within(screen.getByRole('region', { name: 'Para conquistar' }));
     expect(goals.getAllByRole('listitem')).toHaveLength(3);
     const [first] = goals.getAllByText('Missões cumpridas. É só resgatar.');
     expect(first).toBeInTheDocument();
@@ -168,20 +168,23 @@ describe('guarda-roupa (ADR-094)', () => {
     });
   });
 
-  it('mascote de missão: resgata, usa e tira (ADR-097)', async () => {
+  it('mascote de missão: resgata, leva junto e vê as fases (ADR-123)', async () => {
     const { user, container, progress, companions } = setup();
     await screen.findByRole('region', { name: 'Mascotes' });
-    expect(
-      card(container, 'mascote-dragao', 'item').getByText('Zerar 10 jogos de RPG'),
-    ).toBeInTheDocument();
-    await user.click(
-      card(container, 'mascote-lobo', 'item').getByRole('button', { name: 'Resgatar' }),
-    );
+    const dragon = card(container, 'mascote-dragao', 'item');
+    expect(dragon.getByText('Zerar 10 jogos de RPG')).toBeInTheDocument();
+    // Por ganhar, sem nível; as fases mostram o que cada uma abre.
+    expect(dragon.queryByRole('progressbar', { name: /Caminho até/ })).not.toBeInTheDocument();
+    expect(dragon.getByText('Sela e montaria')).toBeInTheDocument();
+    const wolf = card(container, 'mascote-lobo', 'item');
+    await user.click(wolf.getByRole('button', { name: 'Resgatar' }));
     expect(progress.claimSkin).toHaveBeenCalledWith('mascote-lobo');
-    await user.click(
-      await card(container, 'mascote-lobo', 'item').findByRole('button', { name: 'Usar' }),
+    await user.click(await wolf.findByRole('button', { name: 'Levar comigo' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ pet: 'lobo', gear: null, ride: false }),
     );
-    expect(companions.setLook).toHaveBeenCalledWith(null, expect.objectContaining({ pet: 'lobo' }));
+    expect(wolf.getByText('9 XP para o 2')).toBeInTheDocument();
   });
 
   it('enfeites (ADR-103): seguem a festa aberta e somem quando a pessoa desliga', async () => {
