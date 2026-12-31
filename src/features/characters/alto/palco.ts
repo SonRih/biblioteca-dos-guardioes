@@ -1,6 +1,7 @@
 import { Group, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 
 import { petOf, type CharacterLook } from '../../../domain/characters/look';
+import { type AuraPlace, SHADOW_SIZE, type Silhouette } from '../aura/caixa';
 import { ACTS, type Act } from './atos';
 import { createFraming, isCloseUp, type View, WHOLE } from './camera';
 import { createBursts } from './efeitos';
@@ -15,6 +16,11 @@ export interface Move {
   act: StageAct;
   label: string;
 }
+/** Quantas molduras do personagem cabem na largura do palco. */
+export const STAGE_WIDE = 1.6;
+/** Entre uma silhueta e outra, em milissegundos. */
+const SHADOW_GAP = 90;
+
 export interface Stage3D {
   /** Veste a aparência e devolve os movimentos que ela sabe fazer. */
   wear: (look: CharacterLook) => Promise<readonly Move[] | null>;
@@ -28,6 +34,8 @@ export interface Stage3D {
   /** O aparelho não acompanha: sai a sombra e o contorno, e o pelo fica com menos camadas. */
   lighten: () => void;
   resize: (width: number, height: number) => void;
+  /** Para o efeito em volta acompanhar o giro, a câmera e o contorno. */
+  place: AuraPlace;
   dispose: () => void;
 }
 
@@ -73,6 +81,20 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   /** Quando o último instante vivo foi desenhado: enquanto eles vêm, girar não precisa de um desenho a mais. */
   let lived = -Infinity;
   const middle = new Vector3();
+  /** O contorno de quem está em cena, para o efeito nascer dele: só é copiado se alguém pedir. */
+  let shadow: (Silhouette & { image: HTMLCanvasElement }) | null = null;
+  let shadowed = 0;
+  const copyShadow = () => {
+    const time = performance.now();
+    if (!shadow || time - shadowed < SHADOW_GAP * (lighter ? 4 : 1)) return;
+    const paper = shadow.image.getContext('2d');
+    if (!paper) return;
+    const { width, height } = shadow.image;
+    shadowed = time;
+    paper.clearRect(0, 0, width, height);
+    paper.drawImage(canvas, 0, 0, width, height);
+    shadow.stamp += 1;
+  };
 
   /** De perto, só a pessoa; no corpo inteiro, os dois. */
   const together = () => (pet && !isCloseUp(view) ? pet : null);
@@ -117,6 +139,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     bursts.at(now);
     light.uniforms.uClarao.value = bursts.flash(now, light.uniforms.uClaraoDe.value, camera);
     renderer.render(scene, camera);
+    copyShadow();
   };
 
   return {
@@ -199,6 +222,29 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       renderer.setSize(width, height, false);
       framing.resize(width / height);
       draw();
+    },
+    place: {
+      view: () => {
+        const { high, near, across } = framing.now;
+        // Montada, o efeito cresce até envolver os dois; de perto, ele fica do tamanho de sempre.
+        const rides = pet?.rides && !isCloseUp(view) ? pet.stance().near : 1;
+        return {
+          turn: angle,
+          high,
+          near,
+          across: across + shift * Math.cos(angle),
+          size: 1 / rides,
+        };
+      },
+      who: () => {
+        if (!shadow) {
+          const image = document.createElement('canvas');
+          image.width = Math.round(SHADOW_SIZE.width * STAGE_WIDE);
+          image.height = SHADOW_SIZE.height;
+          shadow = { image, wide: STAGE_WIDE, stamp: 0 };
+        }
+        return shadow.stamp > 0 ? shadow : null;
+      },
     },
     dispose() {
       gone = true;

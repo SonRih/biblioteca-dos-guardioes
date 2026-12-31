@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { collectionStep, pictured, type CharacterLook } from '../../domain/characters/look';
+import { petOf, pictured, type CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { Aura } from './Aura';
-import { auraOf } from './aura-styles';
+import { photoPlace } from './aura/caixa';
 import { useCloudColor } from './cloud';
 import { nearestPhoto, readyPhoto, shadowPhoto } from './photos';
-import { picture, pictureNow, POSE_SIZES, showsPet, type CharacterPose } from './pictures';
+import { frameOf, picture, pictureNow, POSE_SIZES, showsPet, type CharacterPose } from './pictures';
 
 /** Uma vez perto da tela, continua valendo: rolar de volta não pede de novo. */
 function useNear(element: React.RefObject<HTMLElement | null>, wait: boolean): boolean {
@@ -104,8 +104,11 @@ export function CharacterFigure({
   const standing = pose === 'pe' || pose === 'vitoria';
   const alive = effects && standing;
   usePausedAway(frame, alive);
-  const aura = alive ? auraOf(look) : null;
-  const step = alive && !look.aura ? collectionStep(look) : null;
+  const rides = petOf(look)?.ride ?? false;
+  const place = useMemo(
+    () => (alive && url ? photoPlace(url, frameOf(url), rides) : null),
+    [alive, url, rides],
+  );
   const shadow = url ? null : shadowPhoto(look, pose);
   return (
     // `contain` faz da moldura a referência das camadas, sem disputar o `position` de quem usa.
@@ -141,8 +144,7 @@ export function CharacterFigure({
         )}
       </span>
       {/* Sentado no quarto, sem efeito: ele nasce do chão, sob os pés de quem está em pé (ADR-119). */}
-      {aura && <Aura {...aura} />}
-      {step && <Aura kind={step.legend} grade={step.epic ? 'epica' : 'rara'} />}
+      {place && <Aura look={look} place={place} />}
     </span>
   );
 }

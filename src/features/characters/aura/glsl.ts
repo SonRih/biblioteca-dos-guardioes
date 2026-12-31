@@ -1,7 +1,7 @@
+import { BOX } from './caixa';
+
 /** O que todo desenho dos efeitos divide: as medidas, a projeção e o ruído (ADR-124). */
 
-/** A caixa do efeito em volta da moldura do personagem: quanto mais larga, mais alta e quanto sobe o meio. */
-export const BOX = { wide: 1.9, tall: 1.24, rise: 0.1 } as const;
 /** De quanto de cima o efeito é visto: mais que o personagem, para casar com o pedestal e os anéis aparecerem. */
 const TILT = 0.21;
 

@@ -1,4 +1,5 @@
-import { BOX, HEADER } from './glsl';
+import { BOX, type Silhouette, type Viewpoint } from './caixa';
+import { HEADER } from './glsl';
 import { type Geometry, geometries } from './malhas';
 import { arts, type Art } from './tintas';
 
@@ -34,23 +35,6 @@ export interface Style {
   layers: readonly Layer[];
   /** Quanto a luz vaza em volta do que brilha. */
   bloom: number;
-}
-/** De onde se vê: o giro da pessoa e o enquadramento do palco. */
-export interface Viewpoint {
-  turn: number;
-  high: number;
-  near: number;
-  across: number;
-  /** Quanto o efeito cresce, para quem está montado. */
-  size: number;
-}
-/** Quem está no meio, para o efeito nascer do contorno dele. */
-export interface Silhouette {
-  image: TexImageSource;
-  /** Quantas molduras do personagem a imagem tem de largura. */
-  wide: number;
-  /** Muda quando a imagem muda. */
-  stamp: number;
 }
 
 const FAR = 13.2;
@@ -221,12 +205,28 @@ export function createMotor() {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-  const shadow = gl.createTexture();
-  let shadowOf = -1;
-  gl.bindTexture(gl.TEXTURE_2D, shadow);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  /** A silhueta de cada um fica no aparelho enquanto ele existir. */
+  const shadows = new WeakMap<Silhouette, { texture: WebGLTexture; stamp: number }>();
+  const nobody = sheet(1, 1).texture;
+  const shadowOf = (who: Silhouette | null): WebGLTexture => {
+    if (!who) return nobody;
+    let kept = shadows.get(who);
+    if (kept?.stamp === who.stamp) return kept.texture;
+    const texture = kept?.texture ?? gl.createTexture();
+    plug(1, texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, who.image);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    if (!kept) {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    }
+    kept = { texture, stamp: who.stamp };
+    shadows.set(who, kept);
+    return texture;
+  };
 
   let size = [0, 0];
   let boards: {
@@ -319,14 +319,7 @@ export function createMotor() {
   ) => {
     const { drawn, pass, small, tiny } = fit(width, height);
     const half = HALF / view.near;
-    if (who && who.stamp !== shadowOf) {
-      shadowOf = who.stamp;
-      plug(1, shadow);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, who.image);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.generateMipmap(gl.TEXTURE_2D);
-    }
+    const shadow = shadowOf(who);
     gl.bindFramebuffer(gl.FRAMEBUFFER, pass);
     gl.viewport(0, 0, width, height);
     gl.depthMask(true);

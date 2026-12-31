@@ -5,10 +5,10 @@ import { cn } from '../../shared/cn';
 import { pacer } from '../../shared/fx/particles';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import { motionAllowed } from '../../shared/motion';
-import type { View } from './alto/camera';
+import { isCloseUp, type View } from './alto/camera';
 import { createStage, type Move, type Stage3D } from './alto/palco';
 import { Aura } from './Aura';
-import { auraOf } from './aura-styles';
+import { type AuraPlace, STANDING } from './aura/caixa';
 import { CharacterFigure } from './CharacterFigure';
 
 /** Um tico de lado, como na foto: de frente seco, o boneco parece achatado. */
@@ -154,6 +154,10 @@ export default function Turntable({
   const [state, setState] = useState<'abrindo' | 'pronto' | 'sem-3d'>('abrindo');
   const [acts, setActs] = useState<readonly Move[]>([]);
   const [back, setBack] = useState(false);
+  const [place] = useState<AuraPlace>(() => ({
+    view: () => stage.current?.place.view() ?? STANDING,
+    who: () => stage.current?.place.who() ?? null,
+  }));
 
   useEffect(() => {
     const element = host.current;
@@ -288,7 +292,6 @@ export default function Turntable({
 
   const hold = useRef<{ x: number; at: number; velocity: number } | null>(null);
   const ready = state === 'pronto';
-  const aura = auraOf(look);
   const letGo = () => {
     const held = hold.current;
     hold.current = null;
@@ -332,7 +335,7 @@ export default function Turntable({
         onPointerUp={letGo}
         onPointerCancel={letGo}
       />
-      {ready && aura && <Aura {...aura} />}
+      {ready && <Aura look={look} place={place} close={isCloseUp(view)} />}
       {moves && ready && live && (
         <div
           className={cn(

@@ -19,11 +19,17 @@ export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }
   dir: { width: 720, height: 730 },
 };
 
+/** Como a foto foi enquadrada: quanto a pessoa saiu do meio, para o mascote caber, e a câmera. */
+export interface PhotoFrame {
+  shift: number;
+  near: number;
+  high: number;
+}
 /** De perto ou no sofá, só a pessoa. */
 export const showsPet = (pose: CharacterPose) => pose === 'pe' || pose === 'vitoria';
 
 /** Muda quando o motor passa a desenhar diferente: as fotos guardadas antes deixam de valer. */
-const ENGINE = 2;
+const ENGINE = 3;
 const SHELF = 'retratos';
 /** Quantas fotos ficam no aparelho; as mais antigas saem. */
 const KEEP = 160;
@@ -62,16 +68,34 @@ async function shelf(): Promise<Cache | null> {
 /** As fotos do motor anterior saem uma vez por visita. */
 let tidied: Promise<unknown> | null = null;
 
+const FRAME = 'x-quadro';
+const frames = new Map<string, PhotoFrame>();
+/** O enquadramento de uma foto; nulo quando é o de uma pessoa sozinha. */
+export const frameOf = (url: string): PhotoFrame | null => frames.get(url) ?? null;
+/** O endereço da foto nesta página, com o enquadramento anotado. */
+function publish(photo: Blob, frame: PhotoFrame): string {
+  const url = URL.createObjectURL(photo);
+  frames.set(url, frame);
+  return url;
+}
+
 async function develop(look: CharacterLook, pose: CharacterPose, key: string): Promise<string> {
   const album = await shelf();
   const address = `/${SHELF}/${await digest(key)}.webp`;
   const kept = await album?.match(address);
-  if (kept) return URL.createObjectURL(await kept.blob());
+  if (kept) {
+    const [shift = 0, near = 1, high = 1.66] = (kept.headers.get(FRAME) ?? '')
+      .split(' ')
+      .map(Number);
+    return publish(await kept.blob(), { shift, near, high });
+  }
   const { takePicture } = await import('./alto/retrato');
-  const photo = await takePicture(look, pose);
+  const { photo, frame } = await takePicture(look, pose);
   if (album) {
     try {
-      await album.put(address, new Response(photo, { headers: { 'content-type': photo.type } }));
+      const { shift, near, high } = frame;
+      const headers = { 'content-type': photo.type, [FRAME]: [shift, near, high].join(' ') };
+      await album.put(address, new Response(photo, { headers }));
       const all = await album.keys();
       await Promise.all(
         all.slice(0, Math.max(all.length - KEEP, 0)).map((old) => album.delete(old)),
@@ -80,7 +104,7 @@ async function develop(look: CharacterLook, pose: CharacterPose, key: string): P
       // Sem espaço: a foto vale só nesta visita.
     }
   }
-  return URL.createObjectURL(photo);
+  return publish(photo, frame);
 }
 
 const taken = new Map<string, Promise<string>>();

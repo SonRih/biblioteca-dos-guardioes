@@ -80,6 +80,8 @@ export function createFraming(camera: PerspectiveCamera) {
     follow(next: Shot | null) {
       friend = next;
     },
+    /** O enquadramento deste instante. */
+    now: now as Readonly<Shot>,
     step(seconds: number) {
       const to = goal();
       const rest =
