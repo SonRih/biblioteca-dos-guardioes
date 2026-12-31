@@ -112,6 +112,19 @@ class Corda:
         return cKDTree(fino).query(co)[1] / 12
 
 
+class Flutua(str):
+    """Osso solto, para o que paira em volta de quem veste. `at`: onde começa; o ritmo é (voltas por segundo em torno do corpo,
+    quanto sobe e desce, voltas por segundo em torno de si, atraso)."""
+
+    def __new__(cls, nome, at, volta=0.0, sobe=0.03, gira=0.0, fase=0.0):
+        s = str.__new__(cls, f"flutua.{nome}")
+        s.at, s.ritmo = np.asarray(at, float), [volta, sobe, gira, fase]
+        return s
+
+
+SOLTO = lambda p: isinstance(p, str) and p.startswith(("arma.", "flutua."))  # noqa: E731
+
+
 # ---------------------------------------------------------------- folha de textura
 def _so(obj):
     bpy.ops.object.select_all(action="DESELECT")
@@ -257,7 +270,7 @@ def camadas(denso, dados, alcance=0.045):
 
 # ---------------------------------------------------------------- pesos
 def pesos_de(peca, co, tri):
-    if isinstance(peca.pesos, str) and peca.pesos.startswith("arma."):
+    if SOLTO(peca.pesos):
         return np.eye(len(C.ossos))[np.zeros(len(co), int)]  # troca de dono na hora de gravar
     if isinstance(peca.pesos, str):
         W = np.zeros((len(co), len(C.ossos)))
@@ -453,8 +466,10 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         W = pesos_de(p, co, tri0)
         J4, W4 = quatro(W)
         nomes = [C.ossos[k] for k in range(len(C.ossos))]
-        if isinstance(p.pesos, str) and p.pesos.startswith("arma."):
+        if SOLTO(p.pesos):
             nomes[0] = str(p.pesos)
+            if isinstance(p.pesos, Flutua) and not any(x["n"] == nomes[0] for x in proprios):
+                proprios.append({"n": nomes[0], "p": "root", "at": np.round(yup(p.pesos.at), 5).tolist(), "ritmo": [round(float(x), 3) for x in p.pesos.ritmo]})
         if getattr(p, "asa", None):
             ids, fora, spots = p.asa
             for k, (n, q) in enumerate(zip(ids, spots)):
@@ -527,7 +542,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         W = np.zeros((n, len(C.ossos)))
         if p.grade is not None:
             pass
-        elif isinstance(p.pesos, str) and p.pesos.startswith("arma."):
+        elif SOLTO(p.pesos):
             W[:, 0], nomes = 1, [str(p.pesos)]
         elif isinstance(p.pesos, str):
             W[:, C.i[p.pesos]] = 1

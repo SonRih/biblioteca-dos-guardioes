@@ -260,6 +260,27 @@ def cauda(pts, raios, zona="a", classe="pano", nome="cauda", juntas=7, parte="ci
     return out
 
 
+def fofo(caminho, r, zona="w", volta=False, grade=None, pesos=None, parte="cima", semente=1, cheio=0.62, teto=1600, treme=0.18):
+    """Rolo de pelúcia: bolinhas ao longo do caminho, fundidas numa superfície só. Serve para barra, punho, gola e pompom."""
+    c = np.asarray(caminho, float)
+    c = np.r_[c, c[:1]] if volta else c
+    comp = np.linalg.norm(np.diff(c, axis=0), axis=1).sum()
+    n = max(int(comp / (r * cheio)), 4)
+    p = refaz(c, n + 1)[: n if volta else n + 1]
+    k = np.random.default_rng(semente)
+    o = funde(junta([esfera(q + k.normal(0, r * 0.12, 3), r * k.uniform(1 - treme, 1 + treme), 8, 6) for q in p]), r * 0.30, 2)
+    return Peca(o, zona, "pano", parte, plana=True, grade=grade, pesos=pesos, sombra=0.5, tom=lambda co: 0.94 + 0.13 * ruido(co, 1.1 / r, 2), teto=teto)
+
+
+def pompom(c, r, zona="w", parte="cima", pesos=None, grade=None, n=46):
+    c = np.asarray(c, float)
+    i = np.arange(n) + 0.5
+    z, f = 1 - 2 * i / n, i * 2.39996
+    d = np.c_[np.sin(f) * np.sqrt(1 - z * z), np.cos(f) * np.sqrt(1 - z * z), z]
+    o = funde(junta([esfera(c, r * 0.82, 14, 10)] + [esfera(c + q * r * 0.72, r * 0.27, 7, 5) for q in d]), r * 0.085, 2)
+    return Peca(o, zona, "pano", parte, plana=True, grade=grade, pesos=pesos, sombra=0.5, tom=lambda co: 0.94 + 0.13 * ruido(co, 1.2 / (r * 0.3), 2), teto=1400)
+
+
 def riscas_no(qual, s, linhas, zona="n", alvo=None, off=0.030, raio=0.0055, parte="cima", **k):
     return neon([risco_no_membro(qual, s, q, alvo, off, **k) for q in linhas], zona, raio, parte)
 
