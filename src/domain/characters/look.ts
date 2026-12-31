@@ -23,7 +23,6 @@ import {
   NECKS,
   OUTFIT_COLORS,
   OUTFITS,
-  PETS,
   RIGHT_HANDS,
   SKIN_HATS,
   SKIN_LEFT_HANDS,
@@ -39,6 +38,17 @@ import {
   type Style,
   type Value,
 } from './catalog';
+import {
+  GEAR_LEVELS,
+  GEARS,
+  gearsOf,
+  PET_TOP,
+  petKind,
+  PETS,
+  RIDE_LEVEL,
+  type Gear,
+  type PetName,
+} from './pets';
 
 export type Outfit = Value<typeof OUTFITS> | Value<typeof SKIN_OUTFITS>;
 
@@ -79,9 +89,12 @@ export interface CharacterLook {
   right: Value<typeof RIGHT_HANDS> | Value<typeof SKIN_RIGHT_HANDS> | null;
   /** As cores que a pessoa trocou: a parte vestida e a zona dela, como `roupa.a`. O resto fica como a peça chega. */
   paints: Readonly<Record<string, string>>;
-  /** Mascote ao lado, na cor escolhida (ADR-097). */
-  pet: Value<typeof PETS> | null;
-  petColor: string;
+  /** Mascote (ADR-123): quem é, o que veste e se a pessoa vai montada nele. */
+  pet: PetName | null;
+  gear: Gear | null;
+  ride: boolean;
+  /** O nível do mascote, que o servidor escreve: diz de que tamanho ele está. */
+  petLevel: number;
   aura: Value<typeof AURAS> | null;
   /** Estágio da lendária que a pessoa quer vestir; nulo = o primeiro (ADR-106). */
   stage: Value<typeof STAGES> | null;
@@ -136,7 +149,9 @@ export const DEFAULT_LOOK: CharacterLook = {
   right: 'traje',
   paints: {},
   pet: null,
-  petColor: '#f0932b',
+  gear: null,
+  ride: false,
+  petLevel: 1,
   aura: null,
   stage: null,
   stand: null,
@@ -538,7 +553,9 @@ const lookSchema = z.object({
     .catch('traje'),
   paints,
   pet: maybe(PETS),
-  petColor: color(DEFAULT_LOOK.petColor),
+  gear: z.enum(GEARS).nullable().catch(null),
+  ride: z.boolean().catch(false),
+  petLevel: z.number().int().min(1).max(PET_TOP).catch(1),
   aura: maybe(AURAS),
   stage: maybe(STAGES),
   stand: maybe(LEGENDS),
@@ -614,9 +631,12 @@ export function storedLook({
   legs,
   feet,
   gloves,
+  gear,
+  ride,
+  petLevel: _,
   paints: dyed,
   ...look
-}: CharacterLook): Record<string, string | null | Record<string, string>> {
+}: CharacterLook): Record<string, string | boolean | null | Record<string, string>> {
   return {
     ...look,
     ...(body === 'f' && { body }),
@@ -626,6 +646,8 @@ export function storedLook({
     ...(legs && { legs }),
     ...(feet && { feet }),
     ...(gloves && { gloves }),
+    ...(look.pet && gear && { gear }),
+    ...(look.pet && ride && { ride }),
     ...(Object.keys(dyed).length > 0 && { paints: { ...dyed } }),
   };
 }
@@ -664,6 +686,84 @@ export const unpaint = (look: CharacterLook, slot: PieceSlot): CharacterLook => 
   ...look,
   paints: withoutPaints(look.paints, slot),
 });
+
+/** As cores do mascote ficam em `mascote.x`, e as do que ele veste em `arreio.x`; no arquivo dele, estas são letras maiúsculas. */
+const PET_PAINT = /^(mascote|arreio)[.]([a-z])$/;
+const petPaint = (zone: string) =>
+  zone === zone.toLowerCase() ? `mascote.${zone}` : `arreio.${zone.toLowerCase()}`;
+const ofPet = (all: CharacterLook['paints'], pet: boolean) =>
+  Object.fromEntries(Object.entries(all).filter(([key]) => PET_PAINT.test(key) === pet));
+
+/** O mascote do jeito que aparece: só com o que o nível dele já abriu. */
+export interface PetLook {
+  name: PetName;
+  level: number;
+  gear: Gear | null;
+  ride: boolean;
+  /** As cores que a pessoa trocou, pela zona do arquivo dele. */
+  colors: Readonly<Record<string, string>>;
+}
+export function petOf({ pet, petLevel, gear, ride, paints: dyed }: CharacterLook): PetLook | null {
+  if (!pet) return null;
+  const wears = gear && gearsOf(pet).includes(gear) && petLevel >= GEAR_LEVELS[gear];
+  return {
+    name: pet,
+    level: petLevel,
+    gear: wears ? gear : null,
+    ride: ride && petKind(pet).mount && petLevel >= RIDE_LEVEL,
+    colors: Object.fromEntries(
+      Object.entries(dyed).flatMap(([key, own]) => {
+        const [, kind, zone] = PET_PAINT.exec(key) ?? [];
+        return zone ? [[kind === 'mascote' ? zone : zone.toUpperCase(), own]] : [];
+      }),
+    ),
+  };
+}
+
+/** Só a pessoa. */
+export const withoutPet = (look: CharacterLook): CharacterLook => ({
+  ...look,
+  pet: null,
+  gear: null,
+  ride: false,
+  petLevel: 1,
+  paints: ofPet(look.paints, false),
+});
+
+/** O mascote acompanha a pessoa: trocar de modelo ou de skin não o tira. */
+export const keepPet = (
+  { pet, gear, ride, petLevel, paints: dyed }: CharacterLook,
+  next: CharacterLook,
+): CharacterLook => ({
+  ...next,
+  pet,
+  gear,
+  ride,
+  petLevel,
+  paints: { ...ofPet(next.paints, false), ...ofPet(dyed, true) },
+});
+
+/** Chama outro mascote, que chega nas cores dele e sem traje. */
+export const callPet = (look: CharacterLook, name: PetName | null, level: number): CharacterLook =>
+  look.pet === name ? look : { ...withoutPet(look), pet: name, petLevel: name ? level : 1 };
+
+/** Muda a cor de uma parte do mascote; nulo devolve a de nascença. */
+export function repaintPet(look: CharacterLook, zone: string, own: string | null): CharacterLook {
+  const key = petPaint(zone);
+  const rest = Object.fromEntries(Object.entries(look.paints).filter(([name]) => name !== key));
+  return { ...look, paints: own ? { ...rest, [key]: own } : rest };
+}
+export const unpaintPet = (look: CharacterLook): CharacterLook => ({
+  ...look,
+  paints: ofPet(look.paints, false),
+});
+
+/** O que sai numa foto: sem efeito nem pedestal. `pets`: se o mascote aparece nela. */
+export function pictured(look: CharacterLook, pets: boolean): CharacterLook {
+  const pet = pets ? petOf(look) : null;
+  const plain = { ...(pet ? look : withoutPet(look)), aura: null, stand: null };
+  return pet ? { ...plain, gear: pet.gear, ride: pet.ride } : plain;
+}
 
 /** Um personagem ao acaso, para quem não sabe por onde começar. Só com peças livres. */
 export function randomLook(random: () => number = Math.random): CharacterLook {

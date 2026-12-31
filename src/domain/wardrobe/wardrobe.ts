@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { handSkin, type Legend } from '../characters/catalog';
-import { fullLegend, type CharacterLook } from '../characters/look';
+import { fullLegend, keepPet, withoutPet, type CharacterLook } from '../characters/look';
 
 /**
  * Guarda-roupa (ADR-094): skins completas por nível marcante, por missão e por evento. O servidor
@@ -308,7 +308,7 @@ export const lookColor = ({ outfit, paints }: Pick<CharacterLook, 'outfit' | 'pa
 
 /** O mesmo rosto e cabelo, vestindo a skin inteira, nas cores dela e com o que ela traz nas mãos e nas costas. */
 export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
-  return {
+  return keepPet(look, {
     ...look,
     outfit: piece,
     legs: null,
@@ -320,7 +320,7 @@ export function wearSkin(look: CharacterLook, piece: SkinPiece): CharacterLook {
     right: 'traje',
     paints: {},
     stage: null,
-  };
+  });
 }
 
 /** As coleções (ADR-106 e ADR-120), na ordem em que aparecem. Personagem pronto não dá pedestal. */
@@ -578,7 +578,6 @@ export function questLabel({ metric, target, genres }: Quest): string {
 /** O que é de quem veste, e não da skin: some nas vitrines (ADR-119). */
 const EXTRAS = {
   aura: null,
-  pet: null,
   back: null,
   mask: null,
   glasses: null,
@@ -589,12 +588,11 @@ const EXTRAS = {
 
 /** A skin na vitrine: só ela, sem o efeito, o mascote e as asas que a pessoa está usando. */
 export const displaySkin = (look: CharacterLook, piece: SkinPiece): CharacterLook =>
-  wearSkin({ ...look, ...EXTRAS }, piece);
+  wearSkin({ ...withoutPet(look), ...EXTRAS }, piece);
 
 /** Quem veste, sem o que atrapalha ver um efeito ou um mascote. */
 export const displayLook = (look: CharacterLook): CharacterLook => ({
-  ...look,
+  ...withoutPet(look),
   aura: null,
-  pet: null,
   back: null,
 });

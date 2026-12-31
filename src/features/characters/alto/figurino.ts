@@ -1,6 +1,7 @@
 import type { ClosedSkin } from '../../../domain/characters/catalog';
 import type { CharacterLook } from '../../../domain/characters/look';
-import { FIGURE_FILES, PIECE_FILES } from './arquivos';
+import { CREATURE_FILES, FIGURE_FILES, PIECE_FILES } from './arquivos';
+import type { CreatureSource } from './criatura';
 import { FIGURE_SIZE, type FigureSource, openFigure } from './figura';
 import type { Light } from './luz';
 import type { Figure } from './montagem';
@@ -12,8 +13,13 @@ import { openDressed } from './vestir';
 export interface ModelSource {
   figures: FigureSource;
   pieces: PieceSource;
+  creatures: CreatureSource;
 }
-export const MODEL_FILES: ModelSource = { figures: FIGURE_FILES, pieces: PIECE_FILES };
+export const MODEL_FILES: ModelSource = {
+  figures: FIGURE_FILES,
+  pieces: PIECE_FILES,
+  creatures: CREATURE_FILES,
+};
 
 /** Quem está em cena: um personagem inteiro ou o corpo vestido com peças (ADR-122). */
 export interface Costume {

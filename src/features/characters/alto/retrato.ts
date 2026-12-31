@@ -1,17 +1,17 @@
 import { Group, type Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 
 import type { ClosedSkin } from '../../../domain/characters/catalog';
-import type { CharacterLook } from '../../../domain/characters/look';
+import { petOf, type CharacterLook } from '../../../domain/characters/look';
 import { type CharacterPose, POSE_SIZES } from '../pictures';
 import type { Act } from './atos';
-import { frameStanding } from './camera';
+import { frameStanding, WHOLE } from './camera';
 import { given } from './dado';
 import { type Costume, MODEL_FILES, type ModelSource, openCostume } from './figurino';
 import { createLight, finishMaterial, type Light } from './luz';
-import { openPet } from './mascote';
+import { openPet, type Pet, type Stance } from './mascote';
 import type { Figure } from './montagem';
 import { type BodySheet, openPiece, type PieceSheet, type PieceSource } from './pecas';
-import { cheer, sit, twist } from './poses';
+import { cheer, createRider, sit, twist } from './poses';
 
 /**
  * O estúdio das fotos (ADR-122): o mesmo corpo, a mesma luz e a mesma câmera do palco, então a imagem dá lugar ao 3D sem pulo.
@@ -41,17 +41,30 @@ const SCYTHE = 1.15;
 const FACES: Partial<Record<ClosedSkin, number>> = { relampago: 1.3, vazio: 1.35 };
 const [BARE, HATTED] = [1.12, 1.3];
 
-/** Roda do repouso até o instante pedido, quadro a quadro, como no palco. */
-function play(figure: Figure, act: Act | null, at: number) {
-  const step = (time: number, fresh = false) => {
-    const moment = figure.actor.at(CALM + time);
-    figure.move(moment, FRONT + moment.yaw, fresh ? 0 : 1 / FPS, fresh);
-  };
-  step(-0.5, true);
-  for (let i = 1; i <= FPS / 2; i += 1) step(i / FPS - 0.5);
-  if (act) figure.actor.play(act, CALM);
-  for (let i = 1; i <= Math.round(at * FPS); i += 1) step(i / FPS);
+type Tick = (time: number, seconds: number, fresh: boolean) => void;
+/** Roda do repouso até o instante pedido, quadro a quadro, como no palco. `start`: o gesto que começa quando tudo assentou. */
+function roll(tick: Tick, start: () => void, at: number) {
+  tick(CALM - 0.5, 0, true);
+  for (let i = 1; i <= FPS / 2; i += 1) tick(CALM + i / FPS - 0.5, 1 / FPS, false);
+  start();
+  for (let i = 1; i <= Math.round(at * FPS); i += 1) tick(CALM + i / FPS, 1 / FPS, false);
 }
+const standing =
+  (figure: Figure): Tick =>
+  (time, seconds, fresh) => {
+    const moment = figure.actor.at(time);
+    figure.move(moment, FRONT + moment.yaw, seconds, fresh);
+  };
+/** Montada, a pessoa segue o bicho; `cheer`: de braço erguido. */
+const mounted =
+  (ride: ReturnType<typeof createRider>, pet: Pet, size: number): Tick =>
+  (time, seconds, fresh) => {
+    pet.step(time, seconds, FRONT, MIDDLE);
+    ride(given(pet.seat(MIDDLE, size)), { time, look: 0, ...pet.pulse() }, seconds, fresh);
+  };
+const MIDDLE = new Vector3();
+/** Na foto de vitória, o bicho empina ou o pequeno salta: o segundo em que cada um fica melhor parado. */
+const PEAK = { empina: 0.95, mascote: 0.52 } as const;
 
 /** O controle na mão de fora: a peça é da mão esquerda, e na outra entra espelhada. */
 async function hold(
@@ -91,10 +104,11 @@ function frame(
   pose: CharacterPose,
   { closed, figure, size }: Costume,
   hatted: boolean,
+  { near, high, shift }: Stance,
 ) {
   const { width, height } = POSE_SIZES[pose];
   floor.scale.setScalar(size);
-  floor.position.set(0, 0, 0);
+  floor.position.set(-shift * Math.cos(FRONT), 0, shift * Math.sin(FRONT));
   camera.clearViewOffset();
   if (pose === 'esq' || pose === 'dir') {
     camera.aspect = 2000 / 760;
@@ -107,13 +121,13 @@ function frame(
     floor.scale.setScalar(size * 1.2);
     floor.position.set(pose === 'esq' ? -0.99 : 0.99, 0, 0.02);
   } else {
-    frameStanding(camera, width / height);
+    frameStanding(camera, width / height, { near, high });
     if (pose === 'rosto') {
       const { x, y } = figure.eyes(new Vector3()).multiplyScalar(size);
       camera.fov = 4.35 * (closed ? (FACES[closed] ?? 1) : hatted ? HATTED : BARE);
-      const high = hatted && !closed ? y + 0.05 : y;
-      camera.position.set(x, high - 0.03, 13.2);
-      camera.lookAt(x, high - 0.12, 0);
+      const eyes = hatted && !closed ? y + 0.05 : y;
+      camera.position.set(x, eyes - 0.03, 13.2);
+      camera.lookAt(x, eyes - 0.12, 0);
     }
   }
   camera.updateProjectionMatrix();
@@ -132,8 +146,8 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(17.4, 0.8, 1, 40);
   const light = createLight(renderer);
-  const floor = new Group();
-  scene.add(light.sun, light.sun.target, floor);
+  const [floor, den] = [new Group(), new Group()];
+  scene.add(light.sun, light.sun.target, floor, den);
   const print = document.createElement('canvas');
 
   return {
@@ -145,30 +159,60 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
         light,
         source,
       );
-      const { closed, figure } = costume;
+      const { closed, figure, size } = costume;
       light.suit(closed);
       floor.add(...figure.meshes);
       const extra: Mesh[] = [];
       const library = await source.pieces.clips();
+      const wanted = pose === 'pe' || pose === 'vitoria' ? petOf(look) : null;
+      const pet = wanted
+        ? // Sem sorteio: a mesma aparência dá sempre a mesma foto.
+          await openPet(wanted, light, source.creatures, { random: () => 0.5 }).catch(() => null)
+        : null;
+      if (pet && wanted) {
+        pet.wear(wanted);
+        den.add(...pet.meshes);
+      }
+      const stance = pet?.stance() ?? { ...WHOLE, shift: 0 };
+      const cheers = pose === 'vitoria';
       if (pose === 'esq' || pose === 'dir')
         extra.push(...(await hold(figure, sit(figure, pose, library), source.pieces, light)));
-      else if (pose === 'vitoria' && !closed) cheer(figure, library);
-      else {
-        const win = pose === 'vitoria' && closed ? WINS[closed] : null;
-        play(figure, win?.act ?? null, win?.at ?? 0);
-        if (closed === 'vazio' && !win) twist(figure, SCYTHE);
-      }
-      const pet =
-        look.pet && !seated && pose !== 'rosto'
-          ? await openPet(look.pet, light).catch(() => null)
-          : null;
-      if (pet) {
-        pet.tint(look.petColor);
-        pet.group.rotation.y = FRONT;
-        floor.add(pet.group);
+      else if (pet?.rides) {
+        const ride = createRider(figure, library);
+        const start = () => {
+          if (cheers) pet.play('empina', CALM);
+        };
+        roll(mounted(ride, pet, size), start, cheers ? PEAK.empina : 0);
+      } else {
+        const win = cheers && closed ? WINS[closed] : null;
+        if (cheers && !closed) cheer(figure, library);
+        else {
+          const start = () => {
+            if (win) figure.actor.play(win.act, CALM);
+          };
+          roll(standing(figure), start, win?.at ?? 0);
+          if (closed === 'vazio' && !win) twist(figure, SCYTHE);
+        }
+        if (pet) {
+          const aside = new Vector3(
+            -stance.shift * Math.cos(FRONT),
+            0,
+            stance.shift * Math.sin(FRONT),
+          );
+          const start = () => {
+            if (cheers) pet.play('mascote', CALM);
+          };
+          roll(
+            (time, seconds) => {
+              pet.step(time, seconds, FRONT, aside);
+            },
+            start,
+            cheers ? PEAK.mascote : 0,
+          );
+        }
       }
       if (extra.length > 0) floor.add(...extra);
-      frame(camera, floor, pose, costume, look.hat !== null);
+      frame(camera, floor, pose, costume, look.hat !== null, stance);
       const { width, height } = POSE_SIZES[pose];
       renderer.setSize(width * SHARP, height * SHARP, false);
       renderer.render(scene, camera);

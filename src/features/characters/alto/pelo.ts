@@ -1,12 +1,16 @@
 import {
   type BufferGeometry,
   Color,
+  CustomBlending,
   DoubleSide,
   FrontSide,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+  SrcAlphaFactor,
   Vector2,
   Vector3,
 } from 'three';
@@ -22,6 +26,9 @@ const FEW = 8;
 /** O comprimento que o número cheio guarda, igual a `PELO` em `scripts/arte/criaturas/bicho.py`. */
 const LONGEST = 0.25;
 
+const heights = (layers: number) =>
+  Float32Array.from({ length: LAYERS }, (_, i) => Math.min(i / Math.max(layers - 1, 1), 1));
+
 /** A mesma malha, repetida em camadas numa chamada só. */
 export function coat(skin: BufferGeometry, few: boolean, scales: boolean): InstancedBufferGeometry {
   const layers = scales ? 1 : few ? FEW : LAYERS;
@@ -29,16 +36,27 @@ export function coat(skin: BufferGeometry, few: boolean, scales: boolean): Insta
   fur.setIndex(skin.getIndex());
   for (const [name, attribute] of Object.entries(skin.attributes))
     fur.setAttribute(name, attribute);
-  fur.setAttribute(
-    'camada',
-    new InstancedBufferAttribute(
-      Float32Array.from({ length: layers }, (_, i) => i / Math.max(layers - 1, 1)),
-      1,
-    ),
-  );
+  fur.setAttribute('camada', new InstancedBufferAttribute(heights(layers), 1));
   fur.instanceCount = layers;
   return fur;
 }
+/** No aparelho que não acompanha: as mesmas pontas, com menos camadas no meio. */
+export function thin(fur: InstancedBufferGeometry) {
+  if (fur.instanceCount <= FEW) return;
+  const layer = fur.getAttribute('camada') as InstancedBufferAttribute;
+  layer.copyArray(heights(FEW));
+  layer.needsUpdate = true;
+  fur.instanceCount = FEW;
+}
+
+/** A ponta do fio se mistura com o que está atrás dela; a página nunca aparece através do bicho, porque a pele sai antes. */
+const SOFT = {
+  blending: CustomBlending,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneMinusSrcAlphaFactor,
+  blendSrcAlpha: OneFactor,
+  blendDstAlpha: OneMinusSrcAlphaFactor,
+} as const;
 
 const GROW = `
 #include <begin_vertex>
@@ -86,7 +104,7 @@ float cobre = 1.0;
     cobre = vCamada < alto ? clamp((raio - r) / max(fwidth(r), 1e-4) + 0.5, 0.0, 1.0) : 0.0;
     float media = 0.80 * (0.50 + 0.62 * tufo);
     cobre = mix(cobre, clamp((media - vCamada) * 2.6 + 0.25, 0.0, 1.0), longe);
-    if (cobre <= 0.01 || vMede < 0.002) discard;
+    if (cobre <= 0.04 || vMede < 0.002) discard;
   }
 }
 vec3 dobra = vec3(0.0);
@@ -133,11 +151,7 @@ export function furMaterial(
   const uCor3 = { value: new Color() };
   /** A cor do que acende sozinho: brasa, runa, aurora. */
   const uBrasa = { value: new Color() };
-  const material = new MeshLambertMaterial({
-    side: FrontSide,
-    vertexColors: true,
-    alphaToCoverage: true,
-  });
+  const material = new MeshLambertMaterial({ side: FrontSide, vertexColors: true, ...SOFT });
   material.defines = {
     ...(scales && { ESCAMAS: scales.toFixed(1) }),
     ...(covered && { COBERTO: '' }),

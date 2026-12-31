@@ -353,10 +353,8 @@ def coelho():
         x, y, z = p.T
         manto = q_("tronco", "pescoco", "cabeca", "coxa") * passo(0.2, 0.9, n[:, 2]) * 0.55
         manto = np.maximum(manto, q_("orelha") * np.maximum(passo(0.1, -0.3, n[:, 1]) * 0.5, passo(1.18, 1.26, z)))
-        # a lua crescente na testa
-        d1 = np.hypot(x, z - 0.905 + 0.0 * y)
-        d2 = np.hypot(x - 0.012, z - 0.914)
-        lua = passo(0.034, 0.028, d1) * passo(0.026, 0.032, d2) * passo(0.40, 0.42, y)
+        # uma gota de luar na testa
+        lua = passo(0.018, 0.006, np.abs(x) + 0.30 * np.abs(z - 0.905)) * passo(0.40, 0.42, y)
         # e as pintas de luz no dorso
         pt = passo(0.60, 0.80, np.sin(x * 52 + 1.6) * np.sin(y * 41 + 0.7)) * q_("tronco") * passo(0.55, 0.85, n[:, 2])
         luz = np.maximum(lua, pt * 0.9)

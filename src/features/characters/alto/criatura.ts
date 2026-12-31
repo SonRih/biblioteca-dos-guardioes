@@ -4,6 +4,7 @@ import {
   type BufferGeometry,
   Color,
   DetachedBindMode,
+  type InstancedBufferGeometry,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -16,10 +17,11 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+import { GEARS, type Gear } from '../../../domain/characters/pets';
 import { given } from './dado';
 import { finishMaterial, type Light, outlineMaterial } from './luz';
 import { unpack } from './pacote';
-import { coat, type EyeData, eyeMaterial, furMaterial } from './pelo';
+import { coat, type EyeData, eyeMaterial, furMaterial, thin } from './pelo';
 
 /**
  * Uma criatura (ADR-123): esqueleto próprio, pelo em camadas, olhos desenhados e crescimento. Quem diz como ela se mexe é
@@ -170,10 +172,6 @@ interface Zoned {
   /** Só aparece nesta idade, ou com este traje. */
   so?: 'adulto' | Gear;
 }
-/** O que um mascote veste: a coleira, a sela de montar e a armadura. */
-export const GEARS = ['coleira', 'sela', 'armadura'] as const;
-export type Gear = (typeof GEARS)[number];
-
 export type CreatureSource = (name: string) => Promise<ArrayBuffer>;
 
 /** Abre a criatura e monta as malhas dela. */
@@ -189,6 +187,7 @@ export async function openCreature(
   const frame = createFrame(extras);
   const meshes: SkinnedMesh[] = [];
   const lines: SkinnedMesh[] = [];
+  const furs: InstancedBufferGeometry[] = [];
   const spent = new Set<{ dispose: () => void }>();
   const channels = new Map<string, ((color: string) => void)[]>();
   const listen = (zone: string | undefined, paint: (color: string) => void) => {
@@ -228,8 +227,12 @@ export async function openCreature(
         scales,
         covered: geometry.hasAttribute('_cobre') ? covered : undefined,
       });
-      const mesh = add(coat(geometry, few, Boolean(scales)), material);
+      const fur = coat(geometry, few, Boolean(scales));
+      furs.push(fur);
+      const mesh = add(fur, material);
       mesh.receiveShadow = true;
+      // Depois de tudo o que é sólido: a beira do pelo se mistura com o que já está lá.
+      mesh.renderOrder = 1;
       // Só a pele faz sombra; as camadas de fora dobrariam o custo.
       const shade = add(geometry, new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
       shade.castShadow = true;
@@ -262,12 +265,16 @@ export async function openCreature(
   const dye = new Color();
   /** O que só existe numa idade ou com um traje. */
   const staged = meshes.filter(({ userData }) => userData.so !== undefined);
+  const drawn = new Set(lines);
   let grown = true;
+  let outlined = true;
   let worn: readonly Gear[] = [];
   const show = () => {
+    for (const line of lines) line.visible = outlined;
     for (const mesh of staged) {
       const so = mesh.userData.so as NonNullable<Zoned['so']>;
-      mesh.visible = so === 'adulto' ? grown : worn.includes(so);
+      const there = so === 'adulto' ? grown : worn.includes(so);
+      mesh.visible = there && (outlined || !drawn.has(mesh));
     }
   };
   show();
@@ -275,7 +282,6 @@ export async function openCreature(
     sheet: extras,
     frame,
     meshes,
-    lines,
     length,
     blink,
     gaze,
@@ -303,6 +309,12 @@ export async function openCreature(
       for (const [zone, { cor }] of Object.entries(extras.zonas))
         for (const listener of channels.get(zone) ?? [])
           listener(`#${dye.set(colors[zone] ?? cor).getHexString()}`);
+    },
+    /** Para o aparelho que não acompanha: menos camadas de pelo e nenhum contorno. */
+    lighten() {
+      furs.forEach(thin);
+      outlined = false;
+      show();
     },
     dispose() {
       for (const mesh of meshes) mesh.removeFromParent();

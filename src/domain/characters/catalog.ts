@@ -717,21 +717,6 @@ export const STAGES = [
   { value: 'tres', label: 'Estágio 3' },
 ] as const;
 
-/** Mascotes (ADR-097): um companheiro em miniatura ao lado do personagem. Só acompanham quem os
- * ganhou. `color` é a cor com que ele chega; a pessoa troca depois. */
-export const PETS = [
-  { value: 'gato', label: 'Gatinho Pirata', color: '#f0932b' },
-  { value: 'lobo', label: 'Lobinho das Nuvens', color: '#9aa1b3' },
-  { value: 'coruja', label: 'Coruja Mecânica', color: '#e9e6df' },
-  { value: 'robo', label: 'Robozinho Flutuante', color: '#5a8cff' },
-  { value: 'morcego', label: 'Morceguinho', color: '#7a4fd0' },
-  { value: 'dragao', label: 'Mini Dragão', color: '#3f9a52' },
-  { value: 'fenix', label: 'Pássaro de Fogo', color: '#d23b2c' },
-  { value: 'caranguejo', label: 'Caranguejo-lanterna', color: '#e0662a' },
-  { value: 'raposa', label: 'Raposa de Brasa', color: '#e0662a' },
-  { value: 'corvo', label: 'Corvo do Eclipse', color: '#3a2f52' },
-] as const;
-
 /** Personagens prontos (ADR-120 e ADR-121): um modelo inteiro, que não se mistura com outras peças. */
 export const CLOSED_SKINS = ['relampago', 'alvorada', 'vazio', 'rastreadora'] as const;
 export type ClosedSkin = (typeof CLOSED_SKINS)[number];

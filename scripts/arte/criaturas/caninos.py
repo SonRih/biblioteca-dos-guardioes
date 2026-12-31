@@ -132,7 +132,7 @@ def cabeca_de_lobo(b):
     e.cone("focinho", (0, 0.760, 1.292), (0, 0.985, 1.262), 0.063, 0.036, parte="focinho", k=0.040, chato=((0, 0, 1), 0.84), pelo=(0.012, 0.8), rumo=(0, -1, 0.1))
     e.cone("focinho", (0, 0.790, 1.327), (0, 0.985, 1.284), 0.027, 0.022, parte="ponte", k=0.030, pelo=(0.010, 0.8), rumo=(0, -1, 0.2))
     par(e.cone("focinho", (0.032, 0.800, 1.272), (0.018, 0.972, 1.250), 0.034, 0.024, parte="focinho", k=0.025, pelo=(0.012, 0.8), rumo=(0.2, -1, -0.2)))
-    boca_de_cacador(b, (0, 0.985, 1.292), (0, 0.700, 1.236), (0, 0.942, 1.220))
+    boca_de_cacador(b, (0, 1.012, 1.288), (0, 0.700, 1.236), (0, 0.942, 1.220), largo=1.22)
     b.olho("olho.L", (0.047, 0.750, 1.352), 0.066, (0.66, 0.75, 0.06), 0.040, 0.0245, tomba=0.34, cima=0.10, iris=1.05, pupila=0.95, grossa=0.0036)
 
 
@@ -142,13 +142,13 @@ def par(v):
     return v
 
 
-def boca_de_cacador(b, nariz, junta_, queixo, s=1.0, presa=1.0, zona="k"):
+def boca_de_cacador(b, nariz, junta_, queixo, s=1.0, presa=1.0, zona="k", largo=1.0):
     """Nariz, mandíbula à parte, língua e dentes. A boca abre de verdade."""
     n, j, q0 = V(*nariz), V(*junta_), V(*queixo)
     q = b.pele("mandibula", 700, 0.010)
     q.cone("mandibula", j, q0, 0.048 * s, 0.025 * s, parte="queixo", k=0.03, chato=((0, 0, 1), 0.70), pelo=(0.014, 0.7), rumo=(0, -1, -0.3))
-    b.poe(globo(n, (0.029 * s, 0.025 * s, 0.020 * s), 16, 10), "placa", zona, "focinho", sombra=0.2)
-    b.poe(globo(n + V(0.0115, 0.020, -0.005) * s, (0.0072 * s, 0.006 * s, 0.0062 * s), 10, 6), "placa", zona, "focinho", tom=0.35, par=True)
+    b.poe(globo(n, V(0.029, 0.025, 0.020) * s * largo, 16, 10), "placa", zona, "focinho", sombra=0.2)
+    b.poe(globo(n + V(0.0115, 0.020, -0.005) * s * largo, V(0.0072, 0.006, 0.0062) * s * largo, 10, 6), "placa", zona, "focinho", tom=0.35, par=True)
     meio = (j + q0) / 2
     longe = np.linalg.norm(q0 - j)
     b.poe(globo(meio + V(0, 0, 0.012 * s), (0.030 * s, longe * 0.42, 0.010 * s), 14, 8), "placa", "r", "mandibula", tom=1.25, sombra=0.0)

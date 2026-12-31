@@ -27,15 +27,25 @@ interface Joint {
   bone: Bone;
 }
 
+/** Onde quem monta se senta (ADR-123), na medida de quem monta: o assento, para onde o bicho aponta e meia largura das costas dele. */
+export interface Seat {
+  at: Vector3;
+  turn: Quaternion;
+  wide: number;
+}
+
 const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const UP = v(0, 1, 0);
 /** A sola fica um pouco acima do zero. */
-const SEAT = 0.02;
+const SOLE = 0.02;
+/** Do meio do quadril até onde ele encosta na sela, e quanto quem monta acompanha a inclinação do bicho. */
+const CUSHION = 0.13;
+const SWAY = 0.45;
 
 export interface Rig {
   skeleton: Skeleton;
-  /** Monta o corpo inteiro a partir de onde vão mãos, pés, quadril e cabeça. */
-  pose: (pose: Pose, yaw: number) => void;
+  /** Monta o corpo inteiro a partir de onde vão mãos, pés, quadril e cabeça. Com `seat`, em cima de um bicho. */
+  pose: (pose: Pose, yaw: number, seat?: Seat | null) => void;
   /** Move o corpo por um instante de movimento gravado. `grips`: lados em que a mão fica fechada na arma. */
   play: (clip: Frame, yaw: number, grips?: string) => void;
 }
@@ -131,6 +141,7 @@ export function createRig(data: readonly BoneData[]): Rig {
     end.spot.copy(tip);
   }
 
+  const LEG = ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'];
   const root = get('root');
   const chest = get('spine01');
   const spine = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'].map(get);
@@ -167,14 +178,20 @@ export function createRig(data: readonly BoneData[]): Rig {
     }
   }
 
-  function solve(pose: Pose, yaw: number) {
+  function solve(pose: Pose, yaw: number, seat: Seat | null) {
     const facing = new Quaternion().setFromAxisAngle(UP, yaw + pose.hips.yaw);
+    if (seat) {
+      const way = v(0, 0, 1).applyQuaternion(seat.turn);
+      facing.setFromAxisAngle(UP, Math.atan2(way.x, way.z)).slerp(seat.turn, SWAY);
+    }
     root.turn.copy(facing).multiply(spin(pose.hips.pitch, 0, pose.hips.roll));
     const ankle = get('foot.L').at.y;
     const high = pose.seated
-      ? ankle + shin + SEAT - (get('upperleg01.L').at.y - root.at.y)
+      ? ankle + shin + SOLE - (get('upperleg01.L').at.y - root.at.y)
       : root.at.y;
-    root.spot.set(pose.hips.x, high + pose.hips.y, pose.hips.z).applyQuaternion(facing);
+    root.spot.set(pose.hips.x, (seat ? CUSHION : high) + pose.hips.y, pose.hips.z);
+    root.spot.applyQuaternion(facing);
+    if (seat) root.spot.add(seat.at);
     for (const joint of spine) follow(joint, ...(pose.spine.map((a) => a / 5) as Three));
     for (const joint of neck) follow(joint, ...(pose.head.map((a) => a * 0.17) as Three));
     follow(get('head'), ...(pose.head.map((a) => a * 0.5) as Three));
@@ -187,12 +204,26 @@ export function createRig(data: readonly BoneData[]): Rig {
       follow(get(`pelvis.${tag}`));
       const end = get(`foot.${tag}`);
       const hip = get(`upperleg01.${tag}`);
+      if (seat) {
+        // Montado: a coxa abraça o bicho, o joelho aponta para a frente e o pé vai no estribo.
+        const down = (thigh + shin) * 0.7;
+        reach(
+          LEG.map((n) => `${n}.${tag}`),
+          v(side * (seat.wide + 0.13 + foot.x), foot.y - down, 0.1 + foot.z)
+            .applyQuaternion(seat.turn)
+            .add(seat.at),
+          v(side * 0.8, 0.25, 1).applyQuaternion(seat.turn),
+          v(side * 0.12, 0, 1),
+        );
+        end.turn.copy(seat.turn).multiply(spin(foot.pitch - 0.16, side * (foot.yaw + 0.3), 0));
+        continue;
+      }
       const ground = pose.seated
         ? v(side * (Math.abs(hip.at.x) + 0.12) + side * foot.x, ankle, thigh * 0.96 + foot.z)
         : v(end.at.x + side * foot.x, ankle + foot.y, end.at.z + foot.z);
       const knee = pose.seated ? v(side * 0.1, 1, 0.6) : v(side * (0.16 + foot.x), 0, 1);
       reach(
-        ['upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot'].map((n) => `${n}.${tag}`),
+        LEG.map((n) => `${n}.${tag}`),
         ground.applyQuaternion(facing),
         knee.applyQuaternion(facing),
         v(side * 0.12, 0, 1),
@@ -260,8 +291,8 @@ export function createRig(data: readonly BoneData[]): Rig {
 
   return {
     skeleton,
-    pose(pose, yaw) {
-      solve(pose, yaw);
+    pose(pose, yaw, seat = null) {
+      solve(pose, yaw, seat);
       write();
     },
     play(clip, yaw, grips = '') {

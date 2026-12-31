@@ -43,6 +43,11 @@ def corpo_de_cavalo(b, m, g=1.0, cernelha=1.0, pelo=None, pescoco=(0.150, 0.118,
         e.cone(o1, p1, p2, r1, r2, parte="tronco", k=0.08, chato=((1, 0, 0), 0.94), pelo=lombo, rumo=(0, -1, -0.25))
     e.bola("bacia", (0, -0.480, 0.850), V(0.150 * g, 0.185, 0.145 * g), parte="tronco", k=0.08, pelo=lombo, rumo=(0, -1, -0.5))
     e.cone("peito", (0, 0.290, 0.920), (0, 0.020, 0.925), 0.055, 0.045, parte="tronco", k=0.07, pelo=lombo, rumo=(0, -1, -0.1))
+    # o meio do peito, cheio: sem ele cada ombro vira uma bola na frente
+    e.cone("peito", (0, 0.300, 0.900), (0, 0.262, 0.735), 0.128 * g, 0.100 * g, parte="tronco", k=0.12, pelo=lombo, rumo=(0, -0.2, -1))
+    # do ombro ao antebraço a frente desce reta
+    o, c, p = (V(*x) for x in m["braco"][:3])
+    e.cone("ombro.L", o + V(0, -0.012, -0.02), c * 0.72 + p * 0.28 + V(0, 0.022, 0), 0.080 * g, 0.040 * g, parte="ombro", k=0.07, chato=((1, 0, 0), 0.8), pelo=lombo, rumo=(0, -0.2, -1))
     pes = [m["peito"], *m["pescoco"], m["cabeca"]]
     nec = [(0, 0.310, 0.880), *m["pescoco"][1:], m["cabeca"]] if len(m["pescoco"]) > 2 else pes[1:]
     for i in range(len(nec) - 1):
