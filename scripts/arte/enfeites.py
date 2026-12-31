@@ -103,16 +103,6 @@ def pine(out, samples):
     lights_of(out / "arvore-luz", (620, 860), 0.5)
 
 
-def snow_pile(x0, x1, z, rnd, tall, depth=0.3):
-    white = mat(SNOW, 0.75, coat=0.25)
-    steps = int((x1 - x0) / 0.1)
-    for i in range(steps):
-        t = (i + 0.5) / steps
-        edge = min(1, t / 0.12, (1 - t) / 0.12) ** 0.5
-        h = tall * edge * (0.72 + 0.28 * math.sin(i * 0.71) * math.cos(i * 0.23 + 1))
-        ball((x0 + (x1 - x0) * t, 0, z + h * 0.25), (0.13, depth, max(0.03, h)), white)
-
-
 def santa(out, samples):
     red, white, skin = mat("#d2261e", 0.7), mat("#fbfaf5", 0.92), mat("#f0b48c", 0.55)
     brick, mortar = [mat(c, 0.85) for c in ("#a8452f", "#b9543a", "#94392a")], mat("#6e4a40", 0.9)

@@ -5,8 +5,7 @@ import math
 import bpy
 
 from base import Matrix, Vector, ball, box, lathe, mat, plate, rgb, tube
-from celebracoes import leaf
-from lendas import glow
+from adornos import glow, leaf
 
 TAU = 2 * math.pi
 

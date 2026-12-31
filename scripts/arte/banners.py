@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import herois  # noqa: E402
 from amizade import arcade, controller, trophy  # noqa: E402
 from base import *  # noqa: E402,F403
 from bau import chest  # noqa: E402
@@ -536,6 +535,10 @@ def gather(make, loc, turn=0.0, size=1.0):
     return root
 
 
+def person(name, at):
+    """O lugar de uma pessoa na cena. Aqui não desenha ninguém: quem cola a foto dela, com a luz da cena, é `cenas.py`."""
+
+
 def clouds(count, seed, low, high, depth, color, size=(0.5, 1.4), keep=None):
     rnd = random.Random(seed)
     puff = ball((0, -400, 0), 1.0, mat(color, 0.95, glow=0.3))
@@ -759,9 +762,8 @@ def companheiro():
     for dx, h, w, color, g in ((-0.13, 0.75, 0.2, "#ff6a08", 1.4), (0.14, 0.86, 0.2, "#ff8a10", 1.5), (0.0, 1.15, 0.26, "#ffa81c", 1.7), (0.02, 0.62, 0.15, "#ffe27a", 2.4)):
         lathe([(0.02, 0), (w, h * 0.2), (w * 0.72, h * 0.5), (0.01, h)], mat(color, 0.5, glow=g), (fx + dx, -0.55, fz + 0.12))
     halo(fx, 1.2, fz + 0.75, 3.0, "#ff8a2a", 0.75, power=2)
-    squad = ((herois.cavaleiro, -2.55, 0.1, 42), (herois.arqueira, -1.3, 0.75, 20), (herois.mago, 1.3, 0.75, -20), (herois.samurai, 2.55, 0.1, -42))
-    for make, dx, y, turn in squad:
-        gather(make, (fx + dx, y, fz - 0.05), turn, 0.74)
+    for name, dx, y in (("cavaleiro", -2.55, 0.1), ("arqueira", -1.3, 0.75), ("mago", 1.3, 0.75), ("samurai", 2.55, 0.1)):
+        person(name, (fx + dx, y, fz - 0.05))
     for x, y, color, s in ((-3.7, 2.2, "#d8622c", 1.0), (-7.4, 3.2, "#2f7a8a", 1.05)):  # barracas
         cloth = mat(color, 0.8)
         plate([(-1.15, 0), (1.15, 0), (0, 1.75)], 1.9, cloth, (x, y, -1.98), bevel=0.03)
@@ -777,7 +779,7 @@ def companheiro():
 
 def goat(x, y, z, size=1.0, face=-1, golden=True):
     """Cabra-montês em pé, de lado, olhando para `face`."""
-    from skins import goat_horn
+    from adornos import goat_horn
 
     if golden:
         wool, skin, horn = mat("#ffd98a", 0.35, 0.55, coat=0.4), mat("#e8b04a", 0.3, 0.8), mat("#fff0c4", 0.3, 0.6)
@@ -932,7 +934,7 @@ def guardiao():
         lathe([(0.02, 0), (0.19, 0.12), (0.1, 0.36), (0.01, 0.62)], mat("#ff9a2a", 0.5, glow=3), (x, -0.3, -1.22))
         halo(x, -0.2, -1.0, 0.85, "#ff9a3a", 0.8, power=2)
         area((x, -0.6, -0.9), (FOCUS, 1.5, -0.8), 0.5, 60, "#ffa04a")
-    gather(herois.cavaleiro, (FOCUS, -0.5, -2.12), 0, 0.8)
+    person("cavaleiro", (FOCUS, -0.5, -2.12))
     sparks(80, (FOCUS, -0.5, -0.9), (3.0, 2.2), "#ffc870", 5, 0.015)
     area((-7, -6, 5), (-2, 3, 0), 3.5, 1000, "#ffc0b0")
     area((FOCUS + 5, -5, 4), (FOCUS, 1, 0), 3, 620, "#c0a0ff")

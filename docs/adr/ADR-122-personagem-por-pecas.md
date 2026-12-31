@@ -48,5 +48,6 @@ outras skins continuavam no boneco antigo, com motor, modelos e imagens próprio
 - A arte dos personagens no app cai de 112 MB para 72 MB, e de 5.900 arquivos para 1.200. O histórico do Git guarda as duas; se a arte
   em uso passar de 150 MB, ela vai para fora do Git, com ADR própria.
 - A primeira foto de um visual novo leva de um a poucos segundos no aparelho; até lá aparece uma silhueta. Falta medir em celular.
-- Os geradores antigos que ainda desenham cenário, pedestal e entrada ficam até essas artes serem refeitas.
-- Mascotes, efeitos, entradas e o quarto do Salão ainda são os antigos e vêm nas próximas entregas.
+- Mascotes, efeitos, entradas e a sala do Salão vieram nas ADR-123, 124 e 126.
+- Os geradores do boneco (`skins.py`, `trajes.py`, `penteados.py` e os outros citados nas ADRs antigas) saíram em 31/12/2026. O que as
+  cenas de festa ainda usavam deles está em `scripts/arte/adornos.py`.
