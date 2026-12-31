@@ -432,7 +432,7 @@ def catcher():
 def sala(out, name, samples):
     import amizade
 
-    amizade.lights(3)
+    amizade.lights()
     area((0, -6, 4), (0, 1.0, 4), 6, 240, "#ffe9c8")
     camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
     render(str(out / f"sala-{name}.png"), 2000, 760, samples, 0.42)

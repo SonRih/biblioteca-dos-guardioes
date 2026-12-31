@@ -63,7 +63,7 @@ export function ItemCard({
   } else if (item.type === 'ROOM_DECOR') {
     if (!roomDecor(item.assetRef)) return null;
     const on = decor === item.assetRef;
-    preview = <RoomPreview look={look} decor={item.assetRef} className="mx-auto w-full max-w-52" />;
+    preview = <RoomPreview look={look} decor={item.assetRef} className="my-auto" />;
     action = (
       <Button
         variant={on ? 'secondary' : 'primary'}

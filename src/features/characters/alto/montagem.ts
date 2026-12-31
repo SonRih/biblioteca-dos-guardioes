@@ -14,13 +14,14 @@ import {
   type Vector4,
 } from 'three';
 
-import { type BoneData, createRig } from './corpo';
+import { type BoneData, createRig, type Seat } from './corpo';
 import { createActor, type Moment, type Role } from './atos';
 import { type ClipLibrary, createClips, type Weapon } from './clipes';
 import { given } from './dado';
 import type { Bursts } from './efeitos';
 import { finishMaterial, type Light, outlineMaterial } from './luz';
 import { createSprings, type SpringSheet, type Temper } from './molas';
+import type { Pose } from './posturas';
 
 type Three = [number, number, number];
 /** O que acompanha cada modelo, como `scripts/arte/alta/encaixa.py` grava. */
@@ -165,6 +166,11 @@ export function assemble({
   const at = (bone: string) =>
     new Vector3(...(given(sheet.ossos[given(index.get(bone))]).at as Three));
   const matrix = (bone: string) => given(rig.skeleton.bones[given(index.get(bone))]).matrixWorld;
+  /** As armas e tudo o que pende delas. */
+  const carried = new Set<number>();
+  sheet.ossos.forEach(({ n, p }, i) => {
+    if (n.startsWith('arma.') || carried.has(p)) carried.add(i);
+  });
 
   // ------------------------------------------------------------ arma
   const weapon = sheet.armas?.[WEAPON];
@@ -212,23 +218,48 @@ export function assemble({
 
   // ------------------------------------------------------------ asas
   let beat = 0;
-  const [outward, spread] = [new Quaternion(), new Quaternion()];
-  /** As asas respiram no descanso e batem com força quando o corpo age. */
+  const spread = new Quaternion();
+  /**
+   * Quanto cada osso das asas gira em relação ao de antes: respiram no descanso e batem com força quando o corpo age. `fold`: quanto
+   * elas se recolhem para trás.
+   */
+  const flutter = (seconds: number, acting: boolean, fold = 0) => {
+    beat += seconds * (acting ? 9 : 1.7);
+    const turns = new Map<string, Quaternion>();
+    for (const { bones, side } of wings)
+      bones.forEach((bone, i) => {
+        const wave = Math.sin(beat - i * 0.7) * (acting ? 0.42 : 0.09) * (i ? 0.7 : 1);
+        const back = wave + (acting ? 0.1 : 0) + fold * (i ? 0.35 : 1);
+        const turn = new Quaternion().setFromAxisAngle(UP, side * back);
+        turns.set(bone, turn.multiply(spread.setFromAxisAngle(AHEAD, side * wave * 0.45)));
+      });
+    return turns;
+  };
+  /** No movimento gravado o giro é no mundo: o da asa se soma ao do peito. */
   const flap = ({ turns }: Moment['frame'], seconds: number, acting: boolean) => {
     const chest = turns.get('spine01');
     if (!chest || wings.length === 0) return;
-    beat += seconds * (acting ? 9 : 1.7);
-    for (const { bones, side } of wings) {
+    const own = flutter(seconds, acting);
+    for (const { bones } of wings) {
       const turn = chest.clone();
-      bones.forEach((bone, i) => {
-        const wave = Math.sin(beat - i * 0.7);
-        const size = (acting ? 0.42 : 0.09) * (i ? 0.7 : 1);
-        turn
-          .multiply(outward.setFromAxisAngle(UP, side * (wave * size + (acting ? 0.1 : 0))))
-          .multiply(spread.setFromAxisAngle(AHEAD, side * wave * size * 0.45));
-        turns.set(bone, turn.clone());
-      });
+      for (const bone of bones) turns.set(bone, turn.multiply(given(own.get(bone))).clone());
     }
+  };
+
+  /** Meia largura delas abertas; zero para quem não tem. */
+  const span = () => {
+    const own = new Set(wings.flatMap(({ bones }) => bones.map((bone) => index.get(bone))));
+    let wide = 0;
+    if (own.size > 0)
+      for (const { geometry } of parts) {
+        const [spots, bones] = [
+          geometry.getAttribute('position'),
+          geometry.getAttribute('skinIndex'),
+        ];
+        for (let i = 0; i < spots.count; i += 1)
+          if (own.has(bones.getX(i))) wide = Math.max(wide, Math.abs(spots.getX(i)));
+      }
+    return wide;
   };
 
   // ------------------------------------------------------------ o que voa em volta
@@ -238,6 +269,8 @@ export function assemble({
     rhythm,
   }));
   let drift = 0;
+  /** Quanto a pessoa saiu do lugar dela: montada, o que voa sobe junto. */
+  const away = new Vector3();
   const step = new Matrix4();
   /**
    * O que é lento balança no lugar dele, sem nunca passar na frente do rosto; o que voa de verdade dá a volta inteira e
@@ -256,7 +289,8 @@ export function assemble({
       const lift =
         Math.sin((drift * 0.22 + phase) * round) * rise - (flies ? DIP * ahead * ahead : 0);
       place
-        .makeRotationY(angle + way)
+        .makeTranslation(away)
+        .multiply(step.makeRotationY(angle + way))
         .multiply(step.makeTranslation(from.x, from.y + lift, from.z))
         .multiply(step.makeRotationY(flies ? 0 : (drift * spin + phase * 0.12) * round))
         .multiply(step.makeTranslation(-from.x, -from.y, -from.z));
@@ -278,16 +312,33 @@ export function assemble({
     actor,
     /** A pose parada e os gestos dela. */
     role,
+    /** Quanto as asas abertas passam do corpo, do meio até a ponta. */
+    wings: span(),
     /** Os ossos, para quem posa a figura por outro caminho (as fotos). */
     rig,
     /** Leva o corpo, o cabelo, o pano e o rosto ao instante pedido. `still`: já assentado, sem movimento. */
     move(moment: Moment, angle: number, seconds: number, still = false) {
       const { frame, grips, face, wind, planted, acting } = moment;
       flap(frame, seconds, acting);
+      away.set(0, 0, 0);
       rig.play(frame, angle, grips);
       landWeapon(planted);
       this.loosen(angle, seconds, wind, still);
       this.express(face);
+    },
+    /** Posa sem movimento gravado: sentado, montado ou de braço erguido. */
+    pose(
+      pose: Pose,
+      angle: number,
+      {
+        seat = null,
+        seconds = 0,
+        acting = false,
+        fold = 0,
+      }: { seat?: Seat | null; seconds?: number; acting?: boolean; fold?: number } = {},
+    ) {
+      rig.pose(pose, angle, seat, flutter(seconds, acting, fold));
+      away.copy(at('root')).applyMatrix4(matrix('root')).sub(at('root'));
     },
     /** Com o corpo já no lugar, o que é solto nele o segue: cabelo, pano e o que voa em volta. */
     loosen(angle: number, seconds: number, wind: number, still: boolean) {
@@ -295,6 +346,10 @@ export function assemble({
       air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(wind);
       if (still) this.settle(angle);
       else springs.step(seconds, air, angle);
+    },
+    /** As armas saem de cena: sentada ou montada, a pessoa segura outra coisa. Vale até o próximo movimento. */
+    stow() {
+      for (const i of carried) given(rig.skeleton.bones[i]).matrixWorld.makeScale(0, 0, 0);
     },
     /** Os volumes do bicho em que a pessoa vai montada: o pano se deita neles. */
     straddle: springs.ride,

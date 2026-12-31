@@ -257,7 +257,7 @@ def salon(out, samples):
     confetti(230, (-6.8, -2.6, 0.012), (7.2, 0.7, 0.016), 5, 0.042, True)
     floor = box((0, -1, -0.03), (18, 8, 0.06), mat("#3a2418", 0.6), bevel=0)
     floor.is_shadow_catcher = True
-    amizade.lights(3)
+    amizade.lights()
     area((0, -6, 4), (0, 1.0, 4), 6, 220, "#ffe6bd")
     camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
     render(str(out / "sala-carnaval.png"), 2000, 760, samples, 0.42)

@@ -1,8 +1,9 @@
 import type { CharacterLook } from '../../domain/characters/look';
 import { cn } from '../../shared/cn';
 import { RoomScene } from '../companions/RoomScene';
+import { useMyRoom } from '../companions/use-companions';
 
-/** Um pedaço da sala, com a decoração posta. */
+/** A sala de vocês inteira, com a decoração posta. */
 export function RoomPreview({
   look,
   decor,
@@ -12,16 +13,18 @@ export function RoomPreview({
   decor: string | null;
   className?: string;
 }) {
+  const { level, friend } = useMyRoom();
   return (
     <span
       aria-hidden="true"
-      className={cn('relative block aspect-[4/5] overflow-hidden rounded-xl', className)}
+      className={cn('relative block aspect-[5/2] w-full overflow-hidden rounded-xl', className)}
     >
       <RoomScene
-        level={1}
+        level={level}
         mine={look}
+        friend={friend}
         decor={decor}
-        className="absolute left-[-32%] top-0 h-full"
+        className="absolute left-1/2 top-0 h-full -translate-x-1/2"
       />
     </span>
   );

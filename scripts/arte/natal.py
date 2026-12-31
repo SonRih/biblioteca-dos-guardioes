@@ -239,7 +239,7 @@ def salon(out, samples):
     case((x + 1.0, y - 0.35, 0.24), "#2f7a4a", (-10, 0, 0), (0.34, 0.08, 0.48), "disco", False)
     floor = box((0, -1, -0.03), (16, 8, 0.06), mat("#3a2418", 0.6), bevel=0)
     floor.is_shadow_catcher = True
-    amizade.lights(3)
+    amizade.lights()
     camera((0.3, -13.5, 3.1), (0.3, 0, 1.86), 39)
     size = (2000, 760)
     render(str(out / "sala-pinheiro.png"), *size, samples, 0.42)

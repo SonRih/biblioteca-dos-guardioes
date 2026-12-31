@@ -9,7 +9,7 @@ export function HeroCharacterButton({ hero }: { hero: Pick<Companion, 'id' | 'na
   return (
     <Link
       to={`/companheiros/${hero.id}/personagem`}
-      className="inline-flex h-8 items-center rounded-md border border-border-strong bg-surface-raised px-3 text-sm font-medium hover:border-accent/60"
+      className="inline-flex h-10 items-center rounded-lg border border-border-strong bg-surface-raised px-4 font-medium hover:border-accent/60"
     >
       Personalizar {hero.name}
     </Link>

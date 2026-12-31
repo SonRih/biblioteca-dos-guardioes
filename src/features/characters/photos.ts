@@ -1,8 +1,8 @@
-import { DEFAULT_LOOK, pictured, PRESETS, type CharacterLook } from '../../domain/characters/look';
-import type { PetName } from '../../domain/characters/pets';
+import { DEFAULT_LOOK, petOf, PRESETS, type CharacterLook } from '../../domain/characters/look';
+import { PET_STAGES, type PetName } from '../../domain/characters/pets';
 import { skinModel, SKIN_PIECES } from '../../domain/wardrobe/models';
 import { FILES } from './photo-files';
-import { showsPet, type CharacterPose } from './pictures';
+import { seenIn, type CharacterPose } from './pictures';
 
 /**
  * As fotos que já vêm com o app (ADR-122), tiradas pelo mesmo motor (`scripts/arte/fotos`): os modelos prontos, cada skin em quem
@@ -26,12 +26,23 @@ const names = () =>
 
 /** A foto pronta desta aparência, se houver. */
 export function readyPhoto(look: CharacterLook, pose: CharacterPose): string | null {
-  const name = names().get(canon(pictured(look, showsPet(pose))));
+  if (pose === 'chao') return null;
+  const name = names().get(canon(seenIn(look, pose)));
   return name ? photo(`${name}-${pose}`) : null;
 }
 
 /** Sem 3D no aparelho: a foto mais parecida que veio com o app. */
 export function nearestPhoto(look: CharacterLook, pose: CharacterPose): string | null {
+  if (pose === 'chao') {
+    const pet = petOf(look);
+    return (
+      pet &&
+      petPhoto(
+        pet.name,
+        PET_STAGES.findLastIndex(({ from }) => pet.level >= from),
+      )
+    );
+  }
   const skin = SKIN_PIECES.find((piece) => piece === look.outfit);
   const near =
     PRESETS.find((item) => item.look.outfit === look.outfit && item.look.body === look.body) ??
@@ -48,7 +59,7 @@ export function nearestPhoto(look: CharacterLook, pose: CharacterPose): string |
 
 /** A sombra que segura o lugar enquanto a foto não chega. */
 export const shadowPhoto = (look: CharacterLook, pose: CharacterPose) =>
-  photo(`modelos/${look.body === 'f' ? 'guardia' : 'guardiao'}-${pose}`);
+  pose === 'chao' ? null : photo(`modelos/${look.body === 'f' ? 'guardia' : 'guardiao'}-${pose}`);
 
 /** Uma peça sozinha, pelo nome do arquivo dela. */
 export const piecePhoto = (file: string) => photo(`pecas/${file}`);

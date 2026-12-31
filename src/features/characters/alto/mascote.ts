@@ -4,6 +4,7 @@ import type { PetLook } from '../../../domain/characters/look';
 import { petAge, petKind, petSize } from '../../../domain/characters/pets';
 import type { PhotoFrame } from '../pictures';
 import { createMotion, type Feat } from './andar';
+import { HALF } from './camera';
 import { type CreatureSource, openCreature } from './criatura';
 import type { Light } from './luz';
 import type { Saddle } from './poses';
@@ -76,8 +77,8 @@ const CALM_HABITS: readonly (readonly [Feat, number])[] = [
 ];
 const TOUR = 0.45;
 
-/** Até onde a foto vai, do meio para cada lado e do chão ao alto, sem se afastar. */
-const [HALF, TALL] = [1.56, 3.62];
+/** Até onde a foto vai, do chão ao alto, sem se afastar. */
+const TALL = 3.62;
 
 export async function openPet(
   first: PetLook,
@@ -357,6 +358,13 @@ export async function openPet(
         const name = size < BIG ? (small[Math.floor(random() * 3)] ?? 'pula') : 'chama';
         feat = { name, since: time, long: name === 'chama' ? 2 : 1.3 };
       }
+    },
+    /** Senta e fica; quem é grande se deita. Para a foto dele no chão da sala. */
+    settle(time: number) {
+      now = time;
+      tour = run = null;
+      if (sheet.tipo === 'quatro')
+        feat = { name: size < BIG ? 'senta' : 'deita', since: time, long: 600 };
     },
     lighten: creature.lighten,
     dispose: creature.dispose,

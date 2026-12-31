@@ -1,4 +1,4 @@
-import { pictured, type CharacterLook } from '../../domain/characters/look';
+import { DEFAULT_LOOK, keepPet, pictured, type CharacterLook } from '../../domain/characters/look';
 import { cloudColor } from './cloud';
 
 /**
@@ -8,16 +8,25 @@ import { cloudColor } from './cloud';
 
 /**
  * `pe`: em pé, para retratos. `vitoria`: com o braço erguido (ADR-099). `rosto`: de perto (ADR-117). `esq` e `dir`: sentado
- * no sofá, em cada lugar.
+ * no sofá, em cada lugar. `chao`: só o mascote, sentado ao lado do sofá (ADR-126).
  */
-export type CharacterPose = 'pe' | 'vitoria' | 'rosto' | 'esq' | 'dir';
+export type CharacterPose = 'pe' | 'vitoria' | 'rosto' | 'esq' | 'dir' | 'chao';
 export const POSE_SIZES: Record<CharacterPose, { width: number; height: number }> = {
   pe: { width: 720, height: 900 },
   vitoria: { width: 720, height: 900 },
   rosto: { width: 640, height: 640 },
   esq: { width: 720, height: 730 },
   dir: { width: 720, height: 730 },
+  chao: { width: 608, height: 800 },
 };
+/** O pedaço da imagem da sala que cada lugar ocupa, em fração: esquerda, alto, largura e altura. */
+export const ROOM_SPOTS = {
+  esq: [0.155, 0, 0.36, 0.96],
+  dir: [0.42, 0, 0.36, 0.96],
+  chao: [0.5635, 0, 0.297, 1.029],
+} as const;
+/** Quanto um mascote deste tamanho fica mais para o fundo da sala: os pés da frente dos grandes também precisam caber nela. */
+export const setBack = (size: number) => Math.max(size - 1, 0) * 0.55;
 
 /** Como a foto foi enquadrada: quanto a pessoa saiu do meio, para o mascote caber, e a câmera. */
 export interface PhotoFrame {
@@ -25,18 +34,21 @@ export interface PhotoFrame {
   near: number;
   high: number;
 }
-/** De perto ou no sofá, só a pessoa. */
-export const showsPet = (pose: CharacterPose) => pose === 'pe' || pose === 'vitoria';
+/** O que desta aparência sai na foto: de perto ou no sofá, só a pessoa; no chão da sala, só o mascote. */
+export const seenIn = (look: CharacterLook, pose: CharacterPose): CharacterLook =>
+  pose === 'chao'
+    ? pictured({ ...keepPet(look, DEFAULT_LOOK), ride: false }, true)
+    : pictured(look, pose === 'pe' || pose === 'vitoria');
 
 /** Muda quando o motor passa a desenhar diferente: as fotos guardadas antes deixam de valer. */
-const ENGINE = 3;
+const ENGINE = 4;
 const SHELF = 'retratos';
 /** Quantas fotos ficam no aparelho; as mais antigas saem. */
 const KEEP = 160;
 
 function keyOf(look: CharacterLook, pose: CharacterPose): string {
   const cloud = look.outfit === 'tempestade' ? cloudColor() : null;
-  return JSON.stringify([pose, pictured(look, showsPet(pose)), cloud]);
+  return JSON.stringify([pose, seenIn(look, pose), cloud]);
 }
 
 async function digest(text: string): Promise<string> {

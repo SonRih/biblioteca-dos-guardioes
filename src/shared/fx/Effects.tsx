@@ -44,6 +44,7 @@ export function Lights({
   layers,
   pairs = 1,
   still = false,
+  calm = false,
   className,
 }: {
   /** Primeiro todas as do turno 1, depois as do turno 2. */
@@ -52,6 +53,8 @@ export function Lights({
   pairs?: number;
   /** Acesas e paradas (miniaturas). */
   still?: boolean;
+  /** Respiram devagar, como fogo e neon, em vez de piscar. */
+  calm?: boolean;
   className?: string;
 }) {
   const live = useLiveEffects() && !still;
@@ -64,7 +67,8 @@ export function Lights({
       data-luz={index < pairs ? 1 : 2}
       className={cn(
         'pointer-events-none absolute inset-0 size-full mix-blend-screen',
-        live ? (index < pairs ? 'fx-blink' : 'fx-blink fx-blink-turn') : 'opacity-90',
+        live ? (calm ? 'fx-breathe' : 'fx-blink') : 'opacity-90',
+        live && index >= pairs && 'fx-turn',
         className,
       )}
     />

@@ -37,7 +37,7 @@ export interface ProgressPort {
   claimEventPrize(eventKey: string, rewardId: string): Promise<void>;
   /** Abre o presente: entrega tudo de uma vez, uma vez só (ADR-095). */
   claimGift(eventKey: string): Promise<void>;
-  /** Decoração do quarto do Salão; `null` tira. O banco recusa a que não foi ganha. */
+  /** Decoração da sala do Salão; `null` tira. O banco recusa a que não foi ganha. */
   setRoomDecor(rewardId: string | null): Promise<void>;
   /** Vitrine inteira, na ordem (até 6 desbloqueios de medalha do próprio usuário). */
   setShowcase(unlockIds: string[]): Promise<void>;

@@ -1,4 +1,5 @@
-import { heroRoom } from '../../domain/companions/display';
+import { useState } from 'react';
+
 import {
   missingLabel,
   PARTNERSHIP_TIERS,
@@ -9,32 +10,51 @@ import { cn } from '../../shared/cn';
 import { Pedestal } from '../characters/Pedestal';
 import { Button } from '../../shared/ui/Button';
 import { roomArt } from './rooms';
-import { useCompanionActions } from './use-companions';
+import { RoomTour } from './RoomTour';
+import { useRoomChoice } from './use-companions';
 
 /** O pedestal de cada nível, na ordem das faixas. */
 const PEDESTALS = ['de pedra', 'de bronze', 'de aço', 'de mármore', 'de cristal'] as const;
 
 /**
- * A amizade inteira de uma vez (26/12): as cinco salas, o que já foi alcançado e o que falta. Vem só da
- * contagem de jogos zerados juntos. A sala que aparece no Salão pode ser qualquer uma já alcançada.
+ * A amizade inteira de uma vez (26/12, ADR-126): as cinco salas, o que já foi alcançado e o que falta. Vem só da contagem de jogos
+ * zerados juntos. A sala que aparece no Salão pode ser qualquer uma já alcançada.
  */
 export function FriendshipPath({ companion }: { companion: Companion }) {
   const { gamesCount: games, color } = companion;
-  const { setDisplay } = useCompanionActions();
-  const shown = Math.max(1, heroRoom(companion));
+  const { shown, pending, choose } = useRoomChoice(companion);
+  const [touring, setTouring] = useState(false);
   const { next, missing } = partnershipLevel(games);
   return (
     <section aria-labelledby="titulo-amizade" className="flex flex-col gap-3">
-      <div>
-        <h2 id="titulo-amizade" className="font-display text-xl">
-          Caminho da amizade
-        </h2>
-        <p className="text-sm text-muted">
-          {next
-            ? `Cada nível muda a sala e o pedestal. Para ${next.label}, ${missingLabel(missing)}.`
-            : 'Vocês chegaram ao nível mais alto.'}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="titulo-amizade" className="font-display text-xl">
+            Caminho da amizade
+          </h2>
+          <p className="text-sm text-muted">
+            {next
+              ? `Cada nível muda a sala e o pedestal. Para ${next.label}, ${missingLabel(missing)}.`
+              : 'Vocês chegaram ao nível mais alto.'}
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            setTouring(true);
+          }}
+        >
+          Ver as salas por dentro
+        </Button>
       </div>
+      <RoomTour
+        hero={companion}
+        open={touring}
+        onClose={() => {
+          setTouring(false);
+        }}
+      />
       <ol className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {PARTNERSHIP_TIERS.map((tier, index) => {
           const reached = games >= tier.min;
@@ -48,32 +68,34 @@ export function FriendshipPath({ companion }: { companion: Companion }) {
                 current ? 'border-accent' : 'border-border',
               )}
             >
-              <span className="relative block aspect-[5/3] w-2/5 shrink-0 overflow-hidden bg-background sm:w-full">
-                <img
-                  src={roomArt(index + 1).room}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className={cn('size-full object-cover', !reached && 'opacity-35 grayscale')}
-                />
+              <img
+                src={roomArt(index + 1).mini}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  'aspect-[5/3] w-2/5 shrink-0 bg-background object-cover sm:w-full',
+                  !reached && 'opacity-45 grayscale',
+                )}
+              />
+              <span className="relative flex grow flex-col justify-center gap-0.5 p-3 text-sm sm:justify-start">
                 <span
-                  className={cn('absolute inset-x-[33%] bottom-0 h-0', !reached && 'opacity-60')}
+                  className={cn(
+                    'absolute right-8 top-9 h-0 w-9 sm:right-11 sm:top-5 sm:w-14',
+                    !reached && 'opacity-60 grayscale',
+                  )}
                 >
-                  <Pedestal
-                    level={index + 1}
-                    color={color ?? undefined}
-                    className="bottom-1 top-auto"
-                  />
+                  <Pedestal level={index + 1} color={color ?? undefined} />
                 </span>
-              </span>
-              <span className="flex flex-col justify-center gap-0.5 p-3 text-sm">
                 <strong className={cn('font-semibold', current && 'text-accent')}>
                   {tier.label}
                 </strong>
                 <span className="text-muted">
                   {tier.min === 1 ? '1 jogo junto' : `${String(tier.min)} jogos juntos`}
                 </span>
-                <span className={cn(!reached && 'text-muted')}>Pedestal {PEDESTALS[index]}</span>
+                <span className={cn(!reached && 'text-muted')}>
+                  {roomArt(index + 1).name} e pedestal {PEDESTALS[index]}
+                </span>
                 <span className="text-muted">
                   {current ? 'Vocês estão aqui' : reached ? 'Conquistado' : 'Ainda não'}
                 </span>
@@ -83,13 +105,9 @@ export function FriendshipPath({ companion }: { companion: Companion }) {
                     variant="secondary"
                     className="mt-1.5"
                     aria-pressed={shown === index + 1}
-                    disabled={setDisplay.isPending}
+                    disabled={pending}
                     onClick={() => {
-                      setDisplay.mutate({
-                        companionId: companion.id,
-                        // A sala do nível atual é a padrão: volta a crescer junto com a amizade.
-                        display: { ...companion, roomLevel: current ? null : index + 1 },
-                      });
+                      choose(index + 1);
                     }}
                   >
                     {shown === index + 1 ? 'Sala em uso' : 'Usar esta sala'}

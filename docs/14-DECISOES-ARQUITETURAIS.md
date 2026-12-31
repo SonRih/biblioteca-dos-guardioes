@@ -129,5 +129,6 @@ Cada ADR vive em `docs/adr/` no formato: contexto, decisão, alternativas consid
 | [123](adr/ADR-123-mascotes-que-crescem.md) | Mascotes que crescem: nível próprio com o XP ganho ao lado deles, pelo, movimento, traje e montaria | APROVADA | dono 30/12 |
 | [124](adr/ADR-124-efeitos-entradas-e-raridades.md) | Efeitos em profundidade que nascem do contorno do corpo, entradas em 3D e o que cada raridade mostra | APROVADA | dono 30/12 |
 | [125](adr/ADR-125-missao-escolhida-e-recomeco.md) | Uma missão escolhida por trilha, recomeço dos prêmios visuais, pedestais como prêmio, boas-vindas e presentes de 2026 refeitos | APROVADA | dono 30/12 |
+| [126](adr/ADR-126-as-salas-da-dupla.md) | As cinco salas da dupla: da garagem ao Grande Salão, com os mascotes no chão e a visita em tela cheia | APROVADA | dono 30/12 |
 
 As decisões D1–D21 e as respostas R1–R14 foram aprovadas pelo dono do produto em 2026-10-08 (`docs/PROMPT-APROVACAO-D1-D21.md`).

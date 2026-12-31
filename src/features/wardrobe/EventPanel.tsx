@@ -31,7 +31,7 @@ function Prize({ prize, look }: { prize: EventPrize; look: CharacterLook }) {
     return <CharacterFigure look={skinModel(piece)} className="h-44 w-auto" />;
   }
   if (roomDecor(prize.assetRef)) {
-    return <RoomPreview look={look} decor={prize.assetRef} className="h-44" />;
+    return <RoomPreview look={look} decor={prize.assetRef} className="max-w-72" />;
   }
   const frame = avatarFrameArt(prize.assetRef);
   if (frame) {
