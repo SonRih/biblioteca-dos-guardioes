@@ -117,8 +117,8 @@ export function useChooseQuest() {
   const toast = useToast();
   return useMutation({
     /** `instead`: a missão que sai do lugar. */
-    mutationFn: ({ id }: { id: string; name: string; instead?: string }) =>
-      progress.chooseQuest(id),
+    mutationFn: (reward: { id: string; name: string; instead?: string }) =>
+      progress.chooseQuest(reward.id),
     onSuccess: (_result, { name, instead }) => {
       toast.show({
         tone: 'success',

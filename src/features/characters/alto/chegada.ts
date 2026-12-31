@@ -57,8 +57,8 @@ export const petGlimpses = (tall: number, x: number, y: number): Glimpses => {
   return {
     boots: at(0.2, 6.6, 0.1),
     chest: at(0.55, 5.2, 0.04),
-    face: at(0.8, 7, -0.08),
-    eyes: at(0.82, 8, -0.02),
+    face: at(0.68, 6.2, -0.08),
+    eyes: at(0.7, 7, -0.02),
   };
 };
 /** Depois do impacto, treme e assenta. */
