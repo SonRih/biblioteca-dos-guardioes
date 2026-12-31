@@ -13,7 +13,8 @@ export type Mesh =
   | 'esfera'
   | 'tambor'
   | 'morcego'
-  | 'tubo';
+  | 'tubo'
+  | 'brasao';
 /** `quadro`: um retângulo por cópia. `fita`: uma tira de passos por cópia. */
 export type Geometry = Mesh | 'quadro' | 'fita';
 
@@ -433,6 +434,51 @@ function card() {
   return data;
 }
 
+/** Escudo de brasão: a frente abaulada, com a borda chanfrada. */
+function crest() {
+  const { data, face } = builder();
+  const outline: Spot[] = [
+    [0, 0.5],
+    [-0.43, 0.36],
+    [-0.43, 0.04],
+  ];
+  for (let step = 1; step <= 7; step += 1) {
+    const angle = (step / 7) * (Math.PI / 2);
+    outline.push([-0.43 * Math.cos(angle), 0.04 - 0.54 * Math.sin(angle) ** 1.15]);
+  }
+  const mirrored = outline
+    .slice(1, -1)
+    .reverse()
+    .map(([x, y]): Spot => [-x, y]);
+  const loop = [...outline, ...mirrored];
+  const at = ([x, y]: Spot, size: number, z: number): Point => [x * size, y * size, z];
+  const spot = ([x, y]: Spot, size: number): Spot => [x * size + 0.5, y * size + 0.5];
+  loop.forEach((one, index) => {
+    const next = loop[(index + 1) % loop.length] ?? one;
+    for (const way of [1, -1]) {
+      // O meio, um degrau mais alto que a borda; depois a chanfra, até a beira fina.
+      const middle: Point[] = [
+        [0, 0, 0.085 * way],
+        at(one, 0.86, 0.055 * way),
+        at(next, 0.86, 0.055 * way),
+      ];
+      const slope = [
+        at(one, 0.86, 0.055 * way),
+        at(one, 1, 0.012 * way),
+        at(next, 1, 0.012 * way),
+        at(next, 0.86, 0.055 * way),
+      ];
+      const [inner, edge]: [Spot[], Spot[]] = [
+        [[0.5, 0.5], spot(one, 0.86), spot(next, 0.86)],
+        [spot(one, 0.86), spot(one, 1), spot(next, 1), spot(next, 0.86)],
+      ];
+      face(way > 0 ? middle : middle.reverse(), way > 0 ? inner : inner.reverse());
+      face(way > 0 ? slope : slope.reverse(), way > 0 ? edge : edge.reverse());
+    }
+  });
+  return data;
+}
+
 /** Avião de papel com o bico para +x: duas asas e a dobra de baixo. */
 function plane() {
   const { data, face } = builder();
@@ -622,6 +668,7 @@ const MESHES: Record<Mesh, () => number[]> = {
   tambor: drum,
   morcego: bat,
   tubo: tube,
+  brasao: crest,
 };
 
 /** Cada peça vai para o aparelho na primeira vez em que aparece. */

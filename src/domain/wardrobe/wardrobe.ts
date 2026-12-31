@@ -311,6 +311,8 @@ const SKIN_COLORS = {
   neandertal: '#b8743a',
   selvagem: '#5f9a3a',
   presas: '#d9a04a',
+  estandarte: '#f0a63a',
+  virada: '#ffd35a',
 } as const;
 export type SkinPiece = keyof typeof SKIN_COLORS;
 
@@ -397,6 +399,8 @@ export const SKIN_MOTTOS: Partial<Record<SkinPiece, string>> = {
   neandertal: 'Descobriu o fogo e não devolveu',
   selvagem: 'A mata inteira responde ao assobio',
   presas: 'Venceu o último dos grandes e vestiu os ossos',
+  estandarte: 'Vai na frente, com a bandeira de todo mundo',
+  virada: 'À meia-noite, o céu responde',
 };
 
 /** Quantos jogos zerados depois de ganhar a lendária abrem cada estágio. */

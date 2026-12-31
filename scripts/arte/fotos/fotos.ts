@@ -233,7 +233,9 @@ async function held(file: string) {
         .premultiply(spin(X, 0.25));
     } else {
       const kind = sheet.mao?.tipo;
-      const facing = kind === 'escudo' || kind === 'objeto' || kind === 'leve';
+      // A bandeira também: de lado, o pano some.
+      const facing =
+        kind === 'escudo' || kind === 'objeto' || kind === 'leve' || file === 'mao-estandarte';
       const side = new Vector3().crossVectors(up, front).normalize();
       const from = new Matrix4().makeBasis(
         facing ? side : front,

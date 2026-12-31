@@ -857,6 +857,39 @@
   },
   "touca": "fecha"
  },
+ "chapeu-estandarte": {
+  "zonas": {
+   "a": [
+    "Barretina",
+    "#23233a"
+   ],
+   "d": [
+    "Pala",
+    "#17141d"
+   ],
+   "m": [
+    "Ouro",
+    "#e0b04a"
+   ],
+   "p": [
+    "Escudo",
+    "#f4ecde"
+   ],
+   "b": [
+    "Pluma",
+    "#f0a63a"
+   ],
+   "w": [
+    "Base da pluma",
+    "#fff4dc"
+   ],
+   "g": [
+    "Luz",
+    "#ffd27a"
+   ]
+  },
+  "touca": "chapeu"
+ },
  "chapeu-estelar": {
   "zonas": {
    "a": [
@@ -2037,6 +2070,27 @@
   },
   "touca": "chapeu"
  },
+ "chapeu-virada": {
+  "zonas": {
+   "m": [
+    "Ouro",
+    "#eab94a"
+   ],
+   "g": [
+    "Faíscas",
+    "#ffe9a8"
+   ],
+   "n": [
+    "Fogos rosa",
+    "#ff5c9e"
+   ],
+   "u": [
+    "Fogos azuis",
+    "#4cb6ff"
+   ]
+  },
+  "touca": "faixa"
+ },
  "chapeu-viradinho": {
   "zonas": {
    "a": [
@@ -2851,6 +2905,38 @@
    "g": [
     "Pedra",
     "#58c8ea"
+   ]
+  }
+ },
+ "mao-estandarte": {
+  "zonas": {
+   "a": [
+    "Bandeira",
+    "#f0a63a"
+   ],
+   "b": [
+    "Emblema e barra",
+    "#2a1f2c"
+   ],
+   "c": [
+    "Haste",
+    "#3a2a24"
+   ],
+   "d": [
+    "Punho",
+    "#23233a"
+   ],
+   "m": [
+    "Ouro",
+    "#e0b04a"
+   ],
+   "g": [
+    "Luz",
+    "#ffd27a"
+   ],
+   "p": [
+    "Fitas",
+    "#f4ecde"
    ]
   }
  },
@@ -3799,6 +3885,34 @@
    "v": [
     "Véu",
     "#8a6fd8"
+   ]
+  }
+ },
+ "mao-virada": {
+  "zonas": {
+   "a": [
+    "Haste",
+    "#eab94a"
+   ],
+   "d": [
+    "Punho",
+    "#fbf8f0"
+   ],
+   "g": [
+    "Faíscas",
+    "#ffe9a8"
+   ],
+   "n": [
+    "Fogos rosa",
+    "#ff5c9e"
+   ],
+   "u": [
+    "Fogos azuis",
+    "#4cb6ff"
+   ],
+   "p": [
+    "Fitas",
+    "#fbf8f0"
    ]
   }
  },
@@ -5986,6 +6100,67 @@
     "Metal",
     "#a87f3a",
     "cima pes"
+   ]
+  }
+ },
+ "roupa-estandarte": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "maos",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Casaca",
+    "#23233a",
+    "cima"
+   ],
+   "b": [
+    "Âmbar",
+    "#f0a63a",
+    "cima"
+   ],
+   "p": [
+    "Placas",
+    "#f4ecde",
+    "baixo cima costas pes"
+   ],
+   "m": [
+    "Ouro",
+    "#e0b04a",
+    "baixo cima pes"
+   ],
+   "g": [
+    "Luz",
+    "#ffd27a",
+    "cima"
+   ],
+   "k": [
+    "Capa",
+    "#e8902c",
+    "cima costas"
+   ],
+   "f": [
+    "Forro",
+    "#2a1f2c",
+    "cima costas"
+   ],
+   "h": [
+    "Calça",
+    "#efe7d8",
+    "baixo maos"
+   ],
+   "d": [
+    "Bota",
+    "#1d1a24",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#0e0c12",
+    "pes"
    ]
   }
  },
@@ -9467,6 +9642,76 @@
     "Metal",
     "#c9a24a",
     "cima"
+   ]
+  }
+ },
+ "roupa-virada": {
+  "partes": [
+   "baixo",
+   "cima",
+   "costas",
+   "pes"
+  ],
+  "zonas": {
+   "a": [
+    "Linho branco",
+    "#fbf8f0",
+    "cima"
+   ],
+   "b": [
+    "Ouro",
+    "#eab94a",
+    "baixo cima costas pes"
+   ],
+   "f": [
+    "Forro",
+    "#f0c766",
+    "cima"
+   ],
+   "h": [
+    "Camisa",
+    "#f3e9d4",
+    "cima"
+   ],
+   "g": [
+    "Faíscas",
+    "#ffe9a8",
+    "cima costas"
+   ],
+   "n": [
+    "Fogos rosa",
+    "#ff5c9e",
+    "cima costas"
+   ],
+   "u": [
+    "Fogos azuis",
+    "#4cb6ff",
+    "cima costas"
+   ],
+   "v": [
+    "Fogos verdes",
+    "#62e08a",
+    "cima costas"
+   ],
+   "c": [
+    "Calça",
+    "#f8f4e8",
+    "baixo"
+   ],
+   "d": [
+    "Sapato",
+    "#f3ecdc",
+    "pes"
+   ],
+   "s": [
+    "Sola",
+    "#d9a93f",
+    "pes"
+   ],
+   "m": [
+    "Metal",
+    "#eab94a",
+    ""
    ]
   }
  },

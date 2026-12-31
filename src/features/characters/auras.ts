@@ -28,6 +28,7 @@ const COLORS: Record<Value<typeof AURAS>, string> = {
   laminas: '#5a8cff',
   eclipse: '#ff7a2a',
   galaxia: '#8a5cff',
+  fogos: '#ffd35a',
 };
 
 /** As épicas têm efeito próprio, com o nome da skin. */
@@ -40,8 +41,9 @@ const EPIC = [
 const GRAND = [
   ...(['dragao', 'solar', 'tempo', 'crepusculo', 'valquiria', 'cometa', 'jarl'] as const),
   ...(['corsario', 'monge', 'estelar', 'tempestade', 'trovao', 'ceifador'] as const),
-  ...(['alvorada', 'vazio', 'presas'] as const),
+  ...(['alvorada', 'vazio', 'presas', 'estandarte'] as const),
   ...(['cabra', 'natal', 'frevo', 'toca', 'arraial', 'ventos', 'papelao', 'lanterna'] as const),
+  'virada',
 ] as const satisfies readonly (SkinPiece & StyleName)[];
 export const OWN = [...EPIC, ...GRAND] as const;
 /** A incomum não acende nada. */

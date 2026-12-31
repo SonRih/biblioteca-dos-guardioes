@@ -1,5 +1,5 @@
 /** As pinturas dos efeitos, desenhadas no aparelho na primeira vez. */
-export type Art = 'runas' | 'numeros' | 'carta' | 'relogio';
+export type Art = 'runas' | 'numeros' | 'carta' | 'relogio' | 'escudo';
 type Paper = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 
@@ -39,7 +39,42 @@ function polygon(paper: Paper, corners: number, radius: number, turn: number, ju
   paper.stroke();
 }
 
+/** O controle do emblema do site, na medida dele (24 × 11). */
+const GAMEPAD =
+  'M4 0h12c2 0 3 1.5 3.6 4l1 4.2c.4 1.8-.6 3-2 3-1.1 0-1.8-.7-2.5-1.6-.6-.8-1.3-1.2-2.2-1.2H6.1c-.9 0-1.6.4-2.2 1.2C3.2 10.3 2.5 11 1.4 11c-1.4 0-2.4-1.2-2-3L.4 4C1 1.5 2 0 4 0Z';
+
 const PAINTS: Record<Art, (paper: Paper, size: number) => void> = {
+  /** Vermelho: o campo; verde: o desenho e a borda. */
+  escudo(paper, size) {
+    const field = paper.createRadialGradient(size / 2, size * 0.42, 0, size / 2, size / 2, size / 2);
+    field.addColorStop(0, 'rgb(150,0,0)');
+    field.addColorStop(1, 'rgb(20,0,0)');
+    paper.fillStyle = field;
+    paper.fillRect(0, 0, size, size);
+    paper.fillStyle = 'rgb(0,255,0)';
+    paper.strokeStyle = 'rgb(0,255,0)';
+    paper.save();
+    paper.translate(size * 0.245, size * 0.3);
+    paper.scale(size * 0.0243, size * 0.0243);
+    paper.fill(new Path2D(GAMEPAD));
+    paper.fillStyle = 'rgb(90,0,0)';
+    paper.fillRect(3.6, 4.6, 3.6, 1.2);
+    paper.fillRect(4.8, 3.4, 1.2, 3.6);
+    for (const [x, y] of [
+      [14.6, 4.4],
+      [16.8, 6.3],
+    ] as const) {
+      paper.beginPath();
+      paper.arc(x, y, 0.95, 0, TAU);
+      paper.fill();
+    }
+    paper.restore();
+    for (const x of [0.375, 0.5, 0.625]) {
+      paper.beginPath();
+      paper.roundRect(size * (x - 0.043), size * 0.66, size * 0.086, size * 0.08, size * 0.016);
+      paper.fill();
+    }
+  },
   runas(paper, size) {
     paper.translate(size / 2, size / 2);
     paper.scale(size / 2, size / 2);

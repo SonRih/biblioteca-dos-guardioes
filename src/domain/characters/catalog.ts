@@ -370,6 +370,8 @@ export const SKIN_OUTFITS = [
   { value: 'neandertal', label: 'Pele de um ombro só' },
   { value: 'selvagem', label: 'Couro, folhas e onça' },
   { value: 'presas', label: 'Armadura de tiranossauro' },
+  { value: 'estandarte', label: 'Casaca de alamares' },
+  { value: 'virada', label: 'Linho branco da virada' },
 ] as const;
 
 export const SKIN_HATS = [
@@ -430,6 +432,8 @@ export const SKIN_HATS = [
   { value: 'neandertal', label: 'Coroa de dentes' },
   { value: 'selvagem', label: 'Cocar do dente-de-sabre' },
   { value: 'presas', label: 'Crânio de tiranossauro' },
+  { value: 'estandarte', label: 'Barretina de pluma' },
+  { value: 'virada', label: 'Aro de fogos' },
 ] as const;
 
 export const GLASSES = [
@@ -572,6 +576,7 @@ export const AURAS = [
   { value: 'laminas', label: 'Lâminas Espectrais' },
   { value: 'galaxia', label: 'Galáxia' },
   { value: 'eclipse', label: 'Eclipse' },
+  { value: 'fogos', label: 'Fogos da Virada' },
 ] as const;
 
 /** O que cada skin das coleções traz em cada mão (ADR-106): solto, só para quem ganhou a skin. */
@@ -602,6 +607,8 @@ export const SKIN_LEFT_HANDS = [
   { value: 'neandertal', label: 'Clava de pedra' },
   { value: 'selvagem', label: 'Lança de osso' },
   { value: 'presas', label: 'Mandíbula' },
+  { value: 'estandarte', label: 'Estandarte' },
+  { value: 'virada', label: 'Vela de faíscas' },
 ] as const;
 
 export const SKIN_RIGHT_HANDS = [
@@ -692,6 +699,8 @@ export const KITS: Partial<
   neandertal: { left: 'neandertal', right: 'neandertal' },
   selvagem: { left: 'selvagem' },
   presas: { left: 'presas' },
+  estandarte: { left: 'estandarte' },
+  virada: { left: 'virada' },
 };
 
 /** Lendárias que crescem com a jornada (ADR-106): têm estágios, algo que flutua e pedestal próprio. */
@@ -718,10 +727,30 @@ export const FESTIVE_SKINS = [
   'ventos',
   'papelao',
   'lanterna',
+  'virada',
 ] as const;
 export type FestiveSkin = (typeof FESTIVE_SKINS)[number];
 /** Quem se apresenta: lendária ou skin de festa. */
 export type Showpiece = Legend | FestiveSkin;
+
+/** Pedestais que se ganha (ADR-125): valem com qualquer roupa. Os das coleções estão em `LEGENDS`. */
+export const STANDS = [
+  { value: 'tronco', label: 'Tronco Encantado' },
+  { value: 'tabuleiro', label: 'Tabuleiro Real' },
+  { value: 'fliperama', label: 'Palco Fliperama' },
+  { value: 'disco', label: 'Disco e Cartuchos' },
+  { value: 'gelo', label: 'Lago Congelado' },
+  { value: 'engrenagens', label: 'Casa de Máquinas' },
+  { value: 'lava', label: 'Boca do Vulcão' },
+  { value: 'fossil', label: 'Sítio Fóssil' },
+  { value: 'drakkar', label: 'Convés do Drakkar' },
+  { value: 'tesouro', label: 'Pilha do Tesouro' },
+  { value: 'castelo', label: 'Torre do Castelo' },
+  { value: 'santuario', label: 'Santuário das Runas' },
+  { value: 'vila', label: 'Vila de Neve' },
+  { value: 'virada', label: 'Palco da Virada' },
+] as const;
+export type StandName = Value<typeof STANDS>;
 
 /** Estágio 1 é a skin como ela chega; os outros abrem com os jogos zerados depois. */
 export const STAGES = [

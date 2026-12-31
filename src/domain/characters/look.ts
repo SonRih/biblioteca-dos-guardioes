@@ -30,11 +30,13 @@ import {
   SKIN_RIGHT_HANDS,
   SKINS,
   STAGES,
+  STANDS,
   WRISTS,
   type ClosedSkin,
   type FestiveSkin,
   type Legend,
   type Showpiece,
+  type StandName,
   type Style,
   type Value,
 } from './catalog';
@@ -99,8 +101,8 @@ export interface CharacterLook {
   aura: Value<typeof AURAS> | null;
   /** Estágio da lendária que a pessoa quer vestir; nulo = o primeiro (ADR-106). */
   stage: Value<typeof STAGES> | null;
-  /** Pedestal de lendária; nulo = o de sempre. */
-  stand: Legend | null;
+  /** Pedestal de coleção ou ganho em missão ou presente; nulo = o de sempre. */
+  stand: Legend | StandName | null;
 }
 
 /** O nome de cada parte vestida nas cores guardadas. */
@@ -559,7 +561,10 @@ const lookSchema = z.object({
   petLevel: z.number().int().min(1).max(PET_TOP).catch(1),
   aura: maybe(AURAS),
   stage: maybe(STAGES),
-  stand: maybe(LEGENDS),
+  stand: z
+    .union([one(LEGENDS), one(STANDS)])
+    .nullable()
+    .catch(null),
 });
 
 /** Os rostos inteiros de antes da ADR-096, agora em partes. */
