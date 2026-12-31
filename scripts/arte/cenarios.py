@@ -13,11 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from banners import halo, sparks, stars  # noqa: E402
 from base import *  # noqa: E402,F403
-from celebracoes import GIZ, bat, block, candle, ghost, leaf, paper_plane, pinwheel, pumpkin, wind  # noqa: E402
-from colecoes import V, star  # noqa: E402
+from adornos import GIZ, V, bat, block, candle, ghost, glow, leaf, paper_plane, pinwheel, pumpkin, spike, star, wind  # noqa: E402
 from festas import catcher, flower, sala  # noqa: E402
 from horizonte import disc, fade, flat, ridge  # noqa: E402
-from lendas import glow, spike  # noqa: E402
 
 GOLD = "#e0a83c"
 X = 3.3  # o assunto do banner
@@ -231,11 +229,6 @@ def kite(x, y, z, s, colors, lean=20):
                 plate([(0, 0), (side * 0.2, 0.1), (side * 0.2, -0.1)][:: -side], 0.02, mat(colors[(i // 2) % len(colors)], 0.6), tail[i], bevel=0.003)
     group.root.location, group.root.scale = (x, y, z), (s,) * 3
     group.root.rotation_euler = (0, math.radians(lean), 0)
-
-
-def paper_boat(x, y, z, s, color):
-    paper = mat(color, 0.7)
-    plate([(-1, 0.4), (-0.62, -0.05), (0.62, -0.05), (1, 0.4), (0.34, 0.24), (0, 0.72), (-0.34, 0.24)][::-1], s * 0.5, paper, (x, y, z), bevel=s * 0.02)
 
 
 def rocket(x, y, z, s):

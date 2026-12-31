@@ -77,9 +77,8 @@ LEGENDS = {
 
 def festive_ornaments(kind, around, rnd):
     from carnaval import CORES
-    from celebracoes import GIZ, block, candle, leaf, pumpkin, wind
+    from adornos import GIZ, block, candle, glow, leaf, pumpkin, wind
     from festas import JUNINA, PASTEL, egg, flower, lantern
-    from lendas import glow
 
     gold = mat("#e0a83c", 0.22, 1)
     if kind == "cabra":  # nuvens douradas e lanternas
@@ -162,8 +161,7 @@ def festive_ornaments(kind, around, rnd):
 
 
 def legend_ornaments(kind):
-    from colecoes import crack, puff, star, zigzag
-    from lendas import glow, spike
+    from adornos import crack, glow, puff, spike, star, zigzag
 
     rnd = random.Random(7)
     parts = []

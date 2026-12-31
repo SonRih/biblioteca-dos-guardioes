@@ -1,8 +1,8 @@
 """Presente de Natal de 2026 (ADR-095): a vila nevada, o pinheiro, a guirlanda e a caixa.
 
 Uso: python scripts/arte/natal.py <pasta> [amostras] [banner] [cena] [sala] [moldura] [caixa]
-A skin fica em `skins.py` (`natal`). Cada arte com pisca-pisca sai também só com as luzes
-(`-luz-1` e `-luz-2`, ver `luzes.py`). Arte própria; biblioteca de games: controles no pinheiro.
+Cada arte com pisca-pisca sai também só com as luzes (`-luz-1` e `-luz-2`, ver `luzes.py`). Arte própria; biblioteca de games:
+controles no pinheiro.
 """
 
 import math
@@ -14,7 +14,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from amizade import controller  # noqa: E402
 from base import *  # noqa: E402,F403
-from moldes import belt, cape  # noqa: F401
 from bau import around, torus  # noqa: E402
 from horizonte import disc, fade, flat, ridge  # noqa: E402
 from luzes import FESTA, estrela, fio, lampada, passadas, star_points  # noqa: E402

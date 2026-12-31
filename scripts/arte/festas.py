@@ -1,8 +1,8 @@
-"""Páscoa e Festa Junina (ADR-100): skins, banners e decorações da sala.
+"""Páscoa e Festa Junina (ADR-100): banners e decorações da sala.
 
 Uso: python scripts/arte/festas.py <pasta> [amostras] [banner-pascoa] [sala-pascoa] [banner-arraial] [sala-arraial]
-As skins entram em `skins.py` (`toca` e `arraial`). Arte própria. A Páscoa é a do coelho e dos ovos, sem
-símbolo religioso; o arraial tem lanternas penduradas, nunca balão solto, que é perigoso e proibido.
+Arte própria. A Páscoa é a do coelho e dos ovos, sem símbolo religioso; o arraial tem lanternas penduradas, nunca balão solto, que é
+perigoso e proibido.
 """
 
 import math
@@ -12,12 +12,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from base import *  # noqa: E402,F403
-from moldes import belt, cape  # noqa: F401
 
 GOLD = "#e0a83c"
 PASTEL = ("#ff9fc0", "#8fd3ff", "#ffe07a", "#b9a2ff", "#9fe3b0", "#ffb98a")
 JUNINA = ("#ffcf2e", "#2f7bea", "#ef3d34", "#2fb869", "#ff7ab0", "#ff8f2e")
-KINDS = ("toca", "arraial")
 
 
 def egg_radius(t):
@@ -106,139 +104,6 @@ def lantern(x, y, z, size, color, light=1.6):
 
 # ---------------------------------------------------------------------------
 # Skins
-# ---------------------------------------------------------------------------
-
-
-def outfit(P, kind, pose):
-    import variedade
-
-    gold = mat(GOLD, 0.22, 1)
-    if kind == "toca":
-        c, fur, cream = P.tint(0.7), mat("#fffaf2", 0.95), mat("#fff3df", 0.8)
-        P.torso(cream, c, fur, pose, 0.02)
-        lathe([(0.02, 0.48), (0.42, 0.48), (0.47, 0.64), (0.46, 0.9), (0.02, 0.92)], c, squash=0.82)
-        plate([(-0.25, 0.86), (0.25, 0.86), (0.21, 1.22), (-0.21, 1.22)], 0.05, c, (0, -0.375, 0), bevel=0.02)
-        egg(0, -0.4, 0.91, 0.19, PASTEL[2], (PASTEL[0], PASTEL[1]), 0)
-        for side in (-1, 1):
-            tube([(side * 0.18, -0.4, 1.18), (side * 0.25, -0.28, 1.42), (side * 0.22, 0.16, 1.44)], 0.045, c)
-            ball((side * 0.18, -0.43, 1.18), 0.035, gold)
-        for i in range(22):
-            a = i / 22 * 2 * math.pi
-            ball((math.cos(a) * 0.4, math.sin(a) * 0.33, 1.44 + 0.02 * math.sin(i * 2.4)), (0.12, 0.11, 0.1), fur)
-        ball((0.0, 0.5, 0.72), 0.19, fur)
-        P.sleeves(cream, pose, 0.15)
-        for _, (elbow, hand) in P.hands(pose).items():
-            spot = Vector(hand).lerp(Vector(elbow), 0.34)
-            for i in range(9):
-                a = i / 9 * 2 * math.pi
-                ball(spot + Vector((math.cos(a) * 0.11, math.sin(a) * 0.11, 0.03 * math.sin(i * 2))), 0.075, fur)
-        return fur
-    flannel = variedade.plaid(P)
-    denim = mat("#35508a", 0.85)
-    P.torso(flannel, denim, mat("#6b3f22", 0.5), pose, 0.01)
-    patches = [mat(color, 0.85) for color in ("#ffcf2e", "#ef3d34", "#2fb869", "#ff8f2e")]
-    stitch = mat("#fff6e2", 0.8)
-
-    def patch(x, y, z, size, paint, turn=0.0):
-        box((x, y, z), (size, 0.03, size), paint, (0, turn, 0), 0.008)
-        for k in range(4):
-            a = math.radians(turn + k * 90)
-            box((x + math.sin(a) * size * 0.5, y - 0.016, z + math.cos(a) * size * 0.5), (0.05 if k % 2 == 0 else 0.012, 0.014, 0.012 if k % 2 == 0 else 0.05), stitch, (0, turn, 0), 0.002)
-
-    patch(-0.22, -0.395, 0.86, 0.17, patches[0], 8)
-    patch(0.24, -0.385, 1.13, 0.14, patches[2], -10)
-    if pose == "pe":
-        patch(-0.24, -0.175, 0.46, 0.13, patches[1], -6)
-        patch(0.25, -0.18, 0.5, 0.12, patches[3], 10)
-    else:
-        for side, paint in ((-1, patches[1]), (1, patches[3])):
-            box((side * 0.25, -0.62, 0.86), (0.15, 0.15, 0.03), paint, (0, 0, 12 * side), 0.008)
-    belt("#4a2c1a", GOLD, 0.68)
-    scarf = mat("#e2322a", 0.55)
-    tube([(math.cos(a) * 0.35, math.sin(a) * 0.33 - 0.04, 1.45) for a in [i / 24 * 2 * math.pi for i in range(25)]], 0.075, scarf, caps=False, bezier=False)
-    plate([(-0.22, 0.06), (0.22, 0.06), (0, -0.26)], 0.03, scarf, (0, -0.44, 1.38), (-10, 0, 0), 0.012)
-    ball((0, -0.45, 1.44), (0.075, 0.06, 0.06), scarf)
-    for x, z in ((-0.08, 1.35), (0.07, 1.36), (0, 1.27)):
-        ball((x, -0.475 + (1.4 - z) * 0.1, z), 0.018, stitch)
-    P.sleeves(flannel, pose, 0.15)
-    return None
-
-
-def weapon(P, kind):
-    left, right = (Vector(P.hands("pe")[side][1]) for side in (-1, 1))
-    if kind == "toca":
-        x, y, z = left
-        wicker, pale = mat("#b9814a", 0.8), mat("#d8a868", 0.8)
-        y -= 0.08
-        for k in range(6):  # cesta trançada
-            r = 0.22 + 0.018 * k
-            lathe([(r - 0.03, -0.028), (r, -0.028), (r, 0.028), (r - 0.03, 0.028)], wicker if k % 2 else pale, (x - 0.04, y, z - 0.5 + k * 0.052), subsurf=0, ring=True)
-        lathe([(0.004, 0), (0.24, 0), (0.24, 0.03), (0.004, 0.03)], wicker, (x - 0.04, y, z - 0.53), subsurf=0)
-        tube([(x - 0.33, y, z - 0.24), (x - 0.24, y, z - 0.02), (x - 0.04, y, z + 0.06), (x + 0.16, y, z - 0.02), (x + 0.25, y, z - 0.24)], 0.034, wicker)
-        for i, (dx, dy, s, p) in enumerate(((-0.13, -0.09, 0.2, 0), (0.05, -0.12, 0.21, 1), (-0.05, 0.06, 0.24, 2), (0.13, 0.04, 0.19, 0), (-0.17, 0.06, 0.18, 1))):
-            egg(x - 0.04 + dx, y + dy, z - 0.36, s, PASTEL[i], (PASTEL[(i + 2) % 6], "#ffffff"), p)
-        for i in range(16):
-            a = i / 16 * 2 * math.pi
-            ball((x - 0.04 + math.cos(a) * 0.25, y + math.sin(a) * 0.25, z - 0.23), (0.06, 0.06, 0.04), mat("#7fcf7a", 0.8))
-        egg(right.x + 0.02, right.y - 0.08, right.z + 0.06, 0.38, PASTEL[1], (PASTEL[0], PASTEL[2]), 2)
-        return
-    # mastro de bandeirinhas na esquerda, maçã do amor na direita
-    x, y, z = left
-    wood = mat("#8a5a34", 0.7)
-    tube([(x, y, 0.1), (x - 0.02, y, 2.55)], 0.032, wood)
-    ball((x - 0.02, y, 2.6), 0.07, mat(GOLD, 0.25, 1))
-    for i, color in enumerate(JUNINA[:5]):
-        flag(x - 0.17 if i % 2 else x + 0.12, y - 0.03, 2.48 - i * 0.2, 0.19, mat(color, 0.7), 5 if i % 2 else -5)
-    for i in range(5):
-        tube([(x, y, 2.48 - i * 0.2), (x - 0.17 if i % 2 else x + 0.12, y - 0.02, 2.48 - i * 0.2)], 0.012, wood, bezier=False)
-    tube([right + Vector((0, -0.02, -0.16)), right + Vector((0.02, -0.04, 0.34))], 0.02, mat("#f2dfb8", 0.6))
-    top = right + Vector((0.02, -0.05, 0.42))
-    ball(top, (0.17, 0.17, 0.155), mat("#d4141c", 0.05, coat=1))
-    ball(top + Vector((-0.055, -0.14, 0.06)), (0.03, 0.014, 0.026), mat("#ffffff", 0.2, glow=0.8))
-    for i in range(9):
-        a = i / 9 * 2 * math.pi
-        tube([top + Vector((math.cos(a) * 0.12, math.sin(a) * 0.12, -0.11)), top + Vector((math.cos(a) * 0.08, math.sin(a) * 0.08, -0.17))], 0.022, mat("#b00f16", 0.05, coat=1))
-
-
-def headwear(P, kind):
-    if kind == "toca":
-        fur, pink, c = mat("#fffaf2", 0.95), mat("#ffb3c8", 0.7), P.tint(0.6)
-        shell(P.HEAD, 0.82, lambda x, y, z: max(z - 0.36, min(y - 0.02, z + 0.55)), fur, 0.09, (1.02, 0.98, 1.0))
-        for i in range(17):  # beirada de pelo em volta do rosto
-            a = math.radians(-118 + i * 14.75)
-            ball(P.HEAD + Vector((math.sin(a) * 0.83, -0.33 + 0.1 * abs(math.sin(a)), math.cos(a) * 0.62 - 0.02)), 0.105, fur)
-        for i in range(13):  # franja de pelo na testa
-            x = -0.76 + i * 1.52 / 12
-            ball(P.HEAD + Vector((x, -math.sqrt(max(0.02, 0.87**2 - x * x - 0.38**2)), 0.39 + 0.02 * math.sin(i * 2.2))), (0.1, 0.09, 0.09), fur)
-        # orelha em pé e orelha dobrada
-        tube([P.HEAD + Vector((-0.34, 0.02, 0.62)), P.HEAD + Vector((-0.44, 0.0, 1.0)), P.HEAD + Vector((-0.4, -0.02, 1.36))], [0.15, 0.19, 0.06], fur)
-        tube([P.HEAD + Vector((-0.36, -0.15, 0.8)), P.HEAD + Vector((-0.44, -0.18, 1.02)), P.HEAD + Vector((-0.41, -0.14, 1.26))], [0.05, 0.1, 0.03], pink)
-        tube([P.HEAD + Vector((0.34, 0.02, 0.62)), P.HEAD + Vector((0.46, 0.0, 1.02)), P.HEAD + Vector((0.72, -0.12, 1.06)), P.HEAD + Vector((0.92, -0.2, 0.78))], [0.15, 0.18, 0.18, 0.07], fur)
-        tube([P.HEAD + Vector((0.72, -0.29, 1.03)), P.HEAD + Vector((0.86, -0.33, 0.9)), P.HEAD + Vector((0.92, -0.29, 0.77))], [0.06, 0.09, 0.03], pink)
-        for side in (-1, 1):  # laço na base da orelha
-            tube([P.HEAD + Vector((-0.28, -0.6, 0.66)), P.HEAD + Vector((-0.28 + side * 0.16, -0.64, 0.76)), P.HEAD + Vector((-0.28 + side * 0.22, -0.62, 0.6))], [0.04, 0.09, 0.06], c)
-        ball(P.HEAD + Vector((-0.28, -0.66, 0.67)), 0.065, c)
-        return
-    straw, dark = mat("#e8bd62", 0.85), mat("#c4923c", 0.9)
-    tilt, base = (7, 0, 0), (0, 0.04, 2.5)
-    lathe([(0.02, -0.02), (0.88, -0.05), (1.06, 0.03), (1.03, 0.06), (0.72, 0.03), (0.02, 0.05)], straw, base, tilt)
-    lathe([(0.02, 0), (0.68, 0), (0.64, 0.24), (0.52, 0.38), (0.02, 0.42)], straw, base, tilt)
-    for r, z in ((0.82, -0.02), (0.94, 0.0)):
-        lathe([(r - 0.014, z + 0.02), (r, z + 0.035), (r + 0.014, z + 0.02), (r, z + 0.005)], dark, base, tilt, ring=True, subsurf=0)
-    rnd = random.Random(6)
-    for i in range(46):  # palha desfiada na aba
-        a = i / 46 * 2 * math.pi
-        p = Vector((math.cos(a) * 1.03, math.sin(a) * 1.03, 0.035))
-        q = p * rnd.uniform(1.05, 1.13) + Vector((0, 0, rnd.uniform(-0.05, 0.06)))
-        lean = math.radians(7)
-        p, q = (Vector((v.x, v.y * math.cos(lean) - v.z * math.sin(lean), v.y * math.sin(lean) + v.z * math.cos(lean))) + Vector(base) for v in (p, q))
-        tube([p, q], [0.018, 0.006], straw)
-    lathe([(0.6, 0), (0.7, 0), (0.685, 0.12), (0.6, 0.12)], P.tint(0.6), (0, 0.04, 2.52), tilt)
-    for i in range(7):  # bandeirinhas na fita
-        a = math.radians(-60 + i * 20)
-        flag(math.sin(a) * 0.72, 0.03 - math.cos(a) * 0.73, 2.55 + 0.02 * math.cos(a), 0.11, mat(JUNINA[i % 6], 0.7))
-
-
 # ---------------------------------------------------------------------------
 # Banners e salas
 # ---------------------------------------------------------------------------

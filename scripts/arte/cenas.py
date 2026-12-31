@@ -13,10 +13,8 @@ from PIL import Image, ImageFilter  # noqa: E402
 
 from base import *  # noqa: E402,F403  (o bpy vem primeiro)
 import banners  # noqa: E402
-import herois  # noqa: E402
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
 
-NOMES = {herois.cavaleiro: "cavaleiro", herois.arqueira: "arqueira", herois.mago: "mago", herois.samurai: "samurai"}
 # Altura da pessoa na cena, a luz do ar, e a luz quente: cor, força, e quanto dela vem do lado de dentro.
 CENAS = {
     "companheiro": dict(alto=2.45, ar=(0.66, 0.68, 0.92), quente=(1.36, 0.80, 0.38), forca=1.15),
@@ -49,7 +47,7 @@ def ilumina(im, lado, ar, quente, forca):
 def cena(nome, arquivo, w, h, amostras, fundo):
     reset()
     lugares = []
-    banners.gather = lambda quem, onde, giro, _: lugares.append((NOMES[quem], onde))
+    banners.person = lambda quem, onde: lugares.append((quem, onde))
     {"companheiro": banners.companheiro, "guardiao": banners.guardiao}[nome]()
     s = bpy.context.scene
     if fundo:

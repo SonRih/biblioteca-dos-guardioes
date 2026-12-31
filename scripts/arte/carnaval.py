@@ -1,7 +1,7 @@
-"""Carnaval (ADR-100): a skin Passista de Frevo, o banner da ladeira e a decoração da sala.
+"""Carnaval (ADR-100): o banner da ladeira e a decoração da sala.
 
 Uso: python scripts/arte/carnaval.py <pasta> [amostras] [banner] [sala]
-A skin entra em `skins.py` (`frevo`). Arte própria, de tradição popular: sombrinha, fitas e máscaras.
+Arte própria, de tradição popular: sombrinha, fitas e máscaras.
 """
 
 import math
@@ -11,7 +11,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from base import *  # noqa: E402,F403
-from moldes import belt, cape  # noqa: F401
 
 GOLD = "#e0a83c"
 CORES = ("#f2b51d", "#1d63c6", "#e2322a", "#1f9a55")
@@ -50,84 +49,6 @@ def umbrella(top, radius, axis, handle=0.0, colors=CORES):
 
 # ---------------------------------------------------------------------------
 # Skin
-# ---------------------------------------------------------------------------
-
-
-def outfit(P, pose):
-    import trajes
-
-    c, gold = P.tint(0.35, coat=0.35), mat(GOLD, 0.22, 1)
-    yellow, blue, red, green = (mat(color, 0.4, coat=0.35) for color in CORES)
-    white = mat("#fbf6ea", 0.6)
-    # camisa de cetim amarrada na cintura
-    lathe([(0.02, 0.72), (0.4, 0.72), (0.43, 0.9), (0.43, 1.18), (0.37, 1.38), (0.24, 1.48), (0.02, 1.5)], c, squash=0.82)
-    trajes.shorts(P, blue, pose)
-    lathe([(0.02, 0.5), (0.39, 0.5), (0.43, 0.66), (0.41, 0.76), (0.02, 0.78)], blue, squash=0.82)
-    for side in (-1, 1):
-        tube([(side * 0.36, -0.2, 0.86), (side * 0.17, -0.38, 0.8), (0, -0.42, 0.8)], [0.05, 0.075, 0.05], c)
-        tube([(0, -0.42, 0.8), (side * 0.13, -0.47, 0.68), (side * 0.2, -0.46, 0.56)], [0.045, 0.075, 0.015], c)
-        plate([(side * 0.02, 1.2), (side * 0.12, 1.49), (side * 0.3, 1.44)][:: 1 if side == 1 else -1], 0.05, yellow, (0, -0.37, 0), (-6, 0, 0), 0.016)
-        # listras de fita na camisa
-        for x, tone in ((0.13, yellow), (0.23, red), (0.33, green)):
-            tube([(side * x, -0.39 + x * 0.32, 1.26 - x * 0.1), (side * x, -0.4 + x * 0.34, 1.05), (side * (x - 0.01), -0.385 + x * 0.33, 0.88)], 0.022, tone)
-    ball((0, -0.44, 0.81), (0.07, 0.05, 0.06), c)
-    tube([(math.sin(a) * 0.43, -math.cos(a) * 0.36, 0.77) for a in [i / 32 * 2 * math.pi for i in range(33)]], 0.022, gold, caps=False, bezier=False)
-    # mangas bufantes com babado nas quatro cores
-    for side, (elbow, _) in P.hands(pose).items():
-        shoulder, elbow = Vector((side * 0.4, 0, 1.3)), Vector(elbow)
-        ball(shoulder.lerp(elbow, 0.22), (0.21, 0.2, 0.19), c)
-        end, along = shoulder.lerp(elbow, 0.62), (elbow - shoulder).normalized()
-        turn = along.to_track_quat("Z", "Y")
-        for i in range(12):
-            a = i / 12 * 2 * math.pi
-            reach = Vector((math.cos(a), math.sin(a), 0))
-            reach.rotate(turn)
-            ball(end + reach * 0.15, 0.062, (yellow, red, green, blue)[i % 4])
-        ball(shoulder.lerp(elbow, 0.5), 0.165, c)
-    # barra da bermuda e meias listradas
-    for side in (-1, 1):
-        if pose == "pe":
-            lathe([(0.2, -0.03), (0.245, -0.03), (0.245, 0.03), (0.2, 0.03)], yellow, (side * 0.235, 0, 0.44), subsurf=0, ring=True)
-            for z, tone in ((0.31, red), (0.26, white), (0.21, red)):
-                lathe([(0.1, -0.025), (0.148, -0.025), (0.148, 0.025), (0.1, 0.025)], tone, (side * 0.25, 0, z), subsurf=0, ring=True)
-        else:
-            tube([(side * 0.257, -0.53, 0.667), (side * 0.262, -0.58, 0.668)], 0.232, yellow)
-            for z, tone in ((0.36, red), (0.3, white), (0.24, red)):
-                ball((side * 0.277, -0.83, z), (0.148, 0.15, 0.042), tone)
-    trajes.shoes(pose, yellow, "#f4f1ea")
-    return None
-
-
-def weapon(P):
-    """A sombrinha na mão direita, sempre ao lado da cabeça e dentro da foto."""
-    hand = Vector(P.hands("pe")[1][1])
-    top = Vector((1.2, hand.y - 0.1, hand.z + 1.08))
-    axis = (top - hand).normalized()
-    umbrella(top, 0.43, axis + Vector((0.12, -0.42, 0)))
-    tube([hand - axis * 0.16, hand + axis * 0.95], 0.026, mat("#f4ead2", 0.4, coat=0.5), bezier=False)
-    ball(hand - axis * 0.18, 0.05, mat(CORES[2], 0.4, coat=0.5))
-
-
-def headwear(P):
-    """Faixa de cetim com roseta de fitas compridas."""
-    c, gold = P.tint(0.4, coat=0.35), mat(GOLD, 0.22, 1)
-    shell(P.HEAD, 0.79, lambda _x, y, z: 0.1 - abs(z - 0.33 + 0.26 * (y + 1) / 2), c, 0.05, (1.02, 0.97, 0.99))
-    for i in range(9):
-        x = -0.56 + i * 0.14
-        ball(on_face(x, 0.29 + 0.03 * (1 - (x / 0.6) ** 2), 0.115)[0], 0.032, gold)
-    root = P.HEAD + Vector((-0.6, -0.36, 0.46))
-    for k in range(8):  # roseta: pétalas de fita nas quatro cores
-        a = k * math.pi / 4
-        out = Vector((math.cos(a), 0, math.sin(a)))
-        tube([root, root + out * 0.15 + Vector((0, -0.07, 0)), root + out * 0.25], [0.03, 0.085, 0.04], mat(CORES[k % 4], 0.35, coat=0.5))
-    for k, tone in enumerate(CORES):  # pontas compridas, soltas ao lado do rosto
-        x = -0.2 + k * 0.075
-        points = [root + Vector((x * 0.3, -0.02, -0.08)), root + Vector((x - 0.1, -0.05, -0.36 - 0.03 * k)), root + Vector((x - 0.02, -0.03, -0.62)), root + Vector((x - 0.12, -0.02, -0.86 - 0.08 * (k % 2)))]
-        tube(points, [0.03, 0.042, 0.04, 0.03], mat(tone, 0.4, coat=0.35))
-    ball(root + Vector((0, -0.09, 0)), 0.085, gold)
-    ball(root + Vector((0, -0.16, 0)), 0.05, mat(CORES[2], 0.1, coat=1))
-
-
 # ---------------------------------------------------------------------------
 # Festa: serpentina, confete, máscaras, casario
 # ---------------------------------------------------------------------------

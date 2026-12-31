@@ -197,7 +197,7 @@ def frame_guardiao():
 
 def frame_cabra():
     """Prêmio do Ano da Cabra (ADR-094)."""
-    from skins import goat_horn
+    from adornos import goat_horn
 
     red, gold, wool = mat("#c8231c", 0.3, coat=0.8), mat(GOLD, 0.22, 1), mat("#f6efe0", 0.95)
     torus(1.1, 0.085, red)
