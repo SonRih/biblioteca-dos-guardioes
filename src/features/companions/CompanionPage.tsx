@@ -17,6 +17,7 @@ import { QueryBlock } from '../stats/parts';
 import { CompanionPortrait } from './CompanionAvatar';
 import { PartnershipMeter } from './PartnershipMeter';
 import { HeroCharacterButton } from './CharacterButtons';
+import { FriendshipBanner } from './FriendshipBanner';
 import { FriendshipPath } from './FriendshipPath';
 import { HeroShowcase } from './HeroShowcase';
 import { HeroDialog } from './HeroDialog';
@@ -261,64 +262,67 @@ export function CompanionPage() {
           }
           return (
             <>
-              <header className="group flex flex-col items-center gap-4 rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/15 via-surface to-surface p-5 text-center sm:flex-row sm:text-left">
-                <div className="flex shrink-0 flex-col items-center gap-3">
+              <header className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[clamp(22rem,31.9vw-9rem,42rem)] xl:items-center">
+                <FriendshipBanner hero={companion} />
+                <div className="group relative flex w-full flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left min-[150rem]:gap-10 min-[150rem]:pl-14">
                   <CompanionPortrait
                     pedestal={partnershipRank(companion.gamesCount)}
                     companion={companion}
-                    className="w-40 sm:w-48"
+                    className="max-w-44 shrink-0 sm:max-w-56 min-[150rem]:max-w-80"
                   />
-                  <HeroCharacterButton hero={companion} />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
-                  <h1 className="font-display text-3xl">{companion.name}</h1>
-                  {companion.nickname && <p className="text-muted">“{companion.nickname}”</p>}
-                  {titleName(companion.titleKey) && (
-                    <p className="font-medium text-gold">{titleName(companion.titleKey)}</p>
-                  )}
-                  <PartnershipMeter games={companion.gamesCount} />
-                  {companion.completionsCount === 0 ? (
-                    <p className="text-sm text-muted">Ainda sem conclusões juntos</p>
-                  ) : (
-                    <dl
-                      aria-label="Resumo da parceria"
-                      className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4"
-                    >
-                      <div>
-                        <dt className="text-muted">Jogos juntos</dt>
-                        <dd className="font-display text-2xl">{companion.gamesCount}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted">Conclusões</dt>
-                        <dd className="font-display text-2xl">{companion.completionsCount}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted">Tempo para zerar junto</dt>
-                        <dd className="font-display text-2xl">
-                          {companion.withDuration > 0
-                            ? formatDuration(companion.togetherSeconds)
-                            : '—'}
-                        </dd>
-                      </div>
-                      {companion.firstCompletedOn && (
+                  <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start xl:max-w-sm">
+                    <h1 className="font-display text-3xl">{companion.name}</h1>
+                    {companion.nickname && <p className="text-muted">“{companion.nickname}”</p>}
+                    {titleName(companion.titleKey) && (
+                      <p className="font-medium text-gold">{titleName(companion.titleKey)}</p>
+                    )}
+                    <PartnershipMeter games={companion.gamesCount} />
+                    {companion.completionsCount === 0 ? (
+                      <p className="text-sm text-muted">Ainda sem conclusões juntos</p>
+                    ) : (
+                      <dl
+                        aria-label="Resumo da parceria"
+                        className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm"
+                      >
                         <div>
-                          <dt className="text-muted">Primeiro zeramento juntos</dt>
+                          <dt className="text-muted">Jogos juntos</dt>
+                          <dd className="font-display text-2xl">{companion.gamesCount}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Conclusões</dt>
+                          <dd className="font-display text-2xl">{companion.completionsCount}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Tempo para zerar junto</dt>
                           <dd className="font-display text-2xl">
-                            {formatLocalDate(companion.firstCompletedOn)}
+                            {companion.withDuration > 0
+                              ? formatDuration(companion.togetherSeconds)
+                              : '—'}
                           </dd>
                         </div>
-                      )}
-                    </dl>
-                  )}
+                        {companion.firstCompletedOn && (
+                          <div>
+                            <dt className="text-muted">Primeiro zeramento juntos</dt>
+                            <dd className="font-display text-2xl">
+                              {formatLocalDate(companion.firstCompletedOn)}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    )}
+                    <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
+                      <HeroCharacterButton hero={companion} />
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setEditing(true);
+                        }}
+                      >
+                        Editar
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setEditing(true);
-                  }}
-                >
-                  Editar
-                </Button>
               </header>
               {companion.note && <p>{companion.note}</p>}
               <HeroDialog

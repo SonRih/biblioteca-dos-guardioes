@@ -81,7 +81,7 @@ export function FriendshipPath({ companion }: { companion: Companion }) {
               <span className="relative flex grow flex-col justify-center gap-0.5 p-3 text-sm sm:justify-start">
                 <span
                   className={cn(
-                    'absolute right-8 top-9 h-0 w-9 sm:right-11 sm:top-5 sm:w-14',
+                    'absolute right-8 top-9 h-0 w-9 sm:top-7 2xl:right-11 2xl:top-5 2xl:w-14',
                     !reached && 'opacity-60 grayscale',
                   )}
                 >
