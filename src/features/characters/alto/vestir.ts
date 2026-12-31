@@ -1,8 +1,9 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  Color,
   Mesh,
-  type MeshStandardMaterial,
+  MeshStandardMaterial,
   type Texture,
   Vector2,
   Vector3,
@@ -18,6 +19,17 @@ import { assemble, type Edges, type Part, type Sheet, type Wing } from './montag
 import { type HandSheet, roleFor } from './papeis';
 import { type Cap, press, tucksAway } from './touca';
 import type { SpringSheet, Temper } from './molas';
+import {
+  browPaint,
+  facePaints,
+  faceUv,
+  GLINT,
+  type MarkName,
+  type Paint,
+  paintTexture,
+  pupilPaint,
+} from './marcas';
+import { browHeight, EYE_SHAPES, type Face, MOUTH_SHAPES, shapeFace } from './rosto';
 
 /**
  * Veste o corpo com peças soltas (ADR-122). Cada arquivo traz malha, pintura neutra, zonas de cor e a física dele; aqui
@@ -84,6 +96,12 @@ export interface Dress {
   body: BodyName;
   pieces: readonly Worn[];
   paints: Record<'pele' | 'olhos' | 'cabelo', string>;
+  face: Omit<Face, 'soft'> & {
+    mark: MarkName;
+    markColor: string;
+    /** Barba por fazer: é pintada, não tem fio solto. */
+    stubble: boolean;
+  };
 }
 export interface PieceSource {
   file: (name: string) => Promise<ArrayBuffer>;
@@ -140,6 +158,8 @@ const has = (set: Uint8Array, i: number) => ((given(set[i >> 3]) >> (i & 7)) & 1
 const SOFT: Temper = { stiff: 0.12, heavy: 0.28, drag: 0.15, spread: 0.6 };
 /** Quanto a calça e o sapato recuam quando há saia por cima, e uma peça quando a outra a cobre na cintura. */
 const UNDER = { skirt: 0.05, waist: 0.012, boot: 0.03, cape: -0.035, ornament: -0.03 };
+/** O desenho na pele fica um fio de cabelo acima dela. */
+const LAYER = 0.0012;
 /** A que distância da perna a saia fica. */
 const SKIRT_ROOM = 0.018;
 const LIMBS = [
@@ -302,20 +322,86 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     });
   };
 
+  const face: Face = { ...dress.face, soft: dress.body === 'f' };
+  const eye = EYE_SHAPES[face.eyes];
+  /** Põe no lugar as feições escolhidas numa malha do rosto. */
+  const mould = (mesh: Piece<unknown>['meshes'][number], part = mesh.name) => {
+    const shapes = Object.entries(mesh.morphs ?? {}).map(([name, i]) => ({
+      name,
+      at: given(mesh.geometry.morphAttributes.position?.[i]) as BufferAttribute,
+    }));
+    return (spots: Float32Array) => {
+      shapeFace(spots, part, shapes, face);
+    };
+  };
+  /** Uma camada de desenho por cima de uma malha do rosto. */
+  const paintOver = (mesh: Piece<unknown>['meshes'][number], paint: Paint, order: number) => {
+    const material = new MeshStandardMaterial({ transparent: true, map: paintTexture(paint) });
+    material.name = mesh.material.name;
+    material.userData = { ordem: order };
+    const from = mesh.geometry;
+    const [at, no] = [from.getAttribute('position'), from.getAttribute('normal')];
+    const flat = new Float32Array(at.count * 2);
+    // A faixa da sobrancelha é esticada; o desenho nela continua na medida.
+    const tall = mesh.name === 'sobrancelha' ? browHeight : (y: number) => y;
+    for (let i = 0; i < at.count; i += 1) flat.set(faceUv(at.getX(i), tall(at.getY(i))), i * 2);
+    const sheet = from.clone();
+    sheet.setAttribute('uv', new BufferAttribute(flat, 2));
+    const skin = mesh.name.startsWith('rosto');
+    const behind = (i: number) => no.getZ(i) < 0.12;
+    const place = mould(mesh);
+    add(
+      { ...mesh, geometry: sheet, material },
+      (local) => local,
+      skin ? (a, b, c) => behind(a) || behind(b) || behind(c) : null,
+      paint.tint ? { zone: paint.tint } : {},
+      (spots) => {
+        place(spots);
+        for (let i = 0; i < at.count; i += 1)
+          for (let k = 0; k < 3; k += 1)
+            spots[i * 3 + k] = given(spots[i * 3 + k]) + no.getComponent(i, k) * LAYER;
+      },
+    );
+  };
+
+  /** Quem fica sempre atrás da calça, por mais que ela recue: a pele da perna. */
+  const skinSink = new Vector2(0, Math.max(1, sinks('baixo') / UNDER.skirt + 0.4));
   for (const mesh of body.meshes) {
     const ids = mesh.geometry.getAttribute('_id') as BufferAttribute | undefined;
     const covered = (i: number) => hidden.some((set) => has(set, given(ids).getX(i)));
     const { zona } = mesh.material.userData as { zona?: string };
-    add(
-      mesh,
-      (local) => local,
-      ids && mesh.name.startsWith('corpo') ? every(covered) : null,
-      // A pele da perna fica sempre atrás da calça, por mais que ela recue.
-      {
-        ...(zona && { zone: zona }),
-        sink: new Vector2(0, Math.max(1, sinks('baixo') / 0.05 + 0.4)),
-      },
-    );
+    const limb = mesh.name.startsWith('corpo');
+    const at = mesh.geometry.getAttribute('position');
+    const more = { ...(zona && { zone: zona }), sink: skinSink };
+    if (limb) {
+      add(mesh, (local) => local, ids ? every(covered) : null, more);
+      continue;
+    }
+    // O reflexo e a sobrancelha do modelo dão lugar aos desenhados.
+    if (mesh.name === 'brilho') {
+      paintOver(mesh, GLINT, 4);
+      continue;
+    }
+    if (mesh.name === 'sobrancelha') {
+      paintOver(mesh, browPaint(face.brows), 3);
+      continue;
+    }
+    if (mesh.name === 'iris' && eye.glow) mesh.material.name = 'luz';
+    else if (mesh.name === 'iris') mesh.material.name = 'olho';
+    if (mesh.name === 'iris' && eye.odd)
+      for (const side of [1, -1])
+        add(
+          mesh,
+          (local) => local,
+          every((i) => at.getX(i) * side < 0),
+          { ...more, zone: side > 0 ? 'olhos' : 'olhos2' },
+          mould(mesh),
+        );
+    else add(mesh, (local) => local, null, more, mould(mesh));
+    if (mesh.name === 'iris' && eye.pupil) paintOver(mesh, pupilPaint(eye.pupil), 1.5);
+    if (mesh.name.startsWith('rosto'))
+      for (const paint of facePaints(dress.face.mark, face.mouth, dress.face.stubble))
+        paintOver(mesh, paint, 0.5);
   }
 
   const armas: Partial<Record<string, Weapon>> = {};
@@ -324,6 +410,8 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
   const wings: Wing[] = [];
   const paints: [string, string][] = Object.entries(dress.paints);
   paints.push(['sobrancelha', dress.paints.cabelo]);
+  paints.push(['marca', dress.face.markColor]);
+  paints.push(['olhos2', otherEye(dress.paints.olhos)]);
   worn.forEach(({ sheet, meshes, own, wears }, order) => {
     const tag = `${own.file}#${String(order)}`;
     for (const { n, p, at } of sheet.proprios ?? []) {
@@ -445,9 +533,16 @@ export async function openDressed(dress: Dress, source: PieceSource, light: Ligh
     edges,
     wings,
     light,
+    mood: { sorriso: MOUTH_SHAPES[face.mouth].smile, ...(eye.shut && { piscar: 0 }) },
   });
   for (const [zone, color] of paints) figure.tint(zone, color);
   return figure;
+}
+
+/** O outro olho de quem tem um de cada cor: quente se este é frio, e o contrário. */
+function otherEye(color: string) {
+  const { h } = new Color(color).getHSL({ h: 0, s: 0, l: 0 });
+  return h > 0.2 && h < 0.85 ? '#e8a92c' : '#2f9fd8';
 }
 
 /** Se alguma parte desta malha anda com os nós de uma saia. */

@@ -8,8 +8,8 @@ g_ = None
 K_CURTO = {"grossa": 0.44, "junta": 0.66, "cheio": 0.28, "fim": 0.08, "varia": 0.12}
 K_LONGO = {"grossa": 0.38, "junta": 0.50, "cheio": 0.36, "fim": 0.10, "varia": 0.10}
 K_LISO = {"grossa": 0.36, "varia": 0.04, "junta": 0.45, "cheio": 0.45, "fim": 0.45}
-BEIRA = ((0, 50), (40, 44), (62, 26), (78, 8), (96, 2), (125, -20), (180, -34))
-BEIRA_LONGA = ((0, 50), (40, 44), (62, 26), (80, 6), (98, -4), (130, -24), (180, -36))
+#: Por azimute, a altura em que o cabelo começa: testa, têmpora, costeleta, atrás da orelha e nuca.
+BEIRA = ((0, 50), (38, 44), (56, 30), (67, 12), (73, -6), (84, -9), (98, -4), (112, -14), (130, -20), (150, -23), (180, -28))
 RAIO = np.array([0, 0, 0])
 
 
@@ -63,7 +63,7 @@ class Corte(Cabeleira):
             hit = cab.raio.ray_cast(Vector(cab.centro + w), Vector(-w), 1.0)
             q = np.array(hit[0]) if hit[0] is not None else cab.centro + w * 0.15
             pts.append(q + w * (0.003 + alto * math.sin(min(t * 1.5, 1) * math.pi / 2)))
-        self.tufo(np.array(pts[:-1] + [alvo]), larg, fitas, solto=False, **(K_LISO | k))
+        self.tufo(np.array(pts[:-1] + [alvo]), larg, fitas, solto=False, nasce=True, **(K_LISO | k))
 
     def anel_(self, centro, eixo, raio=0.044, larg=0.014, voltas=2):
         """O elástico que segura o cabelo."""
@@ -285,7 +285,7 @@ def franja():
 
 def cortina():
     """Repartido ao meio, com a franja abrindo para os dois lados."""
-    c = Corte(19, beira=BEIRA_LONGA)
+    c = Corte(19, beira=BEIRA)
     k = K_LONGO | {"junta": 0.55}
     for az, el, x, comp in ((3, 58, 0.85, 0.40), (10, 62, 0.85, 0.44), (18, 66, 0.80, 0.45), (6, 72, 0.80, 0.46), (30, 64, 0.70, 0.42)):
         c.leva(el, [az], (0.55, x, -0.10, 0.40), comp, 0.050, peso=0.95, solta=0.026, rente=0.012, pares=True, treme=0.3, **k)
@@ -319,7 +319,7 @@ def mullet():
 # ---------------------------------------------------------------- médios e longos
 def chanel():
     """Reto na altura do queixo."""
-    c = Corte(23, beira=BEIRA_LONGA)
+    c = Corte(23, beira=BEIRA)
     k = K_LONGO | {"junta": 0.28, "fim": 0.42, "varia": 0.02}
     c.leva(61, (-46, 30, 8), (0.90, 0.45, -0.10, 0.28), 0.30, 0.044, peso=0.95, solta=0.028, treme=0.3, **k)
     for el, a0, a1, n, comp in ((84, 40, 320, 9, 0.56), (70, 52, 308, 13, 0.54), (54, 58, 302, 14, 0.49), (38, 62, 298, 14, 0.43), (20, 70, 290, 13, 0.36)):
@@ -329,7 +329,7 @@ def chanel():
 
 def longo():
     """Liso e comprido, repartido de lado."""
-    c = Corte(25, beira=BEIRA_LONGA)
+    c = Corte(25, beira=BEIRA)
     k = K_LONGO | {"varia": 0.06}
     aj = folga_nos_ombros(0.052)
     for az, el, x, comp in ((-36, 57, -0.55, 0.40), (-20, 61, -0.60, 0.44), (-4, 62, 0.62, 0.42), (9, 62, 0.72, 0.44), (22, 61, 0.72, 0.42), (38, 57, 0.6, 0.38)):
@@ -342,7 +342,7 @@ def longo():
 
 
 def ondulado():
-    c = Corte(27, beira=BEIRA_LONGA)
+    c = Corte(27, beira=BEIRA)
     k = K_LONGO | {"varia": 0.10}
     aj = folga_nos_ombros(0.055)
     for az, el, x, comp in ((-36, 58, -0.45, 0.50), (-20, 62, -0.40, 0.56), (2, 62, 0.70, 0.58), (16, 62, 0.75, 0.56), (32, 59, 0.65, 0.52)):
@@ -354,7 +354,7 @@ def ondulado():
 
 def jogado():
     """Longo, todo para um lado, cobrindo parte do rosto."""
-    c = Corte(29, beira=BEIRA_LONGA)
+    c = Corte(29, beira=BEIRA)
     k = K_LONGO
     aj = folga_nos_ombros(0.052)
     for az, el, x, comp in ((-44, 54, 0.75, 0.60), (-30, 58, 0.85, 0.70), (-15, 61, 0.90, 0.78), (0, 62, 0.90, 0.80), (15, 61, 0.85, 0.78), (30, 58, 0.75, 0.74), (45, 55, 0.6, 0.70)):
@@ -442,7 +442,7 @@ def franja_solta(c, k=None):
 
 def rabo():
     """Rabo de cavalo alto."""
-    c = Corte(11, 0.88, BEIRA_LONGA)
+    c = Corte(11, 0.88, BEIRA)
     p, n = CABECA.cranio(180, 38)
     no = p + n * 0.030
     base_presa(c, no)
@@ -472,7 +472,7 @@ def samurai():
 
 def coque():
     """Dois coques, um de cada lado."""
-    c = Corte(41, 0.88, BEIRA_LONGA)
+    c = Corte(41, 0.88, BEIRA)
     k = {"grossa": 0.55, "junta": 0.4, "cheio": 0.5, "fim": 0.5, "varia": 0.02, "solto": False}
     for s in (1, -1):
         p, n = CABECA.cranio(s * 116, 58)
@@ -494,7 +494,7 @@ def coque():
 
 def maria():
     """Duas marias-chiquinhas."""
-    c = Corte(43, 0.88, BEIRA_LONGA)
+    c = Corte(43, 0.88, BEIRA)
     for s in (1, -1):
         p, n = CABECA.cranio(s * 108, 40)
         no = p + n * 0.024
@@ -511,7 +511,7 @@ def maria():
 
 def tranca():
     """Trança grossa caindo por cima do ombro."""
-    c = Corte(45, 0.88, BEIRA_LONGA)
+    c = Corte(45, 0.88, BEIRA)
     p, n = CABECA.cranio(150, -14)
     no = p + n * 0.020
     base_presa(c, no, 0.016)
@@ -558,7 +558,7 @@ def nago():
 
 def trancinhas():
     """Box braids compridas."""
-    c = Corte(51, off=0.005, beira=BEIRA_LONGA)
+    c = Corte(51, off=0.005, beira=BEIRA)
     aj = folga_nos_ombros(0.045)
     for el, a0, a1, n, comp in ((58, -40, 40, 6, 0.50), (74, -170, 170, 7, 0.80), (56, 56, 304, 10, 0.80), (38, 62, 298, 11, 0.76), (20, 74, 286, 10, 0.70), (0, 116, 244, 7, 0.60)):
         for az in np.linspace(a0, a1, n):

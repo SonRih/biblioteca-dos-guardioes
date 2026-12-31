@@ -82,6 +82,7 @@ export function assemble({
   temper,
   edges = {},
   wings = [],
+  mood = {},
   light,
 }: {
   sheet: Sheet;
@@ -91,6 +92,8 @@ export function assemble({
   temper: Temper;
   edges?: Edges;
   wings?: readonly Wing[];
+  /** Quanto vale cada expressão neste rosto: a boca séria não sorri, o olho fechado não pisca. */
+  mood?: Partial<Record<string, number>>;
   light: Light;
 }) {
   const rig = createRig(sheet.ossos);
@@ -246,7 +249,8 @@ export function assemble({
     },
     express(face: Partial<Record<string, number>>) {
       for (const { mesh, targets } of faces)
-        for (const [target, i] of targets) given(mesh.morphTargetInfluences)[i] = face[target] ?? 0;
+        for (const [target, i] of targets)
+          given(mesh.morphTargetInfluences)[i] = (face[target] ?? 0) * (mood[target] ?? 1);
     },
     /** Solta os efeitos deste instante. */
     emit({ trail, scratch, bursts: due }: Moment, now: number, bursts: Bursts) {

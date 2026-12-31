@@ -96,8 +96,9 @@ class Cabeleira:
         self.rasgo = rasgo
         self.partes, self.tufos = [], []
 
-    def fita(self, p, larg, grossa, torce=0.0, cheio=0.30, fim=0.10, tufo=-1, t0=0.0, t1=1.0, escuro=0.0, cores=None, seg=SEGMENTOS):
-        """`larg` é a meia largura; ela cresce até `cheio` e termina em `fim` da largura."""
+    def fita(self, p, larg, grossa, torce=0.0, cheio=0.30, fim=0.10, tufo=-1, t0=0.0, t1=1.0, escuro=0.0, cores=None, seg=SEGMENTOS, nasce=False):
+        """`larg` é a meia largura; ela cresce até `cheio` e termina em `fim` da largura. `nasce`: a raiz aparece, então é
+        nela que o fio acaba em pontas (a outra ponta some no prendedor)."""
         n = seg + 1
         p = refaz(p, n)
         t = np.linspace(0, 1, n)
@@ -111,7 +112,8 @@ class Cabeleira:
         no = _un(lado[:, None] * (PERFIL[None, :, 0, None] * 0.9) + fora[:, None] * np.where(PERFIL[:, 1] >= 0, 0.35 + PERFIL[:, 1], -1.0)[None, :, None])
         vao = min(larg * 2 / 0.34, 0.42)
         u0 = self.rnd.uniform(0, 1 - vao)
-        uv = np.stack(np.broadcast_arrays(u0 + PERFIL[None, :, 2] * vao, t[:, None]), -1)
+        v = np.interp(t, (0, 0.12, 1), (1.04, 0.62, 0.08)) if nasce else t
+        uv = np.stack(np.broadcast_arrays(u0 + PERFIL[None, :, 2] * vao, v[:, None]), -1)
         raiz, base, ponta = cores or self.cores
         a, b = np.clip(t / 0.22, 0, 1)[:, None], np.clip((t - 0.42) / 0.58, 0, 1)[:, None] ** 1.3
         rgb = (raiz * (1 - a) + base * a) * (1 - b) + ponta * b
@@ -133,7 +135,7 @@ class Cabeleira:
             }
         )
 
-    def tufo(self, p, larg, n=5, grossa=0.42, junta=0.55, cheio=0.32, espalha=0.0, solto=True, varia=0.12, fim=0.10, miolo=True, cores=None):
+    def tufo(self, p, larg, n=5, grossa=0.42, junta=0.55, cheio=0.32, espalha=0.0, solto=True, varia=0.12, fim=0.10, miolo=True, cores=None, nasce=False):
         """`junta`: quanto as fitas se encontram na ponta. `solto`: tem corrente própria; senão anda com a cabeça."""
         p = suaviza(refaz(p, 30), 10)
         idx = len(self.tufos)
@@ -141,7 +143,7 @@ class Cabeleira:
         r = self.rnd
         t = np.linspace(0, 1, 30)[:, None]
         _, lado, fora = quadro(p, self.cabeca.centro)
-        k = dict(tufo=idx, cores=cores)
+        k = dict(tufo=idx, cores=cores, nasce=nasce)
         if miolo:  # a fita do fundo: larga e escura, fecha os vãos
             self.fita(p - fora * larg * 0.10, larg * 0.88, grossa * 0.8, 0, cheio, fim, t1=1.0, escuro=0.34, **k)
         for i in range(n):
@@ -161,23 +163,36 @@ class Cabeleira:
         self.fita(p, larg, 0.5, tufo=idx, **k)
 
     def couro(self, linha, off=0.006, tom=1.0):
-        """A base rente à cabeça: `linha(az)` é a altura, em graus, em que o cabelo começa."""
-        cab, ok = self.cabeca, []
+        """A base rente à cabeça: `linha(az)` é a altura, em graus, em que o cabelo começa. Quem desenha a testa são as pontas
+        dos fios: a malha passa da linha e o recorte segue a distância até ela, também onde ela desce a pique, na têmpora."""
+        cab = self.cabeca
         centro, tam = cab.centro, cab.tam
-        for p, k in zip(cab.verts, cab.nela):
+        borda = np.array([cab.cranio(az, linha(az))[0] for az in np.arange(-180, 181, 1.5)])
+        perto = cKDTree(refaz(borda, 900))
+
+        # a orelha é o que mais sobra para o lado; o cabelo contorna essa elipse
+        face = cab.verts[cab.verts[:, 2] > cab.queixo]
+        abas = face[np.argsort(-np.abs(face[:, 0]))[:60], 1:]
+        meio, vao = (abas.max(0) + abas.min(0)) / 2, (abas.max(0) - abas.min(0)) / 2 + (0.008, 0.006)
+
+        def orelha(p):
+            fora = (np.linalg.norm((p[:, 1:] - meio) / vao, axis=1) - 1) * vao.min()
+            return np.where(np.abs(p[:, 0]) > tam * 0.262, fora, 1.0)
+
+        def dentro(p):
+            """Distância até a linha do cabelo, em metros; negativa do lado da pele."""
             d = p - centro
-            ok.append(k and math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))) > linha(math.degrees(math.atan2(d[0], -d[1]))))
-        orelha = (np.abs(cab.verts[:, 0]) > tam * 0.262) & (cab.verts[:, 2] < centro[2] + 0.02)
-        obj = casca(np.array(ok) & ~orelha, off, 1, de=(cab.verts, [tuple(f) for f in cab.faces]))
+            az, el = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1])))
+            return np.minimum(perto.query(p)[0] * np.where(el > [linha(a) for a in az], 1, -1), orelha(p))
+
+        obj = casca(cab.nela & (dentro(cab.verts) > -0.020) & (orelha(cab.verts) > -0.008), off, 2, de=(cab.verts, [tuple(f) for f in cab.faces]))
         obj.data.calc_loop_triangles()
         co, no = pontos(obj), normais(obj)
         tri = np.array([t.vertices[:] for t in obj.data.loop_triangles])
         bpy.data.objects.remove(obj)
         d = co - centro
-        az, el = np.arctan2(d[:, 0], -d[:, 1]), np.degrees(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1])))
-        # na beira, o fio acaba em pontas: a testa não termina numa linha dura
-        dentro = el - np.array([linha(math.degrees(a)) for a in az])
-        v = np.interp(dentro, (-2, 3, 9, 26), (1.0, 0.86, 0.45, 0.10))
+        az = np.arctan2(d[:, 0], -d[:, 1])
+        v = np.interp(dentro(co - no * off), (-0.012, 0.0, 0.010, 0.024, 0.060), (1.30, 0.94, 0.78, 0.45, 0.10))
         tras = np.array([0, 1.0, -0.35])
         tom = (self.cores[0] * 0.55 + self.cores[1] * 0.25) * tom
         volta_ = np.round(az[tri].max(1) - az[tri].min(1), 2) > 3  # a emenda de trás

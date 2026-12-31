@@ -147,6 +147,8 @@ def posa(co, W):
 QUER = {"piscar": {"EYE_Close": 1}, "raiva": {"BRW_Angry": 1, "EYE_Angry": 0.8, "MTH_Angry": 0.5}, "sorriso": {"MTH_Fun": 1, "BRW_Fun": 0.5, "EYE_Joy": 0.12}, "grito": {"MTH_A": 1.0, "BRW_Angry": 0.4}, "desdem": {"MTH_Up": 0.4, "EYE_Close": 0.22, "BRW_Surprised": 0.35}}
 #: Boca de cada um, em repouso: as mesmas peças de rosto que o modelo original traz.
 BOCAS = {"b_sorriso": {"MTH_Joy": 0.55, "MTH_Up": 0.3}, "b_aberta": {"MTH_Fun": 1.0}, "b_gargalhada": {"MTH_Joy": 1.0, "EYE_Joy": 0.25}, "b_seria": {"MTH_Down": 0.9}, "b_surpresa": {"MTH_O": 0.75, "BRW_Surprised": 0.4}, "b_triste": {"MTH_Sorrow": 1.0, "BRW_Sorrow": 0.5}, "b_brava": {"MTH_Angry": 1.0}, "b_beijo": {"MTH_U": 1.0}}
+#: Feições soltas, para o app compor olhos, sobrancelhas e boca de cada pessoa.
+FEICOES = {"o_feliz": {"EYE_Joy": 1}, "o_fecha": {"EYE_Close_L": 1}, "o_bravo": {"EYE_Angry": 1}, "o_triste": {"EYE_Sorrow": 1}, "o_susto": {"EYE_Surprised": 1}, "s_brava": {"BRW_Angry": 1}, "s_triste": {"BRW_Sorrow": 1}, "s_alta": {"BRW_Surprised": 1}, "b_canto": {"MTH_Up": 1}, "b_presas": {"HA_Fung1": 1}}
 partes, faltou = [], set()
 for m in doc["meshes"][:2]:
     junta = [nosso(nos[j]["name"]) for j in doc["skins"][nos[doc["meshes"].index(m)]["skin"]]["joints"]]
@@ -173,7 +175,7 @@ for m in doc["meshes"][:2]:
         morfo = {}
         if m is doc["meshes"][0]:
             nomes = m.get("extras", p.get("extras", {}))["targetNames"]
-            for n, mistura in (QUER | BOCAS).items():
+            for n, mistura in (QUER | BOCAS | FEICOES).items():
                 soma = np.zeros_like(co)
                 for k, f in mistura.items():
                     i = next((i for i, t in enumerate(nomes) if t.endswith("Fcl_" + k)), None)
@@ -195,5 +197,5 @@ for q in partes:
     k = f"{n}{nomes.count(n) - 1}" if nomes.count(n) > 1 else n
     out |= {f"{k}_co": zup(q["co"] - [0, chao, 0]), f"{k}_no": zup(q["no"]), f"{k}_uv": q["uv"], f"{k}_W": q["W"].astype(np.float32), f"{k}_tri": q["tri"]}
     out |= {f"{k}_x_{m}": zup(d).astype(np.float32) for m, d in q["morfo"].items()}
-np.savez_compressed(sai, ossos=np.array(ORDEM), pais=np.array([onde.get(PAI.get(b), -1) for b in ORDEM]), juntas=zup(Tm - [0, chao, 0]), expressoes=np.array(list(QUER) + list(BOCAS)), **out)
+np.savez_compressed(sai, ossos=np.array(ORDEM), pais=np.array([onde.get(PAI.get(b), -1) for b in ORDEM]), juntas=zup(Tm - [0, chao, 0]), expressoes=np.array(list(QUER) + list(BOCAS) + list(FEICOES)), **out)
 print("CORPO", len(ORDEM), "ossos", [(k[:-3], len(v)) for k, v in out.items() if k.endswith("_co")], "faltou", faltou)
