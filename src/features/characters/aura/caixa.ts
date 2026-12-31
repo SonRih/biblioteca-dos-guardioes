@@ -32,9 +32,9 @@ export interface AuraPlace {
   view: () => Viewpoint;
   who: () => Silhouette | null;
   /** Quanto do efeito aparece, de 0 a 1. */
-  power?: () => number;
+  power: () => number;
   /** A entrada em andamento e há quantos segundos ela começou. */
-  arrival?: () => { grade: Grade; seconds: number } | null;
+  arrival: () => { grade: Grade; seconds: number } | null;
 }
 /** Uma pessoa em pé, como na foto. */
 export const STANDING: Viewpoint = { turn: 0.16, high: 1.66, near: 1, across: 0, size: 1 };
@@ -59,6 +59,8 @@ export function photoPlace(
   };
   return {
     view: () => view,
+    power: () => 1,
+    arrival: () => null,
     who: () => {
       if (!asked) {
         asked = true;

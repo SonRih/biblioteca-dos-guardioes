@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { AURAS, BODIES, LEGENDS, SKINS, type Style } from '../../domain/characters/catalog';
+import { AURAS, BODIES, LEGENDS, SKINS, STANDS, type Style } from '../../domain/characters/catalog';
 import {
   atStage,
   closedSkin,
@@ -27,6 +27,7 @@ import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { FormError } from '../../shared/ui/FormError';
 import { useWardrobe } from '../progress/use-progress';
+import { RarityLabel } from '../wardrobe/Rarity';
 import { Choice, GRID } from './Choice';
 import { Swatches } from './ColorZones';
 import { CreatorStage } from './CreatorStage';
@@ -35,7 +36,7 @@ import { PetPanel } from './PetPanel';
 import { SavedLooks, type Saved } from './SavedLooks';
 import { SlotPanel, SlotTabs, StyleFilter } from './SlotPanel';
 import { StagePicker } from './StagePicker';
-import { LEGEND_STANDS } from './stands';
+import { standArt } from './stands';
 
 /** Desfazer e refazer: cada escolha é um passo, e nada é salvo até a pessoa mandar. */
 function useHistory(initial: CharacterLook) {
@@ -136,7 +137,7 @@ function Models({
   );
 }
 
-/** Os pedestais das lendárias: experimentar é livre; salvar pede a coleção inteira. */
+/** Os pedestais: os de missão e presente, e os que cada coleção completa libera. Experimentar é livre; salvar, só os da pessoa. */
 function Stands({
   look,
   wardrobe,
@@ -146,15 +147,25 @@ function Stands({
   wardrobe: Wardrobe | undefined;
   set: (update: (look: CharacterLook) => CharacterLook) => void;
 }) {
+  // O de um presente que a pessoa ainda não abriu é surpresa: só aparece depois de ganho.
+  const prizes = STANDS.flatMap(({ value, label }) => {
+    const piece = wardrobe?.pieces.find((item) => item.assetRef === `pedestal-${value}`);
+    return piece ? [{ value, label, rarity: piece.rarity }] : [];
+  });
+  const options = [
+    { value: null, label: 'Automático', rarity: null },
+    ...prizes,
+    ...LEGENDS.map((legend) => ({ ...legend, rarity: null })),
+  ];
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 font-display text-lg">Pedestal</legend>
       <p className="mb-3 text-sm text-muted">
-        A lendária completa traz o dela. Com as três skins de uma coleção, o pedestal vale para
-        qualquer roupa.
+        No automático, cada roupa fica no pedestal dela. Os outros valem para qualquer roupa: uns
+        vêm de missões, outros de completar uma coleção.
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[{ value: null, label: 'Automático' }, ...LEGENDS].map(({ value, label }) => {
+        {options.map(({ value, label, rarity }) => {
           const open = value === null || standOpen(wardrobe, value);
           return (
             <button
@@ -173,13 +184,19 @@ function Stands({
             >
               {value && (
                 <img
-                  src={LEGEND_STANDS[value]}
+                  src={standArt(value)}
                   alt=""
+                  loading="lazy"
                   className={cn('w-full', !open && 'opacity-60 saturate-50')}
                 />
               )}
               {label}
-              {!open && <span className="text-muted">Falta completar a coleção</span>}
+              <RarityLabel rarity={rarity} />
+              {!open && (
+                <span className="text-muted">
+                  {rarity ? 'Falta ganhar' : 'Falta completar a coleção'}
+                </span>
+              )}
             </button>
           );
         })}

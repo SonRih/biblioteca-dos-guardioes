@@ -1,7 +1,7 @@
 -- ADR-101: anúncio uma semana antes, prêmios da Páscoa e da Festa Junina e o tempo do ano.
 begin;
 
-select plan(20);
+select plan(19);
 
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local');
 
@@ -19,7 +19,6 @@ select ok(pg_temp.festas('2027-03-13') not like '%PASCOA%', 'oito dias antes a P
 select ok(pg_temp.festas('2027-03-14') like '%PASCOA%', 'sete dias antes ela é anunciada');
 select is(pg_temp.festas('2027-05-24'), '', 'fora de época não há festa nenhuma');
 select is(pg_temp.festas('2027-05-25'), 'FESTA_JUNINA', 'a Festa Junina é anunciada em 25 de maio');
-select is((pg_temp.w('2027-05-24') -> 'event')::text, 'null', 'a versão anterior do app segue o mesmo prazo');
 select is(pg_temp.festas('2026-12-26'), '', 'em dezembro nada do ano que vem aparece');
 
 -- 2. A skin da festa também espera o anúncio ----------------------------------------------------------------

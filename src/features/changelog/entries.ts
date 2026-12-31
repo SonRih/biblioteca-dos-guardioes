@@ -22,8 +22,40 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-31',
-    title: 'Personagens refeitos por peças, mascotes que crescem e efeitos novos',
+    title: 'Personagens refeitos, mascotes que crescem e missões que você escolhe',
     changes: [
+      {
+        kind: 'novo',
+        text: 'Agora você escolhe a missão: uma skin, um mascote e um efeito ou pedestal por vez, as três juntas. Só conta o que você registrar com ela escolhida, e trocar não apaga o que já foi feito.',
+      },
+      {
+        kind: 'novo',
+        text: 'Recomeço: skins, mascotes, efeitos e os presentes de 2026 voltaram a zero, com missões novas e bem diferentes entre si. Jogos, zerados, horas, nível, XP e medalhas continuam como estavam.',
+      },
+      {
+        kind: 'novo',
+        text: 'Presente de boas-vindas para todo mundo, com uma skin lendária e o primeiro mascote. Está no Início.',
+      },
+      {
+        kind: 'novo',
+        text: 'O presente de Natal e o baú do ano podem ser abertos de novo até 31 de janeiro, com rena, pedestal, skin e fogos que não existiam.',
+      },
+      {
+        kind: 'novo',
+        text: 'Catorze pedestais para ganhar, do tronco encantado à boca do vulcão. Valem com qualquer roupa.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Abrir um presente ficou outra coisa: a luz entra na caixa, a tampa voa e cada item aparece no seu personagem, em 3D.',
+      },
+      {
+        kind: 'melhoria',
+        text: 'Guarda-roupa com abas, filtro por raridade e as missões de agora no alto.',
+      },
+      {
+        kind: 'correcao',
+        text: 'As luzes das entradas (o facho, o chão rachado e a explosão da lendária) não apareciam no palco 3D, e a queda da épica apagava o cabelo. Corrigido.',
+      },
       {
         kind: 'novo',
         text: 'Todas as skins foram refeitas no estilo do Guardião da Alvorada, em 3D. O boneco antigo saiu do app.',

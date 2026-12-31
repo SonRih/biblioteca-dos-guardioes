@@ -54,9 +54,11 @@ export const questEvents = (events: readonly GameEvent[]): GameEvent[] =>
   events.filter((event) => event.kind === 'QUESTS' && eventInfo(event.series) !== null);
 
 /** "De 30 de janeiro a 30 de março", "Até 30 de março" ou "Último dia". */
-export function eventWhen(event: Pick<GameEvent, 'open' | 'startsOn' | 'endsOn'>, today: string) {
-  if (!event.open) {
-    return `De ${formatDayMonth(event.startsOn)} a ${formatDayMonth(event.endsOn)}`;
-  }
-  return event.endsOn === today ? 'Último dia' : `Até ${formatDayMonth(event.endsOn)}`;
+export function eventWhen(
+  { open, startsOn, endsOn }: Pick<GameEvent, 'open' | 'startsOn' | 'endsOn'>,
+  today: string,
+) {
+  if (endsOn === null) return 'Sem prazo';
+  if (!open) return `De ${formatDayMonth(startsOn)} a ${formatDayMonth(endsOn)}`;
+  return endsOn === today ? 'Último dia' : `Até ${formatDayMonth(endsOn)}`;
 }

@@ -83,14 +83,15 @@ describe('Retrospectiva (ADR-087)', () => {
     expect(progress.claimYearGift).toHaveBeenCalledWith(2026);
     // A carta sai primeiro; depois, um prêmio por vez.
     expect(await screen.findByText('Sua carta de 2026')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Tirar mais um (2 no baú)' }));
+    await user.click(screen.getByRole('button', { name: 'Tirar o primeiro prêmio (2 no baú)' }));
     expect(screen.getAllByText('Especialista de 2026')[0]).toBeVisible();
     expect(screen.queryByText('Moldura Mostrador Solar 2026')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Tirar mais um (1 no baú)' }));
+    await user.click(screen.getByRole('button', { name: 'Tirar mais um' }));
     expect(screen.getByText('Moldura Mostrador Solar 2026')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Ver tudo junto' }));
+    expect(screen.getByRole('heading', { name: 'O que o seu 2026 rendeu' })).toBeVisible();
     expect(screen.getByText(/Faltam 2 metas para o baú de ouro/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Equipar no perfil' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Usar tudo agora' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.getByRole('heading', { name: 'Até a próxima aventura' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Rever do começo' }));

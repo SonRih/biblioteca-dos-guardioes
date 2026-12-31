@@ -11,8 +11,8 @@ import { PetLevel, PetStages } from '../characters/PetGrowth';
 import { petPhoto } from '../characters/photos';
 import { TurnButton } from '../characters/TurnButton';
 import { useCompanionActions } from '../companions/use-companions';
-import { useClaimSkin } from '../progress/use-progress';
-import { QuestList } from './QuestList';
+import { HowEarned } from './HowEarned';
+import { MissionAction } from './MissionAction';
 import { RarityLabel } from './Rarity';
 import { RARITY_FRAMES, rarityLight } from './rarity-frames';
 
@@ -23,12 +23,13 @@ export function PetCard({
   piece,
   name,
   look,
+  onClaimed,
 }: {
   piece: WardrobePiece;
   name: PetName;
   look: CharacterLook;
+  onClaimed: () => void;
 }) {
-  const claim = useClaimSkin();
   const { setLook } = useCompanionActions();
   const toast = useToast();
   const { motto, mount } = petKind(name);
@@ -60,26 +61,15 @@ export function PetCard({
         {together ? 'Deixar em casa' : 'Levar comigo'}
       </Button>
     );
-  } else if (claimable(piece)) {
-    action = (
-      <Button
-        loading={claim.isPending}
-        onClick={() => {
-          claim.mutate({ id: piece.id, name: piece.name });
-        }}
-      >
-        Resgatar
-      </Button>
-    );
   } else {
-    action = <QuestList quests={piece.quests} />;
+    action = <MissionAction item={piece} track="PET" onClaimed={onClaimed} />;
   }
   return (
     <li
       id={piece.id}
       data-item={piece.assetRef}
       className={cn(
-        'flex flex-col gap-4 rounded-2xl border bg-surface p-3 sm:p-5 lg:flex-row',
+        'flex scroll-mt-40 flex-col gap-4 rounded-2xl border bg-surface p-3 sm:p-5 lg:flex-row',
         RARITY_FRAMES[rarity].border,
       )}
     >
@@ -96,7 +86,7 @@ export function PetCard({
             draggable={false}
             className={cn(
               'aspect-square w-full max-w-64 object-contain 2xl:max-w-80 drop-shadow-[0_14px_16px_rgb(0_0_0/0.45)]',
-              !owned && !claimable(piece) && 'saturate-[0.6]',
+              !owned && !piece.chosen && !claimable(piece) && 'saturate-[0.6]',
             )}
           />
         )}
@@ -111,6 +101,7 @@ export function PetCard({
         </p>
         {growth && <PetLevel growth={growth} />}
         <PetStages name={name} level={level} />
+        <HowEarned item={piece} />
         <div className="mt-auto flex flex-col gap-2">
           {action}
           <div className="flex flex-wrap gap-2">

@@ -24,9 +24,11 @@ import {
   bunting,
   constellation,
   crescent,
+  crests,
   drops,
   drums,
   eggs,
+  fireworks,
   galaxy,
   glitch,
   hoop,
@@ -176,6 +178,18 @@ const FREE = {
       wind(SKY, 3, { p: [1.08, 3.1, 0.2, 0.035] }),
       trails(SKY, 6, { p: [1.3, 3.0, 0.09, 0.013], q: [2.6, 0.16, 6, 48], r: [15] }),
       planes(['#ff9ab8', '#7cc6ff', '#ffd35a'], 6, { p: [1.3, 3.0, 0.09, 0.42], q: [0, 0.16, 6] }),
+    ],
+  },
+  fogos: {
+    bloom: 0.8,
+    layers: [
+      ...fireworks(['#ff4f9a', '#3fb4ff', '#ffc93a'], 6),
+      ...fireworks(['#5fe08a', '#b98aff', '#fff2c8'], 2, { p: [1.2, 2.5, 0.33, 0.5] }),
+      loose('cai', 'brilho', ['#a86a10', '#ffd35a', '#fff8dc'], 40, {
+        p: [1.6, 3.6, 4.5, 0.05],
+        q: [0.5, 0.1, 0, 0.6],
+      }),
+      rim(['#a86a10', '#ffd35a', '#fff8dc'], 0.45, { from: [0, 1] }),
     ],
   },
   vagalumes: {
@@ -572,6 +586,17 @@ const LEGEND = {
       rim(['#5a3a10', '#ffc04a', '#fff4d0'], 0.7, { from: [0, 1] }),
     ],
   },
+  estandarte: {
+    bloom: 0.55,
+    layers: [
+      circle(['#7a4200', '#f0a63a', '#fff0c8'], { p: [1.35, 0, 0.18, 0.7] }),
+      crests(['#241a2e', '#f0a63a', '#ffe9b8'], 5, { q: [5] }),
+      wind(['#8a5200', '#ffb84a', '#fff4dc'], 2, { p: [1.12, 2.8, 0.2, 0.05] }),
+      rays(['#8a5200', '#ffb84a', '#fff4dc'], 22),
+      embers(GOLD, 44),
+      rim(['#8a5200', '#ffb84a', '#fff4dc'], 0.7, { from: [0, 1] }),
+    ],
+  },
   alvorada: {
     bloom: 0.75,
     layers: [
@@ -684,6 +709,20 @@ const FESTIVE = {
       fall('confete', ['#ef4a3c', '#ffc02e', '#37b36a'], 60, 0.05, 5),
       voxels(['#ef4a3c', '#ffc02e', '#2f8fe8'], 20, { p: [1.3, 3.0, 3.4, 0.14] }),
       glints(['#a86a10', '#ffd35a', '#fff8dc'], 16),
+    ],
+  },
+  virada: {
+    bloom: 0.85,
+    layers: [
+      ...fireworks(['#ff4f9a', '#3fb4ff', '#ffc93a'], 7, { p: [1.5, 3.1, 0.42, 0.85] }),
+      ...fireworks(['#5fe08a', '#b98aff', '#fff2c8'], 3, { p: [1.25, 2.4, 0.36, 0.55] }),
+      waves(['#a86a10', '#ffd35a', '#fff8dc'], { p: [1.5, 0, 0.35, 0.05] }),
+      loose('cai', 'brilho', ['#a86a10', '#ffd35a', '#fff8dc'], 60, {
+        p: [1.7, 3.7, 4.5, 0.055],
+        q: [0.5, 0.1, 0, 0.6],
+      }),
+      embers(GOLD, 36, 0.026),
+      rim(['#a86a10', '#ffd35a', '#fff8dc'], 0.7, { from: [0, 1] }),
     ],
   },
   lanterna: {

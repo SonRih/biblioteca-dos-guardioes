@@ -385,7 +385,16 @@ function giftItem(
   name: string,
   assetRef: string | null,
 ): GiftItem {
-  return { id: `g-${name}`, key: name, type, name, asset_ref: assetRef, tier, owned: false };
+  return {
+    id: `g-${name}`,
+    key: name,
+    type,
+    name,
+    asset_ref: assetRef,
+    rarity: null,
+    tier,
+    owned: false,
+  };
 }
 
 export function retrospectiveFixture(

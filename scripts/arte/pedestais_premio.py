@@ -24,6 +24,9 @@ PRIZES = {
     "tesouro": (("#7a1722", 0.6), ("#a3202c", 0.75), ("#ffcf5a", 0.15, 1)),
     "castelo": (("#8d8f96", 0.9), ("#a9abb2", 0.85), ("#6b6d75", 0.8)),
     "santuario": (("#5d6b6a", 0.9), ("#74837f", 0.85), ("#49e0c4", 0.3, 0, 0, 5)),
+    # os dos presentes de 2026: a vila do Natal e a festa da Virada
+    "vila": (("#dfe9f6", 0.85), ("#bfe0f4", 0.12, 0, 1), ("#ffcf7a", 0.3, 0, 0, 4)),
+    "virada": (("#f4efe4", 0.25, 0, 0.8), ("#fbf7ee", 0.2, 0, 0.9), ("#f0bc4a", 0.18, 1)),
 }
 
 
@@ -411,3 +414,91 @@ def ornaments(kind, rnd):
         for i in range(8):
             a = i / 8 * TAU
             tube([around(a, 0.56, 0.004), around(a + 0.39, 1.02, 0.004), around(a + 0.785, 0.56, 0.004)], 0.01, shine, bezier=False)
+    elif kind == "vila":
+        snow = mat("#f2f7fd", 0.9)
+        for i in range(64):  # neve fofa em volta
+            a = i / 64 * TAU + rnd.uniform(-0.03, 0.03)
+            r = rnd.uniform(0.13, 0.22)
+            ball(around(a, rnd.uniform(1.62, 1.8), -0.33 + rnd.uniform(0, 0.05)), (r, r, r * 0.55), snow)
+        lathe([(1.5, -0.12), (1.66, -0.13), (1.84, -0.25), (1.93, -0.4), (1.5, -0.4)], snow, segments=96, ring=True)
+        wall, warm = [mat(c, 0.8) for c in ("#a8432f", "#c98b4a", "#7a4a34", "#b9593a")], glow("#ffc45a", 7)
+        homes = ((-1.12, 1.18, 0), (-0.74, 0.92, 1), (0.76, 0.96, 2), (1.14, 1.22, 3), (2.2, 1.1, 1), (-2.2, 1.1, 2), (2.75, 1.0, 0), (-2.75, 1.0, 3))
+        for a, s, w in homes:
+            at, turn = around(a, 1.83, -0.27), math.degrees(a) * 0.55
+            box(at + Vector((0, 0, 0.12 * s)), (0.24 * s, 0.17 * s, 0.24 * s), wall[w], (0, 0, turn), 0.008)
+            roof = [(-0.17 * s, 0.22 * s), (0, 0.41 * s), (0.17 * s, 0.22 * s), (0.145 * s, 0.2 * s), (0, 0.355 * s), (-0.145 * s, 0.2 * s)]
+            plate(roof, 0.24 * s, snow, at, (0, 0, turn), 0.018)
+            plate([(-0.12 * s, 0.22 * s), (0, 0.35 * s), (0.12 * s, 0.22 * s)], 0.168 * s, wall[w], at, (0, 0, turn), 0.002)
+            side = Vector((math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0))
+            out = Vector((math.sin(math.radians(turn)), -math.cos(math.radians(turn)), 0)) * 0.088 * s
+            for x, z in ((-0.06, 0.13), (0.06, 0.13)):
+                box(at + side * x * s + out + Vector((0, 0, z * s)), (0.052 * s, 0.012, 0.066 * s), warm, (0, 0, turn), 0.003)
+            box(at + out + Vector((0, 0, 0.05 * s)), (0.05 * s, 0.014, 0.1 * s), mat("#3a2417", 0.8), (0, 0, turn), 0.004)
+            ball(at + out + Vector((0, 0, 0.255 * s)), 0.016 * s, warm)
+            box(at + side * 0.075 * s + Vector((0, 0.02, 0.36 * s)), (0.045 * s, 0.045 * s, 0.13 * s), mat("#6a3a2c", 0.9), (0, 0, turn), 0.004)
+            ball(at + side * 0.075 * s + Vector((0, 0.02, 0.43 * s)), (0.035 * s, 0.035 * s, 0.018 * s), snow)
+        green = [mat(c, 0.9) for c in ("#1f5a3c", "#2a6e49")]
+        for i, (a, s) in enumerate(((-1.36, 1.25), (-0.94, 0.82), (-0.52, 0.62), (0.55, 0.66), (0.95, 0.86), (1.36, 1.3), (1.75, 1.0), (-1.75, 1.0), (2.45, 1.1), (-2.45, 1.1), (3.1, 1.2))):
+            at = around(a, 1.9 if abs(a) < 1.2 else 1.85, -0.36)
+            tube([at, at + Vector((0, 0, 0.09 * s))], 0.022 * s, mat("#5a3a24", 0.9), bezier=False)
+            for k in range(4):
+                z, r = 0.06 + 0.105 * k, 0.155 - 0.032 * k
+                lathe([(0.004, (z + 0.17) * s), (r * 0.45 * s, (z + 0.075) * s), (r * s, z * s), (0.004, (z + 0.02) * s)], green[i % 2], at, segments=16, subsurf=0)
+                lathe([(0.004, (z + 0.176) * s), (r * 0.42 * s, (z + 0.088) * s), (r * 0.78 * s, (z + 0.036) * s), (0.004, (z + 0.06) * s)], snow, at, segments=16, subsurf=0)
+            for k in range(9):
+                b, h = k * 2.4, 0.09 + 0.045 * k
+                ball(at + Vector((math.sin(b) * (0.15 - 0.013 * k) * s, math.cos(b) * (0.15 - 0.013 * k) * s, h * s)), 0.013 * s, glow(("#ffd45e", "#ff5a5a", "#6ad0ff")[k % 3], 6))
+            ball(at + Vector((0, 0, 0.56 * s)), 0.024 * s, glow("#ffe08a", 9))
+        for a in (-0.3, 0.3):  # postes de luz na frente
+            at = around(a, 1.93, -0.38)
+            tube([at, at + Vector((0, 0, 0.3))], 0.0095, mat("#20242e", 0.4, 1), bezier=False)
+            ball(at + Vector((0, 0, 0.33)), 0.038, glow("#ffdf9a", 9))
+            lathe([(0.05, 0.0), (0.03, 0.03), (0.004, 0.05)], mat("#20242e", 0.4, 1), at + Vector((0, 0, 0.36)), segments=12, subsurf=0)
+        man = around(0.1, 1.95, -0.37)  # o boneco de neve
+        for z, r in ((0.05, 0.075), (0.15, 0.056), (0.228, 0.04)):
+            ball(man + Vector((0, 0, z)), r, snow)
+        ball(man + Vector((0, -0.045, 0.228)), (0.007, 0.028, 0.007), mat("#ff8a2a", 0.6))
+        for x in (-0.014, 0.014):
+            ball(man + Vector((x, -0.037, 0.24)), 0.0055, mat("#101014", 0.4))
+        lathe([(0.044, 0.0), (0.05, 0.012), (0.044, 0.024)], mat("#c4262c", 0.8), man + Vector((0, 0, 0.19)), segments=24, ring=True)
+        lathe([(0.05, 0), (0.05, 0.008), (0.032, 0.01), (0.03, 0.06), (0.004, 0.06)], mat("#20242e", 0.7), man + Vector((0, 0, 0.262)), segments=24, subsurf=0)
+        for k in range(5):  # riscos de patins no gelo
+            a = k * 1.3
+            tube([around(a, 0.3, 0.001), around(a + 0.7, 0.85, 0.001), around(a + 1.5, 0.7, 0.001), around(a + 2.1, 1.15, 0.001)], 0.0032, mat("#eaf6ff", 0.6))
+    elif kind == "virada":
+        shine, colors = glow("#ffd76a", 6), ("#ff5c9e", "#4cb6ff", "#62e08a", "#ffd76a", "#c08aff")
+        for i in range(48):  # contas de ouro e pérola em volta
+            a = i / 48 * TAU
+            ball(around(a, 1.7, -0.13), 0.045 if i % 2 else 0.034, gold if i % 2 else mat("#fffaf0", 0.15, 0, coat=1))
+        lathe([(1.68, -0.37), (1.86, -0.37), (1.88, -0.4), (1.68, -0.4)], gold, segments=128, ring=True)
+        for i in range(24):  # o sol embutido no tampo
+            a = i / 24 * TAU
+            plate([(-0.03, 0.28), (0.03, 0.28), (0.004, 1.2 if i % 2 else 0.86), (-0.004, 1.2 if i % 2 else 0.86)], 0.006, gold, Vector((0, 0, 0.003)), (90, 0, math.degrees(a)), 0.001)
+        lathe([(0.004, 0.0), (0.24, 0.0), (0.24, 0.008), (0.004, 0.008)], gold, segments=64)
+        # a placa com o ano, em tubos acesos
+        plate([(-0.44, -0.13), (0.44, -0.13), (0.47, 0.0), (0.44, 0.13), (-0.44, 0.13), (-0.47, 0.0)], 0.05, mat("#2a2036", 0.35, 0, coat=0.8), around(0, 1.86, -0.215), bevel=0.012)
+        front = around(0, 1.905, -0.215)
+        two = [(-0.055, 0.045), (-0.03, 0.078), (0.03, 0.078), (0.055, 0.04), (0.02, -0.01), (-0.055, -0.078), (0.06, -0.078)]
+        zero = [(math.sin(k / 16 * TAU) * 0.052, math.cos(k / 16 * TAU) * 0.08) for k in range(17)]
+        six = [(0.045, 0.078), (-0.01, 0.055), (-0.05, -0.01), (-0.045, -0.055), (0, -0.08), (0.048, -0.05), (0.045, -0.012), (0, 0.012), (-0.045, -0.02)]
+        for x0, digit in ((-0.27, two), (-0.09, zero), (0.09, two), (0.27, six)):
+            tube([front + Vector((x0 + x * 1.15, 0, z * 1.05)) for x, z in digit], 0.0125, shine)
+        # fogos: rojões que sobem e estouram nos lados
+        for a, s, k0 in ((-1.12, 1.15, 0), (1.12, 1.15, 1), (-0.72, 0.72, 2), (0.72, 0.72, 4), (2.5, 0.95, 3), (-2.5, 0.95, 2)):
+            foot = around(a, 1.88, -0.38)
+            top = foot + Vector((math.sin(a) * 0.10 * s, 0, 0.62 * s))
+            tube([foot, foot + Vector((math.sin(a) * 0.02, 0, 0.3 * s)), top], [0.017, 0.011, 0.006], gold)
+            tint = glow(colors[k0], 7)
+            for i in range(26):
+                f, t = math.acos(1 - 2 * (i + 0.5) / 26), math.pi * (1 + 5**0.5) * i
+                d = Vector((math.cos(t) * math.sin(f), math.sin(t) * math.sin(f), math.cos(f)))
+                far = (0.25 if i % 2 else 0.18) * s
+                tube([top + d * 0.03 * s, top + d * far * 0.6, top + d * far - Vector((0, 0, 0.035 * s))], [0.003, 0.005, 0.003], shine if i % 3 else tint)
+                ball(top + d * far - Vector((0, 0, 0.035 * s)), 0.0145 * s, tint if i % 2 else shine)
+        for k in range(5):  # fitas enroladas caindo pela borda
+            a = (-1.62, -0.98, 0.98, 1.62, 3.0)[k]
+            strip = [around(a + math.sin(i * 0.9) * 0.045, 1.60 + 0.055 * i, -0.02 - 0.042 * i) for i in range(9)]
+            tube(strip, 0.0125, mat(colors[k], 0.5, 0, coat=0.6))
+        for i in range(40):  # confete
+            a, r = rnd.uniform(0, TAU), rnd.uniform(1.5, 1.98)
+            box(around(a, r, -0.045 if r < 1.62 else -0.385 + 0.0), (0.04, 0.024, 0.004), mat(colors[i % 5], 0.6), (rnd.uniform(-20, 20), rnd.uniform(-20, 20), rnd.uniform(0, 180)), 0.001)

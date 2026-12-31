@@ -1,8 +1,11 @@
+import praia from './arte/cena-virada.webp';
 import lendario from '../../shared/arte/bau-lendario.webp';
 import madeira from '../../shared/arte/bau-madeira.webp';
 import ouro from '../../shared/arte/bau-ouro.webp';
 import prata from '../../shared/arte/bau-prata.webp';
 import { cn } from '../../shared/cn';
+import { Particles } from '../../shared/fx/Effects';
+import { useLiveEffects } from '../../shared/fx/prefs';
 import { vars } from './motion';
 
 /** Cada baú tem o seu cenário: cor do fundo, dos raios e do feixe de luz. */
@@ -16,52 +19,68 @@ const CHESTS = [
 /** Sem tamanho (servidor antigo), o de ouro. */
 const chestFor = (tier: number | null) => CHESTS[(tier ?? 3) - 1] ?? CHESTS[2];
 
-type ChestState = 'closed' | 'opening' | 'open';
+type ChestState = 'closed' | 'charging' | 'open';
 
-/** Cenário atrás do baú: brilho na cor dele, raios girando e faíscas subindo. */
-export function ChestBackdrop({ tier, open }: { tier: number | null; open: boolean }) {
+/**
+ * A praia na noite da Virada, atrás do baú (ADR-125): os fogos continuam no céu, a luz baixa quando ele se abre e o feixe sai na cor
+ * do baú.
+ */
+export function Shore({ tier, at }: { tier: number | null; at: string }) {
   const chest = chestFor(tier);
+  const live = useLiveEffects();
+  const open = at === 'card' || at === 'prize';
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(75% 70% at 50% ${open ? '78%' : '46%'}, ${chest.glow} 0%, transparent 100%)`,
-        }}
-      />
+        className={cn(
+          'absolute inset-0 origin-[50%_78%] transition-[scale] duration-[2200ms] ease-out',
+          live && 'gift-push',
+          at !== 'closed' && 'scale-120',
+        )}
+      >
+        <img
+          src={praia}
+          alt=""
+          className="absolute inset-0 size-full object-cover object-[50%_64%]"
+        />
+        <Particles kind="fogos" />
+      </div>
+      <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-[#05061a] via-[#05061a]/60 via-45% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[26%] bg-gradient-to-t from-[#05061a] to-transparent" />
       <div
-        className="retro-rays absolute left-1/2 size-[170vmax] rounded-full"
-        style={{
-          top: open ? '78%' : '46%',
-          translate: '-50% -50%',
-          ...vars({ '--ray': chest.ray }),
-        }}
+        className={cn(
+          'absolute inset-0 bg-[#05061a] transition-opacity duration-700',
+          open
+            ? 'opacity-75'
+            : at === 'charging'
+              ? 'opacity-50'
+              : at === 'done'
+                ? 'opacity-90'
+                : 'opacity-0',
+        )}
       />
       {open && (
-        <div
-          className="retro-beam absolute bottom-[18%] left-1/2 h-[90%] w-[min(120vw,64rem)] -translate-x-1/2"
-          style={{
-            background: `linear-gradient(to top, rgb(${chest.beam} / 0.55), rgb(${chest.beam} / 0.12) 60%, transparent)`,
-            clipPath: 'polygon(42% 100%, 58% 100%, 100% 0, 0 0)',
-          }}
-        />
+        <>
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(75% 60% at 50% 82%, ${chest.glow}, transparent 100%)`,
+            }}
+          />
+          <div
+            className="retro-rays absolute left-1/2 top-[80%] size-[170vmax] rounded-full"
+            style={{ translate: '-50% -50%', ...vars({ '--ray': chest.ray }) }}
+          />
+          <div
+            className="retro-beam absolute bottom-[14%] left-1/2 h-[90%] w-[min(120vw,64rem)] -translate-x-1/2"
+            style={{
+              background: `linear-gradient(to top, rgb(${chest.beam} / 0.45), rgb(${chest.beam} / 0.1) 60%, transparent)`,
+              clipPath: 'polygon(42% 100%, 58% 100%, 100% 0, 0 0)',
+            }}
+          />
+        </>
       )}
-      {Array.from({ length: 26 }, (_, index) => (
-        <span
-          key={index}
-          className="retro-ember absolute bottom-0 rounded-full"
-          style={{
-            left: `${String((index * 37 + 9) % 100)}%`,
-            width: 3 + (index % 3) * 2,
-            height: 3 + (index % 3) * 2,
-            backgroundColor: `rgb(${chest.beam} / 0.8)`,
-            ...vars({
-              '--d': `${String(-((index * 613) % 9000))}ms`,
-              '--x': `${String(((index * 29) % 80) - 40)}px`,
-            }),
-          }}
-        />
-      ))}
+      <Particles kind="fagulha" amount={0.7} />
     </div>
   );
 }
@@ -83,7 +102,7 @@ export function Chest({
         className={cn(
           'absolute inset-0',
           state === 'closed' && 'retro-box-idle',
-          state === 'opening' && 'retro-box-shake',
+          state === 'charging' && 'gift-charge',
         )}
       >
         <div

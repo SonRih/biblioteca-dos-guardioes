@@ -1192,6 +1192,79 @@
    ]
   }
  },
+ "rena": {
+  "zonas": {
+   "a": [
+    "Pelagem",
+    "#8f6b4d"
+   ],
+   "b": [
+    "Manto",
+    "#5b4030"
+   ],
+   "c": [
+    "Juba e barriga",
+    "#f6eee0"
+   ],
+   "o": [
+    "Olhos",
+    "#7a4a1c"
+   ],
+   "k": [
+    "Cascos e nariz",
+    "#261d1b"
+   ],
+   "g": [
+    "Galhada",
+    "#c9a878"
+   ],
+   "r": [
+    "Cachecol",
+    "#c4262c"
+   ],
+   "w": [
+    "Listras do cachecol",
+    "#fbf6ec"
+   ],
+   "j": [
+    "Guizos",
+    "#f0bc4a"
+   ],
+   "f": [
+    "Luzes",
+    "#ffd45e"
+   ],
+   "v": [
+    "Azevinho",
+    "#2f8a4a"
+   ],
+   "A": [
+    "Armadura",
+    "#c3ccda",
+    "armadura"
+   ],
+   "B": [
+    "Frisos",
+    "#e0ab45",
+    "armadura coleira sela"
+   ],
+   "C": [
+    "Pano e couro",
+    "#8f2434",
+    "coleira sela"
+   ],
+   "D": [
+    "Correias",
+    "#5a3a26",
+    "sela"
+   ],
+   "G": [
+    "Pedra",
+    "#3fc8ff",
+    "armadura coleira"
+   ]
+  }
+ },
  "robo": {
   "zonas": {
    "a": [

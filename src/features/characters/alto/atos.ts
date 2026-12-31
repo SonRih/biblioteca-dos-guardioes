@@ -209,9 +209,10 @@ export function createActor(role: Role, clips: Clips) {
       const still = idle.speed === 0;
       const lap = still ? 1 : clips.length(idle.clip) / (idle.speed ?? 1);
       const goal = current ? read(step, current.time) : read(idle, still ? 0 : seconds % lap);
-      const frame = leaving
-        ? mixFrames(leaving, goal, rise(0, step.ease ?? 0.4, seconds - changed))
-        : goal;
+      // Sem passagem (0), o gesto começa de uma vez: dividir por ela deixaria os ossos sem lugar.
+      const ease = step.ease ?? 0.4;
+      const frame =
+        leaving && ease > 0 ? mixFrames(leaving, goal, rise(0, ease, seconds - changed)) : goal;
       last = frame;
 
       // O respiro entra por cima, e some enquanto o corpo age.

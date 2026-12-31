@@ -14,6 +14,7 @@ import {
   type CharacterLook,
 } from '../../../domain/characters/look';
 import { skinModel, SKIN_PIECES } from '../../../domain/wardrobe/models';
+import { auraOf } from '../auras';
 import { CREATOR_TABS } from '../creator-tabs';
 import { standOf } from '../stands';
 import type { Dress } from './pecas';
@@ -147,9 +148,12 @@ describe('Da aparência para as peças (ADR-122)', () => {
       );
       expect(partsOf({ ...whole, hat: null, stage: 'tres' }, file)).not.toContain('tres');
     }
+    // Nestas, o que voa em volta (fogos e escudos) é desenhado pelo efeito, e não pela roupa.
+    const drawn = new Set<string>(['virada', 'estandarte']);
     for (const value of FESTIVE_SKINS) {
       const look = { ...DEFAULT_LOOK, outfit: value, hat: value };
-      expect(partsOf(look, `roupa-${value}`)).toContain('flutua');
+      if (drawn.has(value)) expect(auraOf(look)).not.toBeNull();
+      else expect(partsOf(look, `roupa-${value}`)).toContain('flutua');
       expect(partsOf({ ...look, hat: null }, `roupa-${value}`)).not.toContain('flutua');
       expect(standOf(look)).toBe(value);
       expect(standOf({ ...look, hat: null })).toBeNull();

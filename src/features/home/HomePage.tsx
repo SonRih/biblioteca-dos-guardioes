@@ -18,7 +18,7 @@ import { CardsWaiting } from '../cards/CardsWaiting';
 import { CareNote } from '../festive/CareNote';
 import { FestiveSanta } from '../festive/FestiveDecor';
 import { FeedNotice } from '../feed/FeedNotice';
-import { GiftInvite } from '../gifts/GiftInvite';
+import { GiftInvites } from '../gifts/GiftInvites';
 import { HomeEvents } from '../wardrobe/HomeEvents';
 import { HomeGoals } from '../wardrobe/HomeGoals';
 import { RetrospectiveInvite } from '../retrospective/RetrospectiveInvite';
@@ -223,7 +223,7 @@ export function HomePage() {
       </header>
       <CareNote />
       <div className="festa-neve empty:hidden">
-        <GiftInvite />
+        <GiftInvites />
       </div>
       <div className="festa-neve empty:hidden">
         <RetrospectiveInvite />

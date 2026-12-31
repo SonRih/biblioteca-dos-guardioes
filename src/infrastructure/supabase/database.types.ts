@@ -2932,6 +2932,49 @@ export type Database = {
           },
         ];
       };
+      quest_periods: {
+        Row: {
+          ended_at: string | null;
+          id: string;
+          reward_id: string;
+          started_at: string;
+          track: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ended_at?: string | null;
+          id?: string;
+          reward_id: string;
+          started_at?: string;
+          track: string;
+          user_id: string;
+        };
+        Update: {
+          ended_at?: string | null;
+          id?: string;
+          reward_id?: string;
+          started_at?: string;
+          track?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quest_periods_reward_id_fkey';
+            columns: ['reward_id'];
+            isOneToOne: false;
+            referencedRelation: 'rewards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quest_periods_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       quests: {
         Row: {
           created_at: string;
@@ -3024,8 +3067,8 @@ export type Database = {
           event_series: string | null;
           id: string;
           key: string;
+          min_level: number | null;
           name: string;
-          quest_from: string | null;
           rarity: string | null;
           requires_reward_id: string | null;
           sort_order: number;
@@ -3048,8 +3091,8 @@ export type Database = {
           event_series?: string | null;
           id?: string;
           key: string;
+          min_level?: number | null;
           name: string;
-          quest_from?: string | null;
           rarity?: string | null;
           requires_reward_id?: string | null;
           sort_order?: number;
@@ -3071,8 +3114,8 @@ export type Database = {
           event_series?: string | null;
           id?: string;
           key?: string;
+          min_level?: number | null;
           name?: string;
-          quest_from?: string | null;
           rarity?: string | null;
           requires_reward_id?: string | null;
           sort_order?: number;
@@ -3089,6 +3132,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'events';
             referencedColumns: ['series', 'key'];
+          },
+          {
+            foreignKeyName: 'rewards_min_level_fkey';
+            columns: ['min_level'];
+            isOneToOne: false;
+            referencedRelation: 'levels';
+            referencedColumns: ['level'];
           },
           {
             foreignKeyName: 'rewards_requires_reward_id_fkey';
@@ -4209,6 +4259,7 @@ export type Database = {
         }[];
       };
       catalog_prices: { Args: { p_country?: string; p_game_ids: string[] }; Returns: Json };
+      choose_quest: { Args: { p_reward_id: string }; Returns: undefined };
       claim_event_prize: { Args: { p_event_key: string; p_reward_id: string }; Returns: undefined };
       claim_gift: { Args: { p_event_key: string }; Returns: undefined };
       claim_skin: { Args: { p_reward_id: string }; Returns: undefined };
@@ -5585,7 +5636,8 @@ export type Database = {
         | 'CHARACTER_AURA'
         | 'ROOM_DECOR'
         | 'KEEPSAKE'
-        | 'CHARACTER_PET';
+        | 'CHARACTER_PET'
+        | 'CHARACTER_STAND';
       session_source: 'MANUAL' | 'IMPORT';
       suggestion_kind: 'ADD_GAME' | 'LINK_GAME' | 'MARK_COMPLETED' | 'OTHER';
       suggestion_status: 'PENDING' | 'ACCEPTED' | 'DISMISSED';
@@ -5744,6 +5796,7 @@ export const Constants = {
         'ROOM_DECOR',
         'KEEPSAKE',
         'CHARACTER_PET',
+        'CHARACTER_STAND',
       ],
       session_source: ['MANUAL', 'IMPORT'],
       suggestion_kind: ['ADD_GAME', 'LINK_GAME', 'MARK_COMPLETED', 'OTHER'],

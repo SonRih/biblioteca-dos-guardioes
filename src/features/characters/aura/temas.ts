@@ -488,6 +488,103 @@ void main() {
   },
 ];
 
+/** Brasões do site em roda, de frente para quem olha de fora. P: raio, altura do meio, voltas por segundo e tamanho. */
+export const crests = object(
+  'brasao',
+  `void pose(float id) {
+  float a = id / Q.x * TAU + time * P.z * TAU, sway = sin(time * 1.1 + id * 1.7);
+  center = vec3(cos(a) * P.x, P.y + 0.42 * sin(a * 2.0 + time * 0.4) + 0.06 * sway, sin(a) * P.x);
+  frame = ry(1.5708 - a) * rz(0.10 * sway) * rx(-0.12);
+  scale = vec3(P.w * (0.86 + 0.28 * hash(id + 2.0)));
+}`,
+  `
+  vec4 ink = texture(art, uv);
+  float key = max(dot(m, LIGHT), 0.0), edge = smoothstep(0.056, 0.050, abs(near.z));
+  vec3 r = reflect(vec3(0.0, 0.0, -1.0), m); float sky = smoothstep(-0.3, 0.9, r.y);
+  vec3 field = mix(dark * 0.5, mix(dark, mid, 0.42), ink.r), gold = mix(mid * 0.42, mix(mid, hot, 0.62), clamp(0.15 + 0.6 * key + 0.35 * sky, 0.0, 1.0));
+  vec3 c = mix(field * (0.6 + 0.6 * key), gold, clamp(ink.g + edge, 0.0, 1.0));
+  float sweep = exp(-pow((near.x + near.y * 0.6 - 1.2 + fract(time * 0.22 + id * 0.29) * 3.0) * 6.0, 2.0));
+  c += (hot * 0.5 + 0.4) * sweep * 0.45 + mid * pow(1.0 - abs(m.z), 2.5) * 0.35;
+  color = vec4(min(c, vec3(1.0)), 1.0);`,
+  { p: [1.32, 1.85, 0.05, 0.5], q: [6], r: [], solid: true, art: 'escudo' },
+);
+
+/**
+ * Fogos de artifício em profundidade: o rojão sobe, estoura, e cada faísca abre, cai e pisca até sumir. As três cores são três
+ * fogos diferentes. P: alcance dos lados, altura do estouro, quantos por segundo e o tamanho de cada um.
+ */
+const SHELL = `
+const float UP = 0.24;
+out vec3 ink; out float age;
+// Onde o fogo \`k\` estoura agora; \`age\` vai de 0 a 1 em cada volta.
+vec3 heart(float k, out vec4 r) {
+  float beat = time * P.z * (0.8 + 0.4 * hash(k + 1.0)) + hash(k * 3.7) * 9.0; age = fract(beat);
+  r = hash4(k * 1.9 + floor(beat) * 2.17);
+  float a = r.x * TAU, pick = floor(r.w * 2.99);
+  ink = pick < 0.5 ? dark : pick < 1.5 ? mid : hot;
+  return vec3(cos(a) * P.x * (0.62 + 0.5 * r.y), P.y * (0.82 + 0.34 * r.z), sin(a) * P.x * 0.55 - 0.5);
+}`;
+const SPARKS = 46;
+export const fireworks = (colors: Colors, shells = 6, options: Tuning = {}): Layer[] => [
+  {
+    vertex: STRIP(`${SHELL}
+vec3 path(float u) {
+  float one = float(gl_InstanceID), i = mod(one, ${SPARKS.toFixed(1)}) + 0.5; vec4 r;
+  vec3 c = heart(floor(one / ${SPARKS.toFixed(1)}), r);
+  float t = (age - UP) / (1.0 - UP);
+  glow = step(0.0, t) * smoothstep(1.0, 0.55, t);
+  float f = acos(1.0 - 2.0 * i / ${SPARKS.toFixed(1)}), a = 10.166 * i + r.y * TAU;
+  vec3 d = vec3(cos(a) * sin(f), cos(f), sin(a) * sin(f));
+  // A metade de fora vai mais longe: o estouro tem miolo e casca.
+  float far = P.w * (hash(i + 3.0) > 0.45 ? 1.0 : 0.62) * (0.85 + 0.3 * r.z);
+  float at = max(t - (1.0 - u) * (0.10 + 0.24 * smoothstep(0.0, 0.35, t)), 0.0);
+  age = t;
+  return c + d * far * (1.0 - exp(-4.2 * at)) - vec3(0.0, 0.62 * at * at, 0.0);
+}
+float wide(float u) { return 0.030 * (0.25 + 0.75 * u) * (1.0 - 0.45 * max(age, 0.0)); }`),
+    fragment: `${HEAD}in vec3 ink; in float age;
+void main() {
+  if (w.z * side < 0.0 || glow <= 0.0) discard;
+  float v = abs(uv.y), line = exp(-v * 2.4) * (1.0 - v * v), head_ = smoothstep(0.80, 1.0, uv.x);
+  float blink = mix(1.0, step(0.35, fract(dice.x * 7.0 + time * (3.0 + 4.0 * dice.y))), smoothstep(0.5, 0.75, age));
+  vec3 c = mix(ink, vec3(1.0), 0.85 * smoothstep(0.24, 0.0, age) + 0.45 * head_) * (line * uv.x * 1.15 + head_ * exp(-v * 1.4) * 1.2) * glow * blink;
+  color = vec4(min(c, vec3(1.0)), clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0));
+}`,
+    geometry: 'fita',
+    count: shells * SPARKS,
+    steps: 7,
+    colors,
+    p: [1.45, 3.0, 0.4, 0.72],
+    q: [0, 0, 0, 7],
+    ...options,
+  },
+  {
+    // O rojão, do chão até o estouro.
+    vertex: STRIP(`${SHELL}
+vec3 path(float u) {
+  vec4 r; vec3 c = heart(float(gl_InstanceID), r);
+  float t = clamp(age / UP, 0.0, 1.0), at = max(1.0 - pow(1.0 - t, 2.0) - (1.0 - u) * 0.22, 0.0);
+  glow = step(age, UP) * smoothstep(0.0, 0.1, t);
+  return vec3(c.x * (0.72 + 0.28 * at), c.y * at, c.z * (0.72 + 0.28 * at)) + vec3(0.03 * sin(at * 18.0), 0.0, 0.0);
+}
+float wide(float u) { return 0.022 * u; }`),
+    fragment: `${HEAD}in vec3 ink; in float age;
+void main() {
+  if (w.z * side < 0.0 || glow <= 0.0) discard;
+  float line = exp(-abs(uv.y) * 2.4);
+  vec3 c = mix(ink, vec3(1.0, 0.95, 0.8), 0.6) * line * uv.x * uv.x * glow * (0.92 + 0.08 * step(age, 1.0));
+  color = vec4(min(c, vec3(1.0)), clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0));
+}`,
+    geometry: 'fita',
+    count: shells,
+    steps: 10,
+    colors,
+    p: [1.45, 3.0, 0.4, 0.72],
+    ...options,
+    q: [0, 0, 0, 10],
+  },
+];
+
 /** Barras de imagem falhando, em neon. P: alcance, altura e quantas trocas por segundo. */
 export const glitch = (colors: Colors, count = 16, options: Tuning = {}): Layer => ({
   vertex: `

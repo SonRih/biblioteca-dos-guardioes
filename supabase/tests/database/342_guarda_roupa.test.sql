@@ -1,8 +1,8 @@
--- Fase 15.3 (ADR-094): guarda-roupa — skins por nível, missão e evento.
+-- Fase 15.3 (ADR-094): guarda-roupa — o que as missões contam e o baú de evento. A missão escolhida está em 365.
 
 begin;
 
-select plan(28);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -19,7 +19,8 @@ create function pg_temp.skin(p_key text) returns uuid language sql as
 create function pg_temp.a() returns uuid language sql immutable as
   $$ select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid $$;
 create function pg_temp.valor(p_metric text, p_from date, p_to date) returns integer language sql as
-  $$ select private.quest_value(pg_temp.a(), p_metric, null, p_from, p_to) $$;
+  $$ select value from private.quest_progress(pg_temp.a(), p_metric, null, 1,
+    array[p_from], array[p_to], array[null::timestamptz], array[null::timestamptz]) $$;
 
 select ok((select count(*) >= 10 from public.rewards where type = 'CHARACTER_SKIN'), 'dez skins ou mais no catálogo');
 select is(
@@ -38,38 +39,34 @@ from generate_series(1, 5) n;
 select public.save_completion(('01920000-0000-7000-8000-00000342c00' || n)::uuid, ('01920000-0000-7000-8000-00000342a00' || n)::uuid,
   'DAY', '2020-03-10') from generate_series(1, 3) n;
 reset role;
-select is(private.quest_value(pg_temp.a(), 'GAMES', array['shooter'], null, '2026-12-26'), 3, 'missão de gênero conta a história toda');
-select throws_ok(
-  format('select private.claim_skin_at(%L, %L, %L)', pg_temp.a(), pg_temp.skin('SKIN_CYBER'), '2026-12-26'),
-  '42501', 'ainda faltam etapas desta missão', 'missão incompleta não entrega');
 
 insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, mode, rating, visibility, server_seq)
 values ('01920000-0000-7000-8000-00000342c004', pg_temp.a(), '01920000-0000-7000-8000-00000342a004', '2027-02-10', 'DAY', 'COOP_LOCAL', 9, 'PRIVATE', 0),
        ('01920000-0000-7000-8000-00000342c005', pg_temp.a(), '01920000-0000-7000-8000-00000342a005', '2027-02-11', 'DAY', 'SOLO', 7, 'PRIVATE', 0);
-select lives_ok(
-  format('select private.claim_skin_at(%L, %L, %L)', pg_temp.a(), pg_temp.skin('SKIN_CYBER'), '2027-02-12'), 'cinco jogos de tiro: ganha');
-select is((select count(*)::int from public.user_rewards where user_id = pg_temp.a() and reward_id = pg_temp.skin('SKIN_CYBER')), 1, 'gravada uma vez');
+insert into public.user_rewards (user_id, reward_id) values (pg_temp.a(), pg_temp.skin('SKIN_CYBER'));
 
--- Lendárias: só depois da data e sem importação.
-select is(pg_temp.valor('GAMES', '2026-12-26', '2027-12-31'), 2, 'lendária ignora o que veio antes');
+-- Só o que cai no período, sem importação.
+select is(pg_temp.valor('GAMES', '2026-12-26', '2027-12-31'), 2, 'ignora o que veio antes');
 select is(pg_temp.valor('COOP_GAMES', '2026-12-26', '2027-12-31'), 1, 'co-op');
 select is(pg_temp.valor('HIGH_RATED', '2026-12-26', '2027-12-31'), 1, 'nota 9 ou mais');
 select is(pg_temp.valor('DECADES', '2026-12-26', '2027-12-31'), 2, 'décadas de lançamento diferentes');
 insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, visibility, origin, server_seq)
 values ('01920000-0000-7000-8000-00000342c006', pg_temp.a(), '01920000-0000-7000-8000-00000342a001', '2027-02-12', 'DAY', 'PRIVATE', 'IMPORT', 0);
-select is(pg_temp.valor('GAMES', '2026-12-26', '2027-12-31'), 2, 'importado não conta na lendária');
+select is(pg_temp.valor('GAMES', '2026-12-26', '2027-12-31'), 2, 'importado não conta');
 insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, visibility, server_seq, created_at)
 values ('01920000-0000-7000-8000-00000342c007', pg_temp.a(), '01920000-0000-7000-8000-00000342a002', '2027-02-13', 'DAY', 'PRIVATE', 0, now() + interval '1 minute');
 select is(pg_temp.valor('REPLAYS', '2026-12-26', '2027-12-31'), 1, 'rejogar é concluir o que já tinha conclusão');
 
 -- Evento.
-select is(private.wardrobe_at(pg_temp.a(), '2026-10-01') -> 'event', 'null'::jsonb, 'longe demais: sem evento');
+create function pg_temp.cabra(p_day date) returns jsonb language sql as
+  $$ select e from jsonb_array_elements(private.wardrobe_at(pg_temp.a(), p_day) -> 'events') e where e ->> 'key' = 'CABRA_2027' $$;
+select is(pg_temp.cabra('2026-10-01'), null, 'longe demais: sem evento');
 select results_eq(
   $$ select starts_on, ends_on, needs::int from public.events where key = 'CABRA_2027' $$,
   $$ values ('2027-01-30'::date, '2027-03-30'::date, 2) $$, 'sete dias antes da virada, por dois meses');
-select is(private.wardrobe_at(pg_temp.a(), '2027-01-25') #>> '{event,open}', 'false', 'antes da data: aparece fechado');
-select is(private.wardrobe_at(pg_temp.a(), '2027-01-25') #>> '{event,done}', '0', 'antes da data nada conta');
-select is(private.wardrobe_at(pg_temp.a(), '2027-02-14') #>> '{event,done}', '1', 'zerou um jogo durante o evento');
+select is(pg_temp.cabra('2027-01-25') ->> 'open', 'false', 'antes da data: aparece fechado');
+select is(pg_temp.cabra('2027-01-25') ->> 'done', '0', 'antes da data nada conta');
+select is(pg_temp.cabra('2027-02-14') ->> 'done', '1', 'zerou um jogo durante o evento');
 select throws_ok(
   format('select private.claim_event_prize_at(%L, %L, %L, %L)', pg_temp.a(), 'CABRA_2027', pg_temp.skin('SKIN_CABRA'), '2027-02-14'),
   '42501', 'ainda faltam missões do evento', 'uma missão não abre o baú');

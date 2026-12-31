@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(27);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -19,13 +19,13 @@ create function pg_temp.b() returns uuid language sql immutable as
 create function pg_temp.armario(p_user uuid, p_dia date) returns jsonb language sql as
   $$ select private.wardrobe_at(p_user, p_dia) $$;
 create function pg_temp.presente(p_user uuid, p_dia date) returns jsonb language sql as $$
-  select e from jsonb_array_elements(private.wardrobe_at(p_user, p_dia) -> 'events') e where e ->> 'kind' = 'GIFT'
+  select e from jsonb_array_elements(private.wardrobe_at(p_user, p_dia) -> 'events') e where e ->> 'key' = 'NATAL_2026'
 $$;
 
 select results_eq(
   $$ select starts_on, ends_on, needs::int from public.events where key = 'NATAL_2026' $$,
-  $$ values ('2026-12-25'::date, '2027-01-06'::date, 0) $$, 'do Natal ao Dia de Reis, sem missão');
-select is((select count(*)::int from public.rewards where event_series = 'NATAL_2026'), 7, 'sete itens na caixa');
+  $$ values ('2026-12-25'::date, '2027-01-31'::date, 0) $$, 'do Natal ao fim de janeiro, sem missão');
+select is((select count(*)::int from public.rewards where event_series = 'NATAL_2026'), 9, 'nove itens na caixa');
 
 -- Surpresa até a hora.
 select is(pg_temp.presente(pg_temp.a(), '2026-12-24'), null, 'antes do Natal ninguém vê o presente');
@@ -57,7 +57,7 @@ select lives_ok(format('select private.claim_gift_at(%L, %L, %L)', pg_temp.a(), 
 select is(
   (select count(*)::int from public.user_rewards ur join public.rewards r on r.id = ur.reward_id
     where ur.user_id = pg_temp.a() and r.event_series = 'NATAL_2026'),
-  7, 'os sete itens, uma vez cada');
+  9, 'os nove itens, uma vez cada');
 select results_eq(
   format($$ select evidence ->> 'games', evidence ->> 'completed', evidence #>> '{first,title}',
     evidence #>> '{first,year}', evidence #>> '{last,title}', evidence #>> '{companion,name}', evidence ->> 'on'
@@ -66,13 +66,13 @@ select results_eq(
 select is(
   (select count(*)::int from public.user_rewards where user_id = pg_temp.a() and evidence is not null),
   1, 'só o cartão tem retrato');
-select lives_ok(format('select private.claim_gift_at(%L, %L, %L)', pg_temp.b(), 'NATAL_2026', '2027-01-06'), 'conta nova também ganha, até o último dia');
+select lives_ok(format('select private.claim_gift_at(%L, %L, %L)', pg_temp.b(), 'NATAL_2026', '2027-01-31'), 'conta nova também ganha, até o último dia');
 select is(
   (select evidence ->> 'games' from public.user_rewards where user_id = pg_temp.b() and evidence is not null),
   '0', 'biblioteca vazia: cartão com zero');
 select throws_ok(
-  format('select private.claim_gift_at(%L, %L, %L)', pg_temp.b(), 'NATAL_2026', '2027-01-07'),
-  '22023', 'este presente não está aberto', 'depois do Dia de Reis não abre mais');
+  format('select private.claim_gift_at(%L, %L, %L)', pg_temp.b(), 'NATAL_2026', '2027-02-01'),
+  '22023', 'este presente não está aberto', 'depois disso não abre mais');
 
 -- Guarda-roupa: edição única, itens guardados e eventos ao mesmo tempo.
 select is(
@@ -85,9 +85,8 @@ select is(
     where s ->> 'key' = 'SKIN_CABRA'),
   0, 'evento que passou e não volta some para quem não ganhou');
 select is(
-  (select array_agg(e ->> 'key') from jsonb_array_elements(pg_temp.armario(pg_temp.a(), '2026-12-30') -> 'events') e),
-  array['NATAL_2026'], 'só o presente: a próxima festa ainda não foi anunciada');
-select is(pg_temp.armario(pg_temp.a(), '2027-01-25') #>> '{event,key}', 'CABRA_2027', 'app antigo segue vendo o evento de missões');
+  (select array_agg(e ->> 'key') from jsonb_array_elements(pg_temp.armario(pg_temp.a(), '2026-12-31') -> 'events') e),
+  array['BOAS_VINDAS', 'NATAL_2026'], 'os presentes: a próxima festa ainda não foi anunciada');
 
 -- Usar: só o que é da pessoa.
 set local role authenticated;

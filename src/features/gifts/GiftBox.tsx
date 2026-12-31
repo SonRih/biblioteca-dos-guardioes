@@ -3,9 +3,9 @@ import { useLiveEffects } from '../../shared/fx/prefs';
 import type { GiftArt } from './gift-art';
 
 /** `empty`: já aberta, sem a tampa por perto. */
-export type GiftBoxState = 'closed' | 'shaking' | 'open' | 'empty';
+export type GiftBoxState = 'closed' | 'charging' | 'open' | 'empty';
 
-/** A caixa em duas peças alinhadas (`scripts/arte/natal.py`): espera, sacode, e a tampa voa. */
+/** A caixa em duas peças alinhadas (`scripts/arte/natal.py`): espera, puxa a luz para dentro, e a tampa voa. */
 export function GiftBox({
   art,
   state,
@@ -28,7 +28,7 @@ export function GiftBox({
         className={cn(
           'absolute inset-0',
           live && state === 'closed' && 'gift-idle',
-          live && state === 'shaking' && 'gift-shake',
+          live && state === 'charging' && 'gift-charge',
         )}
       >
         <img src={art.body} alt="" className="absolute inset-0 size-full" />
@@ -37,7 +37,7 @@ export function GiftBox({
             className={cn(
               'absolute left-1/2 top-[44%] h-[34%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] mix-blend-screen blur-xl',
               'bg-[radial-gradient(closest-side,#fff3c8,#ffc862_45%,transparent)]',
-              state === 'shaking' ? 'opacity-50' : 'gift-glow',
+              state === 'charging' ? 'gift-seam' : 'gift-glow',
             )}
           />
         )}

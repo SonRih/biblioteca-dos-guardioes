@@ -5,7 +5,7 @@ import { useToast } from '../../shared/ui/toast-context';
 import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
 import { useMyLook } from '../companions/use-companions';
 import { useDependencies } from '../core/dependencies-context';
-import { dressed, type GiftOwner } from './items';
+import { bestOfEach, dressed, type GiftOwner } from './items';
 
 /** Quem está abrindo: nome, foto e personagem. */
 export function useGiftOwner(): GiftOwner {
@@ -18,7 +18,7 @@ export function useGiftOwner(): GiftOwner {
   };
 }
 
-/** "Usar tudo agora": veste, emoldura, troca o banner e o título, e arma o pinheiro no quarto. */
+/** "Usar tudo agora": veste, chama o mascote, emoldura, troca o banner e o título, e arruma a sala. */
 export function useWearGift() {
   const { progress, companions } = useDependencies();
   const { look } = useGiftOwner();
@@ -29,7 +29,7 @@ export function useWearGift() {
     mutationFn: async (prizes: readonly EventPrize[]) => {
       await Promise.all([
         companions.setLook(null, dressed(look, prizes)),
-        ...prizes.map(({ id, type }) => {
+        ...bestOfEach(prizes).map(({ id, type }) => {
           switch (type) {
             case 'TITLE':
             case 'AVATAR_BORDER':

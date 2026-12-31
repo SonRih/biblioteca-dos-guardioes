@@ -81,6 +81,8 @@ select set_eq(
     'xp_rules|authenticated|SELECT', 'library_milestones|authenticated|SELECT', 'levels|authenticated|SELECT',
     'xp_events|authenticated|SELECT', 'user_levels|authenticated|SELECT',
     'pet_periods|authenticated|SELECT', 'user_pets|authenticated|SELECT',
+    -- a missão escolhida em cada trilha (ADR-125): escrita só por choose_quest e claim_skin
+    'quest_periods|authenticated|SELECT',
     'user_level_ups|authenticated|SELECT',
     -- medalhas (Fase 8B, ADR-051): catálogo e desbloqueios só para leitura
     'platform_achievements|anon|SELECT', 'platform_achievements|authenticated|SELECT',

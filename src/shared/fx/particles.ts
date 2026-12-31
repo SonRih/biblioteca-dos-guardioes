@@ -22,10 +22,13 @@ interface ParticleKind {
   draw: (context: CanvasRenderingContext2D, particle: Particle, unit: number) => void;
 }
 
-const TAU = Math.PI * 2;
+export const TAU = Math.PI * 2;
 
 /** Desenha uma vez num canvas à parte: carimbar é bem mais barato que redesenhar. */
-function sprite(size: number, paint: (context: CanvasRenderingContext2D, size: number) => void) {
+export function sprite(
+  size: number,
+  paint: (context: CanvasRenderingContext2D, size: number) => void,
+) {
   let made: HTMLCanvasElement | null = null;
   return () => {
     if (!made) {
@@ -72,23 +75,6 @@ const armFlake = sprite(64, (context, size) => {
     context.lineTo(-size * 0.09, -size * 0.31);
     context.stroke();
   }
-});
-
-/** Brilho de quatro pontas. */
-const glint = sprite(64, (context, size) => {
-  const half = size / 2;
-  const gradient = context.createRadialGradient(half, half, 0, half, half, half);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.25, 'rgba(255,240,196,0.55)');
-  gradient.addColorStop(1, 'transparent');
-  context.fillStyle = gradient;
-  context.beginPath();
-  context.moveTo(half, 0);
-  context.quadraticCurveTo(half * 1.06, half * 0.94, size, half);
-  context.quadraticCurveTo(half * 1.06, half * 1.06, half, size);
-  context.quadraticCurveTo(half * 0.94, half * 1.06, 0, half);
-  context.quadraticCurveTo(half * 0.94, half * 0.94, half, 0);
-  context.fill();
 });
 
 function stamp(
@@ -170,6 +156,10 @@ function rise(
 /** Quanto falta da vida de quem sobe, de 1 a 0. */
 const left = ({ age, seed }: Particle, life: number) =>
   Math.max(0, 1 - age / (life * (0.6 + seed * 0.8)));
+
+/** Quanto um fogo leva subindo e, depois, aberto. */
+const [ROCKET, BLOOM] = [0.8, 1.9];
+const SKY_COLORS = ['#ffd35a', '#ff6a8a', '#5ac8ff', '#a98aff', '#7dffb0', '#fff4d8'] as const;
 
 const KINDS = {
   /** Neve caindo devagar, em três profundidades. */
@@ -275,12 +265,69 @@ const KINDS = {
       context.stroke();
     },
   },
+  /** Fogos de artifício: cada partícula é um, que sobe, abre e apaga. */
+  fogos: {
+    density: 0.5,
+    most: 5,
+    step(particle, _seconds, width, height) {
+      if (particle.age < ROCKET + BLOOM) return;
+      particle.age = -Math.random() * 2.2;
+      particle.seed = Math.random();
+      particle.depth = Math.random();
+      particle.x = width * (0.06 + Math.random() * 0.88);
+      particle.y = height * (0.07 + Math.random() * 0.24);
+    },
+    draw(context, particle, unit) {
+      const { x, y, depth, seed, age } = particle;
+      if (age < 0) return;
+      const color = SKY_COLORS[Math.floor(seed * 97) % SKY_COLORS.length] ?? SKY_COLORS[0];
+      context.globalCompositeOperation = 'lighter';
+      context.lineCap = 'round';
+      const reach = (70 + depth * 90) * unit;
+      if (age < ROCKET) {
+        const k = 1 - (1 - age / ROCKET) ** 2;
+        const from = y + reach * 2.6 * (1 - k);
+        context.globalAlpha = 0.7 * (1 - k * 0.6);
+        context.strokeStyle = '#ffe2a8';
+        context.lineWidth = 2 * unit;
+        context.beginPath();
+        context.moveTo(x, from + 26 * unit * (1 - k));
+        context.lineTo(x, from);
+        context.stroke();
+      } else {
+        const t = (age - ROCKET) / BLOOM;
+        const open = 1 - (1 - t) ** 3.4;
+        const rays = 26 + Math.floor(depth * 14);
+        context.strokeStyle = color;
+        context.lineWidth = (1 + 1.5 * (1 - t)) * unit;
+        context.globalAlpha =
+          Math.min(1, (1 - t) * 1.6) * (t > 0.6 ? 0.6 + 0.4 * Math.sin(age * 40) : 1);
+        context.beginPath();
+        for (let ray = 0; ray < rays; ray += 1) {
+          const angle = (ray / rays) * TAU + seed * 6;
+          // Cada risco com o próprio alcance: de longe, parece uma esfera.
+          const far = reach * (0.45 + 0.55 * Math.abs(Math.sin(ray * 12.9898 + seed * 78.2)));
+          const tip = open * far;
+          const tail = Math.max(0, open - 0.3) * far;
+          const fall = t * t * reach * 0.5;
+          context.moveTo(x + Math.cos(angle) * tail, y + Math.sin(angle) * tail + fall * 0.55);
+          context.lineTo(x + Math.cos(angle) * tip, y + Math.sin(angle) * tip + fall);
+        }
+        context.stroke();
+        if (t < 0.12) {
+          context.globalAlpha = 1 - t / 0.12;
+          context.drawImage(ember(), x - reach * 0.4, y - reach * 0.4, reach * 0.8, reach * 0.8);
+        }
+      }
+      context.globalCompositeOperation = 'source-over';
+    },
+  },
 } satisfies Record<string, ParticleKind>;
 
 export type ParticleName = keyof typeof KINDS;
 
 /** Ajusta os pontos do canvas ao tamanho na tela. Num ultrawide, no máximo 2400 de largura. */
-function fit(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
+export function fit(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const ratio = Math.min(1.5, window.devicePixelRatio || 1, 2400 / Math.max(1, width));
@@ -404,93 +451,5 @@ export function runParticles(
     sizes.disconnect();
     views?.disconnect();
     document.removeEventListener('visibilitychange', update);
-  };
-}
-
-interface Spark extends Particle {
-  vx: number;
-  vy: number;
-  life: number;
-  size: number;
-  color: string;
-  /** Fita que gira; senão, brilho. */
-  ribbon: boolean;
-}
-
-/**
- * Uma explosão só, para quando algo se abre: fitas e brilhos sobem de um ponto, abrem e caem. Termina
- * sozinha. Devolve como interromper.
- */
-export function runBurst(
-  canvas: HTMLCanvasElement,
-  {
-    colors,
-    from = [0.5, 0.62],
-    count = 150,
-  }: {
-    colors: readonly string[];
-    /** De onde sai, em fração do canvas. */
-    from?: readonly [number, number];
-    count?: number;
-  },
-): () => void {
-  const context = canvas.getContext('2d');
-  if (!context) {
-    return () => undefined;
-  }
-  const { width, height } = fit(canvas, context);
-  const reach = Math.max(420, Math.min(height, 1100));
-  let sparks = Array.from({ length: count }, (_, index): Spark => {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.15;
-    const speed = reach * (0.45 + Math.random() * 1.15);
-    return {
-      x: width * from[0],
-      y: height * from[1],
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      depth: Math.random(),
-      seed: Math.random(),
-      age: 0,
-      life: 1.5 + Math.random() * 2,
-      size: 7 + Math.random() * 9,
-      color: colors[index % colors.length] ?? '#ffffff',
-      ribbon: index % 5 < 3,
-    };
-  });
-  let last = performance.now();
-  let frame = requestAnimationFrame(function tick(now) {
-    const seconds = Math.min(0.05, Math.max(0, now - last) / 1000);
-    last = now;
-    const drag = 0.12 ** seconds;
-    context.clearRect(0, 0, width, height);
-    for (const spark of sparks) {
-      spark.age += seconds;
-      spark.vx *= drag;
-      spark.vy = spark.vy * drag + reach * 0.62 * seconds;
-      spark.x += (spark.vx + Math.sin(spark.age * 5 + spark.seed * TAU) * 26) * seconds;
-      spark.y += spark.vy * seconds;
-      const left = 1 - spark.age / spark.life;
-      if (left <= 0) continue;
-      if (spark.ribbon) {
-        context.save();
-        context.globalAlpha = Math.min(1, left * 3);
-        context.translate(spark.x, spark.y);
-        context.rotate(spark.seed * TAU + spark.age * (spark.seed - 0.5) * 9);
-        // A fita vira no ar: a largura abre e fecha.
-        context.scale(Math.cos(spark.age * (6 + spark.seed * 6)), 1);
-        context.fillStyle = spark.color;
-        context.fillRect(-spark.size * 0.3, -spark.size * 0.7, spark.size * 0.6, spark.size * 1.4);
-        context.restore();
-      } else {
-        stamp(context, glint(), spark, spark.size * 3 * (0.4 + left * 0.6), left * 1.6);
-      }
-    }
-    context.globalAlpha = 1;
-    sparks = sparks.filter((spark) => spark.age < spark.life && spark.y < height + 40);
-    if (sparks.length > 0) frame = requestAnimationFrame(tick);
-  });
-  return () => {
-    cancelAnimationFrame(frame);
-    context.clearRect(0, 0, width, height);
   };
 }

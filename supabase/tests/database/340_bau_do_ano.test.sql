@@ -48,9 +48,9 @@ select is((select s ->> 'tier' from abertura), '1', 'uma meta: baú de madeira')
 select is((select s ->> 'style' from abertura), 'GUARDIAO', 'estilo decidido no servidor');
 select is(
   array(select r.key from public.user_rewards ur join public.rewards r on r.id = ur.reward_id
-    where ur.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and r.edition_year = 2026),
-  array['TITLE_RETRO_2026_GUARDIAO'], 'madeira traz só o título do estilo');
-select is((select jsonb_array_length(s -> 'locked') from abertura), 5, 'mostra o que os baús maiores trariam');
+    where ur.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and r.edition_year = 2026 order by r.sort_order),
+  array['TITLE_RETRO_2026_GUARDIAO', 'SKIN_RETRO_2026'], 'madeira traz o título do estilo e a skin do ano (ADR-125)');
+select is((select jsonb_array_length(s -> 'locked') from abertura), 7, 'mostra o que os baús maiores trariam');
 
 -- A cumpre mais metas: 4 jogos zerados em co-op, com nota → 3 jogos, 50 h, 3 notas = 3 metas → prata.
 set local role authenticated;
@@ -67,7 +67,7 @@ select private.claim_year_gift_at('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 2026, 
 select is(
   array(select r.key from public.user_rewards ur join public.rewards r on r.id = ur.reward_id
     where ur.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and r.edition_year = 2026 order by r.sort_order),
-  array['TITLE_RETRO_2026_GUARDIAO', 'BORDER_RETRO_2026_GUARDIAO'],
+  array['TITLE_RETRO_2026_GUARDIAO', 'BORDER_RETRO_2026_GUARDIAO', 'SKIN_RETRO_2026', 'STAND_RETRO_2026'],
   'abrir de novo leva só o que falta, sem duplicar');
 
 -- Apagar um registro não toma o prêmio nem encolhe o baú.
@@ -85,7 +85,7 @@ set local request.jwt.claims to '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
 select public.add_to_library('01920000-0000-7000-8000-00000340b001', '01920000-0000-7000-8000-000000340001');
 select public.save_completion('01920000-0000-7000-8000-00000340d001', '01920000-0000-7000-8000-00000340b001', 'YEAR', '2026-01-01');
 select is((public.year_retrospective(2026) #>> '{gift,claimed}')::boolean, false, 'quem tem só o kit Eclipse ainda pode abrir o baú');
-select is(jsonb_array_length(public.year_retrospective(2026) #> '{gift,items}'), 1, 'sem metas: um prêmio');
+select is(jsonb_array_length(public.year_retrospective(2026) #> '{gift,items}'), 2, 'sem metas: o título e a skin');
 reset role;
 
 select throws_ok(

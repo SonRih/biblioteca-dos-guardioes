@@ -107,12 +107,15 @@ export async function openPet(
   let idleUntil = 0;
   let now = 0;
   let fresh = true;
+  let alone = false;
   const eyes = { side: 0, up: 0, toOwner: false, until: 0, blink: 3 };
   const world = new Matrix4();
-  const place = v();
+  const [place, still] = [v(), v()] as const;
   const [facing, leaning] = [new Quaternion(), new Quaternion()];
   const one = v(1, 1, 1);
 
+  /** Dos pés ao alto da cabeça. */
+  const height = () => (max(...sheet.ossos.map(({ at: [, y] }) => y)) + 0.12) * size;
   const rest = (): Spot => ({ ...home, x: home.x * side, yaw: home.yaw * side });
   const settle = () => {
     const spot = rest();
@@ -127,7 +130,7 @@ export async function openPet(
       feat = { name: random() < 0.5 ? 'olha' : 'sacode', since: now, long: 1.6 };
       return;
     }
-    const roams = size < BIG && (flyer || sheet.tipo !== 'duas');
+    const roams = !alone && size < BIG && (flyer || sheet.tipo !== 'duas');
     if (roams && random() < TOUR) {
       const start = atan2(at.x, at.z);
       const front = !flyer && (sheet.tipo === 'lado' || random() < 0.4);
@@ -190,7 +193,7 @@ export async function openPet(
     },
     /** Quanto a câmera se afasta para caberem os dois. */
     stance(): PhotoFrame {
-      const top = max(...sheet.ossos.map(({ at: [, y] }) => y)) * size + 0.12 * size;
+      const top = height();
       if (look.ride) {
         const seat = (sheet.sela?.at[1] ?? 1) * size;
         // Empinado ou voando, a câmera acompanha: quem monta não sai do quadro.
@@ -206,9 +209,18 @@ export async function openPet(
     /** Onde a câmera olha quando a pessoa mexe no mascote. */
     middle: (out: Vector3) => out.setFromMatrixPosition(world),
     size: () => size,
-    /** Um instante de vida. `angle`: para onde o palco está virado; `origin`: onde a pessoa está. */
-    step(time: number, passed: number, angle: number, origin: Vector3) {
+    height,
+    /**
+     * Um instante de vida. `angle`: para onde o palco está virado; `origin`: onde a pessoa está; `solo`: quanto ela já saiu de cena.
+     * Sozinho, ele gira no lugar, e não em volta dela.
+     */
+    step(time: number, passed: number, angle: number, origin: Vector3, solo = 0) {
       now = time;
+      if (solo > 0.5 && !alone) {
+        tour = null;
+        eyes.toOwner = false;
+      }
+      alone = solo > 0.5;
       // Depois de um sumiço (outra aba, carregamento), ele recomeça de onde estava, sem correria.
       const seconds = min(passed, 0.1);
       if (fresh || passed > 0.5) {
@@ -250,7 +262,7 @@ export async function openPet(
 
       // ---------------------------------------------------- olhar
       if (now > eyes.until) {
-        eyes.toOwner = !look.ride && random() < 0.45;
+        eyes.toOwner = !look.ride && !alone && random() < 0.45;
         eyes.until = now + 2.5 + random() * 4;
       }
       const seen =
@@ -281,7 +293,8 @@ export async function openPet(
       facing.setFromAxisAngle(UP, angle);
       place.copy(at);
       if (!flyer) place.y += fly * (0.55 + 0.1 * sin(now * 2.6)) * max(size, 0.8);
-      place.applyQuaternion(facing).add(origin);
+      still.copy(place);
+      place.applyQuaternion(facing).lerp(still, solo).add(origin);
       facing.setFromAxisAngle(UP, angle + yaw);
       if (fly > 0) facing.multiply(leaning.setFromAxisAngle(v(1, 0, 0), -0.14 * fly));
       world.compose(place, facing, one.setScalar(size));

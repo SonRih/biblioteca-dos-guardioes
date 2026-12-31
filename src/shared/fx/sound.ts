@@ -194,7 +194,40 @@ export function scoreStar(audio: BaseAudioContext, out: AudioNode, start: number
   return STAR.length * beat;
 }
 
-const MUSIC = { natal: scoreCarol, estrelinha: scoreStar } as const;
+/**
+ * "Ode à Alegria" (Ludwig van Beethoven, 1824, domínio público), a das boas-vindas. Nota e duração em tempos.
+ */
+const JOY_LINE = [[76, 1], [76, 1], [77, 1], [79, 1], [79, 1], [77, 1], [76, 1], [74, 1], [72, 1], [72, 1], [74, 1], [76, 1]] as const; // prettier-ignore
+const JOY_ASK = [[76, 1.5], [74, 0.5], [74, 2]] as const; // prettier-ignore
+const JOY_REST = [[74, 1.5], [72, 0.5], [72, 2]] as const; // prettier-ignore
+const JOY_TURN = [[74, 1], [74, 1], [76, 1], [72, 1], [74, 1], [76, 0.5], [77, 0.5], [76, 1], [72, 1], [74, 1], [76, 0.5], [77, 0.5], [76, 1], [74, 1], [72, 1], [74, 1], [67, 2]] as const; // prettier-ignore
+const JOY = [
+  ...JOY_LINE,
+  ...JOY_ASK,
+  ...JOY_LINE,
+  ...JOY_REST,
+  ...JOY_TURN,
+  ...JOY_LINE,
+  ...JOY_REST,
+];
+/** Um acorde a cada dois tempos. */
+const JOY_CHORDS = [C, C, C, G, C, G, C, G, C, C, C, G, C, G, G, C, G, C, G, C, G, C, G, G, C, C, C, G, C, G, G, C] as const; // prettier-ignore
+
+export function scoreJoy(audio: BaseAudioContext, out: AudioNode, start: number, beat = 0.4) {
+  let at = start;
+  for (const [midi, length] of JOY) {
+    bell(audio, out, midi, at, 0.6);
+    at += length * beat;
+  }
+  JOY_CHORDS.forEach(([root, third, fifth], half) => {
+    [root, fifth, third, fifth].forEach((midi, step) => {
+      bell(audio, out, midi + 12, start + (half * 2 + step * 0.5) * beat, 0.17);
+    });
+  });
+  return at - start;
+}
+
+const MUSIC = { natal: scoreCarol, estrelinha: scoreStar, alegria: scoreJoy } as const;
 export type MusicName = keyof typeof MUSIC;
 
 export function scoreOpening(audio: BaseAudioContext, out: AudioNode, start: number) {
@@ -241,6 +274,31 @@ export const playShake = () => {
   play((audio, out, at) => {
     [0, 0.2, 0.42, 0.62, 0.84].forEach((delay, index) => {
       air(audio, out, at + delay, 0.15, 2600 + index * 300, 1500, 0.32);
+    });
+  });
+};
+
+/** A luz entrando na caixa: um sopro que sobe, três batidas cada vez mais fortes e um tremor no fim. */
+export const playCharge = () => {
+  play((audio, out, at) => {
+    air(audio, out, at, 1.75, 180, 3600, 0.42);
+    [0.28, 0.72, 1.12].forEach((delay, index) => {
+      const thump = audio.createOscillator();
+      const volume = audio.createGain();
+      const when = at + delay;
+      thump.frequency.setValueAtTime(130 + index * 14, when);
+      thump.frequency.exponentialRampToValueAtTime(42, when + 0.22);
+      volume.gain.setValueAtTime(0.0001, when);
+      volume.gain.linearRampToValueAtTime(0.55 + index * 0.2, when + 0.012);
+      volume.gain.exponentialRampToValueAtTime(0.0004, when + 0.32);
+      thump.connect(volume);
+      volume.connect(out);
+      thump.start(when);
+      thump.stop(when + 0.36);
+      air(audio, out, when, 0.14, 2600 + index * 300, 1500, 0.22);
+    });
+    [60, 64, 67, 71, 74].forEach((midi, step) => {
+      bell(audio, out, midi + 12, at + 1.18 + step * 0.1, 0.12 + step * 0.05);
     });
   });
 };

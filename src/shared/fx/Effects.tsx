@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 import { cn } from '../cn';
-import { runBurst, runParticles, type ParticleName } from './particles';
+import { runParticles, type ParticleName } from './particles';
 import { useLiveEffects } from './prefs';
+import { ribbons } from './show';
+import { useShow } from './use-show';
 
 /** Partículas por cima do que estiver no mesmo espaço. Paradas quando a pessoa desliga os efeitos. */
 export function Particles({
@@ -69,24 +71,14 @@ export function Lights({
   ));
 }
 
-/** Explosão de fitas e brilhos, uma vez, ao aparecer. Sem efeitos, não aparece. */
-export function Burst({
-  colors,
-  from,
+/** A tela do palco: ocupa o elemento em volta e não recebe toque. */
+export function ShowCanvas({
+  canvas,
   className,
 }: {
-  colors: readonly string[];
-  from?: readonly [number, number];
+  canvas: RefObject<HTMLCanvasElement | null>;
   className?: string;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useLiveEffects();
-  useEffect(() => {
-    if (!canvas.current || !live) return undefined;
-    return runBurst(canvas.current, { colors, ...(from && { from }) });
-    // Uma vez só: mudar cores ou origem depois não repete a explosão.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
     <canvas
       ref={canvas}
@@ -94,4 +86,25 @@ export function Burst({
       className={cn('pointer-events-none absolute inset-0 size-full', className)}
     />
   );
+}
+
+/** Explosão de fitas e brilhos, uma vez, ao aparecer. Sem efeitos, não aparece. */
+export function Burst({
+  colors,
+  from: [across, down] = [0.5, 0.62],
+  className,
+}: {
+  colors: readonly string[];
+  /** De onde sai, em fração da tela. */
+  from?: readonly [number, number];
+  className?: string;
+}) {
+  const { canvas, play } = useShow();
+  useEffect(() => {
+    const { clientWidth = 0, clientHeight = 0 } = canvas.current ?? {};
+    play(ribbons([clientWidth * across, clientHeight * down], colors));
+    // Uma vez só: mudar as cores depois não repete a explosão.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <ShowCanvas canvas={canvas} className={cn(className)} />;
 }

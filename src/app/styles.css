@@ -121,20 +121,6 @@
 }
 
 /* Moldura Eclipse 2026 (presente da Retrospectiva, ADR-087): brilho que alterna âmbar e ouro. */
-@keyframes retro-eclipse {
-  0%,
-  100% {
-    box-shadow: 0 0 10px 3px rgb(240 166 58 / 0.55);
-  }
-  50% {
-    box-shadow: 0 0 20px 7px rgb(233 196 106 / 0.35);
-  }
-}
-
-.retro-eclipse {
-  animation: retro-eclipse 3.2s ease-in-out infinite;
-}
-
 /* Cenas da Retrospectiva (ADR-087): tudo parte de uma ação da pessoa (trocar de cena, abrir). */
 @keyframes retro-wipe-next {
   from {
@@ -458,15 +444,8 @@ p > a.text-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [class*='retro-']:not(.retro-eclipse) {
+  [class*='retro-'] {
     animation: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .retro-eclipse {
-    animation: none;
-    box-shadow: 0 0 12px 4px rgb(240 166 58 / 0.45);
   }
 }
 
@@ -753,31 +732,108 @@ p > a.text-accent {
     transform: rotate(2.4deg);
   }
 }
-@keyframes gift-shake {
+/* Três batidas, cada uma mais forte, e o tremor de quem não aguenta mais. */
+@keyframes gift-charge {
   0%,
-  100% {
+  14%,
+  30%,
+  40%,
+  56%,
+  64% {
     transform: none;
   }
-  20% {
-    transform: rotate(-4deg) translateY(-3%);
+  17% {
+    transform: rotate(-2deg) translateY(-2%);
   }
-  45% {
-    transform: rotate(4deg) translate(1.5%, 0);
+  22% {
+    transform: rotate(1.6deg) translateY(0.6%);
   }
-  70% {
-    transform: rotate(-3deg) translateY(-5%) scale(1.03, 0.98);
+  43% {
+    transform: rotate(3.4deg) translateY(-4%) scale(1.02, 0.99);
+  }
+  49% {
+    transform: rotate(-2.6deg) translateY(1%) scale(0.99, 1.01);
+  }
+  67% {
+    transform: rotate(-5deg) translateY(-8%) scale(1.03, 1);
+  }
+  74% {
+    transform: rotate(4deg) translateY(1.4%) scale(1.05, 0.95);
+  }
+  80% {
+    transform: rotate(-1.6deg) scale(1.02);
+  }
+  86% {
+    transform: translate(0.7%, -0.6%) scale(1.03);
+  }
+  90% {
+    transform: translate(-0.7%, 0.4%) scale(1.04);
+  }
+  94% {
+    transform: translate(0.8%, 0.3%) scale(1.05);
+  }
+  100% {
+    transform: translate(-0.6%, -0.5%) scale(1.06);
   }
 }
+@keyframes gift-tremble {
+  from {
+    transform: translate(-0.6%, -0.5%) scale(1.06);
+  }
+  to {
+    transform: translate(0.7%, 0.5%) scale(1.06);
+  }
+}
+@keyframes gift-seam {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  to {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+/* A tampa agacha, estoura e passa rodando perto da câmera. */
 @keyframes gift-lid {
   0% {
     transform: none;
   }
-  18% {
-    transform: translateY(5%) scale(1.04, 0.94);
+  12% {
+    transform: translateY(4%) scale(1.05, 0.92);
+  }
+  70% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate(46%, -190%) rotate(64deg);
+    transform: translate(62%, -210%) rotate(118deg) scale(2.3);
+  }
+}
+@keyframes gift-quake {
+  0% {
+    transform: none;
+  }
+  8% {
+    transform: translate(-9px, 7px) scale(1.016);
+  }
+  18% {
+    transform: translate(8px, -8px) scale(1.016);
+  }
+  30% {
+    transform: translate(-6px, -4px) scale(1.016);
+  }
+  44% {
+    transform: translate(5px, 4px) scale(1.016);
+  }
+  60% {
+    transform: translate(-3px, 2px) scale(1.016);
+  }
+  80% {
+    transform: translate(1px, -1px) scale(1.016);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes gift-glow {
@@ -786,24 +842,24 @@ p > a.text-accent {
     scale: 0.3;
   }
 }
+/* O item se abre onde a luz estourou. */
 @keyframes gift-rise {
-  from {
-    opacity: 0;
-    transform: perspective(1200px) translateY(38vh) rotateY(-100deg) scale(0.12);
-  }
-  60% {
-    opacity: 1;
-  }
-}
-@keyframes gift-flash {
   0% {
     opacity: 0;
+    filter: brightness(4) blur(6px);
+    transform: scale(0.24);
   }
-  22% {
-    opacity: 0.85;
+  45% {
+    opacity: 1;
+    filter: brightness(1.7) blur(0);
+    transform: scale(1.07);
+  }
+  70% {
+    transform: scale(0.985);
   }
   100% {
-    opacity: 0;
+    filter: none;
+    transform: none;
   }
 }
 @keyframes gift-push {
@@ -815,25 +871,29 @@ p > a.text-accent {
   transform-origin: 50% 84%;
   animation: gift-idle 4.4s ease-in-out infinite;
 }
-.gift-shake {
+.gift-charge {
   transform-origin: 50% 84%;
-  animation: gift-shake 420ms ease-in-out infinite;
+  animation:
+    gift-charge 1.7s ease-in-out both,
+    gift-tremble 70ms linear 1.7s infinite alternate;
+}
+.gift-seam {
+  animation: gift-seam 1.6s ease-in both;
 }
 .gift-lid {
-  animation: gift-lid 820ms cubic-bezier(0.3, 0, 0.5, 1) both;
+  animation: gift-lid 780ms cubic-bezier(0.2, 0.1, 0.5, 1) both;
+}
+.gift-quake {
+  animation: gift-quake 620ms linear both;
 }
 .gift-glow {
   animation: gift-glow 700ms cubic-bezier(0.16, 1, 0.3, 1) 180ms backwards;
 }
 .gift-rise {
-  animation: gift-rise 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
+  animation: gift-rise 720ms cubic-bezier(0.2, 0.7, 0.3, 1) 380ms backwards;
 }
 .gift-late {
-  animation: retro-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 900ms backwards;
-}
-.gift-flash {
-  opacity: 0;
-  animation: gift-flash 900ms ease-out 160ms;
+  animation: retro-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 700ms backwards;
 }
 .gift-push {
   animation: gift-push 9s cubic-bezier(0.16, 1, 0.3, 1);

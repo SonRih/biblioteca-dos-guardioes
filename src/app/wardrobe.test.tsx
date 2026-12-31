@@ -21,22 +21,22 @@ const card = (container: HTMLElement, name: string, kind: 'skin' | 'item' = 'ski
   return within(element);
 };
 
-describe('guarda-roupa (ADR-094)', () => {
-  it('veste a que já tem, resgata a missão completa e mostra o que falta nas outras', async () => {
+const tab = (name: RegExp) =>
+  within(screen.getByRole('navigation', { name: 'Partes do guarda-roupa' })).getByRole('link', {
+    name,
+  });
+
+describe('missões (ADR-125)', () => {
+  it('uma de cada: resgata a pronta, escolhe outra e a anterior dá lugar', async () => {
     const { container, user, companions, progress } = setup();
-    await screen.findByRole('heading', { name: 'Por nível' });
-
-    await user.click(card(container, 'arcade').getByRole('button', { name: 'Vestir' }));
-    expect(companions.setLook).toHaveBeenCalledWith(
-      null,
-      expect.objectContaining({ outfit: 'arcade', hat: 'arcade' }),
+    const board = within(await screen.findByRole('region', { name: 'Suas missões' }));
+    expect(board.getByRole('heading', { name: /Caçador de Feras/ })).toBeInTheDocument();
+    expect(board.getByRole('heading', { name: /Lobo das Nuvens/ })).toBeInTheDocument();
+    // A trilha livre convida a escolher.
+    expect(board.getByRole('link', { name: 'Escolher efeito ou pedestal' })).toHaveAttribute(
+      'href',
+      '/guarda-roupa?aba=efeitos',
     );
-
-    const neon = card(container, 'neon');
-    expect(neon.getByText('você está no 12')).toBeInTheDocument();
-    expect(neon.queryByRole('button', { name: /Vestir|Resgatar/ })).not.toBeInTheDocument();
-    expect(card(container, 'cyber').getByText('Zerar 5 jogos de tiro')).toBeInTheDocument();
-    expect(card(container, 'solar').getAllByText('Feito')).toHaveLength(2);
 
     await user.click(card(container, 'cacador').getByRole('button', { name: 'Resgatar' }));
     expect(progress.claimSkin).toHaveBeenCalledWith('skin-cacador');
@@ -51,11 +51,81 @@ describe('guarda-roupa (ADR-094)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+
+    // Sem escolher, só o que a missão pede; o que já andou aparece e dá para retomar.
+    const cyber = card(container, 'cyber');
+    expect(cyber.getByText('Zerar 5 jogos de tiro')).toBeInTheDocument();
+    await user.click(cyber.getByRole('button', { name: 'Retomar esta missão' }));
+    expect(progress.chooseQuest).toHaveBeenCalledWith('skin-cyber');
+    expect(await screen.findByText('Missão escolhida: Mercenário Cromado.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(cyber.getByText('É a sua missão de agora')).toBeInTheDocument();
+    });
+    await user.click(card(container, 'detetive').getByRole('button', { name: /esta missão$/ }));
     expect(
-      await card(container, 'cacador').findByRole('button', { name: 'Vestir' }),
+      await screen.findByText(/Mercenário Cromado fica guardada como está\.$/),
     ).toBeInTheDocument();
   });
 
+  it('a missão de nível espera o nível; a cumprida fora da vez continua para resgatar', async () => {
+    const closet = wardrobeFixture();
+    const { container } = setup('/guarda-roupa', {
+      ...closet,
+      skins: closet.skins.map((skin) => ({ ...skin, chosen: skin.piece === 'cyber' })),
+    });
+    const board = within(await screen.findByRole('region', { name: 'Suas missões' }));
+    expect(board.getByRole('link', { name: 'Caçador de Feras' })).toHaveAttribute(
+      'href',
+      '/guarda-roupa#skin-cacador',
+    );
+    const neon = card(container, 'neon');
+    expect(neon.getByText('A missão abre no nível 20. Você está no 12.')).toBeInTheDocument();
+    expect(neon.queryByRole('button', { name: /Vestir|Resgatar|Escolher/ })).toBeNull();
+  });
+
+  it('avisa em qualquer tela quando a missão fica pronta, mas não na primeira leitura', async () => {
+    const closet = wardrobeFixture({ events: [] });
+    const far = { ...closet, skins: closet.skins.map((skin) => ({ ...skin, quests: [] })) };
+    const { user, router, progress } = setup('/', far);
+    await screen.findByRole('region', { name: 'Para conquistar' });
+    expect(screen.queryByText(/^Missão cumprida: /)).not.toBeInTheDocument();
+    progress.getWardrobe.mockResolvedValue(closet);
+    await router.navigate('/guarda-roupa');
+    // Escolher outra missão faz o guarda-roupa ser lido de novo.
+    await screen.findByRole('navigation', { name: 'Partes do guarda-roupa' });
+    await user.click(tab(/^Efeitos/));
+    const [choose] = await screen.findAllByRole('button', { name: /Escolher|Retomar/ });
+    if (choose) await user.click(choose);
+    const notice = await screen.findByText('Missão cumprida: Caçador de Feras.');
+    expect(notice).toBeInTheDocument();
+  });
+
+  it('filtros: só as minhas, ou uma raridade em todas as prateleiras', async () => {
+    const { user, container } = setup();
+    await screen.findByRole('heading', { name: 'Por nível' });
+    await user.click(screen.getByRole('button', { name: 'Minhas' }));
+    expect(container.querySelectorAll('[data-skin]')).toHaveLength(1);
+    await user.click(card(container, 'arcade').getByRole('button', { name: 'Vestir' }));
+    await user.click(screen.getByRole('button', { name: 'Épicas' }));
+    expect(
+      [...container.querySelectorAll('[data-skin]')].map((item) => item.getAttribute('data-skin')),
+    ).toEqual(['cristal', 'navegador']);
+  });
+
+  it('pedestal de missão: aparece na aba dele e pede a mesma escolha', async () => {
+    const { user, container, progress } = setup();
+    await screen.findByRole('heading', { name: 'Por nível' });
+    await user.click(tab(/^Pedestais/));
+    const castle = card(container, 'pedestal-castelo', 'item');
+    expect(castle.getByText('Zerar 3 jogos da mesma franquia')).toBeInTheDocument();
+    await user.click(castle.getByRole('button', { name: 'Escolher esta missão' }));
+    expect(progress.chooseQuest).toHaveBeenCalledWith('pedestal-castelo');
+    const board = within(screen.getByRole('region', { name: 'Suas missões' }));
+    expect(await board.findByRole('heading', { name: /Torre do Castelo/ })).toBeInTheDocument();
+  });
+});
+
+describe('guarda-roupa (ADR-094)', () => {
   it('qualquer skin abre para girar; sem 3D no aparelho, fica o desenho e um aviso', async () => {
     const { container, user } = setup();
     await screen.findByRole('heading', { name: 'Por nível' });
@@ -96,7 +166,7 @@ describe('guarda-roupa (ADR-094)', () => {
   it('coleção em ordem: a épica espera a rara, mesmo com as missões prontas (ADR-112)', async () => {
     const { container } = setup();
     const shelf = within(await screen.findByRole('region', { name: 'Mar de Lendas' }));
-    expect(shelf.getByText('Próxima: Capitã das Marés. Falta uma missão.')).toBeInTheDocument();
+    expect(shelf.getByText('Próxima: Capitã das Marés.')).toBeInTheDocument();
     const epic = card(container, 'navegador');
     expect(epic.getByText('Resgate Capitã das Marés para liberar.')).toBeInTheDocument();
     expect(epic.queryByRole('button', { name: 'Resgatar' })).not.toBeInTheDocument();
@@ -152,15 +222,18 @@ describe('guarda-roupa (ADR-094)', () => {
     expect(screen.queryByText(/Carnaval|Páscoa|Festa Junina/)).not.toBeInTheDocument();
   });
 
-  it('Início: festa com missões à vista e as skins mais perto, cada uma com o seu cartão', async () => {
+  it('Início: festa com missões à vista e as missões de agora, cada uma com o seu cartão', async () => {
     const { user, router } = setup('/');
     const party = within(await screen.findByRole('region', { name: 'Festas' })).getByRole('link');
     expect(party).toHaveTextContent('Ano Novo Chinês: Ano da Cabra');
     expect(party).toHaveTextContent('Abrir o baú');
     const goals = within(screen.getByRole('region', { name: 'Para conquistar' }));
     expect(goals.getAllByRole('listitem')).toHaveLength(3);
-    const [first] = goals.getAllByText('Missões cumpridas. É só resgatar.');
-    expect(first).toBeInTheDocument();
+    expect(goals.getAllByText('Missão cumprida. É só resgatar.')).toHaveLength(2);
+    expect(goals.getByRole('link', { name: /Escolher efeito ou pedestal/ })).toHaveAttribute(
+      'href',
+      '/guarda-roupa?aba=efeitos',
+    );
     await user.click(party);
     expect(router.state.location).toMatchObject({ pathname: '/guarda-roupa', hash: '#CABRA_2027' });
     await waitFor(() => {
@@ -169,7 +242,8 @@ describe('guarda-roupa (ADR-094)', () => {
   });
 
   it('mascote de missão: resgata, leva junto e vê as fases (ADR-123)', async () => {
-    const { user, container, progress, companions } = setup();
+    // Quem chega pelo Início cai na aba e no cartão certos.
+    const { user, container, progress, companions } = setup('/guarda-roupa#mascote-dragao');
     await screen.findByRole('region', { name: 'Mascotes' });
     const dragon = card(container, 'mascote-dragao', 'item');
     expect(dragon.getByText('Zerar 10 jogos de RPG')).toBeInTheDocument();
@@ -179,7 +253,8 @@ describe('guarda-roupa (ADR-094)', () => {
     const wolf = card(container, 'mascote-lobo', 'item');
     await user.click(wolf.getByRole('button', { name: 'Resgatar' }));
     expect(progress.claimSkin).toHaveBeenCalledWith('mascote-lobo');
-    await user.click(await wolf.findByRole('button', { name: 'Levar comigo' }));
+    const reveal = within(await screen.findByRole('dialog', { name: 'Lobo das Nuvens' }));
+    await user.click(reveal.getByRole('button', { name: 'Levar comigo' }));
     expect(companions.setLook).toHaveBeenCalledWith(
       null,
       expect.objectContaining({ pet: 'lobo', gear: null, ride: false }),

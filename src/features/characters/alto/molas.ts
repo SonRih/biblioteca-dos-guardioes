@@ -662,6 +662,8 @@ export function createSprings(
       }
       for (const cloth of cloths) cloth.show();
       showLegs();
+      // Um instante sem lugar certo passaria adiante para sempre: o próximo recomeça do penteado.
+      fresh = points.some(({ p }) => Number.isNaN(p.x));
     },
     /** Para os testes: quanto o ponto mais à frente dos panos passa do meio do corpo (negativo: está atrás). */
     ahead() {

@@ -1,4 +1,4 @@
-"""As grandes, que carregam gente: cavalo alado, cervo, mamute, urso e capivara.
+"""As grandes, que carregam gente: cavalo alado, cervo, rena, mamute, urso e capivara.
 
 Uso: python montarias.py [nomes]
 """
@@ -176,6 +176,115 @@ def cervo():
         return tom, manto * (1 - branco), branco
 
     b.grava(pinta, filhote=FILHOTE_CASCO | {"rabo": [1.1, 1.1, 1.1, 0.9], "galhada": [0.16, 0.16, 0.16, 1.0]}, sela=dict(osso="peito", at=[0, 0.925, 0.02], larg=0.15))
+
+
+@criatura("rena")
+def rena():
+    """A rena do presente de Natal: mais baixa e cheia que o cervo, com a juba clara, cachecol, guizos e luzinhas na galhada."""
+    b = Bicho("rena", "quatro", malha=0.0115, teto=13500, pelo=(0.030, 0.75))
+    b.zona(a=("Pelagem", "#8f6b4d"), b=("Manto", "#5b4030"), c=("Juba e barriga", "#f6eee0"), o=("Olhos", "#7a4a1c"), k=("Cascos e nariz", "#261d1b"), g=("Galhada", "#c9a878"), r=("Cachecol", "#c4262c"), w=("Listras do cachecol", "#fbf6ec"), j=("Guizos", "#f0bc4a"), f=("Luzes", "#ffd45e"), v=("Azevinho", "#2f8a4a"))
+    D = V(0, 0.045, -0.165)
+    m = cavalo_medidas()
+    m |= dict(
+        pescoco=[(0, 0.390, 0.930), (0, 0.530, 1.050), (0, 0.640, 1.170)], cabeca=(0, 0.720, 1.280), mandibula=(0, 0.845, 1.180), focinho=(0, 0.860, 1.210),
+        olho=(0.055, 0.825, 1.303), orelha=(0.042, 0.710, 1.375), rabo=[(0, -0.610, 0.930), (0, -0.670, 0.905), (0, -0.715, 0.860)],
+    )
+    corpo_de_cavalo(b, m, g=1.0, pescoco=(0.158, 0.130, 0.104, 0.084), chato=0.80)
+    e = b.e
+    pernas(b, m, dict(escapula=(0.088, 0.270, 0.880), ombro=(0.092, 0.050), pulso=0.031, coxa=(0.128, 0.064), jarrete=0.030, no=0.8, pelo=((0.026, 0.75), (0.018, 0.8))))
+    for o, p in (("pata.L", m["braco"][3]), ("pe.L", m["perna"][3])):
+        p = V(*p)
+        e.cone(o, p + V(0, -0.004, 0.045), p + V(0, 0.010, 0.012), 0.032, 0.038, parte="pata", k=0.02, pelo=(0.020, 0.6), rumo=(0, -0.2, -1))
+        casco(b, o, p + V(0, 0.012, -p[2]), r=0.045, alto=0.066, fendido=True)
+        for a in range(6):  # tufos claros sobre o casco
+            t = -2.2 + a * 0.88
+            e.tufo(o, p + V(math.sin(t) * 0.030, math.cos(t) * 0.030, 0.034), V(math.sin(t) * 0.45, math.cos(t) * 0.45, -1), 0.056, 0.015, parte="franja", pelo=(0.014, 0.7))
+    curto = (0.013, 0.8)
+    e.bola("cabeca", D + V(0, 0.720, 1.435), (0.074, 0.092, 0.080), parte="cabeca", k=0.05, pelo=(0.018, 0.75), rumo=(0, 0.4, -1))
+    e.cone("cabeca", D + V(0, 0.735, 1.455), D + V(0, 0.875, 1.372), 0.058, 0.047, parte="cabeca", k=0.04, pelo=curto, rumo=(0, 1, -0.7))
+    e.cone("focinho", D + V(0, 0.860, 1.372), D + V(0, 0.968, 1.310), 0.047, 0.037, parte="focinho", k=0.035, pelo=(0.010, 0.8), rumo=(0, 1, -0.7))
+    q = b.pele("mandibula", 500, 0.010)
+    q.cone("mandibula", D + V(0, 0.760, 1.378), D + V(0, 0.938, 1.280), 0.038, 0.027, parte="queixo", k=0.03, pelo=(0.010, 0.8), rumo=(0, 1, -0.7))
+    b.poe(globo(D + V(0, 0.992, 1.316), (0.030, 0.019, 0.023), 14, 8), "placa", "k", "focinho", sombra=0.0)
+    b.olho("olho.L", D + V(0.031, 0.765, 1.452), 0.043, (0.86, 0.50, 0.06), 0.034, 0.028, tomba=0.02, cima=0.1, iris=1.10, pupila=1.0, grossa=0.0036)
+    orelha_de_lobo(b, base=tuple(D + V(0.062, 0.655, 1.475)), ponta=tuple(D + V(0.195, 0.625, 1.515)), larg=0.036, frente=(0.10, 0.95, -0.15), fundo=0.016, pelo=(0.018, 0.8), dentro=2)
+    # galhada comprida, em arco para trás e de volta para a frente
+    base = D + V(0.040, 0.672, 1.496)
+    haste = curva([base, base + V(0.040, -0.075, 0.085), base + V(0.135, -0.205, 0.230), base + V(0.225, -0.215, 0.430), base + V(0.235, -0.085, 0.610), base + V(0.190, 0.060, 0.715)], 34)
+    grossa = np.r_[np.linspace(0.027, 0.020, 14), np.linspace(0.0195, 0.007, 20)]
+    b.osso("galhada.L", "cabeca", base)
+    cor = lambda p: 0.80 + 0.30 * passo(1.45, 2.00, p[:, 2])  # noqa: E731
+    b.poe(tubo(haste, grossa, 10), "osso", "g", "galhada.L", tom=cor, sombra=0.4)
+    for i, d, L in ((3, (-0.12, 0.98, 0.42), 0.205), (7, (0.30, 0.88, 0.55), 0.190), (19, (0.35, -0.85, 0.45), 0.130), (25, (0.40, -0.40, 0.90), 0.170), (29, (0.30, -0.05, 1.0), 0.155), (32, (-0.10, 0.45, 0.95), 0.120)):
+        d = un(V(*d))
+        q0 = haste[i]
+        fim = q0 + d * L * 0.92 + V(0, 0, L * 0.34)
+        b.poe(tubo(curva([q0, q0 + d * L * 0.55, fim], 10), np.linspace(grossa[i] * 0.80, 0.0042, 10), 8), "osso", "g", "galhada.L", tom=cor, sombra=0.3)
+        if i <= 7:  # a pá sobre a testa
+            for lado in (V(0.050, 0.030, 0.045), V(-0.020, 0.055, 0.050)):
+                q1 = q0 + d * L * 0.62 + V(0, 0, L * 0.12)
+                b.poe(tubo(curva([q1, q1 + lado * 0.55, q1 + lado * 1.15 + V(0, 0, 0.018)], 7), np.linspace(grossa[i] * 0.50, 0.0036, 7), 7), "osso", "g", "galhada.L", tom=cor, sombra=0.3)
+    # o fio de luzinhas enrolado
+    t = np.linspace(0.06, 0.97, 120)
+    c = np.array([haste[min(int(x * 33), 32)] * (1 - (x * 33) % 1) + haste[min(int(x * 33) + 1, 33)] * ((x * 33) % 1) for x in t])
+    k = np.gradient(c, axis=0)
+    k /= np.linalg.norm(k, axis=1, keepdims=True)
+    u = np.cross(k, V(0, 1, 0))
+    u /= np.linalg.norm(u, axis=1, keepdims=True)
+    z = np.cross(k, u)
+    g_ = np.interp(t * 33, np.arange(34), grossa) + 0.006
+    fio = c + (np.cos(t * 44)[:, None] * u + np.sin(t * 44)[:, None] * z) * g_[:, None]
+    b.poe(tubo(fio, np.full(120, 0.0026), 5), "pano", "v", "galhada.L", tom=0.8, sombra=0.0)
+    for i, j_ in enumerate(range(6, 118, 9)):
+        fora = un(fio[j_] - c[j_])
+        b.poe(globo(fio[j_] + fora * 0.012, (0.0125, 0.0125, 0.0150), 9, 7), "luz", ("f", "r")[i % 2], "galhada.L", sombra=0.0)
+    # juba: a barba de inverno, comprida embaixo do pescoço
+    coleira_de_tufos(b, [("pescoco2", (0, 0.530, 0.985), (0.092, 0.108, 0.080), 0.80, 0.0, math.pi * 0.44, 0.9), ("pescoco1", (0, 0.465, 0.920), (0.112, 0.13, 0.098), 0.85, 0.0, math.pi * 0.45, 1.2), ("pescoco1", (0, 0.400, 0.820), (0.118, 0.14, 0.100), 0.95, 0.0, math.pi * 0.42, 1.2)], 0.150, 0.031, n=7, pelo=(0.042, 0.55))
+    e.cone("rabo1", (0, -0.600, 0.930), (0, -0.665, 0.900), 0.042, 0.040, parte="rabo", k=0.03, pelo=(0.050, 0.6))
+    e.cone("rabo2", (0, -0.665, 0.900), (0, -0.722, 0.835), 0.040, 0.010, parte="rabo", k=0.02, pelo=(0.050, 0.6))
+    # cachecol de lã, com uma ponta caída de um lado
+    eixo = un(V(0, 0.62, 0.78))
+    alto = np.cross(eixo, V(1, 0, 0))
+    a = np.linspace(0, 2 * math.pi, 49)
+    for meio, raio, gordo, zona in (((0, 0.562, 1.088), 0.134, 0.036, "r"), ((0, 0.527, 1.043), 0.147, 0.039, "r"), ((0, 0.545, 1.066), 0.163, 0.017, "w")):
+        an = V(*meio) + np.outer(np.sin(a), V(1, 0, 0)) * raio + np.outer(np.cos(a), alto) * raio * 1.10
+        b.poe(tubo(an, np.full(49, gordo) * (1 + 0.07 * np.sin(a * 9)), 9), "pano", zona, "pescoco2", tom=lambda p: 0.94 + 0.10 * np.sin(p[:, 0] * 90) * np.sin(p[:, 2] * 90), sombra=0.35)
+    topo = V(0.105, 0.625, 0.985)
+    for i in range(7):
+        z0, z1 = topo + V(0.018 * i / 6, 0.030 * i / 6 + 0.010, -0.052 * i), topo + V(0.018 * (i + 1) / 6, 0.030 * (i + 1) / 6 + 0.010, -0.052 * (i + 1))
+        b.poe(tubo([z0, z1], [0.052, 0.054], 10, chato=0.34), "pano", "rwrrwrr"[i], "pescoco1", tom=0.98, sombra=0.4)
+    for i in range(6):
+        q0 = topo + V(0.018 - 0.045 + 0.018 * i, 0.042, -0.366)
+        b.poe(tubo([q0, q0 + V(0, 0.004, -0.050)], [0.0075, 0.0045], 6), "pano", "w", "pescoco1", tom=0.96, sombra=0.2)
+    # azevinho e guizos na frente
+    p0 = V(0, 0.700, 1.000)
+    for s_ in (1, -1):
+        for d, L in ((V(s_ * 1.0, 0.35, 0.25), 0.085), (V(s_ * 0.75, 0.45, -0.55), 0.070)):
+            d = un(d)
+            b.poe(globo(p0 + d * L * 0.62 + V(0, 0.012, 0), (0.044, 0.010, 0.020), 12, 7, base_de(un(np.cross(d, V(0, 1, 0))), d) if False else None), "placa", "v", "pescoco2", tom=0.95, sombra=0.2)
+    for x, z_ in ((-0.018, 0.010), (0.018, 0.012), (0.0, -0.016)):
+        b.poe(globo(p0 + V(x, 0.030, z_), 0.0165, 12, 9), "placa", "r", "pescoco2", tom=1.05, sombra=0.0)
+    for i, x in enumerate((-0.095, -0.050, 0.0, 0.050)):
+        q0 = V(x, 0.690 - 0.9 * x * x * 4, 0.930 - 0.020 * math.cos(x * 20))
+        b.poe(globo(q0, 0.0245, 14, 10), "metal", "j", "pescoco2", tom=1.0, sombra=0.0)
+        b.poe(globo(q0 + V(0, 0.019, -0.010), (0.013, 0.006, 0.0035), 10, 6), "placa", "k", "pescoco2", tom=0.6, sombra=0.0)
+
+    def pinta(p, n, q, nome):
+        x, y, z = p.T
+        manto = q("tronco", "pescoco") * passo(0.05, 0.75, n[:, 2]) * passo(0.80, 0.98, z) * 0.85
+        manto = np.maximum(manto, q.osso("cotovelo", "pulso", "jarrete", "joelho") * passo(0.56, 0.36, z) * 0.9)
+        manto = np.maximum(manto, q("cabeca") * passo(0.35, 0.95, n[:, 2]) * 0.55)
+        branco = q("tronco") * passo(-0.15, -0.65, n[:, 2]) * 0.95
+        branco = np.maximum(branco, np.maximum(q("juba", "franja"), q("rabo")))
+        branco = np.maximum(branco, q("pescoco") * passo(0.20, -0.35, n[:, 2] - n[:, 1] * 0.8))
+        branco = np.maximum(branco, q("focinho", "queixo") * passo(0.940, 0.985, y))
+        branco = np.maximum(branco, q("ouvido"))
+        olho = np.linalg.norm(np.c_[np.abs(x) - 0.052, y - D[1] - 0.782, z - D[2] - 1.452], axis=1)
+        branco = np.maximum(branco, passo(0.050, 0.032, olho) * q("cabeca") * 0.8)
+        branco = np.maximum(branco, q("tronco") * passo(-0.545, -0.610, y) * 0.95)
+        return 1.0 + 0.06 * np.sin(p @ V(21, 17, 23)) * np.sin(p @ V(-13, 29, 7)), manto * (1 - branco), branco
+
+    b.grava(pinta, filhote=FILHOTE_CASCO | {"rabo": [1.1, 1.1, 1.1, 0.9], "galhada": [0.22, 0.22, 0.22, 1.0]}, sela=dict(osso="peito", at=[0, 0.945, 0.02], larg=0.17))
 
 
 @criatura("urso")

@@ -35,7 +35,7 @@ describe('presente de Natal (ADR-095)', () => {
   it('abre, mostra os itens um a um e usa tudo de uma vez', async () => {
     const { user, progress, companions, container } = setup('/presente');
     expect(await screen.findByRole('heading', { name: /^Feliz Natal, / })).toBeInTheDocument();
-    expect(screen.getByText(/Dá para abrir até 6 de janeiro, Dia de Reis/)).toBeInTheDocument();
+    expect(screen.getByText(/Dá para abrir até 31 de janeiro\.$/)).toBeInTheDocument();
     // Surpresa é surpresa: nada do que tem dentro aparece antes de abrir.
     expect(screen.queryByText('Primeira Neve')).not.toBeInTheDocument();
 
@@ -103,6 +103,62 @@ describe('presente de Natal (ADR-095)', () => {
     expect(progress.claimGift).not.toHaveBeenCalled();
   });
 
+  it('dois presentes ao mesmo tempo: cada um tem o seu endereço, e o fim de um leva ao outro (ADR-125)', async () => {
+    const welcome = giftEvent({
+      key: 'BOAS_VINDAS',
+      series: 'BOAS_VINDAS',
+      name: 'Boas-vindas',
+      endsOn: null,
+      prizes: [
+        {
+          id: 'pet-caramelo',
+          type: 'CHARACTER_PET',
+          name: 'Vira-lata Caramelo',
+          assetRef: 'mascote-caramelo',
+          rarity: 'SPECIAL',
+          owned: false,
+          unique: false,
+        },
+        {
+          id: 'skin-estandarte',
+          type: 'CHARACTER_SKIN',
+          name: 'Porta-Estandarte',
+          assetRef: 'skin-estandarte',
+          rarity: 'LEGENDARY',
+          owned: false,
+          unique: false,
+        },
+      ],
+    });
+    const home = setup('/', wardrobeFixture({ events: [welcome, giftEvent()] }));
+    expect(await screen.findAllByRole('link', { name: /Tem um presente seu aqui/ })).toHaveLength(
+      2,
+    );
+    home.unmount();
+
+    const { user, router, companions } = setup(
+      '/presente',
+      wardrobeFixture({ events: [welcome, giftEvent()] }),
+    );
+    expect(await screen.findByRole('heading', { name: /^Boas-vindas, / })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/presente/BOAS_VINDAS');
+    // Sem data para acabar, a página não inventa uma.
+    expect(screen.queryByText(/Dá para abrir até/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Abrir o presente' }));
+    expect(await screen.findByText('Vira-lata Caramelo')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tirar mais um' }));
+    expect(await screen.findByText('Porta-Estandarte')).toBeInTheDocument();
+    expect(screen.getByText('Lendária')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver tudo junto' }));
+    await user.click(screen.getByRole('button', { name: 'Usar tudo agora' }));
+    expect(companions.setLook).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ outfit: 'estandarte', pet: 'caramelo' }),
+    );
+    await user.click(screen.getByRole('link', { name: 'Abrir o de Natal de 2026' }));
+    expect(await screen.findByRole('heading', { name: /^Feliz Natal, / })).toBeInTheDocument();
+  });
+
   it('fora das datas, a página avisa e volta ao Início', async () => {
     setup('/presente', wardrobeFixture({ events: [] }));
     expect(await screen.findByText('Nenhum presente agora')).toBeInTheDocument();
@@ -113,7 +169,7 @@ describe('presente de Natal (ADR-095)', () => {
     const waiting = setup('/');
     expect(await screen.findByRole('link', { name: /Tem um presente seu aqui/ })).toHaveAttribute(
       'href',
-      '/presente',
+      '/presente/NATAL_2026',
     );
     waiting.unmount();
     const { progress } = setup('/', openedGift(closed()));
@@ -143,6 +199,7 @@ describe('presente do Dia das Crianças (ADR-107)', () => {
       type,
       name,
       assetRef,
+      rarity: null,
       owned: false,
       unique: true,
     })),
@@ -176,24 +233,31 @@ describe('presente do Dia das Crianças (ADR-107)', () => {
 });
 
 describe('itens do presente fora dele', () => {
-  it('guarda-roupa: edição única, com efeito e decoração para pôr e tirar', async () => {
+  it('guarda-roupa: cada item na aba dele, para pôr e tirar', async () => {
     const { user, progress, companions, container } = setup('/guarda-roupa', openedGift(closed()));
-    const shelf = within(await screen.findByRole('region', { name: 'Edição única' }));
-    expect(shelf.getAllByText('Edição única', { selector: 'span' })).toHaveLength(4);
+    const party = within(await screen.findByRole('region', { name: 'De festas e presentes' }));
+    expect(party.getAllByText('Edição única', { selector: 'span' })).toHaveLength(1);
+    // Já aberto, o convite vira um atalho para rever.
+    expect(screen.getByRole('link', { name: 'Rever a abertura: Natal de 2026' })).toHaveAttribute(
+      'href',
+      '/presente/NATAL_2026',
+    );
 
-    await user.click(shelf.getByRole('button', { name: 'Usar o efeito' }));
+    const tabs = within(screen.getByRole('navigation', { name: 'Partes do guarda-roupa' }));
+    await user.click(tabs.getByRole('link', { name: /^Efeitos/ }));
+    expect(container.querySelector('[data-item="aura-neve"] [data-aura="neve"]')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Usar o efeito' }));
     expect(companions.setLook).toHaveBeenCalledWith(
       null,
       expect.objectContaining({ aura: 'neve' }),
     );
 
-    await user.click(shelf.getByRole('button', { name: 'Pôr na sala' }));
+    await user.click(tabs.getByRole('link', { name: /^Sala e cartões/ }));
+    await user.click(screen.getByRole('button', { name: 'Pôr na sala' }));
     expect(progress.setRoomDecor).toHaveBeenCalledWith('decor-natal');
-    await user.click(await shelf.findByRole('button', { name: 'Tirar da sala' }));
+    await user.click(await screen.findByRole('button', { name: 'Tirar da sala' }));
     expect(progress.setRoomDecor).toHaveBeenLastCalledWith(null);
-
-    expect(shelf.getByRole('link', { name: 'Ler o cartão' })).toHaveAttribute('href', '/cartas');
-    expect(container.querySelector('[data-item="aura-neve"] [data-aura="neve"]')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ler o cartão' })).toHaveAttribute('href', '/cartas');
   });
 
   it('criador: o efeito só aparece para quem tem', async () => {

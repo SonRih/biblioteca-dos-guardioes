@@ -6,6 +6,7 @@ import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { useLiveEffects } from '../../shared/fx/prefs';
 import type { View } from './alto/camera';
+import type { Grade } from './aura/chegada';
 import { glowOf, gradeOf } from './auras';
 import { CharacterFigure } from './CharacterFigure';
 import { Pedestal } from './Pedestal';
@@ -42,35 +43,51 @@ export function TurnStage({
   look,
   aside = false,
   view = 'corpo',
-  entrance = false,
+  entrance = null,
+  cue,
+  bare = false,
   onArrive,
 }: {
   look: CharacterLook;
   aside?: boolean;
-  /** A parte que a câmera mostra de perto; o pedestal só aparece no corpo inteiro. */
+  /** A parte que a câmera mostra de perto; o pedestal só aparece com o corpo inteiro ou o mascote. */
   view?: View;
-  /** Chega com a entrada da raridade dela. */
-  entrance?: boolean;
+  /** Chega com a entrada desta raridade. */
+  entrance?: Grade | null;
+  /** Mudou: entra de novo. */
+  cue?: string;
+  /** Só o personagem, sem botões. */
+  bare?: boolean;
   onArrive?: (() => void) | undefined;
 }) {
   return (
-    <div className="relative size-full">
+    <div className="group/palco relative size-full">
       <Pedestal
         glow
         color={glowOf(look)}
         stand={standOf(look)}
-        className={cn('transition-opacity duration-300', view !== 'corpo' && 'opacity-0')}
+        className={cn(
+          // Na entrada da lendária, a câmera começa em cima da pessoa.
+          'transition-opacity duration-300 group-has-[[data-perto]]/palco:opacity-0',
+          view !== 'corpo' && view !== 'mascote' && 'opacity-0',
+        )}
       />
       <Suspense
-        fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}
+        fallback={
+          !entrance && (
+            <CharacterFigure look={look} effects={false} className="relative size-full" />
+          )
+        }
       >
         <Turntable
           look={look}
           greet
-          moves
+          moves={!bare}
+          controls={!bare}
           aside={aside}
           view={view}
-          arrival={entrance ? gradeOf(look) : null}
+          arrival={entrance}
+          {...(cue !== undefined && { cue })}
           onArrive={onArrive}
           className="size-full"
         />
@@ -116,7 +133,7 @@ export function TurnButton({
         }}
       >
         <div className="mx-auto aspect-[4/5] h-[min(62dvh,34rem)] max-w-full lg:h-[min(74dvh,60rem)]">
-          <TurnStage look={look} entrance={live} />
+          <TurnStage look={look} entrance={live ? gradeOf(look) : null} />
         </div>
       </Dialog>
     </>

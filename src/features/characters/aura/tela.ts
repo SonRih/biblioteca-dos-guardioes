@@ -112,11 +112,11 @@ export function runAura(
   const colors = style.layers.at(-1)?.colors ?? tones(color);
   let scene: { grade: Grade; layers: readonly Layer[] } | null = null;
   const extra = () => {
-    const arrival = place.arrival?.() ?? null;
+    const arrival = place.arrival();
     if (arrival && scene?.grade !== arrival.grade)
       scene = { grade: arrival.grade, layers: arrivalLayers(arrival.grade, colors) };
     return {
-      power: place.power?.() ?? 1,
+      power: place.power(),
       layers: arrival && scene ? scene.layers : [],
       seconds: arrival?.seconds ?? 0,
     };

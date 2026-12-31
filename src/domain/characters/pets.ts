@@ -208,6 +208,13 @@ export const PETS = [
     size: [0.6, 1.02],
     ...walks,
   },
+  {
+    value: 'rena',
+    label: 'Rena do Norte',
+    motto: 'Sabe o caminho de casa no escuro',
+    size: [0.7, 1.8],
+    ...carries,
+  },
 ] as const satisfies readonly PetKind[];
 export type PetName = (typeof PETS)[number]['value'];
 

@@ -1,12 +1,10 @@
 import { PRESETS, type CharacterLook } from '../../domain/characters/look';
 import type { EventPrize, WardrobeItem } from '../../domain/wardrobe/wardrobe';
-import { cn } from '../../shared/cn';
 import { Avatar } from '../account/components/Avatar';
-import { CharacterFigure } from '../characters/CharacterFigure';
 import { RoomScene } from '../companions/RoomScene';
 import { useMyRoom } from '../companions/use-companions';
 import { ProfileBanner } from '../profile/ProfileBanner';
-import { dressed, type GiftOwner } from './items';
+import type { GiftOwner } from './items';
 import { KeepsakeCard } from './KeepsakeCard';
 
 /** A sala da própria pessoa; sem herói em destaque ainda, um modelo faz companhia. */
@@ -23,7 +21,7 @@ function Room({ look, decor }: { look: CharacterLook; decor: string | null }) {
   );
 }
 
-/** O item como ele fica na pessoa: na foto dela, no perfil, no quarto e no personagem dela. */
+/** O item como ele fica: na foto da pessoa, no perfil e na sala. O que é do personagem aparece nele (`PrizeShow`). */
 export function GiftItem({
   prize,
   owner,
@@ -67,17 +65,6 @@ export function GiftItem({
           <Room look={owner.look} decor={prize.assetRef} />
         </div>
       );
-    case 'CHARACTER_AURA':
-    case 'CHARACTER_SKIN':
-      return (
-        <CharacterFigure
-          look={dressed(owner.look, [prize])}
-          className={cn(
-            'h-[min(56vh,40rem)] short:h-[120vh]',
-            'drop-shadow-[0_18px_30px_rgb(0_0_0/0.55)]',
-          )}
-        />
-      );
     case 'TITLE':
       return (
         <div className="max-w-[90vw] rounded-2xl border-2 border-gold bg-[#0d2a20]/95 px-7 py-8 text-center font-display shadow-[0_0_80px_rgb(240_188_78/0.4)] sm:px-16 sm:py-12">
@@ -85,5 +72,7 @@ export function GiftItem({
           <p className="mt-1 text-4xl text-balance text-white sm:text-7xl">{owner.displayName}</p>
         </div>
       );
+    default:
+      return null;
   }
 }

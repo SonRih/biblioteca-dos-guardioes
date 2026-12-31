@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@teste.local'),
@@ -15,7 +15,7 @@ create function pg_temp.premio(p_key text) returns uuid language sql as
 create function pg_temp.a() returns uuid language sql immutable as
   $$ select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid $$;
 create function pg_temp.peca(p_ref text) returns jsonb language sql as $$
-  select p from jsonb_array_elements(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'pieces') p
+  select p from jsonb_array_elements(private.wardrobe_at(pg_temp.a(), current_date) -> 'pieces') p
   where p ->> 'asset_ref' = p_ref
 $$;
 
@@ -27,8 +27,9 @@ select is(
   (select count(*)::int from public.quests q where q.genres is not null
     and exists (select 1 from unnest(q.genres) s where not exists (select 1 from public.genres g where g.slug = s))),
   0, 'os gêneros existem');
-select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'pieces'), 30,
-  'vinte e dois mascotes e oito efeitos, com ou sem dono');
+select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'pieces'), 41,
+  'vinte e um mascotes e vinte efeitos de missão, com ou sem dono (ADR-125)');
+select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'stands'), 12, 'e doze pedestais, à parte');
 select is(jsonb_array_length(private.wardrobe_at(pg_temp.a(), '2026-12-27') -> 'items'), 0,
   'peça que falta não aparece entre as que a pessoa tem');
 
@@ -41,13 +42,14 @@ select throws_ok(
   $$ select public.set_character(null, '{"aura": "chamas"}') $$, '42501', null, 'nem efeito que falta');
 select throws_ok(
   format('select public.claim_skin(%L)', pg_temp.premio('PET_LOBO')), '42501', null, 'missão incompleta não entrega');
+select public.choose_quest(pg_temp.premio('PET_LOBO'));
 select public.add_to_library(('01920000-0000-7000-8000-00000345a00' || n)::uuid, ('01920000-0000-7000-8000-00000345200' || n)::uuid)
 from generate_series(1, 2) n;
 reset role;
 insert into public.game_completions (id, user_id, user_game_id, completed_on, date_precision, mode, visibility, server_seq)
 select ('01920000-0000-7000-8000-00000345c00' || n)::uuid, pg_temp.a(), ('01920000-0000-7000-8000-00000345a00' || n)::uuid,
-  '2025-02-10', 'DAY', 'COOP_LOCAL', 'PRIVATE', 0 from generate_series(1, 2) n;
-select is(pg_temp.peca('mascote-lobo') #>> '{quests,0,done}', 'true', 'dois jogos em co-op: missão feita');
+  private.user_local_date(pg_temp.a(), now()), 'DAY', 'COOP_LOCAL', 'PRIVATE', 0 from generate_series(1, 2) n;
+select is(pg_temp.peca('mascote-lobo') #>> '{quests,0,done}', 'true', 'com a missão escolhida, o co-op zerado conta');
 
 set local role authenticated;
 select lives_ok(format('select public.claim_skin(%L)', pg_temp.premio('PET_LOBO')), 'o mesmo resgate das skins entrega o mascote');
