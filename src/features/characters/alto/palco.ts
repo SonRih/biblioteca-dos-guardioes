@@ -171,16 +171,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     const friend = together();
     const aside = friend?.stance().shift ?? 0;
     const step = fresh ? 1 : 1 - Math.exp(-Math.min(passed, 0.1) * 7);
-    const single = solo() !== null;
     shift += (aside - shift) * step;
-    away += (Number(single) - away) * step;
+    away += (Number(solo() !== null) - away) * step;
     origin.set(-shift * Math.cos(angle), coming?.lift ?? 0, shift * Math.sin(angle));
     floor.position.copy(origin).setX(origin.x - away * EXIT);
     floor.visible = away < 0.97;
     den.visible = friend !== null;
     if (pet) {
       if (pet.rides) framing.crowd({ ...WHOLE, ...pet.stance() }, false);
-      pet.step(now, passed, angle, origin, single);
+      pet.step(now, passed, angle, origin, away);
       // Grande ou com a pessoa montada, os dois já cabem na mesma imagem.
       const close = little();
       framing.follow(close && petShot(close));

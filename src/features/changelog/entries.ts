@@ -54,7 +54,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'correcao',
-        text: 'As luzes das entradas (o facho, o chão rachado e a explosão da lendária) não apareciam no palco 3D. Agora aparecem.',
+        text: 'As luzes das entradas (o facho, o chão rachado e a explosão da lendária) não apareciam no palco 3D, e a queda da épica apagava o cabelo. Corrigido.',
       },
       {
         kind: 'novo',

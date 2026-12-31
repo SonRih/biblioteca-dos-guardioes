@@ -57,7 +57,7 @@ describe('Entradas', () => {
       expect(last).toMatchObject({ shown: 1, lift: 0 });
       expect(last?.light).toBeCloseTo(1, 1);
       expect(last?.power).toBeCloseTo(1, 1);
-      expect(last?.shot?.near).toBeCloseTo(1, 1);
+      expect(last?.shot.near).toBeCloseTo(1, 1);
       expect(IMPACT[grade]).toBeLessThan(ARRIVAL_LENGTH[grade]);
     },
   );

@@ -62,22 +62,19 @@ export function MissionAction({
     );
   } else {
     next = (
-      <div className="flex flex-col gap-2">
-        <Button
-          variant="secondary"
-          loading={choose.isPending}
-          onClick={() => {
-            choose.mutate({ id: item.id, name: item.name });
-          }}
-        >
-          {started ? 'Retomar esta missão' : 'Escolher esta missão'}
-        </Button>
-        {current && (
-          <p className="text-sm text-muted">
-            Entra no lugar de {current.name}, que fica guardada como está.
-          </p>
-        )}
-      </div>
+      <Button
+        variant="secondary"
+        loading={choose.isPending}
+        onClick={() => {
+          choose.mutate({
+            id: item.id,
+            name: item.name,
+            ...(current && { instead: current.name }),
+          });
+        }}
+      >
+        {started ? 'Retomar esta missão' : 'Escolher esta missão'}
+      </Button>
     );
   }
   return (

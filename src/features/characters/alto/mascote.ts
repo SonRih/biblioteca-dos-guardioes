@@ -110,7 +110,7 @@ export async function openPet(
   let alone = false;
   const eyes = { side: 0, up: 0, toOwner: false, until: 0, blink: 3 };
   const world = new Matrix4();
-  const place = v();
+  const [place, still] = [v(), v()] as const;
   const [facing, leaning] = [new Quaternion(), new Quaternion()];
   const one = v(1, 1, 1);
 
@@ -210,14 +210,17 @@ export async function openPet(
     middle: (out: Vector3) => out.setFromMatrixPosition(world),
     size: () => size,
     height,
-    /** Um instante de vida. `angle`: para onde o palco está virado; `origin`: onde a pessoa está; `solo`: ela saiu de cena. */
-    step(time: number, passed: number, angle: number, origin: Vector3, solo = false) {
+    /**
+     * Um instante de vida. `angle`: para onde o palco está virado; `origin`: onde a pessoa está; `solo`: quanto ela já saiu de cena.
+     * Sozinho, ele gira no lugar, e não em volta dela.
+     */
+    step(time: number, passed: number, angle: number, origin: Vector3, solo = 0) {
       now = time;
-      if (solo && !alone) {
+      if (solo > 0.5 && !alone) {
         tour = null;
         eyes.toOwner = false;
       }
-      alone = solo;
+      alone = solo > 0.5;
       // Depois de um sumiço (outra aba, carregamento), ele recomeça de onde estava, sem correria.
       const seconds = min(passed, 0.1);
       if (fresh || passed > 0.5) {
@@ -290,7 +293,8 @@ export async function openPet(
       facing.setFromAxisAngle(UP, angle);
       place.copy(at);
       if (!flyer) place.y += fly * (0.55 + 0.1 * sin(now * 2.6)) * max(size, 0.8);
-      place.applyQuaternion(facing).add(origin);
+      still.copy(place);
+      place.applyQuaternion(facing).lerp(still, solo).add(origin);
       facing.setFromAxisAngle(UP, angle + yaw);
       if (fly > 0) facing.multiply(leaning.setFromAxisAngle(v(1, 0, 0), -0.14 * fly));
       world.compose(place, facing, one.setScalar(size));

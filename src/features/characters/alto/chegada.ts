@@ -13,8 +13,10 @@ export interface Arrival {
   shake: number;
   /** Quanto do efeito de sempre já aparece. */
   power: number;
-  /** Onde a câmera está; nulo é o corpo inteiro. */
-  shot: Shot | null;
+  /** Onde a câmera está. */
+  shot: Shot;
+  /** A câmera está em cima da pessoa: a imagem passa das quatro bordas. */
+  close: boolean;
 }
 export const ARRIVAL_LENGTH: Record<Grade, number> = { rara: 1.6, epica: 2.2, lendaria: 5.6 };
 /** Quando o gesto começa: a queda da épica e o golpe mais forte da lendária. */
@@ -78,6 +80,7 @@ export function arrivalAt(
       shake: 0,
       power: ease(0.9, 1.5, time),
       shot: mix({ ...whole, near: whole.near * 1.1 }, whole, ease(0.2, 1.5, time)),
+      close: false,
     };
   if (grade === 'epica') {
     const k = min(max((time - 0.2) / (hit - 0.2), 0), 1);
@@ -92,6 +95,7 @@ export function arrivalAt(
         whole,
         ease(0.4, hit + 0.15, time),
       ),
+      close: false,
     };
   }
   // No escuro, a câmera sobe das botas ao peito; corta para o rosto; e abre no impacto.
@@ -107,5 +111,6 @@ export function arrivalAt(
       time < hit
         ? dark
         : mix({ ...whole, near: whole.near * 1.35 }, whole, 1 - exp(-(time - hit) * 3.4)),
+    close: time < hit + 0.08,
   };
 }

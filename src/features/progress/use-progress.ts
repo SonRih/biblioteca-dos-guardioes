@@ -116,12 +116,16 @@ export function useChooseQuest() {
   const { progress } = useDependencies();
   const toast = useToast();
   return useMutation({
-    mutationFn: (reward: { id: string; name: string }) => progress.chooseQuest(reward.id),
-    onSuccess: (_result, { name }) => {
+    /** `instead`: a missão que sai do lugar. */
+    mutationFn: ({ id }: { id: string; name: string; instead?: string }) =>
+      progress.chooseQuest(id),
+    onSuccess: (_result, { name, instead }) => {
       toast.show({
         tone: 'success',
         title: `Missão escolhida: ${name}.`,
-        description: 'O que você registrar a partir de agora conta para ela.',
+        description: instead
+          ? `O que você registrar a partir de agora conta para ela. ${instead} fica guardada como está.`
+          : 'O que você registrar a partir de agora conta para ela.',
       });
     },
     onError: () => {

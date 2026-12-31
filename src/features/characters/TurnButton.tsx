@@ -61,18 +61,23 @@ export function TurnStage({
   onArrive?: (() => void) | undefined;
 }) {
   return (
-    <div className="relative size-full">
+    <div className="group/palco relative size-full">
       <Pedestal
         glow
         color={glowOf(look)}
         stand={standOf(look)}
         className={cn(
-          'transition-opacity duration-300',
+          // Na entrada da lendária, a câmera começa em cima da pessoa.
+          'transition-opacity duration-300 group-has-[[data-perto]]/palco:opacity-0',
           view !== 'corpo' && view !== 'mascote' && 'opacity-0',
         )}
       />
       <Suspense
-        fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}
+        fallback={
+          !entrance && (
+            <CharacterFigure look={look} effects={false} className="relative size-full" />
+          )
+        }
       >
         <Turntable
           look={look}

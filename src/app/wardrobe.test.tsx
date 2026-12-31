@@ -61,8 +61,9 @@ describe('missões (ADR-125)', () => {
     await waitFor(() => {
       expect(cyber.getByText('É a sua missão de agora')).toBeInTheDocument();
     });
+    await user.click(card(container, 'detetive').getByRole('button', { name: /esta missão$/ }));
     expect(
-      card(container, 'detetive').getByText(/Entra no lugar de Mercenário Cromado/),
+      await screen.findByText(/Mercenário Cromado fica guardada como está\.$/),
     ).toBeInTheDocument();
   });
 

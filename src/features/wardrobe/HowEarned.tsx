@@ -10,7 +10,7 @@ export function HowEarned({ item }: { item: WardrobeSkin | WardrobePiece }) {
   const source = 'eventSeries' in item ? eventInfo(item.eventSeries)?.source : null;
   return (
     <p className="text-sm text-emerald-300">
-      {source ?? `Sua desde ${formatInstantDate(item.unlockedAt)}`}
+      {source ?? `Com você desde ${formatInstantDate(item.unlockedAt)}`}
     </p>
   );
 }

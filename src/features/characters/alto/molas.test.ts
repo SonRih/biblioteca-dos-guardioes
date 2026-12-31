@@ -41,9 +41,12 @@ function stage(name: Caped, turn: (time: number) => number = () => 0.2) {
   for (let i = 0; i < 30; i += 1) step(1 / 30);
   return {
     step,
-    play: (act: Act) => {
+    play: (act: Act | 'queda') => {
       actor.play(act, time);
     },
+    /** Todo osso tem um lugar? */
+    whole: () =>
+      rig.skeleton.bones.every(({ matrixWorld }) => matrixWorld.elements.every(Number.isFinite)),
     /** A ponta do meio da barra. */
     hem: () => {
       const { linhas, colunas, ossos } = given(sheet.molas.panos[0]);
@@ -79,6 +82,18 @@ describe('a capa fica sempre nas costas', () => {
         // Aparelho que engasga.
         expect(farthest(name, act, TURNS['olhando de frente'], 8)).toBeLessThan(0.03);
       });
+
+  it('quem cai do alto não perde nem o cabelo nem a capa, em nenhum instante', () => {
+    for (const name of ['alvorada', 'vazio'] as const) {
+      const { step, play, whole } = stage(name);
+      play('queda');
+      // O primeiro instante é o do próprio pedido: o tempo ainda não andou.
+      for (const seconds of [0, ...Array.from({ length: 60 }, () => 1 / 30)]) {
+        step(seconds);
+        expect(whole()).toBe(true);
+      }
+    }
+  });
 
   it('quem volta de outra aba encontra a capa caída, e não aberta', () => {
     for (const name of ['alvorada', 'vazio'] as const) {

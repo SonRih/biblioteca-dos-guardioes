@@ -73,7 +73,7 @@ export function Aura({
             aria-hidden="true"
             data-efeito={name ?? ''}
             className={cn(
-              'pointer-events-none absolute -z-10 max-w-none transition-opacity duration-500',
+              'pointer-events-none absolute -z-10 max-w-none mask-intersect transition-opacity duration-500',
               !ready ? 'opacity-0' : close && 'opacity-50',
             )}
             style={BOX_STYLE}
@@ -82,7 +82,7 @@ export function Aura({
             ref={front}
             aria-hidden="true"
             className={cn(
-              'pointer-events-none absolute max-w-none transition-opacity duration-500',
+              'pointer-events-none absolute max-w-none mask-intersect transition-opacity duration-500',
               (!ready || close) && 'opacity-0',
             )}
             style={BOX_STYLE}

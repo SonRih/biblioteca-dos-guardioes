@@ -78,7 +78,7 @@ export function Together({
             </div>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 max-lg:justify-center">
           {wear.isSuccess ? (
             <>
               {profile && (
