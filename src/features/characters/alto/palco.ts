@@ -4,8 +4,15 @@ import { petOf, type CharacterLook } from '../../../domain/characters/look';
 import { type AuraPlace, SHADOW_SIZE, type Silhouette } from '../aura/caixa';
 import type { Grade } from '../aura/chegada';
 import { ACTS, type Act } from './atos';
-import { createFraming, isCloseUp, type View, WHOLE } from './camera';
-import { type Arrival, ARRIVAL_ACT, ARRIVAL_LENGTH, arrivalAt } from './chegada';
+import { createFraming, isCloseUp, type Shot, type View, WHOLE } from './camera';
+import {
+  type Arrival,
+  ARRIVAL_ACT,
+  ARRIVAL_LENGTH,
+  arrivalAt,
+  PET_ARRIVAL_ACT,
+  petGlimpses,
+} from './chegada';
 import { createBursts } from './efeitos';
 import { type Costume, MODEL_FILES, openCostume, trailOf } from './figurino';
 import { createLight } from './luz';
@@ -48,6 +55,8 @@ export interface Stage3D {
 const isPetAct = (act: StageAct): act is PetAct => (PET_ACTS as readonly string[]).includes(act);
 /** Até este tamanho, a câmera chega perto do mascote. */
 const CLOSE = 1.15;
+/** Aonde a pessoa vai quando ele fica sozinho em cena, e a altura dela, em medidas do palco. */
+const [EXIT, PERSON] = [3.4, 2.95];
 /** Entre uma nuvem de poeira e outra, no galope. */
 const DUST = 0.28;
 
@@ -84,19 +93,45 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
   let view: View = 'corpo';
   /** Quanto a pessoa sai do meio, para o mascote caber. */
   let shift = 0;
+  /** Quanto a pessoa já saiu de cena. */
+  let away = 0;
   /** Quando o último instante vivo foi desenhado: enquanto eles vêm, girar não precisa de um desenho a mais. */
   let lived = -Infinity;
   const middle = new Vector3();
+  const origin = new Vector3();
   let entry: { grade: Grade; since: number; acted: boolean } | null = null;
   let coming: Arrival | null = null;
+  /** O mascote pequeno, de perto, fica sozinho em cena: ao lado dele só caberia a perna da pessoa. */
+  const little = () => (pet && !pet.rides && pet.size() <= CLOSE ? pet : null);
+  const solo = () => (view === 'mascote' ? little() : null);
+  /** O mascote dos pés à cabeça, pisando onde a pessoa pisaria. */
+  const petShot = (friend: Pet): Shot => {
+    const near = Math.min(2.8 / friend.height(), 4.2);
+    friend.middle(middle);
+    return { high: middle.y + 1.58 / near, near, across: middle.x };
+  };
   /** Um passo da chegada, antes de desenhar. */
   const arrive = (figure: Costume['figure']) => {
     if (!entry) return;
+    const friend = solo();
     const time = now - entry.since;
     if (time > ARRIVAL_LENGTH[entry.grade]) {
       entry = null;
       coming = null;
       framing.lead(null);
+      return;
+    }
+    if (friend) {
+      const shot = petShot(friend);
+      // Quem cai do alto não leva a câmera junto.
+      const y = middle.y - (coming?.lift ?? 0);
+      shot.high -= coming?.lift ?? 0;
+      coming = arrivalAt(entry.grade, time, shot, petGlimpses(friend.height(), middle.x, y));
+      framing.lead(coming.shot);
+      if (!entry.acted && time >= PET_ARRIVAL_ACT[entry.grade]) {
+        entry.acted = true;
+        friend.play('mascote', now);
+      }
       return;
     }
     coming = arrivalAt(entry.grade, time, framing.whole());
@@ -135,20 +170,20 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     arrive(figure);
     const friend = together();
     const aside = friend?.stance().shift ?? 0;
-    shift += (aside - shift) * (fresh ? 1 : 1 - Math.exp(-Math.min(passed, 0.1) * 7));
-    floor.position.set(-shift * Math.cos(angle), coming?.lift ?? 0, shift * Math.sin(angle));
+    const step = fresh ? 1 : 1 - Math.exp(-Math.min(passed, 0.1) * 7);
+    const single = solo() !== null;
+    shift += (aside - shift) * step;
+    away += (Number(single) - away) * step;
+    origin.set(-shift * Math.cos(angle), coming?.lift ?? 0, shift * Math.sin(angle));
+    floor.position.copy(origin).setX(origin.x - away * EXIT);
+    floor.visible = away < 0.97;
     den.visible = friend !== null;
     if (pet) {
       if (pet.rides) framing.crowd({ ...WHOLE, ...pet.stance() }, false);
-      pet.step(now, passed, angle, floor.position);
-      const tall = pet.size();
-      pet.middle(middle);
-      // Pequeno, a câmera chega perto dele; grande ou com a pessoa montada, os dois já cabem na mesma imagem.
-      framing.follow(
-        pet.rides || tall > CLOSE
-          ? null
-          : { high: middle.y + tall * 0.72, near: Math.min(1.75 / tall, 2.9), across: middle.x },
-      );
+      pet.step(now, passed, angle, origin, single);
+      // Grande ou com a pessoa montada, os dois já cabem na mesma imagem.
+      const close = little();
+      framing.follow(close && petShot(close));
     }
     framing.step(passed);
     const seat = friend?.seat(floor.position, size);
@@ -264,13 +299,25 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     place: {
       view: () => {
         const { high, near, across } = framing.now;
+        // O mascote que chega sozinho ganha a mesma luz, do tamanho dele.
+        const friend = entry && solo();
+        if (friend) {
+          friend.middle(middle);
+          return {
+            turn: angle,
+            high: high - middle.y + (coming?.lift ?? 0),
+            near,
+            across: across - middle.x,
+            size: friend.height() / PERSON,
+          };
+        }
         // Montada, o efeito cresce até envolver os dois; de perto, ele fica do tamanho de sempre.
         const rides = pet?.rides && !isCloseUp(view) ? pet.stance().near : 1;
         return {
           turn: angle,
           high,
           near,
-          across: across + shift * Math.cos(angle),
+          across: across - floor.position.x,
           size: 1 / rides,
         };
       },
@@ -283,7 +330,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
         }
         return shadow.stamp > 0 ? shadow : null;
       },
-      power: () => coming?.power ?? 1,
+      power: () => (coming?.power ?? 1) * (1 - away),
       arrival: () => (entry ? { grade: entry.grade, seconds: now - entry.since } : null),
     },
     dispose() {

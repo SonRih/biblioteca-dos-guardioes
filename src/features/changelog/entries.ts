@@ -53,6 +53,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         text: 'Guarda-roupa com abas, filtro por raridade e as missões de agora no alto.',
       },
       {
+        kind: 'correcao',
+        text: 'As luzes das entradas (o facho, o chão rachado e a explosão da lendária) não apareciam no palco 3D. Agora aparecem.',
+      },
+      {
         kind: 'novo',
         text: 'Todas as skins foram refeitas no estilo do Guardião da Alvorada, em 3D. O boneco antigo saiu do app.',
       },

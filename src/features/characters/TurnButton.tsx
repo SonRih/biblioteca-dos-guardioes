@@ -50,7 +50,7 @@ export function TurnStage({
 }: {
   look: CharacterLook;
   aside?: boolean;
-  /** A parte que a câmera mostra de perto; o pedestal só aparece no corpo inteiro. */
+  /** A parte que a câmera mostra de perto; o pedestal só aparece com o corpo inteiro ou o mascote. */
   view?: View;
   /** Chega com a entrada desta raridade. */
   entrance?: Grade | null;
@@ -66,7 +66,10 @@ export function TurnStage({
         glow
         color={glowOf(look)}
         stand={standOf(look)}
-        className={cn('transition-opacity duration-300', view !== 'corpo' && 'opacity-0')}
+        className={cn(
+          'transition-opacity duration-300',
+          view !== 'corpo' && view !== 'mascote' && 'opacity-0',
+        )}
       />
       <Suspense
         fallback={<CharacterFigure look={look} effects={false} className="relative size-full" />}

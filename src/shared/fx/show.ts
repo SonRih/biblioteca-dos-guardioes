@@ -281,19 +281,21 @@ function streaks(
   };
 }
 
+/** Em quantas fatias a coluna de luz se desfaz. */
+const FADES = 24;
 /** O clarão na tela toda e a coluna de luz que sobe da caixa. */
 function flare(at: Spot, color: string): Actor {
   return (context, time, { width, height, unit }) => {
-    if (time > 1.9) return false;
+    if (time > 1.5) return false;
     context.globalCompositeOperation = 'lighter';
     const flash = Math.exp(-time * 5.5);
-    light(context, orb('#ffd88a'), at, unit * (2.2 + time * 1.4), flash * 1.4);
+    light(context, orb('#ffd88a'), at, unit * (2.2 + time * 1.4), flash * 1.1);
     if (time < 0.14) {
-      context.globalAlpha = 0.85 * (1 - time / 0.14);
+      context.globalAlpha = 0.6 * (1 - time / 0.14);
       context.fillStyle = '#fff6da';
       context.fillRect(0, 0, width, height);
     }
-    const column = clamp(time / 0.1) * (1 - clamp((time - 0.7) / 1.2)) ** 1.4;
+    const column = 0.75 * clamp(time / 0.1) * (1 - clamp((time - 0.5) / 1)) ** 1.4;
     const wide = unit * (0.11 + 0.1 * easeOut(time / 0.4)) * (0.94 + 0.06 * sin(time * 40));
     const gradient = context.createLinearGradient(at[0] - wide, 0, at[0] + wide, 0);
     gradient.addColorStop(0, 'transparent');
@@ -301,9 +303,16 @@ function flare(at: Spot, color: string): Actor {
     gradient.addColorStop(0.5, '#fffaf0');
     gradient.addColorStop(0.68, color);
     gradient.addColorStop(1, 'transparent');
-    context.globalAlpha = column * 0.75;
     context.fillStyle = gradient;
-    context.fillRect(at[0] - wide, 0, wide * 2, at[1]);
+    // Embaixo ela se desfaz aos poucos: a caixa sai de cena antes da luz.
+    const slice = Math.ceil((at[1] * 0.3) / FADES);
+    const top = Math.round(at[1]) - slice * FADES;
+    context.globalAlpha = column;
+    context.fillRect(at[0] - wide, 0, wide * 2, top);
+    for (let step = 0; step < FADES; step += 1) {
+      context.globalAlpha = column * (1 - (step + 0.5) / FADES);
+      context.fillRect(at[0] - wide, top + step * slice, wide * 2, slice);
+    }
     context.globalCompositeOperation = 'source-over';
     return true;
   };

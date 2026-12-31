@@ -29,7 +29,6 @@ export function Shore({ tier, at }: { tier: number | null; at: string }) {
   const chest = chestFor(tier);
   const live = useLiveEffects();
   const open = at === 'card' || at === 'prize';
-  const dark = open || at === 'done';
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
@@ -51,7 +50,13 @@ export function Shore({ tier, at }: { tier: number | null; at: string }) {
       <div
         className={cn(
           'absolute inset-0 bg-[#05061a] transition-opacity duration-700',
-          dark ? 'opacity-75' : at === 'charging' ? 'opacity-50' : 'opacity-0',
+          open
+            ? 'opacity-75'
+            : at === 'charging'
+              ? 'opacity-50'
+              : at === 'done'
+                ? 'opacity-90'
+                : 'opacity-0',
         )}
       />
       {open && (

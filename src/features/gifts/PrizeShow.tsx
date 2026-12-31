@@ -40,12 +40,19 @@ export function PrizeShow({
     );
   }
   const { type, rarity } = prize;
-  // Cada peça tem o seu jeito de chegar; a skin traz a entrada inteira.
+  // A skin e o mascote trazem a entrada inteira; o pedestal cai com a pessoa, e o efeito acende nela.
   const entrance =
-    type === 'CHARACTER_SKIN' ? gradeFor(rarity) : type === 'CHARACTER_STAND' ? 'epica' : 'rara';
+    type === 'CHARACTER_SKIN' || type === 'CHARACTER_PET'
+      ? gradeFor(rarity)
+      : type === 'CHARACTER_STAND'
+        ? 'epica'
+        : 'rara';
   return (
     // A mesma tela 3D para todos: a pessoa fica em cena e vai ganhando cada um.
-    <div key="palco" className="relative aspect-[4/5] h-[min(52vh,42rem)] max-w-[88vw] gift-late">
+    <div
+      key="palco"
+      className="relative mb-[min(calc(var(--palco,52vh)*0.13),5.5rem)] aspect-[4/5] h-[min(var(--palco,52vh),42rem)] max-w-[88vw] gift-late"
+    >
       <TurnStage
         look={dressed(owner.look, prizes.slice(0, index + 1))}
         view={type === 'CHARACTER_PET' ? 'mascote' : 'corpo'}

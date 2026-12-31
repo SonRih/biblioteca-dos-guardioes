@@ -225,6 +225,50 @@ def frame_cabra():
         box((x, -0.265, z - 0.03), (0.14, 0.02, 0.028), mat("#3a2a24", 0.5), bevel=0.006)
 
 
+def frame_eclipse():
+    """A do baú lendário: o disco escuro, a coroa de fogo atrás dele e as teclas em órbita."""
+    dark, gold = mat("#1a1420", 0.28, 0.4, coat=0.9), mat(GOLD, 0.2, 1)
+    fire = (mat("#e8380a", 0.6, glow=0.55), mat("#ff7a10", 0.6, glow=0.6), mat("#ffb02e", 0.6, glow=0.65))
+    torus(1.09, 0.1, dark)
+    torus(1.0, 0.024, mat("#ffb63c", 0.4, glow=1.6), -0.05)
+    torus(1.18, 0.03, fire[1], 0.04)
+    for layer, (count, tall, wide) in enumerate(((22, 0.27, 0.15), (28, 0.19, 0.11), (36, 0.11, 0.07))):  # a coroa: línguas de fogo
+        for i, a, x, z in around(count, 1.17, layer * 0.11):
+            long = tall * (0.72 + 0.28 * math.sin(i * 2.4 + layer) + 0.12 * math.sin(i * 5.1))
+            bend = wide * (0.9 + 0.5 * math.sin(i * 1.3))
+            tongue = [(-wide, -0.04), (-wide * 0.72, long * 0.34), (-wide * 0.1 + bend * 0.3, long * 0.72), (bend, long)]
+            tongue += [(wide * 0.5 + bend * 0.12, long * 0.6), (wide * 0.95, long * 0.26), (wide, -0.04)]
+            plate(tongue, 0.02, fire[layer], (x, 0.2 - layer * 0.05, z), (0, math.degrees(a), 0), 0.008)
+    face, mark = mat("#33261f", 0.35, coat=0.7), mat("#ffb63c", 0.3, glow=1.7)
+    for i, a, x, z in around(6, 1.1, math.pi / 6):  # teclas com o direcional aceso
+        turn = math.degrees(a)
+        box((x, -0.13, z), (0.27, 0.14, 0.27), gold, (0, turn, 0), 0.05)
+        box((x, -0.2, z), (0.2, 0.06, 0.2), face, (0, turn, 0), 0.03)
+        for size in ((0.13, 0.042), (0.042, 0.13)):
+            box((x, -0.235, z), (size[0], 0.03, size[1]), mark, (0, turn, 0), 0.008)
+    for i, a, x, z in around(6, 1.1):  # rubis entre elas
+        ball((x, -0.11, z), (0.08, 0.05, 0.08), gold)
+        ball((x, -0.15, z), (0.055, 0.04, 0.055), mat("#e8240c", 0.06, coat=1, glow=0.7))
+    # o anel de diamante: o primeiro raio de sol que escapa
+    ball((0.76, -0.2, 0.86), 0.075, mat("#fff6dc", 0.3, glow=12))
+    for turn, long in ((0, 0.4), (90, 0.4), (45, 0.2), (135, 0.2)):
+        plate([(0, long), (0.022, 0), (0, -long), (-0.022, 0)], 0.01, mat("#ffe9b0", 0.4, glow=7), (0.76, -0.24, 0.86), (0, turn, 0), 0)
+
+
+def corona(path):
+    """A luz da coroa em volta da moldura, por trás dela."""
+    from PIL import Image, ImageFilter
+
+    art = Image.open(path).convert("RGBA")
+    light = Image.new("RGBA", art.size, (0, 0, 0, 0))
+    for blur, color, power in ((26, (255, 92, 16), 0.75), (10, (255, 158, 48), 0.6)):
+        halo = Image.new("RGBA", art.size, color + (0,))
+        halo.putalpha(art.getchannel("A").filter(ImageFilter.GaussianBlur(blur)).point(lambda v, power=power: round(v * power)))
+        light.alpha_composite(halo)
+    light.alpha_composite(art)
+    light.save(path)
+
+
 def frame_scene(name):
     FRAMES[name]()
     area((-3, -7, 5), (0, 0, 0), 4, 640, "#fff3df")
@@ -234,7 +278,7 @@ def frame_scene(name):
     camera((0, -30, 0), (0, 0, 0), 338)
 
 
-FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao, "cabra": frame_cabra}
+FRAMES = {"explorador": frame_explorador, "especialista": frame_especialista, "conquistador": frame_conquistador, "companheiro": frame_companheiro, "guardiao": frame_guardiao, "cabra": frame_cabra, "eclipse": frame_eclipse}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
@@ -253,4 +297,7 @@ if __name__ == "__main__":
         elif kind == "moldura":
             reset()
             frame_scene(rest)
-            render(str(out / f"{name}.png"), 512, 512, samples)
+            # O fogo do Eclipse pede a cor cheia; as outras são metal e pedra.
+            render(str(out / f"{name}.png"), 512, 512, samples, view="Standard" if rest == "eclipse" else "AgX")
+            if rest == "eclipse":
+                corona(out / f"{name}.png")

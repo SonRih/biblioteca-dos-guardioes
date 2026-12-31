@@ -197,6 +197,8 @@ export default function Turntable({
   const [place] = useState<AuraPlace>(() => ({
     view: () => stage.current?.place.view() ?? STANDING,
     who: () => stage.current?.place.who() ?? null,
+    power: () => stage.current?.place.power() ?? 1,
+    arrival: () => stage.current?.place.arrival() ?? null,
   }));
 
   useEffect(() => {
@@ -385,9 +387,7 @@ export default function Turntable({
           'absolute inset-y-0 -inset-x-[30%] touch-pan-y select-none',
           ready ? 'cursor-grab active:cursor-grabbing' : 'opacity-0',
           // De perto, o corpo passa da borda: ele some aos poucos, sem corte.
-          view === 'mascote'
-            ? '[mask-image:linear-gradient(transparent,black_12%)]'
-            : view !== 'corpo' && '[mask-image:linear-gradient(black_80%,transparent)]',
+          isCloseUp(view) && '[mask-image:linear-gradient(black_80%,transparent)]',
         )}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

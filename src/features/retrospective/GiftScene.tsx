@@ -233,7 +233,7 @@ export function GiftScene({ retro, style }: { retro: Retrospective; style: Playe
       <Unboxing
         title={`Seu presente de ${String(gift.year)}`}
         uses={USES}
-        container={<Chest tier={gift.tier} state="open" />}
+        container={<Chest tier={gift.tier} state="open" className="ml-auto w-4/5 translate-y-9" />}
         prizes={prizes}
         index={step.index}
         owner={owner}
@@ -294,7 +294,7 @@ export function GiftScene({ retro, style }: { retro: Retrospective; style: Playe
           <Chest
             tier={gift.tier}
             state={step.at === 'opening' ? 'open' : waiting ? 'closed' : 'charging'}
-            className="w-[min(40vh,60vw,38rem)]"
+            className="w-[min(40vh,54vw,38rem)]"
           />
         }
       >
@@ -335,7 +335,8 @@ export function GiftScene({ retro, style }: { retro: Retrospective; style: Playe
   return (
     <>
       <Shore tier={gift.tier} at={step.at} />
-      {content}
+      {/* A barra de cima e os botões de baixo da Retrospectiva deixam menos tela para o palco. */}
+      <div className="contents [--palco-fim:64vh] [--palco:41vh] sm:[--palco:47vh]">{content}</div>
       <ShowCanvas canvas={canvas} className="z-[5]" />
     </>
   );

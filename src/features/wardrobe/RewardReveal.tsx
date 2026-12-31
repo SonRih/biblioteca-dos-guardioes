@@ -19,13 +19,13 @@ export interface Revealed {
   look: CharacterLook;
   /** "Vestir agora", "Levar comigo". */
   action: string;
-  /** Mascote: depois da entrada, a câmera chega perto dele. */
+  /** Mascote: ele chega sozinho, de perto. */
   pet: boolean;
 }
 
 /**
- * O que acabou de ser conquistado (ADR-116, ADR-124 e ADR-125): a luz baixa e a pessoa chega em 3D já com a peça, com a entrada da
- * raridade dela; só então vêm o nome e os botões. Com os efeitos desligados, tudo já está lá.
+ * O que acabou de ser conquistado (ADR-116, ADR-124 e ADR-125): a luz baixa e a pessoa chega em 3D já com a peça (o mascote chega
+ * sozinho), com a entrada da raridade dela; só então vêm o nome e os botões. Com os efeitos desligados, tudo já está lá.
  */
 export function RewardReveal({
   reward,
@@ -59,7 +59,7 @@ export function RewardReveal({
         <div className="relative aspect-[4/5] h-[min(52dvh,44rem)] lg:h-[74dvh]">
           <TurnStage
             look={reward.look}
-            view={reward.pet && lit ? 'mascote' : 'corpo'}
+            view={reward.pet ? 'mascote' : 'corpo'}
             entrance={live ? gradeFor(reward.rarity) : null}
             onArrive={() => {
               setLit(true);

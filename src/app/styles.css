@@ -121,20 +121,6 @@
 }
 
 /* Moldura Eclipse 2026 (presente da Retrospectiva, ADR-087): brilho que alterna âmbar e ouro. */
-@keyframes retro-eclipse {
-  0%,
-  100% {
-    box-shadow: 0 0 10px 3px rgb(240 166 58 / 0.55);
-  }
-  50% {
-    box-shadow: 0 0 20px 7px rgb(233 196 106 / 0.35);
-  }
-}
-
-.retro-eclipse {
-  animation: retro-eclipse 3.2s ease-in-out infinite;
-}
-
 /* Cenas da Retrospectiva (ADR-087): tudo parte de uma ação da pessoa (trocar de cena, abrir). */
 @keyframes retro-wipe-next {
   from {
@@ -458,15 +444,8 @@ p > a.text-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [class*='retro-']:not(.retro-eclipse) {
+  [class*='retro-'] {
     animation: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .retro-eclipse {
-    animation: none;
-    box-shadow: 0 0 12px 4px rgb(240 166 58 / 0.45);
   }
 }
 
@@ -836,22 +815,22 @@ p > a.text-accent {
     transform: none;
   }
   8% {
-    transform: translate(-9px, 7px);
+    transform: translate(-9px, 7px) scale(1.016);
   }
   18% {
-    transform: translate(8px, -8px);
+    transform: translate(8px, -8px) scale(1.016);
   }
   30% {
-    transform: translate(-6px, -4px);
+    transform: translate(-6px, -4px) scale(1.016);
   }
   44% {
-    transform: translate(5px, 4px);
+    transform: translate(5px, 4px) scale(1.016);
   }
   60% {
-    transform: translate(-3px, 2px);
+    transform: translate(-3px, 2px) scale(1.016);
   }
   80% {
-    transform: translate(1px, -1px);
+    transform: translate(1px, -1px) scale(1.016);
   }
   100% {
     transform: none;

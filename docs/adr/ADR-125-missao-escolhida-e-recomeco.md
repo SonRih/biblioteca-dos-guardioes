@@ -47,7 +47,8 @@ o sentido. Só o dono e o irmão usam o app, e ele pediu para recomeçar.
    ganha o Guardião da Virada (qualquer baú), o Palco da Virada (prata) e os Fogos da Virada (ouro).
 10. **A abertura.** A luz do lugar é puxada para dentro da caixa, a tampa voa e cada item sai numa luz da cor da raridade. O que é do
     personagem aparece nele em 3D, somando ao que já saiu, com a skin por último. O desenho fica em `shared/fx/show.ts`, numa tela
-    2D, e serve ao presente e ao baú. Toda conquista de missão se apresenta do mesmo jeito que a skin (`RewardReveal`).
+    2D, e serve ao presente e ao baú. Toda conquista de missão se apresenta do mesmo jeito que a skin (`RewardReveal`). O mascote
+    pequeno fica sozinho no pedestal, de perto, também na aba dele no criador: ao lado dele só caberia a perna da pessoa.
 
 ## Como o servidor garante
 
@@ -68,4 +69,6 @@ o sentido. Só o dono e o irmão usam o app, e ele pediu para recomeçar.
 
 - Quem usa o app aberto desde antes precisa recarregar a página para ver as missões novas.
 - O progresso do guarda-roupa é calculado só para as missões que já foram escolhidas, o que deixa a leitura mais leve.
+- As luzes das entradas da ADR-124 (facho, chão rachado e explosão) não chegavam ao palco do site: faltava repassar a entrada em
+  andamento. O tipo `AuraPlace` agora obriga a repassar.
 - O site aceita o banco de antes: enquanto a migration não roda, as missões antigas aparecem como sempre.

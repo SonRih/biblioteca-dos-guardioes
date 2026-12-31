@@ -8,7 +8,7 @@ import { RarityLabel } from '../wardrobe/Rarity';
 import { ITEM_TEXT, onCharacter, prizeLight, type GiftOwner } from './items';
 import { PrizeShow } from './PrizeShow';
 
-/** Um item por vez, saindo da caixa. */
+/** Um item por vez, saindo da caixa. `--palco` é a altura do item; quem tem menos tela diz outra. */
 export function Unboxing({
   title,
   uses = {},
@@ -47,14 +47,10 @@ export function Unboxing({
   const coming = live && onCharacter(prize) && arrived !== prize.id;
   return (
     <div className="relative m-auto flex w-full max-w-6xl flex-col items-center gap-3 text-center sm:gap-4 short:flex-row short:justify-center short:gap-6">
-      <div
-        aria-hidden="true"
-        className="gift-rays pointer-events-none absolute left-1/2 top-[34%] -z-10 size-[150vmax] -translate-x-1/2 -translate-y-1/2 rounded-full [--ray:rgb(255_214_140/0.13)]"
-      />
       <h1 className="sr-only">{title}</h1>
       <div
         ref={stage}
-        className="flex min-h-[min(54vh,42rem)] items-center justify-center short:min-h-0 short:[zoom:0.6]"
+        className="flex min-h-[min(calc(var(--palco,52vh)+2vh),42rem)] items-center justify-center short:min-h-0 short:[zoom:0.6]"
       >
         <PrizeShow
           prizes={prizes}

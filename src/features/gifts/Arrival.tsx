@@ -60,7 +60,14 @@ export function Arrival({
 }) {
   return (
     <div className="relative mx-auto flex w-full max-w-6xl grow flex-col items-center text-center">
-      {/* Tela bem larga: o título vai para a esquerda, e o meio da cena fica livre. */}
+      {/* Tela bem larga: o título vai para a esquerda, sobre uma sombra, e o meio da cena fica livre. */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none fixed inset-y-0 left-0 hidden w-[56vw] bg-gradient-to-r from-[#03040c]/85 via-[#03040c]/50 to-transparent transition-opacity duration-300 wide:block',
+          !waiting && 'opacity-0',
+        )}
+      />
       <div
         className={cn(
           'transition-opacity duration-300 wide:fixed wide:left-[5vw] wide:top-[15vh] short:top-[4.75rem] wide:w-[28vw] wide:text-left',
@@ -77,7 +84,7 @@ export function Arrival({
       <div className="mt-auto flex items-end justify-center pt-4">
         <CharacterFigure
           look={waiting ? owner.look : { ...owner.look, mouth: 'dentes' }}
-          className="z-10 -mr-[6vh] h-[min(38vh,36rem)] shrink-0 drop-shadow-[0_14px_14px_rgb(10_24_44/0.45)] lg:-mr-[1vh]"
+          className="z-10 -mr-[8vh] h-[min(38vh,36rem)] shrink-0 drop-shadow-[0_14px_14px_rgb(10_24_44/0.45)] lg:-mr-[1vh]"
         />
         <div ref={box} className="-mb-[4vh] shrink-0">
           {container}

@@ -4,6 +4,7 @@ import natalLuz1 from '../../../shared/arte/moldura-natal-luz-1.webp';
 import natalLuz2 from '../../../shared/arte/moldura-natal-luz-2.webp';
 import companheiro from '../../../shared/arte/moldura-companheiro.webp';
 import conquistador from '../../../shared/arte/moldura-conquistador.webp';
+import eclipse from '../../../shared/arte/moldura-eclipse.webp';
 import especialista from '../../../shared/arte/moldura-especialista.webp';
 import explorador from '../../../shared/arte/moldura-explorador.webp';
 import guardiao from '../../../shared/arte/moldura-guardiao.webp';
@@ -22,12 +23,11 @@ const BORDER_CLASSES: Partial<Record<AvatarBorder, string>> = {
   'border-amber':
     'ring-[3px] ring-accent ring-offset-2 ring-offset-background shadow-[0_0_0_7px_rgb(240_166_58_/_0.25)]',
   'border-squad': 'ring-2 ring-silver ring-offset-[3px] ring-offset-bronze',
-  // Presente da Retrospectiva 2026 (ADR-087): anel âmbar e ouro que pulsa (parado com movimento reduzido).
-  'border-retro-2026': 'ring-[3px] ring-accent ring-offset-2 ring-offset-background retro-eclipse',
 };
 
 /** Molduras 3D do baú do ano (ADR-091): imagem própria com o centro vazado, por cima da foto. */
 const FRAME_ART: Partial<Record<AvatarBorder, string>> = {
+  'border-retro-2026': eclipse,
   'border-2026-explorador': explorador,
   'border-2026-especialista': especialista,
   'border-2026-conquistador': conquistador,

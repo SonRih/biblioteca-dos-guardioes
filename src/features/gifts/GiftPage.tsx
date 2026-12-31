@@ -35,7 +35,6 @@ const [CHARGE, BLAST] = [1700, 900];
 /** A cena atrás de tudo. É a mesma do começo ao fim: na abertura a câmera chega perto e a luz baixa. */
 function Backdrop({ art, at }: { art: GiftArt; at: Step['at'] }) {
   const live = useLiveEffects();
-  const dark = at === 'item' || at === 'done';
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-[#03040c]">
       {/* Em pé, no celular, a cena desce um pouco: o céu abre espaço para o título. */}
@@ -53,9 +52,18 @@ function Backdrop({ art, at }: { art: GiftArt; at: Step['at'] }) {
       <div
         className={cn(
           'absolute inset-0 bg-[#040c1a] transition-opacity duration-700',
-          dark ? 'opacity-75' : at === 'charging' ? 'opacity-55' : 'opacity-0',
+          {
+            closed: 'opacity-0',
+            charging: 'opacity-55',
+            opening: 'opacity-0',
+            item: 'opacity-75',
+            done: 'opacity-90',
+          }[at],
         )}
       />
+      {at === 'item' && (
+        <div className="gift-rays absolute left-1/2 top-[38%] size-[150vmax] -translate-x-1/2 -translate-y-1/2 rounded-full [--ray:rgb(255_214_140/0.13)]" />
+      )}
       <Particles kind={art.particles} />
     </div>
   );
@@ -237,7 +245,7 @@ function GiftShow({
       aria-label={gift.name}
       data-passo={step.at}
       className={cn(
-        'relative isolate flex min-h-dvh flex-col overflow-x-hidden p-4 pt-20 sm:p-8 sm:pt-20 lg:pt-7 short:pt-14',
+        'relative isolate flex min-h-dvh flex-col overflow-x-clip p-4 pt-20 sm:p-8 sm:pt-20 lg:pt-7 short:pt-14',
         live && step.at === 'opening' && 'gift-quake',
       )}
     >

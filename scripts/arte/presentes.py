@@ -211,35 +211,68 @@ def hanging(x, y, top, wide, tall):
     emblem((x, y - 0.16, top - tall * 0.44), wide * 0.36, "#16264a", AMBER, GOLD, 0.7)
 
 
+def stamp(make):
+    """Desenha uma peça uma vez, fora de cena, na origem, e devolve quem a repete quantas vezes precisar."""
+    before = set(bpy.data.objects)
+    make()
+    kept = bpy.data.collections.new("molde")
+    for obj in set(bpy.data.objects) - before:
+        for owner in list(obj.users_collection):
+            owner.objects.unlink(obj)
+        kept.objects.link(obj)
+
+    def put(loc, turn=0.0, lean=0.0, size=1.0):
+        copy = bpy.data.objects.new("copia", None)
+        copy.instance_type, copy.instance_collection = "COLLECTION", kept
+        copy.location, copy.scale = loc, (size,) * 3
+        copy.rotation_euler = (math.radians(lean), 0, math.radians(turn))
+        bpy.context.scene.collection.objects.link(copy)
+
+    return put
+
+
 def shelves(y, far):
-    """O que se vê pelo portão: a parede de jogos, do chão ao teto, e as estantes que levam até ela."""
-    rnd = random.Random(7)
-    wood = mat("#6a3d1a", 0.5, coat=0.3)
-    colors = [mat(c, 0.35, coat=0.6, glow=0.04) for c in ("#d8433a", "#2f7fd6", "#f0b83a", "#3aa86a", "#8a5cd6", "#e9e2d0", "#e8762c", "#2bb0a8", "#c23a78", "#24406e")]
-    back = y + far
-    box((0, back + 0.4, 2.5), (9, 0.2, 10), wood, bevel=0)
-    for row in range(13):
-        z = FLOOR + 0.85 + row * 0.58
-        box((0, back, z - 0.04), (9, 0.6, 0.07), wood, bevel=0.01)
-        x = -4.2
-        while x < 4.2:
-            w = rnd.uniform(0.10, 0.17)
-            if rnd.random() < 0.94:
-                box((x + w / 2, back - 0.08, z + 0.21), (w * 0.9, 0.4, rnd.uniform(0.36, 0.47)), rnd.choice(colors), (0, rnd.choice((0, 0, 0, 0, 7)), 0), bevel=0.012)
-            x += w
+    """O que se vê pelo portão: uma parede de jogos, com as capas de frente, consoles, portáteis e controles."""
+    from vazios import case, console, handheld
+
+    rnd = random.Random(11)
+    wood, dark = mat("#7a4a22", 0.45, coat=0.4), mat("#3a2110", 0.6)
+    colors = ("#d8433a", "#2f7fd6", "#f0a83a", "#3aa86a", "#8a5cd6", "#e8762c", "#2bb0a8", "#c23a78", "#24508e")
+    marks = ("disco", "monte", "nave")
+    size = (0.5, 0.09, 0.68)
+    covers = [stamp(lambda c=c, m=m: case((0, 0, 0), c, (0, 0, 0), size, m, False)) for k, c in enumerate(colors) for m in (marks[k % 3], marks[(k + 1) % 3])]
+    pads = [stamp(lambda c=c: controller((0, 0, 0), c, (62, 0, 0))) for c in ("#e9e6df", "#2f7fd6", "#d8433a")]
+    boxes = [stamp(lambda c=c: console(0, 0, 0, c)) for c in ("#e9e6df", "#3a3f52", "#8a5cd6")]
+    pocket = [stamp(lambda c=c: handheld(0, 0, 0, c)) for c in ("#f0a83a", "#2bb0a8", "#c23a78")]
+    back, tall, wide = y + far, 0.92, 0.6
+    box((0, back + 0.34, 3.2), (9, 0.1, 12), dark, bevel=0)
+    glow = mat("#ffd79a", 0.5, glow=3.2)
+    for row in range(9):
+        z = FLOOR + 0.82 + row * tall
+        box((0, back + 0.06, z - 0.045), (9, 0.62, 0.09), wood, bevel=0.015)
+        box((0, back - 0.22, z + tall - 0.11), (8.8, 0.03, 0.025), glow, bevel=0)  # a fita de luz debaixo da tábua
+        for bay in (-3, -1, 1, 3):  # quatro vãos, com três lugares em cada um
+            show = (row * 2 + (bay + 3) // 2) % 5
+            for k in range(3):
+                x = bay * 1.075 + (k - 1) * wide
+                if show == 1 and k == 1:
+                    rnd.choice(boxes)((x, back - 0.02, z), 0, 0, 0.82)
+                elif show == 3 and k != 1:
+                    rnd.choice(pocket)((x, back - 0.04, z), rnd.uniform(-8, 8), 0, 0.78)
+                elif show in (3, 4) and k == 1:
+                    rnd.choice(pads)((x, back - 0.04, z + 0.2), 0, 0, 1.25)
+                else:
+                    rnd.choice(covers)((x, back - 0.02 + 0.05 * (k % 2), z + 0.345), rnd.uniform(-5, 5), -6)
     for x in (-4.3, -2.15, 0, 2.15, 4.3):
-        box((x, back - 0.16, 2.5), (0.12, 0.7, 10), wood, bevel=0.02)
-    for side in (-1, 1):
-        for bay in range(3):
-            at, x = y + 1.2 + bay * far / 3.4, side * (2.85 - bay * 0.32)
-            for row in range(10):
-                z = FLOOR + 0.95 + row * 0.62
-                box((x, at, z - 0.05), (0.6, far / 3.6, 0.06), wood, bevel=0.01)
-                spot = at - far / 7.4
-                while spot < at + far / 7.6:
-                    w = rnd.uniform(0.09, 0.15)
-                    box((x - side * 0.03, spot, z + 0.22), (0.5, w * 0.9, rnd.uniform(0.38, 0.48)), rnd.choice(colors), bevel=0.01)
-                    spot += w
+        box((x, back - 0.06, 3.2), (0.13, 0.72, 12), wood, bevel=0.02)
+    for side in (-1, 1):  # as estantes que levam até lá, de lado
+        x = side * 2.95
+        box((x + side * 0.24, y + 1 + far / 2, 3.2), (0.08, far - 1, 12), dark, bevel=0)
+        for row in range(9):
+            z = FLOOR + 0.82 + row * tall
+            box((x, y + 1 + far / 2, z - 0.045), (0.56, far - 1, 0.09), wood, bevel=0.015)
+            for k in range(8):
+                rnd.choice(covers)((x - side * 0.04, y + 1.6 + k * 0.62, z + 0.345), side * 40, 0)
     box((0, y + far / 2, FLOOR + 0.78), (7, far + 1, 0.04), mat("#8a5426", 0.22, coat=0.8), bevel=0)
 
 

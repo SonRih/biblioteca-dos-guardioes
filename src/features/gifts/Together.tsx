@@ -45,8 +45,9 @@ export function Together({
   const decor = named('ROOM_DECOR') !== undefined;
   const profile = [name, border, art].some(Boolean);
   return (
-    <div className="relative m-auto grid w-full max-w-7xl items-center gap-6 2xl:max-w-[96rem] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12 short:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] short:items-start">
-      <div className="mx-auto aspect-[4/5] h-[44vh] max-w-full lg:h-[min(74vh,60rem)] short:h-[78vh]">
+    <div className="relative m-auto grid w-full max-w-7xl items-center gap-6 2xl:max-w-[96rem] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20 2xl:gap-28 short:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] short:items-start">
+      {/* A lista pode ser mais alta que a tela: a pessoa fica à vista enquanto ela rola. */}
+      <div className="mx-auto aspect-[4/5] h-[44vh] max-w-full max-lg:mb-[6vh] short:mb-0 lg:sticky lg:top-6 lg:mb-0 lg:h-[min(var(--palco-fim,74vh),60rem)] lg:self-start short:h-[78vh]">
         <TurnStage look={dressed(owner.look, prizes)} />
       </div>
       <div className="flex flex-col gap-5">
