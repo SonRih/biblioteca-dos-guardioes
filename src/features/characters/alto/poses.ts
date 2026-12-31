@@ -10,6 +10,10 @@ import type { Figure } from './montagem';
 
 /** As poses que não vêm de clipe: sentado no sofá e de braço erguido, para as fotos. */
 
+/** No sofá, as asas vão recolhidas atrás; a partir deste galope, batem com força. */
+const FOLDED = 0.85;
+const GALLOP = 0.6;
+
 const boneOf = (figure: Figure, name: string) => {
   const index = figure.sheet.ossos.findIndex(({ n }) => n === name);
   return given(figure.rig.skeleton.bones[index]).matrixWorld;
@@ -45,12 +49,6 @@ function createFists(figure: Figure, library: ClipLibrary) {
   };
 }
 
-/** As armas ficam guardadas: sentado ou montado, as mãos seguram outra coisa. */
-function sheathe(figure: Figure) {
-  for (const { n } of figure.sheet.ossos)
-    if (n.startsWith('arma.')) boneOf(figure, n).makeScale(0, 0, 0);
-}
-
 /** O pano que passa do assento some: sentado, a capa fica dobrada atrás, no sofá. */
 function tuck(figure: Figure, seat: number) {
   const { bones } = figure.rig.skeleton;
@@ -69,11 +67,11 @@ function tuck(figure: Figure, seat: number) {
 
 /** Sentado: a mão de dentro dá o soquinho no parceiro, e as armas ficam em casa. Devolve o punho que segura o controle. */
 export function sit(figure: Figure, seat: 'esq' | 'dir', library: ClipLibrary) {
-  figure.rig.pose(sitting(seat === 'esq' ? 'left' : 'right'), 0);
+  figure.pose(sitting(seat === 'esq' ? 'left' : 'right'), 0, { fold: FOLDED });
   createFists(figure, library)();
-  sheathe(figure);
   const high = spotOf(figure.sheet.ossos, boneOf(figure, 'root'), 'root').y - 0.16;
   figure.settle(0, high);
+  figure.stow();
   tuck(figure, high);
   figure.express({ sorriso: 0.8 });
   const side = seat === 'esq' ? 'R' : 'L';
@@ -81,7 +79,7 @@ export function sit(figure: Figure, seat: 'esq' | 'dir', library: ClipLibrary) {
 }
 
 export function cheer(figure: Figure, library: ClipLibrary) {
-  figure.rig.pose(VICTORY, 0.1);
+  figure.pose(VICTORY, 0.1);
   createFists(figure, library)();
   figure.settle(0.1);
   figure.express({ sorriso: 1 });
@@ -95,12 +93,12 @@ export interface Saddle extends Seat {
 export function createRider(figure: Figure, library: ClipLibrary) {
   const close = createFists(figure, library);
   return (seat: Saddle, rider: Rider, seconds: number, still: boolean) => {
-    figure.rig.pose(riding(rider), 0, seat);
+    figure.pose(riding(rider), 0, { seat, seconds, acting: rider.run > GALLOP });
     close();
-    sheathe(figure);
     figure.straddle(seat.volumes);
     const way = new Vector3(0, 0, 1).applyQuaternion(seat.turn);
     figure.loosen(Math.atan2(way.x, way.z), seconds, 0.12 + rider.run * 0.75, still);
+    figure.stow();
     const blink = rider.time % 3.7;
     figure.express({
       sorriso: 0.45 + 0.4 * Math.max(rider.run, rider.cheer),

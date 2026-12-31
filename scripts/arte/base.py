@@ -399,7 +399,24 @@ def finish(view):
             tree.links.new(bump.outputs[0], node.inputs["Normal"])
 
 
-def render(path, width, height, samples, ambient=0.25, transparent=True, ambient_color="#8f98b8", view="AgX"):
+def studio(tree, plain, strength):
+    """O que os metais refletem: um céu claro em cima e à esquerda, que só o reflexo vê. O resto da cena continua com a luz dela."""
+    new, link = tree.nodes.new, tree.links.new
+    ray, sky, ramp, spot, split, mix = (new(f"ShaderNode{k}") for k in ("LightPath", "Background", "ValToRGB", "TexCoord", "SeparateXYZ", "MixShader"))
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.42, 0.95
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (0.05, 0.05, 0.08, 1), (1.0, 0.9, 0.74, 1)
+    out = next(n for n in tree.nodes if n.type == "OUTPUT_WORLD")
+    link(spot.outputs["Generated"], split.inputs[0])
+    link(split.outputs[2], ramp.inputs[0])
+    link(ramp.outputs[0], sky.inputs[0])
+    sky.inputs[1].default_value = strength
+    link(ray.outputs["Is Glossy Ray"], mix.inputs[0])
+    link(plain.outputs[0], mix.inputs[1])
+    link(sky.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], out.inputs[0])
+
+
+def render(path, width, height, samples, ambient=0.25, transparent=True, ambient_color="#8f98b8", view="AgX", shine=0.0):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -420,6 +437,8 @@ def render(path, width, height, samples, ambient=0.25, transparent=True, ambient
     node = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
     node.inputs[0].default_value = (*rgb(ambient_color), 1)
     node.inputs[1].default_value = ambient
+    if shine:
+        studio(world.node_tree, node, shine)
     scene.world = world
     scene.render.filepath = path
     finish(view)

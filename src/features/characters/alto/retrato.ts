@@ -2,9 +2,9 @@ import { Group, type Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRend
 
 import type { ClosedSkin } from '../../../domain/characters/catalog';
 import { petOf, type CharacterLook } from '../../../domain/characters/look';
-import { type CharacterPose, type PhotoFrame, POSE_SIZES } from '../pictures';
+import { type CharacterPose, type PhotoFrame, POSE_SIZES, ROOM_SPOTS, setBack } from '../pictures';
 import type { Act } from './atos';
-import { frameStanding, WHOLE } from './camera';
+import { frameStanding, makeRoom, WHOLE } from './camera';
 import { given } from './dado';
 import { type Costume, MODEL_FILES, type ModelSource, openCostume } from './figurino';
 import { createLight, finishMaterial, type Light } from './luz';
@@ -18,10 +18,13 @@ import { cheer, createRider, sit, twist } from './poses';
  * Uma foto por vez, numa tela que ninguém vê e que é devolvida quando não há mais pedidos.
  */
 
-/** O recorte de cada lugar do sofá na imagem do quarto (2000 × 760), em fração. */
-const SEATS = { esq: [0.155, 0.515], dir: [0.42, 0.78] } as const;
+/** A imagem da sala (`scripts/arte/salas.py`), e onde o mascote fica no chão dela. */
+const ROOM = { width: 2000, height: 760 } as const;
+const RUG = new Vector3(2.73, 0, 1.1);
 /** Fotografa maior e encolhe: a borda sai macia. */
 const SHARP = 2;
+/** Quanto some aos poucos de cada lado: a cauda ou a asa que passa da foto não termina num corte reto. */
+const SOFT = 0.045;
 /** O ângulo em que o palco começa. */
 export const FRONT = 0.16;
 /** Neste instante, parados, todos olham para a frente e ninguém pisca. */
@@ -98,6 +101,20 @@ async function hold(
   });
 }
 
+/** A câmera da sala, só no pedaço que é deste lugar. */
+function frameRoom(camera: PerspectiveCamera, spot: keyof typeof ROOM_SPOTS) {
+  const { width, height } = ROOM;
+  const [left, top, wide, tall] = ROOM_SPOTS[spot];
+  camera.aspect = width / height;
+  camera.fov = (2 * Math.atan((18 / 39) * (height / width)) * 180) / Math.PI;
+  camera.zoom = 1;
+  camera.position.set(0.3, 3.1, 13.5);
+  camera.lookAt(0.3, 1.86, 0);
+  camera.setViewOffset(width, height, left * width, top * height, wide * width, tall * height);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+}
+
 function frame(
   camera: PerspectiveCamera,
   floor: Group,
@@ -111,13 +128,7 @@ function frame(
   floor.position.set(-shift * Math.cos(FRONT), 0, shift * Math.sin(FRONT));
   camera.clearViewOffset();
   if (pose === 'esq' || pose === 'dir') {
-    camera.aspect = 2000 / 760;
-    camera.fov = (2 * Math.atan((18 / 39) * (760 / 2000)) * 180) / Math.PI;
-    camera.zoom = 1;
-    camera.position.set(0.3, 3.1, 13.5);
-    camera.lookAt(0.3, 1.86, 0);
-    const [from, to] = SEATS[pose];
-    camera.setViewOffset(2000, 760, from * 2000, 0, (to - from) * 2000, 760 * 0.96);
+    frameRoom(camera, pose);
     floor.scale.setScalar(size * 1.2);
     floor.position.set(pose === 'esq' ? -0.99 : 0.99, 0, 0.02);
   } else {
@@ -150,12 +161,60 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
   scene.add(light.sun, light.sun.target, floor, den);
   const print = document.createElement('canvas');
 
+  /** Revela o que está em cena no papel da foto, do tamanho dela. */
+  const develop = (pose: CharacterPose) => {
+    const { width, height } = POSE_SIZES[pose];
+    renderer.setSize(width * SHARP, height * SHARP, false);
+    renderer.render(scene, camera);
+    print.width = width;
+    print.height = height;
+    const paper = given(print.getContext('2d'));
+    paper.imageSmoothingQuality = 'high';
+    paper.drawImage(canvas, 0, 0, width, height);
+    if (pose !== 'rosto') {
+      const fade = paper.createLinearGradient(0, 0, width, 0);
+      fade.addColorStop(0, 'transparent');
+      fade.addColorStop(SOFT, 'black');
+      fade.addColorStop(1 - SOFT, 'black');
+      fade.addColorStop(1, 'transparent');
+      paper.globalCompositeOperation = 'destination-in';
+      paper.fillStyle = fade;
+      paper.fillRect(0, 0, width, height);
+    }
+    return print;
+  };
+  /** O mascote sozinho no chão da sala, visto pela câmera dela. */
+  const shootPet = async (look: CharacterLook) => {
+    const wanted = given(petOf(look));
+    const pet = await openPet(wanted, light, source.creatures, { random: () => 0.5 });
+    pet.wear(wanted);
+    light.suit(null);
+    den.add(...pet.meshes);
+    const [place, here] = [new Vector3(), new Vector3()];
+    const tick: Tick = (time, seconds) => {
+      pet.step(time, seconds, 0, place, 1);
+    };
+    // Cada um fica a uma distância da pessoa: um passo diz qual, e o lugar dele na sala é sempre o mesmo.
+    tick(CALM - 0.5, 0, true);
+    pet.middle(here);
+    place.set(RUG.x - here.x, 0, RUG.z - setBack(pet.size()) - here.z);
+    const start = () => {
+      pet.settle(CALM);
+    };
+    roll(tick, start, 1.5);
+    frameRoom(camera, 'chao');
+    const paper = develop('chao');
+    pet.dispose();
+    return { paper, frame: { ...WHOLE, shift: 0 } };
+  };
+
   return {
     /** Fotografa a aparência nesta pose e devolve o papel com ela, de fundo vazio. */
     async shoot(
       look: CharacterLook,
       pose: CharacterPose,
     ): Promise<{ paper: HTMLCanvasElement; frame: PhotoFrame }> {
+      if (pose === 'chao') return shootPet(look);
       const seated = pose === 'esq' || pose === 'dir';
       const costume = await openCostume(
         seated ? { ...look, left: null, right: null } : look,
@@ -176,7 +235,7 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
         pet.wear(wanted);
         den.add(...pet.meshes);
       }
-      const stance = pet?.stance() ?? { ...WHOLE, shift: 0 };
+      const stance = makeRoom(pet?.stance() ?? { ...WHOLE, shift: 0 }, figure.wings * size);
       const cheers = pose === 'vitoria';
       if (pose === 'esq' || pose === 'dir')
         extra.push(...(await hold(figure, sit(figure, pose, library), source.pieces, light)));
@@ -216,21 +275,14 @@ export function createPhotoStudio(source: ModelSource = MODEL_FILES) {
       }
       if (extra.length > 0) floor.add(...extra);
       frame(camera, floor, pose, costume, look.hat !== null, stance);
-      const { width, height } = POSE_SIZES[pose];
-      renderer.setSize(width * SHARP, height * SHARP, false);
-      renderer.render(scene, camera);
+      const paper = develop(pose);
       figure.dispose();
       pet?.dispose();
       for (const pad of extra) {
         pad.removeFromParent();
         (pad.material as { dispose: () => void }).dispose();
       }
-      print.width = width;
-      print.height = height;
-      const paper = given(print.getContext('2d'));
-      paper.imageSmoothingQuality = 'high';
-      paper.drawImage(canvas, 0, 0, width, height);
-      return { paper: print, frame: stance };
+      return { paper, frame: stance };
     },
     dispose() {
       renderer.dispose();

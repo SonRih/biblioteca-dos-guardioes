@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   COMPANION_ERROR_MESSAGES,
   isCompanionFailure,
+  type Companion,
   type CompanionInput,
 } from '../../domain/companions/types';
 import { DEFAULT_LOOK, type CharacterLook } from '../../domain/characters/look';
 import { heroRoom } from '../../domain/companions/display';
+import { partnershipRank } from '../../domain/companions/partnership';
 import type { HeroDisplay } from '../../domain/ports/companions-port';
 import { accountKeys, useAccount, useCurrentUserId } from '../account/account-queries';
 import { useDependencies } from '../core/dependencies-context';
@@ -59,13 +61,29 @@ export function useVersionActions() {
   };
 }
 
-/** A sala de jogos como está hoje: o tamanho dela e quem está no sofá vêm do herói em destaque. */
+/** A sala da dupla como está hoje: o tamanho dela e quem está no sofá vêm do herói em destaque. */
 export function useMyRoom() {
   const heroes = useCompanions().data ?? [];
   const hero = featuredHero(heroes);
   return {
     level: hero ? heroRoom(hero) : 0,
     friend: hero ? heroLook(hero, heroes) : null,
+  };
+}
+
+/** Trocar a sala que aparece. A do nível atual é a padrão: volta a crescer junto com a amizade. */
+export function useRoomChoice(companion: Companion) {
+  const { setDisplay } = useCompanionActions();
+  const rank = Math.max(1, partnershipRank(companion.gamesCount));
+  return {
+    shown: Math.max(1, heroRoom(companion)),
+    pending: setDisplay.isPending,
+    choose: (level: number) => {
+      setDisplay.mutate({
+        companionId: companion.id,
+        display: { ...companion, roomLevel: level === rank ? null : level },
+      });
+    },
   };
 }
 

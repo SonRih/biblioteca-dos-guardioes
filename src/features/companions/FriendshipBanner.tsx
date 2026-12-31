@@ -4,8 +4,8 @@ import { RoomScene } from './RoomScene';
 import { roomArt } from './rooms';
 
 /**
- * Banner da amizade (pedido do dono, 23 a 25/12): a sala de jogos dos dois ganha coisas a cada nível
- * de parceria, e no sofá estão o personagem do jogador e o do amigo em destaque (ADR-092).
+ * Banner da amizade (pedido do dono, 23 a 25/12): a sala dos dois, que muda de lugar a cada nível de parceria (ADR-126), com o
+ * personagem do jogador e o do amigo em destaque no sofá.
  */
 export function FriendshipBanner({
   level: index,
@@ -17,7 +17,7 @@ export function FriendshipBanner({
   friend: CharacterLook;
   /** O enfeite da festa de agora (`partyArt`). */
   party?: string | null;
-  /** O que a pessoa pôs no quarto (`sala-…`, ADR-095). */
+  /** O que a pessoa pôs na sala (`sala-…`, ADR-095). */
   decor?: string | null;
 }) {
   return (
@@ -32,7 +32,7 @@ export function FriendshipBanner({
         alt=""
         className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-3xl max-xl:hidden"
       />
-      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-96 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:-right-52 min-[1800px]:right-0">
+      <div className="relative w-full overflow-hidden max-sm:aspect-video sm:aspect-[2000/760] [mask-image:linear-gradient(black_70%,transparent)] xl:absolute xl:inset-y-0 xl:-right-96 xl:h-full xl:w-auto xl:[mask-image:linear-gradient(90deg,transparent,black_24%)] 2xl:-right-52 min-[112.5rem]:right-0">
         <RoomScene
           level={index}
           {...scene}
@@ -43,7 +43,7 @@ export function FriendshipBanner({
           )}
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/55 via-35% to-transparent to-60% max-xl:hidden" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 via-42% to-transparent to-62% max-xl:hidden min-[112.5rem]:via-33% min-[112.5rem]:to-50%" />
     </div>
   );
 }

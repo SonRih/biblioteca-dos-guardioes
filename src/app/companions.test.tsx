@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DEFAULT_LOOK } from '../domain/characters/look';
 import { createFakeAuth, createFakeDependencies, SESSION_A } from '../features/testing/fake-auth';
 import {
   companion,
@@ -83,7 +84,30 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(new Set(figures).size).toBe(3);
     // Gih, 2 jogos juntos: nível Conhecido.
     expect(container.querySelector('[data-amizade="1"]')).not.toBeNull();
-    expect(screen.getByText(/sala de vocês ganha o sofá, a pipoca e as luzinhas/)).toBeVisible();
+    expect(screen.getByText(/^Próxima sala de vocês/)).toHaveTextContent(
+      'Próxima sala de vocês: A sala de jogos, com sofá, quadros, luzinhas e uma estante só de jogos.',
+    );
+  });
+
+  it('a sala inteira: mostra as cinco, diz o que falta e deixa voltar a uma que já é da dupla', async () => {
+    const { fake, user } = setupSalao('/companheiros', [{ ...GIH, gamesCount: 9 }]);
+    await user.click(await screen.findByRole('button', { name: 'Ver a sala inteira' }));
+    const tour = within(await screen.findByRole('dialog', { name: 'A sala de vocês: você e Gih' }));
+    const rooms = within(tour.getByRole('list', { name: 'As cinco salas' }));
+    expect(rooms.getAllByRole('button')).toHaveLength(5);
+    expect(rooms.getByRole('button', { name: /^O quartel/, pressed: true })).toBeVisible();
+    expect(tour.getByText('É a sala de vocês agora')).toBeVisible();
+
+    await user.click(rooms.getByRole('button', { name: /^O fliperama/ }));
+    expect(tour.getAllByText('Faltam 6 jogos zerados juntos')).toHaveLength(2);
+    expect(tour.queryByRole('button', { name: 'Usar esta sala' })).not.toBeInTheDocument();
+
+    await user.click(rooms.getByRole('button', { name: /^A garagem/ }));
+    await user.click(tour.getByRole('button', { name: 'Usar esta sala' }));
+    expect(fake.companions.setDisplay).toHaveBeenLastCalledWith(
+      'c-gih',
+      expect.objectContaining({ roomLevel: 1 }),
+    );
   });
 
   it('o sofá junta o personagem do jogador e o do amigo em destaque', async () => {
@@ -103,6 +127,22 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
       'href',
       '/personagem',
     );
+  });
+
+  it('o mascote mora na sala: no chão na frente do sofá, ou voando atrás dele', async () => {
+    const order = async (pet: 'lobo' | 'fenix') => {
+      const { container, unmount } = setupSalao('/companheiros', [
+        { ...GIH, look: { ...DEFAULT_LOOK, pet, petLevel: 30 } },
+      ]);
+      await screen.findByRole('region', { name: 'Herói em destaque' });
+      const found = [...container.querySelectorAll('[data-amizade] [data-boneco]')].map((item) =>
+        item.closest('[data-mascote]') ? pet : 'pessoa',
+      );
+      unmount();
+      return found;
+    };
+    expect(await order('lobo')).toEqual(['pessoa', 'pessoa', 'lobo']);
+    expect(await order('fenix')).toEqual(['fenix', 'pessoa', 'pessoa']);
   });
 
   it('a aba do navegador mostra o nome da página e a busca fica na URL', async () => {
@@ -318,7 +358,7 @@ describe('Salão dos Heróis (Fase 14.2A)', () => {
     expect(steps).toHaveLength(5);
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[0]).toHaveTextContent('Vocês estão aqui');
-    expect(steps[4]).toHaveTextContent('Pedestal de cristal');
+    expect(steps[4]).toHaveTextContent('O Grande Salão e pedestal de cristal');
   });
 
   it('vitrine: exibe um título conquistado, comemora no pedestal e volta a uma sala anterior', async () => {

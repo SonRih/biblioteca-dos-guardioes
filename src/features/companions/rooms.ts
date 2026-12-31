@@ -1,37 +1,55 @@
 import arraial from './arte/sala-arraial.webp';
+import brinquedos from './arte/sala-brinquedos.webp';
 import cabra from './arte/sala-cabra.webp';
 import carnaval from './arte/sala-carnaval.webp';
-import brinquedos from './arte/sala-brinquedos.webp';
 import folclore from './arte/sala-folclore.webp';
 import halloween from './arte/sala-halloween.webp';
 import pascoa from './arte/sala-pascoa.webp';
 import pinheiro from './arte/sala-pinheiro.webp';
 import pinheiroLuz1 from './arte/sala-pinheiro-luz-1.webp';
 import pinheiroLuz2 from './arte/sala-pinheiro-luz-2.webp';
-import frente2 from './arte/sala-2-frente.webp';
-import frente3 from './arte/sala-3-frente.webp';
-import frente4 from './arte/sala-4-frente.webp';
-import frente5 from './arte/sala-5-frente.webp';
-import sala1 from './arte/sala-1.webp';
-import sala2 from './arte/sala-2.webp';
-import sala3 from './arte/sala-3.webp';
-import sala4 from './arte/sala-4.webp';
-import sala5 from './arte/sala-5.webp';
 
 /**
- * A sala vem em duas camadas (`scripts/arte/amizade.py`): o fundo, já com a sombra de quem senta,
- * e o que fica na frente dos pés. A decoração (ADR-095) entra entre as duas.
+ * A sala da dupla (ADR-126), uma para cada nível de parceria. Vem em camadas (`scripts/arte/salas.py`): o fundo, já com a sombra de
+ * quem senta; o que fica na frente dos pés; e o brilho das luzes, em dois turnos. A decoração (ADR-095) entra depois do fundo.
  */
-const ROOMS = [
-  { room: sala1, front: null },
-  { room: sala2, front: frente2 },
-  { room: sala3, front: frente3 },
-  { room: sala4, front: frente4 },
-  { room: sala5, front: frente5 },
-] as const;
+export interface FriendshipRoom {
+  name: string;
+  /** O que ela tem: "com pufes, …". */
+  holds: string;
+  room: string;
+  front: string;
+  /** A mesma imagem, pequena, para as listas. */
+  mini: string;
+  lights: readonly string[];
+}
+const FILES = import.meta.glob<string>('./arte/sala-[1-5]*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url&no-inline',
+});
+const room = (level: number, name: string, holds: string): FriendshipRoom => {
+  const file = (layer: string) => FILES[`./arte/sala-${String(level)}${layer}.webp`] ?? '';
+  return {
+    name,
+    holds,
+    room: file(''),
+    front: file('-frente'),
+    mini: file('-mini'),
+    lights: [file('-luz-1'), file('-luz-2')],
+  };
+};
+const FIRST = room(1, 'A garagem', 'pufes, a TV antiga e a primeira prateleira');
+export const ROOMS: readonly FriendshipRoom[] = [
+  FIRST,
+  room(2, 'A sala de jogos', 'sofá, quadros, luzinhas e uma estante só de jogos'),
+  room(3, 'O quartel', 'o brasão da dupla, os troféus e a armadura'),
+  room(4, 'O fliperama', 'máquinas, pinball e neon por todo lado'),
+  room(5, 'O Grande Salão', 'a janela da aurora e a biblioteca de jogos do chão ao teto'),
+];
 
-/** A sala de cada nível de parceria, de 1 a 5. */
-export const roomArt = (level: number) => ROOMS[Math.max(1, level) - 1] ?? ROOMS[0];
+/** A sala de cada nível de parceria, de 1 a 5; antes do primeiro jogo, é a do primeiro nível. */
+export const roomArt = (level: number): FriendshipRoom => ROOMS[level - 1] ?? FIRST;
 
 export interface RoomDecor {
   art: string;
@@ -39,7 +57,7 @@ export interface RoomDecor {
   lights: readonly string[];
 }
 
-/** Decorações da sala (ADR-095), no enquadramento dela (`scripts/arte/natal.py`). */
+/** Decorações da sala (ADR-095), no enquadramento dela (`natal.py`, `festas.py`, `carnaval.py` e `cenarios.py`). */
 const DECORS: Record<string, RoomDecor> = {
   'sala-arraial': { art: arraial, lights: [] },
   'sala-pascoa': { art: pascoa, lights: [] },

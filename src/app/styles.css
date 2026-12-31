@@ -712,8 +712,30 @@ p > a.text-accent {
 .fx-blink {
   animation: fx-blink 2.6s ease-in-out infinite;
 }
-.fx-blink-turn {
+/* As da sala da dupla (ADR-126): fogo, neon e aurora respiram. */
+@keyframes fx-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+.fx-breathe {
+  animation: fx-breathe 5.2s ease-in-out infinite;
+}
+.fx-blink.fx-turn {
   animation-delay: -1.3s;
+}
+.fx-breathe.fx-turn {
+  animation-delay: -2.6s;
+}
+/* Visita às salas: a que foi escolhida acende no lugar da outra. */
+@keyframes sala-entra {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+.sala-entra {
+  animation: sala-entra 560ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Presente (ADR-095): a caixa espera, sacode, a tampa voa e cada item sai de dentro dela. */
@@ -905,6 +927,8 @@ p > a.text-accent {
 }
 @media (prefers-reduced-motion: reduce) {
   [class*='gift-'],
+  .sala-entra,
+  .fx-breathe,
   .fx-blink {
     animation: none !important;
   }

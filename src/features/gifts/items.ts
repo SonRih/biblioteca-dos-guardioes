@@ -23,7 +23,7 @@ export const ITEM_TEXT: Record<PrizeType, { label: string; use: string }> = {
   PROFILE_BANNER: { label: 'Banner do perfil', use: 'Fica no topo do seu perfil.' },
   ROOM_DECOR: {
     label: 'Decoração da sala',
-    use: 'Vai para a sala de jogos do Salão.',
+    use: 'Vai para a sala de vocês, no Salão.',
   },
   CHARACTER_AURA: {
     label: 'Efeito do personagem',

@@ -85,7 +85,7 @@ const GIFTS: Record<string, GiftArt> = {
     uses: {
       AVATAR_BORDER: 'As lâmpadas piscam em volta da sua foto.',
       PROFILE_BANNER: 'A vila acende e a neve cai no topo do seu perfil.',
-      ROOM_DECOR: 'Vai para a sala de jogos do Salão, com as luzes acesas.',
+      ROOM_DECOR: 'Vai para a sala de vocês, no Salão, com as luzes acesas.',
       CHARACTER_AURA: 'Neva em volta do seu personagem, com qualquer roupa.',
       CHARACTER_STAND: 'Uma vila inteira na neve, com as janelas acesas, debaixo dos seus pés.',
       CHARACTER_PET: 'Cachecol, guizos e luzes na galhada. Adulta, leva você nas costas.',
@@ -116,7 +116,7 @@ const GIFTS: Record<string, GiftArt> = {
     uses: {
       AVATAR_BORDER: 'Papelão, blocos e uma coroa em volta da sua foto.',
       PROFILE_BANNER: 'Um castelo de blocos no topo do seu perfil.',
-      ROOM_DECOR: 'Varal de brinquedos e blocos na sala de jogos do Salão.',
+      ROOM_DECOR: 'Varal de brinquedos e blocos na sala de vocês, no Salão.',
       CHARACTER_AURA: 'Aviões de papel voam em volta do seu personagem, com qualquer roupa.',
       CHARACTER_SKIN: 'Armadura de papelão, capa de lençol e espada de lápis.',
     },

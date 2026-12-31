@@ -4,7 +4,7 @@ import { petOf, type CharacterLook } from '../../../domain/characters/look';
 import { type AuraPlace, SHADOW_SIZE, type Silhouette } from '../aura/caixa';
 import type { Grade } from '../aura/chegada';
 import { ACTS, type Act } from './atos';
-import { createFraming, isCloseUp, type Shot, type View, WHOLE } from './camera';
+import { createFraming, isCloseUp, makeRoom, type Shot, type View, WHOLE } from './camera';
 import {
   type Arrival,
   ARRIVAL_ACT,
@@ -159,6 +159,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     shadow.stamp += 1;
   };
 
+  /** O enquadramento em que cabem a pessoa, as asas dela e o mascote. */
+  const everyone = ({ figure, size }: Costume): Shot => ({
+    ...WHOLE,
+    ...makeRoom(pet?.stance() ?? { ...WHOLE, shift: 0 }, figure.wings * size),
+  });
   /** De perto, só a pessoa; no corpo inteiro, os dois. */
   const together = () => (pet && !isCloseUp(view) ? pet : null);
 
@@ -178,7 +183,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
     floor.visible = away < 0.97;
     den.visible = friend !== null;
     if (pet) {
-      if (pet.rides) framing.crowd({ ...WHOLE, ...pet.stance() }, false);
+      if (pet.rides) framing.crowd(everyone(worn), false);
       pet.step(now, passed, angle, origin, away);
       // Grande ou com a pessoa montada, os dois já cabem na mesma imagem.
       const close = little();
@@ -247,7 +252,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage3D {
       if (mounted !== (pet?.rides ?? false)) fresh = true;
       for (const line of costume.figure.lines) line.visible = !lighter;
       if (lighter) pet?.lighten();
-      framing.crowd({ ...WHOLE, ...pet?.stance() }, fresh);
+      framing.crowd(everyone(costume), fresh);
       bursts.dye(light.suit(costume.closed) ?? trailOf(look));
       draw();
       return pet?.rides ? pet.acts() : [...actsOf(costume.figure.role), ...(pet?.acts() ?? [])];

@@ -5,7 +5,7 @@ import { loadPacked } from '../packed';
 import { type BoneData, createRig } from './corpo';
 import { given } from './dado';
 import { unpack } from './pacote';
-import { riding } from './posturas';
+import { type Pose, riding, sitting, VICTORY } from './posturas';
 
 const FILES = import.meta.glob<string>('./pecas/corpo.bin', {
   eager: true,
@@ -35,6 +35,45 @@ function mounted(tilt = 0, run = 0) {
   };
   return { seat, spot };
 }
+
+describe('Asas e o que mais tem osso próprio', () => {
+  const chest = given(index.get('spine01'));
+  const from = given(ossos[chest]).at;
+  const root: BoneData = {
+    n: 'costas-asas#3/asa1.L',
+    p: chest,
+    at: [from[0] + 0.2, from[1] + 0.1, from[2] - 0.15],
+  };
+  const tip: BoneData = {
+    n: 'costas-asas#3/asa2.L',
+    p: ossos.length,
+    at: [root.at[0] + 0.6, root.at[1] + 0.2, root.at[2]],
+  };
+  const spots = (pose: Pose, fold = 0) => {
+    const all = [...ossos, root, tip];
+    const rig = createRig(all);
+    const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), fold);
+    rig.pose(pose, 0, null, new Map([[root.n, turn]]));
+    return [chest, ossos.length, ossos.length + 1].map((i) =>
+      new Vector3(...given(all[i]).at).applyMatrix4(given(rig.skeleton.bones[i]).matrixWorld),
+    ) as [Vector3, Vector3, Vector3];
+  };
+
+  it.each([
+    ['sentada', sitting('left')],
+    ['de braço erguido', VICTORY],
+  ])('com a pessoa %s, a asa continua presa no peito', (_, pose) => {
+    const [body, wing, end] = spots(pose);
+    expect(wing.distanceTo(body)).toBeCloseTo(new Vector3(0.2, 0.1, -0.15).length(), 3);
+    expect(end.x - wing.x).toBeGreaterThan(0.5);
+  });
+
+  it('recolhida, a ponta vai para trás', () => {
+    const [, wing, end] = spots(sitting('left'), 0.85);
+    expect(wing.z - end.z).toBeGreaterThan(0.35);
+    expect(end.x - wing.x).toBeLessThan(0.5);
+  });
+});
 
 describe('Montaria (ADR-123)', () => {
   it.each([

@@ -16,7 +16,8 @@ function Room({ look, decor }: { look: CharacterLook; decor: string | null }) {
       mine={look}
       friend={friend ?? PRESETS[0]?.look ?? null}
       decor={decor}
-      className="absolute left-[-16%] top-0 h-full"
+      // No celular aparece o lado da decoração; com largura, a sala inteira.
+      className="absolute left-[-16%] top-0 h-full sm:left-1/2 sm:-translate-x-1/2"
     />
   );
 }
@@ -61,7 +62,7 @@ export function GiftItem({
       );
     case 'ROOM_DECOR':
       return (
-        <div className="relative aspect-video w-[min(90vw,88vh,62rem)] short:w-[150vh] overflow-hidden rounded-2xl border-2 border-gold/70 shadow-2xl shadow-black/60">
+        <div className="relative aspect-video w-[90vw] overflow-hidden sm:aspect-[5/2] sm:w-[min(90vw,150vh,72rem)] rounded-2xl border-2 border-gold/70 shadow-2xl shadow-black/60">
           <Room look={owner.look} decor={prize.assetRef} />
         </div>
       );

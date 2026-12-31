@@ -203,7 +203,7 @@ export const wardrobeSchema = z
       quests: piece.quests,
       growth: piece.growth,
     })),
-    /** O que está no quarto do Salão (`sala-…`). */
+    /** O que está na sala do Salão (`sala-…`). */
     decor: row.decor,
     lastGenre: row.last_genre,
     events: row.events.map((event) => ({

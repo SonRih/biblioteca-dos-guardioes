@@ -1,5 +1,7 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 
+import type { PhotoFrame } from '../pictures';
+
 /** Para onde a câmera do palco olha, conforme a parte que a pessoa está mexendo (ADR-122). */
 export type View = 'corpo' | 'rosto' | 'cabeca' | 'tronco' | 'pernas' | 'pes' | 'maos' | 'mascote';
 /** A altura do meio da imagem, quantas vezes ela se aproxima e quanto sai para o lado. */
@@ -18,6 +20,13 @@ const VIEWS: Record<Exclude<View, 'corpo' | 'mascote'>, Shot> = {
 };
 /** Uma pessoa em pé, inteira. */
 export const WHOLE: Shot = { high: 1.66, near: 1, across: 0 };
+/** Até onde a foto vai, do meio para cada lado, sem a câmera se afastar. */
+export const HALF = 1.56;
+/** Asas abertas precisam de mais espaço dos lados: a câmera se afasta até elas caberem, e os pés não saem do lugar. */
+export function makeRoom(frame: PhotoFrame, wings: number): PhotoFrame {
+  const near = Math.min(frame.near, HALF / (wings + frame.shift));
+  return { ...frame, near, high: (frame.high * frame.near) / near };
+}
 /** Nestas, só a pessoa aparece: o mascote esconderia o que se está mexendo. */
 export const isCloseUp = (view: View): view is keyof typeof VIEWS => view in VIEWS;
 const FAR = 13.2;

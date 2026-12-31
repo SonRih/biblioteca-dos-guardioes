@@ -22,8 +22,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-31',
-    title: 'Personagens refeitos, mascotes que crescem e missões que você escolhe',
+    title: 'Personagens e salas refeitos, mascotes que crescem e missões que você escolhe',
     changes: [
+      {
+        kind: 'novo',
+        text: 'A sala do Salão agora é um lugar diferente a cada nível de parceria: garagem, sala de jogos, quartel, fliperama e o Grande Salão, com a biblioteca de jogos do chão ao teto.',
+      },
+      {
+        kind: 'novo',
+        text: 'Ver a sala inteira: no Salão ou na página do herói, abra em tela cheia, visite as cinco e escolha qual usar entre as que já são de vocês.',
+      },
+      {
+        kind: 'novo',
+        text: 'Os mascotes moram na sala: o seu e o do seu herói ficam no chão, do tamanho que têm hoje, ou voando atrás do sofá.',
+      },
+      {
+        kind: 'correcao',
+        text: 'Asas e enfeites que voam ficavam no chão quando o personagem sentava, montava ou comemorava. Agora acompanham o corpo, e as asas abertas aparecem inteiras.',
+      },
       {
         kind: 'novo',
         text: 'Agora você escolhe a missão: uma skin, um mascote e um efeito ou pedestal por vez, as três juntas. Só conta o que você registrar com ela escolhida, e trocar não apaga o que já foi feito.',

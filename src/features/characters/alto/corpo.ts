@@ -44,8 +44,16 @@ const SWAY = 0.45;
 
 export interface Rig {
   skeleton: Skeleton;
-  /** Monta o corpo inteiro a partir de onde vão mãos, pés, quadril e cabeça. Com `seat`, em cima de um bicho. */
-  pose: (pose: Pose, yaw: number, seat?: Seat | null) => void;
+  /**
+   * Monta o corpo inteiro a partir de onde vão mãos, pés, quadril e cabeça. Com `seat`, em cima de um bicho. `turns`: quanto giram, em
+   * relação ao osso de antes, os que não são do corpo (as asas).
+   */
+  pose: (
+    pose: Pose,
+    yaw: number,
+    seat?: Seat | null,
+    turns?: ReadonlyMap<string, Quaternion>,
+  ) => void;
   /** Move o corpo por um instante de movimento gravado. `grips`: lados em que a mão fica fechada na arma. */
   play: (clip: Frame, yaw: number, grips?: string) => void;
 }
@@ -79,8 +87,8 @@ export function createRig(data: readonly BoneData[]): Rig {
     joints.map(({ bone }) => bone),
     joints.map(() => new Matrix4()),
   );
-  /** Armas e escudo com osso próprio, quando a figura tem. */
-  const held = joints.filter(({ name }) => name.startsWith('arma.'));
+  /** O que a figura veste com osso próprio: armas, asas, pingentes, o que voa em volta. */
+  const worn = joints.filter(({ name }) => name.startsWith('arma.') || name.includes('#'));
   const euler = new Euler();
   const matrix = new Matrix4();
   const spin = (x: number, y: number, z: number) =>
@@ -178,7 +186,12 @@ export function createRig(data: readonly BoneData[]): Rig {
     }
   }
 
-  function solve(pose: Pose, yaw: number, seat: Seat | null) {
+  function solve(
+    pose: Pose,
+    yaw: number,
+    seat: Seat | null,
+    turns?: ReadonlyMap<string, Quaternion>,
+  ) {
     const facing = new Quaternion().setFromAxisAngle(UP, yaw + pose.hips.yaw);
     if (seat) {
       const way = v(0, 0, 1).applyQuaternion(seat.turn);
@@ -230,7 +243,11 @@ export function createRig(data: readonly BoneData[]): Rig {
       );
       end.turn.copy(facing).multiply(spin(foot.pitch, side * foot.yaw, 0));
     }
-    for (const joint of held) follow(joint);
+    for (const joint of worn) {
+      follow(joint);
+      const own = turns?.get(joint.name);
+      if (own) joint.turn.multiply(own);
+    }
   }
 
   const FOLLOWS: Record<string, string> = {
@@ -291,8 +308,8 @@ export function createRig(data: readonly BoneData[]): Rig {
 
   return {
     skeleton,
-    pose(pose, yaw, seat = null) {
-      solve(pose, yaw, seat);
+    pose(pose, yaw, seat = null, turns) {
+      solve(pose, yaw, seat, turns);
       write();
     },
     play(clip, yaw, grips = '') {

@@ -27,8 +27,9 @@ import { HeroDialog } from './HeroDialog';
 import { PartnershipMeter } from './PartnershipMeter';
 import { partyArt } from './rooms';
 import { featuredHero } from './featured';
-import { friendshipUnlock } from './friendship';
+import { nextRoom } from './friendship';
 import { FriendshipBanner } from './FriendshipBanner';
+import { RoomTour } from './RoomTour';
 import {
   useCompanionActions,
   useCompanionCompletions,
@@ -92,13 +93,14 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
   const heroes = useCompanions();
   const mine = useMyLook();
   const wardrobe = useWardrobe().data;
-  const unlock = friendshipUnlock(hero.gamesCount);
+  const next = nextRoom(hero.gamesCount);
+  const [touring, setTouring] = useState(false);
   return (
     <section
       id="heroi-em-destaque"
       tabIndex={-1}
       aria-label="Herói em destaque"
-      className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[22rem] xl:items-center"
+      className="relative isolate overflow-hidden rounded-2xl border border-accent/50 bg-background xl:flex xl:min-h-[clamp(22rem,31.9vw-7.6rem,46rem)] xl:items-center"
     >
       {/* Banner da amizade: a sala dos dois cresce com o nível de parceria (24/12). */}
       <FriendshipBanner
@@ -108,12 +110,12 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
         party={partyArt(wardrobe?.events)}
         decor={wardrobe?.decor ?? null}
       />
-      <div className="group relative flex w-full flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left">
+      <div className="group relative flex w-full flex-col items-center gap-4 p-5 text-center max-xl:-mt-10 sm:flex-row sm:gap-6 sm:p-6 sm:text-left min-[150rem]:gap-10 min-[150rem]:pl-14">
         <CompanionPortrait
           pedestal={partnershipRank(hero.gamesCount)}
           companion={hero}
           turning
-          className="max-w-52 shrink-0 sm:max-w-64 2xl:max-w-72"
+          className="max-w-52 shrink-0 sm:max-w-64 2xl:max-w-72 min-[150rem]:max-w-md"
         />
         <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">
@@ -129,9 +131,10 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
             {hero.note && <p className="mt-1">{hero.note}</p>}
           </div>
           <PartnershipMeter games={hero.gamesCount} />
-          {unlock && (
+          {next && (
             <p className="max-w-xs text-sm text-balance">
-              No próximo nível, a sala de vocês ganha {unlock}.
+              Próxima sala de vocês: <strong className="font-semibold">{next.name}</strong>, com{' '}
+              {next.holds}.
             </p>
           )}
           <dl className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm sm:justify-start">
@@ -147,13 +150,28 @@ function Featured({ hero, chosen }: { hero: Companion; chosen: boolean }) {
             )}
           </dl>
           <GamesTogether hero={hero} />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start xl:max-w-[18.5rem]">
             <Link
               to={`/companheiros/${hero.id}`}
-              className="inline-flex items-center rounded-lg border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent/10"
+              className="inline-flex h-10 items-center rounded-lg border border-accent px-4 font-medium text-accent hover:bg-accent/10"
             >
               Ver história
             </Link>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setTouring(true);
+              }}
+            >
+              Ver a sala inteira
+            </Button>
+            <RoomTour
+              hero={hero}
+              open={touring}
+              onClose={() => {
+                setTouring(false);
+              }}
+            />
             <HeroCharacterButton hero={hero} />
             {!live && <TurnButton look={heroLook(hero, heroes.data ?? [])} name={hero.name} />}
             {hero.pinned && (
