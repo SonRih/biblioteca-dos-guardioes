@@ -80,34 +80,45 @@ def perna_de_placa(s, zona="a", fio_zona="b", classe="metal", fio=0.006, coxa=Tr
     return out
 
 
-def bota_de_placa(zona="a", fio_zona="b", couro="d", sola_="s", classe="metal", cano=0.80, fio=0.005, bico=0.045, laminas=5):
-    """Escarpe: o pé inteiro em lâminas que se sobrepõem, da ponta ao tornozelo, sobre um cano de couro."""
-    alto = 0.33
+def bota_de_placa(zona="a", fio_zona="b", couro="d", sola_="s", classe="metal", cano=0.80, fio=0.005, bico=0.045, laminas=4):
+    """Escarpe: cada lâmina do pé é uma chapa que cobre a seguinte, do tornozelo à ponta, sobre um cano de couro."""
+    alto, passo_ = 0.33, 0.048
     out = bota(couro, sola_, cano, 0.014, 0.015, salto=0.015, costura=False, sobra=0.0, dobra=0.3)[:1]
     recorta(out[0].obj, lambda p: alto - 0.06 - p[:, 2])
-    o = pe(0.020, alto, bico, 0.05)
+    o = pe(0.017, alto, bico, 0.05)
     recorta(o, lambda p: p[:, 2] - alto + 0.05 * np.clip(p[:, 1] / 0.10, -1, 1))
     divide(o, 1)
-    co, no = pontos(o), normais(o)
-    # cada lâmina nasce por baixo da seguinte: um degrau raso que acompanha o peito do pé
-    t = (-co[:, 1] + 0.30 * (co[:, 2] - 0.10) + 0.03) / 0.047
-    dentro = (t > 0) & (t < laminas) & (co[:, 2] > 0.055)
-    co[dentro] += no[dentro] * (0.0085 * (t[dentro] - np.floor(t[dentro])))[:, None]
-    move(o, co)
-    linhas = [linha_em_volta(o, lambda p, k=k: np.where(p[:, 2] > 0.055, (-p[:, 1] + 0.30 * (p[:, 2] - 0.10) + 0.03) / 0.047 - k, 1.0)) for k in range(1, laminas + 1)]
+    alisa(o, 3)
     trama_ = {"metal": "escova", "placa": "risco"}.get(classe)
-    out += _solas(o, sola_, 0.016, 0, [(0.0, SOLO + 0.012, 0.004, sola_)])
-    topo = [q for q in beiras(o) if q[:, 2].mean() > 0.2]
-    out.append(Peca(o, zona, classe, "pes", trama_, 0.3, costuras=[(sum(linhas, []), 0.0022, -0.45, 0)], beira=[(0, 0.004, 0.2)], teto=3600))
+    onde = lambda p: (-p[:, 1] + 0.42 * (p[:, 2] - 0.10) + 0.010) / passo_  # noqa: E731
+    out += _solas(o, sola_, 0.012, 0, [(0.0, SOLO + 0.010, 0.003, sola_)])
+    for k in range(-1, laminas + 1):
+        q = copia(o)
+        de, ate = (k - 0.35 if k >= 0 else -99), (k + 1.0 if k < laminas else 99)
+        recorta(q, lambda p: np.maximum(onde(p) - ate, de - onde(p)))  # noqa: B023
+        co, no = pontos(q), normais(q)
+        sobe = np.clip((onde(co) - ate + 1.35) / 1.35, 0, 1) ** 1.6 if k < laminas else np.zeros(len(co))
+        meio = np.exp(-(((np.abs(co[:, 0]) - 0.158) / 0.020) ** 2)) * passo(0.09, 0.15, co[:, 2]) * (co[:, 1] < 0.02)  # a quina do peito do pé
+        move(q, co + no * (0.0010 + 0.0125 * sobe + 0.0060 * meio)[:, None])
+        fora = [x for x in beiras(q) if len(x) > 8]
+        espessa(q, 0.006, -1)
+        out.append(Peca(q, zona, classe, "pes", trama_, 0.2, beira=[(0, 0.004, 0.22)], teto=1100, sombra=0.25))
+        if fio_zona and k in (-1, laminas - 1):
+            frente = [x[(np.abs(onde(x) - ate) < 0.12)] for x in fora]
+            for x in frente:
+                if len(x) > 5:
+                    lado = 1 if x[:, 0].mean() > 0 else -1
+                    x = x[np.argsort(np.arctan2(x[:, 0] - lado * 0.158, x[:, 2] - 0.03))]
+                    out.append(Peca(tubo(suaviza(refaz(x, 30), 4), fio * 0.62, 6), fio_zona, "metal", "pes", plana=True, pesos="foot.L" if lado > 0 else "foot.R", teto=260))
     if fio_zona:
-        for q in topo:
-            out.append(Peca(tubo(np.r_[q, q[:1]], fio * 1.3, 6), fio_zona, "metal", "pes", plana=True, pesos="foot.L" if q[:, 0].mean() > 0 else "foot.R", teto=500))
+        for q in [x for x in beiras(o) if x[:, 2].mean() > 0.2]:
+            out.append(Peca(tubo(suaviza(refaz(np.r_[q, q[:1]], 40)[:-1], 3, True), fio * 1.3, 6, volta=True), fio_zona, "metal", "pes", plana=True, pesos="lowerleg02.L" if q[:, 0].mean() > 0 else "lowerleg02.R", teto=500))
     return out
 
 
 def saiote(alvo, zona="a", fio_zona="b", classe="metal", n=7, z=1.84, comp=0.26, vao=0.0, fio=0.005, camadas=1, ponta=0.03, parte="cima", abre=0.05, larg=0.95, nome="saiote", trama="_", tom=None):
     """Tiras de placa penduradas na cintura, com o balanço de uma saia."""
-    base = saia(alvo, z, z - comp - ponta - 0.02, abre, 14, 4, 0, 0, topo=0.014, sobra=0.0, simula_=False, nome=nome, rigidez=0.05, solta=0.30)[0]
+    base = saia(alvo, z, z - comp - ponta - 0.02, abre, 11, 3, 0, 0, topo=0.014, sobra=0.0, simula_=False, nome=nome, rigidez=0.05, solta=0.30)[0]
     al, out = Alvo(base.obj), []
     for c in range(camadas):
         for i in range(n):
@@ -167,7 +178,7 @@ def lamina(comp, larg, n=6, curva_=0.25, cava=0.25, ponta=0.0, cheio=0.45, eixo=
     return np.array(v), f, np.array(tom)
 
 
-def serie(pts, nor, rumo, comp, larg, zona, classe="pano", parte="cima", levanta=0.35, pesos=None, semente=4, varia=0.12, forma=None, grade=None, treme=0.10, teto=99999, tons=None):
+def serie(pts, nor, rumo, comp, larg, zona, classe="pano", parte="cima", levanta=0.35, pesos=None, semente=4, varia=0.12, forma=None, grade=None, treme=0.10, teto=99999, sombra=0.45):
     """Espalha lâminas (penas, folhas, escamas) pela superfície. `rumo`: para onde crescem."""
     r = np.random.default_rng(semente)
     pts, nor = np.asarray(pts, float), np.asarray(nor, float)
@@ -189,7 +200,7 @@ def serie(pts, nor, rumo, comp, larg, zona, classe="pano", parte="cima", levanta
         T.append(t * r.uniform(0.86, 1.10))
         n += len(v)
     o = objeto(np.concatenate(V), F, "serie")
-    return Peca(o, zona, classe, parte, plana=True, tom=np.clip(np.concatenate(T), 0.1, 1.2), pesos=pesos, grade=grade, teto=teto)
+    return Peca(o, zona, classe, parte, plana=True, tom=np.clip(np.concatenate(T), 0.1, 1.2), pesos=pesos, grade=grade, teto=teto, sombra=sombra)
 
 
 def espinhos(pts, nor, comp=0.06, raio=0.016, zona="b", classe="metal", parte="cima", pesos=None, torce=0.25, lados_=8):

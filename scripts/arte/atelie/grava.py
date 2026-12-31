@@ -42,6 +42,8 @@ class Peca:
     forro: str | None = None  # a cor do avesso
     tom: object = None  # claro/escuro por ponto (peça miúda): função do ponto ou lista
     so: str | None = None  # só neste corpo: 'm' ou 'f'
+    fundo: float = 0.0  # recuo mínimo (0 a 0,65): a anágua fica sempre atrás da saia, mesmo quando as duas balançam
+    sombra: float = 1.0  # quanto da sombra de contato fica: pouco em chapas e penas que se sobrepõem
 
 
 @dataclass
@@ -52,6 +54,7 @@ class Pelo:
     zona: str
     parte: str = "cima"
     pesos: object = None
+    grade: object = None  # uma `Corda`: o pelo de uma cauda balança com ela
 
 
 @dataclass
@@ -299,7 +302,7 @@ class Glb:
         a = {
             "POSITION": self.poe(co, "VEC3", 5126, min=co.min(0).tolist(), max=co.max(0).tolist()),
             "NORMAL": self.poe(np.round(np.clip(no, -1, 1) * 127).astype(np.int8), "VEC3", 5120, True),
-            "JOINTS_0": self.poe(J4.astype(np.uint8), "VEC4", 5121),
+            "JOINTS_0": self.poe(J4.astype(np.uint8), "VEC4", 5121) if J4.max() < 256 else self.poe(J4.astype(np.uint16), "VEC4", 5123),
             "WEIGHTS_0": self.poe(W4.astype(np.uint8), "VEC4", 5121, True),
         }
         if uv is not None:
@@ -428,6 +431,21 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             usados.append(n)
         return usados.index(n)
 
+    def na_corda(gr, co):
+        """Pesos na corrente de ossos da corda, que nasce na primeira peça que a usa."""
+        n = gr.juntas
+        ids = [f"{gr.nome}.{k}" for k in range(n)]
+        if not any(x["ossos"] == ids for x in correntes):
+            for k, q in enumerate(gr.linha[:-1]):
+                proprios.append({"n": ids[k], "p": ids[k - 1] if k else gr.pai, "at": np.round(yup(q), 5).tolist()})
+            correntes.append({"ossos": ids, "ponta": np.round(yup(gr.linha[-1]), 5).tolist(), "pai": gr.pai, "tipo": "fita"})
+        a = np.clip(gr.onde(co) - 0.5, 0, n - 1 - 1e-6)
+        ia, fa = a.astype(int), a - a.astype(int)
+        cheia = np.zeros((len(co), len(C.ossos) + n))
+        np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + ia), 1 - fa)
+        np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + np.minimum(ia + 1, n - 1)), fa)
+        return *quatro(cheia), [*C.ossos, *ids]
+
     grupos, total = {}, 0
     debaixo = camadas(denso, dados)
     for i, (p, (co, no, vs, uv)) in enumerate(zip(pecas, dados)):
@@ -446,20 +464,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             J4, W4 = quatro(np.c_[1 - f, f])
             nomes = list(ids)
         elif isinstance(p.grade, Corda):
-            gr = p.grade
-            n = gr.juntas
-            ids = [f"{gr.nome}.{k}" for k in range(n)]
-            if not any(x["ossos"] == ids for x in correntes):
-                for k, q in enumerate(gr.linha[:-1]):
-                    proprios.append({"n": ids[k], "p": ids[k - 1] if k else gr.pai, "at": np.round(yup(q), 5).tolist()})
-                correntes.append({"ossos": ids, "ponta": np.round(yup(gr.linha[-1]), 5).tolist(), "pai": gr.pai, "tipo": "fita"})
-            a = np.clip(gr.onde(co) - 0.5, 0, n - 1 - 1e-6)
-            ia, fa = a.astype(int), a - a.astype(int)
-            cheia = np.zeros((len(co), len(C.ossos) + n))
-            np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + ia), 1 - fa)
-            np.add.at(cheia, (np.arange(len(co)), len(C.ossos) + np.minimum(ia + 1, n - 1)), fa)
-            J4, W4 = quatro(cheia)
-            nomes = nomes + ids
+            J4, W4, nomes = na_corda(p.grade, co)
         elif p.grade is not None:
             gr = p.grade
             L, K = gr.pontos.shape[:2]
@@ -486,6 +491,7 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         J4 = np.array([osso(nomes[k]) for k in J4.ravel()]).reshape(J4.shape)
         J4 = np.where(W4 > 0, J4, 0)
         ao = sombra(co, no, [*arv[p.parte], C.bvh] if p.pesos is None or (isinstance(p.pesos, str) and p.pesos in C.i) else arv[p.parte]) if p.classe not in ("luz", "vidro") else np.ones(len(co))
+        ao = 1 - (1 - ao) * p.sombra
         # quina viva onde a dobra é forte: normal por canto
         cn = np.empty(len(p.obj.data.loops) * 3, np.float32)
         p.obj.data.corner_normals.foreach_get("vector", cn)
@@ -496,15 +502,15 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
         v = vs[um]
         total += len(tri0)
         # o que recua vai no quarto canal: 1 é a peça de fora, e cada camada por cima tira 2 cm de 8
-        fundo = 1 - np.clip(debaixo[i] * 0.25, 0, 0.65) * (p.parte in ("cima", "baixo", "pes", "maos", "costas"))
+        fundo = 1 - np.clip(np.maximum(debaixo[i] * 0.25, p.fundo), 0, 0.65) * (p.parte in ("cima", "baixo", "pes", "maos", "costas"))
         tom = np.full(len(co), 1.0) if p.tom is None else np.asarray(p.tom(co) if callable(p.tom) else p.tom, float)
         k = (p.parte, p.classe, p.zona, p.zona2 if i in tem_masc else None, p.forro, p.so)
         q = grupos.setdefault(k, {"co": [], "no": [], "uv": [], "J": [], "W": [], "cor": [], "tri": [], "n": 0})
         for c_, x in (("co", co[v]), ("no", cn.reshape(-1, 3)[loops][um]), ("uv", uv[um]), ("J", J4[v]), ("W", W4[v]), ("cor", np.c_[ao[v], tom[v] / 1.22, ao[v], fundo[v]]), ("tri", volta.reshape(-1, 3) + q["n"])):
             q[c_].append(x)
         q["n"] += len(v)
-    if len(usados) > 255:
-        raise SystemExit(f"{nome}: ossos demais ({len(usados)})")
+    if len(usados) > 400:  # cada osso é conta por quadro: acima disto, tirar colunas dos panos
+        raise ValueError(f"{nome}: ossos demais ({len(usados)})")
     for (parte, classe, zona, zona2, forro, so), q in grupos.items():
         q = {k: np.concatenate(v) for k, v in q.items() if k != "n"}
         mat = {"name": classe, "doubleSided": True, "extras": {"parte": parte, "zona": zona} | ({"zona2": zona2} if zona2 else {}) | ({"forro": forro} if forro else {}) | ({"so": so} if so else {}), "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.6, "baseColorFactor": [*np.round(linear(zonas[zona][1]), 4).tolist(), 1]}}
@@ -517,15 +523,22 @@ def grava(nome, pecas, zonas, lado=1024, mais=None):
             mat["occlusionTexture"] = {"index": tex2}
         g.malha(f"{parte}-{classe}-{zona}", mat, yup(q["co"]), yup(q["no"]), q["uv"], q["J"], q["W"], q["tri"], q["cor"])
     for p in pelos:
-        h, n = p.h, len(p.h["co"])
+        h, n, nomes = p.h, len(p.h["co"]), C.ossos
         W = np.zeros((n, len(C.ossos)))
-        if isinstance(p.pesos, str):
+        if p.grade is not None:
+            pass
+        elif isinstance(p.pesos, str) and p.pesos.startswith("arma."):
+            W[:, 0], nomes = 1, [str(p.pesos)]
+        elif isinstance(p.pesos, str):
             W[:, C.i[p.pesos]] = 1
         else:
             raiz = h.get("raiz", h["co"])
             W = np.asarray(p.pesos(raiz), float) if callable(p.pesos) else C.pesos(raiz, 8, 0.03)
-        J4, W4 = quatro(W)
-        J4 = np.where(W4 > 0, np.array([osso(C.ossos[k]) for k in J4.ravel()]).reshape(J4.shape), 0)
+        if p.grade is not None:
+            J4, W4, nomes = na_corda(p.grade, h.get("raiz", h["co"]))
+        else:
+            J4, W4 = quatro(W)
+        J4 = np.where(W4 > 0, np.array([osso(nomes[k]) for k in J4.ravel()]).reshape(J4.shape), 0)
         mat = {"name": "mecha", "doubleSided": True, "extras": {"parte": p.parte, "zona": p.zona, "rasgo": round(float(h["rasgo"]), 3)}, "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.5, "baseColorFactor": [*np.round(linear(zonas[p.zona][1]), 4).tolist(), 1]}}
         g.malha(f"{p.parte}-pelo-{p.zona}", mat, yup(h["co"]), yup(h["no"]), np.c_[h["uv"][:, 0] / 5, np.clip(h["uv"][:, 1], 0, 1)], J4, W4, h["tri"], np.c_[np.sqrt(np.clip(h["cor"], 0, 1)), h["ao"]], None, {"_FIO": (np.round(yup(h["fio"]) * 127).astype(np.int8), "VEC3", 5120, True)})
         total += len(h["tri"])

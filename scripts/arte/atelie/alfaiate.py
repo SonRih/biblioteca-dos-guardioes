@@ -5,7 +5,13 @@ from armaria import *  # noqa: F403
 
 # ---------------------------------------------------------------- golas e capuz
 def _boca_do_pescoco(o):
-    return min(beiras(o), key=lambda q: np.linalg.norm(q.mean(0) - [0, 0.02, 2.52]) + (0 if len(q) > 12 else 9))
+    """A beira do decote. Num casaco aberto ela é só um trecho da beira que desce pela frente e dá a volta na barra."""
+    perto = lambda q: q[(q[:, 2] > 2.38) & (np.hypot(q[:, 0], q[:, 1] - 0.02) < 0.192)]  # noqa: E731
+    q = max(beiras(o), key=lambda q: len(perto(q)))
+    p = perto(q)
+    if len(p) == len(q) or len(p) < 12:
+        return q
+    return p[np.argsort(np.arctan2(p[:, 0], p[:, 1] - 0.02))]
 
 
 def gola_careca(o, zona="b", alto=0.028, trama="malha", aperta=0.93, gordo=0.006):
@@ -407,7 +413,7 @@ def cobre_(fora, dentro, folga=0.014, voltas=2):
 def por_baixo(dentro, fora, alcance=0.12, voltas=3):
     """Some com o pano que fica todo embaixo de outro: não atravessa e não pesa."""
     co, tri, n = [], [], 0
-    for p in fora:
+    for p in (q for q in fora if hasattr(q, "obj")):
         co.append(pontos(p.obj))
         tri.append(triangulos(p.obj) + n)
         n += len(co[-1])

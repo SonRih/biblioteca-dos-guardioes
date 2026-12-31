@@ -106,6 +106,16 @@ def reduz(obj, alvo):
     return obj
 
 
+def funde(obj, malha=0.014, alisa_=6, fator=0.5):
+    """Volumes que se tocam viram um só, de superfície contínua: nuvem, bicho, músculo."""
+    m = obj.modifiers.new("r", "REMESH")
+    m.mode, m.voxel_size, m.use_smooth_shade = "VOXEL", malha, True
+    aplica(obj)
+    if alisa_:
+        alisa(obj, alisa_, fator)
+    return obj
+
+
 def edita(obj, faz):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
