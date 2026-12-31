@@ -40,6 +40,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'melhoria',
         text: 'Nesses personagens, o cabelo e a capa têm peso e acompanham o corpo, e a capa fica sempre nas costas, mesmo nos golpes mais bruscos.',
       },
+      {
+        kind: 'melhoria',
+        text: 'Girar em 3D abre numa janela bem maior no computador.',
+      },
     ],
   },
   {

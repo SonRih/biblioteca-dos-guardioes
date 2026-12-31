@@ -66,12 +66,12 @@ export function TurnButton({
         open={open}
         title={name}
         description="Arraste para girar."
-        className="max-w-xl overflow-x-hidden"
+        className="max-w-xl overflow-x-hidden lg:max-w-4xl"
         onClose={() => {
           setOpen(false);
         }}
       >
-        <div className="mx-auto aspect-[4/5] h-[min(62dvh,34rem)] max-w-full">
+        <div className="mx-auto aspect-[4/5] h-[min(62dvh,34rem)] max-w-full lg:h-[min(74dvh,60rem)]">
           <TurnStage look={look} />
         </div>
       </Dialog>

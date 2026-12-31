@@ -19,31 +19,46 @@ const library = JSON.parse(
   new TextDecoder().decode(await loadPacked(given(clips['./modelos/movimentos.bin']))),
 ) as ClipLibrary;
 
-/** Roda a figura como o palco faz e devolve quanto a capa chegou a passar do meio do corpo, para a frente. */
-function farthest(
-  name: 'alvorada' | 'vazio',
-  act: Act | null,
-  turn: (time: number) => number,
-  fps: number,
-) {
+type Caped = 'alvorada' | 'vazio';
+/** Roda a figura como o palco faz, começando em pé e assentada. */
+function stage(name: Caped, turn: (time: number) => number = () => 0.2) {
   const sheet = given(sheets[`./modelos/${name}.json`]);
   const rig = createRig(sheet.ossos);
   const springs = createSprings(rig.skeleton, sheet.ossos, sheet.molas, TEMPERS[name]);
   const actor = createActor(name, createClips(library, sheet.ossos, sheet.armas));
   const air = new Vector3();
   let time = 9;
-  const step = () => {
-    time += 1 / fps;
+  const step = (seconds: number) => {
+    time += seconds;
     const moment = actor.at(time);
     const angle = turn(time - 10) + moment.yaw;
-    rig.play(moment.frame, angle, 1 / fps, [0, 0], moment.grips);
+    rig.play(moment.frame, angle, seconds, [0, 0], moment.grips);
     air.set(-Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(moment.wind);
-    springs.step(1 / fps, air, angle);
+    springs.step(seconds, air, angle);
     return springs.ahead();
   };
-  for (let i = 0; i < fps; i += 1) step();
-  if (act) actor.play(act, time);
-  return Math.max(...Array.from({ length: 4 * fps }, step));
+  for (let i = 0; i < 30; i += 1) step(1 / 30);
+  return {
+    step,
+    play: (act: Act) => {
+      actor.play(act, time);
+    },
+    /** A ponta do meio da barra. */
+    hem: () => {
+      const { linhas, colunas, ossos } = given(sheet.molas.panos[0]);
+      const bone = given(ossos[(linhas - 1) * colunas + Math.floor(colunas / 2)]);
+      return new Vector3(...given(sheet.ossos[bone]).at).applyMatrix4(
+        given(rig.skeleton.bones[bone]).matrixWorld,
+      );
+    },
+  };
+}
+
+/** Quanto a capa chegou a passar do meio do corpo, para a frente, em quatro segundos. */
+function farthest(name: Caped, act: Act | null, turn: (time: number) => number, fps: number) {
+  const { step, play } = stage(name, turn);
+  if (act) play(act);
+  return Math.max(...Array.from({ length: 4 * fps }, () => step(1 / fps)));
 }
 
 const TURNS = {
@@ -63,4 +78,14 @@ describe('a capa fica sempre nas costas', () => {
         // Aparelho que engasga.
         expect(farthest(name, act, TURNS['olhando de frente'], 8)).toBeLessThan(0.03);
       });
+
+  it('quem volta de outra aba encontra a capa caída, e não aberta', () => {
+    for (const name of ['alvorada', 'vazio'] as const) {
+      const { step, hem } = stage(name);
+      for (let i = 0; i < 90; i += 1) step(1 / 30);
+      const before = hem();
+      step(8);
+      expect(hem().distanceTo(before)).toBeLessThan(0.15);
+    }
+  });
 });

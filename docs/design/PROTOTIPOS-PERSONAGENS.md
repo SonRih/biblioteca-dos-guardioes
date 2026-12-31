@@ -192,8 +192,9 @@ O dono aprovou ("tudo melhorou da água pro vinho"), apontou dois defeitos e man
 | Em golpe brusco, a capa passava para a frente e ficava presa, no herói e no vilão | O pano só era empurrado para fora do corpo pelo caminho mais curto: se atravessasse, saía pela frente | Cada ponto sai sempre pelas costas e tem um limite no eixo do corpo. Sem a trava, o teste mede até 1,8 de avanço; com ela, 0,02 (o tronco tem 0,25 para cada lado) |
 | Cabelo se mexendo demais | A mecha ficava parada no ar enquanto a cabeça andava | Ela já vai metade junto com a cabeça, com mola mais firme: a velocidade das pontas cai 51% em média (de 25% a 69%, conforme o gesto) |
 | (achado na revisão) Girar o boneco com o dedo balançava tudo | O giro do palco contava como movimento do corpo | O giro leva cabelo e capa junto |
+| (achado na revisão) Ao voltar de outra aba, a capa abria como uma tábua | Uma pausa longa devolvia o pano à forma em que foi modelado | O pano chega junto com o corpo, já caído |
 
-**Onde está:** motor em `src/features/characters/alto` (`palco`, `figura`, `atos`, `clipes`, `molas`, `luz`, `efeitos`, `arquivos`),
+**Onde está:** motor em `src/features/characters/alto` (`palco`, `figura`, `atos`, `clipes`, `molas`, `luz`, `efeitos`, `mascote`, `arquivos`),
 modelos em `alto/modelos`, imagens em `arte/<pose>/figura-*`. `aperta.mjs` agora grava `.bin` com gzip, o formato que o app já abria,
 e não mais `EXT_meshopt_compression`: o tamanho é o mesmo e não precisa de leitor.
 

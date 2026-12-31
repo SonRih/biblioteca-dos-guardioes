@@ -56,6 +56,8 @@ const GRAVITY = 9.8 * 1.85 * BEAT * BEAT;
 /** O passo mais longo que se dá de uma vez, e quanto tempo se recupera depois de um engasgo. */
 const LONGEST = 1 / 59;
 const CATCH_UP = 1 / 15;
+/** Com mais que isto entre dois quadros, a pessoa não viu o meio do caminho. */
+const AWAY = 0.5;
 const FLOOR = 0.035;
 /** Em aparelho lento o corpo anda aos saltos; o cabelo não pode sair voando. */
 const TOP_SPEED = { lock: 0.036, cloth: 0.1 };
@@ -519,6 +521,22 @@ export function createSprings(
       }
   };
 
+  /** Depois de um sumiço (outra aba, carregamento), cabelo e pano chegam junto com o corpo, já caídos. */
+  const arrive = () => {
+    between(1);
+    const join = (point: Point, parent: Holder) => {
+      bring(point, parent, 1);
+      point.speed.set(0, 0, 0);
+    };
+    for (const { links, parent } of chains) for (const { point } of links) join(point, parent);
+    for (const { knots, parent } of cloths) for (const { point } of knots) join(point, parent);
+    for (const { ends } of bodies) for (const { was, is } of ends) was.copy(is);
+    for (const { was, is } of holders) {
+      was.spot.copy(is.spot);
+      was.turn.copy(is.turn);
+    }
+  };
+
   let fresh = true;
   let facing = 0;
   return {
@@ -535,7 +553,7 @@ export function createSprings(
       if (!fresh) spin(turned * (still ? 1 : 1 - SPIN_SHARE));
       locate();
       wind.copy(air);
-      if (fresh || seconds > 0.5) {
+      if (fresh) {
         fresh = false;
         between(1);
         stepChains('reset');
@@ -544,6 +562,7 @@ export function createSprings(
         between(1);
         stepChains('hold');
       } else {
+        if (seconds > AWAY) arrive();
         const span = Math.min(seconds, CATCH_UP);
         const steps = Math.ceil(span / LONGEST);
         const beat = span / steps / BEAT;

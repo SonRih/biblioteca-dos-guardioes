@@ -279,7 +279,7 @@ const ROLES: Record<FigureName, Role> = {
         yaw: -0.25,
       },
       terceiro: {
-        label: 'Golpe pesado',
+        label: 'Fúria',
         steps: [
           { clip: 'Sword_Heavy_Combo', speed: 1.05, ease: 0.2, aims: { 'arma.L': LOOSE_GUARD } },
         ],

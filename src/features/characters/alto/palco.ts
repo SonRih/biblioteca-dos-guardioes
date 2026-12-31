@@ -9,6 +9,13 @@ import { ACTS, type Act } from './atos';
 import { createBursts } from './efeitos';
 import { type Figure, FIGURE_SIZE, openFigure } from './figura';
 import { createLight } from './luz';
+import { openPet, type Pet } from './mascote';
+
+/** Escudo e garra ocupam o lugar do mascote: com eles, ele fica um pouco mais para fora e para a frente. */
+const PET_SPOT: Partial<Record<FigureName, [number, number, number]>> = {
+  alvorada: [0.2, 0, 0.45],
+  vazio: [0.25, 0, 0.35],
+};
 
 /** O palco dos personagens de acabamento alto (ADR-121), com o mesmo contrato do palco comum. */
 export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
@@ -26,6 +33,7 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
   scene.add(light.sun, light.sun.target, floor);
   const bursts = createBursts(floor);
   let worn: { name: FigureName; figure: Figure } | null = null;
+  let pet: Pet | null = null;
   let order = 0;
   let angle = 0;
   let now = 0;
@@ -46,6 +54,13 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
     fresh = false;
     figure.emit(moment, now, bursts);
     bursts.at(now);
+    if (pet) {
+      const [x, y, z] = PET_SPOT[worn.name] ?? [0, 0, 0];
+      pet.group.rotation.y = angle;
+      pet.group.position
+        .set(x, y + Math.sin(now * 1.7) * 0.03, z)
+        .applyAxisAngle(pet.group.up, angle);
+    }
     light.uniforms.uClarao.value = bursts.flash(now, light.uniforms.uClaraoDe.value, camera);
     renderer.render(scene, camera);
   };
@@ -56,12 +71,24 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
       if (!name) throw new Error('este personagem usa o palco comum');
       order += 1;
       const mine = order;
-      const figure =
-        worn?.name === name ? worn.figure : await openFigure(name, FIGURE_FILES, light);
+      const [figure, friend] = await Promise.all([
+        worn?.name === name ? worn.figure : openFigure(name, FIGURE_FILES, light),
+        // Sem o mascote, o personagem aparece do mesmo jeito.
+        look.pet === (pet?.name ?? null) || !look.pet
+          ? null
+          : openPet(look.pet, light).catch(() => null),
+      ]);
       if (mine !== order || gone) {
         if (figure !== worn?.figure) figure.dispose();
+        friend?.dispose();
         return;
       }
+      if (friend || !look.pet) {
+        pet?.dispose();
+        pet = friend;
+        if (pet) scene.add(pet.group);
+      }
+      pet?.tint(look.petColor);
       if (figure !== worn?.figure) {
         worn?.figure.dispose();
         bursts.clear();
@@ -107,6 +134,7 @@ export function createHighStage(canvas: HTMLCanvasElement): Stage3D {
     dispose() {
       gone = true;
       worn?.figure.dispose();
+      pet?.dispose();
       bursts.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
